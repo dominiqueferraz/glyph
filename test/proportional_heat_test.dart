@@ -50,64 +50,62 @@ void main() {
     expect(run.wallHeat, quanta + paid);
   });
 
-  test('a passing pulse shows the same early melt at equal heat', () async {
-    final run = Attempt(Level.siphon, [
-      Inscription.assembled((
-        action: HeatAction.transfer,
-        source: Property.hot,
-        target: Property.liquid,
-        reach: Spell.ahead,
-      )),
-      Inscription.assembled((
-        action: HeatAction.give,
-        source: null,
-        target: Property.meltable,
-        reach: Spell.ahead,
-      )),
-    ]);
-    final edge = run.panes.first;
-    var pulses = 0;
-    while (run.outcome == null && run.step < HeatEngine.hz * 32) {
-      run.advance();
-      if (run.step % HeatEngine.beat != 0 || !run.transfers.containsKey(edge)) {
-        continue;
+  test(
+    'Ahead stops at the opening and equal heat produces equal melt',
+    () async {
+      final run = Attempt(Level.siphon, [
+        Inscription.assembled((
+          action: HeatAction.transfer,
+          source: Property.hot,
+          target: Property.liquid,
+          reach: Spell.ahead,
+        )),
+        Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.meltable,
+          reach: Spell.ahead,
+        )),
+      ]);
+      final edge = run.panes.first;
+      while (run.outcome == null && run.step < HeatEngine.hz * 32) {
+        run.advance();
+        expect(run.transfers.containsKey(edge), isFalse);
       }
-      expect(run.panes.last.solid, isFalse);
-      expect(run.y.floor(), edge.row);
-      expect(run.x.floor(), run.panes.last.column);
-      expect(run.transfers[edge], inExclusiveRange(0, 2 * quanta));
-      expect(edge.receivedAt(1) - edge.receivedAt(0), run.transfers[edge]);
-      expect(edge.solid, isTrue);
-      pulses++;
-    }
-    expect(run.outcome, Outcome.escaped);
-    expect(pulses, greaterThan(0));
-    expect(edge.softnessAt(1), inExclusiveRange(0, .25));
+      expect(run.outcome, Outcome.escaped);
+      expect(edge.received, edge.conducted);
+      expect(edge.softnessAt(1), 0);
+      edge.received = 25 * quanta;
 
-    // Isolate the pane from the runoff and sample the shader at the same
-    // instant. The previous direction of heating must not affect its shape.
-    final shaders = await MaterialShaders.load();
-    addTearDown(shaders.dispose);
-    Future<List<int>> render(Body pane) async {
-      final scene = fixture([pane], [])..step = run.step;
-      final recorder = ui.PictureRecorder();
-      FlowPainter(scene, 6, 1, 1, shaders).paint(
-        ui.Canvas(recorder),
-        const ui.Size(470, 770),
-      );
-      final picture = recorder.endRecording();
-      final image = await picture.toImage(470, 220);
-      picture.dispose();
-      final pixels = (await image.toByteData())!.buffer.asUint8List();
-      image.dispose();
-      return pixels;
-    }
+      // Isolate the pane from the runoff and sample the shader at the same
+      // instant. The previous direction of heating must not affect its shape.
+      final shaders = await MaterialShaders.load();
+      addTearDown(shaders.dispose);
+      Future<List<int>> render(Body pane) async {
+        final scene = fixture([pane], [])..step = run.step;
+        final recorder = ui.PictureRecorder();
+        FlowPainter(
+          scene,
+          6,
+          1,
+          1,
+          shaders,
+        ).paint(ui.Canvas(recorder), const ui.Size(470, 770));
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(470, 220);
+        picture.dispose();
+        final pixels = (await image.toByteData())!.buffer.asUint8List();
+        image.dispose();
+        return pixels;
+      }
 
-    final ordinary = Attempt(Level.siphon).panes.first..received = edge.received;
-    final partial = await render(edge);
-    expect(partial.any((v) => v != 0), isTrue);
-    expect(partial, await render(ordinary));
-  });
+      final ordinary = Attempt(Level.siphon).panes.first
+        ..received = edge.received;
+      final partial = await render(edge);
+      expect(partial.any((v) => v != 0), isTrue);
+      expect(partial, await render(ordinary));
+    },
+  );
 
   test(
     'the same vapour mass produces the same strokes regardless of source',

@@ -59,7 +59,7 @@ These visual studies use scripted paths and heat transfers from the [room propos
 - Tap Release to begin. A consistent primary control toggles pause and resume. Retry preserves the current program. Clear an individual mark in its editor.
 - Tap the speed control to cycle through 1× → 2× → 4× → ¼× → ½× → 1×. Changing speed leaves playback running or paused as it was.
 - Open **Settings** from Home or the gear beside **Retry**. Opening Settings pauses the room. **Glyph lines** controls heat threads, endpoint markers and target outlines together. **Debug mode** shows all three while preserving the normal setting. Select a body in the chamber or use the object list to reach overlapping grains and smoke. **Next tick** advances to the next glyph boundary. **Step** advances one physics step. Selection follows the same object through contact, loss of support and export. From Build 4 a scrubber supports finer inspection between decisions.
-- A completed run stays visible. Play again, change the program or try the next room. Show the result in a dismissible dialog above the unchanged board. Close it to view the final state.
+- A completed run stays visible. For a blocked path, immediately announce the obstacle and reason and offer **Edit glyph**. Play again, change the program or try the next room. Show the result in a dismissible dialog above the unchanged board. Close it to view the final state.
 
 ## Show enough to explain a failure
 
@@ -95,7 +95,7 @@ Tapping a line selects that interval in replay. For a long attempt group consecu
 
 | Cause | Motion and appearance | Sound |
 |---|---|---|
-| A rule finds a pair | The glyph pulses. With lines enabled, the target lights up and a thread joins it to the donor. | One soft onset and a sustained tone while linked. |
+| A rule finds a pair | The glyph pulses. With lines enabled, the target lights up and a thread joins it to the donor. Brightness and size reflect the amount delivered. | One soft onset and a sustained tone while linked. |
 | A rule skips | Cursor passes without a flare. In the paused view show the reason. | Keep quiet. Five failed checks a second should not become an alarm. |
 | Pip rebounds | Core follows the real contact normal. Flame and eyes recover on different timescales. | A short hollow note scaled by normal impact. |
 | Timber loses support | Grain glows from the heated side, splits at weakened fibres, then sheds residue. Fine soot rises, coarse ash parts around Pip. | A dry crack followed by grains brushing the flame. |

@@ -22,6 +22,35 @@ extension on Outcome {
   };
 }
 
+extension on Attempt {
+  String? get explanation {
+    if (outcome == Outcome.loop) {
+      return 'Pip is going in circles. Try a different glyph.';
+    }
+    if (outcome != Outcome.stalled) return outcome?.failure;
+    final barrier = blockedBy;
+    final material = switch (barrier == null ? null : art[barrier]) {
+      Appearance.glass => 'glass',
+      Appearance.timber => 'timber',
+      Appearance.water => 'water',
+      null => 'obstacle',
+    };
+    return switch (stallReason) {
+      StallReason.empty when marks.any((m) => !m.isEmpty) =>
+        'Pip couldn’t read the glyph. Check the action, target and reach.',
+      StallReason.empty =>
+        'The $material blocks Pip. Add a glyph to open a path.',
+      StallReason.noMatch =>
+        'No glyph can heat the $material. Check the action and target.',
+      StallReason.noSource =>
+        'No matching source can supply heat to the $material.',
+      StallReason.noHeat =>
+        'The selected sources can’t supply enough heat for the $material.',
+      _ => 'The $material still blocks Pip. Try another target or reach.',
+    };
+  }
+}
+
 class Room extends StatefulWidget {
   const Room({
     super.key,
@@ -168,7 +197,7 @@ class _RoomState extends State<Room>
             .round(),
       ),
       Outcome.extinguished => Duration(milliseconds: lastBeatMs.round() + 750),
-      Outcome.stalled || Outcome.loop => const Duration(milliseconds: 500),
+      Outcome.stalled || Outcome.loop => Duration.zero,
     };
     // Playback renders one step behind the solver. Carry the part of this
     // display frame beyond the last step into the flight, even at 4×.
@@ -184,7 +213,8 @@ class _RoomState extends State<Room>
       context: context,
       useSafeArea: false,
       barrierColor: const Color(0x70201a19),
-      builder: (context) => _ResultDialog(outcome: outcome),
+      builder: (context) =>
+          _ResultDialog(outcome: outcome, reason: a.explanation),
     );
     if (!mounted || replay == null) return;
     final blank = a.instructions.indexOf(null);
@@ -216,6 +246,11 @@ class _RoomState extends State<Room>
   void toggle() {
     if (playing) return pause();
     if (a.outcome != null) reset();
+    if (a.checkRelease()) {
+      setState(() {});
+      finish();
+      return;
+    }
     previous = Duration.zero;
     setState(() {
       ticker.start();
@@ -531,7 +566,7 @@ class _RoomState extends State<Room>
     final active = a.transfers.isNotEmpty && (a.outcome == null || finishing);
     final status = a.outcome == Outcome.escaped
         ? 'Pip escaped.'
-        : a.outcome?.failure ?? '';
+        : a.explanation ?? '';
     final action = playing
         ? 'Pause'
         : a.outcome != null
@@ -737,7 +772,8 @@ class _RoomState extends State<Room>
 }
 
 class _ResultDialog extends StatelessWidget {
-  const _ResultDialog({required this.outcome});
+  const _ResultDialog({required this.outcome, required this.reason});
+  final String? reason;
   final Outcome outcome;
 
   @override
@@ -797,9 +833,15 @@ class _ResultDialog extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      won ? 'Level complete!' : 'One more try?',
+                      won
+                          ? 'Level complete!'
+                          : outcome.needsEdit
+                          ? 'Path blocked'
+                          : 'One more try?',
                       semanticsLabel: won
                           ? 'Level complete!'
+                          : outcome.needsEdit
+                          ? 'Path blocked'
                           : 'Level failed. One more try?',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
@@ -810,9 +852,9 @@ class _ResultDialog extends StatelessWidget {
                         color: basalt,
                       ),
                     ),
-                    if (outcome.failure case final reason?)
+                    if (reason case final message?)
                       Text(
-                        reason,
+                        message,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Color(0xff6c5042),

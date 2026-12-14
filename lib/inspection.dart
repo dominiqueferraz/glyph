@@ -82,7 +82,11 @@ String properties(Attempt run, Object item) {
     case HeatSource source:
       return '${source.remaining > 0 ? 'Hot' : 'Cooled'}   ·   ${amount(source.remaining / quanta)} heat left\n${amount(source.supplied.abs() / quanta)} ${source.supplied < 0 ? 'received' : 'sent'} by glyph  ·  ${_exchange(source)}';
     case Body(property: Property.liquid):
-      return '${item.property.label}$wet$hot   ·   ${item.passable ? "Passable" : "Blocked"}   ·   Pool ${((1 - item.gap) * 100).round()}% full\nHeat in ${amount((item.received - item.returned) / quanta)}/${item.heatLimit ~/ quanta}   ·   ${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
+      final state = item.inPlace ? '${item.property.label}$wet$hot' : 'Dry bed';
+      final stored = item.bedHeat > 0
+          ? ' · Bed ${amount(item.bedHeat / quanta)}'
+          : '';
+      return '$state   ·   ${item.passable ? "Passable" : "Blocked"}   ·   Pool ${((1 - item.gap) * 100).round()}% full · Usable ${amount(item.heat / quanta)}$stored\nHeat in ${amount((item.received - item.returned) / quanta)}/${item.heatLimit ~/ quanta}   ·   ${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
     case Body(property: Property.meltable):
       final flow = run.flows.where((f) => f.parent == item).firstOrNull;
       if (flow != null) {
@@ -125,7 +129,8 @@ String properties(Attempt run, Object item) {
       if (run.marks.length > 1) {
         return '$glyphs\n${amount(run.pulseCost / quanta)} transferred this tick';
       }
-      return '$glyphs   ·   Reach ${item == Spell.nearby ? '3 × 3' : '150% of a cell'}\n'
+      if (item == Spell.empty) return '$glyphs\nNo instruction';
+      return '$glyphs   ·   Reach ${item == Spell.nearby ? '3 × 3' : '1½ cells'}\n'
           '${run.transfers.isEmpty ? 'No transfer' : run.transfers.entries.map((e) => '${nameOf(run, e.key).split(' ').first} ${_gain(e.value)}').join('   ')}';
     default:
       throw ArgumentError.value(item);

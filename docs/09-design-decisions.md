@@ -6,7 +6,7 @@
 
 ## Give the player a prediction to test
 
-In First Light, start with an empty slot. Pip comes to rest in the last open square. That gives the player time to see the obstacle and Pip’s intention. Repeatedly bumping into the timber made a deliberate stop look like a navigation error.
+In First Light, an empty slot cannot heat the timber. Explain this on release and let the player edit immediately. For a viable program, allow the climb to bring the timber into reach. Two quiet beats prompt another check, since travel and conduction can still change what the next beat will find.
 
 Now compare **Ahead** with **Nearby**. Change just the reach stroke. Watch the centre timber ignite in one run and three timbers warm in the other. A broad cast has one budget to share. Neighbours can also warm by conduction. Switch on **Glyph lines** to distinguish a direct recipient from a neighbour, then check the figures in debug mode.
 
@@ -43,7 +43,7 @@ A transfer needs two properties. Keep **From** and **To** visible after selectio
 | Vapour reaches glass | It gathers under the closed pane. A film can dry in Pip’s warmth. The air stays Wet while it contains vapour. | Follow water through film, beads, vapour and the eventual opening. Look for vanished drops or steam crossing solid glass. |
 | Glass falls | The coating drags Pip farther than ash. Lift returns as the slag drains. | Check contact before drag and gradual recovery. With two panes, follow each impact and runoff separately. |
 
-A small result should look small. A glancing pulse can soften the edge of the remaining pane. Thin vapour should look like a lighter version of dense vapour. Keep the same visual language across droplets, mist and runoff. The [material model](03b-materials.md) describes which quantities should explain the difference.
+A small result should look small. Equal heat produces equal softening whether it came from a glyph or a neighbour. Ahead uses the same obstruction test for all properties and stops once the passage opens. Scale visible transfer light by delivered heat and surface ripples by returning momentum. Thin vapour should look like a lighter version of dense vapour. Keep the same visual language across droplets, mist and runoff. The [material model](03b-materials.md) describes which quantities should explain the difference.
 
 ## Keep the chamber readable
 

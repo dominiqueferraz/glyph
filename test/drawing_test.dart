@@ -364,11 +364,10 @@ void main() {
       expect(painter().strokeColor(painter().lines.last), paper);
       expect(game(tester).active, isNull);
       expect(tester.widget<Chamber>(find.byType(Chamber)).highlight, 0);
-      await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
-      await tester.tap(slot);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 3));
+      expect(find.textContaining('couldn’t read'), findsOneWidget);
+      await tester.tap(find.text('Edit glyph'));
+      await tester.pumpAndSettle();
       expect(painter().strokeColor(painter().lines.last), flammableInk);
       await tester.tap(find.byTooltip('Undo'));
       await tester.pumpAndSettle();
@@ -482,7 +481,7 @@ void main() {
       await tap(find.byTooltip('Undo'));
       await tap(find.byTooltip('Undo'));
       expect(lines(), hasLength(3));
-      await tap(find.byTooltip('Apply and restart'));
+      await tap(find.byTooltip('Confirm spell'));
       expect(game(tester).spell, Spell.nearby);
       await tap(slot);
       await tap(pad);

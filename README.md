@@ -20,9 +20,9 @@ Tap the speed button to cycle through **1× → 2× → 4× → ¼× → ½× �
 
 Materials that share an edge exchange heat, even across different materials. Hotter cells warm cooler neighbours until their temperatures balance. In **First Light**, watch the side timbers warm when the middle one receives a pulse. In **The Siphon**, inspect the two lava cells as their heat levels converge. The inspector separates exchanges with neighbours from glyph transfers.
 
-Pip seeks the exit automatically. Every beat, the glyphs look for nearby matches starting at the cursor. A skipped glyph costs nothing and the next glyph can act immediately. A full scan without a match leaves Pip moving and the glyphs ready to try again. If the room stops changing or repeats a cycle, the attempt ends. Choose **Edit glyph** to try a different program.
+Pip seeks the exit automatically. Every beat, the glyphs look for nearby matches starting at the cursor. A skipped glyph costs nothing and the next glyph can act immediately. Release checks whether the program can affect the first barrier before Pip moves. After two quiet beats the game checks again. Pip can still travel into reach, wait for heat to spread or let a reaction finish. A blocked path explains what is missing, even if Pip is still recovering heat. A repeating cycle also ends the attempt. Choose **Edit glyph** to try a different program.
 
-In **The Siphon**, try **Transfer heat · Hot → Liquid** (triangle on the left, drop on the right) and **Give heat · Meltable** (vertical wave inside a diamond). Each lava cell starts with 30 heat. Each water cell receives heat separately. Watch the whole pool drop as water boils away, then rise as the drops return. Tap any of the five cells in debug mode to inspect it. Try **Ahead** and **Nearby** for each property. Pip’s warmth evaporates nearby beads and falling drops. Water that stays cold falls back into the pool. Watch the remaining glass soften slightly as the **Give heat · Meltable · Ahead** glyph keeps running during the crossing. In debug mode, tap the glass and then the air beside it to follow **Wet** as the vapour disperses and escapes. The heavy coating pulls Pip down and returns heat. Pip regains lift as the glass drains.
+In **The Siphon**, try **Transfer heat · Hot → Liquid** (triangle on the left, drop on the right) and **Give heat · Meltable** (vertical wave inside a diamond). Each lava cell starts with 30 heat. Each water cell receives heat separately. Watch the whole pool drop as water boils away, then rise as the drops return. Tap any of the five cells in debug mode to inspect it. Try **Ahead** and **Nearby** for each property. Pip’s warmth evaporates nearby beads and falling drops. Water that stays cold falls back into the pool. **Ahead** stops heating when the way opens. The other pane warms only by contact. Use **Nearby** to heat both panes. In debug mode, tap the glass and then the air beside it to follow **Wet** as the vapour disperses and escapes. The heavy coating pulls Pip down and returns heat. Pip regains lift as the glass drains.
 
 Pip recovers 3 heat every 5 seconds of play, up to 24 in First Light and 64 in The Siphon. In debug mode, tap the heat meter for recovery rate, capacity and totals. The cost of each cast appears below the glyph only in debug mode. Fallen grains collect into ash on each ledge or floor. Close a result dialog to see the final board. **Levels** returns to Home.
 
@@ -51,6 +51,7 @@ bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-devic
 
 # Replay the blocked, extinguished and successful attempts on a test simulator
 bin/flutter test integration_test/first_light_test.dart --flavor Glyph -d <ios-device-id>
+bin/flutter test integration_test/stall_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/siphon_test.dart --flavor Glyph -d <ios-device-id>
 
 # Inspect both lava sources and the individual water cells during a Nearby pulse

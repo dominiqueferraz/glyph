@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Flow;
 
 import 'cavern.dart';
 import 'shaft.dart';
@@ -14,6 +14,8 @@ Offset _parcel(ChamberView v, Parcel p, double t) => v.position(
   lerpDouble(p.previousX, p.x, t)!,
   lerpDouble(p.previousY, p.y, t)!,
 );
+
+typedef _Afterglow = ({int beat, double x, double y, double power});
 
 class Chamber extends StatefulWidget {
   const Chamber({
@@ -66,6 +68,37 @@ class _ChamberState extends State<Chamber> {
     super.dispose();
   }
 
+  final _glows = <_Afterglow>[];
+  int? _lastCast;
+
+  // Only retain the light, never the selection or a reference to a live
+  // cell. At 4× a new cast arrives after just 50 ms of screen time.
+  void recordCast() {
+    final step = a.step - a.step % HeatEngine.beat;
+    _glows.removeWhere((g) => step - g.beat >= 3 * HeatEngine.beat);
+    if (!widget.showLines || widget.editing || a.outcome != null) {
+      _glows.clear();
+      return;
+    }
+    if (a.active == null || _lastCast == step) return;
+    _lastCast = step;
+    for (final entry in a.transfers.entries) {
+      final cell = entry.key;
+      final toPip = entry.value < 0;
+      final surface = cell is Body && cell.property == Property.liquid
+          ? cell.gap
+          : cell is HeatSource
+          ? 0.0
+          : .85;
+      _glows.add((
+        beat: step,
+        x: toPip ? a.x : cell.column + cell.width / 2,
+        y: toPip ? a.y : cell.row + surface,
+        power: _power(entry.value),
+      ));
+    }
+  }
+
   late Cavern cave = Cavern(a.grid, a.level.seed);
   Attempt get a => widget.attempt;
   // Use every display frame to animate the last settled transaction.
@@ -89,6 +122,11 @@ class _ChamberState extends State<Chamber> {
   @override
   void didUpdateWidget(Chamber oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (a != oldWidget.attempt) {
+      _glows.clear();
+      _lastCast = null;
+    }
+    recordCast();
     if (a.level != oldWidget.attempt.level) {
       cave = Cavern(a.grid, a.level.seed);
       if (a.sources.isNotEmpty && shaders == null) loadShaders();
@@ -118,8 +156,8 @@ class _ChamberState extends State<Chamber> {
         ),
       );
 
-  BoxDecoration matchGlow() {
-    final strength = widget.highlight;
+  BoxDecoration matchGlow(ThermalCell cell) {
+    final strength = widget.highlight * _power(a.glyphDelta(cell));
     return BoxDecoration(
       color: amber.withValues(alpha: .08 * strength),
       borderRadius: BorderRadius.circular(5),
@@ -163,7 +201,7 @@ class _ChamberState extends State<Chamber> {
               child: Image.asset('$art/states/png/wood-burning.png'),
             ),
           if (active && widget.showTargets)
-            DecoratedBox(decoration: matchGlow()),
+            DecoratedBox(decoration: matchGlow(b)),
         ],
       ),
     );
@@ -181,7 +219,9 @@ class _ChamberState extends State<Chamber> {
     });
     final gap = pool.surfaceGap(phase: phase);
     final depth = (1 - gap - settling / pool.basinWidth).clamp(0.0, 1.0);
-    final boiling = pool.evaporating && phase < 1;
+    final boiling = phase < 1
+        ? math.sqrt((pool.evaporatedThisBeat / (4 * quanta)).clamp(0.0, 1.0))
+        : 0.0;
     return PoolPainter(depth, time, boiling, hits, pool.column);
   }
 
@@ -217,7 +257,7 @@ class _ChamberState extends State<Chamber> {
                 painter: LavaBubbles(time, source.column, 1 - cooled),
               ),
             if (active && widget.showTargets)
-              DecoratedBox(decoration: matchGlow()),
+              DecoratedBox(decoration: matchGlow(source)),
           ],
         ),
       );
@@ -238,7 +278,7 @@ class _ChamberState extends State<Chamber> {
                 child: FractionallySizedBox(
                   heightFactor: water.depth,
                   widthFactor: 1,
-                  child: DecoratedBox(decoration: matchGlow()),
+                  child: DecoratedBox(decoration: matchGlow(pool)),
                 ),
               ),
           ],
@@ -275,7 +315,7 @@ class _ChamberState extends State<Chamber> {
                 child: Image.asset('concepts/sprites/png/mglass.png'),
               ),
             if (active && widget.showTargets)
-              DecoratedBox(decoration: matchGlow()),
+              DecoratedBox(decoration: matchGlow(pane)),
           ],
         ),
       );
@@ -305,15 +345,42 @@ class _ChamberState extends State<Chamber> {
     );
   }
 
-  Rect? focus(ChamberView v, Offset centre) {
+  Iterable<Rect> flowTargets(ChamberView v, Flow flow) sync* {
+    final sample = motionStep(a, widget.blend);
+    final drain = lerpDouble(flow.previousDrain, flow.drain, widget.blend)!;
+    if (drain < 1) {
+      yield Rect.fromCenter(
+        center: v.position(
+          flow.x,
+          lerpDouble(flow.previousY, flow.y, widget.blend)!,
+        ),
+        width: v.cell,
+        height: v.cell,
+      );
+    }
+    for (final drop in flow.rivulets) {
+      final radius = drop.radiusAt(sample);
+      if (radius <= 0) continue;
+      final size = math.max(16.0, 3 * radius * v.cell);
+      yield Rect.fromCenter(
+        center: v.position(drop.x, drop.heightAt(widget.blend)),
+        width: size,
+        height: size,
+      );
+    }
+  }
+
+  Iterable<Rect> focus(ChamberView v, Offset centre) sync* {
+    for (final flow in a.flows) {
+      if (flow.parent == widget.selected) {
+        yield* flowTargets(v, flow);
+        return;
+      }
+    }
     final pair = switch (widget.selected) {
       AirCell cell => (v.position(cell.column + .5, cell.row + .5), v.cell),
       Attempt() when a.outcome != Outcome.escaped => (centre, v.cell),
       Deposit pile => (ashCentre(v, pile), v.cell),
-      Body b when a.flows.any((f) => f.parent == b) => (
-        v.position(b.column + .5, a.flows.firstWhere((f) => f.parent == b).y),
-        v.cell,
-      ),
       Body b => (v.position(b.column + b.width / 2, b.bottom - .5), v.cell),
       HeatSource s => (v.position(s.column + .5, s.row + .5), v.cell),
       Parcel p when a.particles.contains(p) => (
@@ -323,9 +390,9 @@ class _ChamberState extends State<Chamber> {
       Landmark.exit => (v.at(cave.sunlight.dx, cave.sunlight.dy), v.cell * .75),
       _ => null,
     };
-    return pair == null
-        ? null
-        : Rect.fromCenter(center: pair.$1, width: pair.$2, height: pair.$2);
+    if (pair != null) {
+      yield Rect.fromCenter(center: pair.$1, width: pair.$2, height: pair.$2);
+    }
   }
 
   @override
@@ -452,6 +519,7 @@ class _ChamberState extends State<Chamber> {
                     widget.blend,
                     centre,
                     widget.showLines,
+                    _glows,
                     shaders,
                   ),
                 ),
@@ -470,16 +538,12 @@ class _ChamberState extends State<Chamber> {
                 ),
               ),
             for (final f in a.flows)
-              object(
-                view.position(f.x, f.y),
-                view.cell,
-                f.parent,
-                const SizedBox(),
-              ),
+              for (final rect in flowTargets(view, f))
+                object(rect.center, rect.width, f.parent, const SizedBox()),
             if (widget.selected != null && !widget.editing) ...[
               for (final p in a.particles)
                 object(_parcel(view, p, widget.blend), 16, p, const SizedBox()),
-              if (focus(view, centre) case final rect?)
+              for (final rect in focus(view, centre))
                 Positioned.fromRect(
                   rect: rect,
                   child: IgnorePointer(
@@ -565,6 +629,10 @@ class _SpentPainter extends CustomPainter {
   bool shouldRepaint(_SpentPainter oldDelegate) => false;
 }
 
+// Even a one-quantum exchange has a legible marker.
+double _power(int amount) =>
+    .28 + .72 * math.sqrt((amount.abs() / (4 * quanta)).clamp(0.0, 1.0));
+
 class _Effects extends CustomPainter {
   const _Effects(
     this.a,
@@ -576,6 +644,7 @@ class _Effects extends CustomPainter {
     this.blend,
     this.pip,
     this.showLines,
+    this.glows,
     this.shaders,
   );
   final MaterialShaders? shaders;
@@ -585,6 +654,7 @@ class _Effects extends CustomPainter {
   final Offset pip;
   final Attempt a;
   final bool motion, showLines;
+  final List<_Afterglow> glows;
 
   void _nearby(Canvas canvas, ChamberView view, int column, int row) {
     final cell = view.cell;
@@ -672,6 +742,22 @@ class _Effects extends CustomPainter {
         );
       }
     }
+    if (showLines && motion) {
+      final halo = Paint()..style = PaintingStyle.stroke;
+      for (final g in glows) {
+        final age = ((a.step + frame - g.beat) / HeatEngine.beat - 1) / 2;
+        if (age < 0 || age >= 1) continue;
+        canvas.drawCircle(
+          v.position(g.x, g.y),
+          v.cell * (.065 + .25 * g.power * Curves.easeOut.transform(age)),
+          halo
+            ..strokeWidth = 1 + 1.6 * g.power * (1 - age)
+            ..color = amber.withValues(
+              alpha: .75 * g.power * (1 - age) * (1 - age),
+            ),
+        );
+      }
+    }
     if (showLines && phase < 1 && a.nearbyCentre != null) {
       final (column, row) = a.nearbyCentre!;
       _nearby(canvas, v, column, row);
@@ -682,6 +768,7 @@ class _Effects extends CustomPainter {
     );
     for (final b in a.transfers.keys) {
       if (!showLines || phase >= 1) break;
+      final power = _power(a.transfers[b]!);
       final water = waters[b];
       final end = contact(b);
       final progress = Curves.easeInOut.transform(phase);
@@ -728,13 +815,17 @@ class _Effects extends CustomPainter {
         line,
         paint
           ..style = PaintingStyle.stroke
-          ..color = const Color(0xcfff9120)
-          ..strokeWidth =
-              (a.transfers.length == 1 ? 1.6 : 1.15) * (1 - .55 * phase),
+          ..color = amber.withValues(alpha: .82 * power)
+          ..strokeWidth = (1 + 1.1 * power) * (1 - .55 * phase),
       );
-      canvas.drawCircle(end, 3.8, paint..style = PaintingStyle.fill);
-      canvas.drawCircle(end, 2.7, paint..color = paper);
-      canvas.drawCircle(pulse, 2.4, paint..color = amber);
+      canvas.drawCircle(
+        end,
+        1.8 + 2 * power,
+        paint..style = PaintingStyle.fill,
+      );
+      canvas.drawCircle(end, 1.1 + 1.6 * power, paint..color = paper);
+      canvas.drawCircle(pulse, 1.2 + 2 * power, paint..color = amber);
+      canvas.drawCircle(pulse, 1.6 * power, paint..color = paper);
     }
     for (final p in a.particles) {
       final point = _parcel(v, p, blend);

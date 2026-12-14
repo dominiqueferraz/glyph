@@ -272,6 +272,7 @@ class _EditorState extends State<Editor> {
     bool selected = false,
     bool more = false,
     String? hint,
+    String? detail,
   }) {
     final screen = MediaQuery.sizeOf(context);
     final body = ConstrainedBox(
@@ -283,13 +284,24 @@ class _EditorState extends State<Editor> {
           mark,
           SizedBox(width: screen.width < 365 ? 8 : 12),
           Expanded(
-            child: Text(
-              text,
-              style: TextStyle(
-                color: selected ? rust : basalt,
-                fontWeight: FontWeight.w600,
-                fontSize: screen.width < 365 ? 13 : 15,
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text,
+                  style: TextStyle(
+                    color: selected ? rust : basalt,
+                    fontWeight: FontWeight.w600,
+                    fontSize: screen.width < 365 ? 13 : 15,
+                  ),
+                ),
+                if (detail != null)
+                  Text(
+                    detail,
+                    style: const TextStyle(color: basalt, fontSize: 12),
+                  ),
+              ],
             ),
           ),
           if (selected) const Icon(Icons.check, color: rust, size: 18),
@@ -386,6 +398,9 @@ class _EditorState extends State<Editor> {
           row(
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
+            detail: reach == Spell.ahead
+                ? 'Next barrier · 1½ cells'
+                : 'Visible cells · 3 × 3',
             selected: draft.reach == reach,
             tap: () => change((
               action: draft.action,

@@ -90,15 +90,14 @@ void main() {
     final fullSize = tester.getSize(flame);
     final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
     await tester.tap(find.byTooltip('Release Pip'));
-    await until(8 * HeatEngine.hz);
+    expect(room().step, 0);
     await tester.pumpAndSettle();
     expect(room().outcome, Outcome.stalled);
     expect(room().heat, 24);
     expect(find.text('Edit glyph'), findsOneWidget);
     await capture('stalled');
     await tap(find.byTooltip('Close'));
-    final wood = tester.getCenter(find.bySemanticsLabel('Middle timber'));
-    expect(tester.getCenter(flame).dy - wood.dy, closeTo(fullSize.height, .01));
+    expect(room().y, 7.5);
     expect(tester.getRect(find.byType(Chamber)), frame);
     await capture('stopped');
     await tap(find.byTooltip('Retry'));

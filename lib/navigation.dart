@@ -11,7 +11,7 @@ class _Leg {
   final Body? barrier;
 }
 
-List<_Leg> _plan(HeatEngine world) {
+List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
   final walls = world.walls;
   final height = walls.length, width = walls.first.length;
   final occupied = <_Cell, Body>{
@@ -55,6 +55,7 @@ List<_Leg> _plan(HeatEngine world) {
       if (nx < 0 || nx >= width || ny < 0 || ny >= height || walls[ny][nx]) {
         continue;
       }
+      if (impassable.contains(occupied[next])) continue;
       // A new obstruction costs more than the longest simple open route.
       final enters = occupied[next] != null && occupied[next] != occupied[cell];
       final cost = distance[cell]! + 1 + (enters ? width * height : 0);
@@ -81,6 +82,65 @@ extension _Steering on HeatEngine {
   void _replan() {
     _legs = _plan(this);
     _leg = 0;
+  }
+
+  // Steering proposes a displacement. Sweep the core along each axis
+  // against the actual faces, including the fluid surface at this step.
+  void _resolveMotion() {
+    const r = HeatEngine.radius;
+    const restitution = .65;
+    double bounce(double speed) => speed.abs() < .05 ? 0 : -restitution * speed;
+
+    void face(double left, double top, double right, double bottom) {
+      if (previousY + r > top && previousY - r < bottom) {
+        if (previousX + r <= left && x + r > left) {
+          x = left - r;
+          vx = bounce(vx);
+        } else if (previousX - r >= right && x - r < right) {
+          x = right + r;
+          vx = bounce(vx);
+        }
+      }
+      if (x + r <= left || x - r >= right) return;
+      if (previousY + r <= top && y + r > top) {
+        y = top - r;
+        velocity = bounce(velocity);
+      } else if (previousY - r >= bottom && y - r < bottom) {
+        y = bottom + r;
+        velocity = bounce(velocity);
+      }
+    }
+
+    final width = walls.first.length.toDouble(),
+        height = walls.length.toDouble();
+    face(-1, -1, 0, height);
+    face(width, -1, width + 1, height);
+    face(0, height, width, height + 1);
+    for (
+      int row = math.max(0, (math.min(y, previousY) - r).floor());
+      row <= math.min(height - 1, (math.max(y, previousY) + r).floor());
+      row++
+    ) {
+      for (
+        int col = math.max(0, (math.min(x, previousX) - r).floor());
+        col <= math.min(width - 1, (math.max(x, previousX) + r).floor());
+        col++
+      ) {
+        if (walls[row][col]) {
+          face(col.toDouble(), row.toDouble(), col + 1.0, row + 1.0);
+        }
+      }
+    }
+    for (final b in bodies) {
+      if (b.solid || (b.property == Property.liquid && b.inPlace)) {
+        face(
+          b.column.toDouble(),
+          b.row + b.gap,
+          b.column + b.width.toDouble(),
+          b.bottom,
+        );
+      }
+    }
   }
 
   void _move() {

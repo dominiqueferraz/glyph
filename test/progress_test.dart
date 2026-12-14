@@ -2,6 +2,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/progress.dart';
 
 void main() {
+  test('a long cycle is detected after a non-repeating prefix', () {
+    final monitor = ProgressMonitor();
+    ProgressFailure? failure;
+    for (var i = 0; i < 700 && failure == null; i++) {
+      failure = monitor.observe(
+        phase: i % 2,
+        state: [i < 87 ? -i - 1 : i % 128],
+      );
+      if (i < 215) expect(failure, isNull);
+    }
+    expect(failure, ProgressFailure.loop);
+    monitor.clear();
+    expect(monitor.observe(phase: 0, state: [0]), isNull);
+  });
+
   test('a loop can start after arbitrary earlier progress, at any phase', () {
     final monitor = ProgressMonitor();
     for (var step = 0; step < 57; step++) {

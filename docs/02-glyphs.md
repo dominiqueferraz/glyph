@@ -25,7 +25,7 @@ Absorb and release are readable names for transfers into and out of Pip. Retaini
 |---|---|
 | Heat flammable material ahead | Pip gives heat to the first flammable obstruction on the intended route within reach, up to ignition. |
 | Heat nearby flammable material | Split one pulse across all visible flammable cells in the 3×3 square centred on Pip’s cell. |
-| Take heat · Hot · Ahead | The nearest visible material in reach with stored heat gives heat to Pip, up to capacity. |
+| Take heat · Hot · Ahead | The next obstruction gives stored heat to Pip if it is Hot and in reach, up to capacity. |
 | Transfer heat · Hot → Liquid | Draw from a Hot cell anywhere in the room and heat liquid within reach. |
 | Transfer heat · Liquid → Meltable | Draw only from liquid with available heat. If the pool is cold, skip even when a hot seam is present. |
 | Heat the brittle barrier | Pip gives heat to the first solid brittle obstruction ahead. Remains valid while it softens and still qualifies. |
@@ -41,7 +41,7 @@ Use the world at the start of the spell interval. Compute Pip's intended path be
 
 1. Treat each cell as an independent candidate. Even adjacent cells of the same material have their own heat, phase and capacity.
 2. Match Flammable, Liquid, Meltable or Hot. Give and Transfer need room in the selected cell. Take needs stored heat in an intact cell and room in Pip. Ignited fuel, released glass, dry basins, chemical energy and heat carried off in vapour are unavailable.
-3. **Ahead** selects the next obstruction on Pip’s route if its exposed surface is within 1.5 cells. When the target is **Hot**, Ahead selects the nearest eligible visible face within that range, including beside the route. **Nearby** checks Pip’s current cell and all eight neighbours, including diagonals. Use the cell containing Pip’s centre at the start of the pulse.
+3. **Ahead** selects the next obstruction on Pip’s route if its exposed surface is within 1.5 cells. This applies to every property, including **Hot**. When the aligned square has boiled its share, continue along that same flooded obstruction, nearest square first. Check reach and sight for each face. When the way opens, Ahead stops acting on that obstruction. **Nearby** checks Pip’s current cell and all eight neighbours, including diagonals. Use the cell containing Pip’s centre at the start of the pulse.
 4. Require a clear line from Pip to the target. For Take, this is the cell supplying Pip. Two solid sides close a diagonal corner.
 5. **Give heat** spends Pip’s heat. **Take heat** moves heat from the selection into Pip. **Transfer heat** bypasses Pip’s reserve. Find a cell with the chosen source property and usable heat anywhere in the room. Prefer cells that do not also match the target property. This keeps the first warm drop from diverting heat from its neighbours while another supply is available. Within each group choose the nearest face to Pip, breaking ties in simulation order. Remove the donor from the recipients. If no distinct pair exists, skip without changing either store.
 6. Split the pulse equally across eligible selected cells. Give and Transfer divide up to 4 available heat and cap each share by the recipient’s spare capacity. Take divides up to 4 units of free space in Pip and caps each share by the selected cell’s available heat. Distribute indivisible remainders in cell order so shares differ by at most one quantum before capacity limits. Only delivered heat leaves a source. Recheck the candidates on the next beat.
@@ -52,7 +52,7 @@ Use the world at the start of the spell interval. Compute Pip's intended path be
 
 **The Siphon.** Each lava cell has 30 heat. Water needs 4 heat per cell to warm up and 16 more to evaporate. The hotter lava cell replenishes its cooler neighbour. The water stays level across all three cells as it boils away or refills. Ahead heats one cell at a time. If the first evaporates its share of the water while the way is still flooded, Ahead continues at the closest visible cell in the same pool within reach. Nearby can keep heating its recipients after the passage opens. With Glyph lines enabled, show the square as it was on that beat, highlight the actual donor and outline each recipient.
 
-Glyphs contain no cell references. The interpreter scans the current surroundings on each beat. If a required source or recipient is missing, another glyph may work immediately. A quiet scan cannot end a level by itself. Repeating the same physical state with the same cursor and clock phase ends an unchanging attempt as blocked or a recurring sequence as a loop.
+Glyphs contain no cell references. The interpreter scans the current surroundings on each beat. If a required source or recipient is missing, another glyph may work immediately. A quiet scan cannot end a level by itself. Check the first barrier on release. After two quiet beats (0.4 simulated seconds), recheck the route and all possible heat sources. Allow travel into reach and pending changes that could enable a transfer. An unavoidable barrier with no possible heat supply can end the attempt even during recovery. Repeating the same physical state with the same cursor and clock phase ends an unchanging attempt as blocked or a recurring sequence as a loop.
 
 ### What happens when the world changes
 
@@ -76,7 +76,7 @@ A program has an ordered list of slots, a cursor and, during a pulse, one active
 | Paused | Player pauses or app loses focus | Freeze simulation time. A committed pulse stays paid. |
 | Finished | Escape or loss | End links, preserve facts and stop all clocks. |
 
-An empty sequence stays quiet. The clock also runs when nothing matches. A failed scan never drains resources and never stalls motion. Repeating a rule in two occupied slots gives it more opportunities when several rules compete. That is a legitimate use of program space.
+An empty program cannot open a closed gate. A program that could work later stays active while Pip moves. A failed scan never drains resources and never stalls motion. Repeating a rule in two occupied slots gives it more opportunities when several rules compete. That is a legitimate use of program space.
 
 ### A worked second
 

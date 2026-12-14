@@ -64,10 +64,11 @@ class LavaBubbles extends CustomPainter {
 /// Draw the actual free surface and clip the bands and bubbles to the bed.
 /// All lengths are measured in cells, independent of how much liquid remains.
 class PoolPainter extends CustomPainter {
-  PoolPainter(this.depth, this.time, this.boiling, this.hits, this.column);
+  PoolPainter(this.depth, this.time, this.intensity, this.hits, this.column);
   final double depth, time;
   final int column;
-  final bool boiling;
+  final double intensity;
+  bool get boiling => intensity > 0;
   final List<SurfaceImpact> hits;
 
   @override
@@ -87,7 +88,10 @@ class PoolPainter extends CustomPainter {
           .013 * math.sin(11 * worldX - time * 3.6 + offset * 3) +
           .008 * math.cos(21 * worldX + time * 5);
       final boil = boiling
-          ? .018 * math.sin(math.pi * x) * math.sin(worldX * 34 + time * 11)
+          ? intensity *
+                .018 *
+                math.sin(math.pi * x) *
+                math.sin(worldX * 34 + time * 11)
           : 0;
       var ripple = 0.0;
       if (offset < .1) {
@@ -97,14 +101,16 @@ class PoolPainter extends CustomPainter {
           final distance = (worldX - hit.x).abs();
           final wave = distance - 1.35 * age;
           if (wave.abs() > .38) continue;
-          final amplitude = hit.returned == 0 ? .084 : .042;
+          final amplitude = hit.amplitude;
           ripple +=
               amplitude *
               math.cos(wave * 21) *
               math.exp(-32 * wave * wave - 3.8 * age);
         }
       }
-      return top + offset + (swell + boil + ripple) * math.min(1, depth * 6);
+      return top +
+          offset +
+          (swell + boil + ripple.clamp(-.1, .1)) * math.min(1, depth * 6);
     }
 
     Path wave(double offset) {
@@ -151,20 +157,21 @@ class PoolPainter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTWH(0, top, width, depth),
         paint
-          ..shader = ui.Gradient.radial(Offset(0, top + .12), .9, const [
-            Color(0xccffb851),
-            Color(0x00fcc473),
+          ..shader = ui.Gradient.radial(Offset(0, top + .12), .9, [
+            const Color(0xffffb851).withValues(alpha: .8 * intensity),
+            const Color(0x00fcc473),
           ]),
       );
     }
     paint
       ..shader = null
       ..style = PaintingStyle.stroke;
-    for (int i = 0; i < (boiling ? 38 : 10); i++) {
+    for (int i = 0; i < (10 + (28 * intensity).round()); i++) {
       final progress =
           (column * .237 +
               i * .367 +
-              time * (boiling ? .67 + .13 * (i % 5) : .11 + .028 * (i % 3))) %
+              time *
+                  (.11 + .028 * (i % 3) + intensity * (.56 + .13 * (i % 5)))) %
           1;
       final x =
           .06 + (i * .713) % (width - .12) + .035 * math.sin(9 * progress + i);
@@ -223,7 +230,7 @@ class PoolPainter extends CustomPainter {
   bool shouldRepaint(PoolPainter old) =>
       old.depth != depth ||
       old.time != time ||
-      old.boiling != boiling ||
+      old.intensity != intensity ||
       old.column != column;
 }
 
@@ -461,6 +468,16 @@ double _released(Condensate p, double time) {
   return Curves.easeInOut.transform(phase.clamp(0.0, 1.0));
 }
 
+/// One interpolated pose for the shader, inspector and hit testing.
+extension RunoffPose on Runoff {
+  double heightAt(double blend) => ui.lerpDouble(previousY, y, blend)!;
+  double radiusAt(double sample) =>
+      radius *
+      Curves.easeOut.transform(
+        ((sample - releasedAt) / (.14 * HeatEngine.hz)).clamp(0.0, 1.0),
+      );
+}
+
 /// Evaluate one smooth surface per softening body. Each droplet begins in
 /// contact with the sheet before the connecting neck pinches off.
 class FlowPainter extends CustomPainter {
@@ -520,12 +537,9 @@ class FlowPainter extends CustomPainter {
         if (drop.submergedAt case final start?) {
           cooling[i] = ((t - start / HeatEngine.hz) * 3.5).clamp(0.0, 1.0);
         }
-        final dy = ui.lerpDouble(drop.previousY, drop.y, blend)! - y;
+        final dy = drop.heightAt(blend) - y;
         bottom = math.max(bottom, dy + .4);
-        final born = Curves.easeOut.transform(
-          ((sample - drop.releasedAt) / (.14 * HeatEngine.hz)).clamp(0.0, 1.0),
-        );
-        coords.addAll([drop.x - px, dy, drop.radius * born]);
+        coords.addAll([drop.x - px, dy, drop.radiusAt(sample)]);
       }
       if (landed != null && !contact) bottom = f!.y.ceil() - y;
       _shade(

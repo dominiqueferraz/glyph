@@ -2,7 +2,7 @@ part of 'engine.dart';
 
 enum Phase { vapour, bead, falling }
 
-enum _Surface { air, cold, hot, outlet }
+enum _Surface { air, solid, outlet }
 
 typedef AirCell = ({int column, int row});
 
@@ -66,12 +66,26 @@ extension Humidity on HeatEngine {
       ? moistureOf(item) > 0
       : property == Property.hot
       ? item is ThermalCell && item.inPlace && item.heat > 0
-      : item is Body && item.property == property;
+      : item is Body && item.inPlace && item.property == property;
 }
 
 /// Recent contacts with a free surface. Only condensate restores volume.
 class SurfaceImpact {
-  const SurfaceImpact(this.pool, this.x, this.step, this.returned);
+  const SurfaceImpact(
+    this.pool,
+    this.x,
+    this.step,
+    this.returned, {
+    this.speed = 1,
+    this.radius = 0,
+  });
+  final double speed, radius;
+  double get amplitude {
+    final size = returned == 0 ? radius * radius / .01 : volume * 16;
+    return (returned == 0 ? .084 : .042) *
+        math.sqrt((size * speed / 3).clamp(0.0, 1.5));
+  }
+
   final Body pool;
   final double x;
   final int step, returned;
@@ -92,6 +106,7 @@ class Condensate {
   double y, vy;
   late double previousY = y;
   int hold;
+  int contactSteps = 0;
   Phase phase = Phase.vapour;
   int? condensedAt;
   // The painter can replay the release even after the parcel moves on.
@@ -172,36 +187,47 @@ extension _Phases on HeatEngine {
     return (1 - distance / reach2) * heat / capacity;
   }
 
-  void _warmCondensate() {
-    if (mist.isEmpty) return;
-    // Plan the whole exposure first so every parcel sees the same Pip.
-    // A warm support can release its stored condensation heat directly.
-    final portions = <(Condensate, int, int)>[];
-    var requested = 0;
-    for (final p in mist) {
-      if (p.phase == Phase.vapour) continue;
-      final face = bodies.where(p.onSurface).firstOrNull;
-      final warmth = face == null ? 0.0 : face.received / face.heatLimit;
-      final fromSurface = math.min(
-        p.latent,
-        (p.originalLatent * warmth).round(),
-      );
-      final fromPip = math.min(
-        p.latent - fromSurface,
-        (2 * p.originalLatent * _radiance(p, face)).round(),
-      );
-      if (fromSurface + fromPip == 0) continue;
-      portions.add((p, fromSurface, fromPip));
-      requested += (fromPip + 7) ~/ 8;
+  // Round cumulative shares only at their boundaries. Splitting an
+  // exposure into more parcels cannot multiply the price or lose a tail.
+  List<int> _shares(List<double> weights, {int? limit}) {
+    final requested = weights.fold(0.0, (sum, w) => sum + w);
+    final total = math.min(requested.round(), limit ?? requested.round());
+    if (total == 0) return List.filled(weights.length, 0);
+    final scale = limit != null && requested > limit ? limit / requested : 1.0;
+    var sum = 0.0, assigned = 0;
+    final portions = <int>[];
+    for (final weight in weights) {
+      sum += weight;
+      final next = (sum * scale).round();
+      final part = next - assigned;
+      assigned = next;
+      portions.add(part);
     }
-    final available = remaining;
-    for (final (p, surface, share) in portions) {
-      final paid = requested > available
-          ? share * available ~/ (8 * requested)
-          : (share + 7) ~/ 8;
-      final amount = surface + math.min<int>(share, paid * 8);
+    return portions;
+  }
+
+  void _warmCondensate() {
+    final drops = mist.where((p) => p.phase != Phase.vapour).toList();
+    if (drops.isEmpty) return;
+    final surfaces = <double>[], radiation = <double>[];
+    for (final p in drops) {
+      final face = bodies.where(p.onSurface).firstOrNull;
+      final warmth = face == null ? 0.0 : face.heat / face.heatLimit;
+      surfaces.add(math.min(p.latent.toDouble(), p.originalLatent * warmth));
+      radiation.add(2 * p.originalLatent * _radiance(p, face));
+    }
+    final released = _shares(surfaces);
+    final fromPip = _shares([
+      for (final (i, p) in drops.indexed)
+        math.min(radiation[i], (p.latent - released[i]).toDouble()),
+    ], limit: remaining * 8);
+    var supplied = 0;
+    for (final (i, p) in drops.indexed) {
+      final amount = released[i] + fromPip[i];
       if (amount == 0) continue;
-      _releaseWater(p, amount, paid);
+      final previous = (supplied + 7) ~/ 8;
+      supplied += fromPip[i];
+      _releaseWater(p, amount, (supplied + 7) ~/ 8 - previous);
     }
   }
 
@@ -221,6 +247,7 @@ extension _Phases on HeatEngine {
     steam.evaporation = (step: step, y: p.y);
     steam.phase = Phase.vapour;
     steam.vy = 0;
+    steam.contactSteps = 0;
   }
 
   void _applyHeat(Map<Body, int> changes) {
@@ -235,14 +262,20 @@ extension _Phases on HeatEngine {
     // Its condensation heat is still in the wall. A pulse can free up to
     // eight times its own energy from that store, shared across the film.
     for (final body in released.keys) {
-      if (body.property != Property.meltable || mist.isEmpty) continue;
+      if (mist.isEmpty) continue;
       final film = mist.where((p) => p.onSurface(body)).toList();
-      final held = film.fold<int>(0, (total, p) => total + p.latent);
-      if (held == 0) continue;
-      final unlocked = math.min(held, 8 * changes[body]!);
-      for (final p in film) {
-        final amount = p.latent * unlocked ~/ held;
-        if (amount > 0) _releaseWater(p, amount, 0);
+      final portions = _shares([
+        for (final p in film) p.latent.toDouble(),
+      ], limit: 8 * changes[body]!);
+      for (final (i, p) in film.indexed) {
+        if (portions[i] > 0) _releaseWater(p, portions[i], 0);
+      }
+    }
+    // Once the entire connected bed dries there is no water to own
+    // sensible heat. Keep that energy in the rock, outside glyph reach.
+    for (final b in bodies) {
+      if (b.property == Property.liquid && b.gap == 1 && b.heat > 0) {
+        b.bedHeat += b.heat;
       }
     }
     released.forEach(_phaseChange);
@@ -295,21 +328,44 @@ extension _Phases on HeatEngine {
     if (y <= 0) {
       return col >= exitLeft && col < exitRight
           ? _Surface.outlet
-          : _Surface.cold;
+          : _Surface.solid;
     }
     final row = y.floor();
-    if (walls[row][col]) return _Surface.cold;
-    for (final b in bodies) {
-      if (b.solid &&
-          b.row == row &&
-          col >= b.column &&
-          col < b.column + b.width) {
-        return b.property == Property.meltable && b.received > 0
-            ? _Surface.hot
-            : _Surface.cold;
-      }
+    if (walls[row][col] ||
+        bodies.any(
+          (b) =>
+              b.solid &&
+              b.row == row &&
+              col >= b.column &&
+              col < b.column + b.width,
+        )) {
+      return _Surface.solid;
     }
     return _Surface.air;
+  }
+
+  // Below equilibrium a warmer support slows cooling. Once heat input
+  // balances losses the parcel stays gaseous until the support cools.
+  bool _keepsVapour(Condensate p, int row, bool pipPresent) {
+    final face = bodies
+        .where(
+          (b) =>
+              b.solid &&
+              b.row == row &&
+              p.x >= b.column &&
+              p.x < b.column + b.width,
+        )
+        .firstOrNull;
+    final warmth = face == null ? 0.0 : face.heat / face.heatLimit;
+    final radiant = p.evaporation != null && pipPresent
+        ? _radiance(p, null)
+        : 0.0;
+    final support = 16 * (warmth + radiant);
+    if (support >= 1) return true;
+    final delay = (support * HeatEngine.hz).round();
+    if (p.contactSteps >= delay) return false;
+    p.contactSteps++;
+    return true;
   }
 
   void _moveFluids() {
@@ -319,6 +375,7 @@ extension _Phases on HeatEngine {
     final pipPresent = outcome == null;
     impacts.removeWhere((hit) => now - hit.step >= HeatEngine.hz);
     final returns = <Body, int>{};
+    final landings = <(Body, double), (int, double)>{};
     mist.removeWhere((p) {
       p.previousY = p.y;
       final col = p.x.floor();
@@ -329,15 +386,11 @@ extension _Phases on HeatEngine {
             case _Surface.air:
               p.vy = p.rise;
               p.y = next;
-            case _Surface.hot:
-              // Vapour stays gaseous until the passage opens.
-              p.vy = 0;
-            case _Surface.cold:
-              // A nearby flame keeps the exposed face warm. A cold rock
-              // can collect the same water again once Pip moves away.
-              if (p.evaporation != null &&
-                  ((pipPresent && _radiance(p, null) > 0) ||
-                      now - p.evaporation!.step < HeatEngine.beat)) {
+              p.contactSteps = 0;
+            case _Surface.solid:
+              if (_keepsVapour(p, (next - .08).floor(), pipPresent) ||
+                  p.evaporation != null &&
+                      now - p.evaporation!.step < HeatEngine.beat) {
                 p.vy = 0;
                 break;
               }
@@ -357,7 +410,7 @@ extension _Phases on HeatEngine {
           final surface = _overhead(p.y - .08, col);
           if (surface == _Surface.air ||
               surface == _Surface.outlet ||
-              (surface == _Surface.cold && --p.hold <= 0)) {
+              (surface == _Surface.solid && --p.hold <= 0)) {
             p.phase = Phase.falling;
           }
         case Phase.falling:
@@ -365,12 +418,22 @@ extension _Phases on HeatEngine {
           p.y += p.vy * dt;
           final body = p.parent;
           if (p.y >= body.row + body.gap) {
-            impacts.add(SurfaceImpact(body, p.x, nextStep, p.latent));
+            final key = (body, p.x);
+            final (mass, momentum) = landings[key] ?? (0, 0.0);
+            landings[key] = (mass + p.latent, momentum + p.latent * p.vy);
             returns[body] = (returns[body] ?? 0) + p.latent;
             return true;
           }
       }
       return false;
+    });
+
+    // Simultaneous pieces of one drop produce a single wave.
+    landings.forEach((key, value) {
+      final (mass, momentum) = value;
+      impacts.add(
+        SurfaceImpact(key.$1, key.$2, nextStep, mass, speed: momentum / mass),
+      );
     });
 
     // Resolve contacts against one snapshot. A second hit sees Pip's
@@ -393,7 +456,16 @@ extension _Phases on HeatEngine {
                 next + drop.radius >= pool.row + pool.gap &&
                 drop.y < pool.bottom) {
               drop.submergedAt = nextStep;
-              impacts.add(SurfaceImpact(pool, drop.x, nextStep, 0));
+              impacts.add(
+                SurfaceImpact(
+                  pool,
+                  drop.x,
+                  nextStep,
+                  0,
+                  speed: drop.vy,
+                  radius: drop.radius,
+                ),
+              );
               break;
             }
           }
@@ -467,6 +539,13 @@ extension _Phases on HeatEngine {
     if (returns.isNotEmpty) {
       final open = returns.keys.where((b) => b.passable).toList();
       returns.forEach((body, heat) => body.returned += heat);
+      // Each returning volume takes only its share of the bed's heat.
+      for (final b in bodies) {
+        if (b.bedHeat <= 0) continue;
+        final room = math.max(0, (b.warmup * (1 - b.gap)).floor() - b.heat);
+        final gain = math.min(room, b.bedHeat);
+        b.bedHeat -= gain;
+      }
       if (pipPresent && open.any((b) => !b.passable)) _replan();
     }
   }

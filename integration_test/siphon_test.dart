@@ -126,12 +126,12 @@ void main() {
     final initial = neighbour.received;
     expect(initial, lessThan(neighbour.warmup));
     await until(3001);
-    expect(neighbour.received, greaterThan(initial));
-    expect(neighbour.softnessAt(1), inExclusiveRange(0, .25));
+    expect(neighbour.received, initial);
+    expect(neighbour.softnessAt(1), 0);
     expect(neighbour.solid, isTrue);
     await capture('passing');
     await finish(Outcome.escaped);
-    expect(run().heat.round(), 16);
+    expect(run().heat.round(), 23);
     await capture('win');
     await tap(find.text('Retry'));
     await tap(find.text('1×'));
@@ -178,7 +178,7 @@ void main() {
       await tester.pump();
     }
     await finish(Outcome.escaped);
-    expect(run().heat.round(), 16);
+    expect(run().heat.round(), 23);
     await tap(find.text('Levels'));
     await tap(find.text(Level.firstLight.title));
     await tap(find.bySemanticsLabel(RegExp('Edit glyph')));

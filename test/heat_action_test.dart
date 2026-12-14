@@ -261,7 +261,7 @@ void main() {
     expect(run.active, isNull);
   });
 
-  test('Ahead takes only from the nearest visible lava in reach', () {
+  test('Ahead takes heat only from a Hot obstruction', () {
     final blocked = HeatSource(0, 2, supply: 30);
     final right = HeatSource(2, 1, supply: 30);
     final far = HeatSource(3, 4, supply: 30);
@@ -272,7 +272,13 @@ void main() {
     run.walls[1][0] = true;
     run.walls[2][1] = true;
     beat(run);
-    expect(run.transfers, {right: -4 * quanta});
+    expect(run.transfers, isEmpty);
+    expect(right.supplied, 0);
+    final pane = Body(1, 0, property: Property.meltable, heatLimit: 16)
+      ..received = 5 * quanta;
+    final ahead = scene(run.program, bodies: [pane]);
+    beat(ahead);
+    expect(ahead.transfers, {pane: -4 * quanta});
     expect(blocked.supplied, 0);
     expect(far.supplied, 0);
   });

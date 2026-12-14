@@ -36,13 +36,13 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 ##P.#
 ~~~
 
-The [playable shaft](../lib/shaft.dart) uses seed 17. The slot starts empty and accepts every target. Only the flammable target matches the timber. Combine the vertical wave of **Give heat** and the three peaks of **Flammable** with a reach stroke. The arch focuses it ahead. A single ring shares it nearby. Ahead first fires at 5.4 seconds. Nearby first reaches all three timbers at 5.8 seconds.
+The [playable shaft](../lib/shaft.dart) uses seed 17. The slot starts empty and accepts every target. At the start only Flammable matches the timber. A warmed timber also qualifies as Hot until ignition. Combine the vertical wave of **Give heat** and the three peaks of **Flammable** with a reach stroke. The arch focuses it ahead. A single ring shares it nearby. Ahead first fires at 5.4 seconds. Nearby first reaches all three timbers at 5.8 seconds.
 
 **Focused escape.** Five pulses deliver 18.9 heat to the centre. Each neighbour draws 3.45 heat through its shared edge. The centre reaches 12 heat and ignites on tick 31 at 6.2 seconds. The timber weighs 42 times as much as Pip. It sheds 24 batches of smoke and ash over 1.2 seconds. The coarse 10% residue pushes Pip back about 1.7 cells before it parts around the core. Twelve grains settle on the left ledge and twelve on the floor. Each pile holds 2.1 mass and 1.8 heat. Pip recovers 4.605 heat during the climb, clears the opening with 9.705 heat and leaves both side blocks intact.
 
 **Shared loss.** Six pulses divide 24 heat equally. Pip automatically recovers 3 heat every 5 seconds after the first pulse. On tick 35 at 7 seconds a seventh pulse spends the remaining 0.72. Each timber holds 8.24 of the 12 heat needed for ignition. Pip goes out. In debug mode, close the dialog and tap a block to check its heat.
 
-**Empty slot.** Pip brakes at the centre of the open cell directly below the middle timber, without contact or rebound. All 24 heat remains. Once a full scheduling cycle passes without change, the attempt fails and offers **Edit glyph**.
+**Empty slot.** The timber cannot ignite without a source of heat. **Path blocked** appears immediately on release and offers **Edit glyph**. Pip stays at the start with all 24 heat.
 
 
 ## 02 · The Siphon
@@ -64,14 +64,14 @@ The [room](../lib/shaft.dart) uses seed 83. Both basins sit on the cavern floor.
 
 **Transfer heat · Hot → Liquid.** Each water cell needs 4 heat to warm up, then up to 16 to evaporate. Each lava cell starts with 30 heat. The closest one with heat left supplies the pulse at any distance. The hotter left cell replenishes the right cell as the glyph draws from it. After the last draw the reserves settle within one indivisible quantum of each other. **Ahead** heats the left cell and then the middle one until the shared surface falls far enough for Pip to pass. **Nearby** continues to draw heat during the crossing and leaves a thin layer of water. Drops on cold rock fall back into the pool. Pip’s warmth evaporates the film beneath the pane, making the surrounding air **Wet**. Vapour escapes through the opening once the pane falls.
 
-**Give heat · Meltable.** Pip gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Pip. It pulls Pip down about 2.4 cells before Pip recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Pip as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. As Pip crosses the opening, the active glyph sends a weaker pulse to the exposed side of the intact pane. This leaves it slightly soft and still in place. **Nearby** divides one pulse among all matching surfaces in reach.
+**Give heat · Meltable.** Pip gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Pip. It pulls Pip down about 2.4 cells before Pip recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Pip as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
 | Liquid | Meltable | Lava heat left | Passage at crossing and pane left | Pip heat after evaporation and recovery |
 |---|---|---:|---|---:|
-| Ahead | Ahead | 21.33 | Shallow water, one pane intact | 16.46 |
-| Nearby | Ahead | 1.29 | Thin layer, one pane intact | 16.43 |
+| Ahead | Ahead | 21.33 | Shallow water, one pane intact | 23.13 |
+| Nearby | Ahead | 1.29 | Thin layer, one pane intact | 23.09 |
 | Ahead | Nearby | 21.33 | Shallow water, both panes gone | 9.50 |
-| Nearby | Nearby | 1.29 | Thin layer, both panes gone | 8.48 |
+| Nearby | Nearby | 1.29 | Thin layer, both panes gone | 8.49 |
 
 The table rounds heat to two decimal places. Ahead draws about 38.67 heat. Only the left and middle water cells receive glyph pulses. The right one warms by contact. All three cells are about 40% full as Pip crosses. Nearby draws about 58.71 heat. The water keeps dropping as the right cell enters reach. Drops raise the whole surface behind Pip. Both the pool and the glass need heat for an escape.
 
@@ -80,9 +80,9 @@ The table rounds heat to two decimal places. Ahead draws about 38.67 heat. Only 
 | Water reach | Glass reach | Seconds to escape | Panes released | Pip heat left |
 |---|---|---:|---:|---:|
 | Ahead | Ahead | 57.43 | 1 | 59.87 |
-| Nearby | Ahead | 59.03 | 1 | 39.41 |
-| Ahead | Nearby | 59.83 | 2 | 60.83 |
-| Nearby | Nearby | 61.03 | 2 | 39.89 |
+| Nearby | Ahead | 57.23 | 1 | 38.28 |
+| Ahead | Nearby | 59.83 | 2 | 60.84 |
+| Nearby | Nearby | 59.63 | 2 | 39.01 |
 
 Measurements use the water glyph first and 120 physics steps per second. Test each route with the opposite slot order too. Changing **Hot** to **Liquid** restricts the donor to the water alone. A pool can run out of usable heat before the glass falls.
 

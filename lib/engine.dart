@@ -5,6 +5,7 @@ import 'progress.dart';
 part 'conduction.dart';
 part 'navigation.dart';
 part 'phases.dart';
+part 'stall.dart';
 
 enum Property {
   flammable,
@@ -57,6 +58,9 @@ class Body extends ThermalCell {
   double boundWater;
   int _received = 0, reacted = 0, returned = 0;
   int _vaporised = 0;
+  // The dry bed owns the warmth left behind when the last water leaves.
+  int bedHeat = 0;
+  int get evaporatedThisBeat => vaporised - (_previousVaporised ?? vaporised);
   int get vaporised => _vaporised;
   int get received => _received;
   int? _previousReceived, _previousVaporised;
@@ -76,7 +80,7 @@ class Body extends ThermalCell {
   }
 
   @override
-  int get heat => received - vaporised;
+  int get heat => received - vaporised - bedHeat;
   @override
   int get headroom => heatLimit + returned - received;
   @override
@@ -113,7 +117,7 @@ class Body extends ThermalCell {
     return (volume / basinWidth).clamp(0.0, 1.0);
   }
 
-  bool get evaporating => vaporised > (_previousVaporised ?? vaporised);
+  bool get evaporating => evaporatedThisBeat > 0;
   double get gap => property == Property.liquid ? surfaceGap() : 0;
   bool get passable => property == Property.liquid
       ? gap >= 2 * (HeatEngine.radius + .03)
@@ -264,7 +268,10 @@ class HeatEngine {
   // Signed from the selected cell’s perspective. The remote donor is separate.
   final transfers = <ThermalCell, int>{};
   int taken = 0;
-  var _progress = ProgressMonitor();
+  final _progress = ProgressMonitor();
+  int _restSteps = 0, _quietBeats = 0;
+  Body? blockedBy;
+  StallReason? stallReason;
   double x, y, vx = 0, velocity = 0;
   late double previousX = x, previousY = y;
   double exportedMass = 0, exportedEnergy = 0;
@@ -291,58 +298,60 @@ class HeatEngine {
       _legs.skip(_leg).map((l) => l.barrier).whereType<Body>().firstOrNull;
   bool get clear => obstacle == null && (_legs.isNotEmpty || y < 1);
 
-  // A contact uses the nearest exposed point. Sampling the open segment
-  // excludes the recipient face itself, including points on a wall edge.
+  // Intersect the open ray with cell interiors. Grazing a single corner
+  // is legal, but the diagonal between two closed faces is sealed.
   bool _visible(double tx, double ty, [ThermalCell? endpoint]) {
-    // A diagonal contact at a shared corner needs at least one open side.
-    if (endpoint != null &&
-        y >= 0 &&
-        (endpoint.column - x.floor()).abs() == 1 &&
-        (endpoint.row - y.floor()).abs() == 1) {
-      bool blocked(int col, int row) =>
-          walls[row][col] ||
-          bodies.any(
-            (b) =>
-                b.solid &&
-                b.row == row &&
-                col >= b.column &&
-                col < b.column + b.width,
-          );
-      if (blocked(endpoint.column, y.floor()) &&
+    bool blocked(int col, int row) =>
+        row >= 0 &&
+        row < walls.length &&
+        col >= 0 &&
+        col < walls[row].length &&
+        (walls[row][col] ||
+            bodies.any(
+              (b) =>
+                  b != endpoint &&
+                  b.solid &&
+                  b.row == row &&
+                  col >= b.column &&
+                  col < b.column + b.width,
+            ));
+    if (endpoint != null) {
+      final col = x.floor().clamp(
+        endpoint.column,
+        endpoint.column + endpoint.width - 1,
+      );
+      if ((col - x.floor()).abs() == 1 &&
+          (endpoint.row - y.floor()).abs() == 1 &&
+          blocked(col, y.floor()) &&
           blocked(x.floor(), endpoint.row)) {
         return false;
       }
     }
-    final dx = tx - x, dy = ty - y;
-    for (int i = 1; i < 32; i++) {
-      final px = x + dx * i / 32, py = y + dy * i / 32;
-      if (py >= 0 &&
-          py < walls.length &&
-          px >= 0 &&
-          px < walls.first.length &&
-          walls[py.floor()][px.floor()]) {
-        return false;
+    // Split at every grid crossing. Each resulting interval lies in a
+    // single cell, however short the interval near a corner.
+    final cuts = [0.0, 1.0];
+    void split(double a, double b) {
+      for (int k = math.min(a, b).floor() + 1; k < math.max(a, b); k++) {
+        cuts.add((k - a) / (b - a));
       }
-      for (final b in bodies) {
-        if (b != endpoint &&
-            b.solid &&
-            px > b.column &&
-            px < b.column + b.width &&
-            py > b.row &&
-            py < b.bottom) {
+    }
+
+    split(x, tx);
+    split(y, ty);
+    cuts.sort();
+    for (var i = 1; i < cuts.length; i++) {
+      final t = (cuts[i] + cuts[i - 1]) / 2;
+      final col = (x + (tx - x) * t).floor(), row = (y + (ty - y) * t).floor();
+      if (cuts[i] == cuts[i - 1]) {
+        if (blocked(col - (tx > x ? 1 : 0), row - (ty > y ? 0 : 1)) &&
+            blocked(col - (tx > x ? 0 : 1), row - (ty > y ? 1 : 0))) {
           return false;
         }
+      } else if (blocked(col, row)) {
+        return false;
       }
     }
     return true;
-  }
-
-  bool _inRange(Spell spell, int column, int row, double tx, double ty) {
-    if (spell == Spell.nearby) {
-      return (column - x.floor()).abs() <= 1 && (row - y.floor()).abs() <= 1;
-    }
-    final dx = tx - x, dy = ty - y;
-    return dx * dx + dy * dy <= reach * reach;
   }
 
   (double, double) _face(ThermalCell cell) => (
@@ -366,7 +375,7 @@ class HeatEngine {
       final alsoTarget = hasProperty(cell, rule.target);
       if (!overlap && alsoTarget) continue;
       final (tx, ty) = _face(cell);
-      final d = (tx - x) * (tx - x) + (ty - y) * (ty - y);
+      final d = _distanceSquared(tx, ty);
       if (alsoTarget != overlap || d < distance) {
         best = cell;
         overlap = alsoTarget;
@@ -376,95 +385,61 @@ class HeatEngine {
     return best;
   }
 
-  List<ThermalCell> _matches(Rule rule) {
-    if (rule.reach == Spell.empty) return [];
-    final matches = <ThermalCell>[];
-    final taking = rule.action == HeatAction.take;
-    if (rule.target == Property.hot) {
-      // A temperature property can match a face beside the route.
-      var nearest = double.infinity;
+  // Reach selects cells before either endpoint is filtered by property.
+  // A flooded passage is one obstruction made of independent squares.
+  Iterable<ThermalCell> _within(Spell reachMode) sync* {
+    if (reachMode == Spell.empty) return;
+    if (reachMode == Spell.nearby) {
+      final col = x.floor(), row = y.floor();
       for (final cell in _cells) {
-        if (!hasProperty(cell, rule.target)) continue;
-        if (!taking && (cell.headroom <= 0 || cell is Body && cell.boiled)) {
-          continue;
+        if (cell.column <= col + 1 &&
+            cell.column + cell.width > col - 1 &&
+            (cell.row - row).abs() <= 1) {
+          yield cell;
         }
-        final (tx, ty) = _face(cell);
-        if (!_inRange(rule.reach, cell.column, cell.row, tx, ty) ||
-            !_visible(tx, ty, cell)) {
-          continue;
-        }
-        if (rule.reach == Spell.ahead) {
-          final distance = (tx - x) * (tx - x) + (ty - y) * (ty - y);
-          if (distance >= nearest) continue;
-          nearest = distance;
-          matches.clear();
-        }
-        matches.add(cell);
       }
-      return matches;
+      return;
     }
-    Iterable<Body> candidates = bodies;
-    if (rule.reach == Spell.ahead) {
-      final first = obstacle;
-      if (first == null) return [];
-      // A cell can exhaust its share while the passage is still flooded.
-      candidates = first.boiled && !taking
-          ? (first.basin.toList()..sort(
-              (a, b) => (a.column - first.column).abs().compareTo(
-                (b.column - first.column).abs(),
-              ),
-            ))
-          : [first];
-    }
-    for (final b in candidates) {
-      if (!hasProperty(b, rule.target) || !b.inPlace) continue;
-      if (taking ? b.heat <= 0 : b.full || b.boiled) continue;
-      final (tx, ty) = _face(b);
-      if (_inRange(rule.reach, b.column, b.row, tx, ty) &&
-          _visible(tx, ty, b)) {
-        matches.add(b);
-        if (rule.reach == Spell.ahead) break;
+    final first = obstacle;
+    if (first == null) return;
+    yield first;
+    if (!first.boiled) return;
+    final rest = first.basin.where((cell) => cell != first).toList()
+      ..sort((a, b) {
+        final d = (a.column - first.column).abs().compareTo(
+          (b.column - first.column).abs(),
+        );
+        return d != 0 ? d : a.column.compareTo(b.column);
+      });
+    yield* rest;
+  }
+
+  List<ThermalCell> _matches(Rule rule) {
+    final matches = <ThermalCell>[];
+    for (final cell in _within(rule.reach)) {
+      final (tx, ty) = _face(cell);
+      if (rule.reach == Spell.ahead &&
+          _distanceSquared(tx, ty) > reach * reach) {
+        continue;
       }
+      if (!cell.inPlace ||
+          !hasProperty(cell, rule.target) ||
+          !_visible(tx, ty, cell)) {
+        continue;
+      }
+      if (rule.action == HeatAction.take
+          ? cell.heat <= 0
+          : cell.headroom <= 0 || cell is Body && cell.boiled) {
+        continue;
+      }
+      matches.add(cell);
+      if (rule.reach == Spell.ahead) break;
     }
     return matches;
   }
 
-  // As Pip crosses a released pane, only the edge of its old opening
-  // faces any remaining glass. The lateral pulse shares half the normal
-  // power, attenuated by distance to each visible edge.
-  Map<Body, int> _passingHeat(Rule rule) {
-    if (rule.reach != Spell.ahead ||
-        rule.target != Property.meltable ||
-        rule.action != HeatAction.give ||
-        speed == 0) {
-      return const {};
-    }
-    final column = x.floor(), row = y.floor();
-    if (!flows.any(
-      (f) =>
-          f.parent.row == row &&
-          column >= f.parent.column &&
-          column < f.parent.column + f.parent.width,
-    )) {
-      return const {};
-    }
-    final edges = <Body, double>{};
-    for (final b in bodies) {
-      if (b.row != row || !b.solid || !hasProperty(b, rule.target)) continue;
-      final tx = x.clamp(b.column, b.column + b.width).toDouble();
-      final distance = (tx - x).abs();
-      if (distance >= reach || !_visible(tx, y, b)) continue;
-      edges[b] = 1 - distance / reach;
-    }
-    final power = math.min(remaining, 2 * quanta);
-    return {
-      for (final entry in edges.entries)
-        entry.key: math.min(
-          entry.key.headroom,
-          (power * entry.value / edges.length).round(),
-        ),
-    };
-  }
+  double _distanceSquared(double tx, double ty) =>
+      (tx - x) * (tx - x) + (ty - y) * (ty - y);
 
   void _cast() {
     transfers.clear();
@@ -475,10 +450,6 @@ class HeatEngine {
       final index = (cursor + i) % program.length;
       final rule = program[index];
       final targets = _matches(rule);
-      final edge = targets.isEmpty ? _passingHeat(rule) : null;
-      if (edge != null) {
-        targets.addAll(edge.keys.where((b) => edge[b]! > 0));
-      }
       if (targets.isEmpty) continue;
       final source = rule.action == HeatAction.transfer
           ? _nearestSource(rule, targets)
@@ -501,7 +472,7 @@ class HeatEngine {
         if (share == 0) break;
         final delta = rule.action == HeatAction.take
             ? -math.min(share, cell.heat)
-            : math.min(share, edge?[cell] ?? cell.headroom);
+            : math.min(share, cell.headroom);
         transfers[cell] = delta;
         switch (cell) {
           case Body():
@@ -534,22 +505,67 @@ class HeatEngine {
     }
   }
 
-  Outcome? _checkProgress() {
-    // Alternating Give and Take can boil a pool in many small pulses.
-    // The cumulative vaporised amount only increases, so no snapshot
-    // from before this change can match again, even if a drop returns.
-    if (step % beat == 0 && bodies.any((b) => b.evaporating)) {
-      _progress = ProgressMonitor();
+  /// Check the first unavoidable barrier before starting the clock. This
+  /// never spends heat, moves Pip, or skips a viable approach to a target.
+  bool checkRelease() {
+    if (step != 0 ||
+        outcome != null ||
+        obstacle == null ||
+        _movingMaterial ||
+        speed != 0 ||
+        remaining == 0) {
+      return false;
     }
+    final barrier = _lockedBarrier();
+    if (barrier == null) return false;
+    outcome = _blocked(barrier);
+    return true;
+  }
+
+  Outcome _blocked(Body barrier) {
+    blockedBy = barrier;
+    stallReason = _reason(barrier);
+    return Outcome.stalled;
+  }
+
+  Outcome? _checkProgress() {
+    final boundary = step % beat == 0;
+    if (boundary) _quietBeats = active == null ? _quietBeats + 1 : 0;
+    final resting = speed == 0 && obstacle != null && !_movingMaterial;
+    _restSteps = resting ? _restSteps + 1 : 0;
+
+    // Two misses are a reason to check, never evidence on their own.
+    // During motion the next gate must be impossible even at point blank.
+    final quiet = boundary && _quietBeats >= 2;
+    final waiting =
+        resting && _restSteps > beat && (_restSteps - 1) % beat == 0;
+    if ((quiet || waiting) && obstacle != null && !_movingMaterial) {
+      final barrier = _lockedBarrier();
+      if (barrier != null) return _blocked(barrier);
+    }
+    // Every future schedule repeats on the cast boundary (24 is a
+    // multiple of the burn period). Never retain intermediate poses.
+    if (!boundary) return null;
+    if (bodies.any((b) => b.evaporating)) _progress.clear();
     final failure = _progress.observe(
-      phase: (step % beat, step % _burnPeriod, cursor),
+      phase: cursor,
+      changed: active != null,
       state: [
         (x, y, vx, velocity, remaining, _leg),
+        for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
         for (final source in sources) source.remaining,
         for (final b in bodies)
-          (b.received, b.vaporised, b.reacted, b.returned, b.boundWater),
+          (
+            b.received,
+            b.vaporised,
+            b.reacted,
+            b.returned,
+            b.boundWater,
+            b.bedHeat,
+          ),
         for (final p in mist)
           (
+            p.parent,
             p.x,
             p.y,
             p.vy,
@@ -560,11 +576,17 @@ class HeatEngine {
             p.originalLatent,
             p.evaporation?.y,
             p.spread(step),
+            p.contactSteps,
+            p.evaporation == null
+                ? null
+                : math.min(beat, step - p.evaporation!.step),
           ),
         for (final f in flows)
           (
+            f.parent,
             f.x,
             f.y,
+            f.impactOffset,
             f.speed,
             f.liquid,
             f.drain,
@@ -572,13 +594,20 @@ class HeatEngine {
             f.settled,
             f.returned,
           ),
+        for (final f in flows)
+          for (final d in f.rivulets)
+            (d.x, d.y, d.vy, d.radius, d.submergedAt != null),
         for (final p in particles)
-          (p.id, p.buoyant, p.x, p.y, p.vx, p.vy, p.touched),
+          (p.id, p.buoyant, p.x, p.y, p.vx, p.vy, p.touched, p.mass, p.energy),
         for (final pile in deposits.values)
           (pile.column, pile.row, pile.grains, pile.mass, pile.energy),
         (exportedMass, exportedEnergy),
       ],
     );
+    if (failure != null) {
+      blockedBy = obstacle;
+      stallReason = _reason(blockedBy);
+    }
     return switch (failure) {
       ProgressFailure.stalled => Outcome.stalled,
       ProgressFailure.loop => Outcome.loop,
@@ -615,6 +644,7 @@ class HeatEngine {
     previousX = x;
     previousY = y;
     _move();
+    _resolveMotion();
     _moveParcels();
     _moveFluids();
     step++;
@@ -648,6 +678,7 @@ class HeatEngine {
     } else {
       outcome = _checkProgress();
     }
+    if (outcome != null) _progress.clear();
   }
 
   // Brake before the next corner without crossing the waypoint.
@@ -715,15 +746,28 @@ class HeatEngine {
       final d = math.sqrt(dx * dx + dy * dy);
       if (outcome == null && d < radius + .03) {
         p.touched = true;
-        final nx = dx / d, ny = dy / d;
+        final rx = p.vx - vx, ry = p.vy - velocity;
+        final relative = math.sqrt(rx * rx + ry * ry);
+        // If both centres coincide, oppose the incoming relative motion.
+        final nx = d > 1e-12
+            ? dx / d
+            : relative > 1e-12
+            ? -rx / relative
+            : 0.0;
+        final ny = d > 1e-12
+            ? dy / d
+            : relative > 1e-12
+            ? -ry / relative
+            : -1.0;
         p.x = x + nx * (radius + .03);
         p.y = y + ny * (radius + .03);
-        final approach = p.vx * nx + (p.vy - velocity) * ny;
+        final approach = rx * nx + ry * ny;
         if (approach < 0) {
           final impulse = -1.04 * approach / (1 + p.mass);
           p.vx += impulse * nx;
           p.vy += impulse * ny;
           velocity -= impulse * ny * p.mass;
+          if (vx != 0) vx -= impulse * nx * p.mass;
         }
       }
       // Fall onto the first ledge under the grain. Never move a grain

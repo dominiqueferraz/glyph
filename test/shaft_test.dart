@@ -268,7 +268,7 @@ void main() {
           isTrue,
         );
         expect(run.outcome, Outcome.escaped);
-        expect(run.heat, closeTo(16.46, .01));
+        expect(run.heat, closeTo(23.13, .01));
       },
     );
 
@@ -399,8 +399,8 @@ void main() {
             run.heat,
             closeTo(
               glass == Spell.nearby
-                  ? (split ? 8.48 : 9.50)
-                  : (split ? 16.43 : 16.46),
+                  ? (split ? 8.49 : 9.50)
+                  : (split ? 23.09 : 23.13),
               .01,
             ),
           );
@@ -409,17 +409,13 @@ void main() {
     }
   });
 
-  test('empty climb brakes in the previous cell without touching the gate', () {
+  test('an empty program fails at release without moving or spending heat', () {
     final run = Attempt(Level.firstLight);
-    int? rested;
-    while (run.outcome == null && run.step < 8 * HeatEngine.hz) {
-      run.advance();
-      expect(run.y, greaterThanOrEqualTo(1.5));
-      expect(run.velocity, lessThanOrEqualTo(0));
-      if (run.velocity == 0) rested ??= run.step;
-    }
+    final initial = (run.x, run.y);
+    run.advance();
     expect(run.outcome, Outcome.stalled);
-    expect(run.step - rested!, HeatEngine.beat);
+    expect(run.step, 0);
+    expect((run.x, run.y), initial);
     expect(run.fuel.every((b) => b.received == 0), isTrue);
     expect(run.heat, Level.firstLight.startingHeat);
   });
@@ -428,12 +424,12 @@ void main() {
     final run = Attempt(Level.firstLight)
       ..y = HeatEngine.waitingY
       ..remaining -= quanta;
+    run.particles.add(Parcel(1, 2.5, 3, 0, 0, buoyant: false, mass: .175));
     for (var i = 0; i < HeatEngine.hz; i++) {
       run.advance();
     }
     expect(run.heat, 23.6);
     expect(run.outcome, isNull);
-    run.particles.add(Parcel(1, 2.5, 3, 0, 0, buoyant: false, mass: .175));
     for (var i = 0; i < HeatEngine.hz; i++) {
       run.advance();
     }
@@ -469,7 +465,9 @@ void main() {
   });
 
   test('recovery stops at capacity and cannot revive an extinguished Pip', () {
-    final run = Attempt(Level.firstLight)..remaining -= quanta;
+    final run = Attempt(Level.firstLight, [
+      glyph(Property.flammable, Spell.ahead),
+    ])..remaining -= quanta;
     for (int i = 0; i < 3 * HeatEngine.hz; i++) {
       run.advance();
       if (i == HeatEngine.hz - 1) expect(run.heat, 23.6);
@@ -648,7 +646,7 @@ void main() {
             ]);
           case Spell.empty:
             expect(run.outcome, Outcome.stalled);
-            expect(run.y, 1.5);
+            expect(run.y, 7.5);
             expect(run.velocity, 0);
             expect(run.heat, 24);
         }

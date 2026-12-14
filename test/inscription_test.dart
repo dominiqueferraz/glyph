@@ -192,6 +192,7 @@ void main() {
       expect(run.active, isNull);
     }
     expect(run.outcome, Outcome.stalled);
+    expect(run.step, 0);
     expect(run.heat, 24);
   });
 

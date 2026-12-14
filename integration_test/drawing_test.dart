@@ -198,9 +198,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 80));
     expect(ink(slot).highlight, 0);
     expect(room().attempt.active, isNull);
-    await tap(find.byTooltip('Pause'));
-    await tap(find.byTooltip('Retry'));
-    await tap(slot);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('couldn’t read'), findsOneWidget);
+    await tap(find.text('Edit glyph'));
     // Erase the stray horizontal stroke without disturbing the later ring.
     final padFinder = find.byType(DrawingPad);
     final before = ink(padFinder).lines;

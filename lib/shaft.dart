@@ -164,6 +164,12 @@ class Attempt extends HeatEngine {
         bodies: art.keys.toList(),
       );
 
+  @override
+  void advance() {
+    if (step == 0 && checkRelease()) return;
+    super.advance();
+  }
+
   final Level level;
   final Map<Body, Appearance> art;
   List<String> get grid => level.grid;

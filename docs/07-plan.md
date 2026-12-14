@@ -25,7 +25,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 **Playable now.** Both rooms use the same editor, heat budget rules and cyclic scan. First Light allows one slot. The Siphon allows two. Drawing, assembly, recovery, debug stepping, the returning water, wet films and falling glass arrived in the first playable build. Later milestones below describe experiments with that foundation. Read them as proposals. Changes to the rules still need approval.
 
-1. Release Pip with no mark in First Light. Check that Pip brakes in the last open square and the game offers an edit after the world stops changing.
+1. Release Pip with no mark in First Light. Check that the game explains the blocked timber and offers an edit before Pip moves.
 2. Compare the same Give heat mark with Ahead and Nearby. Follow one grain from the burning timber to its impact and resting place. A focused pulse opens the centre. The shared pulse costs Pip the last of its heat.
 3. In The Siphon, compare all four reach combinations for Hot → Liquid and Give heat to Meltable. Repeat with Give heat to Liquid and Hot → Meltable. Record the waterline, actual donors, remaining reserves, panes left standing and heat at escape.
 4. Check the two input methods with the same intended rule. Retry it, change one part and reopen the other room. Confirm each room keeps its own attempt for the session.

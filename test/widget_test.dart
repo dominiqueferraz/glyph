@@ -109,6 +109,21 @@ void main() {
       find.bySemanticsLabel(RegExp(r'^(Left|Middle|Right) water')),
       findsNWidgets(3),
     );
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    for (final label in [
+      'Assemble',
+      'Action',
+      'Give heat',
+      'Target',
+      'Liquid',
+      'Reach',
+      'Ahead',
+    ]) {
+      await tap(
+        find.descendant(of: find.byType(Editor), matching: find.text(label)),
+      );
+    }
+    await tap(find.byTooltip('Confirm spell'));
     await play(tester, 1);
     final second = game(tester);
     await tap(find.text(Level.siphon.title));
@@ -436,6 +451,55 @@ void main() {
     expect(tester.widget<Chamber>(find.byType(Chamber)).showLines, isFalse);
   });
 
+  testWidgets('after draining, only visible runoff selects the glass', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 680));
+    final run = Attempt(Level.siphon, const [
+      Inscription.assembled((
+        action: HeatAction.transfer,
+        source: Property.hot,
+        target: Property.liquid,
+        reach: Spell.ahead,
+      )),
+      Inscription.assembled((
+        action: HeatAction.give,
+        source: null,
+        target: Property.meltable,
+        reach: Spell.ahead,
+      )),
+    ]);
+    while (run.step < 2460 && run.outcome == null) {
+      run.advance();
+    }
+    final flow = run.flows.single;
+    expect(flow.drain, 1);
+    Object? selected;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Chamber(
+          attempt: run,
+          frame: 0,
+          blend: 1,
+          finishing: false,
+          showLines: true,
+          selected: flow.parent,
+          onSelect: (item) => selected = item,
+        ),
+      ),
+    );
+    final bounds = tester.getRect(find.byType(Chamber));
+    final view = ChamberView(bounds.size, run.grid.first.length);
+    await tester.tapAt(bounds.topLeft + view.position(flow.x, flow.y));
+    expect(selected, isNot(flow.parent));
+    for (final drop in flow.rivulets) {
+      selected = null;
+      await tester.tapAt(bounds.topLeft + view.position(drop.x, drop.y));
+      expect(selected, same(flow.parent));
+    }
+  });
+
   testWidgets('Pip stays centred in both Siphon openings', (tester) async {
     screen(tester, const Size(390, 640));
     for (final reach in [Spell.ahead, Spell.nearby]) {
@@ -446,7 +510,12 @@ void main() {
           target: Property.liquid,
           reach: reach,
         )),
-        const Inscription.empty(),
+        const Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.meltable,
+          reach: Spell.ahead,
+        )),
       ]);
       for (final x in [4.05, 4.5, 4.95]) {
         while (run.x < x &&
@@ -644,7 +713,7 @@ void main() {
     tester,
   ) async {
     screen(tester, const Size(320, 568));
-    await open(tester, compose: false);
+    await open(tester);
     await play(tester, 1);
     for (final label in ['2×', '4×', '¼×', '½×', '1×', '2×']) {
       final before = game(tester).step;
@@ -755,10 +824,15 @@ void main() {
 
   testWidgets('a stall keeps Pip lit and offers a fresh edit', (tester) async {
     await open(tester, compose: false);
-    await play(tester, 7);
-    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Release Pip'));
+    expect(game(tester).step, 0);
     expect(game(tester).outcome, Outcome.stalled);
-    expect(find.text('Pip’s path is blocked.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Path blocked'), findsOneWidget);
+    expect(
+      find.text('The timber blocks Pip. Add a glyph to open a path.'),
+      findsOneWidget,
+    );
     expect(find.byType(SpentPip), findsNothing);
     await tester.tap(find.text('Edit glyph'));
     await tester.pumpAndSettle();
