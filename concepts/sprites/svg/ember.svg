@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>ember</title>
+  <path fill="#807570" d="M60 69C27 42 88 41 60 9C104 30 58 47 87 63L94 40Q111 63 98 80Z"/>
+  <path fill="#352d2b" d="M33 93Q33 68 55 64L72 46L78 65Q92 72 104 59C128 99 100 131 70 131Q37 131 33 93Z"/>
+  <path fill="#c14418" d="M36 94L52 101L45 115L69 111L87 127Q68 137 45 122Z"/>
+  <path fill="#f88610" d="M49 111L72 107L76 121L67 114Z"/>
+  <path fill="none" stroke="#ffce51" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M58 89L64 91M81 91L87 89"/>
+  <circle fill="#e84b0a" cx="33" cy="49" r="4"/>
+  <circle fill="#e84b0a" cx="102" cy="23" r="3"/>
+</svg>

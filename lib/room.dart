@@ -1,0 +1,902 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+
+import 'cavern.dart';
+import 'chamber.dart';
+import 'shaft.dart';
+import 'glyph.dart';
+import 'inspection.dart';
+import 'settings.dart';
+
+extension on Outcome {
+  bool get needsEdit => this == Outcome.stalled || this == Outcome.loop;
+
+  String? get failure => switch (this) {
+    Outcome.stalled => 'Pip’s path is blocked.',
+    Outcome.loop => 'Pip is going in circles.',
+    Outcome.extinguished => 'Pip ran out of heat.',
+    Outcome.escaped => null,
+  };
+}
+
+class Room extends StatefulWidget {
+  const Room({
+    super.key,
+    required this.settings,
+    required this.initial,
+    required this.onAttempt,
+  });
+  final GameSettings settings;
+  final Attempt initial;
+  final ValueChanged<Attempt> onAttempt;
+  @override
+  State<Room> createState() => _RoomState();
+}
+
+class _RoomState extends State<Room>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  late final Ticker ticker = createTicker(tick);
+  late final AnimationController ending =
+      AnimationController(vsync: this, value: 1)..addListener(() {
+        // The flight animates only Pip. Leave the settled room untouched.
+        if (a.outcome != Outcome.escaped || !ending.isAnimating) {
+          setState(() {});
+        }
+      });
+  late Attempt a = widget.initial;
+  Duration previous = Duration.zero;
+  int remainder = 0;
+  Speed speed = Speed.normal;
+  Object? selected;
+  static const stepUnits = 4000000;
+  double get frame => remainder / stepUnits;
+  double get lastBeatMs => 800 / speed.quarters;
+  double get finalBeat =>
+      (ending.value * (lastBeatMs + 750) / lastBeatMs).clamp(0.0, 1.0);
+  bool get finishing => a.outcome == Outcome.extinguished && finalBeat < 1;
+
+  Future<void> openSettings() async {
+    pause();
+    await widget.settings.open(context);
+    if (!mounted) return;
+    setState(() => selected = widget.settings.debug ? selected ?? a : null);
+  }
+
+  void select(Object item) {
+    pause();
+    setState(() => selected = item);
+  }
+
+  void step(bool beat) {
+    if (a.outcome != null) return;
+    pause();
+    setState(() {
+      remainder = 0;
+      final count = beat ? HeatEngine.beat - a.step % HeatEngine.beat : 1;
+      for (var i = 0; i < count && a.outcome == null; i++) {
+        advance();
+      }
+    });
+    if (a.outcome != null) finish();
+  }
+
+  int? editing;
+  // Finish each pulse before the next beat, even on a repeated match.
+  // Wall time lets the last pulse fade if playback pauses mid-transfer.
+  late final flash = AnimationController(
+    vsync: this,
+    animationBehavior: AnimationBehavior.preserve,
+  )..addListener(() => setState(() {}));
+
+  void advance() {
+    a.advance();
+    if (a.step % HeatEngine.beat == 0 && a.active != null) {
+      final reduced = MediaQuery.disableAnimationsOf(context);
+      flash.duration = Duration(
+        milliseconds: reduced ? 380 : math.min(300, (lastBeatMs * .85).round()),
+      );
+      flash.reverse(from: 1);
+    }
+  }
+
+  double get highlight {
+    if (editing != null || a.active == null || flash.value == 0) return 0;
+    if (MediaQuery.disableAnimationsOf(context)) return 1;
+    return Curves.easeInOut.transform(flash.value);
+  }
+
+  bool get playing => ticker.isActive;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.settings.debug) selected = a;
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    flash.dispose();
+    ending.dispose();
+    ticker.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) pause();
+  }
+
+  void tick(Duration elapsed) {
+    final dt = (elapsed - previous).inMicroseconds;
+    previous = elapsed;
+    if (dt > 1000000) {
+      pause();
+      return;
+    }
+    remainder += dt * HeatEngine.hz * speed.quarters;
+    setState(() {
+      while (remainder >= stepUnits && a.outcome == null) {
+        advance();
+        remainder -= stepUnits;
+      }
+      if (a.outcome != null) ticker.stop();
+    });
+    if (a.outcome != null) finish(elapsedSteps: frame);
+  }
+
+  // Freeze all quantities at the outcome, including during the exit flight.
+  Future<void> finish({double elapsedSteps = 0}) async {
+    final outcome = a.outcome!;
+    ending.duration = switch (outcome) {
+      Outcome.escaped => Duration(
+        microseconds: (Chamber.flightSeconds * stepUnits / speed.quarters)
+            .round(),
+      ),
+      Outcome.extinguished => Duration(milliseconds: lastBeatMs.round() + 750),
+      Outcome.stalled || Outcome.loop => const Duration(milliseconds: 500),
+    };
+    // Playback renders one step behind the solver. Carry the part of this
+    // display frame beyond the last step into the flight, even at 4×.
+    final start = outcome == Outcome.escaped
+        ? (elapsedSteps / (Chamber.flightSeconds * HeatEngine.hz)).clamp(
+            0.0,
+            1.0,
+          )
+        : 0.0;
+    await ending.forward(from: start);
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    final replay = await showDialog<bool>(
+      context: context,
+      useSafeArea: false,
+      barrierColor: const Color(0x70201a19),
+      builder: (context) => _ResultDialog(outcome: outcome),
+    );
+    if (!mounted || replay == null) return;
+    final blank = a.instructions.indexOf(null);
+    reset();
+    if (!replay) {
+      back();
+    } else if (outcome.needsEdit) {
+      edit(blank < 0 ? 0 : blank);
+    }
+  }
+
+  void pause() {
+    if (playing) setState(() => ticker.stop());
+  }
+
+  void reset([Inscription? change]) {
+    pause();
+    setState(() {
+      remainder = 0;
+      flash.reset();
+      final marks = [...a.marks];
+      if (change != null) marks[editing!] = change;
+      a = Attempt(a.level, marks);
+      if (selected != null) selected = a;
+      widget.onAttempt(a);
+    });
+  }
+
+  void toggle() {
+    if (playing) return pause();
+    if (a.outcome != null) reset();
+    previous = Duration.zero;
+    setState(() {
+      ticker.start();
+    });
+  }
+
+  void edit(int index) {
+    pause();
+    setState(() => editing = index);
+  }
+
+  void close(Inscription? applied) {
+    if (applied != null && applied != a.marks[editing!]) reset(applied);
+    setState(() => editing = null);
+  }
+
+  void back() {
+    if (editing != null) return close(null);
+    pause();
+    Navigator.of(context).pop();
+  }
+
+  void inspectMeter(String title, String body) {
+    pause();
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: paper,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 14, 16, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(
+                        color: basalt,
+                        fontSize: 24,
+                        fontFamily: displayFont,
+                        fontFamilyFallback: ['serif'],
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    tooltip: 'Close',
+                    icon: const Icon(Icons.close, color: basalt),
+                  ),
+                ],
+              ),
+              Text(
+                body,
+                style: const TextStyle(
+                  fontSize: 17,
+                  height: 1.55,
+                  color: basalt,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget meter(String label, String detail, Widget icon) => Semantics(
+    label: label,
+    button: widget.settings.debug,
+    child: InkWell(
+      onTap: widget.settings.debug ? () => inspectMeter(label, detail) : null,
+      child: SizedBox(
+        width: 50,
+        height: 52,
+        child: Center(child: ExcludeSemantics(child: icon)),
+      ),
+    ),
+  );
+
+  // Paint the new number immediately, then settle the indicator in place.
+  // Key by the visible change, so fractional recovery never restarts it.
+  Widget pulse(Object value, Widget child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(value),
+      duration: const Duration(milliseconds: 155),
+      tween: Tween(begin: a.step == 0 ? 1 : 0, end: 1),
+      child: child,
+      builder: (context, t, child) {
+        final lift = math.sin(math.pi * t);
+        return Transform.scale(scale: 1 + .04 * lift * lift, child: child);
+      },
+    );
+  }
+
+  Widget header() {
+    final speed = a.speed;
+    final heat = amount(a.heat);
+    final recovery =
+        '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.level.capacity}';
+    final bars = speed < .03
+        ? 0
+        : speed < .4
+        ? 1
+        : speed < .82
+        ? 2
+        : 3;
+    return ControlBand(
+      top: true,
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: back,
+              child: Semantics(
+                button: true,
+                label: editing == null ? 'Back to levels' : 'Cancel changes',
+                child: ExcludeSemantics(
+                  child: Row(
+                    children: [
+                      const SizedBox.square(
+                        dimension: 48,
+                        child: Icon(Icons.arrow_back_rounded, color: paper),
+                      ),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            a.level.title,
+                            style: const TextStyle(
+                              fontFamily: displayFont,
+                              fontFamilyFallback: ['serif'],
+                              fontSize: 23,
+                              color: paper,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          meter(
+            'Heat · $heat',
+            '$recovery\n${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
+                '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
+                '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
+            pulse(
+              heat,
+              FittedBox(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 22,
+                      color: amber,
+                    ),
+                    Text(
+                      heat,
+                      style: const TextStyle(
+                        color: paper,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          meter(
+            'Momentum',
+            '${(speed * 100).round()}% of a cell per second${speed == 0
+                ? ''
+                : a.vx != 0
+                ? (a.vx > 0 ? ' right' : ' left')
+                : a.velocity < 0
+                ? ' upward'
+                : ' downward'}',
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  SizedBox(
+                    width: 11,
+                    child: OverflowBox(
+                      maxWidth: 24,
+                      child: TweenAnimationBuilder<double>(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : const Duration(milliseconds: 120),
+                        tween: Tween(end: i < bars ? 1 : 0),
+                        curve: Curves.easeOut,
+                        builder: (context, t, _) => Transform.translate(
+                          offset: Offset(1.5 * t, 0),
+                          child: Icon(
+                            Icons.chevron_right_rounded,
+                            size: 24,
+                            color: Color.lerp(
+                              const Color(0xff806f65),
+                              amber,
+                              t,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          meter(
+            'Cargo',
+            'Pip is carrying nothing.',
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Container(
+                    width: 10,
+                    height: 10,
+                    margin: const EdgeInsets.all(1.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: const Color(0xffb1dcd4),
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget glyphSlot(int index, Inscription mark, bool active) => Semantics(
+    button: true,
+    label:
+        'Edit glyph ${index + 1}. ${mark.ink == null ? mark.label : 'Drawing'}',
+    child: InkWell(
+      onTap: () => edit(index),
+      child: SizedBox(
+        width: a.marks.length == 1 ? ControlBand.slotWidth(context) : 52,
+        height: 66,
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    if (active && highlight > 0)
+                      BoxShadow(
+                        color: amber.withValues(alpha: .20 * highlight),
+                        blurRadius: 10,
+                      ),
+                  ],
+                ),
+                child: thumbnail(mark, active ? highlight : 0),
+              ),
+              const SizedBox(height: 3),
+              if (active && widget.settings.debug)
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: pulse(
+                      a.step ~/ HeatEngine.beat,
+                      Text(
+                        '${a.coreCost < 0
+                            ? '+'
+                            : a.donor == null
+                            ? '−'
+                            : '→'}${amount(a.pulseCost / quanta)}',
+                        style: const TextStyle(
+                          color: amber,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else if (!mark.isEmpty)
+                Transform.rotate(
+                  angle: math.pi / 4,
+                  child: const SizedBox.square(
+                    dimension: 6,
+                    child: ColoredBox(color: amber),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget footer() {
+    final active = a.transfers.isNotEmpty && (a.outcome == null || finishing);
+    final status = a.outcome == Outcome.escaped
+        ? 'Pip escaped.'
+        : a.outcome?.failure ?? '';
+    final action = playing
+        ? 'Pause'
+        : a.outcome != null
+        ? 'Play again'
+        : a.step == 0
+        ? 'Release Pip'
+        : 'Resume';
+    return ControlBand(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Semantics(
+            liveRegion: true,
+            label: status,
+            child: const SizedBox.shrink(),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ActionButton('Retry', Icons.replay_rounded, reset),
+                ActionButton('Settings', Icons.settings_outlined, openSettings),
+              ],
+            ),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (index, mark) in a.marks.indexed)
+                glyphSlot(
+                  index,
+                  mark,
+                  active && a.active == a.instructions[index],
+                ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  button: true,
+                  label: 'Playback speed, ${speed.label}',
+                  hint: 'Change to ${speed.next.label}',
+                  child: InkWell(
+                    onTap: () => setState(() => speed = speed.next),
+                    child: SizedBox.square(
+                      dimension: 48,
+                      child: Center(
+                        child: ExcludeSemantics(
+                          child: FittedBox(
+                            child: Text(
+                              speed.label,
+                              style: TextStyle(
+                                color: speed == Speed.normal ? paper : amber,
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                ActionButton(
+                  action,
+                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  toggle,
+                  primary: true,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inspected = switch (selected) {
+      Parcel(:final deposit?) => deposit,
+      _ => selected,
+    };
+    return PopScope(
+      canPop: editing == null,
+      onPopInvokedWithResult: (popped, result) {
+        if (!popped) close(null);
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          body: AbsorbPointer(
+            absorbing: ending.isAnimating,
+            child: SafeArea(
+              left: false,
+              right: false,
+              child: Stack(
+                children: [
+                  ExcludeSemantics(
+                    excluding: editing != null,
+                    child: Column(
+                      children: [
+                        IgnorePointer(
+                          ignoring: editing != null,
+                          child: header(),
+                        ),
+                        Expanded(
+                          child: IgnorePointer(
+                            ignoring: editing != null,
+                            child: Chamber(
+                              attempt: a,
+                              highlight: highlight,
+                              editing: editing != null,
+                              showLines: widget.settings.showLines,
+                              selected: inspected,
+                              onSelect: select,
+                              frame: finishing
+                                  ? finalBeat * HeatEngine.beat
+                                  : playing
+                                  ? frame
+                                  : 0,
+                              ending: ending.view,
+                              blend: playing ? frame : 1,
+                              finishing: finishing,
+                            ),
+                          ),
+                        ),
+                        if (inspected != null)
+                          Visibility(
+                            visible: editing == null,
+                            maintainSize: true,
+                            maintainState: true,
+                            maintainAnimation: true,
+                            child: SafeArea(
+                              child: Inspector(
+                                run: a,
+                                item: inspected,
+                                onSelect: select,
+                                onStep: step,
+                                pause: pause,
+                                onClose: () => setState(() {
+                                  widget.settings.setDebug(false);
+                                  selected = null;
+                                }),
+                              ),
+                            ),
+                          ),
+                        Visibility(
+                          visible: editing == null,
+                          maintainSize: true,
+                          maintainState: true,
+                          maintainAnimation: true,
+                          child: footer(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (editing != null) ...[
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: () => close(null),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: FractionallySizedBox(
+                        heightFactor: .78,
+                        alignment: Alignment.bottomCenter,
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Editor(
+                            original: a.marks[editing!],
+                            index: editing!,
+                            count: a.marks.length,
+                            restarting: a.step > 0,
+                            close: close,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResultDialog extends StatelessWidget {
+  const _ResultDialog({required this.outcome});
+  final Outcome outcome;
+
+  @override
+  Widget build(BuildContext context) {
+    final won = outcome == Outcome.escaped;
+    Widget action(bool retry) {
+      final primary = retry != won;
+      return TextButton.icon(
+        style: paperButtonStyle(primary: primary),
+        onPressed: () => Navigator.pop(context, retry),
+        icon: Icon(
+          !retry
+              ? Icons.list_rounded
+              : outcome.needsEdit
+              ? Icons.edit_rounded
+              : Icons.replay_rounded,
+          size: 19,
+        ),
+        label: Text(
+          !retry
+              ? 'Levels'
+              : outcome.needsEdit
+              ? 'Edit glyph'
+              : 'Retry',
+        ),
+      );
+    }
+
+    return Dialog(
+      alignment: const Alignment(0, -.09),
+      backgroundColor: paper,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(23)),
+      insetPadding:
+          EdgeInsets.symmetric(
+            horizontal: math.max(16, ControlBand.sideInset(context)),
+            vertical: 16,
+          ) +
+          MediaQuery.paddingOf(context).copyWith(left: 0, right: 0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 286),
+        child: SingleChildScrollView(
+          child: Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 18),
+                child: Column(
+                  children: [
+                    CustomPaint(
+                      foregroundPainter: _Sparks(won),
+                      child: SizedBox.square(
+                        dimension: 66,
+                        child: outcome != Outcome.extinguished
+                            ? Image.asset(pipArt, excludeFromSemantics: true)
+                            : const SpentPip(),
+                      ),
+                    ),
+                    Text(
+                      won ? 'Level complete!' : 'One more try?',
+                      semanticsLabel: won
+                          ? 'Level complete!'
+                          : 'Level failed. One more try?',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: displayFont,
+                        fontFamilyFallback: ['serif'],
+                        fontWeight: FontWeight.bold,
+                        fontSize: 25,
+                        color: basalt,
+                      ),
+                    ),
+                    if (outcome.failure case final reason?)
+                      Text(
+                        reason,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Color(0xff6c5042),
+                          fontSize: 15,
+                        ),
+                      ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 6,
+                      children: [action(won), action(!won)],
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 1,
+                right: 1,
+                child: IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: Color(0xff775747),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Sparks extends CustomPainter {
+  const _Sparks(this.won);
+  final bool won;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 144);
+    final ink = Paint();
+    if (won) {
+      // Align the smile with the face on the wisp's 144-unit canvas.
+      canvas.drawOval(
+        const Rect.fromLTRB(51, 87, 93, 112),
+        ink..color = const Color(0xffffe4a7),
+      );
+      ink
+        ..style = PaintingStyle.stroke
+        ..color = basalt
+        ..strokeWidth = 4.5
+        ..strokeCap = StrokeCap.round;
+      canvas.drawPath(
+        Path()
+          ..moveTo(55, 96)
+          ..quadraticBezierTo(60, 86, 65, 96)
+          ..moveTo(79, 96)
+          ..quadraticBezierTo(84, 86, 89, 96)
+          ..moveTo(67, 103)
+          ..quadraticBezierTo(72, 110, 77, 103),
+        ink,
+      );
+      ink.style = PaintingStyle.fill;
+    }
+    for (final side in [-1, 1]) {
+      final dx = 72 + side * 83.0;
+      final dy = 62.0 + side * 8;
+      canvas.drawPath(
+        Path()
+          ..moveTo(dx, dy - 22)
+          ..quadraticBezierTo(dx + 1, dy - 2, dx + 14, dy)
+          ..quadraticBezierTo(dx + 1, dy + 2, dx, dy + 22)
+          ..quadraticBezierTo(dx - 1, dy + 2, dx - 14, dy)
+          ..quadraticBezierTo(dx - 1, dy - 2, dx, dy - 22),
+        ink..color = amber,
+      );
+      canvas.drawCircle(Offset(dx + side * 20, dy + 29), 4, ink..color = teal);
+      if (won) {
+        canvas.drawCircle(
+          Offset(dx - side * 17, dy + 47),
+          6,
+          ink..color = amber,
+        );
+        canvas.drawLine(
+          Offset(dx + side * 23, dy - 14),
+          Offset(dx + side * 37, dy - 24),
+          ink
+            ..color = const Color(0xffef551a)
+            ..strokeWidth = 6
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_Sparks old) => old.won != won;
+}

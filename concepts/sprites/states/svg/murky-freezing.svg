@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>murky-freezing</title>
+  <rect width="144" height="144" fill="#85987c"/>
+  <path fill="#6a8876" d="M0 61Q33 39 72 61T144 61V144H0Z"/>
+  <path fill="#87cde4" d="M0 0H144V21L116 44L75 38L37 95L18 63L0 79Z"/>
+  <path fill="#efffff" d="M0 35L32 9L84 26L116 20L144 6L119 33L81 35L36 21ZM15 29L36 76L41 47L69 36L37 95Z"/>
+  <path fill="#46564d" d="M0 112Q36 92 72 112T144 112V144H0Z"/>
+  <path fill="#efffff" d="M123.56 8.57L114.16 24.22L118.56 44.30L114.00 45.43L110.31 30.63L103.90 41.30L106.88 55.68L102.32 56.81L100.05 47.70L88.08 62.78L95.78 45.14L86.67 47.41L85.53 42.85L99.63 38.73L106.04 28.06L91.24 31.75L90.10 27.20L109.89 21.66L119.29 6.01Z"/>
+  <circle fill="#dbc484" cx="90" cy="84" r="6"/>
+  <circle fill="#dbc484" cx="67" cy="99" r="4"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#434e40" stroke-width="3"/>
+</svg>

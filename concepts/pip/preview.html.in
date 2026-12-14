@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pip of the Flame · Pip’s cell studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#211c19;color:#fff2df;font:16px/1.4 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+main{display:flex;align-items:center;gap:clamp(24px,6vw,96px);padding:16px}
+header{max-width:17rem}
+h1{font-size:2rem;letter-spacing:-.035em;line-height:1.1;margin:12px 0}
+small{color:#f9ae43;letter-spacing:.15em;font-weight:650}
+p{color:#decfbe}
+nav{display:flex;gap:8px}
+button{font:inherit;cursor:pointer;color:inherit;background:transparent;border:1px solid #8e8073;border-radius:7px;padding:.54em .85em;touch-action:manipulation}
+button:focus-visible{outline:3px solid #f99328;outline-offset:2px}
+#board{position:relative;width:min(92vw,calc((100svh - 36px)*940/1672));aspect-ratio:940/1672}
+svg{width:100%;height:100%;display:block}
+#board button{position:absolute;background:transparent;padding:0;border:none;border-radius:0;width:15.319148936%;aspect-ratio:1}
+#board button:focus-visible{outline:4px solid #da5c18;outline-offset:-4px}
+@media(hover:hover){#board button:hover{box-shadow:inset 0 0 0 3px #ea6e1f}}
+#status{min-height:2.8em;color:#ffb74c;margin-bottom:0}
+@media(max-width:700px),(max-aspect-ratio:4/5){
+main{flex-direction:column;gap:10px;padding:8px}
+header{width:min(94vw,440px);max-width:none;display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center}
+h1{font-size:1.15rem;margin:0}small{display:none}button{font-size:14px;padding:.42em .55em}
+p{font-size:14px;grid-column:1/-1;margin:0}#status{min-height:1.4em}
+#board{width:min(95vw,calc((100svh - 148px)*940/1672))}
+}
+</style>
+<main>
+<header>
+<small>GLYPH &nbsp; / &nbsp; CELL STUDY</small>
+<h1 id="name">The Siphon</h1>
+<nav><button id="switch">Tutorial</button><button id="reset">Reset</button></nav>
+<p>Tap a material to cycle through its states. Each square changes independently.</p>
+<p id="status" role="status"></p>
+</header>
+<div id="board"></div>
+</main>
+<template id="siphon"><!-- SIPHON --></template>
+<template id="tutorial"><!-- TUTORIAL --></template>
+<script>
+const el = id => document.getElementById(id);
+const board = el('board');
+const states = /* STATES */
+const icons = /* ICONS */
+let current = 'siphon';
+function show(level) {
+  current = level;
+  board.replaceChildren(el(level).content.cloneNode(true));
+  el('name').textContent = level === 'siphon' ? 'The Siphon' : 'Ember Mark';
+  el('switch').textContent = level === 'siphon' ? 'Tutorial' : 'The Siphon';
+  el('status').textContent = level === 'siphon' ? 'Tap Pip, lava, water, glass or the vent.' : 'Tap Pip or a wood block.';
+  for (const tile of board.querySelectorAll('[data-material]')) {
+    const {material,x,y} = tile.dataset;
+    const label = tile.id.replace('-', ' ');
+    const original = tile.innerHTML;
+    const button = document.createElement('button');
+    button.style.left = (100 * x / 940) + '%';
+    button.style.top = (100 * y / 1672) + '%';
+    button.setAttribute('aria-label', label + ', ' + tile.dataset.state);
+    button.addEventListener('click', () => {
+      const order = states[material];
+      const next = order[(order.indexOf(tile.dataset.state)+1) % order.length];
+      tile.dataset.state = next;
+      if (next === order[0]) tile.innerHTML = original
+      else if (material === 'heat') tile.innerHTML = '<circle cx="72" cy="72" r="60" fill="#ffdf89"/>'+original
+      else {
+        const grid = material === 'glass' || material === 'wood' ?
+          '<rect x="1" y="1" width="142" height="142" fill="none" stroke="#e5d3ba" stroke-width="2"/>' : ''
+        const options = icons[material][next]
+        tile.innerHTML = grid + (options[tile.dataset.variant] ?? options[0])
+      }
+      button.setAttribute('aria-label', label + ', ' + next);
+      el('status').textContent = label[0].toUpperCase() + label.slice(1) + ' · ' + next;
+    });
+    board.append(button);
+  }
+}
+el('switch').onclick = () => show(current === 'siphon' ? 'tutorial' : 'siphon');
+el('reset').onclick = () => show(current);
+show(current);
+</script>
+</html>

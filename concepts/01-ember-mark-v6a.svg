@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">
+  <title>Ember Mark • Faceted cavern</title>
+  <desc>Three adjacent square timber cells and a flame in the bottom center cell. Cell pitch 144, board origin (254,370).</desc>
+  <defs>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ffac23"/><stop offset="1" stop-color="#f59a19"/></linearGradient>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#f73808"/><stop offset="1" stop-color="#df4904"/></linearGradient>
+    <g id="grass" fill="#201b19">
+      <path d="M0 0Q-12 -31 0 -55Q12 -31 0 0M-3 -1Q-22 -16 -27 -35Q-9 -28 -3 -1M4 -2Q11 -29 28 -34Q24 -16 4 -2"/>
+    </g>
+    <clipPath id="square"><rect width="144" height="144"/></clipPath>
+    <g id="rim" fill="none" stroke="#67320b" stroke-width="5"><rect x="2.5" y="2.5" width="139" height="139"/></g>
+  </defs>
+  <rect width="940" height="1672" fill="#fdf1df"/>
+  <circle cx="470" cy="209" r="40" fill="url(#sun)"/>
+  <!-- Square lattice behind the solid rock. -->
+  <path id="grid" d="M110 514V1590M254 514V1590M398 514V1590M542 514V1590M686 514V1590M830 514V1590M0 514H940M0 658H940M0 802H940M0 946H940M0 1090H940M0 1234H940M0 1378H940M0 1522H940" fill="none" stroke="#e5d3ba" stroke-width="2"/>
+  <g id="cavern">
+    <path fill="#1f1a19" d="M0 245C153 274 226 274 254 370V514L27 858Q0 894 19 933L101 1123Q113 1146 107 1171L68 1324Q61 1355 81 1370L318 1549L568 1547L890 1443Q920 1429 892 1403L645 1173Q632 1161 625 1143L567 988Q559 963 511 916Q490 898 510 875L542 811L686 514V370C746 351 849 328 940 300V1672H0Z"/>
+    <path d="M0 506Q134 423 254 439M0 751Q92 688 136 700M641 606C726 587 845 617 940 582M543 953C688 938 793 1028 940 1168" fill="none" stroke="#fdf1df" stroke-width="3"/>
+    <use href="#grass" transform="translate(100 264)"/>
+    <use href="#grass" transform="translate(176 284) scale(.63)"/>
+    <use href="#grass" transform="translate(715 362) scale(.64)"/>
+    <use href="#grass" transform="translate(793 342)"/>
+  </g>
+  <g id="timber" transform="translate(254 370)">
+    <rect width="432" height="144" fill="#ffb035"/>
+    <g id="left-block">
+      <g clip-path="url(#square)" fill="none" stroke-linecap="round" stroke="#c26c13" stroke-width="13">
+        <path d="M-18 124C5 78 29 72 39 92C58 131 131 111 105 54C84 14 21 11 -14 49"/>
+        <path d="M-9 85C20 44 62 47 72 74M-6 15C53 -15 113 5 134 50C164 119 79 169 34 127M87 156Q132 144 151 114M113 -11Q140 5 154 33"/>
+      </g>
+      <use href="#rim"/>
+    </g>
+    <g id="middle-block" transform="translate(144 0)">
+      <g clip-path="url(#square)" fill="none" stroke-linecap="round" stroke="#c06b11" stroke-width="12.5">
+        <path d="M67 86C82 97 96 73 78 65C49 51 30 101 72 113C121 128 145 52 90 34C16 10 -15 117 57 140C148 170 184 31 97 5C13 -21 -52 83 14 146M-6 27Q15 3 38 -6M120 155Q143 139 155 116"/>
+      </g>
+      <use href="#rim"/>
+    </g>
+    <g id="right-block" transform="translate(288 0)">
+      <g clip-path="url(#square)" fill="none" stroke="#bc6811" stroke-width="13">
+        <path d="M-15 22C7 5 36 34 46 -8M-8 62C16 21 62 65 86 -9M-5 128C21 52 93 97 127 -10M23 156C38 77 112 115 151 31M68 157C67 105 123 100 155 80M108 158Q111 108 157 108"/>
+      </g>
+      <use href="#rim"/>
+    </g>
+    <path d="M144 5V139M288 5V139" stroke="#7c3d0a" stroke-width="5"/>
+  </g>
+  <!-- One 144-unit square at (398,1378). -->
+  <g id="wisp" transform="translate(398 1378)">
+    <path fill="url(#fire)" d="M72 130C43 124 29 105 38 79C47 53 90 40 65 13C84 19 98 41 84 66C91 55 94 53 101 50C90 68 107 74 106 96C105 113 90 126 72 130Z"/>
+    <path fill="#ff9e16" d="M72 130C50 125 39 105 50 85C60 67 77 63 80 40C89 65 79 66 93 86C107 110 85 125 72 130Z"/>
+    <path fill="#ffe3a6" d="M72 131C64 123 50 119 54 102C58 85 75 85 73 66C78 83 91 86 91 105C91 119 78 125 72 131Z"/>
+    <g fill="#2a201a"><ellipse cx="65.5" cy="105" rx="2.8" ry="4.5"/><ellipse cx="78.5" cy="105" rx="2.8" ry="4.5"/></g>
+    <g fill="#f89417"><ellipse cx="37" cy="55" rx="3.5" ry="5"/><ellipse cx="98" cy="23" rx="3.8" ry="5.3"/></g>
+  </g>
+</svg>

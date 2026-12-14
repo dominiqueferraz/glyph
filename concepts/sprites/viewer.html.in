@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pip of the Flame · Material studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff4e4;color:#251e1b;font:16px/1.4 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:4vh 4vw}
+header,nav,article,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:2px solid;padding-bottom:16px}
+h1{font-size:clamp(18px,3vw,32px);margin:0;letter-spacing:-.05em}
+select,button{background:transparent;color:inherit;border:1px solid #cbb9a1;font:inherit;cursor:pointer;font-weight:550;padding:9px 15px;border-radius:6px}
+option{color:#251e1b;background:#fff4e4}
+button:hover,select:hover{background:#f4e3ce}
+button:focus-visible,select:focus-visible{outline:3px solid #d54f0d;outline-offset:3px}
+article{justify-content:center;gap:7vw;padding:5vh 0}
+#large{width:min(35vw,32vh,300px);padding:0;aspect-ratio:1;background:none;border-radius:0;box-shadow:0 0 0 1px #d8c5ad}
+img{display:block;width:100%;aspect-ratio:1}
+#sample{display:flex;width:144px;border:1px solid #d8c5ad;margin-top:20px}
+#sample button{width:33.33333%;padding:0;border:0;border-radius:0;font-size:12px}
+#sample button[aria-pressed=true]{background:#723819;color:#fff4e4}
+#sample img{background:#fff4e4}
+h2{font-size:clamp(22px,4vw,40px);margin:0;letter-spacing:-.045em}
+small{font-weight:650;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:#835931}
+nav{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+nav button{padding:7px;font-size:14px;border:2px solid transparent}
+nav button[aria-pressed=true]{border-color:#bd501e}
+nav img{margin-bottom:8px;box-shadow:0 0 0 1px #e7d5be}
+footer{margin-top:3vh;border-top:1px solid #cbb9a1;padding-top:16px;font-size:14px;color:#704c32}
+@media(max-width:730px){nav{grid-template-columns:repeat(4,1fr);gap:2px}nav button{padding:5px;font-size:12px}footer{flex-wrap:wrap;gap:8px}footer span{order:3;width:100%}#sample{width:112px}main{padding:16px}article{padding:24px 0}select{padding:8px}}
+</style>
+<main>
+<header><h1>Pip of the Flame · Material studies</h1><select id="family" aria-label="Sprite family"></select></header>
+<article>
+<button id="large" aria-label="Next state"><img id="focus" alt=""></button>
+<div aria-live="polite"><small id="counter"></small><h2 id="name"></h2><div id="sample" role="group" aria-label="Choose a drawing"></div></div>
+</article>
+<nav aria-label="Choose a state"></nav>
+<footer><button id="back">← Previous</button><span>Use the arrows or tap a state to compare.</span><button id="next">Next →</button></footer>
+</main>
+<script>
+const sheet=/* SHEET */
+const editions=/* EDITIONS */
+const images=/* ART */
+const el=id=>document.getElementById(id)
+const select=el('family')
+const nav=document.querySelector('nav')
+const format=s=>s==='pip'||s==='wisp'?'Pip':s.charAt(0).toUpperCase()+s.slice(1)
+let pos=0, entries=[], version=0
+const drawing=key=>editions[key][version]??key
+function img(key){
+  const icon=new Image()
+  icon.alt=''
+  icon.src=images[key]
+  return icon
+}
+function show(i){
+  pos=(i+entries.length)%entries.length
+  const [state,key]=entries[pos]
+  el('focus').src=images[drawing(key)]
+  el('name').textContent=format(state)
+  el('counter').textContent=format(select.value)+' · '+(pos+1)+' / '+entries.length
+  const sample=el('sample')
+  sample.replaceChildren()
+  sample.style.visibility=editions[key].length===1?'hidden':'visible'
+  for(const [v,ref] of editions[key].entries()){
+    const b=document.createElement('button')
+    b.append(img(ref),'ABC'[v])
+    b.setAttribute('aria-pressed',String(version===v))
+    b.onclick=()=>{version=v;show(pos);sample.children[v].focus({preventScroll:true})}
+    sample.append(b)
+  }
+  Array.from(nav.children).forEach((button,j)=>{
+    button.setAttribute('aria-pressed',String(pos===j))
+    button.firstChild.src=images[drawing(entries[j][1])]
+  })
+}
+function choose(){
+  entries=Object.entries(sheet[select.value])
+  nav.replaceChildren()
+  entries.forEach(([state,key],i)=>{
+    const b=document.createElement('button')
+    b.append(img(key),format(state))
+    b.onclick=()=>show(i)
+    nav.append(b)
+  })
+  show(0)
+}
+for(const key in sheet)select.add(new Option(format(key),key))
+select.onchange=choose
+el('next').onclick=el('large').onclick=()=>show(pos+1)
+el('back').onclick=()=>show(pos-1)
+document.onkeydown=e=>{
+  if(e.target===select)return
+  if(e.key==='ArrowRight')show(pos+1)
+  if(e.key==='ArrowLeft')show(pos-1)
+}
+choose()
+</script>
+</html>

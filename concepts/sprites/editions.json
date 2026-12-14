@@ -1,0 +1,435 @@
+{
+  "air": [
+    "air"
+  ],
+  "ash": [
+    "ash",
+    "variants/b/ash",
+    "variants/c/ash"
+  ],
+  "branch": [
+    "branch",
+    "variants/b/branch",
+    "variants/c/branch"
+  ],
+  "crack": [
+    "crack",
+    "variants/b/crack",
+    "variants/c/crack"
+  ],
+  "dart": [
+    "dart",
+    "variants/b/dart",
+    "variants/c/dart"
+  ],
+  "dust": [
+    "dust",
+    "variants/b/dust",
+    "variants/c/dust"
+  ],
+  "ember": [
+    "ember",
+    "variants/b/ember",
+    "variants/c/ember"
+  ],
+  "exit": [
+    "exit",
+    "variants/b/exit",
+    "variants/c/exit"
+  ],
+  "eye": [
+    "eye",
+    "variants/b/eye",
+    "variants/c/eye"
+  ],
+  "fern": [
+    "fern",
+    "variants/b/fern",
+    "variants/c/fern"
+  ],
+  "fire": [
+    "fire",
+    "variants/b/fire",
+    "variants/c/fire"
+  ],
+  "flakes": [
+    "flakes",
+    "variants/b/flakes",
+    "variants/c/flakes"
+  ],
+  "flowers": [
+    "flowers",
+    "variants/b/flowers",
+    "variants/c/flowers"
+  ],
+  "moss": [
+    "moss",
+    "variants/b/moss",
+    "variants/c/moss"
+  ],
+  "rod": [
+    "rod",
+    "variants/b/rod",
+    "variants/c/rod"
+  ],
+  "rope": [
+    "rope",
+    "variants/b/rope",
+    "variants/c/rope"
+  ],
+  "sand": [
+    "sand",
+    "variants/b/sand",
+    "variants/c/sand"
+  ],
+  "scrap": [
+    "scrap",
+    "variants/b/scrap",
+    "variants/c/scrap"
+  ],
+  "smoke": [
+    "smoke",
+    "variants/b/smoke",
+    "variants/c/smoke"
+  ],
+  "sparks": [
+    "sparks",
+    "variants/b/sparks",
+    "variants/c/sparks"
+  ],
+  "steam": [
+    "steam",
+    "variants/b/steam",
+    "variants/c/steam"
+  ],
+  "wet": [
+    "wet",
+    "variants/b/wet",
+    "variants/c/wet"
+  ],
+  "wisp-original": [
+    "wisp-original",
+    "variants/b/wisp-original",
+    "variants/c/wisp-original"
+  ],
+  "wisp": [
+    "wisp",
+    "variants/b/wisp",
+    "variants/c/wisp"
+  ],
+  "wood": [
+    "wood",
+    "variants/b/wood",
+    "variants/c/wood"
+  ],
+  "wood-original": [
+    "wood-original",
+    "variants/b/wood-original",
+    "variants/c/wood-original"
+  ],
+  "glass": [
+    "glass",
+    "variants/b/glass",
+    "variants/c/glass"
+  ],
+  "stone": [
+    "stone",
+    "variants/b/stone",
+    "variants/c/stone"
+  ],
+  "chalk": [
+    "chalk",
+    "variants/b/chalk",
+    "variants/c/chalk"
+  ],
+  "iron": [
+    "iron",
+    "variants/b/iron",
+    "variants/c/iron"
+  ],
+  "rust": [
+    "rust",
+    "variants/b/rust",
+    "variants/c/rust"
+  ],
+  "ice": [
+    "ice",
+    "variants/b/ice",
+    "variants/c/ice"
+  ],
+  "water": [
+    "water",
+    "variants/b/water",
+    "variants/c/water"
+  ],
+  "murky": [
+    "murky",
+    "variants/b/murky",
+    "variants/c/murky"
+  ],
+  "mglass": [
+    "mglass",
+    "variants/b/mglass",
+    "variants/c/mglass"
+  ],
+  "lava": [
+    "lava",
+    "variants/b/lava",
+    "variants/c/lava"
+  ],
+  "rubble": [
+    "rubble",
+    "variants/b/rubble",
+    "variants/c/rubble"
+  ],
+  "shards": [
+    "shards",
+    "variants/b/shards",
+    "variants/c/shards"
+  ],
+  "frost": [
+    "frost",
+    "variants/b/frost",
+    "variants/c/frost"
+  ],
+  "states/wood-frozen": [
+    "states/wood-frozen",
+    "variants/b/states/wood-frozen",
+    "variants/c/states/wood-frozen"
+  ],
+  "states/wood-burning": [
+    "states/wood-burning",
+    "variants/b/states/wood-burning",
+    "variants/c/states/wood-burning"
+  ],
+  "states/wood-charred": [
+    "states/wood-charred",
+    "variants/b/states/wood-charred",
+    "variants/c/states/wood-charred"
+  ],
+  "states/glass-frozen": [
+    "states/glass-frozen",
+    "variants/b/states/glass-frozen",
+    "variants/c/states/glass-frozen"
+  ],
+  "states/glass-cracked": [
+    "states/glass-cracked",
+    "variants/b/states/glass-cracked",
+    "variants/c/states/glass-cracked"
+  ],
+  "states/glass-falling": [
+    "states/glass-falling",
+    "variants/b/states/glass-falling",
+    "variants/c/states/glass-falling"
+  ],
+  "states/water-freezing": [
+    "states/water-freezing",
+    "variants/b/states/water-freezing",
+    "variants/c/states/water-freezing"
+  ],
+  "states/water-boiling": [
+    "states/water-boiling",
+    "variants/b/states/water-boiling",
+    "variants/c/states/water-boiling"
+  ],
+  "states/lava-cooling": [
+    "states/lava-cooling",
+    "variants/b/states/lava-cooling",
+    "variants/c/states/lava-cooling"
+  ],
+  "states/lava-cooled": [
+    "states/lava-cooled",
+    "variants/b/states/lava-cooled",
+    "variants/c/states/lava-cooled"
+  ],
+  "states/lava-cracked": [
+    "states/lava-cracked",
+    "variants/b/states/lava-cracked",
+    "variants/c/states/lava-cracked"
+  ],
+  "states/iron-frozen": [
+    "states/iron-frozen",
+    "variants/b/states/iron-frozen",
+    "variants/c/states/iron-frozen"
+  ],
+  "states/iron-heated": [
+    "states/iron-heated",
+    "variants/b/states/iron-heated",
+    "variants/c/states/iron-heated"
+  ],
+  "states/stone-frozen": [
+    "states/stone-frozen",
+    "variants/b/states/stone-frozen",
+    "variants/c/states/stone-frozen"
+  ],
+  "states/stone-heated": [
+    "states/stone-heated",
+    "variants/b/states/stone-heated",
+    "variants/c/states/stone-heated"
+  ],
+  "states/stone-cracked": [
+    "states/stone-cracked",
+    "variants/b/states/stone-cracked",
+    "variants/c/states/stone-cracked"
+  ],
+  "states/chalk-wet": [
+    "states/chalk-wet",
+    "variants/b/states/chalk-wet",
+    "variants/c/states/chalk-wet"
+  ],
+  "states/chalk-cracked": [
+    "states/chalk-cracked",
+    "variants/b/states/chalk-cracked",
+    "variants/c/states/chalk-cracked"
+  ],
+  "states/murky-freezing": [
+    "states/murky-freezing",
+    "variants/b/states/murky-freezing",
+    "variants/c/states/murky-freezing"
+  ],
+  "states/murky-frozen": [
+    "states/murky-frozen",
+    "variants/b/states/murky-frozen",
+    "variants/c/states/murky-frozen"
+  ],
+  "states/ice-cracked": [
+    "states/ice-cracked",
+    "variants/b/states/ice-cracked",
+    "variants/c/states/ice-cracked"
+  ],
+  "states/ice-thawing": [
+    "states/ice-thawing",
+    "variants/b/states/ice-thawing",
+    "variants/c/states/ice-thawing"
+  ],
+  "states/sand-wet": [
+    "states/sand-wet",
+    "variants/b/states/sand-wet",
+    "variants/c/states/sand-wet"
+  ],
+  "states/branch-frozen": [
+    "states/branch-frozen",
+    "variants/b/states/branch-frozen",
+    "variants/c/states/branch-frozen"
+  ],
+  "states/branch-dry": [
+    "states/branch-dry",
+    "variants/b/states/branch-dry",
+    "variants/c/states/branch-dry"
+  ],
+  "states/branch-burning": [
+    "states/branch-burning",
+    "variants/b/states/branch-burning",
+    "variants/c/states/branch-burning"
+  ],
+  "states/branch-charred": [
+    "states/branch-charred",
+    "variants/b/states/branch-charred",
+    "variants/c/states/branch-charred"
+  ],
+  "states/flowers-frozen": [
+    "states/flowers-frozen",
+    "variants/b/states/flowers-frozen",
+    "variants/c/states/flowers-frozen"
+  ],
+  "states/flowers-dry": [
+    "states/flowers-dry",
+    "variants/b/states/flowers-dry",
+    "variants/c/states/flowers-dry"
+  ],
+  "states/flowers-burning": [
+    "states/flowers-burning",
+    "variants/b/states/flowers-burning",
+    "variants/c/states/flowers-burning"
+  ],
+  "states/flowers-charred": [
+    "states/flowers-charred",
+    "variants/b/states/flowers-charred",
+    "variants/c/states/flowers-charred"
+  ],
+  "states/fern-frozen": [
+    "states/fern-frozen",
+    "variants/b/states/fern-frozen",
+    "variants/c/states/fern-frozen"
+  ],
+  "states/fern-dry": [
+    "states/fern-dry",
+    "variants/b/states/fern-dry",
+    "variants/c/states/fern-dry"
+  ],
+  "states/fern-burning": [
+    "states/fern-burning",
+    "variants/b/states/fern-burning",
+    "variants/c/states/fern-burning"
+  ],
+  "states/fern-charred": [
+    "states/fern-charred",
+    "variants/b/states/fern-charred",
+    "variants/c/states/fern-charred"
+  ],
+  "states/moss-frozen": [
+    "states/moss-frozen",
+    "variants/b/states/moss-frozen",
+    "variants/c/states/moss-frozen"
+  ],
+  "states/moss-dry": [
+    "states/moss-dry",
+    "variants/b/states/moss-dry",
+    "variants/c/states/moss-dry"
+  ],
+  "states/moss-burning": [
+    "states/moss-burning",
+    "variants/b/states/moss-burning",
+    "variants/c/states/moss-burning"
+  ],
+  "states/moss-charred": [
+    "states/moss-charred",
+    "variants/b/states/moss-charred",
+    "variants/c/states/moss-charred"
+  ],
+  "states/rope-frozen": [
+    "states/rope-frozen",
+    "variants/b/states/rope-frozen",
+    "variants/c/states/rope-frozen"
+  ],
+  "states/rope-burning": [
+    "states/rope-burning",
+    "variants/b/states/rope-burning",
+    "variants/c/states/rope-burning"
+  ],
+  "states/rope-charred": [
+    "states/rope-charred",
+    "variants/b/states/rope-charred",
+    "variants/c/states/rope-charred"
+  ],
+  "states/rod-frozen": [
+    "states/rod-frozen",
+    "variants/b/states/rod-frozen",
+    "variants/c/states/rod-frozen"
+  ],
+  "states/rod-heated": [
+    "states/rod-heated",
+    "variants/b/states/rod-heated",
+    "variants/c/states/rod-heated"
+  ],
+  "states/rod-rusted": [
+    "states/rod-rusted",
+    "variants/b/states/rod-rusted",
+    "variants/c/states/rod-rusted"
+  ],
+  "states/wisp-chilled": [
+    "states/wisp-chilled",
+    "variants/b/states/wisp-chilled",
+    "variants/c/states/wisp-chilled"
+  ],
+  "states/wisp-charged": [
+    "states/wisp-charged",
+    "variants/b/states/wisp-charged",
+    "variants/c/states/wisp-charged"
+  ],
+  "states/fire-fading": [
+    "states/fire-fading",
+    "variants/b/states/fire-fading",
+    "variants/c/states/fire-fading"
+  ]
+}

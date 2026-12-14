@@ -1,0 +1,157 @@
+import 'dart:ui';
+
+import 'engine.dart';
+import 'recognizer.dart';
+
+typedef Composition = ({
+  HeatAction? action,
+  Property? source,
+  Property? target,
+  Spell? reach,
+});
+const Composition emptySlot = (
+  action: null,
+  source: null,
+  target: null,
+  reach: null,
+);
+
+extension Reading on Composition {
+  Spell? get program {
+    if (this == emptySlot) return Spell.empty;
+    if (action == null || !Property.heatTargets.contains(target)) return null;
+    if (action == HeatAction.transfer) {
+      if (!Property.heatTargets.contains(source)) return null;
+    } else if (source != null) {
+      return null;
+    }
+    return reach;
+  }
+}
+
+extension ActionStroke on HeatAction {
+  GlyphStroke get stroke => switch (this) {
+    HeatAction.give => GlyphStroke.give,
+    HeatAction.take => GlyphStroke.take,
+    HeatAction.transfer => GlyphStroke.transfer,
+  };
+}
+
+extension GlyphProperty on Property {
+  GlyphStroke get stroke => switch (this) {
+    Property.flammable => GlyphStroke.flammable,
+    Property.liquid => GlyphStroke.liquid,
+    Property.meltable => GlyphStroke.meltable,
+    Property.hot => GlyphStroke.hot,
+    Property.wet => throw StateError('Wet is a qualifier, not a heat target'),
+  };
+}
+
+/// Read the roles in any order, with material signs sorted left to right. An unknown or
+/// conflicting symbol invalidates the whole mark, never just that symbol.
+Composition? parseGlyph(Iterable<GlyphStroke?> symbols) {
+  HeatAction? action;
+  Property? source, target;
+  Spell? reach;
+  var rings = 0;
+  for (final symbol in symbols) {
+    switch (symbol) {
+      case null:
+        return null;
+      case GlyphStroke.give || GlyphStroke.take || GlyphStroke.transfer:
+        if (action != null) return null;
+        action = HeatAction.values.singleWhere((a) => a.stroke == symbol);
+      case GlyphStroke.flammable ||
+          GlyphStroke.liquid ||
+          GlyphStroke.meltable ||
+          GlyphStroke.hot:
+        if (source != null) return null;
+        source = target;
+        target = Property.heatTargets.singleWhere((p) => p.stroke == symbol);
+      case GlyphStroke.nearby:
+        // Accept older drawings that traced the ring twice.
+        if (rings == 0 && reach != null) return null;
+        if (++rings > 2) return null;
+        reach = Spell.nearby;
+      case GlyphStroke.ahead || GlyphStroke.bracket:
+        if (reach != null) return null;
+        reach = symbol == GlyphStroke.ahead ? Spell.ahead : Spell.nearby;
+    }
+  }
+  if (action == null || target == null || reach == null) return null;
+  final Composition result = (
+    action: action,
+    source: source,
+    target: target,
+    reach: reach,
+  );
+  return result.program == null ? null : result;
+}
+
+/// Original ink survives even when the parser cannot produce an instruction.
+/// Coordinates use the same reference square on every screen.
+class InkStroke {
+  factory InkStroke(List<Offset> points) {
+    final frozen = List<Offset>.unmodifiable(points);
+    return InkStroke._(frozen, recognizeStroke(frozen));
+  }
+  const InkStroke._(this.points, this.symbol);
+
+  final List<Offset> points;
+  final GlyphStroke? symbol;
+}
+
+typedef InkLines = List<InkStroke>;
+
+class Inscription {
+  const Inscription.empty() : parts = emptySlot, ink = null;
+  const Inscription.assembled(Composition composition)
+    : parts = composition,
+      ink = null;
+  factory Inscription.drawn(List<List<Offset>> lines) =>
+      Inscription.fromStrokes(lines.map(InkStroke.new).toList());
+
+  factory Inscription.fromStrokes(InkLines lines) {
+    if (lines.isEmpty) return const Inscription.empty();
+    final ink = InkLines.unmodifiable(lines);
+    // Preserve original ink order for undo and rendering. Only Transfer
+    // assigns roles by position, independent of which stroke came first.
+    if (!ink.any((line) => line.symbol == GlyphStroke.transfer)) {
+      return Inscription._(parseGlyph(ink.map((line) => line.symbol)), ink);
+    }
+    final materials = ink
+        .where(
+          (line) => Property.heatTargets.any((p) => p.stroke == line.symbol),
+        )
+        .toList();
+    if (materials.length != 2) return Inscription._(null, ink);
+    Rect bounds(InkStroke line) =>
+        (Path()..addPolygon(line.points, false)).getBounds();
+    final a = bounds(materials.first), b = bounds(materials.last);
+    if ((a.center.dx - b.center.dx).abs() < (a.width + b.width) / 4) {
+      return Inscription._(null, ink);
+    }
+    return Inscription._(
+      parseGlyph([
+        for (final line in ink)
+          if (!materials.contains(line)) line.symbol,
+        for (final line
+            in a.center.dx < b.center.dx ? materials : materials.reversed)
+          line.symbol,
+      ]),
+      ink,
+    );
+  }
+  const Inscription._(this.parts, this.ink);
+
+  final Composition? parts;
+  final InkLines? ink;
+  bool get isEmpty => parts == emptySlot;
+  Spell get reach => parts?.program ?? Spell.empty;
+
+  Rule? compile() {
+    final target = parts?.target;
+    if (target == null || reach == Spell.empty) return null;
+    return Rule(target, reach, action: parts!.action!, source: parts!.source);
+  }
+}

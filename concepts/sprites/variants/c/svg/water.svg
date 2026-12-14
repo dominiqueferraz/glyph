@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>water</title>
+  <rect width="144" height="144" fill="#59acb5"/>
+  <path fill="#28788a" d="M0 61c60 -43 86 33 144 0V144H0Z"/>
+  <path fill="#235569" d="M0 111c60 -43 86 33 144 0V144H0Z"/>
+  <path fill="#d1f7ed" d="M0 20.5c60 -43 86 33 144 0v7c-58 33 -84 -43 -144 0Z"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#235569" stroke-width="3"/>
+  <circle cx="76" cy="84" r="11" fill="none" stroke="#d8fff2" stroke-width="4"/>
+  <circle cx="53" cy="69" r="6" fill="none" stroke="#d8fff2" stroke-width="4"/>
+</svg>

@@ -1,0 +1,177 @@
+# 02A · Drawing and combining glyphs
+
+[Design index](README.md) · [Next — Pip and the physical world](03-world.md)
+
+## The design bet
+
+Give and Take use three signs. Transfer adds a fourth sign for the source. Keep the same strokes visible when a spell is edited, previewed or running. A player who recognises a glyph should be able to reuse it, change one part and predict the difference.
+
+### Drawing in either room
+
+**Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide, suggested next stroke or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
+
+The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give heat**. It can be narrow, lean to either side or have an extra bend. A V means **Take heat**. A horizontal wave means **Transfer heat**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer place two distinct signs side by side, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
+
+**Assemble** offers a separate draft with the same vocabulary. Choose an action, target and reach. Transfer opens a Source row and keeps the target and reach. Changing either endpoint leaves the other intact. Changing to Give or Take removes the source. Undo restores it. Nearby uses one circle. A complete or cleared assembly can be confirmed. Switching modes never fills in a row from your ink or places a guide on the drawing.
+
+### Notation studies for later trials
+
+This study starts with a vertical wave, a droplet around it and a circle enclosing both. Read from the centre outwards. The proposal below keeps that familiar Heat · Liquid · Nearby sign and extends it to explain where the heat comes from. These are notation studies. Both input methods are available. Qualifier marks and joining two glyphs are design studies.
+
+## Build a single mark
+
+~~~text
+      Inner stroke         Middle outline         Outer boundary
+
+            S                  droplet                 circle
+        give heat          to a liquid             within reach
+
+      Read together       Split heat among liquid cells in Pip’s 3×3 area.
+~~~
+
+| Layer | Existing idea | Proposed extension |
+|---|---|---|
+| Inner stroke | A vertical wave gives, a valley takes, a horizontal wave transfers | The mark describes the change at the selected object. A wave adds heat to it. A valley takes heat from it. The direction of the hand drawing the stroke does not matter. |
+| Middle outline | Drop for liquid, diamond for meltable, three lobes for gas | The outline chooses a family. A simple open oval can mean any physical body when a property alone is sufficient. |
+| Outer boundary | Full ring for nearby, upper arch for ahead, lower bow for behind | Ahead follows Pip's intended route, including when it turns downward. Prototype contact with a pair of short inward-facing brackets. Leave behind out of the first rooms. |
+| Small additions | None needed for the simplest mark | A short property sign qualifies the middle outline. A single ring shares the pulse. Keep additions separable in the editor. |
+
+The vertical wave and valley are complementary. Pip pays for heating and receives the energy removed by cooling. A full Pip cannot cool an object by drawing more energy. An empty store cannot warm one. Show the recognised result before release.
+
+### Changing one part
+
+| Inner | Middle | Outer | Result |
+|---|---|---|---|
+| Wave | Drop | Ring | Share heat among nearby liquid cells. |
+| Valley | Drop | Ring | Draw heat from visible liquid cells in the 3×3 square until Pip is full. |
+| Wave | Diamond | Ring | Share heat among nearby meltable solids. |
+| Wave | Diamond with a split | Arch | Heat a brittle solid blocking the route. |
+| Wave | Three peaks | Arch | Heat the first flammable obstruction ahead. |
+| Wave | Three peaks | Ring | Share heat among nearby flammable objects. |
+
+Flammability and ignition are separate. Burning timber has already received all the heat it can accept. The same sign can target another material capable of burning without requiring a timber outline.
+
+### Read the silhouette
+
+These enlarged text sketches show how little has to change. Look for the wave or valley, the droplet and the enclosing line. You can draw them in any order. In the right-hand mark, the lower half of the outside ring is open. The point of the drop stays upright even while Pip travels down.
+
+~~~text
+     Heat nearby liquid       Cool nearby liquid       Heat liquid ahead
+           _____                    _____                    _____
+        .-'     '-.              .-'     '-.              .-'     '-.
+       /     /\    \            /     /\    \            /     /\    \
+      |     /  \    |          |     /  \    |          '     /  \    '
+      |    ( S  )   |          |    ( ∨  )   |               ( S  )
+       \    '--'   /            \    '--'   /                 '--'
+        '-._____.-'              '-._____.-'
+~~~
+
+When reduced to the spell strip, prioritise the inner stroke and the open or closed outer boundary. Keep a minimum gap between strokes so a closed drop cannot merge with the ring. Pressing a mark enlarges it and separates the three layers for inspection.
+
+### Property signs
+
+These small additions are proposals. The current Hot sign is a triangle. Wet can be inspected but has no stroke.
+
+Keep the middle silhouette recognisable. Attach small marks at a consistent position on its shoulder. Test a split for brittle, a bead for wet, a pair of openings for porous and a short rising wave for hot. These describe present properties. A finger can lift one off without disturbing the rest of the mark.
+
+A drop with a bead means wet liquid. A diamond with a bead means wet solid. The bead alone never means “water.” If a new liquid is wet, it will match. A drop with a rising wave on its shoulder selects hot liquids including molten glass. A pierced solid carrying a bead can select damp moss and damp wood alike.
+
+Start with one added property per outline. Allow a second in the expanded editor when a room demonstrates a need. Keep the text reading available at small sizes. If the player has to count tiny cuts to tell two spells apart, simplify the signs or show them at larger scale.
+
+## Proposed joins and separate steps
+
+Give and Take use Pip as the other endpoint. The playable Transfer already links two property signs in one slot. A later experiment would let a player lift two complementary marks into one shared cell and join them with a continuous line. The join replaces the two implicit Pip endpoints with one direct channel through Pip.
+
+~~~text
+A   Separate cells, two opportunities to act
+
+    [ ∨  hot  nearby ]       [ S  liquid  nearby ]
+             1                          2
+         hot → Pip                  Pip → liquid
+
+B   Joined in one cell, one opportunity to act
+
+    [ ∨  hot  nearby ─────── S  liquid  nearby ]
+                         1
+                    hot → liquid
+~~~
+
+These diagrams spell the outlines out in words for legibility. On the phone, each endpoint retains its own three nested strokes. Separate cells have a visible gap and their own slot numbers. A joined pair shares one base, one number and one continuous thread. Never use proximity of two icons to infer a link without a deliberate join action.
+
+| Situation | Separate marks | Joined pair |
+|---|---|---|
+| Only a vent is near | Pip charges and can carry heat away. | The pair skips because no recipient matches. |
+| Only a liquid is near | Pip can spend its own heat, down to extinction. | The pair skips because no donor matches. |
+| Both stay near for one second, Pip starts half full, draw first | Three draw pulses and two give pulses. The pool receives 8 and Pip gains 4 net. | Five pulses pass 20 directly. Pip's core is unchanged by the spell. |
+| A wall comes between Pip and the vent | Stored energy is still available for the next instruction. | The active channel breaks. Any undelivered heat stays at the source. |
+| Pip's core is already full | Drawing skips. Giving may create room for the next draw. | The channel still works because it needs no storage. |
+
+The one-second comparison assumes uninterrupted full pulses, a sufficiently large pool and donor, and no passive exchanges. A nearby drip could still cool Pip during either program.
+
+### Rules for joining
+
+- A pair takes one quantity from one endpoint and gives **that same quantity** to another. A valley and a wave for heat can join. Two waves cannot. A heat mark cannot directly join a water-mass mark.
+- Each end has its own target description. A nearby hot donor and an obstructing liquid recipient can share one instruction. Each must match independently and be distinct. The [matching rules](02-glyphs.md#match-a-rule) choose a compatible pair together.
+- Join only two endpoints initially. One donor may share its fixed budget across a qualified group. Two donors never multiply a pulse's rate.
+- Unjoining creates two ordinary cells, donor first. If there is no free cell, let the player choose which half to keep or cancel. Preserve both parts while editing.
+- Pause before changing a join. Preview what would be given, who would pay and which objects would qualify. Empty previews are valid for later rooms along the route.
+
+## Build a spell out of cells
+
+Cells run in displayed order, left to right, then wrap. In the [compact phone controls](05-mobile.md#control-study--first-light-and-the-siphon), a small diamond under a mark shows where the next check begins. A filled mark shows the instruction that actually did work. A joined pair lights at both ends together. Do not draw a wiring puzzle on top of the reading order.
+
+### Two ways to play The Siphon
+
+Draw a horizontal wave above a triangle on the left and a drop on the right for **Transfer heat · Hot → Liquid**. Draw a vertical wave inside a diamond for **Give heat · Meltable**. Pip pays for the glass.
+
+Alternatively, give Pip’s heat to the water. Put the triangle on the left and a diamond on the right under the horizontal wave for **Transfer heat · Hot → Meltable**. The warmed pool can now supply the glass. Both marks need a reach. Draw it at any point. Either slot can hold either mark. Ahead heats the next obstruction. Nearby splits the pulse among visible matches in Pip’s 3×3 square. The active glyph turns amber.
+
+### Later study · The Siphon as three marks
+
+| Cell | Reading | When it becomes useful | When it falls quiet |
+|---|---|---|---|
+| 1 | Valley · Hot body · Nearby | Pip enters reach of the exposed vent. | No qualifying donor can give more or the core is full. |
+| 2 | Wave · Liquid · Ahead | The pool obstructs the intended passage. | A continuous gap has opened or the pool is out of reach. |
+| 3 | Wave · Brittle solid · Ahead | The glass is the next obstruction. | The pane loses the qualifying structure or a clear route opens. |
+
+At the vent the player may see **1, 1, 1**. The cursor still begins after cell 1 each time. Cells 2 and 3 are being checked and skipped. Where the vent and pool overlap the visible sequence can become **2, 1, 2, 1**. Around the corner only 2 acts. On the climb the whole sequence can go quiet. Near the pane 3 acts repeatedly.
+
+If cell 1 also matches hot mist, the same rule may harvest heat the player just spent. That changes the plume's energy and can encourage earlier condensation. Narrowing the donor to a hot solid face avoids that interaction if the vent surface qualifies. A third option is to join 1 and 2, leaving a slot free but losing the ability to store heat at the vent. The geometry determines which trade is worthwhile.
+
+### How glyphs combine without a join
+
+| First action | Physical consequence | Second action made possible or less useful |
+|---|---|---|
+| Heat wet fuel | Moisture leaves as vapour and the remaining fibres dry. | Heat dry fuel to ignite it, or take momentum from rising gas. |
+| Extract pore water | The mat dries and Pip gains mass. | A heat glyph targeting flammable material can ignite the mat. A weak updraft now provides less acceleration. |
+| Draw heat from vapour | Vapour can condense against a cooler surface. | A wet-surface rule may acquire a new target. Runoff may close the route. |
+| Soften a pane | A brittle obstruction becomes a moving viscous mass. | A brittle rule stops. A broad liquid rule may keep heating the coating until it drains. |
+| Share heat across several bodies | Several surfaces approach their thresholds together. | A different rule can finish one. Pip may also run out of heat before any changes phase. |
+
+These interactions arise even if the spell never explicitly refers to the earlier cell. The dungeon itself holds the intermediate state.
+
+## Extend to matter and motion
+
+Keep the wave and valley for heat. Test a cup-shaped stroke with a bead for taking water into cargo and an overturned cup for giving it back. The medium being moved is water mass, while the enclosing outline describes its host. A wet, porous solid can therefore supply water without being a liquid.
+
+For momentum, test a curling stroke gathering into the centre for borrowing motion. Preserve the source's actual vector. The player cannot rotate the stroke to invent a favourable direction. The earlier Stir sketch is a possible visual root. Defer any outward counterpart until a room establishes a legitimate recipient and a useful effect within Pip's limited strength.
+
+A single quantity should have the same visual root on both sides of a join. If water and heat are confused in a recognition trial, keep the words visible and revise the inner sign before introducing another family.
+
+## Authoring on glass
+
+1. Tap a slot to pause and edit it. Keep the chamber at its playing scale.
+2. Draw on the blank sheet or switch to separate assembly controls. Preserve both drafts during editing.
+3. Confirm the active draft or cancel. Preserve the original strokes on the strip and on reopening.
+4. Enable **Glyph lines** to watch the glyph and the recipients light together during a transfer. An invalid combination can show individual stroke matches without moving heat. Use the debug stepper to check a single beat.
+
+Compare three experiences using the same meanings. Prepared examples establish whether the puzzle makes sense. Piece assembly tests whether the language is understandable. Drawing tests whether the language is memorable and satisfying in the hand. Keep an accessible selection path for every meaning. Do not make recognition errors part of the puzzle.
+
+## What to test early
+
+- In First Light, begin with an empty slot. Try an incomplete drawing, confirm it and verify it stays visible without acting. Add the missing stroke and try again. After a win ask which layer would change if Pip should heat a different kind of thing.
+- In Build 2, ask which cell acts first and which is checked next after a success. Show one complete skipped scan in slow motion.
+- In Build 3, permit joining and separating the prepared heat marks. Predict what happens while only the source is present. Let a player actually see the stored charge difference.
+- In Build 7, give someone an unseen target description, such as “cool the nearest wet solid.” Ask them to compose it, reverse its direction, then change only the scope. Compare recognition, correction effort and prediction of the resulting transfer.
+
+Keep the cell language if people can infer a new combination from familiar parts. If they memorise whole icons, reduce the active vocabulary and make the reusable strokes more conspicuous before testing a larger spell grid.

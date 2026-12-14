@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>sand-wet</title>
+  <g transform="translate(75 144) scale(0.88 0.93) translate(-72 -124)">
+  <g transform="translate(144 0) scale(-1 1)">
+  <path fill="#956c44" d="M4 124Q34 113 53 80Q68 51 92 91Q105 108 140 124Z"/>
+  <path fill="#be8850" d="M4 124Q34 113 53 80Q64 65 71 73Q66 107 108 124Z"/>
+  <circle fill="#a96b29" cx="30" cy="101" r="4"/>
+  <circle fill="#a96b29" cx="45" cy="77" r="4"/>
+  <circle fill="#a96b29" cx="64" cy="51" r="4"/>
+  <circle fill="#a96b29" cx="79" cy="32" r="3"/>
+  <circle fill="#a96b29" cx="88" cy="58" r="4"/>
+  <circle fill="#a96b29" cx="64" cy="110" r="4"/>
+  <circle fill="#a96b29" cx="79" cy="115" r="3"/>
+  <circle fill="#a96b29" cx="111" cy="91" r="4"/>
+  </g>
+  </g>
+  <g transform="translate(69 13) scale(0.48)">
+  <g transform="translate(144 0) scale(-1 1)">
+  <g transform="translate(53 88)">
+  <path fill="#30798e" d="M0 -66C-8 -38 -34 -22 -34 0A34 34 0 0 0 34 0C34 -22 8 -38 0 -66Z"/>
+  <path fill="#63b8c7" d="M-5 -48Q-38 33 15 20A26 26 0 0 1 -27 0Q-26 -17 -5 -48Z"/>
+  <path fill="none" stroke="#daffef" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-14 -10Q-21 2 -11 10"/>
+  </g>
+  <path fill="#56a2ac" d="M106 17Q74 60 106 65Q138 60 106 17ZM112 84Q87 116 112 119Q136 116 112 84Z"/>
+  </g>
+  </g>
+</svg>

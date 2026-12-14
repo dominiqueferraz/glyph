@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>stone</title>
+  <rect width="144" height="144" fill="#99988b"/>
+  <g transform="translate(144 0) scale(-1 1)">
+  <path fill="#66665e" d="M0 84L50 43L85 38L130 0H144V37L102 72L63 77L0 126ZM78 144L113 110L144 105V119L123 124L102 144Z"/>
+  <path fill="#cdcbb8" d="M0 46L43 16L83 0H96L50 25L0 61Z"/>
+  </g>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#484744" stroke-width="3"/>
+</svg>

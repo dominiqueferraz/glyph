@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<title>Flick</title>
+<defs>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#f73808"/><stop offset="1" stop-color="#df4904"/></linearGradient>
+</defs>
+<path fill="url(#fire)" d="M103 17C94 38 60 36 53 66Q45 61 46 46C22 68 23 111 50 122C78 135 109 114 111 88Q112 73 122 63Q105 65 96 74C86 57 123 49 103 17Z"/>
+<path fill="#ff9b14" d="M91 43C64 57 69 77 50 83Q44 78 44 72Q31 104 61 121C80 129 103 107 102 86Q95 93 86 93C91 77 80 63 91 43Z"/>
+<path fill="#ffe7af" d="M81 77C61 85 48 90 53 108C57 123 79 123 88 111C97 99 78 92 81 77Z"/>
+<g transform="rotate(13 75 100)"><g fill="#291c18"><ellipse cx="68" cy="100" rx="3" ry="5"/><ellipse cx="82" cy="100" rx="3" ry="5"/></g></g>
+<path d="M15 119Q18 100 29 99Q29 114 15 119M30 132Q33 122 45 123Q41 132 30 132" fill="#f8840a"/>
+</svg>

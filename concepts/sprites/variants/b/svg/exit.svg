@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>exit</title>
+  <circle fill="#ffa11b" cx="72" cy="62" r="37"/>
+  <path fill="none" stroke="#c77416" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M72 7V14M17 62H24M120 62H127M33 23L39 29M105 29L111 23"/>
+  <path fill="#292322" d="M8 88L51 105L72 117L93 105L136 88V101L72 136L8 101Z"/>
+  <circle fill="#ffa11b" cx="29" cy="77" r="4"/>
+  <circle fill="#ffa11b" cx="115" cy="77" r="4"/>
+</svg>

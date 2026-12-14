@@ -1,0 +1,138 @@
+# 05 · Playing on a phone
+
+[Design index](README.md) · [Next — Technical design](06-technical.md)
+
+## Opening Home
+
+Show **Pip** above **of the Flame** as a single accessible heading, **Pip of the Flame**. The launcher label is **Pip**. Use the bundled Alegreya serif for the title, level names, Settings and dialog headings. Keep the system sans serif for small controls, numbers and instructions. Test the title at the smallest supported width and check the descender in Pip clears the second line.
+
+Show the landscape, title and Pip on the dark background as soon as possible. Keep the artwork in place while the level list and Settings fade in. Only show controls when they respond. Respect Reduce Motion and avoid a minimum display time.
+
+The iOS launch storyboard and Flutter share the same two images. The hills fill the available width. The title and Pip keep their proportions. On Android, the system shows Pip on cream before Flutter draws the cover.
+
+## Protect the view of the dungeon
+
+Use the portrait cutaway, cream interior, near-black stone and orange light already established in the [cavern study](../concepts/walls/comparison.png). Preserve the negative space that lets the eye travel up. Keep the complete playable route, including the starting point, outlet and returning water, visible together.
+
+| Area | At rest | In motion | Paused or inspecting |
+|---|---|---|---|
+| Top safe area | Back arrow, room name and Pip’s indicators | Keep the arrow available and update the indicators | Hold the readings at the selected moment |
+| Chamber | Pip, destination, materials, first intended bend on request | Motion and physical effects dominate | Selected surfaces, flow direction or past contact |
+| Below chamber | Current sequence and Release | Active sign, next check, speed and Pause | Resume, editing and a replay strip when available |
+| Temporary detail | Property sheet above controls | No persistent explanatory sheet | Selected object, last change and cause |
+
+Draw the chamber, paper panels and etched lines across the full width. Apply side insets to controls and text inside them. Keep the exit, Pip and glyph centred on the screen even when the device reserves space on only one side.
+
+Keep the meters centred between the header lines. Leave a little more space between the lower line and the paper edge. The footer needs extra space for the glyph marker. Reserve space for controls before fitting the chamber. On short screens, collapse descriptive text before shrinking playable objects. Let the glyph editor cover the lower part of the chamber without moving or rescaling it. Keep exit light and HUD symbols visually distinct.
+
+## Control study · First Light and The Siphon
+
+**Etching with Grain** is the chosen design. These early studies show the visual direction. The controls in the current build are described [below](#what-a-touch-does). [View both rooms](../concepts/controls/preview.html) or [open one room](../concepts/controls/room.html). The back arrow and room title open the room list. Opening it pauses a run. Closing it keeps Pip at the same point. The orange button below the chamber handles release, pause and resume.
+
+![Etching with Pip heating the timber in First Light and the water in The Siphon](../concepts/controls/live.png)
+
+Thin cream lines run above and below both rows of controls. Keep the faint square grid inside the tunnel and the orange fissure above the lava.
+
+Keep ledges and floors on the grid even as the seed varies the walls. Anchor settled ash to the bottom of its cell and grow it upward as grains arrive. The debug outline and tap target cover that same cell.
+
+The fine paper grain stays fixed to the rock, clear of Pip, the interactive cells and the controls. The arrow and reset mark share a left margin. The cargo pips and release button share a centre line on the right. Centre a lone glyph in the chamber. In a sequence, reserve space below the signs for the transfer amount and next check.
+
+[Compare the textures](../concepts/controls/textures.html) · [Wall details](../concepts/controls/textures-detail.png) · [First Light](../concepts/controls/textures-first.png) · [The Siphon](../concepts/controls/textures.png)
+
+Tap any sign to see [what its strokes mean](02a-composition.md#two-ways-to-play-the-siphon). The active sign turns amber with the heat change directly below it. A small diamond marks the next check.
+
+**Momentum** uses three horizontal chevrons. More light up as Pip gains speed. The trail shows direction. Pausing holds the reading and quarter speed leaves it unchanged.
+
+**Cargo** uses three round pips that fill from left to right. Tap them to [compare empty through full](../concepts/controls/cargo.png). Neither example room gives Pip cargo. The flame beside these marks shows available heat.
+
+[Pausing The Siphon](../concepts/controls/during.png) reveals the recording and a one-beat step. In debug mode, [inspect a sign or a material](../concepts/controls/inspect.png) to see its details.
+
+**Review question.** Can a player see which glyph fired, which comes next and where the heat went without opening a sheet?
+
+These visual studies use scripted paths and heat transfers from the [room proposals](04-dungeons.md). Changing a prepared instruction resets the preview. The [three layouts](../concepts/controls/compare.html), [earlier colour studies](../concepts/controls/palette.html) and [wall, dial and card studies](../concepts/controls/instruments.html) remain available for comparison.
+
+## What a touch does
+
+- In normal play, taps on objects and meters leave play uninterrupted. In debug mode, tap a material to inspect it. During motion this pauses the entire room at a confirmed step. Use the object list to select an obscured part of the scene.
+- In debug mode, tap Pip to inspect core heat, voluntary payload, attached material, intended direction, actual motion and recent transfers. There is no drag handle on Pip.
+- With glyph lines on, mark the endpoints that exchanged heat. A neighbour warmed only by contact receives no glyph outline.
+- Tap Release to begin. A consistent primary control toggles pause and resume. Retry preserves the current program. Clear an individual mark in its editor.
+- Tap the speed control to cycle through 1× → 2× → 4× → ¼× → ½× → 1×. Changing speed leaves playback running or paused as it was.
+- Open **Settings** from Home or the gear beside **Retry**. Opening Settings pauses the room. **Glyph lines** controls heat threads, endpoint markers and target outlines together. **Debug mode** shows all three while preserving the normal setting. Select a body in the chamber or use the object list to reach overlapping grains and smoke. **Next tick** advances to the next glyph boundary. **Step** advances one physics step. Selection follows the same object through contact, loss of support and export. From Build 4 a scrubber supports finer inspection between decisions.
+- A completed run stays visible. Play again, change the program or try the next room. Show the result in a dismissible dialog above the unchanged board. Close it to view the final state.
+
+## Show enough to explain a failure
+
+Use a compact default presentation with an optional precise view. The player who wants to reason in pictures can follow silhouettes, trails and changes of state. A player checking a near miss can read actual quantities.
+
+### Inspecting a surface
+
+Show a plain-language description, its matching properties, what is happening now and the most recent cause. For a wet mat, an example is “Wet · Porous · Flammable” with “Still drying” underneath. Details can show retained water, remaining pore volume and energy still needed to dry. A hidden numerical margin should become inspectable after the first failure.
+
+### Inspecting Pip
+
+Show whole numbers on meters and in inspection, including debug mode. Round only for display. Show <1 for small quantities that would round to zero. Show elapsed time in milliseconds and velocity as a percentage of a cell per second. Pulse the heat meter when its visible value changes and ease the momentum chevrons. In debug mode, pulse the cost below the glyph on each cast. Reduce Motion skips this feedback.
+
+In The Siphon, Pip tucks the flame in to cross under the pillar. Keep the smaller flame centred between the stone and the local waterline, even if the pool boils dry. Return to full size on the climb out. Show changes in available heat through flame intensity and the numerical readout. At zero, close Pip’s eyes, cool the flame to charcoal and leave a curl of smoke. A separate edge mark shows cargo fullness. Adhering matter appears physically on the flame's surface, so an unwanted drop is distinguishable from stored cargo.
+
+A run might show **7 remaining** with this expandable account.
+
+| Change | Heat |
+|---|---:|
+| Started with | 48 |
+| Drew from the vent | +40 |
+| Warmed the pool and made vapour | −44 |
+| Warmed and evaporated falling water | −5 |
+| Softened the pane until it fell | −32 |
+
+Tapping a line selects that interval in replay. For a long attempt group consecutive equal causes and keep the individual events underneath. Show the direction of passive transfer even when it helps Pip.
+
+## Art direction for cause and effect
+
+![The existing state vocabulary for the material library](../concepts/sprites/states.png)
+
+*Existing state studies. The simulation selects each visible condition. The catalogue includes materials outside the first collection.*
+
+| Cause | Motion and appearance | Sound |
+|---|---|---|
+| A rule finds a pair | The glyph pulses. With lines enabled, the target lights up and a thread joins it to the donor. | One soft onset and a sustained tone while linked. |
+| A rule skips | Cursor passes without a flare. In the paused view show the reason. | Keep quiet. Five failed checks a second should not become an alarm. |
+| Pip rebounds | Core follows the real contact normal. Flame and eyes recover on different timescales. | A short hollow note scaled by normal impact. |
+| Timber loses support | Grain glows from the heated side, splits at weakened fibres, then sheds residue. Fine soot rises, coarse ash parts around Pip. | A dry crack followed by grains brushing the flame. |
+| The pool returns | Air curls into a cold pocket. The rock darkens, beads join, a drop pulls away and ripples mark where it lands. | Tiny ticks gather into a splash. A hotter core adds a hiss on wet contact. |
+| Slag catches Pip | The neck stretches, a heavy lobe follows its momentum, a film follows Pip and the trailing edge drains as the load decreases. | A low sliding tone follows contact force and fades at separation. |
+| Pip escapes | The remaining flame briefly echoes the exit light. Keep the state reachable for replay. | Resolve the transfer motif without delaying Retry. |
+
+Visuals should answer “Where did that go?” Ash disappears behind a silhouette only if it emerges on the appropriate side or accumulates. Steam becomes visible where mist forms. A cooling surface keeps the beads that lead to a later drip. Shadows, accents and particles must preserve the actual clear width of the passage.
+
+Keep each instance’s visual variant across changes of state, so the timber grain remains recognisable while it burns. Use the [sprite library](../concepts/sprites/README.md) at its authored full-cell bounds. Place state overlays on the same anchor. Use the core for contacts and keep the flame tips decorative. Deform or articulate moving material according to the actual body, surface or parcel positions. Show the film deforming continuously between state changes.
+
+## Editing and replay
+
+### Tap a glyph
+
+Tap a slot to pause the chamber. The panel opens on the original mark or a blank sheet. **Draw** leaves the whole sheet available for ink. A small copy of the drawing stays on the strip. Keep recognised strokes coloured in both the drawing and the small preview for the entire edit. Heat turns orange, Flammable red, Liquid, Meltable and Hot teal, and reach violet. Leave unrecognised ink plain. Saving the drawing returns its slot to neutral ink. Only a successful transfer briefly colours its strokes during play.
+
+**Assemble** has separate controls for the action, target and reach. Orange marks show the action. A vertical wave gives heat, a V takes heat and a horizontal wave transfers heat between two materials. Three red peaks identify **Flammable**. A teal drop, diamond or triangle selects **Liquid**, **Meltable** or **Hot**. The dark outer stroke shows reach and sharing. Nearby uses a single circle. Every slot offers three actions, four properties and two reaches. Transfer adds **Source** above **Target**. Show the selected properties as **From** and **To**. Keep these labels short and omit solution hints. Draw the source on the left and the target on the right, including in the small saved glyph. With Glyph lines on, Nearby shows the 3×3 area at the instant of the pulse and outlines each matching cell. Mark the actual donor and run the pulse towards the recipients. For Take the pulse travels towards Pip.
+
+Long press a line to erase a single stroke. Highlight the closest stroke under the finger, favouring the most recent stroke at a crossing. Dragging draws as usual. **Undo** reverses an edit and the eraser clears the active draft. Use the cross or tap the selected glyph to cancel. Confirm a change to restart the attempt. Only playback shows which objects actually received heat. The active glyph glows amber. A bright edge marks each recipient only when glyph lines are visible. Each successful transfer gets its own pulse, with a gap before the next beat even for the same recipient. With reduced motion enabled, use a steady highlight during consecutive matches. Pausing lets the light fade.
+
+[Earlier tap-only editor study](../concepts/controls/editor-stages.png)
+
+### Playtest plan
+
+**First Light and The Siphon.** Use the same ruled control band during editing and play. Keep the panel height fixed when switching modes. Scroll the assembly rows for large text. Centre the slots and leave their targets unspecified. A small diamond marks each occupied slot. In debug mode the heat transferred replaces the active diamond. Use a fixed control height through play, inspection and either ending. After clearing the opening, Pip fades into the light. On extinction, let the last transfer finish before Pip’s eyes close. If progress stalls or repeats, leave Pip lit and offer **Edit glyph**. Show the result dialog after the animation. On escape, show the remaining heat rounded as on the meter. Debug mode enables inspection. Tap the heat meter for recovery rate, capacity and spending and recovery totals. Tap timber, Pip or a settled ash pile for quantities. A selected grain follows its pile on landing.
+
+**Input study.** Compare selecting prepared meanings, assembling components and drawing. Give all candidates the same tasks and starting program. Check that players can revise a stroke and use the equivalent assembly controls independently.
+
+**Rewind study for Build 4.** Drag the timeline while paused. Show the previous program, cursor and contact state at the selected instant. Offer Replay from here and Change from here. The first follows the old recording. The second starts a new attempt from that state, retaining the original. Returning to an earlier step cannot refund a cost while preserving the effect it bought.
+
+## Accessibility and comfort
+
+Use targets of at least 48 logical units for primary actions with independent touch bounds for small artwork. Offer labelled actions for reordering and stepping without dragging. Provide a spatially ordered, readable inventory and a concise description of Pip's current obstacle. Announce significant changes on request or at pause, avoiding a stream of per-tick announcements.
+
+Pair colour with shape and direction. Keep text scalable and heat values available without distinguishing shades of orange. Reduced motion suppresses shake, flicker and decorative particles while preserving contact, actual trajectories and timing. Sound and haptics each have independent switches. Every trial should remain understandable muted.
+
+## Visual review per build
+
+Capture the running room before release, at the new interaction and at the result. For short events, include consecutive frames of the same attempt. Check small and tall portrait screens, large text, interrupted playback and a muted run. The important frame in the water trial shows the cause of the heat loss, including the cold lip, the falling bead and the change to the core.

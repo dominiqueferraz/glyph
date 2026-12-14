@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>flakes</title>
+  <g transform="translate(75 144) scale(0.88 0.93) translate(-72 -128)">
+  <g transform="translate(144 0) scale(-1 1)">
+  <path fill="#ac5030" d="M14 93L43 82L68 106L37 116ZM63 116L105 88L131 106L93 128ZM51 60L77 48L89 71L64 80Z"/>
+  <path fill="#db8249" d="M14 93L43 82L52 92L24 100ZM63 116L105 88L115 96L80 118ZM51 60L77 48L80 55L59 67Z"/>
+  <circle fill="#aa4f2d" cx="31" cy="54" r="6"/>
+  <circle fill="#aa4f2d" cx="104" cy="31" r="5"/>
+  <circle fill="#aa4f2d" cx="83" cy="20" r="3"/>
+  <circle fill="#aa4f2d" cx="120" cy="70" r="4"/>
+  </g>
+  </g>
+</svg>

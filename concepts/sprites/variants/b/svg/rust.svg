@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>rust</title>
+  <rect width="144" height="144" fill="#cb7043"/>
+  <path fill="#883d25" d="M72 20L124 72L72 124L20 72Z"/>
+  <path fill="#f1a564" d="M72 36L108 72L72 108L36 72Z"/>
+  <circle fill="#883d25" cx="72" cy="72" r="15"/>
+  <g transform="rotate(90 72 72)">
+  <circle fill="#883d25" cx="18" cy="18" r="7"/>
+  <circle fill="#883d25" cx="126" cy="126" r="7"/>
+  <path fill="#883d25" d="M0 110L34 144H18L0 126Z"/>
+  </g>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#713722" stroke-width="3"/>
+  <g transform="translate(144 0) scale(-1 1)">
+  <circle fill="#783621" cx="44" cy="26" r="9"/>
+  <circle fill="#783621" cx="62" cy="16" r="5"/>
+  <circle fill="#783621" cx="110" cy="108" r="12"/>
+  <circle fill="#783621" cx="89" cy="122" r="6"/>
+  </g>
+</svg>

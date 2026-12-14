@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">
+  <title>Ember Mark • The Siphon • steam</title>
+  <desc>Square cells on a 144-unit grid, with a lava vent to the left, a submerged tunnel and two glass panes at the surface.</desc>
+  <defs>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ffac23"/><stop offset="1" stop-color="#f59a19"/></linearGradient>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#f73808"/><stop offset="1" stop-color="#df4904"/></linearGradient>
+    <g id="grass" fill="#201b19">
+      <path d="M0 0Q-12 -31 0 -55Q12 -31 0 0M-3 -1Q-22 -16 -27 -35Q-9 -28 -3 -1M4 -2Q11 -29 28 -34Q24 -16 4 -2"/>
+    </g>
+
+    <g id="pane">
+      <rect width="144" height="144" fill="#b6d9ce"/>
+      <path fill="#d7e9da" d="M5 5H139L124 20H20L20 124L5 139Z"/>
+      <path fill="#77b4af" d="M139 5V139H5L20 124H124V20Z"/>
+      <path fill="#cae4d8" d="M20 20H124V124H20Z"/>
+      <path fill="#fffbed" d="M20 85L85 20H112L20 112ZM38 124L124 38V48L48 124Z"/>
+      <path d="M5 5L20 20H124L139 5M20 20V124L5 139M124 20V124L139 139M20 124H124" stroke="#539695" fill="none" stroke-width="2"/>
+      <rect x="2" y="2" width="140" height="140" fill="none" stroke="#35696a" stroke-width="4"/>
+      <path fill="#fffdf5" d="M111 75Q112 98 132 99Q113 100 111 123Q109 100 91 99Q109 97 111 75Z"/>
+    </g>
+    <g id="drop">
+      <path d="M0 0C-1 31 -27 48 -27 68A27 27 0 0 0 27 68C27 48 1 32 0 0Z" fill="#f4a443" stroke="#a64d28" stroke-width="3"/>
+      <path d="M0 34C-3 50 -15 59 -15 70A15 15 0 0 0 15 70Q16 58 0 34Z" fill="#ffeaad"/>
+      <path d="M-17 63L-10 51" stroke="#fffcf0" stroke-width="5" stroke-linecap="round"/>
+    </g> 
+  </defs>
+  <rect width="940" height="1672" fill="#fdf1df"/>
+  <circle cx="614" cy="201" r="40" fill="url(#sun)"/>
+  <path id="grid" d="M38 514V1580M182 514V1580M326 514V1580M470 514V1580M614 514V1580M758 514V1580M902 514V1580M0 514H940M0 658H940M0 802H940M0 946H940M0 1090H940M0 1234H940M0 1378H940M0 1522H940" fill="none" stroke="#e5d3ba" stroke-width="2"/>
+
+
+  <g id="basalt">
+    <path fill="#1f1a19" d="M0 262L186 294Q204 297 222 294L318 277Q335 274 354 283L470 370V514H328Q307 514 303 533L280 627Q276 644 291 655L566 757Q606 771 614 800L599 948L614 1190V1318L605 1378H479L470 1320V951Q470 932 449 922L278 837Q258 826 238 839L63 937Q38 949 38 980L19 1146L38 1234H326V1522H758V1290L868 1098Q879 1082 878 1060L870 891L923 659V542Q923 514 895 514H758V370L940 296V1672H0Z"/>
+
+    <path d="M0 471Q175 376 367 436L470 464M0 714C186 592 340 757 491 727M0 867Q84 800 228 844M470 1014Q552 972 601 985M470 1241Q524 1184 613 1178M758 417Q851 363 940 374M894 780L940 744M874 1086L940 1041M758 1442Q831 1370 940 1381" fill="none" stroke="#fdf1df" stroke-width="3"/>
+    <use href="#grass" transform="translate(263 288) scale(.68)"/>
+    <use href="#grass" transform="translate(327 278)"/>
+    <use href="#grass" transform="translate(824 344) scale(.65)"/>
+    <use href="#grass" transform="translate(888 319)"/>
+  </g>
+  <g id="geothermal-vent">
+    <path fill="#ab3119" d="M0 1454L74 1434L116 1377L176 1350L222 1342L255 1306L276 1347L301 1385L289 1476L307 1543L440 1602L568 1672H289L184 1608L120 1590L53 1509L0 1488Z"/>
+    <path fill="#ec4b0f" d="M0 1465L84 1448L145 1373L199 1362L249 1333L272 1389L228 1458L291 1559L396 1611L466 1672H347L192 1575L148 1493L79 1480L0 1476Z"/>
+    <path fill="#ff9410" d="M94 1454L170 1374L220 1370L248 1337L233 1404L171 1448L197 1444L218 1512L290 1588L186 1525L145 1466Z"/>
+    <path fill="#ffe280" d="M136 1444L186 1389L224 1385L201 1414Z"/>
+    <path d="M249 1348L264 1305L243 1288L254 1234M243 1288L212 1273L205 1251M261 1304L288 1271" stroke="#f26812" stroke-linejoin="round" stroke-width="5" fill="none"/>
+    <path fill="#ffb424" d="M210 1234H297L264 1242L254 1262L246 1242Z"/>
+    <path d="M217 1210C238 1182 198 1173 228 1143C213 1172 253 1180 217 1210ZM254 1203C275 1168 232 1156 265 1123C249 1157 291 1165 254 1203ZM290 1210C307 1188 276 1177 301 1158C290 1177 323 1186 290 1210Z" fill="#ee781b"/>
+  </g>
+  <use href="#pane" x="470" y="370"/>
+  <use href="#pane" x="614" y="370"/>
+  <g id="steam">
+    <path fill="#94caca" d="M326 1501Q362 1483 398 1501T470 1501T542 1501T614 1501T686 1501T758 1501V1522H326Z"/>
+    <path fill="none" stroke="#3f919b" stroke-width="4" d="M326 1501Q362 1483 398 1501T470 1501T542 1501T614 1501T686 1501T758 1501"/>
+    <g fill="#7fb7b3">
+      <path d="M361 1479C396 1427 304 1409 374 1343C349 1403 427 1404 361 1479Z"/>
+      <path d="M414 1431C458 1365 358 1348 423 1283C395 1342 484 1369 414 1431Z"/>
+      <path d="M651 1469C705 1391 583 1377 660 1286C626 1373 725 1377 651 1469Z"/>
+      <path d="M709 1404C755 1326 639 1303 721 1224C670 1308 792 1322 709 1404Z"/>
+    </g>
+    <g fill="none" stroke="#76b2b6" stroke-width="4">
+      <circle cx="422" cy="1465" r="10"/><circle cx="363" cy="1315" r="6"/><circle cx="667" cy="1221" r="10"/><circle cx="714" cy="1442" r="7"/>
+    </g>
+    <path fill="#ea580c" d="M343 1187Q312 1135 362 1086Q330 1137 343 1187ZM447 1091Q487 1152 443 1202Q468 1154 447 1091Z"/>
+    <path d="M357 1212Q399 1245 438 1212" fill="none" stroke="#f98e0b" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <g id="wisp" transform="translate(326 1090)">
+    <path fill="url(#fire)" d="M72 130C43 124 29 105 38 79C47 53 90 40 65 13C84 19 98 41 84 66C91 55 94 53 101 50C90 68 107 74 106 96C105 113 90 126 72 130Z"/>
+    <path fill="#ff9e16" d="M72 130C50 125 39 105 50 85C60 67 77 63 80 40C89 65 79 66 93 86C107 110 85 125 72 130Z"/>
+    <path fill="#ffe3a6" d="M72 131C64 123 50 119 54 102C58 85 75 85 73 66C78 83 91 86 91 105C91 119 78 125 72 131Z"/>
+    <g fill="#2a201a"><ellipse cx="65.5" cy="105" rx="2.8" ry="4.5"/><ellipse cx="78.5" cy="105" rx="2.8" ry="4.5"/></g>
+    <g fill="#f89417"><ellipse cx="37" cy="55" rx="3.5" ry="5"/><ellipse cx="98" cy="23" rx="3.8" ry="5.3"/></g>
+  </g>
+</svg>
+

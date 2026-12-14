@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>fire</title>
+  <g transform="translate(72 144) scale(1 1) translate(-72 -135)">
+  <path fill="#d43d0c" d="M71 135C-2 127 26 65 14 46Q33 50 44 75C37 37 75 34 74 5Q108 36 96 76Q109 53 125 46C116 77 148 126 71 135Z"/>
+  <path fill="#ffa11b" d="M72 135C16 127 58 111 40 83L58 97Q51 69 77 45Q75 73 91 92L106 73C99 94 123 123 72 135Z"/>
+  <path fill="#ffe486" d="M72 135C47 125 67 110 74 87C77 103 99 124 72 135Z"/>
+  </g>
+</svg>

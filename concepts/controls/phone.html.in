@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pip of the Flame · First Light</title>
+<style>
+:root{--rock:#1f1a19;--cream:#fdf1df;--amber:#ffac34;--line:#6c5a48;--muted:#cfbda9;--ink:#251d18;--pad:clamp(14px,5.5vw,28px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--rock);color:var(--cream);font:500 1rem/1.24 system-ui,sans-serif;overflow:hidden;user-select:none}
+button{border:0;background:none;color:inherit;font:inherit;min-height:48px;min-width:48px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.7}button:focus-visible,input:focus-visible{outline:3px solid #db7237;outline-offset:1px}
+svg{display:block;flex-shrink:0}button svg{width:24px;height:24px}
+header{background:var(--cream);color:var(--ink);padding:calc(env(safe-area-inset-top) + clamp(7px,1.55dvh,17px)) clamp(8px,3vw,18px) 0}
+#frame{position:relative;display:flex;align-items:center;padding:4px 8px;background:#67442b;isolation:isolate}
+#frame,#frame:before{clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
+#frame:before{content:"";position:absolute;inset:1.6px;background:var(--cream);z-index:-1}
+#frame:after{content:"";position:absolute;bottom:-2px;left:calc(50% - 3px);width:6px;height:6px;transform:rotate(45deg);background:#8e5626;box-shadow:0 0 0 3px var(--cream)}
+
+#title{flex:1;flex-direction:column;align-items:flex-start;line-height:1.1;gap:2px;text-align:left}
+#name,h2{font:700 1.2rem/1.1 Georgia,serif;letter-spacing:-.04em}
+.meter{min-width:clamp(48px,14.6vw,67px);gap:3px;font-size:.93rem;font-weight:740;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.meter svg{width:23px;height:25px}
+#momentum svg{width:35px;height:21px}
+#cargo svg{width:39px;height:21px}
+#heat svg{width:20px}
+main{flex:1;min-height:0;position:relative;overflow:hidden}
+#scene,#scene>svg{width:100%;height:100%;display:block}
+[data-material]{cursor:pointer}
+#scene [data-material]:focus-visible{outline:4px dashed #ac4822;outline-offset:-5px}
+#scene #trace{pointer-events:none}
+footer{flex:none;position:relative;padding:0 clamp(8px,4vw,25px) calc(env(safe-area-inset-bottom) + clamp(10px,2.2dvh,22px))}
+#band{display:flex;position:relative;align-items:center;justify-content:center;height:30px;gap:10px;color:var(--cream);font:italic 700 .95rem Georgia,serif}
+#band:before,#band:after{content:"";flex:1;height:1px;background:#796548}
+#band>span:not([hidden]){display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+#event svg{width:23px;height:23px}
+#event .pulse{width:51px;height:18px}
+#event b{font:700 .85rem system-ui;color:var(--amber);font-variant-numeric:tabular-nums;letter-spacing:.015em}
+#event i{font-size:.84rem;letter-spacing:.005em}
+#result{color:var(--amber);font-size:.86rem}
+#playback{display:grid;grid-template-columns:48px minmax(144px,1fr) 48px clamp(58px,17vw,78px);align-items:center;height:clamp(62px,8.4dvh,80px);margin-top:2px}
+#slots{position:relative;display:flex;align-items:center;justify-content:center}
+.slot{position:relative;flex:1;color:#e4d1ad;height:58px}
+.sign{width:clamp(41px,11.5vw,54px);aspect-ratio:1;display:block;color:var(--amber);flex:none}
+.sign svg{width:100%;height:100%;overflow:visible}
+.slot .sign{color:inherit;position:relative}
+.slot.active{color:#2a201b}
+.slot.active .sign:before{content:"";position:absolute;z-index:-1;inset:-2px;clip-path:polygon(50% 0,88% 14%,100% 51%,84% 89%,48% 100%,12% 86%,0 47%,14% 14%);background:var(--amber)}
+.slot.active .sign{isolation:isolate}
+.slot.active .sign svg{transform:scale(.86)}
+.slot.next:not(.active){color:#ffb438}
+.slot.next:after{content:"";position:absolute;bottom:0;width:7px;height:7px;background:var(--amber);transform:rotate(45deg)}
+.slot:not(:last-child):before{content:"";position:absolute;right:-2px;top:calc(50% - 2px);width:4px;height:4px;background:#c18d49;transform:rotate(45deg)}
+.slot.single{justify-content:center;gap:8px;text-align:left}
+.slot.single .reading{max-width:9em;font:700 .94rem/1.12 Georgia,serif;color:var(--cream)}
+#retry,#speed{color:#ecd8b7}
+#retry svg{width:23px;height:23px}
+#speed{font-weight:700;font-size:1rem}
+#primary{position:relative;justify-self:end;width:clamp(56px,16vw,72px);height:clamp(56px,16vw,72px);color:#251910}
+#primary .seal{position:absolute;inset:0;width:100%;height:100%}
+#primary .action{position:relative;width:22px;height:22px}
+#review{align-items:center;gap:9px;display:flex;height:48px;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+#timebar{flex:1;min-width:0;appearance:none;height:48px;cursor:pointer;margin:0;background:linear-gradient(to right,#ffae30 var(--played),#76644f var(--played)) center/100% 2px no-repeat,radial-gradient(circle,#c6ab81 1.3px,transparent 1.6px) center/14px 12px repeat-x}
+#timebar::-webkit-slider-thumb{appearance:none;width:13px;height:13px;background:#ffae30;border:2px solid var(--rock);outline:1px solid #ffae30;transform:rotate(45deg)}
+#timebar::-moz-range-thumb{width:10px;height:10px;background:#ffae30;border:2px solid var(--rock);outline:1px solid #ffae30;transform:rotate(45deg);border-radius:0}
+#review button{color:var(--cream);gap:5px}
+#review svg{width:16px}
+.primary{color:#241c17;background:var(--amber);font-weight:700;clip-path:polygon(6% 0,97% 3%,100% 89%,93% 100%,0 96%,1% 14%)}
+[hidden]{display:none!important}
+dialog{color:var(--cream);background:var(--rock);border:0;width:100%;max-width:520px;margin:auto auto 0;padding:14px var(--pad) calc(env(safe-area-inset-bottom) + 20px);max-height:85dvh;overflow:auto}
+dialog .sheet-edge{position:absolute;inset:0 0 auto;width:100%;height:12px;pointer-events:none}
+dialog button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+dialog::backdrop{background:#180f0b33}
+dialog h2{margin:0;font-size:1.37rem}
+dialog .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+dialog .head button{margin-right:-9px}
+dialog .head button svg{width:21px;height:21px}
+dialog p{font-size:.94rem;margin:.6em 0 1em;line-height:1.45;color:#e5d3bb}
+dialog button.row{width:100%;gap:14px;text-align:left;justify-content:flex-start;padding:11px 0;border-top:1px solid #5c4e40;font-weight:600}
+dialog button.row span:first-child{color:var(--amber);flex:none}
+dialog .row svg:last-child:not(:only-child){margin-left:auto;color:var(--amber)}
+dialog .actions{display:flex;gap:12px;margin-top:18px}
+.actions button{flex:1;font-size:.94rem}
+.actions #back{justify-content:flex-start;gap:10px}
+.actions #back svg{width:21px;height:21px}
+dialog .choice{display:flex;align-items:center;gap:12px;margin:12px 0}
+.choice .sign{width:72px;height:72px;flex-shrink:0}
+.choice p{margin:0}
+#loadSamples{display:flex;justify-content:space-around;gap:6px;padding:12px 0 3px}
+.sample{flex-direction:column;gap:3px;font-size:.88rem;font-weight:680;min-width:66px}
+.sample svg{width:42px;height:29px}
+.sample svg circle{stroke:#87cde4}
+.sample{min-width:48px}
+.sample[aria-pressed=true]{color:var(--amber)}
+.sample[aria-pressed=true]:after{content:"";width:6px;height:6px;background:var(--amber);transform:rotate(45deg)}
+#loadFrame{height:119px;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--rock);gap:15px;clip-path:polygon(0 3%,21% 0,37% 4%,74% 0,100% 3%,100% 97%,68% 100%,53% 96%,24% 100%,0 96%)}
+#loadFrame>svg{width:92px;height:92px}
+#loadFrame .meter{display:flex;align-items:center;gap:7px;min-height:34px;font-size:1.04rem}
+#loadFrame .meter svg{width:65px;height:32px}
+@media(max-width:370px),(max-height:690px){
+header{padding:calc(env(safe-area-inset-top) + 6px) 6px 0}
+#frame{padding:2px 5px}
+#title #name{font-size:1rem}
+.meter{font-size:.8rem;gap:2px;min-width:48px}
+#momentum svg{width:30px;height:20px}
+#cargo svg{width:34px}
+footer{padding:0 6px calc(env(safe-area-inset-bottom) + 7px)}
+#band{height:26px;gap:5px;font-size:.83rem}
+#band>span:not([hidden]){gap:5px}
+#event .pulse{width:39px}
+#playback{height:59px;margin:0}
+.slot.single .reading{font-size:.84rem}
+.slot .sign{width:37px}
+#primary{width:54px;height:54px}
+}
+/* DECKS */
+</style>
+<header><div id="frame">
+<button id="rooms" aria-label="Back to rooms" aria-haspopup="dialog"></button>
+<button id="title" aria-haspopup="dialog"><span id="name"></span></button>
+<button class="meter" id="heat"></button>
+<button class="meter" id="momentum"></button>
+<button class="meter" id="cargo"></button>
+</div></header>
+<main><div id="scene"></div></main>
+<section id="editor" hidden aria-label="Edit spell"></section>
+<footer>
+<svg id="rim" viewBox="0 0 400 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q50 14 100 6T200 6T300 6T400 6V14H0Z" fill="#154747"/><path d="M0 4Q50 14 100 6T200 6T300 6T400 6" stroke="#8bc7b2" stroke-width="2" fill="none"/></svg>
+<div id="band"><span id="event"></span><span id="result" role="status" hidden></span></div>
+<div id="review" hidden><span id="elapsed"></span><input type="range" min="0" step=".1" value="0" id="timebar" aria-label="Rewind"><button id="step">Step</button></div>
+<div id="playback">
+<button id="retry" aria-label="Reset with this sequence"></button>
+<div id="slots"></div>
+<button id="speed"></button>
+<button id="primary"></button>
+</div>
+</footer>
+<dialog id="sheet" aria-labelledby="heading"></dialog>
+<script>
+document.documentElement.dataset.deck='etching'
+const boards=/* BOARDS */
+const art=/* ICONS */
+const $=id=>document.getElementById(id)
+const icons={
+ back:'<path d="M21 12H3M11 4L3 12L11 20"/>',
+ retry:'<path d="M4 10a8.4 8.4 0 1 1 1.5 7M4 4v6h6"/>',
+ play:'<path d="M5 3L21 12L5 21Z" fill="currentColor"/>',
+ pause:'<path d="M8 4V20M16 4V20" stroke-width="5"/>',
+ step:'<path d="M4 5L15 12L4 19Z" fill="currentColor"/><path d="M19 4V20"/>',
+ heat:'<path fill="#df5213" stroke="none" d="M12 0C20 5 14 8 18 11L21 6C22 13 27 21 13 24C3 24 0 18 4 12L8 6L9 10Q14 6 12 0"/><path stroke="none" fill="#ffb32c" d="M13 9C13 13 5 15 8 20Q12 26 17 20Q19 16 13 9"/>',
+ close:'<path d="M6 6L18 18M6 18L18 6"/>',check:'<path d="M4 12L10 18L20 6"/>',
+}
+const icon=(name,cls='')=>'<svg aria-hidden="true" class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>'
+const titles=['First Light','The Siphon']
+function glyph(key,part=-1){
+  const boundary=key==='draw'||key==='share'?'<circle cx="32" cy="32" r="28"/>':'<path d="M3 34A29 29 0 0 1 61 34"/>'
+  const shape=key==='draw'?'<path d="M19 26C10 52 52 59 47 27M36 25C45 21 34 16 42 12"/>':
+    key==='liquid'?'<path d="M32 14C28 23 16 29 16 40A16 16 0 0 0 48 40C48 30 36 23 32 14Z"/>':
+    key==='glass'?'<path d="M32 15L52 35L32 55L12 35ZM42 25L42 19L47 21L47 17"/>':
+    '<path d="M15.5 48L21 39L26.5 48L32 39L37.5 48L43 39L48.5 48"/>'
+  const flammable=key==='focus'||key==='share'
+  const inner=key==='draw'?'<path d="M26 32L32 38L38 32"/>':'<path transform="translate(0 '+(flammable?0:12)+')" d="M32 33C32 31 36 30.5 36 28C36 24 28 22 28 18C28 15.5 32 15 32 13"/>'
+  const parts=[inner,shape,boundary+(key==='share'?'<circle cx="32" cy="32" r="33" stroke-width="1.5"/>':'')]
+  const strokes=key==='none'?'<path d="M20 32H44M32 20V44"/>':parts.map((d,i)=>
+    part===-1||part===i?'<g class="stroke-'+i+'">'+d+'</g>':'').join('')
+  // Centre isolated strokes on the label baseline, with a common ink weight.
+  const singleRing=key==='draw'||key==='share'
+  const box=part===0?(flammable?'18 9 28 28':'18 21 28 28'):part===1?(flammable?'11 22.5 42 42':'5 8 54 54'):
+    part===2&&!singleRing?'-2 -14 68 68':'-2 -2 68 68'
+  return '<span class="sign" data-flammable="'+flammable+'" data-part="'+part+'"><svg viewBox="'+box+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+strokes+'</svg></span>'
+}
+let room=0, mode='ready', t=0, furthest=0, speed=1, frame, last=0, heat, active, run, cells, pip, trace, wood, water, glass, vent
+const programs=[['focus'],['draw','liquid','glass']]
+const program=()=>programs[room]
+const set=(el,html)=>{if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html}}
+const label=(el,text)=>el.setAttribute('aria-label',text)
+const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(v,h))
+const route=[
+  [[0,470,1450],[1.5,454,1251],[2.65,371,1110],[4,411,916],[5.5,465,698],[6,470,637],[6.7,470,607],[7.2,470,587],[9.2,470,276]],
+  [[0,110,1162],[1,225,1162],[2,354,1162],[2.6,398,1232],[4.8,398,1320],[5.55,398,1420],[7.65,686,1420],[8.1,686,1361],[13.4,686,604],[13.8,686,585],[15.4,686,582],[15.9,686,570],[18,678,272]]
+]
+function position(a,time){
+  const i=a.findIndex(p=>p[0]>time)
+  if(i<0)return a.at(-1).slice(1)
+  const [start,x,y]=a[i-1], [end,u,v]=a[i], k=(time-start)/(end-start)
+  return [x+(u-x)*k,y+(v-y)*k]
+}
+/* INDICATORS */
+/* TEXTURES */
+function setup(){
+  $('scene').innerHTML=boards[room]
+  const board=$('scene').firstElementChild
+  board.setAttribute('preserveAspectRatio','xMidYMid meet')
+  cells=[...board.querySelectorAll('[data-material]')]
+  const get=type=>cells.filter(n=>n.dataset.material===type)
+  wood=get('wood');water=get('water');glass=get('glass');pip=get('wisp')[0];vent=get('vent')[0]
+  for(const n of cells){
+    n.base=n.innerHTML
+    n.setAttribute('role','button');n.setAttribute('tabindex','0')
+    label(n,n===pip?'Inspect Pip':'Inspect '+n.dataset.material+' in column '+(+n.dataset.col+1))
+    n.onclick=()=>inspect(n)
+    n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(n)}}
+  }
+  pip.insertAdjacentHTML('beforebegin','<g id="trace"></g>');trace=$('trace')
+  prepareSky()
+  if(typeof paintStone==='function')paintStone(board)
+  document.title=$('name').textContent=titles[room]
+  label($('title'),titles[room]+'. Choose room')
+}
+function fit(){
+  const board=$('scene').firstElementChild
+  const r=$('scene').getBoundingClientRect()
+  const k=Math.min(r.width/940,r.height/1540)
+  if(!k)return
+  const w=r.width/k,h=r.height/k
+  board.setAttribute('viewBox',[470-w/2,1604-h,w,h].join(' '))
+  placeMarks()
+}
+new ResizeObserver(fit).observe($('scene'))
+function reset(start=false){
+  if(draft)leaveEditor()
+  cancelAnimationFrame(frame)
+  mode='ready';t=furthest=0;run=program().slice()
+  document.documentElement.dataset.layout=room?'siphon':'first'
+  setup()
+  $('slots').innerHTML=run.map((key,i)=>'<button data-mark="'+key+'" class="slot '+(room?'':'single')+'" aria-label="Edit glyph '+(i+1)+'. '+readings[key]+'">'+glyph(key)+stratum(key)+'</button>').join('')
+  document.querySelectorAll('.slot').forEach((b,i)=>b.onclick=()=>edit(i))
+  controls();draw()
+  if(start)play()
+}
+const stamp=()=>t.toFixed(1)+' s'
+function controls(){
+  const running=mode==='running',paused=mode==='paused',finished=mode==='finished'
+  const action=running?'Pause':paused?'Resume':finished?'Retry':'Release'
+  $('primary').innerHTML=seals[document.documentElement.dataset.deck]+icon(running?'pause':finished?'retry':'play','action')
+  label($('primary'),action)
+  $('primary').title=action
+  $('event').hidden=finished
+  $('speed').textContent=speed===1?'1×':'¼×'
+  label($('speed'),speed===1?'Normal speed. Switch to quarter speed':'Quarter speed. Switch to normal speed')
+  $('result').hidden=!finished
+  $('review').hidden=!(room&&(paused||finished))
+  $('step').disabled=finished
+  $('step').style.opacity=finished?.35:1
+  $('timebar').max=furthest
+  $('timebar').value=t
+  $('timebar').style.setProperty('--played',(furthest?100*t/furthest:0)+'%')
+  $('elapsed').textContent=stamp()
+  fit()
+}
+function pause(){
+  if(mode!=='running')return
+  cancelAnimationFrame(frame);mode='paused'
+  // Defer the replay strip until the editor closes. It would resize the level.
+  if(!draft)controls()
+}
+function play(){
+  if(mode==='finished'){reset(true);return}
+  if(mode==='running'){pause();return}
+  mode='running';draw();controls();last=performance.now()
+  frame=requestAnimationFrame(tick)
+}
+function tick(now){
+  if(mode!=='running')return
+  const dt=clamp((now-last)/1000,0,.12);last=now
+  advance(t+dt*speed)
+  if(mode==='running')frame=requestAnimationFrame(tick)
+}
+function endAt(){
+  if(!room)return run[0]==='focus'?9.2:run[0]==='share'?7.2:7.6
+  return !run.includes('liquid')?5.2:!run.includes('draw')?8.6:!run.includes('glass')?14.2:18
+}
+function advance(time){
+  t=Math.min(endAt(),time);furthest=Math.max(t,furthest)
+  draw()
+  if(t>=endAt()){
+    mode='finished'
+    $('result').textContent=heat===0?'Pip ran out of heat':endAt()===(room?18:9.2)?'Escaped · '+heat+' heat left':'Path blocked · No matching glyph'
+    controls()
+  }else if(mode==='paused')controls()
+}
+function draw(){
+  let clock=t,body='',target=[],donor=false
+  const segment=(a,b)=>clamp(t-a,0,b-a)
+  const pulse=(a,b)=>Math.min((b-a)*20,Math.floor(segment(a,b)*5+0.00001)*4)
+  active=-1
+  if(!room){
+    const focus=run[0]==='focus',share=run[0]==='share'
+    if(!focus)clock=Math.min(t,6.65)
+    heat=24-(focus?pulse(6,6.6):share?pulse(6,7.2):0)
+    if(t>=6&&t<(focus?6.6:7.2)&&(focus||share)){
+      active=0;target=focus?[[470,492]]:[[326,492],[470,492],[614,492]]
+    }
+    for(const [i,n] of wood.entries()){
+      const hit=t>=6&&(share||focus&&i===1)
+      n.style.filter=hit&&(!focus||t<6.6)?'saturate(1.5) hue-rotate(-15deg)':''
+      const burnt=hit&&focus&&t>=6.6
+      set(n,burnt?(t<7?art['wood-burning']:t<7.12?art['wood-charred']:''):n.base)
+      if(burnt&&t>=7.12){
+        const d=t-7.12
+        for(const side of [-1,1])body+='<g transform="translate('+(445+side*clamp(d*4)*82)+' '+(456+335*d*d)+') scale(.34)" opacity="'+clamp(1-d/1.5)+'">'+art.ash+'</g>'
+        if(d<1.1)body+='<circle cx="454" cy="'+(451-175*d)+'" r="'+(12+d*9)+'" fill="#64514b" opacity="'+(.55*(1-d/1.1))+'"/>'
+      }
+    }
+  }else{
+    const draw=run.includes('draw'), wet=run.includes('liquid'), melt=run.includes('glass')
+    const drawn=draw?pulse(0,2):0,spent=wet?pulse(2.6,4.8):0
+    heat=48+drawn-spent-(t>=8.6?5:0)-(melt?pulse(13.8,15.4):0)
+    if(!wet)clock=Math.min(t,3)
+    if(draw&&t<2&&mode!=='ready'){active=run.indexOf('draw');target=[[254,1152]];donor=true}
+    if(wet&&t>=2.6&&t<4.8){active=run.indexOf('liquid');target=[[398,1395+spent*1.85]]}
+    if(melt&&t>=13.8&&t<15.4){active=run.indexOf('glass');target=[[686,490]]}
+    vent.style.opacity=drawn>=40?.32:1
+    const depth=1-spent/60+.59*clamp((t-8.7)/4)
+    for(const [i,node] of water.entries()){
+      const bounds='<rect width="144" height="144" fill="none" pointer-events="all"/>'
+      const face=art['water'+['','b','c'][i]].replace(/<circle [^>]+\/>/g,c=>{
+        const at=+c.match(/cy="([\d.]+)"/)[1]
+        return c.replace('cy="'+at+'"','cy="'+at*depth+'"').replace(/r="([\d.]+)"/,(_,r)=>'r="'+r*Math.sqrt(depth)+'"')
+      })
+      set(node,depth===1?node.base:bounds+'<g clip-path="url(#cellBounds)"><g transform="translate(0 '+(144*(1-depth))+')">'+face+'</g></g>')
+    }
+    if(wet&&t>=3&&t<5.35)body+='<g transform="translate(649 '+(1350-(t-3)*80)+') scale(.52)" opacity="'+clamp((5.35-t)*2)+'">'+art.steam.match(/<path fill="#5599a1"[^>]+\/>/)[0]+'</g>'
+    if(t>7.7&&t<=8.6)body+='<path fill="#56a6b6" transform="translate(688 '+(912+((t-7.7)/.9)**2*343)+')" d="M0 -29Q-32 11 0 14Q32 11 0 -29"/>'
+    set(glass[1],melt&&t>=14.65?(t<15.65?art.mglass:''):glass[1].base)
+    if(melt&&t>=15.65&&t<16.65){
+      const d=(t-15.65)*144
+      body+='<circle cx="'+(702+d*.88)+'" cy="'+(478+d*.64)+'" r="22" fill="#f09126"/>'
+    }
+  }
+  heat=Math.max(0,Math.round(heat))
+  const [x,y]=position(route[room],clock)
+  pip.setAttribute('transform','translate('+(x-72)+' '+(y-72)+')')
+  const size=heat===0?.72:heat<=12?.84:heat>=75?1.06:1
+  set(pip,'<g transform="translate(72 72) scale('+size+') translate(-72 -72)">'+(heat<=10?art.ember:heat>75?art['wisp-charged']:pip.base)+'</g>')
+  const phase=(t*5)%1
+  for(const [u,v] of target){
+    body+='<path d="M'+x+' '+y+'L'+u+' '+v+'" fill="none" stroke="#f68c18" stroke-width="5" stroke-dasharray="11 7"/><circle cx="'+u+'" cy="'+v+'" r="13" fill="#fff2ba" stroke="#c85416" stroke-width="4"/>'
+    const f=donor?1-phase:phase
+    body+='<circle cx="'+(x+(u-x)*f)+'" cy="'+(y+(v-y)*f)+'" r="8" fill="#ffba20"/>'
+  }
+  trace.innerHTML=readPip(clock,x,y)+body
+  showCast()
+  set($('heat'),icon('heat')+heat)
+  label($('heat'),'Inspect Pip, '+heat+' heat')
+  document.querySelectorAll('.slot').forEach((b,i)=>{
+    b.classList.toggle('active',active===i)
+    const last=active>=0?active:run.indexOf(t>=15.4?'glass':t>=4.8?'liquid':'draw')
+    const cursor=run.map((_,j)=>(last+1+j)%run.length).find(j=>run[j]!=='none')
+    b.classList.toggle('next',room===1&&t>0&&t<endAt()&&i===cursor)
+  })
+  stoneCast()
+}
+const dialog=$('sheet')
+const close=()=>dialog.close()
+function sheet(title,body){
+  pause()
+  dialog.innerHTML='<svg class="sheet-edge" aria-hidden="true" viewBox="0 0 400 12" preserveAspectRatio="none"><path d="'+edge+'" stroke="currentColor" stroke-width="1.25" fill="none"/></svg>'+
+    '<div class="head"><h2 id="heading">'+title+'</h2><button aria-label="Close" id="close">'+icon('close')+'</button></div>'+body
+  $('close').onclick=close
+  if(!dialog.open)dialog.showModal()
+}
+dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)close()}
+dialog.onclose=()=>{draw()}
+const row=(key,mark,title,selected=false)=>'<button class="row" id="'+key+'">'+mark+title+(selected?icon('check'):'')+'</button>'
+function rooms(){
+  sheet('Rooms',titles.map((name,i)=>row('room'+i,'<span>0'+(i?6:1)+'</span>',name,i===room)).join(''))
+  $('room'+room).setAttribute('aria-current','true')
+  titles.forEach((_,i)=>$('room'+i).onclick=()=>{close();if(room!==i){room=i;reset()}})
+}
+function inspect(n){
+  pause()
+  const k=n.dataset.material, i=wood.indexOf(n)
+  const text={
+    wisp:['Pip · '+heat+' heat','Momentum · '+strengths[pace(snapshot.value)]+(snapshot.value?' · '+snapshot.direction:'')+'<br>Cargo · Empty<br>Starting heat · '+(room?48:24)],
+    wood:['Timber · '+(i+1),i===1&&run[0]==='focus'&&t>=6.6?(t>=7.12?'The wood has broken into ash.':'Burning · The grain has caught fire.'):'Solid · Flammable · Unlit. '+(12-(run[0]==='share'?(24-heat)/3:i===1?24-heat:0)).toFixed(1).replace(/\.0$/,'')+' more heat to ignite.'],
+    water:['Water · '+(water.indexOf(n)+1),'Wet · Liquid. All three cells belong to the same pool.'],
+    lava:['Buried lava','Hot · Liquid. Solid earth blocks a direct transfer.'],
+    vent:['Geothermal vent','Hot · Exposed. '+(run.includes('draw')?40-Math.min(10,Math.floor(t*5))*4:40)+' heat available.'],
+    glass:['Glass · '+(glass.indexOf(n)+1),glass.indexOf(n)===1&&t>=14.65&&run.includes('glass')?'The pane has softened.':'Brittle · Solid. A pane takes 32 heat to soften.']
+  }[k]
+  sheet(text[0],'<p>'+text[1]+'</p>'+row('inventory','', 'Inspect another object'))
+  $('inventory').onclick=()=>{
+    const list=cells.filter(c=>c.innerHTML).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top)
+    sheet('In the chamber',list.map((n,i)=>row('obj'+i,'<span>◇</span>',n.getAttribute('aria-label').replace('Inspect ','').replace(/^./,c=>c.toUpperCase()))).join(''))
+    list.forEach((n,i)=>$('obj'+i).onclick=()=>inspect(n))
+  }
+}
+/* EDITOR */
+printMarks()
+$('rooms').innerHTML=icon('back')
+$('retry').innerHTML=icon('retry')
+$('step').innerHTML=icon('step')+'Step'
+$('step').onclick=()=>advance((Math.floor(t*5+.0001)+1)/5)
+$('timebar').oninput=e=>{mode='paused';advance(+e.target.value)}
+$('primary').onclick=play
+$('rooms').onclick=rooms
+$('title').onclick=rooms
+$('heat').onclick=$('momentum').onclick=()=>inspect(pip)
+$('cargo').onclick=showCargo
+$('speed').onclick=()=>{speed=speed===1?.25:1;controls()}
+$('retry').onclick=()=>reset()
+if(parent!==window)window.addEventListener("message",e=>{
+  if(e.source!==parent)return
+  if(draft&&e.data?.deck)finishEdit(false)
+  if(Object.hasOwn(seals,e.data?.deck)){document.documentElement.dataset.deck=e.data.deck;controls();draw()}
+  if(e.data==="resetStudy"||e.data==="playStudy"){if(dialog.open)close();speed=1;reset(e.data==="playStudy")}
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+reset()
+if(document.documentElement.hasAttribute('data-edit'))edit(room?1:0)
+</script>
+</body>
+</html>

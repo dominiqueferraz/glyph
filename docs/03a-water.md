@@ -1,0 +1,91 @@
+# 03A · The water cycle
+
+[Design index](README.md) · [Next — Material behaviour](03b-materials.md)
+
+**The player buys a window of passage.** Pip must create enough space, get through while it lasts and arrive with enough heat for the next obstacle. Water can be back at its original level by the time Pip reaches the exit.
+
+## Wet in the playable rooms
+
+**Wet** describes the presence of water. It can coexist with a material property such as **Meltable** or **Flammable**. The same check reads water in a surface film, water held inside a material, or vapour in an air cell. For example, future moss could hold water inside its fibres. Drying removes only Wet. Wet is visible in inspection. The editor offers Flammable, Liquid, Meltable and Hot as heat properties. Water can lose Hot while remaining Wet and Liquid. A shared surface spreads volume across the connected bed while heat stays local until a transfer or conduction moves it.
+
+In The Siphon, a thin film collects under cool glass and rock. At each tick the engine first exchanges heat between touching materials, then evaluates all exposed beads and falling drops against the same starting heat in Pip’s core. Within 1.5 cells the evaporated share increases with the fraction of heat remaining and decreases with squared distance. A blocked line of sight stops the transfer. A partially evaporated drop keeps the remaining mass and continues falling.
+
+The surface holds latent heat from condensation. For evaporation by Pip, the surface returns seven eighths and Pip supplies the rest, rounded up to the next simulation quantum per parcel. If the core has too little heat, each parcel gets a proportional share of the available budget. Heat arriving at a wet pane also frees stored condensation heat, up to eight times the incoming transfer. Resolve that release before detaching the pane. The same water can condense again on cold rock after Pip leaves.
+
+Released water mixes over half a second with the open cells beside and below it. Each available neighbour receives one sixth of the vapour mass at full spread. Blocked shares stay local. The vapour lingers under solid glass and gathers into the rising stream when the pane falls. A cell dries when its last moisture leaves. Selecting that air cell in debug mode tracks the change.
+
+In The Siphon each water cell receives glyph heat separately and exchanges warmth with its neighbours. Only the heat used to change phase removes water from the pool. The remaining volume spreads evenly along the connected, flat bed. A drop landing at one end raises all three cells by a third of its volume. Rock separates pools. Vapour under a low roof can condense there or rise through an open shaft beside it. Beads cling for about 4.5 to 5 seconds before falling back unless they evaporate or lose their support.
+
+## Follow one drop
+
+The rest of this chapter describes the wider water model for later trials. Use the section above for the current two rooms.
+
+1. A glyph supplies energy to a pool. Its temperature rises. Evaporation consumes energy and moves mass into the air. At boiling, further energy can convert a substantial part of the liquid into vapour.
+2. Warm, humid air rises and moves around the ceiling. The space above the pool opens. Vapour travels with the air. The visible white plume is suspended liquid mist in cooler parts of that flow.
+3. A cold overhang removes heat. As local air cools below its dew point, water condenses on the rock or forms suspended drops. The latent heat released warms the rock or surrounding fluid.
+4. Water clings to the ceiling, collects along a slope and eventually detaches. Drops fall, merge, splash, soak into porous matter or run back into the pool. The mass of returning liquid raises its surface.
+5. Pip might be clear already. Pip might be caught in rain. Pip might still be underneath the low stone as the water rises. All three outcomes use the same rules.
+
+Neither the exit progress nor an elapsed refill timer belongs in these calculations. In a room with a warm ceiling the passage can stay clear longer. In a cold room with a short return path it can close before Pip has crossed. A sloping ceiling might return the water to another basin entirely.
+
+## Three ways Pip interacts with the plume
+
+| Encounter | What changes | What the player sees |
+|---|---|---|
+| Cooler humid air passes a hotter core | Heat flows out of Pip by convection, increasing with temperature difference, exposed area, relative flow and duration. Hotter gas can warm a cooler core. | The flame bends in the flow. A small inward or outward heat mark identifies the direction. |
+| Cold mist or a falling drop touches Pip | The water heats up at Pip's expense. Some may evaporate, taking additional latent heat. The remainder can cling briefly, run off or fall onward. | A bead, a hiss if evaporation occurs and a dimming glow proportional to the actual energy lost. |
+| Vapour condenses directly onto a sufficiently cool Pip | Condensation releases latent heat to the receiving surface. A wet film remains. If Pip later heats or re-evaporates that film, it pays for that later exchange. | A bead forms with a brief gain of warmth. A later loss appears as its own event. |
+
+Give contact water its own mass and energy. It is involuntary exposure, separate from intentional cargo. Include adherent water in moving mass while attached. A full cargo hold does not prevent a droplet from wetting Pip. A drop can cool Pip without making Pip eligible to release a carried load.
+
+No flat damage per particle. No automatic penalty for standing inside an illustrated plume. Cooler water may extinguish Pip by drawing the last heat out of the core. A warm plume can also be useful.
+
+## A small physical model
+
+Use a two-dimensional cross-section with an agreed depth. Liquid mass determines volume using liquid density. In each connected basin, derive the surface from total liquid volume and local floor heights. Limit flow through narrow connections. Keep disconnected pools distinct until they physically communicate.
+
+For the first balanced fixtures, use a well-mixed shallow basin, local air volumes, wet surface films and moving drops. Track the water mass and thermal energy of each. Keep a finite heat capacity and temperature per active wall section. A remote rock layer may conduct heat away at a documented rate. An insulated room has no such sink.
+
+| Process | Proposed rule | Important limit |
+|---|---|---|
+| Transfer through contact | Heat exchanged scales with conductance × contact area × temperature difference × elapsed time. | Cap at equilibrium, splitting an interval at a phase boundary. |
+| Evaporation | Below boiling use surface area, temperature and the local humidity deficit. At boiling use available heat and latent cost. | Subtract the full energy carried off by departing mass. No evaporation from an empty cell. |
+| Transport | Carry humidity, enthalpy and suspended droplets with local airflow. Buoyancy responds to density. | Transfer only available quantities. Subdivide fast flow to prevent jumping through walls. |
+| Condensation | Compare vapour mass with saturation at local gas or surface temperature. Solve moisture removal and reheating together. | The surface warms as latent heat arrives. It cannot absorb unlimited vapour at its initial temperature. |
+| Runoff | Move films downslope, retain a small amount by surface adhesion, detach excess into drops. | Water reaching a lip falls from that lip under gravity. Coalesce small drops without changing totals. |
+| Contact | Intersect swept drop and Pip paths, resolve exposure for the actual time in contact and separate or attach remaining water. | One drop cannot both rejoin the pool intact and evaporate on Pip. |
+| Return | Mix arriving liquid mass and energy into the receiving pool and recompute clearance. | Do not restore the original temperature automatically. The next boil may cost less. |
+
+Choose one consistent set of scaled densities, heat capacities, saturation values and phase energies before tuning rooms. Air volume has finite vapour capacity. Check that the headspace and temporary films can actually hold the removed mass. If they cannot, enlarge the chamber, allow condensate to collect on a shelf or reduce the water load. A tiny sealed pocket should resist continued evaporation.
+
+A shallow common level is an approximation for a well-connected pool. It should break into separately flowing volumes if a bottleneck controls the timing. Treat the fantasy heat transfer as the magical part. Test all ordinary transfers against conservation and equilibrium.
+
+## Budget the passage and the rain together
+
+For the [standard pool](03-world.md#heat-accounting), three units of cold water occupy three equal floor cells beneath a one-cell-high throat. Pip wants 0.56 clearance. At most 0.44 liquid depth can remain. The required removal is at least 3 × 0.56 = 1.68 mass units across the basin.
+
+| Idealised condition | Heat paid into pool | Liquid remaining | Air gap |
+|---|---:|---:|---:|
+| Entire pool just at boiling | 12 | 3 | 0 |
+| First geometric clearance | 38.88 | 1.32 | 0.56 |
+| Ten complete pulses | 40 | 1.25 | 0.583… |
+| Eleven complete pulses | 44 | 1 | 0.667… |
+| Completely evaporated | 60 | 0 | 1 |
+
+These values isolate the initial heating. They assume no return, environmental exchange or below-boiling loss during measurement. At 40 heat, only 0.07 mass can return before the planning margin disappears. At 44, that allowance is 0.32. Extra casting spends heat **and** takes time while earlier vapour is already cooling.
+
+A second example isolates rain. A quarter measure of cold water that stays on a sufficiently hot Pip until completely evaporated takes 1 heat to warm and 4 to change phase. If it falls away after warming halfway to boiling, it takes only 0.5. A drop already at boiling needs no initial warming. Resolve actual temperature and duration before deducting energy. Do not charge the maximum merely because a drop touched the flame.
+
+A sample escape with 88 available, 44 delivered to the pool, 5 lost to a drop and 32 to the pane leaves **7**. Another 7 lost to wet stone or further drips extinguishes Pip. A boil that consumes 60 leaves too little even for the pane alone. A shorter cast might keep more heat and still fail because the opening closes. These are bounds to test with trajectories.
+
+## Measurements for every water trial
+
+- Show the first moment the full path fits, the last moment it fits, when Pip's trailing edge clears the low section and how much heat remains. Track repeated openings separately.
+- Split Pip's history into deliberate transfer, passive gas exchange, wet contact, re-evaporation, received heat and remaining core. Show the largest cause first.
+- Sum liquid, vapour, mist, surface films, falling drops, attached water, pore water and cargo. Include ice and exported water only where present. Count each mass once.
+- Balance thermal energy including phase energy, walls, transported water, the external source and any boundary exchange. Check before and after every phase change. Keep the stored phase energy separate from the heat released at condensation to avoid double counting.
+- Test the same heating history with Pip clear of the basin. The water must still come back where the geometry and temperatures permit. Move only the cold lip and verify the drip lands somewhere else.
+- Compare a cold and a pre-warmed ceiling, equal water split into differently sized drops, an insulated saturated pocket, a cold Pip receiving condensate, and a hot Pip evaporating it. Surface area may change the rate, never the total available mass.
+- Replay the moment of impact in slow motion and across rendering rates. A drop intersecting the core between frames must still exchange heat exactly once.
+
+The first water build is ready to trial when a player can watch a successful crossing, see the pool fill again behind Pip, and explain a second run in which exactly the same water cost Pip too much heat.

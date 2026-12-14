@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>chalk-wet</title>
+  <rect width="144" height="144" fill="#99988b"/>
+  <g transform="translate(144 0) scale(-1 1)">
+  <path fill="#66665e" d="M0 22Q36 40 72 22T144 22V42Q108 24 72 42T0 42ZM0 100Q36 118 72 100T144 100V117Q108 99 72 117T0 117Z"/>
+  <path fill="#cdcbb8" d="M0 62Q36 80 72 62T144 62V74Q108 56 72 74T0 74Z"/>
+  <circle fill="#66665e" cx="27" cy="96" r="5"/>
+  <circle fill="#66665e" cx="43" cy="89" r="3"/>
+  </g>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#484744" stroke-width="3"/>
+  <g transform="translate(55 58) scale(0.56)">
+  <g transform="translate(8 6) scale(0.9)">
+  <g transform="translate(53 88)">
+  <path fill="#30798e" d="M0 -66C-8 -38 -34 -22 -34 0A34 34 0 0 0 34 0C34 -22 8 -38 0 -66Z"/>
+  <path fill="#63b8c7" d="M-5 -48Q-38 33 15 20A26 26 0 0 1 -27 0Q-26 -17 -5 -48Z"/>
+  <path fill="none" stroke="#daffef" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-14 -10Q-21 2 -11 10"/>
+  </g>
+  <path fill="#56a2ac" d="M106 17Q74 60 106 65Q138 60 106 17ZM112 84Q87 116 112 119Q136 116 112 84Z"/>
+  </g>
+  </g>
+</svg>

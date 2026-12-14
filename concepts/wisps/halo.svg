@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<title>Halo</title>
+<defs>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#f73808"/><stop offset="1" stop-color="#df4904"/></linearGradient>
+</defs>
+<path fill="url(#fire)" d="M77 11C89 45 41 48 34 85A39 39 0 1 0 111 91C111 65 82 61 94 38Q81 44 78 56C74 45 99 32 77 11Z"/>
+<path fill="#ff9911" d="M72 54C72 68 44 76 44 94A28 28 0 1 0 100 94C100 80 78 76 72 54Z"/>
+<circle cx="72" cy="94" r="21" fill="#ffe7ae"/>
+<path fill="#312120" d="M58 94Q72 74 86 94Q72 114 58 94Z"/>
+<circle cx="75" cy="91" r="3" fill="#fff7e2"/>
+<path fill="#f68716" d="M29 72Q15 52 39 42Q29 53 29 72ZM112 24Q111 34 103 36Q114 39 112 49Q114 38 122 36Q113 33 112 24Z"/>
+</svg>

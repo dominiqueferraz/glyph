@@ -1,0 +1,778 @@
+import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'cavern.dart';
+import 'shaft.dart';
+import 'phase_painter.dart';
+import 'inspection.dart';
+
+// Interpolate only between confirmed poses. In particular, quarter speed
+// should stay smooth on a high refresh display without predicting a contact.
+Offset _parcel(ChamberView v, Parcel p, double t) => v.position(
+  lerpDouble(p.previousX, p.x, t)!,
+  lerpDouble(p.previousY, p.y, t)!,
+);
+
+class Chamber extends StatefulWidget {
+  const Chamber({
+    super.key,
+    required this.attempt,
+    this.highlight = 0,
+    required this.frame,
+    required this.blend,
+    required this.finishing,
+    required this.showLines,
+    required this.onSelect,
+    this.selected,
+    this.ending = kAlwaysCompleteAnimation,
+    this.editing = false,
+  });
+  final Attempt attempt;
+  final double highlight;
+  final double frame, blend;
+  static const flightSeconds = 1.05;
+  final Animation<double> ending;
+  final bool finishing, showLines;
+  bool get showTargets => showLines && !editing && highlight > 0;
+  final Object? selected;
+  final ValueChanged<Object> onSelect;
+  final bool editing;
+  @override
+  State<Chamber> createState() => _ChamberState();
+}
+
+class _ChamberState extends State<Chamber> {
+  MaterialShaders? shaders;
+  @override
+  void initState() {
+    super.initState();
+    if (a.sources.isNotEmpty) loadShaders();
+  }
+
+  Future<void> loadShaders() async {
+    final loaded = await MaterialShaders.load();
+    if (!mounted) {
+      loaded.dispose();
+      return;
+    }
+    setState(() => shaders = loaded);
+  }
+
+  @override
+  void dispose() {
+    shaders?.dispose();
+    super.dispose();
+  }
+
+  late Cavern cave = Cavern(a.grid, a.level.seed);
+  Attempt get a => widget.attempt;
+  // Use every display frame to animate the last settled transaction.
+  // The solver and debug inspector always see the full debit and credit.
+  double get phase => a.outcome != null && !widget.finishing
+      ? 1
+      : ((a.step % HeatEngine.beat + widget.frame) / HeatEngine.beat).clamp(
+          0.0,
+          1.0,
+        );
+  double get y => lerpDouble(a.previousY, a.y, widget.blend)!;
+  double get shownHeat => a.heat + a.tickCost * (1 - phase) / quanta;
+
+  // First Light uses variants B, A, C in both material states.
+  static const timberArt = [
+    'concepts/sprites/variants/b',
+    'concepts/sprites',
+    'concepts/sprites/variants/c',
+  ];
+
+  @override
+  void didUpdateWidget(Chamber oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (a.level != oldWidget.attempt.level) {
+      cave = Cavern(a.grid, a.level.seed);
+      if (a.sources.isNotEmpty && shaders == null) loadShaders();
+    }
+  }
+
+  Widget object(Offset centre, double size, Object item, Widget child) =>
+      Positioned.fromRect(
+        rect: Rect.fromCenter(center: centre, width: size, height: size),
+        child: Semantics(
+          label: nameOf(a, item),
+          value: widget.showLines && !widget.editing && phase < 1
+              ? a.transfers.containsKey(item)
+                    ? a.transfers[item]! < 0
+                          ? 'Supplying heat'
+                          : 'Receiving heat'
+                    : a.donor == item
+                    ? 'Supplying heat'
+                    : null
+              : null,
+          button: widget.selected != null,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.selected == null ? null : () => widget.onSelect(item),
+            child: ExcludeSemantics(child: child),
+          ),
+        ),
+      );
+
+  BoxDecoration matchGlow() {
+    final strength = widget.highlight;
+    return BoxDecoration(
+      color: amber.withValues(alpha: .08 * strength),
+      borderRadius: BorderRadius.circular(5),
+      border: Border.all(
+        width: 2,
+        color: const Color(0xfffffae0).withValues(alpha: .75 * strength),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: amber.withValues(alpha: .26 * strength),
+          blurRadius: 8,
+        ),
+      ],
+    );
+  }
+
+  Widget block(ChamberView view, Body b) {
+    final art = timberArt[b.column - 1];
+    final active = !widget.editing && a.glyphDelta(b) != 0 && phase < 1;
+    final warmth = b.receivedAt(phase) / b.heatLimit;
+    return object(
+      view.position(b.column + .5, b.bottom - .5),
+      view.cell + .25,
+      b,
+      Stack(
+        fit: StackFit.expand,
+        children: [
+          if (!b.lit || active)
+            Image.asset(
+              '$art/png/wood.png',
+              color: Color.lerp(
+                Colors.transparent,
+                const Color(0xff97300a),
+                warmth,
+              ),
+              colorBlendMode: BlendMode.srcATop,
+            ),
+          if (b.lit)
+            Opacity(
+              opacity: math.sqrt(b.fraction) * (active ? phase : 1.0),
+              child: Image.asset('$art/states/png/wood-burning.png'),
+            ),
+          if (active && widget.showTargets)
+            DecoratedBox(decoration: matchGlow()),
+        ],
+      ),
+    );
+  }
+
+  PoolPainter poolPainter(Body pool) {
+    final time = motionStep(a, widget.blend) / HeatEngine.hz;
+    final hits = a.impacts
+        .where((hit) => pool.basin.contains(hit.pool))
+        .toList();
+    // Let the displaced surface settle over a few frames after each return.
+    final settling = hits.fold<double>(0, (sum, hit) {
+      final age = time - hit.step / HeatEngine.hz;
+      return sum + hit.volume * math.pow((1 - age * 6).clamp(0.0, 1.0), 2);
+    });
+    final gap = pool.surfaceGap(phase: phase);
+    final depth = (1 - gap - settling / pool.basinWidth).clamp(0.0, 1.0);
+    final boiling = pool.evaporating && phase < 1;
+    return PoolPainter(depth, time, boiling, hits, pool.column);
+  }
+
+  Iterable<Widget> siphonObjects(
+    ChamberView v,
+    Attempt room,
+    Map<Body, PoolPainter> waters,
+    bool motion,
+  ) sync* {
+    final size = v.cell;
+    final time = motion ? motionStep(a, widget.blend) / HeatEngine.hz : 0.0;
+    for (final (index, source) in room.sources.indexed) {
+      final active = a.glyphDelta(source) != 0 && phase < 1;
+      final cooled = 1 - source.remainingAt(phase) / source.supply;
+      yield object(
+        v.position(source.column + .5, source.row + .5),
+        size,
+        source,
+        Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              index.isEven
+                  ? 'concepts/sprites/png/lava.png'
+                  : 'concepts/sprites/variants/b/png/lava.png',
+            ),
+            Opacity(
+              opacity: cooled.clamp(0.0, 1.0),
+              child: Image.asset('concepts/sprites/states/png/lava-cooled.png'),
+            ),
+            if (cooled < 1)
+              CustomPaint(
+                painter: LavaBubbles(time, source.column, 1 - cooled),
+              ),
+            if (active && widget.showTargets)
+              DecoratedBox(decoration: matchGlow()),
+          ],
+        ),
+      );
+    }
+    for (final MapEntry(key: pool, value: water) in waters.entries) {
+      final active = a.glyphDelta(pool) != 0 && phase < 1;
+      yield object(
+        v.position(pool.column + .5, pool.row + .5),
+        size,
+        pool,
+        Stack(
+          fit: StackFit.expand,
+          children: [
+            if (water.depth > 0) CustomPaint(painter: water),
+            if (active && widget.showTargets)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: FractionallySizedBox(
+                  heightFactor: water.depth,
+                  widthFactor: 1,
+                  child: DecoratedBox(decoration: matchGlow()),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+    for (final pane in room.panes) {
+      final active = a.glyphDelta(pane) != 0 && phase < 1;
+      final softness = pane.softnessAt(phase);
+      if (softness >= 1) continue;
+      final warmth = (pane.receivedAt(phase) / math.max(1, pane.warmup)).clamp(
+        0.0,
+        1.0,
+      );
+      yield object(
+        v.position(pane.column + .5, .5),
+        size + .25,
+        pane,
+        Stack(
+          fit: StackFit.expand,
+          children: [
+            Opacity(
+              opacity: shaders == null ? 1 : 1 - softness,
+              child: Image.asset(
+                'concepts/sprites/png/glass.png',
+                color: amber.withValues(alpha: .32 * warmth),
+                colorBlendMode: BlendMode.srcATop,
+              ),
+            ),
+
+            if (softness > 0 && shaders == null)
+              Opacity(
+                opacity: softness,
+                child: Image.asset('concepts/sprites/png/mglass.png'),
+              ),
+            if (active && widget.showTargets)
+              DecoratedBox(decoration: matchGlow()),
+          ],
+        ),
+      );
+    }
+  }
+
+  Offset ashCentre(ChamberView v, Deposit pile) =>
+      v.position(pile.column + .5, pile.row + .5);
+
+  Widget flight(ChamberView v, Widget pip) {
+    final from = v.position(a.previousX, a.previousY);
+    final travel = v.at(cave.sunlight.dx, cave.sunlight.dy) - from;
+    final tangent = Offset(a.vx, a.velocity) * v.cell * Chamber.flightSeconds;
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: widget.ending,
+        child: Stack(children: [pip]),
+        builder: (context, child) {
+          final t = widget.ending.value;
+          if (t == 1) return const SizedBox.shrink();
+          // Cubic Hermite path. Keep the incoming velocity at the sill,
+          // turn towards the light and come to rest at its centre.
+          final offset =
+              travel * (t * t * (3 - 2 * t)) +
+              tangent * (t * (1 - t) * (1 - t));
+          final fade = ((t - .5) * 2).clamp(0.0, 1.0);
+          return Transform.translate(
+            offset: offset,
+            child: Opacity(
+              opacity: 1 - fade * fade * (3 - 2 * fade),
+              child: child,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Rect? focus(ChamberView v, Offset centre) {
+    final pair = switch (widget.selected) {
+      AirCell cell => (v.position(cell.column + .5, cell.row + .5), v.cell),
+      Attempt() when a.outcome != Outcome.escaped => (centre, v.cell),
+      Deposit pile => (ashCentre(v, pile), v.cell),
+      Body b when a.flows.any((f) => f.parent == b) => (
+        v.position(b.column + .5, a.flows.firstWhere((f) => f.parent == b).y),
+        v.cell,
+      ),
+      Body b => (v.position(b.column + b.width / 2, b.bottom - .5), v.cell),
+      HeatSource s => (v.position(s.column + .5, s.row + .5), v.cell),
+      Parcel p when a.particles.contains(p) => (
+        _parcel(v, p, widget.blend),
+        18.0,
+      ),
+      Landmark.exit => (v.at(cave.sunlight.dx, cave.sunlight.dy), v.cell * .75),
+      _ => null,
+    };
+    return pair == null
+        ? null
+        : Rect.fromCenter(center: pair.$1, width: pair.$2, height: pair.$2);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final view = ChamberView(box.biggest, a.grid.first.length);
+      final waters = {for (final b in a.waters) b: poolPainter(b)};
+      final below = a.waters.where((b) => b.column == a.x.floor()).firstOrNull;
+      final spent = shownHeat == 0;
+      final size = view.cell;
+      // Ease into the middle of the visible gap as the flame tucks in.
+      // Follow the mean surface, ignoring individual ripples.
+      var tuck = 0.0;
+      var shownY = y;
+      if (below != null) {
+        final water = waters[below]!;
+        final remaining = below.row + HeatEngine.crossingDepth - y;
+        tuck = Curves.easeInOut.transform(
+          (1 - remaining / .94).clamp(0.0, 1.0),
+        );
+        shownY += tuck * ((1 - water.depth) / 2 - HeatEngine.crossingDepth);
+      }
+      final escaped = a.outcome == Outcome.escaped;
+      final centre = escaped
+          ? view.position(a.previousX, a.previousY)
+          : view.position(lerpDouble(a.previousX, a.x, widget.blend)!, shownY);
+      final flameSize = size * (1 - .33 * tuck);
+      final lift = a.sources.isNotEmpty
+          ? .1 * (1 - tuck)
+          : a.obstacle == null
+          ? .14
+          : .14 *
+                ((y - HeatEngine.waitingY) /
+                        (1 + HeatEngine.castingDistance - HeatEngine.waitingY))
+                    .clamp(0.0, 1.0);
+      final strength = (shownHeat / a.level.startingHeat).clamp(0.0, 1.0);
+      final motion = !MediaQuery.disableAnimationsOf(context);
+      final pip = object(
+        centre,
+        math.max(48, view.cell),
+        a,
+        OverflowBox(
+          maxWidth: flameSize,
+          maxHeight: flameSize,
+          minWidth: flameSize,
+          minHeight: flameSize,
+          child: Transform.translate(
+            offset: Offset(0, -size * lift),
+            child: spent
+                ? const SpentPip()
+                : Image.asset(
+                    pipArt,
+                    color: Color.lerp(
+                      const Color(0xffa16c4a),
+                      Colors.white,
+                      strength,
+                    ),
+                    colorBlendMode: BlendMode.modulate,
+                  ),
+          ),
+        ),
+      );
+      return ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: Grain(
+                seed: cave.seed,
+                builder: (grain) =>
+                    CustomPaint(painter: CavernPainter(cave, grain)),
+              ),
+            ),
+            if (widget.selected != null)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTapUp: (event) {
+                  final pt = (event.localPosition - view.at(0, 0)) / view.scale;
+                  if (cave.rock.contains(pt)) {
+                    widget.onSelect(Landmark.stone);
+                    return;
+                  }
+                  final cell =
+                      (event.localPosition - view.position(0, 0)) / view.cell;
+                  final col = cell.dx.floor(), row = cell.dy.floor();
+                  if (a.openAir(col, row)) {
+                    widget.onSelect((column: col, row: row));
+                  }
+                },
+              ),
+            object(
+              view.at(cave.sunlight.dx, cave.sunlight.dy),
+              math.max(view.cell, 48),
+              Landmark.exit,
+              const SizedBox(),
+            ),
+            for (final b in a.fuel)
+              if (b.solid) block(view, b),
+            ...siphonObjects(view, a, waters, motion),
+            for (final pile in a.deposits.values)
+              object(
+                ashCentre(view, pile),
+                view.cell,
+                pile,
+                Transform.scale(
+                  alignment: Alignment.bottomCenter,
+                  scale: math
+                      .sqrt(pile.mass / (timberMass * .05))
+                      .clamp(.32, 1.0),
+                  child: Image.asset('concepts/sprites/png/ash.png'),
+                ),
+              ),
+            if (!widget.editing)
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: _Effects(
+                    a,
+                    cave,
+                    waters,
+                    motion,
+                    phase,
+                    widget.frame,
+                    widget.blend,
+                    centre,
+                    widget.showLines,
+                    shaders,
+                  ),
+                ),
+              ),
+            if (escaped) flight(view, pip) else pip,
+            if (shaders != null && a.panes.any((b) => b.received > 0))
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: FlowPainter(
+                    a,
+                    a.grid.first.length,
+                    widget.blend,
+                    phase,
+                    shaders!,
+                  ),
+                ),
+              ),
+            for (final f in a.flows)
+              object(
+                view.position(f.x, f.y),
+                view.cell,
+                f.parent,
+                const SizedBox(),
+              ),
+            if (widget.selected != null && !widget.editing) ...[
+              for (final p in a.particles)
+                object(_parcel(view, p, widget.blend), 16, p, const SizedBox()),
+              if (focus(view, centre) case final rect?)
+                Positioned.fromRect(
+                  rect: rect,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: teal, width: 2),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// The same core and canvas as the 144-unit wisp, with closed eyes.
+class SpentPip extends StatelessWidget {
+  const SpentPip({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const CustomPaint(size: Size.square(72), painter: _SpentPainter());
+}
+
+class _SpentPainter extends CustomPainter {
+  const _SpentPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 144);
+    final ink = Paint();
+    canvas.drawPath(
+      Path()
+        ..moveTo(68, 48)
+        ..cubicTo(47, 24, 84, 32, 74, 8)
+        ..cubicTo(98, 30, 64, 30, 68, 48),
+      ink..color = const Color(0xffac9990),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(27, 86)
+        ..cubicTo(30, 58, 57, 64, 52, 44)
+        ..quadraticBezierTo(64, 49, 63, 61)
+        ..quadraticBezierTo(86, 59, 89, 37)
+        ..cubicTo(96, 60, 119, 60, 118, 89)
+        ..cubicTo(117, 116, 96, 131, 72, 131)
+        ..cubicTo(43, 131, 23, 110, 27, 86),
+      ink..color = const Color(0xff554546),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(38, 93)
+        ..quadraticBezierTo(39, 79, 59, 68)
+        ..lineTo(57, 80)
+        ..quadraticBezierTo(78, 75, 83, 60)
+        ..cubicTo(89, 76, 108, 78, 106, 97)
+        ..quadraticBezierTo(103, 123, 72, 123)
+        ..quadraticBezierTo(40, 123, 38, 93),
+      ink..color = const Color(0xffe7ccb2),
+    );
+    ink
+      ..color = basalt
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 5;
+    for (final x in [59.0, 85.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 6, 97)
+          ..quadraticBezierTo(x, 104, x + 6, 97),
+        ink,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SpentPainter oldDelegate) => false;
+}
+
+class _Effects extends CustomPainter {
+  const _Effects(
+    this.a,
+    this.cave,
+    this.waters,
+    this.motion,
+    this.phase,
+    this.frame,
+    this.blend,
+    this.pip,
+    this.showLines,
+    this.shaders,
+  );
+  final MaterialShaders? shaders;
+  final Cavern cave;
+  final Map<Body, PoolPainter> waters;
+  final double phase, frame, blend;
+  final Offset pip;
+  final Attempt a;
+  final bool motion, showLines;
+
+  void _nearby(Canvas canvas, ChamberView view, int column, int row) {
+    final cell = view.cell;
+    final area = Rect.fromPoints(
+      view.position(column - 1.0, row - 1.0),
+      view.position(column + 2.0, row + 2.0),
+    );
+    canvas.save();
+    canvas.clipRect(
+      Rect.fromPoints(
+        view.position(0, 0),
+        view.position(a.grid.first.length.toDouble(), a.grid.length.toDouble()),
+      ),
+    );
+    final pen = Paint()..color = const Color(0x12ff9f23);
+    canvas.drawRect(area, pen);
+    pen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x86d67927);
+    canvas.drawRect(area.deflate(.5), pen);
+    for (var i = 1; i < 3; i++) {
+      final d = i * cell;
+      canvas.drawLine(
+        area.topLeft + Offset(d, 0),
+        area.bottomLeft + Offset(d, 0),
+        pen,
+      );
+      canvas.drawLine(
+        area.topLeft + Offset(0, d),
+        area.topRight + Offset(0, d),
+        pen,
+      );
+    }
+    for (final b in a.transfers.keys) {
+      final rect = Rect.fromCenter(
+        center: view.position(b.column + .5, b.row + .5),
+        width: cell,
+        height: cell,
+      ).deflate(2);
+      final shape = RRect.fromRectAndRadius(rect, const Radius.circular(5));
+      canvas.drawRRect(
+        shape,
+        pen
+          ..style = PaintingStyle.fill
+          ..color = const Color(0x2affb130),
+      );
+      canvas.drawRRect(
+        shape,
+        pen
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..color = const Color(0xc28f4618),
+      );
+      canvas.drawRRect(
+        shape,
+        pen
+          ..strokeWidth = 1.6
+          ..color = const Color(0xffffde78),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = ChamberView(size, a.grid.first.length);
+    final paint = Paint()..color = amber;
+    drawMist(
+      canvas,
+      v,
+      cave,
+      a,
+      motionStep(a, blend) / HeatEngine.hz,
+      blend,
+      shaders,
+    );
+    if (motion && a.velocity < -.3 && a.outcome == null) {
+      for (int i = 0; i < 3; i++) {
+        final t = ((a.step + frame + i * 13) % 39) / 39;
+        canvas.drawCircle(
+          pip + Offset(math.sin(i * 4) * 3, v.cell * (.24 + t * .40)),
+          (1 - t) * 2.6,
+          paint,
+        );
+      }
+    }
+    if (showLines && phase < 1 && a.nearbyCentre != null) {
+      final (column, row) = a.nearbyCentre!;
+      _nearby(canvas, v, column, row);
+    }
+    Offset contact(ThermalCell cell) => v.position(
+      cell.column + cell.width / 2,
+      cell.row + 1 - (waters[cell]?.depth ?? (cell is HeatSource ? 1.0 : .15)),
+    );
+    for (final b in a.transfers.keys) {
+      if (!showLines || phase >= 1) break;
+      final water = waters[b];
+      final end = contact(b);
+      final progress = Curves.easeInOut.transform(phase);
+      final donor = a.donor;
+      final origin = donor == null ? pip : contact(donor);
+      final line = Path()..moveTo(origin.dx, origin.dy);
+      final Offset pulse;
+      if (donor != null) {
+        canvas.drawCircle(
+          origin,
+          4,
+          paint
+            ..style = PaintingStyle.fill
+            ..color = amber,
+        );
+        canvas.drawCircle(origin, 2, paint..color = paper);
+      }
+      if (donor is HeatSource && water != null) {
+        // Cross the rim above the entry cell, then follow the open gap
+        // beneath the pillar to each actual recipient.
+        final entry = v.position(a.waters.first.column + .5, b.row.toDouble());
+        final crest = Offset(entry.dx, origin.dy - v.cell);
+        line.quadraticBezierTo(crest.dx, crest.dy, entry.dx, entry.dy);
+        if (end.dx > entry.dx) {
+          final gap = 1 - water.depth;
+          final level = entry.dy + gap * v.cell * .45;
+          line
+            ..lineTo(entry.dx, level)
+            ..lineTo(end.dx, level);
+        }
+        line.lineTo(end.dx, end.dy);
+        final path = line.computeMetrics().first;
+        pulse =
+            path.getTangentForOffset(path.length * progress)?.position ?? end;
+      } else {
+        line.lineTo(end.dx, end.dy);
+        pulse = Offset.lerp(
+          origin,
+          end,
+          a.transfers[b]! < 0 ? 1 - progress : progress,
+        )!;
+      }
+      canvas.drawPath(
+        line,
+        paint
+          ..style = PaintingStyle.stroke
+          ..color = const Color(0xcfff9120)
+          ..strokeWidth =
+              (a.transfers.length == 1 ? 1.6 : 1.15) * (1 - .55 * phase),
+      );
+      canvas.drawCircle(end, 3.8, paint..style = PaintingStyle.fill);
+      canvas.drawCircle(end, 2.7, paint..color = paper);
+      canvas.drawCircle(pulse, 2.4, paint..color = amber);
+    }
+    for (final p in a.particles) {
+      final point = _parcel(v, p, blend);
+      if (p.buoyant) {
+        canvas.drawCircle(
+          point,
+          v.cell * (.06 - .08 * math.min(0.0, p.y)),
+          paint..color = const Color(0x447b5444),
+        );
+      } else {
+        canvas.save();
+        canvas.translate(point.dx, point.dy);
+        canvas.rotate(p.y * 4);
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: v.cell * .075,
+            height: v.cell * .11,
+          ),
+          paint
+            ..color = p.touched
+                ? const Color(0xff533931)
+                : const Color(0xffc14a1e),
+        );
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Effects old) => true;
+}

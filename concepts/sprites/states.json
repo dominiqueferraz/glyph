@@ -1,0 +1,140 @@
+{
+  "wood": {
+    "intact": "wood",
+    "frozen": "states/wood-frozen",
+    "burning": "states/wood-burning",
+    "charred": "states/wood-charred",
+    "ash": "ash",
+    "empty": "air"
+  },
+  "glass": {
+    "solid": "glass",
+    "frozen": "states/glass-frozen",
+    "cracked": "states/glass-cracked",
+    "melting": "mglass",
+    "falling": "states/glass-falling",
+    "shards": "shards",
+    "empty": "air"
+  },
+  "water": {
+    "full": "water",
+    "freezing": "states/water-freezing",
+    "frozen": "ice",
+    "boiling": "states/water-boiling",
+    "steam": "steam",
+    "empty": "air"
+  },
+  "lava": {
+    "molten": "lava",
+    "cooling": "states/lava-cooling",
+    "cooled": "states/lava-cooled",
+    "cracked": "states/lava-cracked",
+    "rubble": "rubble"
+  },
+  "iron": {
+    "intact": "iron",
+    "frozen": "states/iron-frozen",
+    "heated": "states/iron-heated",
+    "rusted": "rust",
+    "scrap": "scrap",
+    "flakes": "flakes"
+  },
+  "stone": {
+    "intact": "stone",
+    "frozen": "states/stone-frozen",
+    "heated": "states/stone-heated",
+    "cracked": "states/stone-cracked",
+    "rubble": "rubble",
+    "dust": "dust"
+  },
+  "chalk": {
+    "intact": "chalk",
+    "wet": "states/chalk-wet",
+    "cracked": "states/chalk-cracked",
+    "dust": "dust"
+  },
+  "murky": {
+    "full": "murky",
+    "freezing": "states/murky-freezing",
+    "frozen": "states/murky-frozen",
+    "steam": "steam",
+    "sediment": "sand"
+  },
+  "ice": {
+    "solid": "ice",
+    "cracked": "states/ice-cracked",
+    "thawing": "states/ice-thawing",
+    "water": "water",
+    "steam": "steam"
+  },
+  "sand": {
+    "loose": "sand",
+    "wet": "states/sand-wet",
+    "molten": "mglass",
+    "glass": "glass"
+  },
+  "branch": {
+    "intact": "branch",
+    "frozen": "states/branch-frozen",
+    "dry": "states/branch-dry",
+    "burning": "states/branch-burning",
+    "charred": "states/branch-charred",
+    "ash": "ash",
+    "empty": "air"
+  },
+  "flowers": {
+    "intact": "flowers",
+    "frozen": "states/flowers-frozen",
+    "dry": "states/flowers-dry",
+    "burning": "states/flowers-burning",
+    "charred": "states/flowers-charred",
+    "ash": "ash",
+    "empty": "air"
+  },
+  "fern": {
+    "intact": "fern",
+    "frozen": "states/fern-frozen",
+    "dry": "states/fern-dry",
+    "burning": "states/fern-burning",
+    "charred": "states/fern-charred",
+    "ash": "ash",
+    "empty": "air"
+  },
+  "moss": {
+    "intact": "moss",
+    "frozen": "states/moss-frozen",
+    "dry": "states/moss-dry",
+    "burning": "states/moss-burning",
+    "charred": "states/moss-charred",
+    "ash": "ash",
+    "empty": "air"
+  },
+  "rope": {
+    "intact": "rope",
+    "frozen": "states/rope-frozen",
+    "burning": "states/rope-burning",
+    "charred": "states/rope-charred",
+    "ash": "ash",
+    "empty": "air"
+  },
+  "rod": {
+    "intact": "rod",
+    "frozen": "states/rod-frozen",
+    "heated": "states/rod-heated",
+    "rusted": "states/rod-rusted",
+    "scrap": "scrap"
+  },
+  "wisp": {
+    "pip": "wisp",
+    "chilled": "states/wisp-chilled",
+    "charged": "states/wisp-charged",
+    "ember": "ember"
+  },
+  "fire": {
+    "lit": "fire",
+    "fading": "states/fire-fading",
+    "smoke": "smoke",
+    "ash": "ash",
+    "empty": "air"
+  }
+}

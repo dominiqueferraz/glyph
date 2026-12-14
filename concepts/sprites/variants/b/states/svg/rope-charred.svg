@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>rope-charred</title>
+  <path fill="none" stroke="#71635f" stroke-width="28" stroke-linecap="butt" stroke-linejoin="round" d="M72 0V144"/>
+  <path fill="none" stroke="#71635f" stroke-width="19" stroke-linecap="butt" stroke-linejoin="round" d="M72 0V144"/>
+  <g transform="translate(0 0)">
+  <path fill="#71635f" d="M57 12L86 0V10L57 23Z"/>
+  <path fill="#71635f" d="M61 11L81 3L65 14Z"/>
+  </g>
+  <g transform="translate(0 24)">
+  <path fill="#71635f" d="M57 12L86 0V10L57 23Z"/>
+  <path fill="#71635f" d="M61 11L81 3L65 14Z"/>
+  </g>
+  <g transform="translate(0 48)">
+  <path fill="#71635f" d="M57 12L86 0V10L57 23Z"/>
+  <path fill="#71635f" d="M61 11L81 3L65 14Z"/>
+  </g>
+  <g transform="translate(0 72)">
+  <path fill="#71635f" d="M57 12L86 0V10L57 23Z"/>
+  <path fill="#71635f" d="M61 11L81 3L65 14Z"/>
+  </g>
+  <g transform="translate(0 96)">
+  <path fill="#71635f" d="M57 12L86 0V10L57 23Z"/>
+  <path fill="#71635f" d="M61 11L81 3L65 14Z"/>
+  </g>
+  <g transform="translate(0 120)">
+  <path fill="#71635f" d="M57 12L86 0V10L57 23Z"/>
+  <path fill="#71635f" d="M61 11L81 3L65 14Z"/>
+  </g>
+  <g transform="translate(0 24)">
+  <path fill="#433a37" d="M43 58L93 45L106 84L51 99Z"/>
+  <path fill="#71635f" d="M50 61L89 51L97 81L57 92Z"/>
+  <path fill="none" stroke="#71635f" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" d="M56 66L90 74M60 79L77 83"/>
+  </g>
+  <circle fill="#fc8b16" cx="75" cy="105" r="4"/>
+  <circle fill="#de4f11" cx="83" cy="90" r="3"/>
+</svg>

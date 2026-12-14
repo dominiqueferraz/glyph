@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<title>Bloom</title>
+<defs>
+    <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="80%"><stop stop-color="#f73808"/><stop offset="1" stop-color="#df4904"/></linearGradient>
+</defs>
+<path fill="#e8410b" d="M72 132C16 120 43 79 13 54Q40 56 56 76C38 49 67 39 72 10C76 37 104 49 88 76Q104 56 131 54C102 80 127 120 72 132Z"/>
+<path fill="#ff9916" d="M72 130C34 119 51 90 32 72Q51 79 60 97C57 75 72 59 72 38C74 62 88 75 84 97Q92 80 112 72C95 89 109 120 72 130Z"/>
+<path fill="#ffe5aa" d="M72 126Q35 109 72 76Q109 109 72 126Z"/>
+<g fill="#291c18"><ellipse cx="66" cy="105" rx="3" ry="5"/><ellipse cx="78" cy="105" rx="3" ry="5"/></g>
+<path fill="#ff9a0f" d="M32 26L39 36L34 45L27 35ZM112 26L117 35L110 45L105 36Z"/>
+</svg>

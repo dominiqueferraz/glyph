@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>wood-original</title>
+  <rect width="144" height="144" fill="#ffaf36"/>
+  <path fill="#ba6716" d="M0 19C62 -9 112 19 119 67C127 119 50 138 35 97Q20 89 0 124V100Q29 64 46 86C63 108 111 100 102 64C93 25 49 13 0 41ZM0 61C29 37 74 40 78 76C55 51 25 61 0 83ZM11 144C39 114 65 131 98 116Q131 103 144 63V105C115 145 54 134 35 144ZM96 0Q133 12 144 48V18L127 0Z"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#713912" stroke-width="3"/>
+</svg>

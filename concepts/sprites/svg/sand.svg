@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>sand</title>
+  <g transform="translate(72 144) scale(0.95 1) translate(-72 -124)">
+  <path fill="#d79c4d" d="M4 124Q34 113 53 80Q68 51 92 91Q105 108 140 124Z"/>
+  <path fill="#f4c568" d="M4 124Q34 113 53 80Q64 65 71 73Q66 107 108 124Z"/>
+  <circle fill="#a96b29" cx="30" cy="101" r="4"/>
+  <circle fill="#a96b29" cx="45" cy="77" r="4"/>
+  <circle fill="#a96b29" cx="64" cy="51" r="4"/>
+  <circle fill="#a96b29" cx="79" cy="32" r="3"/>
+  <circle fill="#a96b29" cx="88" cy="58" r="4"/>
+  <circle fill="#a96b29" cx="64" cy="110" r="4"/>
+  <circle fill="#a96b29" cx="79" cy="115" r="3"/>
+  <circle fill="#a96b29" cx="111" cy="91" r="4"/>
+  </g>
+</svg>

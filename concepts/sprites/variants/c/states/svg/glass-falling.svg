@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>glass-falling</title>
+  <g transform="translate(26 15) scale(.78 .92)">
+  <path fill="#d96b1a" d="M72 36C72 57 43 78 43 99A29 29 0 0 0 101 99C101 75 72 57 72 36Z"/>
+  <path fill="#ffd26d" d="M72 64Q64 79 53 94A20 20 0 1 0 92 99Q90 89 72 64Z"/>
+  <path fill="none" stroke="#fff7d9" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" d="M64 94L60 102"/>
+  <circle fill="#ed8821" cx="69" cy="17" r="7"/>
+  <circle fill="#fab335" cx="95" cy="39" r="5"/>
+  </g>
+  <circle fill="#ed8821" cx="51" cy="19" r="7"/>
+</svg>

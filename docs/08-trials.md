@@ -1,0 +1,114 @@
+# 08 · Trial cards
+
+[Design index](README.md) · [Implementation plan with designer notes](07-plan.md)
+
+Card 1 is for the playable rooms. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
+
+**Always available** — Release Pip, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
+
+## 1 · First Light and The Siphon
+
+**First pass, about two minutes.** Release Pip without a rule. Watch where Pip stops. Choose **Edit glyph** after the path is blocked. Compose a sign, then change its reach. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
+
+**Second pass with the inspector.** Choose **Give heat** and then **Liquid**. Check that the action stays selected. Switch to **Transfer heat** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give heat · Meltable** in the other slot. Enable **Debug mode** in Settings. Try **Nearby** and count the highlighted squares in the 3×3 area. Inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the two reserves as they settle. Switch to **Ahead** and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains.
+
+- Before release, which piece do you think will change first?
+- Can you tell where the energy went and what happened to the remains?
+- Would you try the second room again after the first escape?
+
+Now swap who pays. Give heat to Liquid and transfer from Hot to Meltable. Watch the source marker as the warmed pool cools. Try Liquid as the source instead. Can you predict when this glyph will skip? Compare the heat remaining in Pip at the exit.
+
+On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air beside it and follow **Wet** until the vapour escapes. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
+
+To review a contact, tap the **Settings** gear beside **Retry** and turn on **Debug mode**. Select Pip and step with **Next tick**. Watch the vertical velocity change as ash lands. Select a grain by name and use **Step** to follow it past Pip.
+
+**Check the editor.** Draw a mark. Add an unfamiliar line and save. Does the original ink survive? Can you correct just that line and get the same result using Assemble? For Transfer, keep the two material signs in place while changing their drawing order, then swap their positions and predict which end pays.
+
+**Check the presentation.** Return to Home and reopen each level. Look for movement behind Settings, a jump in the cover, a clipped heading or a change in the board’s size while editing. Compare the same contact at ¼× and 1×. Use the [review examples](09-design-decisions.md#make-the-physics-visible) after the first pass.
+
+## 2 · Last Spark
+
+**About three minutes.** Fill both cells. Predict the first two actions. Pause and step a beat at a time, then try the opposite order. Return to an earlier room with an empty cell.
+
+- What is the difference between the highlighted cell and the cursor?
+- Can you see why an instruction did nothing?
+- After a paused change, did you know when the new program would start?
+
+Keep the first beat whose result differed from your prediction.
+
+## 3A · The Returning Pool
+
+**About three minutes.** Watch the ceiling as well as the pool. Compare separate marks with a joined pair. Try the same program in both ceiling conditions. Keep watching the water after Pip crosses.
+
+- Where did the missing water go?
+- What was available to Pip once the source was behind it?
+- Could you tell whether the opening would last?
+
+## 3B · Rain Shadow
+
+**About three minutes.** Keep your program fixed for the first comparison between the two drainage paths. Inspect Pip at the final gate, then try changing the program.
+
+- Which loss of heat did you intend? Which one surprised you?
+- Could you tell whether the mist warmed Pip or cooled it?
+- Did the sound or the picture explain the contact better? Try one muted run.
+
+Save two attempts that reach roughly the same position with different amounts of heat.
+
+## 4 · The Siphon revisited
+
+**About five minutes.** Set up a three-cell spell. Run it end to end. Rewind to the moment you think mattered most, change just one thing and compare both journeys.
+
+- Did Pip turn the way you expected at the bottom?
+- Could you identify an earlier decision that mattered at the exit?
+- Did rewind preserve the event you wanted to study?
+
+Save the pair, even if both attempts failed.
+
+## 5 · The Falling Pane
+
+**About four minutes.** Compare the new exit with the protected version. Try to pass cleanly. Then investigate what happens when Pip actually touches the falling material. Revisit the first room for comparison.
+
+- What determined Pip's sideways motion?
+- How did the two falling materials differ on contact?
+- Could you tell what was keeping Pip down and what let it rise again?
+
+Save a slow replay covering the instant before contact through release.
+
+## 6 · The Hanging Garden
+
+**About four minutes.** Inspect what Pip carries before and after the first obstacle. Try to escape with a different load. Revisit a water room.
+
+- Could you distinguish cargo from water that landed on Pip?
+- How did the payload change the climb?
+- What did the room gain or lose when Pip's load changed?
+
+## 7 · Two Kinds of Liquid
+
+**About five minutes.** Use a prepared mark, rebuild it from its parts, then change only the intended target. If drawing is available, repeat the task by hand. Try composing a rule you have never been offered.
+
+- Could you read the mark after putting the phone down for a moment?
+- Which part would you change to reverse the transfer?
+- Which was easier to repair, a mistaken stroke or a mistaken choice of property?
+
+Keep one rejected mark and one recognised mark that did something unexpected.
+
+## 8 · The Long Way Home
+
+**About ten minutes.** Play the fork once without hints. Try to escape through the other corridor. Choose an earlier room and bring back an idea from the finale.
+
+- Which decision changed Pip's route?
+- Did the second route require a different idea or just different timing?
+- Which earlier room would you most like to see expanded?
+
+## One short note per discovery
+
+| Field | Your note |
+|---|---|
+| Build, room, variant and attempt | |
+| What I expected | |
+| What happened instead, and when | |
+| How I understood the cause | |
+| What I tried next | |
+| The one thing I would change | |
+
+A useful report can be as short as “In Rain Shadow I reached the gate with a dimmer flame. I saw the drip, but I thought the glyph was still spending heat. I wanted to tap the drop and see what it cost.”

@@ -1,0 +1,109 @@
+.orrery,.needle,.landscape,.number,#veins{display:none}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) footer{
+  --text:#fff0cf;--accent:#ffc453;--hair:#daa856;--lit:#422624;--ground:#27324b;
+  background:none;padding:0 0 env(safe-area-inset-bottom)
+}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #playback,
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #slots{display:contents}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) .slot:not(:last-child):before,
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) .reading{display:none}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #review{
+  position:absolute;bottom:100%;left:0;right:0;padding:0 15px;background:var(--rock)
+}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) footer:has(#review:not([hidden])){margin-top:48px}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #review:not([hidden])~#playback .slot{z-index:1}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) footer #result{font-size:.81rem;white-space:normal;text-align:center}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #event{font-size:.8rem}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #event .pulse{width:36px}
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #band:before,
+:is([data-deck=veins],[data-deck=orrery],[data-deck=hand]) #band:after{display:none}
+
+/* Veins. Pins and their dotted traces live on the existing basalt. */
+[data-deck=veins] #veins{display:block;color:#a09778}
+[data-deck=veins] #veins .lit{color:#f9bf45}
+[data-deck=veins] .outlet{visibility:hidden}
+[data-deck=veins] footer{--ground:#16413f;--accent:#ffc251;--text:#ecf5d8;border-top:2px solid #629e8a;background:#16413f;display:grid;grid-template-columns:52px 1fr 52px;padding-inline:8px;align-items:center}
+[data-deck=veins] #band{grid-column:2;grid-row:1}
+[data-deck=veins] #speed{grid-column:3}
+[data-deck=veins] #event{font-size:clamp(.66rem,3.3vw,.91rem)}
+[data-deck=veins] #primary,[data-deck=veins] .slot{position:fixed;transform:translate(-50%,-50%)}
+[data-deck=veins] #primary{left:var(--sun-x);top:var(--sun-y);width:clamp(50px,16vw,74px);height:clamp(50px,16vw,74px)}
+[data-deck=veins] #primary .action{width:17px;height:17px}
+[data-deck=veins] .slot{left:var(--pin-x);top:var(--pin-y);height:clamp(48px,14vw,64px);width:clamp(48px,14vw,64px);color:#bcecd5;background:#1d5353;border:2px solid #99d3bd;border-radius:50%;box-shadow:0 0 0 4px #1f1a19}
+[data-deck=veins] .slot .sign{width:78%}
+[data-deck=veins] .slot .number{text-align:center;display:block;position:absolute;left:-6px;top:-9px;border:1px solid #abcec3;color:#f3e7c4;min-width:21px;line-height:19px;font-size:11px;font-family:Georgia,serif;border-radius:50%;background:#183630}
+[data-deck=veins] .slot.active{background:var(--accent);color:#342118;border-color:#ffde9a;box-shadow:0 0 0 3px #1f1a19,0 0 0 5px #dc8328}
+[data-deck=veins] .slot.active .sign:before{display:none}
+[data-deck=veins] .slot.next:after{bottom:-6px;width:10px;height:10px;border:1px solid #1f1a19}
+[data-deck=veins] .slot.next{border-color:#ffcc69}
+
+/* Orrery. The pointer turns with the glyph cycle. */
+[data-deck=orrery] footer{--ground:#292a50;--accent:#ffcd73;--hair:#d5bd86;--dial:1px;height:calc(139 * var(--dial) + env(safe-area-inset-bottom));background:linear-gradient(transparent 65%,#292a50 65%);flex-shrink:0}
+[data-deck=orrery] .orrery{display:block;position:absolute;bottom:env(safe-area-inset-bottom);width:100%;height:calc(139 * var(--dial));pointer-events:none}
+[data-deck=orrery] .needle{display:block;position:absolute;bottom:env(safe-area-inset-bottom);left:calc(50% - 6px);width:12px;height:calc(99 * var(--dial));transform-origin:50% 100%;transform:rotate(var(--angle));clip-path:polygon(50% 0,100% 100%,0 100%);background:#ffce78}
+[data-deck=orrery] #retry,[data-deck=orrery] #speed{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 4px);width:14%;color:#ffe1ab}
+[data-deck=orrery] #retry{left:2%}
+[data-deck=orrery] #speed{right:2%}
+[data-deck=orrery] #primary,[data-deck=orrery] .slot{position:absolute;bottom:calc(100 * var(--dial) + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,50%);width:calc(54 * var(--dial));height:calc(54 * var(--dial));border-radius:50%}
+[data-deck=orrery] .slot{background:#23213e;color:#e9deff;border:2px solid #b19faa;box-shadow:0 0 0 4px #323056}
+[data-deck=orrery] .slot:first-child:not(.single),[data-deck=orrery] .slot:nth-child(3){bottom:calc(55 * var(--dial) + env(safe-area-inset-bottom));left:28%}
+[data-deck=orrery] .slot:nth-child(3){left:72%}
+[data-deck=orrery] .slot .sign{width:78%}
+[data-deck=orrery] .slot.active{border-color:#fff1ad;background:#ffc864;color:#302348}
+[data-deck=orrery] .slot.active .sign:before{display:none}
+[data-deck=orrery] .slot.next{border-color:var(--accent)}
+[data-deck=orrery] .slot.next:after{bottom:-10px}
+[data-deck=orrery] #primary{bottom:calc(34 * var(--dial) + env(safe-area-inset-bottom));height:calc(67 * var(--dial));width:calc(67 * var(--dial))}
+[data-deck=orrery] #primary .action{width:18px}
+[data-deck=orrery] #band{position:fixed;left:var(--signal-x);top:var(--signal-y);transform:translate(-50%,-50%);color:#ffdc90;padding:0 8px;background:#1f1a19;outline:1px solid #c0a065;box-shadow:0 0 0 4px #1f1a19;max-width:var(--signal-width);width:max-content;pointer-events:none}
+[data-deck=orrery] #event{white-space:normal;text-align:center;line-height:1.15;gap:4px}
+[data-deck=orrery] #event i{display:none}
+[data-deck=orrery] #event i:only-child{display:inline-block}
+[data-deck=orrery] #event .pulse{width:26px}
+[data-deck=orrery] #event svg{width:20px;height:20px}
+[data-deck=orrery] #band{height:auto;min-height:30px;padding-block:4px}
+[data-deck=orrery] #band #result{font-size:.72rem}
+
+/* Hand. The active illustrated card comes forward from a fan. */
+[data-deck=hand] footer{--ground:#533336;--text:#ffeed0;--accent:#ffc75d;--hair:#efb45d;--span:clamp(52px,17.2vw,85px);--rise:clamp(92px,25vw,113px);height:calc(var(--rise) + 31px + env(safe-area-inset-bottom));isolation:isolate}
+[data-deck=hand] footer:before{content:"";position:absolute;inset:0;background:#68373a;clip-path:polygon(0 12%,15% 19%,41% 25%,59% 25%,86% 15%,100% 10%,100% 100%,0 100%);z-index:-1}
+[data-deck=hand] #retry,[data-deck=hand] #speed,[data-deck=hand] #primary{position:absolute;bottom:calc(1px + env(safe-area-inset-bottom));left:2%;width:14%}
+[data-deck=hand] #retry{bottom:calc(49px + env(safe-area-inset-bottom))}
+[data-deck=hand] #primary{left:auto;right:2%;bottom:calc(13px + env(safe-area-inset-bottom));height:clamp(65px,20vw,84px);width:16%}
+[data-deck=hand] #primary .action{margin-top:46%;color:#70372c;width:18px}
+[data-deck=hand] .slot{--turn:0deg;--lift:0px;position:absolute;bottom:calc(-3px + env(safe-area-inset-bottom) + var(--lift));left:49%;width:calc(var(--span) + 8px);height:var(--rise);transform:translateX(-50%) rotate(var(--turn));transform-origin:bottom center;border:2px solid #402226;outline:1px solid #e7ad69;overflow:hidden;background:#ffbd7c;border-radius:6px;display:flex;align-items:start;justify-content:center;z-index:1;color:#552327}
+[data-deck=hand] .slot:first-child:not(.single){--turn:-11deg;left:calc(49% - var(--span));--lift:-3px}
+[data-deck=hand] .slot:nth-child(2){background:#ade2e1;color:#13415a}
+[data-deck=hand] .slot:nth-child(3){--turn:11deg;left:calc(49% + var(--span));--lift:-3px;background:#d0dfac;color:#2a503e}
+[data-deck=hand] .slot .landscape{display:block;position:absolute;bottom:0;width:100%;height:52%}
+[data-deck=hand] .slot .number{display:block;position:absolute;left:6px;top:6px;font:700 10px Georgia,serif}
+[data-deck=hand] .slot .sign{margin-top:4px;width:calc(var(--rise) * .41)}
+[data-deck=hand] .slot.active .sign:before{display:none}
+[data-deck=hand] .slot.next:after{top:7px;left:auto;right:6px;background:currentColor}
+[data-deck=hand] .slot.active{--lift:19px!important;z-index:3!important;outline:3px solid #ffd675;border-color:#5a3021}
+[data-deck=hand] #band{position:absolute;top:0;left:49%;transform:translateX(-50%);z-index:5;pointer-events:none;background:#402026;border:1px solid #af7653;border-radius:3px;max-width:68%;min-width:120px;padding-inline:7px;white-space:nowrap;height:25px}
+[data-deck=hand] #event{font-size:.75rem;gap:3px}
+[data-deck=hand] #event svg{width:18px;height:18px}
+[data-deck=hand] #band #result{font-size:.68rem}
+[data-deck=hand] .slot.next:not(.active){color:#44272b}
+[data-deck=hand] .slot .number{font-size:9px;left:4px}
+[data-deck=hand] .slot .landscape{height:51%}
+[data-deck=hand] .idle #band{display:none}
+[data-deck=hand] footer.casting #band{
+  left:calc(49% + var(--card) * (var(--span) + 12px) + var(--span) * .46);
+  width:39px;height:39px;min-width:0;top:0;
+  background:#592327;border:2px solid #ffdc88;box-shadow:0 0 0 2px #46231e;border-radius:50%
+}
+[data-deck=hand] .casting #event b{font-size:.81rem;color:#ffdf85}
+[data-deck=hand] .casting #event :not(b){display:none}
+[data-deck=hand] #band #result{white-space:normal;line-height:1}
+[data-deck=orrery] #band #event{gap:3px}
+[data-deck=orrery][data-layout=first] #event svg{width:17px;height:17px}
+[data-deck=orrery][data-layout=first] #event .pulse{width:20px}
+@media(max-width:365px){
+ [data-deck=hand] #event{font-size:.64rem}
+ [data-deck=hand] #band{padding-inline:3px}
+ [data-deck=orrery] #event .pulse{width:18px}
+ [data-deck=orrery] #event svg{width:15px;height:15px}
+ [data-deck=orrery] #event b{font-size:.75rem}
+}

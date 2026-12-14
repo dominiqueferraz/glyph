@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>eye</title>
+  <path fill="#292322" d="M6 72Q72 -28 138 72Q72 172 6 72Z"/>
+  <path fill="#ffdfa2" d="M17 72Q72 1 127 72Q72 143 17 72Z"/>
+  <circle fill="#c86414" cx="81" cy="72" r="30"/>
+  <circle fill="#ffa11b" cx="81" cy="72" r="24"/>
+  <g transform="translate(0 0)">
+  <path fill="#292322" d="M86 51Q102 72 86 93Q70 72 86 51Z"/>
+  <circle fill="#fff9df" cx="76" cy="62" r="5"/>
+  </g>
+  <path fill="none" stroke="#292322" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M72 11V21M30 24L36 32M108 32L114 24"/>
+</svg>

@@ -1,0 +1,72 @@
+/* Visual studies share the same touch targets and state indicators. */
+#rim{display:none}
+footer{color:var(--text);background:var(--ground);padding-top:5px;padding-bottom:calc(env(safe-area-inset-bottom) + clamp(8px,1.65dvh,18px))}
+footer #band,footer .slot,footer .slot.single .reading,footer #retry,footer #speed,footer #review,footer #review button{color:var(--text)}
+footer #band:before,footer #band:after{background:var(--hair)}
+footer #event b,footer #result,footer .slot.next:not(.active){color:var(--accent)}
+footer .slot.next:after{background:var(--accent)}
+footer .slot:not(:last-child):before{background:var(--hair)}
+footer .slot.active{color:var(--lit)}
+footer .slot.active .sign:before{background:var(--accent)}
+footer #event .pulse path:first-child{stroke:var(--hair)}
+footer #event .pulse path:last-child{fill:var(--accent)}
+footer #timebar{background:linear-gradient(to right,var(--accent) var(--played),var(--hair) var(--played)) center/100% 2px no-repeat,radial-gradient(circle,var(--hair) 1.3px,transparent 1.6px) center/14px 12px repeat-x}
+footer #timebar::-webkit-slider-thumb{background:var(--accent);border-color:var(--ground);outline-color:var(--accent)}
+footer #timebar::-moz-range-thumb{background:var(--accent);border-color:var(--ground);outline-color:var(--accent)}
+footer .slot .sign svg{stroke-width:3.8}
+footer .slot.next:after{bottom:-1px}
+footer #playback{height:clamp(61px,8dvh,74px)}
+/* A. The cut corners echo the frame around the room title. */
+[data-deck=parchment] footer{--ground:#f4dfb3;--text:#442718;--accent:#a63713;--hair:#996937;--lit:#fff4d4;border-top:3px solid #b67a31;clip-path:polygon(0 11px,11px 0,calc(100% - 11px) 0,100% 11px,100% 100%,0 100%)}
+[data-deck=parchment] #band:before,[data-deck=parchment] #band:after{height:4px;border-block:1px solid var(--hair);background:none}
+[data-deck=parchment] .slot.active .sign:before{border-radius:50%;clip-path:none}
+[data-deck=parchment] #retry,[data-deck=parchment] #speed{color:#78401c}
+[data-deck=parchment] #primary .seal path:first-child{fill:#f79d20;stroke:#ac591c;stroke-width:1.2}
+/* B. A sea-glass chain with the transfer reading beneath it. */
+[data-deck=jade] footer{--ground:#154747;--text:#e5fcdf;--accent:#ffcf60;--hair:#79b8a9;--lit:#103c39;display:flex;flex-direction:column;padding-top:0}
+[data-deck=jade] #rim{display:block;position:absolute;inset:-12px 0 auto;width:100%;height:14px}
+[data-deck=jade] #band{order:3}
+[data-deck=jade] #playback{grid-template-columns:minmax(144px,1fr) 48px 48px clamp(58px,17vw,78px)}
+[data-deck=jade] #slots{grid-column:1;grid-row:1}
+[data-deck=jade] #slots:has(.slot+.slot):before{content:"";position:absolute;left:12%;right:12%;border-top:2px solid var(--hair)}
+[data-deck=jade] .slot .sign{background:#154747;outline:1.5px solid var(--hair);outline-offset:2px;border-radius:50%;width:clamp(37px,10.6vw,48px)}
+[data-deck=jade] .slot .sign svg{transform:scale(.84)}
+[data-deck=jade] .slot:not(:last-child):before{display:none}
+[data-deck=jade] .slot.active .sign{background:var(--accent);outline-color:var(--accent)}
+[data-deck=jade] .slot.active .sign:before{display:none}
+[data-deck=jade] .slot.next .sign{outline-color:var(--accent)}
+[data-deck=jade] .slot.next:after{bottom:-2px}
+[data-deck=jade] .slot.single{gap:12px}
+[data-deck=jade] #retry,[data-deck=jade] #speed{color:#a8dccc}
+[data-deck=jade] #band{font-weight:500}
+[data-deck=jade] #event i{font-weight:700}
+/* C. Side controls flank the spell. The centre line is reserved for its effect. */
+[data-deck=clay] footer{--ground:#913922;--text:#fff2d7;--accent:#ffcf68;--hair:#ee9671;--lit:#61251a;display:grid;grid-template-columns:48px minmax(144px,1fr) clamp(58px,17vw,78px);grid-template-rows:auto 60px 36px;align-items:center;column-gap:7px;background:#913922;border-top:3px solid #e78046;padding-top:7px}
+[data-deck=clay] footer:before{content:"";position:absolute;top:3px;left:0;right:0;height:1px;background:#c4603c}
+[data-deck=clay] #review{grid-column:1/-1;grid-row:1}
+[data-deck=clay] #playback{display:contents}
+[data-deck=clay] #slots{grid-column:2;grid-row:2}
+[data-deck=clay] #band{grid-column:2;grid-row:3;gap:0;font-size:clamp(.7rem,3.1vw,.89rem)}
+[data-deck=clay] #band:before,[data-deck=clay] #band:after{display:none}
+[data-deck=clay] #retry{grid-column:1;grid-row:2;align-self:start}
+[data-deck=clay] #speed{grid-column:1;grid-row:3;align-self:end}
+[data-deck=clay] #primary{grid-column:3;grid-row:2/4;color:#842e1a}
+[data-deck=clay] .slot .sign{width:clamp(40px,12vw,50px)}
+[data-deck=clay] .slot .sign:before{background:#702917}
+[data-deck=clay] .slot:not(.active) .sign:before{content:"";position:absolute;inset:-3px;clip-path:polygon(0 6%,94% 0,100% 94%,6% 100%)}
+[data-deck=clay] .slot .sign svg{position:relative;transform:scale(.9)}
+[data-deck=clay] .slot.active .sign:before{clip-path:polygon(0 6%,94% 0,100% 94%,6% 100%)}
+[data-deck=clay] .slot.next:after{bottom:-3px}
+[data-deck=clay] .slot.single{gap:14px}
+[data-deck=clay] #band #result{white-space:normal;font-size:.8rem;text-align:center}
+[data-deck=clay] #event .pulse{width:38px}
+[data-deck=clay] #event svg{width:19px;height:19px}
+[data-deck=clay] #event{gap:5px}
+@media(max-width:370px){
+  [data-deck=clay] footer{column-gap:3px}
+  [data-deck=clay] #band{font-size:.64rem}
+  [data-deck=clay] #event i,[data-deck=clay] #event b{font-size:.75rem}
+  [data-deck=clay] #event .pulse{width:29px}
+  [data-deck=clay] #event svg{width:17px;height:17px}
+  [data-deck=jade] .slot .sign{width:35px}
+}

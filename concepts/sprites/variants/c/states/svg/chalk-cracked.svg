@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>chalk-cracked</title>
+  <rect width="144" height="144" fill="#e9d7ae"/>
+  <g transform="translate(144 0) scale(-1 1)">
+  <path fill="#cab180" d="M0 22Q36 40 72 22T144 22V42Q108 24 72 42T0 42ZM0 100Q36 118 72 100T144 100V117Q108 99 72 117T0 117Z"/>
+  <path fill="#fff9de" d="M0 62Q36 80 72 62T144 62V74Q108 56 72 74T0 74Z"/>
+  <circle fill="#cab180" cx="27" cy="96" r="5"/>
+  <circle fill="#cab180" cx="43" cy="89" r="3"/>
+  </g>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#907655" stroke-width="3"/>
+  <g transform="rotate(90 72 72)">
+  <path fill="#322e35" d="M97 4L62 57L77 66L42 107L50 109L27 140L65 104L56 102L92 64L73 55L103 4ZM70 54L116 44L140 54L118 37L75 46ZM60 94L33 84L4 93L32 76L67 86Z"/>
+  </g>
+</svg>

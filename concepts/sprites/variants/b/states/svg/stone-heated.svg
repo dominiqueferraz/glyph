@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>stone-heated</title>
+  <rect width="144" height="144" fill="#ae5c3b"/>
+  <g transform="translate(144 0) scale(-1 1)">
+  <path fill="#67392b" d="M0 84L50 43L85 38L130 0H144V37L102 72L63 77L0 126ZM78 144L113 110L144 105V119L123 124L102 144Z"/>
+  <path fill="#ffa323" d="M0 46L43 16L83 0H96L50 25L0 61Z"/>
+  </g>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#733527" stroke-width="3"/>
+  <path fill="#ff7120" d="M16 89L42 79L66 93L34 87ZM71 128L79 95L84 116L92 110L83 128ZM90 36L100 57L128 63L99 65Z"/>
+  <circle fill="#ffd55a" cx="79" cy="113" r="4"/>
+</svg>

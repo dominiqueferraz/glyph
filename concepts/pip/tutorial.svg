@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">
+  <title>Ember Mark • Faceted cavern with Pip</title>
+  <desc>Three adjacent square timber cells and a flame in the bottom center cell. Cell pitch 144, board origin (254,370).</desc>
+  <defs>
+    <clipPath id="cellBounds"><rect width="144" height="144"/></clipPath>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ffac23"/><stop offset="1" stop-color="#f59a19"/></linearGradient>
+    <g id="grass" fill="#201b19">
+      <path d="M0 0Q-12 -31 0 -55Q12 -31 0 0M-3 -1Q-22 -16 -27 -35Q-9 -28 -3 -1M4 -2Q11 -29 28 -34Q24 -16 4 -2"/>
+    </g>
+  </defs>
+  <rect width="940" height="1672" fill="#fdf1df"/>
+  <circle cx="470" cy="209" r="40" fill="url(#sun)"/>
+  <!-- Square lattice behind the solid rock. -->
+  <path id="grid" d="M110 514V1590M254 514V1590M398 514V1590M542 514V1590M686 514V1590M830 514V1590M0 514H940M0 658H940M0 802H940M0 946H940M0 1090H940M0 1234H940M0 1378H940M0 1522H940" fill="none" stroke="#e5d3ba" stroke-width="2"/>
+  <g id="cavern">
+    <path fill="#1f1a19" d="M0 245C153 274 226 274 254 370V514L27 858Q0 894 19 933L101 1123Q113 1146 107 1171L68 1324Q61 1355 81 1370L318 1549L568 1547L890 1443Q920 1429 892 1403L645 1173Q632 1161 625 1143L567 988Q559 963 511 916Q490 898 510 875L542 811L686 514V370C746 351 849 328 940 300V1672H0Z"/>
+    <path d="M0 506Q134 423 254 439M0 751Q92 688 136 700M641 606C726 587 845 617 940 582M543 953C688 938 793 1028 940 1168" fill="none" stroke="#fdf1df" stroke-width="3"/>
+    <use href="#grass" transform="translate(100 264)"/>
+    <use href="#grass" transform="translate(176 284) scale(.63)"/>
+    <use href="#grass" transform="translate(715 362) scale(.64)"/>
+    <use href="#grass" transform="translate(793 342)"/>
+  </g>
+  <g id="wood-1" data-material="wood" data-x="254" data-y="370" data-state="intact" data-variant="1" transform="translate(254 370)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#ffaf36"/>
+    <path fill="#ba6716" d="M0 19C62 -9 112 19 119 67C127 119 50 138 35 97Q20 89 0 124V100Q29 64 46 86C63 108 111 100 102 64C93 25 49 13 0 41ZM0 61C29 37 74 40 78 76C55 51 25 61 0 83ZM11 144C39 114 65 131 98 116Q131 103 144 63V105C115 145 54 134 35 144ZM96 0Q133 12 144 48V18L127 0Z"/>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#713912" stroke-width="3"/></g>
+  </g>
+  <g id="wood-2" data-material="wood" data-x="398" data-y="370" data-state="intact" data-variant="0" transform="translate(398 370)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#ffaf36"/>
+    <path fill="#ba6716" d="M0 39C37 -12 124 -7 133 58C144 133 44 155 19 94C-4 37 86 4 102 58C112 97 55 111 52 76C51 61 69 53 76 69Q68 65 65 75C63 93 100 85 90 59C74 22 15 49 31 90C52 136 132 112 118 59C103 5 37 6 0 59ZM0 94Q11 130 49 144H17L0 127ZM144 91Q135 121 97 144H124L144 125Z"/>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#713912" stroke-width="3"/></g>
+  </g>
+  <g id="wood-3" data-material="wood" data-x="542" data-y="370" data-state="intact" data-variant="2" transform="translate(542 370)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#ffaf36"/>
+    <path fill="#ba6716" d="M0 22C19 39 57 21 63 0H81Q67 44 24 43Q8 43 0 52ZM0 70C35 42 89 62 99 0H112C106 76 26 57 0 95ZM13 144C25 75 117 77 144 5V46C116 94 46 82 30 144ZM61 144Q62 97 144 79V94Q91 107 78 144ZM101 144Q106 119 144 111V127L121 144Z"/>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#713912" stroke-width="3"/></g>
+  </g>
+  <g id="pip" data-material="wisp" data-x="398" data-y="1378" data-state="pip" data-variant="0" transform="translate(398 1378)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><defs>
+    <linearGradient id="pip-glow" x1="0%" y1="0%" x2="100%" y2="80%">
+    <stop stop-color="#f73808"/>
+    <stop offset="1" stop-color="#df4904"/>
+    </linearGradient>
+    </defs>
+    <path fill="url(#pip-glow)" d="M27 83C30 57 52 52 54 33Q61 39 60 50C77 38 82 21 77 10Q104 26 94 56Q104 53 108 45C105 60 119 64 118 89C117 116 96 131 72 131C43 131 23 110 27 83Z"/>
+    <path fill="#ff9e13" d="M35 88Q36 72 55 58L55 70Q83 53 85 34C86 65 110 72 109 91Q106 127 71 126Q36 125 35 88Z"/>
+    <path fill="#ffe4a7" d="M43 96C43 80 58 73 68 68Q66 75 61 79Q73 73 79 66C81 76 102 80 101 99Q99 123 72 123Q44 122 43 96Z"/>
+    <g fill="#291c18">
+    <ellipse cx="61" cy="96" rx="3" ry="5"/>
+    <ellipse cx="83" cy="96" rx="3" ry="5"/>
+    </g>
+    <g fill="#fd9215">
+    <circle cx="38" cy="32" r="5"/>
+    <circle cx="115" cy="25" r="3.5"/>
+    </g></g>
+  </g>
+</svg>

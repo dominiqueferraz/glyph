@@ -1,0 +1,104 @@
+# 06 · Technical design
+
+[Design index](README.md) · [Next — Implementation plan](07-plan.md)
+
+## Project foundation
+
+Pip of the Flame uses the Flutter game template for iOS and Android, with the shared identifier `group.kleinfour.games.glyph`. The [project README](../README.md) covers local development and builds. Both teaching rooms run the same [fixed-step Dart simulation](../lib/engine.dart). Each [seeded background](../lib/cavern.dart) follows the wall study’s edge walk, bevels and locked material faces. The app bundles a [paper grain tile](../concepts/walls/grain/) for each seed. The [cover renderer](../tool/render_launch.dart) uses First Light’s tile to draw the hills in advance. [Sprites and effects](../lib/chamber.dart) move independently above the cached artwork.
+
+The [room definitions](../lib/shaft.dart) map symbols to geometry, coefficients, source surfaces and appearances. The same rock floor, outer walls and divider contain stationary materials on either side. Each cell keeps its own state, including when its neighbour has the same material. The renderer fits each edge to its cell. Only physical state and property rules enter the engine. The [route search](../lib/navigation.dart) minimises obstructed sections and then distance to an exit. A rule stores an action, target property and reach. Transfer also stores a required source property. Evaluate both against the current world each beat. A cell can supply only its available sensible heat and can never supply itself. Its endpoints are selected at runtime. Keep simulation independent of rendering and widgets. Use continuous motion for Pip and detached bodies, bounded volumes for fluids, and representative particles for fragments and droplets. Use a small hand-authored world to test cost before considering a different renderer or a specialised physics library.
+
+Keep the original concepts available as references and include only required artwork in the app bundle.
+
+### Keeping the title and launch in sync
+
+Use the full game title for Flutter and the iOS bundle name. The iOS display name and Android launcher activity label are **Pip**. The Android application label carries the full title. Keep the existing Dart package, Xcode target, scheme and bundle identifiers stable across display changes.
+
+The [renderer](../tool/render_launch.dart) loads the same bundled [Alegreya font](../assets/fonts/Alegreya.ttf) as the app. Keep its [licence](../assets/fonts/OFL.txt) in the bundle. Regenerate every scale with `bin/flutter test tool/render_launch.dart`. Check [launch continuity](../test/launch_test.dart) at phone, tablet and large text sizes, then cold-launch on a simulator. Look for an empty frame, a moving horizon or a title that changes size as the list appears.
+
+## Responsibilities
+
+| Part | Owns | Must never decide |
+|---|---|---|
+| Room authoring | Geometry, exit spans, composition, initial quantities, available vocabulary, display seed | Which instruction wins or what happens after Pip passes |
+| Simulation | Positions, materials, fields, forces, energy, inventory and event order | Art frame, device refresh rate or UI layout |
+| Navigation | Clearance, route candidates, intended heading and obstacle identity | A scripted solution or hidden dodge |
+| Glyph interpreter | Ordered slots, cursor, matching, active link and limits | Material-specific reactions or ad hoc room events |
+| Presentation | Readable state, effects, sound, touch interaction and editor | Additional damage, heat, motion or authoritative timing |
+| Attempt history | Initial state, effective edits, checkpoints, comparison and result | New outcomes during playback |
+| Verification | Replay checks, conservation accounts, route and timing margins | Changes to game state in normal play |
+
+Data should travel from a player action to a time-stamped decision, then to physical consequences, then to a presentation snapshot. For a heat thread, the amount the player sees moving is the amount the world accepted.
+
+Resolve all recipients of a glyph before emitting vapour or releasing a pane. During a motion step, test every impact against the same incoming state. Combine the momentum of panes hitting Pip together and apply returning water to each pool after all contacts have been tested. Each film, pane and runoff drop records its own transitions. The painter samples those times alongside Pip’s interpolated position, so a second melt can begin while the first is still falling or draining. Pausing and changing speed affect the whole scene together.
+
+In The Siphon, the [phase painter](../lib/phase_painter.dart) clips water to the current depth and draws bubbles at their own scale. The [vapour shader](../shaders/vapour.frag) follows the rising parcels in each open shaft with three translucent strokes from the [steam study](../concepts/sprites/png/steam.png). Water from boiling, a warming film or a falling drop shares this renderer. Opacity depends on water mass per plume length. Dividing a parcel into smaller ones preserves the same appearance. Condensation meets the drawn ceiling. A thin film gathers into uneven beads. Pip supplies the missing latent heat before glyph resolution. The [Wet property](03a-water.md) follows the parcel’s mass as it disperses, then clears when the last vapour leaves. New vapour stays gaseous against the warm surface. At an open exit, its mass and energy leave the chamber once. The ceiling offset affects drawing only and fades as the drop falls.
+
+The [slag shader](../shaders/slag.frag) joins the softened pane, coating and draining drops into a moving surface. The pane’s diagonal bands follow the glass as it drains, narrowing to two amber facets on each drop. The [simulation](../lib/phases.dart) records surface impacts for one second. Both returning water and slag send ripples out from the point of contact. Only returning water restores liquid volume. Submerged slag darkens and flattens as it settles. The effects follow game time and freeze on pause.
+
+## Room and material authoring
+
+A room needs a stable identifier and revision, authored cell scale, solid outlines, initial body geometry, exits, Pip's starting conditions, material instances, accessible source faces, environmental boundaries, slot allowance and offered expressions. Keep trial variants explicit. Two versions with a colder ceiling should differ in that initial condition alone.
+
+A material instance refers to a composition and a structure, plus local state. Use the [shared processes](03b-materials.md) to derive tags and changes. Keep a separate appearance mapping to [existing artwork](../concepts/sprites/states.json). A missing sprite may use a labelled diagnostic drawing in development. It cannot disable physics.
+
+A room reviewer should be able to add a wet piece of bark without editing the interpreter, collision handler or renderer's timing. Test by substituting identical coefficients under another name. Record any new process separately with a second example that also uses it.
+
+Keep artwork generation separate from puzzle generation. The [cavern study](../concepts/walls/README.md) stores layout, seed and generator version. Use authored physical outlines for movement, sight and targeting. Hold the drawn contour close enough to the physical boundary to explain every contact. Lock or simplify a decorative face if the silhouette contradicts a bounce. The current generator covers two layouts and has topology limits. A room with islands can use authored outlines.
+
+## Advancing an attempt
+
+Use one integer motion-step clock and the [shared schedule](03-world.md#clocks-and-ordering). Record the effective simulation step of user actions. Use elapsed display time only to determine how many complete steps to process. A pause consumes no simulation time. Backgrounding pauses the running room. Returning to the same session preserves its state.
+
+- Resolve near-simultaneous contacts in stable spatial and entity order. Use swept tests for thin walls, fast parcels and the exit plane. Break a motion interval at a critical contact when needed.
+- Keep changes to neighbouring volumes in a separate balance until a material boundary. Each outgoing amount is reserved once. Commit exchanges together so traversal order cannot give an extra advantage to a left-hand cell.
+- Retain fractional energy, mass and impulse across steps. Prefer scaled integer accounting for conserved resources with explicit remainders. Quantise target distances only at the defined comparison precision. Keep animation randomness isolated.
+- Update connectivity when an opening crosses the clearance threshold or structure changes. Recompute a route when that or Pip's displacement invalidates the current route. Keep the inexpensive local steering active every step.
+- A long frame may delay presentation. Keep every required simulation step in order. Reduce visual work first. If the app cannot keep up, pause visibly and preserve the attempt for diagnosis.
+
+### Progress checks
+
+Give each attempt a fresh [progress monitor](../lib/progress.dart). After every committed step, check for extinction and escape first. Otherwise submit a snapshot of every value that influences the next step and the phase of each recurring clock. Capture immutable values in stable order. Exclude wall time, elapsed step count, display interpolation and cumulative statistics that cannot alter the future.
+
+An exact match at the same phase ends play. An unchanged snapshot throughout the interval means a stall. A return after intervening changes means a loop. Each teaching room supplies motion, route progress, heat, finite sources, reactions, airborne parcels, deposits and boundary transfers. Include the program cursor, the phase of each clock, airborne moisture, condensation delays, returning droplets and each falling or draining mass. Count the thermal energy received by a cooling surface or by Pip only once. A failed scan by itself never ends play. Discard earlier snapshots when a cell vaporises more water. Its cumulative amount vaporised never decreases, so those states cannot recur even when drops return. This limits history growth when Give and Take alternate for many beats.
+
+## Reproducibility and recovery
+
+**Current behaviour.** Each room keeps its program and paused attempt in memory for the session. [Settings](../lib/settings.dart) persists debug mode and the glyph-line preference. A retry starts from the initial room with the current marks. Closing the process can lose attempts.
+
+**Proposed replay records**
+
+| Stored record | Contents |
+|---|---|
+| Room selection | Identifier, content revision, material definitions revision, simulation version and visual seed |
+| Start of attempt | Starting snapshot or reproducible room reference, initial rule list, stable entity sequence |
+| Effective input history | Step numbers and accepted program revisions, including branch origin |
+| Checkpoint | Clock phase, positions, navigation state, fields, material fractions, contacts, attached masses, reservoirs, delayed exchanges, cursor, active transfer, pending program and all numerical remainders |
+| Outcome | Last step, result, resource account, intended and actual route, checks at selected steps |
+
+Start by recording enough to replay from the beginning. At Build 4 add periodic checkpoints, initially one per second plus major events. Seek from the previous checkpoint and advance deterministically. Retain the original branch while reviewing an alternative. Snapshotting mid-pulse must restore the remaining fraction of the existing pulse.
+
+Keep recent attempts and favourite solutions on device. Preserve the user's saved programs through upgrades. If the physics or room revision changes, keep the old result labelled with its version and offer a fresh run of the saved program. Never silently claim that a different trajectory reproduces the old attempt. Keep a runnable previous trial build and its compatible data outside the active save location.
+
+## Performance questions to answer on a phone
+
+Aim initially at 60 rendered frames per second with a 120-step motion clock. This gives about 16.7 ms per displayed frame for the complete pipeline. Measure simulation, drawing, UI and memory separately. Inspect occasional slow frames and sustained heat after repeated trials, especially during steam, showers and rewind. Do not infer device performance from a simulator.
+
+| Stress case | First optimisation to try | Check after the change |
+|---|---|---|
+| Many static wall cells | Cache artwork and inactive regions | Heating a neighbour wakes the right region. |
+| Heavy rain and fine ash | Spatial neighbourhoods, representative parcels and conservative merging | Same mass, energy, drag and useful clearance. |
+| Large vapour gradient | Refine only active volumes using a repeatable criterion | Same return order and comparable droplet times in a finer reference run. |
+| Many glyph candidates | Reuse the spatial index and derived tags | Stable targets and skip reasons. |
+| Rewind memory grows | Limit in-memory checkpoints and re-simulate from older ones | Exact reconstruction on both sides of a contact. |
+
+## Verification ladder
+
+1. **Physical samples.** Isolate heating, phase boundaries, equivalent masses, a finite hot source, a falling drop, one rebound, ash parting and a draining film. In a closed sample account for all mass and energy, including chemical and phase energy. In an open sample record every boundary flux.
+2. **Convergence.** Compare smaller motion and material steps or finer parcels in controlled cases. Explain large differences in opening time or drag distance before using them as a puzzle hinge. The reference run may cost more than real time.
+3. **Program traces.** Check a completely skipped cycle, a broken half-pulse, contested targets, ties, structure loss, a full core and an edit applied exactly on a decision boundary.
+4. **Room recordings.** For each released room keep one recorded success and one informative failure, plus every claimed alternate solution. Compare uninterrupted, paused, rewound and reduced-speed runs.
+5. **Devices.** Replay the same timed decisions at several display rates. Require the same winning targets, outcome and resource account. Compare state checkpoints on a given simulation version. Investigate numerical drift before claiming cross-device replay compatibility.
+6. **Player experience.** Test touch bounds, interruption, large text, mute, pause and retry on both mobile platforms. Confirm the feature is legible in a screenshot of the actual build.
+
+Use the project commands for analysis, tests and platform builds. Keep a consistent test simulator per platform where possible and leave the player's own trial device free. Use a separate physical device for sustained performance checks when available. Record untested configurations honestly.

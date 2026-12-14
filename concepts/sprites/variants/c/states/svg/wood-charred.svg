@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>wood-charred</title>
+  <rect width="144" height="144" fill="#5e514e"/>
+  <path fill="#392e2c" d="M0 22C19 39 57 21 63 0H81Q67 44 24 43Q8 43 0 52ZM0 70C35 42 89 62 99 0H112C106 76 26 57 0 95ZM13 144C25 75 117 77 144 5V46C116 94 46 82 30 144ZM61 144Q62 97 144 79V94Q91 107 78 144ZM101 144Q106 119 144 111V127L121 144Z"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#302c2c" stroke-width="3"/>
+  <path fill="#ff7120" d="M16 89L42 79L66 93L34 87ZM71 128L79 95L84 116L92 110L83 128ZM90 36L100 57L128 63L99 65Z"/>
+  <circle fill="#ffd55a" cx="79" cy="113" r="4"/>
+</svg>

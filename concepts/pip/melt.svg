@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">
+  <title>Ember Mark • The Siphon with Pip</title>
+  <desc>Pip, a heat vent, two lava cells, three water cells and two glass panes. Grid pitch 144.</desc>
+  <defs>
+    <clipPath id="cellBounds"><rect width="144" height="144"/></clipPath>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ffac23"/><stop offset="1" stop-color="#f59a19"/></linearGradient>
+    <g id="grass" fill="#201b19">
+      <path d="M0 0Q-12 -31 0 -55Q12 -31 0 0M-3 -1Q-22 -16 -27 -35Q-9 -28 -3 -1M4 -2Q11 -29 28 -34Q24 -16 4 -2"/>
+    </g>
+
+  </defs>
+  <rect width="940" height="1672" fill="#fdf1df"/>
+  <circle cx="614" cy="201" r="40" fill="url(#sun)"/>
+  <path id="grid" d="M38 514V1580M182 514V1580M326 514V1580M470 514V1580M614 514V1580M758 514V1580M902 514V1580M0 514H940M0 658H940M0 802H940M0 946H940M0 1090H940M0 1234H940M0 1378H940M0 1522H940" fill="none" stroke="#e5d3ba" stroke-width="2"/>
+
+  <g id="basalt">
+    <path fill="#1f1a19" d="M0 262L186 294Q204 297 222 294L318 277Q335 274 354 283L470 370V514H328Q307 514 303 533L280 627Q276 644 291 655L566 757Q606 771 614 800L599 948L614 1190V1318V1378H470V1320V951Q470 932 449 922L278 837Q258 826 238 839L63 937Q38 949 38 980L19 1146L38 1234H326V1522H758V1290L868 1098Q879 1082 878 1060L870 891L923 659V542Q923 514 895 514H758V370L940 296V1672H0Z"/>
+
+    <path d="M0 471Q175 376 367 436L470 464M0 714C186 592 340 757 491 727M0 867Q84 800 228 844M470 1014Q552 972 601 985M470 1241Q524 1184 613 1178M758 417Q851 363 940 374M894 780L940 744M874 1086L940 1041M758 1442Q831 1370 940 1381" fill="none" stroke="#fdf1df" stroke-width="3"/>
+    <use href="#grass" transform="translate(263 288) scale(.68)"/>
+    <use href="#grass" transform="translate(327 278)"/>
+    <use href="#grass" transform="translate(824 344) scale(.65)"/>
+    <use href="#grass" transform="translate(888 319)"/>
+  </g>
+  <g id="vent-fissure">
+    <path d="M254 1378L237 1347L264 1305L243 1288L254 1234M243 1288L212 1273L205 1251M261 1304L288 1271M237 1347L211 1336" stroke="#f26812" stroke-linejoin="round" stroke-width="5" fill="none"/>
+    <path fill="#ffb424" d="M210 1234H297L264 1242L254 1262L246 1242Z"/>
+  </g>
+  <g id="lava-1" data-material="lava" data-x="38" data-y="1378" data-state="molten" data-variant="0" transform="translate(38 1378)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#e4531d"/>
+    <path fill="#a93013" d="M0 0H56L35 54L0 40ZM103 0H144V13L104 45L77 37ZM0 117L30 103L43 144H0ZM88 104L111 80L144 87V144H100Z"/>
+    <path fill="#ffcc44" d="M0 64L46 70L73 0H88L65 58L100 67L144 42V59L104 75L60 92L78 144H56L45 92L0 106Z"/>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#792a18" stroke-width="3"/></g>
+  </g>
+  <g id="lava-2" data-material="lava" data-x="182" data-y="1378" data-state="molten" data-variant="1" transform="translate(182 1378)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#e4531d"/>
+    <g transform="translate(144 0) scale(-1 1)">
+    <path fill="#a93013" d="M0 0H56L35 54L0 40ZM103 0H144V13L104 45L77 37ZM0 117L30 103L43 144H0ZM88 104L111 80L144 87V144H100Z"/>
+    <path fill="#ffcc44" d="M0 64L46 70L73 0H88L65 58L100 67L144 42V59L104 75L60 92L78 144H56L45 92L0 106Z"/>
+    </g>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#792a18" stroke-width="3"/></g>
+  </g>
+  <g id="vent" data-material="heat" data-x="182" data-y="1090" data-state="warm" transform="translate(182 1090)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <path fill="#ee781b" d="M35 120C56 92 16 83 46 53C31 82 71 90 35 120ZM72 113C93 78 50 66 83 33C67 67 109 75 72 113ZM108 120C125 98 94 87 119 68C108 87 141 96 108 120Z"/>
+  </g>
+  <g id="water-1" data-material="water" data-x="326" data-y="1378" data-state="empty" data-variant="0" transform="translate(326 1378)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    
+  </g>
+  <g id="water-2" data-material="water" data-x="470" data-y="1378" data-state="empty" data-variant="1" transform="translate(470 1378)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    
+  </g>
+  <g id="water-3" data-material="water" data-x="614" data-y="1378" data-state="empty" data-variant="2" transform="translate(614 1378)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    
+  </g>
+  <g id="glass-1" data-material="glass" data-x="470" data-y="370" data-state="solid" data-variant="0" transform="translate(470 370)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#b1dcd4"/>
+    <path fill="#75b9b3" d="M49 144L144 49V68L68 144Z"/>
+    <path fill="#fffbed" d="M0 76L76 0H108L0 108ZM0 126L126 0H137L0 137Z"/>
+    <g transform="translate(103 102) scale(1.18)">
+    <path fill="#fffbed" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20Z"/>
+    </g>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#356e71" stroke-width="3"/></g>
+  </g>
+  <g id="glass-2" data-material="glass" data-x="614" data-y="370" data-state="melting" data-variant="1" transform="translate(614 370)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#f7ae42"/>
+    <path fill="#df7c25" d="M0 37L37 0H48L0 48ZM0 68L68 0H98L0 98ZM95 144L144 95V109L109 144Z"/>
+    <g transform="translate(79 65) scale(1)">
+    <path fill="#fff0bc" d="M0 0C-2 23 -24 33 -24 50A24 24 0 0 0 24 50C24 33 1 22 0 0Z"/>
+    </g>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#ad5520" stroke-width="3"/></g>
+  </g>
+  <g id="pip" data-material="wisp" data-x="614" data-y="514" data-state="pip" data-variant="0" transform="translate(614 514)">
+    <rect width="144" height="144" fill="none" pointer-events="all"/>
+    <g clip-path="url(#cellBounds)"><defs>
+    <linearGradient id="pip-glow" x1="0%" y1="0%" x2="100%" y2="80%">
+    <stop stop-color="#f73808"/>
+    <stop offset="1" stop-color="#df4904"/>
+    </linearGradient>
+    </defs>
+    <path fill="url(#pip-glow)" d="M27 83C30 57 52 52 54 33Q61 39 60 50C77 38 82 21 77 10Q104 26 94 56Q104 53 108 45C105 60 119 64 118 89C117 116 96 131 72 131C43 131 23 110 27 83Z"/>
+    <path fill="#ff9e13" d="M35 88Q36 72 55 58L55 70Q83 53 85 34C86 65 110 72 109 91Q106 127 71 126Q36 125 35 88Z"/>
+    <path fill="#ffe4a7" d="M43 96C43 80 58 73 68 68Q66 75 61 79Q73 73 79 66C81 76 102 80 101 99Q99 123 72 123Q44 122 43 96Z"/>
+    <g fill="#291c18">
+    <ellipse cx="61" cy="96" rx="3" ry="5"/>
+    <ellipse cx="83" cy="96" rx="3" ry="5"/>
+    </g>
+    <g fill="#fd9215">
+    <circle cx="38" cy="32" r="5"/>
+    <circle cx="115" cy="25" r="3.5"/>
+    </g></g>
+  </g>
+</svg>

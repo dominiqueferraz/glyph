@@ -1,0 +1,88 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/cavern.dart';
+import 'package:glyph/chamber.dart';
+import 'package:glyph/room.dart';
+import 'package:glyph/settings.dart';
+import 'package:glyph/shaft.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('Follow a wet film into neighbouring air', (tester) async {
+    final run = Attempt(Level.siphon, [
+      for (final target in [Property.liquid, Property.meltable])
+        Inscription.assembled((
+          action: target == Property.liquid
+              ? HeatAction.transfer
+              : HeatAction.give,
+          source: target == Property.liquid ? Property.hot : null,
+          target: target,
+          reach: Spell.ahead,
+        )),
+    ]);
+    final pane = run.panes.last;
+    while (!run.hasProperty(pane, Property.wet) && run.outcome == null) {
+      run.advance();
+    }
+    expect(run.hasProperty(pane, Property.wet), isTrue);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData.dark(),
+        home: Room(
+          initial: run,
+          settings: GameSettings(debug: true),
+          onAttempt: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> capture(String name) async {
+      if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+      final bytes = await binding.takeScreenshot(name);
+      await File('${Directory.systemTemp.path}/glyph-wet-$name.png')
+          .writeAsBytes(bytes);
+    }
+
+    Future<void> tapCell(int x, int y) async {
+      final board = tester.getRect(find.byType(Chamber));
+      final view = ChamberView(board.size, run.grid.first.length);
+      await tester.tapAt(board.topLeft + view.position(x + .5, y + .5));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tick() async {
+      await tester.tap(find.text('Next tick'));
+      await tester.pumpAndSettle();
+    }
+
+    await tapCell(pane.column, pane.row);
+    expect(find.textContaining('Meltable   ·   Wet'), findsOneWidget);
+    for (int i = 0; i < 4; i++) {
+      await tick();
+    }
+    await capture('film');
+    while (run.hasProperty(pane, Property.wet) && run.outcome == null) {
+      await tick();
+    }
+    expect(run.evaporationHeat, greaterThan(0));
+    for (int i = 0; i < 3; i++) {
+      await tick();
+    }
+    await tapCell(pane.column - 1, pane.row + 1);
+    expect(find.textContaining('Wet   ·   Vapour'), findsOneWidget);
+    await capture('air');
+    while (run.hasProperty((
+          column: pane.column - 1,
+          row: pane.row + 1,
+        ), Property.wet) &&
+        run.outcome == null) {
+      await tick();
+    }
+    expect(find.textContaining('Dry   ·   Vapour'), findsOneWidget);
+    await capture('vent');
+  });
+}

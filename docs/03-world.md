@@ -1,0 +1,127 @@
+# 03 · Pip and the physical world
+
+[Design index](README.md) · [Next — The water cycle](03a-water.md)
+
+## What the player can count on
+
+Pip wants to leave, even during a cast. Matter takes time and energy to change. Equal inputs in the same situation produce equal results. If an effect is interrupted halfway, only the part that actually happened counts.
+
+The quantities below are proposed game units for the first trials. They preserve relationships such as mass scaling and latent heat. They do not claim to reproduce the real temperatures or properties of the depicted materials.
+
+## Pip's body
+
+| Quantity | Starting proposal | Consequence |
+|---|---:|---|
+| Collision radius | 0.25 cell | The flame can trail outside the core without changing what fits. |
+| Planning clearance | 0.03 cell on each side | Seek gaps at least 0.56 cell wide. Physical contact still uses the actual core. |
+| Empty mass | 1 mass unit | Added cargo increases inertia. |
+| Cargo limit | 0.5 mass unit | Partial loads are possible. Full cargo stops further pickup. |
+| Core capacity | 24 heat units in First Light, 64 in The Siphon | A full core cannot draw more. |
+| Passive recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
+| Propulsion limit | 3 force units | Empty Pip can change velocity by up to 3 cells per second each second under thrust alone. |
+| Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
+| Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
+| Casting reach | Ahead uses 1.5 cells to the exposed face. Nearby covers a 3×3 square centred on Pip’s cell. | Targets require sight. Transfer can draw from a matching source anywhere in the room. |
+| Transfer rate | 20 heat units per second | Five ticks move up to 20 units. Both teaching rooms commit up to 4 per tick. |
+
+Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
+
+Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends the attempt before the next step can restore heat. There is no automatic drain in still air. A stall or loop ends play only when the physical state and schedule repeat. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Pip. Record losses separately from intentional transfers. Giving away the last unit is possible.
+
+## Finding the exit
+
+The [navigator](../lib/navigation.dart) searches for a route to the exit using the geometry and current clearance. Each newly passable obstruction triggers a new search, including openings off the previous path. The navigation model has to solve the U-shaped Siphon. A straight attraction to the exit would pin Pip against the ceiling of the starting chamber.
+
+1. Trace the reachable corridors using the authored collision shapes expanded by Pip's clearance. Permanent rock and buried lava cannot be crossed. Mark the exit as a span rather than one point.
+2. Prefer a currently open route. Among open routes choose the shortest travel distance. If none exists, consider a second map where a removable obstruction can be approached as a potential passage. Rank those paths by fewest obstructed sections, then distance. Never assume Pip understands the program or can pay the cost.
+3. Aim for the next visible bend along that route. With a blocked route, seek the near face of the first obstruction. Re-evaluate when a passage opens, closes or Pip is displaced into another corridor. Equal routes favour the previous heading, then stable map order.
+4. If no potential route exists, continue seeking the closest reachable approach to the exit. Treat this situation at room start as an authoring error.
+5. Keep the intent distinct from the velocity. Pip's eyes face the next bend, its trail follows actual movement. Preview the next bend and the obstruction on inspection.
+
+For a liquid sill, a continuous strip of air above the surface must lead through the entire low passage. Never choose a path that squeezes Pip through diagonal corners. Check clearance across cell boundaries, including the actual corners of a bend.
+
+### Steering and collision
+
+Without a glyph, brake to rest at the centre of the last open cell before an obstruction. Keep the flame inside that cell. With a heating glyph, preserve the casting gap. Thrust seeks the desired cruise velocity with bounded force. Pip hovers against gravity when unburdened. Cargo adds mass and downward weight. Currents apply external forces. Movement continues during transfers. Do not snap position or velocity to the route after a collision.
+
+Resolve the normal component of an incoming velocity against the surface, reverse and scale it by restitution, and preserve the tangential component apart from friction. A glancing collision slides. A forceful impact rebounds. At very low inward speeds suppress repeated tiny bounces and let thrust press against the surface. Contact stays eligible for glyphs.
+
+As Pip approaches the timber or glass gate, limit upward speed by the remaining braking distance. Leave 0.82 cell between the centre and the lower face until the gate clears. This leaves the whole flame visible and allows falling ash to push Pip away. With an empty slot in First Light, Pip stops in the centre of the open cell below the gate. When a side block falls away, Pip crosses to the opening before ascending. In The Siphon, Pip waits at the pool until there is 0.56 cell of clearance under the pillar.
+
+An intact block is too heavy for Pip to displace. Loose grains and mobile fractions can part around the core. Pip's impact changes Pip's motion. A detached block can still fall under its own weight, a released support or a current strong enough to move it. Ordinary propulsion cannot break rock. A sufficiently fragile pane may fracture from impact in a later experiment, after the base rebound has proved readable.
+
+## Matter and its descriptions
+
+Store quantities on each instance. A material definition supplies the initial coefficients. Derive the words a glyph sees from the current state.
+
+| Instance | Important quantities | A possible change of meaning |
+|---|---|---|
+| Timber | Fuel, bound moisture, temperature, strength | Damp fuel dries, ignites, chars, loses support and becomes ash. |
+| Moss | Pore volume, retained water, fuel | Removing water makes the same porous surface dry and easier to ignite. |
+| Pool | Liquid mass, energy, occupied volume | Warm water boils, loses liquid mass and leaves vapour. |
+| Glass | Thermal energy, strength, viscosity | A brittle solid softens, loses support and falls as a viscous liquid. |
+| Geothermal seam | Stored energy, accessible face, conductivity | A hot source cools as Pip draws from it. A vent exposes a face of the same reservoir. |
+| Stone | Geometry, mass, heat capacity | It can be warm and solid at once. Permanent cavern walls remain fixed. |
+| Air and vapour | Mass, temperature, velocity, available space | A rising plume can carry energy and momentum out of a passage. |
+| Pip and cargo | Core energy, payload mass, payload energy, velocity | A chilled Pip can still carry a warm drop. Those are separate stores. |
+
+Free water is wet and liquid. Bound moisture makes its host wet without turning it into a liquid target. A hot liquid might be molten glass. A brittle pane can be transparent and still block transfers. In the playable rooms, Hot means an in-place material cell with positive usable heat. A warmed pane can therefore be Hot, Wet and Meltable together. Inspectors and glyphs must use the same test.
+
+Use the [existing state artwork](../concepts/sprites/states.json) as a visual vocabulary. The presence of a rusted iron sprite, for example, does not introduce corrosion into the first ten rooms.
+
+## Heat accounting
+
+For a material of mass *m*, heat capacity per unit mass *c* and temperature change *ΔT*, the heat required is *m × c × ΔT*. On reaching a change of phase, spend *m × L* for the transition, where *L* is the latent energy per unit mass. Permit partial conversion. A full pulse can finish warming and spend the remainder on a phase change. Preserve any excess in the correct recipient or leave it with the source when the transfer ends.
+
+| Standard sample | Initial state and proposed cost | Consequence |
+|---|---|---|
+| Dry timber block | 12 heat to ignition | Three full pulses ignite an isolated block. Its own fuel sustains the burn. |
+| One standard water cell | 4 heat to boiling, then 16 to evaporate its mass of 1 | A preheated cell already at boiling takes 16. Two cold cells take 40 for complete removal. |
+| One thin glass pane | 24 to soften, then 8 to lose support | Eight full pulses release an isolated pane. A double-mass version costs 64. |
+| A quarter measure of bound water | 1 to boiling, then 4 to evaporate | Drying it costs 5 before the dry host can ignite. |
+
+These are reference fixtures. Fully mixed pools warm throughout before boiling. A three-cell cold pool costs 12 to bring to boiling, then 16 per unit evaporated. To leave one unit spread across the three cells costs **44**. The remaining unit is hot. The energy invested in warming it still exists.
+
+### Where the energy goes
+
+- Each transfer debits the donor and credits the receiver by the same amount. Limit by rate, elapsed time, available source energy and recipient capacity. Use fractional amounts internally. Split the available pulse before applying cell limits. Allocate any remaining quanta in stable cell order. Keeping a spare quantum on every split let Pip survive a cast that should have exhausted the core.
+- [Conduction](../lib/conduction.dart) runs before each 200 ms glyph beat. Every shared edge between active material cells conducts heat, even between unlike materials. A corner, an empty space or fixed rock breaks contact. The current model gives each square the same heat capacity. The temperature above ambient is the sensible heat per occupied square. Steam carries away latent heat, so its energy is unavailable to neighbours.
+- Each contact proposes an eighth of the temperature difference from the same snapshot. Bound the transfer by the receiving capacity and by the amount that would equalise both sides, accounting for other transfers already reserved. Small imbalances resolve one quantum at a time. When the remaining imbalance cannot move a quantum without reversing the gradient, the exchange stops. A quantum is 1/1800 heat.
+- Ignition commits the timber’s heat to the burn. A detached pane leaves its fixed contacts. In First Light the timber takes 1.2 seconds from ignition to loss of support. Track [energy carried by smoke and ash](03b-materials.md).
+- Vapour carries sensible and latent energy. Condensation can return that energy once. Use a closed water inventory for the trial basins. A later open outlet must record any escaping mass and energy explicitly. A geothermal vent is a thermal connection to the seam.
+- A spell can move heat against a temperature gradient. Its magic supplies the direction. It cannot multiply the transferred quantity. Pip's innate propulsion is also an external input to the motion model.
+
+## Water, steam and glass
+
+**The Siphon in Build 1** has two separate 30-heat lava sources and three independent water cells. Each water cell needs 4 heat to warm up and another 16 to evaporate. At release only the two reservoirs are Hot. A warm cell of any material also qualifies while it has sensible heat and remains in place. The three water cells record heat separately. They share a surface, so evaporation at one cell lowers the water in all three. The [phase model](../lib/phases.dart) carries vapour up the open shafts. Vapour releases its latent heat on condensation. Falling beads raise the surface across the connected pool. This first room treats the overhead surfaces as cold sinks.
+
+Give heat to Meltable spends Pip’s own heat. At 32 heat a pane detaches with 40% of its mass molten. It falls under gravity. Contact transfers downward momentum according to the mass ratio. The coating returns up to 3 heat per second to Pip from the heat stored above the softening threshold. The remaining heat continues to melt the interior. On every step the core's thrust accelerates both Pip and the remaining coating. Gravity pulls the coating towards its falling speed. Drained mass stops weighing on Pip immediately. Pip slows, turns and rises again as runoff settles on the next support.
+
+**Build 3** delivers the [complete water cycle](03a-water.md) in a small room. Resolve connected water levels, local vapour transport, condensation, pooling on surfaces, falling droplets and heat exchange with Pip together. Pip avoids bulk liquid and seeks a dry gap. A returning pool can wet Pip or close the way. Water and the heat it carries remain accounted for throughout.
+
+**Build 4** reuses that cycle in the U-bend. Water can refill behind Pip and cool runoff can consume the reserve needed at the exit. A sloping lip guides molten glass into a catch pocket beside the passage. Track the mass there.
+
+**Build 5** adds mechanical coupling between the existing gas flow and Pip. Use the local velocity and density of the plume, including how it loses vapour to condensation. A transfer of momentum takes a finite impulse from moving matter and gives the same vector to Pip. Cap it before the donor reverses or the transfer creates kinetic energy. Keep ambient current forces separate from a deliberate borrowed impulse. Test flow in an open shaft before testing a bend.
+
+A Give heat glyph targeting Meltable Ahead can still act while Pip traverses a melted opening. With no matching obstacle ahead, the exposed glass edges share half of a normal pulse. The fraction reaching each edge decreases linearly with distance to zero at 1.5 cells. A centred crossing beside one pane gives it one and a third heat per tick. The same 24 and 32 heat thresholds govern softening and release throughout. Moving away or disabling the glyph stops this transfer.
+
+Released glass carries its heat and falls under gravity. Show its softening and the direction of the hanging drop before release. A direct hit can drag Pip down as the material wraps and drains. A rigid mass compressing Pip against a hard surface can crush it. Enough sideways displacement before release clears the footprint. The simulation must permit the miss without a tap or hidden evasion behaviour.
+
+**Build 6** introduces carried water and porous solids. Water keeps its mass and energy when taken, transported and deposited. Split a partial load proportionally. Momentum mixes on pickup and the released mass initially shares Pip's velocity. Any water that evaporates in transit leaves the load and enters the room. Start with weak thermal coupling to the core, so the first delivery can succeed before it boils away.
+
+## Clocks and ordering
+
+| Process | Playable cadence | Work |
+|---|---:|---|
+| Motion and contacts | 120 steps/s | Continuous bodies, collisions and forces |
+| Burning | Every 6 motion steps, 20/s | Advance lit timber and release ash and smoke |
+| Heat and glyph decision | Every 24 motion steps, 5/s | Conduct heat, warm condensate, scan and settle at most one pulse |
+| Presentation | Each display frame | Interpolate poses, trails, light and sound from confirmed events |
+
+The [engine](../lib/engine.dart) starts at step zero. Move Pip, particles and fluids each step, then credit recovery up to capacity. Resolve any burn due and replan if the way opened. The first glyph decision is at step 24, 200 ms after release. Heat exchanged along shared edges and heat spent drying condensate are already reflected when that scan begins. After the step, test extinction, then escape, then whether the room has stalled or repeated.
+
+In both teaching rooms, resolve up to 4 heat at the boundary. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
+
+## Checks before balancing levels
+
+Compare equal amounts heated together and separately. Verify the mixed pool calculation. Repeat a straight bounce, a glancing bounce and a resting contact with every presentation speed. Check that cargo doubles neither water nor energy across pickup and deposit. Compare an entire replay across different display rates. If a resource budget balances only at a particular frame rate, fix the clock before changing the room.

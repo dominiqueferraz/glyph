@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>ice-thawing</title>
+  <rect width="144" height="144" fill="#59acb5"/>
+  <path fill="#297e8e" d="M0 92Q36 64 72 92T144 92V144H0Z"/>
+  <path fill="#87cde4" d="M0 0H144V45L121 35L83 72L36 48L0 76ZM26 70L84 96L27 115Z"/>
+  <path fill="#efffff" d="M64.28 6.25L70.80 25.18L90.76 35.63L88.51 40.26L73.47 32.92L77.91 45.83L92.09 53.46L89.83 58.09L80.58 53.57L84.81 74.25L75.42 55.35L70.90 64.61L66.28 62.35L72.75 47.61L68.31 34.70L60.97 49.74L56.35 47.48L65.64 26.96L59.12 8.03Z"/>
+  <path fill="#235569" d="M0 119Q36 102 72 119T144 119V144H0Z"/>
+  <circle fill="#efffff" cx="106" cy="91" r="6"/>
+  <circle fill="#efffff" cx="95" cy="106" r="4"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#235569" stroke-width="3"/>
+</svg>

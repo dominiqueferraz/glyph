@@ -1,0 +1,253 @@
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/cavern.dart';
+import 'package:glyph/glyph.dart';
+import 'package:glyph/chamber.dart';
+import 'package:glyph/shaft.dart';
+import 'package:glyph/main.dart' as glyph;
+import 'package:integration_test/integration_test.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('First Light stall, shared loss, focused escape and ash recoil', (
+    tester,
+  ) async {
+    await glyph.main();
+    // The static cover has no scheduled animation while its assets decode.
+    // Wait for Home itself before reading settings or tapping a level.
+    for (
+      var i = 0;
+      i < 100 && find.byType(glyph.GlyphApp).evaluate().isEmpty;
+      i++
+    ) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pumpAndSettle();
+    expect(find.byType(glyph.LaunchScreen), findsNothing);
+    expect(find.bySemanticsLabel(glyph.gameTitle), findsOneWidget);
+    Future<void> capture(String name) async {
+      if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+      // Let the native surface present a settled widget frame. Capture
+      // moving transfers immediately so they stay on this beat.
+      if (!const {
+        'heat',
+        'shower',
+        'drag',
+        'casting',
+        'flight',
+      }.contains(name)) {
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pumpAndSettle();
+      }
+      final bytes = await binding.takeScreenshot(name);
+      await File('${Directory.systemTemp.path}/glyph-$name.png')
+          .writeAsBytes(bytes);
+    }
+
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Attempt room() => tester.widget<Chamber>(find.byType(Chamber)).attempt;
+    Future<void> until(int step) async {
+      for (
+        int i = 0;
+        i < 500 && room().step < step && room().outcome == null;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 35));
+      }
+      expect(room().step >= step || room().outcome != null, isTrue);
+    }
+
+    // A simulator can have preferences from a previous playthrough.
+    final settings = tester
+        .widget<glyph.GlyphApp>(find.byType(glyph.GlyphApp))
+        .settings!;
+    final debug = settings.debug, lines = settings.lines;
+    if (debug || !lines) {
+      await tap(find.byTooltip('Settings'));
+      if (debug) await tap(find.text('Debug mode'));
+      if (!lines) await tap(find.text('Glyph lines'));
+      await tap(find.byTooltip('Back'));
+    }
+    await capture('home');
+    await tap(find.text(Level.firstLight.title));
+    final frame = tester.getRect(find.byType(Chamber));
+    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+    expect(frame.left, 0);
+    expect(frame.right, closeTo(width, .01));
+    await capture('ready');
+    final band = tester.getRect(find.byType(ControlBand).last);
+    expect(band.width, closeTo(width, .01));
+    final flame = find.descendant(
+      of: find.byType(Chamber),
+      matching: find.image(const AssetImage(pipArt)),
+    );
+    final fullSize = tester.getSize(flame);
+    final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+    await tester.tap(find.byTooltip('Release Pip'));
+    await until(8 * HeatEngine.hz);
+    await tester.pumpAndSettle();
+    expect(room().outcome, Outcome.stalled);
+    expect(room().heat, 24);
+    expect(find.text('Edit glyph'), findsOneWidget);
+    await capture('stalled');
+    await tap(find.byTooltip('Close'));
+    final wood = tester.getCenter(find.bySemanticsLabel('Middle timber'));
+    expect(tester.getCenter(flame).dy - wood.dy, closeTo(fullSize.height, .01));
+    expect(tester.getRect(find.byType(Chamber)), frame);
+    await capture('stopped');
+    await tap(find.byTooltip('Retry'));
+    final toggle = tester.getCenter(slot);
+    await tap(slot);
+    await tester.tapAt(toggle);
+    await tester.pumpAndSettle();
+    expect(find.byType(Editor), findsNothing);
+    await tap(slot);
+    final designer = tester.getRect(find.byType(Editor));
+    expect(designer.width, closeTo(width, .01));
+    expect(tester.getRect(find.byType(ControlBand).last), band);
+    expect(room().spell, Spell.empty);
+    await capture('empty');
+    await tap(find.text('Assemble'));
+    await tap(find.text('Action'));
+    await tap(find.text('Give heat'));
+    await tap(find.text('Target'));
+    await tap(find.text('Flammable'));
+    await capture('strokes');
+    await tap(find.text('Reach'));
+    expect(tester.getRect(find.byType(Editor)), designer);
+    await capture('choice');
+    await tap(find.text('Nearby'));
+    expect(tester.getRect(find.byType(Editor)), designer);
+    await capture('shared');
+    await tap(find.byTooltip('Confirm spell'));
+    await tester.tap(find.byTooltip('Release Pip'));
+    await until(744);
+    expect(find.text('−4'), findsNothing);
+    expect(tester.getSize(flame), fullSize);
+    expect(
+      tester.getTopLeft(flame).dy,
+      greaterThan(
+        tester.getBottomLeft(find.bySemanticsLabel('Middle timber')).dy,
+      ),
+    );
+    await capture('casting');
+    await until(900);
+    expect(room().outcome, Outcome.extinguished);
+    expect(tester.getRect(find.byType(Chamber)), frame);
+    await tester.pumpAndSettle();
+    expect(find.text('One more try?'), findsOneWidget);
+    await capture('loss');
+    await tap(find.byTooltip('Close'));
+    await capture('spent');
+    await tap(find.byTooltip('Retry'));
+    await tap(slot);
+    await tap(find.text('Nearby'));
+    await tap(find.text('Ahead'));
+    await tap(find.byTooltip('Confirm spell'));
+    await tester.tap(find.byTooltip('Release Pip'));
+    await until(656);
+    await capture('heat');
+    await until(750);
+    expect(tester.getSize(flame), fullSize);
+    expect(
+      tester.getTopLeft(flame).dy,
+      greaterThan(
+        tester.getBottomLeft(find.bySemanticsLabel('Middle timber')).dy,
+      ),
+    );
+    await until(853);
+    await capture('shower');
+    await until(992);
+    expect(room().velocity, greaterThan(0));
+    await capture('drag');
+    await until(14 * HeatEngine.hz);
+    expect(room().outcome, Outcome.escaped);
+    expect(tester.getRect(find.byType(Chamber)), frame);
+    await tester.pump(const Duration(milliseconds: 310));
+    await capture('flight');
+    await tester.pumpAndSettle();
+    expect(find.text('Level complete!'), findsOneWidget);
+    expect(flame, findsNothing);
+    await capture('complete');
+    await tap(find.byTooltip('Close'));
+    await capture('escape');
+    await tester.tapAt(tester.getCenter(find.bySemanticsLabel('Heat · 10')));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close'), findsNothing);
+    final ash = find.bySemanticsLabel(RegExp('^Ash pile'));
+    expect(ash, findsNWidgets(2));
+    void checkAshCells() {
+      final bounds = tester.getRect(find.byType(Chamber));
+      final view = ChamberView(bounds.size, room().grid.first.length);
+      for (final (column, row) in room().deposits.keys) {
+        final tile = tester.getRect(
+          find.descendant(
+            of: find.byType(Chamber),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Semantics &&
+                  w.properties.label == 'Ash pile ($column, $row)',
+            ),
+          ),
+        );
+        final cell = bounds.topLeft + view.position(column + .5, row + .5);
+        expect((tile.center - cell).distance, lessThan(.01));
+        expect(tile.width, closeTo(view.cell, .01));
+        expect(tile.height, closeTo(view.cell, .01));
+      }
+    }
+
+    checkAshCells();
+    await tester.tapAt(tester.getCenter(ash.first));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close'), findsNothing);
+    await tap(find.byTooltip('Retry'));
+    await tap(find.text('1×'));
+    expect(find.text('2×'), findsOneWidget);
+    await capture('speeds');
+    await tap(find.byTooltip('Settings'));
+    await capture('settings');
+    await tap(find.text('Glyph lines'));
+    await tap(find.text('Debug mode'));
+    await capture('override');
+    await tap(find.byTooltip('Back'));
+    expect(tester.widget<Chamber>(find.byType(Chamber)).showLines, isTrue);
+    await tap(find.bySemanticsLabel('Middle timber'));
+    for (int i = 0; i < 28; i++) {
+      await tester.tap(find.text('Next tick'));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    expect(room().heat, 16.12);
+    await tester.pumpAndSettle();
+    expect(find.text('−4'), findsOneWidget);
+    await capture('debug');
+    await tap(find.bySemanticsLabel('Heat · 16'));
+    expect(find.textContaining('8 spent · <1 recovered'), findsOneWidget);
+    await capture('debug-heat');
+    await tap(find.byTooltip('Close'));
+    await tap(find.text('Step'));
+    expect(room().step, 673);
+    await tap(find.text('2×'));
+    expect(find.text('4×'), findsOneWidget);
+    await tester.tap(find.byTooltip('Resume'));
+    await until(14 * HeatEngine.hz);
+    expect(room().outcome, Outcome.escaped);
+    await tester.pumpAndSettle();
+    await tap(find.byTooltip('Close'));
+    await tap(ash.first);
+    checkAshCells();
+    await capture('deposited');
+    await tap(find.byTooltip('Close debug mode'));
+    expect(tester.widget<Chamber>(find.byType(Chamber)).showLines, isFalse);
+    await tap(find.byTooltip('Settings'));
+    if (lines) await tap(find.text('Glyph lines'));
+    if (debug) await tap(find.text('Debug mode'));
+    await tap(find.byTooltip('Back'));
+  });
+}

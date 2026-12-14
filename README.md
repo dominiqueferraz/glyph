@@ -1,0 +1,78 @@
+# Pip of the Flame
+
+Pip of the Flame is a portrait puzzle game for iOS and Android. Pip, a small flame wisp, seeks the exit while the player composes glyphs that act on the dungeon.
+
+See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
+
+Choose **01 First Light** or **02 The Siphon** from Home. Tap **+** to open a blank slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
+
+Choose **Action**, **Target** and **Reach** in any order. Changing the target keeps the action and reach. **Give heat** (vertical wave) spends Pip’s heat. **Take heat** (V) draws available heat from the selected material until Pip is full. **Transfer heat** (horizontal wave) adds a **Source** row. Choose both properties. A matching source anywhere in the room pays for the heat delivered to a different cell within reach. Pip keeps its own heat.
+
+In Draw, put the source sign on the left and the target sign on the right. A triangle means **Hot**. Any intact material with usable heat qualifies, including warm timber, glass or water. A cold cell loses Hot. Each endpoint can also select **Flammable**, **Liquid** or **Meltable** directly.
+
+Try a vertical wave and three connected peaks (`^^^`) for **Flammable**. Add an arch for **Ahead** to focus on the next obstruction. A single circle means **Nearby**. Draw also accepts a retraced circle or open-bottom bracket. It splits one pulse across all visible matches in Pip’s cell and its eight neighbours. Every slot accepts the same combinations. During play, the saved glyph stays neutral until Pip uses it. Its strokes light up on each successful transfer.
+
+Long press a line to erase just that stroke. **Undo** reverses the last edit. The eraser clears the slot. Confirming a change restarts the attempt. Tap the bottom glyph again or use the cross to cancel. Each room keeps its own glyphs and paused climb for the session. See the [design index](docs/README.md) for the glyph language, physics and playtest notes.
+
+The home-screen icon is labelled **Pip** on iOS and Android. The app uses the local Flutter game template. The Dart package is `glyph`, the Xcode scheme is `Glyph`, and the iOS bundle ID and Android application ID are both `group.kleinfour.games.glyph`. The app bundles sprites and paper textures from `concepts/`. [Cavern](lib/cavern.dart) shapes the walls from the [room grid and seed](lib/shaft.dart) at runtime. When adding a new seed, run `bin/flutter test --update-goldens test/grain_test.dart` and include the resulting PNG from `concepts/walls/grain/`.
+
+Tap the speed button to cycle through **1× → 2× → 4× → ¼× → ½× → 1×** without pausing. Open **Settings** from Home or the gear beside **Retry** to toggle **Glyph lines** or **Debug mode**. **Glyph lines** shows transfer lines and target outlines. A Nearby pulse marks the 3×3 area and highlights each recipient. Turn it off to keep only the pulse on the glyph. Debug mode always shows both overlays and preserves your preference. Entering Settings pauses play. In debug mode, tap an object or choose it by name above the controls. Tapping the chamber or meters during normal play has no effect. Step with **Next tick** (the next 200 ms boundary) or **Step** (one physics step). The panel follows the same object during playback. It shows committed values while the scene animates each transfer.
+
+Materials that share an edge exchange heat, even across different materials. Hotter cells warm cooler neighbours until their temperatures balance. In **First Light**, watch the side timbers warm when the middle one receives a pulse. In **The Siphon**, inspect the two lava cells as their heat levels converge. The inspector separates exchanges with neighbours from glyph transfers.
+
+Pip seeks the exit automatically. Every beat, the glyphs look for nearby matches starting at the cursor. A skipped glyph costs nothing and the next glyph can act immediately. A full scan without a match leaves Pip moving and the glyphs ready to try again. If the room stops changing or repeats a cycle, the attempt ends. Choose **Edit glyph** to try a different program.
+
+In **The Siphon**, try **Transfer heat · Hot → Liquid** (triangle on the left, drop on the right) and **Give heat · Meltable** (vertical wave inside a diamond). Each lava cell starts with 30 heat. Each water cell receives heat separately. Watch the whole pool drop as water boils away, then rise as the drops return. Tap any of the five cells in debug mode to inspect it. Try **Ahead** and **Nearby** for each property. Pip’s warmth evaporates nearby beads and falling drops. Water that stays cold falls back into the pool. Watch the remaining glass soften slightly as the **Give heat · Meltable · Ahead** glyph keeps running during the crossing. In debug mode, tap the glass and then the air beside it to follow **Wet** as the vapour disperses and escapes. The heavy coating pulls Pip down and returns heat. Pip regains lift as the glass drains.
+
+Pip recovers 3 heat every 5 seconds of play, up to 24 in First Light and 64 in The Siphon. In debug mode, tap the heat meter for recovery rate, capacity and totals. The cost of each cast appears below the glyph only in debug mode. Fallen grains collect into ash on each ledge or floor. Close a result dialog to see the final board. **Levels** returns to Home.
+
+The title, level names and headings use [Alegreya](assets/fonts/Alegreya.ttf), bundled with its [SIL Open Font License](assets/fonts/OFL.txt). The iOS launch screen and Flutter Home use the same [pre-rendered artwork](tool/render_launch.dart). After changing the title, font, Pip, the landscape or First Light’s grain, run `bin/flutter test tool/render_launch.dart` on macOS. Include the updated LaunchImage and LaunchMark PNGs in `ios/Glyph/Assets.xcassets/`.
+
+## Develop and test
+
+Use Flutter 3.50.x, Python 3.8+, and Git on macOS. iOS builds require Xcode and Android builds require the Android SDK. Run these commands from the project root.
+
+```sh
+bin/flutter doctor
+bin/flutter pub get
+bin/flutter analyze
+bin/test
+bin/flutter devices
+```
+
+The launcher finds Flutter on PATH or in `FLUTTER_ROOT`. Use it for Flutter commands and plugin generation. It caches a project-local Flutter tool under `.dart_tool/` so Xcode uses the named app target for plugin registration and prepares framework headers before signing.
+
+```sh
+# iOS
+bin/flutter run --flavor 'Glyph' -d <ios-device-id>
+
+# Draw and revise a mark on a test simulator
+bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-device-id>
+
+# Replay the blocked, extinguished and successful attempts on a test simulator
+bin/flutter test integration_test/first_light_test.dart --flavor Glyph -d <ios-device-id>
+bin/flutter test integration_test/siphon_test.dart --flavor Glyph -d <ios-device-id>
+
+# Inspect both lava sources and the individual water cells during a Nearby pulse
+bin/flutter test integration_test/nearby_test.dart --flavor Glyph -d <ios-device-id>
+
+# Android
+bin/flutter run -d <android-device-id>
+bin/flutter build apk --debug
+```
+
+Both apps start in portrait orientation. Run `swift bin/render-icons.swift` on macOS to rebuild the iOS and Android launcher icons from [Pip's sprite](concepts/sprites/svg/wisp.svg). Configure an Android release keystore before distributing a release APK or app bundle.
+
+## iOS archives
+
+Set your Apple developer team in `ios/Flutter/Signing.local.xcconfig` for signed device builds. Git ignores this file.
+
+```xcconfig
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+```
+
+Run `bin/archive --no-codesign` to build and verify a local unsigned archive. Run `bin/archive` for a development-signed archive, or `bin/archive --open` to open the verified result in Xcode Organizer. Archives are saved under `build/ios/archives/`. The script checks the scheme, product, bundle ID, version, and build number. For signed archives it also checks the embedded provisioning profile exists and verifies the code signature.
+
+The next build number starts above the highest saved or verified build, counting each still-pending test run that observed compilation. Linked Git worktrees share history in the primary checkout's `build/ios/archive-history.jsonl`. Before Git initialization the history lives in the project itself. Unsigned previews leave the version and compilation count available for the next signed archive.
+
+The initial version in `pubspec.yaml` is `0.1.0+1`. A fresh project starts at build 1, and each recorded test compilation advances the next archive number. Use `--patch`, `--minor`, or `--major` for a version bump. Minor and major bumps prompt for confirmation. A verified signed archive normally saves its version and build number to `pubspec.yaml`. For explicit overrides, use `--version` or `--build-number` and add `--save-version` to save the override.

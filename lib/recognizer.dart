@@ -1,0 +1,237 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:flutter/rendering.dart' show Matrix4;
+
+/// Symbols in the drawing vocabulary. No room or slot supplies a hint.
+enum GlyphStroke {
+  give,
+  take,
+  transfer,
+  hot,
+  flammable,
+  ahead,
+  nearby,
+  bracket,
+  liquid,
+  meltable,
+}
+
+// Use the same paths for the assembly palette and the templates.
+Path strokePath(GlyphStroke stroke) => switch (stroke) {
+  GlyphStroke.give =>
+    Path()
+      ..moveTo(32, 33)
+      ..cubicTo(32, 31, 36, 30.5, 36, 28)
+      ..cubicTo(36, 24, 28, 22, 28, 18)
+      ..cubicTo(28, 15.5, 32, 15, 32, 13),
+  GlyphStroke.take =>
+    Path()
+      ..moveTo(22, 16)
+      ..lineTo(32, 30)
+      ..lineTo(42, 16),
+  GlyphStroke.transfer =>
+    Path()
+      ..moveTo(21, 23)
+      ..cubicTo(23, 20, 24, 18, 26.5, 18)
+      ..cubicTo(30, 18, 34, 28, 37.5, 28)
+      ..cubicTo(40, 28, 41, 26, 43, 23),
+  GlyphStroke.hot =>
+    Path()
+      ..moveTo(32, 11)
+      ..lineTo(51, 44)
+      ..lineTo(13, 44)
+      ..close(),
+  GlyphStroke.flammable =>
+    Path()
+      ..moveTo(15.5, 48)
+      ..lineTo(21, 39)
+      ..lineTo(26.5, 48)
+      ..lineTo(32, 39)
+      ..lineTo(37.5, 48)
+      ..lineTo(43, 39)
+      ..lineTo(48.5, 48),
+  GlyphStroke.bracket =>
+    Path()
+      ..moveTo(4, 52)
+      ..lineTo(4, 5)
+      ..lineTo(60, 5)
+      ..lineTo(60, 52),
+  GlyphStroke.liquid =>
+    Path()
+      ..moveTo(32, 14)
+      ..cubicTo(28, 23, 16, 29, 16, 40)
+      ..arcTo(const Rect.fromLTWH(16, 24, 32, 32), math.pi, -math.pi, false)
+      ..cubicTo(48, 30, 36, 23, 32, 14)
+      ..close(),
+  GlyphStroke.meltable =>
+    Path()
+      ..moveTo(32, 14)
+      ..lineTo(53, 35)
+      ..lineTo(32, 56)
+      ..lineTo(11, 35)
+      ..close(),
+  GlyphStroke.ahead =>
+    Path()..addArc(const Rect.fromLTWH(3, 5, 58, 58), math.pi, math.pi),
+  GlyphStroke.nearby => Path()..addOval(const Rect.fromLTWH(2, 2, 60, 60)),
+};
+
+const _steps = 32;
+
+// Scale each axis independently, then walk equal distances along the ink.
+// A pause, a fast corner or a change of drawing size should not change a mark.
+List<Offset> _sample(Path path) {
+  final bounds = path.getBounds();
+  final unit = path
+      .shift(-bounds.topLeft)
+      .transform(
+        Matrix4.diagonal3Values(
+          100 / bounds.width,
+          100 / bounds.height,
+          1,
+        ).storage,
+      );
+  final curve = unit.computeMetrics().first;
+  return [
+    for (var i = 0; i <= _steps; i++)
+      curve.getTangentForOffset(curve.length * i / _steps)!.position / 100,
+  ];
+}
+
+final _templates = {
+  for (final stroke in GlyphStroke.values) stroke: _sample(strokePath(stroke)),
+};
+
+/// Reject uncertain shapes instead of guessing based on the missing layer.
+GlyphStroke? recognizeStroke(List<Offset> points) {
+  if (points.length < 3) return null;
+  final path = Path()..addPolygon(points, false);
+  final box = path.getBounds();
+  if (box.width < 4 || box.height < 8) return null;
+  final aspect = box.size.aspectRatio;
+  final gap = points.last - points.first;
+  final separation = Offset(gap.dx / box.width, gap.dy / box.height);
+  if (separation.distance < .32) {
+    if (box.width < 14 || aspect < .35 || aspect > 1.8) return null;
+    final loop = _matchLoop(_sample(path..close()));
+    // A drop drawn around a slim wave can be taller than the other loops.
+    return aspect >= .55 || loop == GlyphStroke.liquid ? loop : null;
+  }
+  if (separation.dy.abs() > .72 && aspect <= 1) {
+    if (box.height < 14 || aspect < .055) return null;
+    return _heatWave(points, box) ? GlyphStroke.give : null;
+  }
+  if (box.width < 18 || aspect < .55 || aspect > 8) return null;
+  final ink = _sample(path);
+  final line = gap.dx > 0 ? ink : ink.reversed.toList();
+  if (line.first.dx > .2 || line.last.dx < .8) return null;
+  if (aspect >= 1.25 && _threePeaks(points, box)) return GlyphStroke.flammable;
+  if (aspect > 3.8) return null;
+  if (_error(line, GlyphStroke.take) < .10) return GlyphStroke.take;
+  if (aspect > 1 && _error(line, GlyphStroke.transfer) < .12) {
+    return GlyphStroke.transfer;
+  }
+  final arch = _error(line, GlyphStroke.ahead);
+  final bracket = _error(line, GlyphStroke.bracket);
+  if ((arch - bracket).abs() < .025 || math.min(arch, bracket) > .13) {
+    return null;
+  }
+  return arch < bracket ? GlyphStroke.ahead : GlyphStroke.bracket;
+}
+
+// Measure the bends relative to the line joining the ends. The wave can
+// lean, start at either end and have unevenly spaced bends. Ignore tremor
+// near the axis and reject retracing or a zigzag across the ends.
+bool _heatWave(List<Offset> points, Rect box) {
+  final start = points.first;
+  final span = points.last - start;
+  final threshold = math.max(1.5, box.width * .16);
+  var progress = 0.0;
+  var side = 0;
+  var bends = 0;
+  for (final p in points) {
+    final t = (p.dy - start.dy) / span.dy;
+    if (t < progress - .12) return false;
+    progress = math.max(progress, t);
+    final dx = p.dx - (start.dx + t * span.dx);
+    if (dx.abs() < threshold) continue;
+    if ((t < .06 || t > .94) && dx.abs() > box.width * .55) return false;
+    final next = dx > 0 ? 1 : -1;
+    if (next != side) {
+      side = next;
+      bends++;
+    }
+  }
+  return bends >= 2 && bends <= 4;
+}
+
+double _error(List<Offset> ink, GlyphStroke stroke) {
+  final template = _templates[stroke]!;
+  var error = 0.0;
+  for (var i = 0; i < ink.length; i++) {
+    error += (ink[i] - template[i]).distanceSquared;
+  }
+  return math.sqrt(error / ink.length);
+}
+
+// Measure each slope from its own turning point. A shallow valley can sit
+// above the midpoint of the whole stroke. Use the raw corners because even
+// spacing can skip a narrow peak. Always walk from left to right.
+bool _threePeaks(List<Offset> points, Rect box) {
+  if (points.first.dy < box.center.dy || points.last.dy < box.center.dy) {
+    return false;
+  }
+  final line = points.first.dx < points.last.dx ? points : points.reversed;
+  final threshold = box.height * .23;
+  var turns = 0;
+  var extreme = line.first.dy;
+  var right = line.first.dx;
+  for (final p in line) {
+    if (p.dx < right - box.width * .08) return false;
+    right = math.max(right, p.dx);
+    final rising = turns.isEven;
+    if (rising ? p.dy > extreme : p.dy < extreme) {
+      extreme = p.dy;
+    } else if ((p.dy - extreme).abs() >= threshold) {
+      turns++;
+      extreme = p.dy;
+    }
+  }
+  return turns == 6;
+}
+
+// Align closed shapes at every possible starting point, in both directions.
+// Comparing points in sequence rejects retracing or cutting across the loop.
+double _loopError(List<Offset> ink, GlyphStroke stroke, {int turns = 1}) {
+  final template = _templates[stroke]!;
+  var best = double.infinity;
+  for (var start = 0; start < _steps; start++) {
+    for (final step in [turns, -turns]) {
+      var error = 0.0;
+      for (var i = 0; i < _steps; i++) {
+        final delta = ink[i] - template[(start + step * i) % _steps];
+        error += delta.distanceSquared;
+        if (error >= best) break;
+      }
+      best = math.min(best, error);
+    }
+  }
+  return math.sqrt(best / _steps);
+}
+
+GlyphStroke? _matchLoop(List<Offset> ink) {
+  final scores = {
+    GlyphStroke.nearby: math.min(
+      _loopError(ink, GlyphStroke.nearby),
+      _loopError(ink, GlyphStroke.nearby, turns: 2),
+    ),
+    GlyphStroke.liquid: _loopError(ink, GlyphStroke.liquid),
+    GlyphStroke.hot: _loopError(ink, GlyphStroke.hot),
+    GlyphStroke.meltable: _loopError(ink, GlyphStroke.meltable),
+  };
+  final ranked = scores.keys.toList()
+    ..sort((a, b) => scores[a]!.compareTo(scores[b]!));
+  final best = scores[ranked.first]!;
+  if (best > .09 || scores[ranked[1]]! - best < .015) return null;
+  return ranked.first;
+}

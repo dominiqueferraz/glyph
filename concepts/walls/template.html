@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip of the Flame · Seeded caverns</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#201b19;color:#fdf1df;font:16px/1.45 system-ui,sans-serif}
+main{display:flex;justify-content:center;align-items:center;min-height:100svh;gap:clamp(24px,6vw,96px);padding:16px}
+section{width:280px}small{color:#ffb035;font-size:13px;font-weight:700;letter-spacing:.19em}
+h1{margin:6px 0 18px;font-size:32px;line-height:1.2;letter-spacing:-.04em}
+p{color:#d8c7b8}button,select,input{border:1px solid #786556;color:inherit;background:#302925;cursor:pointer;padding:.65em .7em;font:inherit;border-radius:7px}
+input{cursor:text;min-width:0;width:100%;font-variant-numeric:tabular-nums}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffab39}
+label{display:block;margin:15px 0 5px;font-size:.9em;color:#f8ebdb}
+#save,select{width:100%}#save{margin:18px 0 0;background:#ffad32;border-color:transparent;color:#211916;font-weight:650}
+form{display:flex;gap:6px}#board{width:min(92vw,calc((100svh - 34px)*940/1672));aspect-ratio:940/1672}svg{display:block;width:100%;height:auto}
+@media(max-width:730px),(max-aspect-ratio:4/5){
+main{flex-direction:column;gap:12px;padding:10px}
+section{width:min(94vw,440px);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+h1{font-size:20px;grid-column:1/-1;margin:0}form{grid-column:1/-1}
+#save{margin:0;font-weight:550}button,input,select{padding:7px;font-size:16px}
+p,label,small{display:none}#board{width:min(95vw,calc((100svh - 150px)*940/1672))}
+}
+</style>
+<main>
+<section>
+<small>GLYPH</small>
+<h1>Seeded caverns</h1>
+<p>Change the rock faces and surface contours while keeping each puzzle in place.</p>
+<label for="level">Layout</label>
+<select id="level" aria-label="Layout"><option value="tutorial">Ember Mark</option><option value="siphon">The Siphon</option></select>
+<label for="seed">Wall seed</label>
+<form>
+<input aria-label="Wall seed" type="number" id="seed" min="0" max="4294967295" step="1" required value="17">
+<button type="submit">Apply</button>
+<button id="next" type="button">Shuffle</button>
+</form>
+<button id="save">Save SVG</button>
+</section>
+<div id="board"></div>
+</main>
+<script>
+/* GENERATOR */
+const sprites=/* SPRITES */
+const byId=id=>document.getElementById(id)
+const level=byId('level'), seed=byId('seed'), board=byId('board')
+let svg
+function draw(){
+  if (!seed.reportValidity()) return
+  svg=makeBoard(level.value,Number(seed.value),sprites)
+  board.innerHTML=svg
+  byId('save').dataset.name=level.value+'-'+seed.value+'.svg'
+}
+level.onchange=draw
+document.querySelector('form').onsubmit=event=>{event.preventDefault();draw()}
+byId('next').onclick=()=>{
+  seed.value=crypto.getRandomValues(new Uint32Array(1))[0]
+  draw()
+}
+byId('save').onclick=()=>{
+  const a=document.createElement('a')
+  a.download=byId('save').dataset.name
+  a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+draw()
+</script>
+</html>

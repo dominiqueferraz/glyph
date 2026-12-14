@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>rope-frozen</title>
+  <path fill="#336180" d="M58 0H86V144H58Z"/>
+  <g transform="translate(0 0)">
+  <path fill="#87cde4" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 24)">
+  <path fill="#87cde4" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 48)">
+  <path fill="#87cde4" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 72)">
+  <path fill="#87cde4" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 96)">
+  <path fill="#87cde4" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 120)">
+  <path fill="#87cde4" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 0)">
+  <path fill="#488cb3" d="M43 56L93 43L108 81L97 85L92 117L82 90L53 100L46 83L35 75Z"/>
+  <path fill="#efffff" d="M43 56L93 43L74 56L79 65L106 60L84 75L56 86L67 72L44 77L58 62Z"/>
+  <path fill="#87cde4" d="M48 61L75 54L57 70ZM89 84L97 78L92 103Z"/>
+  <path fill="#488cb3" d="M63.36 69.15L50.56 60.19L33.17 62.75L32.48 58.79L45.33 56.53L36.61 50.42L24.16 52.10L23.46 48.15L31.37 46.75L19.22 35.64L33.82 43.26L32.42 35.35L36.38 34.66L39.05 46.93L47.77 53.04L45.51 40.18L49.46 39.49L53.01 56.70L65.80 65.66Z"/>
+  <path fill="#488cb3" d="M80.27 77.67L92.86 69.18L96.59 52.51L100.42 53.26L98.00 65.71L106.58 59.92L109.39 48.04L113.22 48.79L111.73 56.45L126.05 49.29L114.05 59.88L121.71 61.37L120.97 65.20L108.90 63.35L100.32 69.14L112.77 71.56L112.03 75.39L95.17 72.61L82.59 81.10Z"/>
+  </g>
+</svg>

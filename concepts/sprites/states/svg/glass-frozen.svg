@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>glass-frozen</title>
+  <rect width="144" height="144" fill="#87cde4"/>
+  <path fill="#bcebf1" d="M0 76L76 0H108L0 108ZM0 126L126 0H137L0 137Z"/>
+  <path fill="#488cb3" d="M0 114L63 51L49 83L103 44L62 99L144 62V80L78 112L96 144H0Z"/>
+  <path fill="#efffff" d="M4.70 132.85L28.35 109.20L29.42 71.59L38.02 71.59L38.02 99.53L54.14 83.41L55.22 56.54L63.81 56.54L63.81 73.74L91.76 52.24L70.26 80.19L87.46 80.19L87.46 88.78L60.59 89.86L44.47 105.98L72.41 105.98L72.41 114.58L34.80 115.65L11.15 139.30Z"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#315f7e" stroke-width="3"/>
+</svg>

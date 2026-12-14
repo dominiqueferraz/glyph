@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>rod-rusted</title>
+  <g transform="scale(1 1.0909090909090908) translate(0 -6)">
+  <path fill="#5b3221" d="M57 10H87V134H57Z"/>
+  <path fill="#bb602c" d="M61 16H78V126H61Z"/>
+  <path fill="none" stroke="#e68145" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M66 28V116"/>
+  <path fill="#803f25" d="M39 6H105L93 25H51ZM39 138H105L93 119H51Z"/>
+  <path fill="none" stroke="#e69a4e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M49 12H95M49 132H95"/>
+  <path fill="none" stroke="#5b3221" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="M56 48H88M56 96H88"/>
+  </g>
+</svg>

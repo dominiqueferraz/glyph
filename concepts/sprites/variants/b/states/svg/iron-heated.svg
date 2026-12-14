@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>iron-heated</title>
+  <rect width="144" height="144" fill="#f58231"/>
+  <path fill="#bd4822" d="M72 20L124 72L72 124L20 72Z"/>
+  <path fill="#ffef9d" d="M72 36L108 72L72 108L36 72Z"/>
+  <circle fill="#bd4822" cx="72" cy="72" r="15"/>
+  <g transform="rotate(90 72 72)">
+  <circle fill="#bd4822" cx="18" cy="18" r="7"/>
+  <circle fill="#bd4822" cx="126" cy="126" r="7"/>
+  <path fill="#bd4822" d="M0 110L34 144H18L0 126Z"/>
+  </g>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#95351e" stroke-width="3"/>
+  <path fill="#ffe06c" d="M16 89L42 79L66 93L34 87ZM71 128L79 95L84 116L92 110L83 128ZM90 36L100 57L128 63L99 65Z"/>
+  <circle fill="#ffd55a" cx="79" cy="113" r="4"/>
+</svg>

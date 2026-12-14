@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pip of the Flame · Control studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#dbcfbb;color:#33241b;font:600 14px system-ui,sans-serif}
+nav{display:flex;align-items:center;justify-content:center;height:54px;gap:8px}
+button,select{font:inherit;color:inherit;background:none;cursor:pointer;border:none;padding:6px 12px;min-height:44px}
+select{border-bottom:1px solid #947758}
+main{display:flex;align-items:center;justify-content:center;gap:2.4vw;height:calc(100dvh - 54px)}
+figure{display:flex;align-items:center;flex-direction:column;margin:0;gap:12px}
+iframe{width:min(30vw,44dvh,420px);height:min(calc(100dvh - 112px),65vw,916px);border:0;border-radius:28px;background:#fdf1df;box-shadow:0 4px 20px #3b2d1b21}
+figcaption{font:700 18px Georgia,serif}
+figcaption span{font:800 12px system-ui,sans-serif;vertical-align:2px;color:#834725;margin-right:6px}
+#deck{display:none}
+#plain[aria-pressed=true]{background:#392e27;color:#fdf1df;border-radius:4px}
+@media(max-width:390px){nav button,nav select{padding-inline:3px;font-size:12px}}
+@media(max-width:1066px){
+  main{gap:0}
+  figure{display:none}
+  figure:first-child{display:flex}
+  iframe{width:min(100vw,465px);height:calc(100dvh - 54px);border-radius:0;box-shadow:none}
+  nav{gap:1px}select,button{padding-inline:5px;font-size:13px}
+  #deck{display:block}figcaption{display:none}
+}
+</style>
+<nav aria-label="Compare designs">
+<select id="deck" aria-label="Control design"></select>
+<select id="layout" aria-label="Room"><option>First Light</option><option selected>The Siphon</option></select>
+<button id="plain" hidden aria-pressed="false">Solid</button>
+<button id="run">Play all</button><button id="reset">Reset</button>
+</nav>
+<main></main>
+<script>
+const source=/* PHONE */
+const $=id=>document.getElementById(id)
+const field=/* FIELD */
+const themes=/* LABELS */
+const textures=field==='texture'
+if(textures){
+  document.title='Etching · Rock textures'
+  $('deck').setAttribute('aria-label','Rock texture')
+  $('plain').hidden=false
+}
+for(const name of themes)$('deck').add(new Option(name))
+const figures=themes.map((name,i)=>{
+  const figure=document.createElement('figure')
+  figure.innerHTML='<iframe title="'+name+'"></iframe><figcaption><span>'+'ABC'[i]+'</span>'+name+'</figcaption>'
+  document.querySelector('main').append(figure)
+  return figure
+})
+const narrow=matchMedia('(max-width:1066px)')
+const isPlain=()=>$('plain').getAttribute('aria-pressed')==='true'
+const selection=i=>themes[narrow.matches&&i===0?$('deck').selectedIndex:i]
+const value=i=>isPlain()?'solid':selection(i).toLowerCase()
+function selectView(){
+  for(const [i,el] of figures.entries()){
+    const panel=el.querySelector('iframe')
+    panel.title=isPlain()?'Solid':selection(i)
+    panel.contentWindow.postMessage({[field]:value(i)},'*')
+    el.querySelector('figcaption').style.visibility=isPlain()?'hidden':'visible'
+  }
+  $('run').textContent=narrow.matches?'Play':'Play all'
+}
+function loadViews(){
+  const room=$('layout').selectedIndex
+  for(const [i,el] of figures.entries()){
+    const initial=textures?'grain':'etching'
+    el.querySelector('iframe').srcdoc=source.replace('dataset.'+field+"='"+initial+"'","dataset."+field+"='"+value(i)+"'").replace('let room=0,','let room='+room+',')
+  }
+}
+function applyAll(action){
+  for(const el of figures) el.querySelector('iframe').contentWindow.postMessage(action,'*')
+}
+$('layout').onchange=loadViews
+$('deck').onchange=()=>{$('plain').setAttribute('aria-pressed','false');selectView()}
+$('plain').onclick=()=>{$('plain').setAttribute('aria-pressed',String(!isPlain()));selectView()}
+narrow.addEventListener('change',selectView)
+$('run').onclick=()=>applyAll('playStudy')
+$('reset').onclick=()=>applyAll('resetStudy')
+selectView()
+loadViews()
+</script>
+</html>

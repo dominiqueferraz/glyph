@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>scrap</title>
+  <g transform="translate(68 144) scale(0.89 0.8) translate(-72 -127)">
+  <path fill="#48525d" d="M9 95L87 47L105 74L27 122ZM69 116L100 34L130 48L99 127Z"/>
+  <path fill="#95a2a7" d="M15 96L86 54L93 66L23 109ZM79 113L104 42L117 46L91 119Z"/>
+  <path fill="#b66c3a" d="M17 63L41 42L128 100L108 124Z"/>
+  <path fill="#df9756" d="M27 60L39 49L118 101L107 111Z"/>
+  <circle fill="#292322" cx="30" cy="96" r="5"/>
+  <circle fill="#292322" cx="110" cy="55" r="5"/>
+  <circle fill="#292322" cx="47" cy="64" r="4"/>
+  <circle fill="#292322" cx="101" cy="95" r="4"/>
+  </g>
+</svg>

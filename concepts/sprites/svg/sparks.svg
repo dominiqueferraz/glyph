@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>sparks</title>
+  <g transform="translate(54 75) scale(1.45)">
+  <path fill="#e84b0a" d="M0 -20Q2 -2 16 0Q2 2 0 20Q-2 2 -16 0Q-2 -2 0 -20Z"/>
+  </g>
+  <g transform="translate(95 36) scale(1.2)">
+  <path fill="#ffa11b" d="M0 -20Q2 -2 16 0Q2 2 0 20Q-2 2 -16 0Q-2 -2 0 -20Z"/>
+  </g>
+  <g transform="translate(100 105) scale(0.8)">
+  <path fill="#db7317" d="M0 -20Q2 -2 16 0Q2 2 0 20Q-2 2 -16 0Q-2 -2 0 -20Z"/>
+  </g>
+  <path fill="#ffa11b" d="M25 25L34 37L25 50L16 37ZM52 109L58 119L52 129L46 119Z"/>
+</svg>

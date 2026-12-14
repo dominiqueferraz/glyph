@@ -1,0 +1,55 @@
+name: glyph
+description: A dungeon puzzle game about guiding Pip with glyphs.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0 <3.51.0'
+
+dependencies:
+  material_ui: ^1.11.1
+  shared_preferences: ^2.5.6
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Alegreya
+      fonts:
+        - asset: assets/fonts/Alegreya.ttf
+  shaders:
+    - shaders/vapour.frag
+    - shaders/slag.frag
+  assets:
+    - assets/fonts/OFL.txt
+    - ios/Glyph/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png
+    - ios/Glyph/Assets.xcassets/LaunchMark.imageset/LaunchMark@3x.png
+    - concepts/walls/grain/
+    - concepts/sprites/png/wisp.png
+    - concepts/sprites/png/ash.png
+    - concepts/sprites/png/wood.png
+    - concepts/sprites/variants/b/png/wood.png
+    - concepts/sprites/variants/c/png/wood.png
+    - concepts/sprites/states/png/wood-burning.png
+    - concepts/sprites/variants/b/states/png/wood-burning.png
+    - concepts/sprites/variants/c/states/png/wood-burning.png
+    - concepts/sprites/png/glass.png
+    - concepts/sprites/png/mglass.png
+    - concepts/sprites/states/png/lava-cooled.png
+    - concepts/sprites/png/lava.png
+    - concepts/sprites/variants/b/png/lava.png
+    - concepts/sprites/png/water.png
+    - concepts/sprites/variants/b/png/water.png
+    - concepts/sprites/variants/c/png/water.png
+    - concepts/sprites/states/png/water-boiling.png
+  config:
+    enable-uiscene-migration: false

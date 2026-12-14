@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>wisp</title>
+  <defs>
+  <linearGradient id="fire" x1="0%" y1="0%" x2="100%" y2="80%">
+  <stop stop-color="#f73808"/>
+  <stop offset="1" stop-color="#df4904"/>
+  </linearGradient>
+  </defs>
+  <path fill="url(#fire)" d="M27 83C30 57 52 52 54 33Q61 39 60 50C77 38 82 21 77 10Q104 26 94 56Q104 53 108 45C105 60 119 64 118 89C117 116 96 131 72 131C43 131 23 110 27 83Z"/>
+  <path fill="#ff9e13" d="M35 88Q36 72 55 58L55 70Q83 53 85 34C86 65 110 72 109 91Q106 127 71 126Q36 125 35 88Z"/>
+  <path fill="#ffe4a7" d="M43 96C43 80 58 73 68 68Q66 75 61 79Q73 73 79 66C81 76 102 80 101 99Q99 123 72 123Q44 122 43 96Z"/>
+  <g fill="#291c18">
+  <ellipse cx="61" cy="96" rx="3" ry="5"/>
+  <ellipse cx="83" cy="96" rx="3" ry="5"/>
+  </g>
+  <g fill="#fd9215">
+  <circle cx="38" cy="32" r="5"/>
+  <circle cx="115" cy="25" r="3.5"/>
+  </g>
+</svg>

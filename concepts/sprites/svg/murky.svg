@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>murky</title>
+  <rect width="144" height="144" fill="#85987c"/>
+  <path fill="#526b5c" d="M0 61q36 -21 72 0t72 0V144H0Z"/>
+  <path fill="#434e40" d="M0 111q36 -21 72 0t72 0V144H0Z"/>
+  <path fill="#e9dfa0" d="M0 20.5q36 -21 72 0t72 0v7q-36 21 -72 0t-72 0Z"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#434e40" stroke-width="3"/>
+  <circle fill="#dac78a" cx="44" cy="82" r="5"/>
+  <circle fill="#dac78a" cx="61" cy="69" r="3"/>
+  <circle fill="#dac78a" cx="96" cy="97" r="6"/>
+</svg>

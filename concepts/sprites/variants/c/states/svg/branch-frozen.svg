@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>branch-frozen</title>
+  <g transform="translate(68 144) scale(0.89 0.8) translate(-72 -132.5)">
+  <path fill="none" stroke="#336180" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M14 128L59 91L84 53L122 28M60 90L49 56M51 97L93 100"/>
+  <g transform="translate(55 77) rotate(-63) scale(1.1 1.175)">
+  <path fill="#336180" d="M0 0L-12 -17L-9 -28L0 -40L11 -24L11 -13Z"/>
+  <path fill="#efffff" d="M0 -4L-8 -18L0 -36L3 -17L8 -21Z"/>
+  </g>
+  <g transform="translate(51 57) rotate(13) scale(1.15 1.175)">
+  <path fill="#488cb3" d="M0 0L-12 -17L-9 -28L0 -40L11 -24L11 -13Z"/>
+  <path fill="#efffff" d="M0 -4L-8 -18L0 -36L3 -17L8 -21Z"/>
+  </g>
+  <g transform="translate(85 52) rotate(-12) scale(1 0.975)">
+  <path fill="#336180" d="M0 0L-12 -17L-9 -28L0 -40L11 -24L11 -13Z"/>
+  <path fill="#efffff" d="M0 -4L-8 -18L0 -36L3 -17L8 -21Z"/>
+  </g>
+  <g transform="translate(87 52) rotate(99) scale(1.05 1.15)">
+  <path fill="#488cb3" d="M0 0L-12 -17L-9 -28L0 -40L11 -24L11 -13Z"/>
+  <path fill="#efffff" d="M0 -4L-8 -18L0 -36L3 -17L8 -21Z"/>
+  </g>
+  <g transform="translate(91 99) rotate(55) scale(1.05 1.15)">
+  <path fill="#336180" d="M0 0L-12 -17L-9 -28L0 -40L11 -24L11 -13Z"/>
+  <path fill="#efffff" d="M0 -4L-8 -18L0 -36L3 -17L8 -21Z"/>
+  </g>
+  <g transform="translate(91 101) rotate(116) scale(0.95 1)">
+  <path fill="#488cb3" d="M0 0L-12 -17L-9 -28L0 -40L11 -24L11 -13Z"/>
+  <path fill="#efffff" d="M0 -4L-8 -18L0 -36L3 -17L8 -21Z"/>
+  </g>
+  <circle fill="#488cb3" cx="123" cy="25" r="9"/>
+  </g>
+</svg>

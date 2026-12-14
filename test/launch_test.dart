@@ -1,0 +1,44 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/main.dart';
+import 'package:glyph/shaft.dart';
+
+void main() {
+  for (final (size, top, scale, height) in const [
+    (Size(390, 844), 47.0, 1.0, 436.8),
+    (Size(412, 915), 30.0, 1.0, 461.44),
+    (Size(834, 1194), 24.0, 1.0, 620.88),
+    (Size(320, 568), 20.0, 2.0, 221.52),
+  ]) {
+    testWidgets('launch artwork stays in place on $size at $scale×', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      tester.view.padding = FakeViewPadding(top: top);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      await tester.pumpWidget(const LaunchScreen());
+      final hills = find.image(HomeCover.landscape);
+      final mark = find.image(HomeCover.mark);
+      final background = tester.getRect(hills);
+      final title = tester.getRect(mark);
+      expect(background.topLeft, Offset.zero);
+      expect(background.width, size.width);
+      expect(background.height, closeTo(height, .01));
+      expect(title, background);
+      expect(find.text(Level.firstLight.title), findsNothing);
+      expect(find.byTooltip('Settings'), findsNothing);
+
+      await tester.pumpWidget(const GlyphApp());
+      await tester.pumpAndSettle();
+      expect(tester.getRect(hills), background);
+      expect(tester.getRect(mark), title);
+      expect(find.bySemanticsLabel(gameTitle), findsOneWidget);
+      expect(find.text(Level.firstLight.title), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
+    });
+  }
+}

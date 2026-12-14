@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>dart</title>
+  <path fill="#dd4312" d="M5 72L45 54L86 65V82L46 90Z"/>
+  <path fill="#ffa11b" d="M29 72L68 46L122 72L68 98Z"/>
+  <path fill="#292322" d="M58 26L137 72L58 118L87 72Z"/>
+  <path fill="#ffd26b" d="M58 26L137 72H87Z"/>
+  <circle fill="#fff2cb" cx="72" cy="72" r="9"/>
+</svg>

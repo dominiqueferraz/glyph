@@ -1,0 +1,147 @@
+/* Keep the face of the puzzle quiet. Text belongs to the title and heat. */
+header{padding:env(safe-area-inset-top) 0 0}
+#frame{padding:0 4%;height:68px;background:none;clip-path:none;gap:0}
+#frame:before,#frame:after,.print,.mineral,.reading,.slot:not(:last-child):before,.slot.active .sign:before{display:none}
+.print{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#rooms{margin-left:-5px}
+#rooms svg{width:24px;height:24px}
+#rooms svg path{stroke-width:2.45}
+#title{justify-content:center}
+#name{font:700 clamp(15px,4.65vw,21px)/1 Georgia,serif;letter-spacing:-.025em}
+#heat{font-size:15px;gap:1px}
+#momentum svg{width:32px}
+#cargo svg{width:35px}
+#momentum path[fill="#ac4613"]{fill:#ee781b}
+#cargo circle{stroke:#28788a}
+#heat svg{width:19px}
+footer{--ground:#1f1a19;--text:var(--cream);--accent:#ffa11b;--lit:var(--amber);--hair:var(--cream);padding:0 3% env(safe-area-inset-bottom);isolation:isolate}
+footer #band:before,footer #band:after{display:none}
+footer #playback{display:flex;align-items:center;justify-content:space-between;height:74px;gap:0;margin:0}
+footer #slots{flex:1}
+footer .slot{flex:0 1 65px;position:relative;height:58px}
+footer .slot.next:not(.active){color:var(--text)}
+footer .slot.active .sign svg{transform:none}
+footer .slot .sign{width:clamp(35px,10.5vw,47px)}
+footer .slot.next:after{width:6px;height:6px;bottom:1px}
+footer .slot.active:before{content:attr(data-heat);transform:none;position:absolute;display:block;top:auto;bottom:-5px;width:100%;height:16px;right:0;background:none;line-height:16px;font-size:12px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+footer .slot.active .sign{transform:translateY(-4px)}
+#primary{height:clamp(50px,14vw,61px);width:clamp(50px,14vw,61px);color:var(--rock)}
+#primary .action{width:17px;height:17px}
+#retry svg{width:22px;height:22px}
+#speed{font-size:.94rem}
+#review{background:var(--ground);margin-inline:0;padding-inline:5%}
+footer #band{height:27px}
+footer #band i{font:600 13px system-ui}
+footer #event svg{width:19px;height:19px}
+footer #event .pulse{width:34px}
+footer #result{font:600 13px system-ui}
+:where([data-deck=etching]) footer:has(#result[hidden]) #band{display:none}
+
+/* A · Marks cut straight into the unbroken rock. */
+[data-deck=etching] #scene path[clip-path="url(#rock)"]{display:none}
+[data-deck=etching]{--gutter:clamp(6px,calc(8vw - 19px),20px);--step:clamp(48px,14.6vw,64px)}
+[data-deck=etching] header{background:linear-gradient(var(--rock) 0 calc(100% - 36px),var(--cream) calc(100% - 36px));color:var(--cream)}
+[data-deck=etching] #frame{height:72px;padding:0 var(--gutter) 8px}
+[data-deck=etching] #rooms{margin:0}
+[data-deck=etching] #title{padding-left:clamp(0px,calc(4vw - 13px),6px)}
+[data-deck=etching] #title #name{font-size:clamp(16px,4.8vw,21px);letter-spacing:-.02em}
+[data-deck=etching] .meter{min-width:var(--step);letter-spacing:0}
+[data-deck=etching] #heat{gap:4px}
+[data-deck=etching] #momentum svg{width:clamp(30px,8vw,35px)}
+[data-deck=etching] #cargo svg{width:clamp(34px,9.4vw,40px)}
+[data-deck=etching] .top-edge,[data-deck=etching] .under{display:block}
+[data-deck=etching] #cargo circle{stroke:#b1dcd4}
+[data-deck=etching] #momentum path[fill="#cebda3"]{fill:#78675d}
+[data-deck=etching] #momentum path[fill="#ac4613"]{fill:#ffaf36}
+[data-deck=etching] footer{padding:0 var(--gutter) calc(env(safe-area-inset-bottom) + 8px)}
+[data-deck=etching] .under{bottom:env(safe-area-inset-bottom);height:88px;top:auto}
+[data-deck=etching] #playback{height:80px;display:grid;grid-template-columns:48px 1fr var(--step) var(--step)}
+[data-deck=etching] #slots{gap:0}
+[data-deck=etching] .slot{flex:0 1 var(--step)}
+[data-deck=etching] .single{left:calc(var(--step) - 24px)}
+[data-deck=etching] #primary{height:var(--step);width:var(--step)}
+[data-deck=etching] #primary .action{width:18px;height:18px}
+[data-deck=etching] #primary[aria-label=Release] .action,
+[data-deck=etching] #primary[aria-label=Resume] .action{left:1px}
+[data-deck=etching] #retry svg{width:24px;height:24px}
+[data-deck=etching] #speed{font-size:clamp(14px,3.8vw,16px);font-variant-numeric:tabular-nums}
+[data-deck=etching] .slot .sign{width:clamp(35px,10vw,43px)}
+[data-deck=etching] #slots:has(.active,.next) .sign{transform:translateY(-6px)}
+[data-deck=etching] .slot.active:before{bottom:-1px;font-size:12px;line-height:16px}
+[data-deck=etching] .slot.next:after{bottom:4px}
+[data-deck=etching] .slot.active.next:after{right:0;bottom:5px}
+[data-deck=etching] #review{padding:0 12px;gap:12px}
+[data-deck=etching] #elapsed{min-width:4em;text-align:center}
+[data-deck=etching] #timebar{margin:0 6px}
+[data-deck=etching] #frame button:focus-visible,
+[data-deck=etching] footer button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+[data-deck=etching] #heat svg path:first-child{fill:#ffaf36}
+[data-deck=etching] #heat svg path:last-child{fill:#e4531d}
+
+/* B · Glyphs share the square cell proportions. A sliver of the material
+   runs along each edge like a cross-section through the earth. */
+[data-deck=fault] header{padding:calc(env(safe-area-inset-top) + 12px) 3% 0}
+[data-deck=fault] #frame{height:59px;padding-inline:3%}
+[data-deck=fault] .outline,[data-deck=fault] .basin{display:block}
+[data-deck=fault] footer{--text:var(--rock);--lit:var(--rock);--accent:#d54b11;--hair:#28788a;background:linear-gradient(var(--rock) 35%,var(--cream) 35%)}
+[data-deck=fault] footer #playback{height:calc(var(--square,58px) + 30px);padding-top:10px}
+[data-deck=fault] .basin{top:auto;bottom:env(safe-area-inset-bottom);height:calc(var(--square,58px) + 30px)}
+[data-deck=fault] #review,[data-deck=fault] #step,[data-deck=fault] #band{color:var(--cream);background:var(--rock)}
+[data-deck=fault] #result{color:var(--cream)}
+[data-deck=fault] .slot{flex:0 0 var(--square);height:var(--square);border:1px solid #eedac1;border-radius:4px;overflow:hidden}
+[data-deck=fault] .mineral{display:block;position:absolute;width:100%;height:100%;bottom:0;left:0;clip-path:polygon(0 77%,47% 81%,100% 73%,100% 100%,0 100%)}
+[data-deck=fault] .slot .sign{width:63%;margin-top:-20%}
+[data-deck=fault] .slot.active{background:#1f1a19;color:var(--cream);border-color:#1f1a19}
+[data-deck=fault] .slot.active .sign{transform:none}
+[data-deck=fault] .slot.active:before{display:none}
+[data-deck=fault] .slot.next:after{right:5px;top:5px;background:#1f1a19}
+[data-deck=fault] footer #band{display:flex}
+[data-deck=fault] #event i:not(:only-child){display:none}
+[data-deck=fault] #event b{color:var(--amber)}
+[data-deck=fault] #primary .seal circle{fill:var(--rock)}
+[data-deck=fault] #primary{color:var(--cream)}
+
+/* C · Read the spell across the sky. The last transfer stays below. */
+[data-deck=horizon] .headland{display:block}
+[data-deck=horizon] #frame{height:78px;padding-top:1px}
+[data-deck=horizon] #title,[data-deck=horizon] #rooms{color:var(--cream)}
+[data-deck=horizon] .outlet{display:none}
+[data-deck=horizon] footer{--ground:#235569;display:flex;justify-content:space-between;align-items:center;padding-top:15px;background:linear-gradient(var(--rock) 45%,#235569 45%)}
+[data-deck=horizon] .transfer{display:block;top:auto;bottom:env(safe-area-inset-bottom);height:63px}
+[data-deck=horizon] footer #playback{display:contents}
+[data-deck=horizon] footer #band{display:flex;order:1;flex:1}
+[data-deck=horizon] footer #speed{order:2}
+[data-deck=horizon] #primary,[data-deck=horizon] #slots{position:fixed;top:var(--sky-y);transform:translateY(-50%)}
+[data-deck=horizon] #primary{left:var(--sky-x);transform:translate(-50%,-50%)}
+[data-deck=horizon] #slots{left:var(--sky-left);--text:var(--rock);--lit:#bf4914;--accent:#bf4914}
+[data-deck=horizon] footer .slot{flex:none;width:clamp(48px,14vw,68px)}
+[data-deck=horizon] .slot.single{margin-left:12vw}
+[data-deck=horizon] footer .slot .sign{width:clamp(33px,9.5vw,45px)}
+[data-deck=horizon] #review{position:absolute;bottom:100%;left:0;right:0;margin:0;background:var(--rock)}
+[data-deck=horizon] footer:has(#review:not([hidden])){margin-top:48px}
+[data-deck=horizon] #event i:not(:only-child){display:none}
+[data-deck=horizon] #event{font-size:.82rem}
+[data-deck=horizon] #band #result{white-space:normal;text-align:center}
+[data-deck=horizon] footer .slot.active:before{display:none}
+[data-deck=horizon] footer .slot.active .sign{transform:none}
+@media(max-width:365px){
+  #frame{padding-inline:2.5%}
+  #heat{font-size:14px}
+  #heat svg{width:17px}
+  [data-deck=horizon] #frame{padding-inline:2.5% 1%}
+  [data-deck=horizon] #event{gap:4px}
+}
+[data-deck=fault] .ready #event{visibility:hidden}
+[data-deck=fault] footer #band{font-style:normal}
+[data-deck=horizon] footer{padding-top:10px}
+[data-deck=horizon] .transfer{height:58px}
+[data-deck=horizon] .slot.next:after{top:1px;bottom:auto}
+[data-deck=horizon] #slots{top:max(var(--sky-top),calc(var(--sky-y) - 22px))}
+[data-deck=horizon] #frame{padding-inline:calc(3% - 2px) 4%}
+[data-deck=horizon] #title{padding-right:4px}
+[data-deck=horizon] #name{font-size:clamp(14px,4.5vw,20px)}
+/* The transfer bed takes its ink from the example room. */
+[data-deck=horizon][data-layout=first] .transfer path:nth-child(1){fill:#ba6716}
+[data-deck=horizon][data-layout=first] .transfer path:nth-child(2){fill:#713515}
+[data-deck=horizon][data-layout=first] .transfer path:nth-child(3){fill:#ffaf36}
+[data-deck=horizon][data-layout=first] footer{background:linear-gradient(var(--rock) 45%,#713515 45%)}

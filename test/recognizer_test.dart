@@ -1,0 +1,239 @@
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/recognizer.dart';
+
+import 'freehand.dart';
+
+List<Offset> curve(double start, double sweep) => [
+  for (var i = 0; i <= 24; i++)
+    Offset(
+      55 + 50 * math.cos(start + sweep * i / 24),
+      52 + 42 * math.sin(start + sweep * i / 24),
+    ),
+];
+
+void main() {
+  final samples = {
+    GlyphStroke.give: const [
+      Offset(30, 72),
+      Offset(34, 64),
+      Offset(45, 57),
+      Offset(46, 49),
+      Offset(40, 42),
+      Offset(22, 33),
+      Offset(15, 24),
+      Offset(17, 16),
+      Offset(27, 10),
+      Offset(30, 3),
+    ],
+    GlyphStroke.take: const [Offset(0, 5), Offset(40, 55), Offset(77, 1)],
+    GlyphStroke.transfer: const [
+      Offset(0, 20),
+      Offset(12, 4),
+      Offset(21, 0),
+      Offset(33, 7),
+      Offset(55, 33),
+      Offset(65, 40),
+      Offset(76, 35),
+      Offset(88, 20),
+    ],
+    GlyphStroke.hot: const [
+      Offset(0, 75),
+      Offset(45, 0),
+      Offset(90, 75),
+      Offset(0, 75),
+    ],
+    GlyphStroke.flammable: const [
+      Offset(0, 26),
+      Offset(13, 3),
+      Offset(24, 25),
+      Offset(40, 1),
+      Offset(58, 28),
+      Offset(67, 6),
+      Offset(82, 24),
+    ],
+    GlyphStroke.bracket: const [
+      Offset(4, 58),
+      Offset(5, 3),
+      Offset(59, 4),
+      Offset(60, 59),
+    ],
+    GlyphStroke.ahead: curve(math.pi, math.pi),
+    GlyphStroke.nearby: curve(.7, 2 * math.pi - .23),
+  };
+
+  for (final entry in samples.entries) {
+    test('${entry.key} survives translation, scaling, reversal and jitter', () {
+      for (final scale in [.4, 1.2]) {
+        final ink = [
+          for (final (i, p) in entry.value.indexed)
+            (p + Offset(i.isEven ? 1 : -1, i % 3 - 1.0)) * scale +
+                const Offset(-3, 15),
+        ];
+        expect(recognizeStroke(ink), entry.key);
+        expect(recognizeStroke(ink.reversed.toList()), entry.key);
+      }
+    });
+  }
+
+  test('accepts mirrored waves and a hand-drawn arch', () {
+    final mirror = [
+      for (final p in samples[GlyphStroke.give]!) Offset(-p.dx, p.dy),
+    ];
+    expect(recognizeStroke(mirror), GlyphStroke.give);
+    expect(recognizeStroke(mirror.reversed.toList()), GlyphStroke.give);
+    expect(
+      recognizeStroke(const [
+        Offset(0, 51),
+        Offset(7, 24),
+        Offset(24, 7),
+        Offset(42, 2),
+        Offset(67, 5),
+        Offset(88, 19),
+        Offset(97, 46),
+      ]),
+      GlyphStroke.ahead,
+    );
+  });
+
+  test('heat can lean, be narrow or have an extra bend', () {
+    for (final wave in [
+      liquidAhead[GlyphStroke.give]!,
+      const [
+        Offset(0, 42),
+        Offset(4, 32),
+        Offset(5, 21),
+        Offset(-4, -6),
+        Offset(-5, -17),
+        Offset(-3, -29),
+        Offset(0, -42),
+      ],
+      const [
+        Offset(0, 48),
+        Offset(9, 35),
+        Offset(8, 26),
+        Offset(-8, 9),
+        Offset(-9, -4),
+        Offset(7, -22),
+        Offset(8, -30),
+        Offset(1, -43),
+      ],
+    ]) {
+      for (final sign in [-1, 1]) {
+        final points = [for (final p in wave) Offset(p.dx * sign, p.dy)];
+        expect(recognizeStroke(points), GlyphStroke.give, reason: '$points');
+        expect(recognizeStroke(points.reversed.toList()), GlyphStroke.give);
+      }
+    }
+  });
+
+  test('a single or doubled loop means sharing', () {
+    for (final count in [1, 2]) {
+      final ink = curve(1.3, 2 * math.pi * count);
+      expect(recognizeStroke(ink), GlyphStroke.nearby);
+    }
+  });
+
+  test(
+    'closed target outlines are distinct from sharing in either direction',
+    () {
+      const glass = [
+        Offset(12, 35),
+        Offset(32, 14),
+        Offset(53, 35),
+        Offset(31, 55),
+        Offset(12, 34),
+      ];
+      const water = [
+        Offset(32, 55),
+        Offset(20, 51),
+        Offset(16, 42),
+        Offset(19, 33),
+        Offset(28, 21),
+        Offset(32, 14),
+        Offset(44, 30),
+        Offset(48, 40),
+        Offset(45, 50),
+        Offset(38, 54),
+        Offset(33, 55),
+      ];
+      for (final (target, points) in [
+        (GlyphStroke.meltable, glass),
+        (GlyphStroke.liquid, water),
+      ]) {
+        expect(recognizeStroke(points), target);
+        expect(recognizeStroke(points.reversed.toList()), target);
+      }
+    },
+  );
+
+  test('rejects the old bowl, a single point and two or four peaks', () {
+    expect(
+      recognizeStroke(const [
+        Offset(2, 2),
+        Offset(20, 60),
+        Offset(62, 60),
+        Offset(82, 2),
+      ]),
+      isNull,
+    );
+    for (final count in [1, 2, 3, 4]) {
+      final ink = [
+        for (var i = 0; i <= count * 2; i++)
+          Offset(15.0 * i, i.isEven ? 20 : 0),
+      ];
+      expect(
+        recognizeStroke(ink),
+        count == 3 ? GlyphStroke.flammable : null,
+        reason: '$count peaks',
+      );
+    }
+  });
+
+  test('rejects dots, lines, partial loops and scribbles', () {
+    for (final ink in <List<Offset>>[
+      [],
+      [Offset.zero],
+      List.filled(5, Offset.zero),
+      [Offset.zero, const Offset(4, 4), const Offset(8, 0)],
+      [Offset.zero, const Offset(40, 20), const Offset(80, 40)],
+      [
+        Offset.zero,
+        const Offset(8, 24),
+        const Offset(13, 48),
+        const Offset(20, 72),
+      ],
+      [
+        Offset.zero,
+        const Offset(11, 20),
+        const Offset(11, 45),
+        const Offset(0, 65),
+      ],
+      [for (var i = 0; i <= 10; i++) Offset(i.isEven ? 0 : 13, i * 7.0)],
+      [
+        Offset.zero,
+        const Offset(22, 1),
+        const Offset(0, 55),
+        const Offset(22, 56),
+      ],
+      curve(0, 1.6 * math.pi),
+      [
+        Offset.zero,
+        const Offset(90, 90),
+        const Offset(0, 90),
+        const Offset(90, 0),
+        Offset.zero,
+      ],
+      [
+        Offset.zero,
+        const Offset(40, 70),
+        const Offset(60, 1),
+        const Offset(80, 70),
+        const Offset(99, 5),
+      ],
+    ]) {
+      expect(recognizeStroke(ink), isNull, reason: '$ink');
+    }
+  });
+}

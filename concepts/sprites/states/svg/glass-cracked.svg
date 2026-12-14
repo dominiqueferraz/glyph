@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>glass-cracked</title>
+  <rect width="144" height="144" fill="#b1dcd4"/>
+  <path fill="#75b9b3" d="M49 144L144 49V68L68 144Z"/>
+  <path fill="#fffbed" d="M0 76L76 0H108L0 108ZM0 126L126 0H137L0 137Z"/>
+  <g transform="translate(103 102) scale(1.18)">
+  <path fill="#fffbed" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20Z"/>
+  </g>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#356e71" stroke-width="3"/>
+  <path fill="#322e35" d="M97 4L62 57L77 66L42 107L50 109L27 140L65 104L56 102L92 64L73 55L103 4ZM70 54L116 44L140 54L118 37L75 46ZM60 94L33 84L4 93L32 76L67 86Z"/>
+</svg>

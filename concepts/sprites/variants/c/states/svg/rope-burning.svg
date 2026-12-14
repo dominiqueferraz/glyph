@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>rope-burning</title>
+  <path fill="#39272a" d="M58 0H86V144H58Z"/>
+  <g transform="translate(0 0)">
+  <path fill="#bd6730" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 24)">
+  <path fill="#bd6730" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 48)">
+  <path fill="#764033" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 72)">
+  <path fill="#764033" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 96)">
+  <path fill="#764033" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 120)">
+  <path fill="#764033" d="M58 12L86 0V10L58 24Z"/>
+  </g>
+  <g transform="translate(0 -24)">
+  <path fill="#e54913" d="M62 105C34 89 29 62 37 32Q41 50 58 56L86 48L101 27Q96 50 107 61C125 84 86 93 86 105L58 119Z"/>
+  <path fill="#ff9b16" d="M54 98Q35 75 43 54L57 65L87 55L100 43Q99 59 107 74L85 93L58 110Z"/>
+  <path fill="#39272a" d="M42 62L94 47L104 81L51 98Z"/>
+  <path fill="#e54913" d="M48 65L78 57L70 70L97 63L101 79L56 92Z"/>
+  <path fill="#ffe382" d="M41 75L88 57L74 70L106 65L62 83L69 72Z"/>
+  <path fill="#e54913" d="M58 37L86 24L86 34L58 48Z"/>
+  <circle fill="#ff9b16" cx="114" cy="44" r="4"/>
+  <circle fill="#e54913" cx="24" cy="60" r="3"/>
+  <circle fill="#ff9b16" cx="40" cy="102" r="4"/>
+  </g>
+</svg>

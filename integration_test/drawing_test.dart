@@ -1,0 +1,291 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/chamber.dart';
+import 'package:glyph/cavern.dart';
+import 'package:glyph/drawing_pad.dart';
+import 'package:glyph/recognizer.dart';
+import 'package:glyph/settings.dart';
+import 'package:glyph/main.dart';
+import 'package:glyph/shaft.dart';
+import 'package:integration_test/integration_test.dart';
+
+import '../test/freehand.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'a horizontal wave transfers heat from Hot on the left to Liquid on the right',
+    (tester) async {
+      await tester.pumpWidget(GlyphApp(settings: GameSettings()));
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder target) async {
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text(Level.siphon.title));
+      await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+      final pad = find.byType(DrawingPad);
+      final centre = tester.getCenter(pad);
+      final canvas = find.descendant(
+        of: pad,
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is Handwriting,
+        ),
+      );
+      final transfer = {
+        GlyphStroke.transfer: const [
+          Offset(-30, 10),
+          Offset(-22, 0),
+          Offset(-15, -4),
+          Offset(-7, 1),
+          Offset(7, 19),
+          Offset(15, 24),
+          Offset(22, 20),
+          Offset(30, 10),
+        ],
+        GlyphStroke.hot: const [
+          Offset(-83, 58),
+          Offset(-46, -8),
+          Offset(-9, 58),
+          Offset(-83, 58),
+        ],
+        GlyphStroke.liquid: [
+          for (final p in liquidAhead[GlyphStroke.liquid]!)
+            p * .6 + const Offset(45, 30),
+        ],
+        GlyphStroke.ahead: liquidAhead[GlyphStroke.ahead]!,
+      };
+      transfer[GlyphStroke.transfer] = [
+        for (final p in transfer[GlyphStroke.transfer]!)
+          p - const Offset(0, 50),
+      ];
+      for (final entry in transfer.entries) {
+        final gesture = await tester.startGesture(centre + entry.value.first);
+        for (final p in entry.value.skip(1)) {
+          await gesture.moveTo(centre + p);
+          await tester.pump(const Duration(milliseconds: 10));
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+        final ink = tester.widget<CustomPaint>(canvas).painter! as Handwriting;
+        expect(ink.lines.last.symbol, entry.key);
+        expect(ink.strokeColor(ink.lines.first), heatInk);
+        if (entry.key == GlyphStroke.liquid) {
+          expect(ink.strokeColor(ink.lines.last), teal);
+        }
+        if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+          final name = entry.key.name;
+          final bytes = await binding.takeScreenshot(name);
+          await File('${Directory.systemTemp.path}/glyph-draw-$name.png')
+              .writeAsBytes(bytes);
+        }
+      }
+      await tap(find.byTooltip('Confirm spell'));
+      final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+      expect(run.program.single.action, HeatAction.transfer);
+      expect(run.program.single.source, Property.hot);
+      expect(run.program.single.target, Property.liquid);
+      expect(run.program.single.reach, Spell.ahead);
+      await tester.tap(find.byTooltip('Release Pip'));
+      for (var i = 0; i < 400 && run.waters.first.received == 0; i++) {
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      expect(run.waters.first.received, greaterThan(0));
+      expect(run.waters.first.received, run.sources.last.supplied);
+      await tap(find.byTooltip('Pause'));
+    },
+  );
+
+  testWidgets('draw and revise a free glyph, then pulse on each transfer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(GlyphApp(settings: GameSettings(lines: false)));
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder target) async {
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> capture(String name) async {
+      if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+      if (name != 'match' && name != 'holding') {
+        await tester.pump(const Duration(milliseconds: 350));
+      }
+      final bytes = await binding.takeScreenshot(name);
+      await File('${Directory.systemTemp.path}/glyph-draw-$name.png')
+          .writeAsBytes(bytes);
+    }
+
+    await tap(find.text(Level.firstLight.title));
+    final timbers = [
+      for (final side in ['Left', 'Middle', 'Right'])
+        tester.getRect(find.bySemanticsLabel('$side timber')),
+    ];
+    for (final timber in timbers) {
+      expect(timber.top, closeTo(timbers.first.top, .01));
+      expect(timber.bottom, closeTo(timbers.first.bottom, .01));
+    }
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+    final pad = tester.getRect(find.byType(DrawingPad));
+    final centre = pad.center;
+    Future<void> draw(List<Offset> path) async {
+      final gesture = await tester.startGesture(centre + path.first);
+      for (final p in path.skip(1)) {
+        await gesture.moveTo(centre + p);
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    Chamber room() => tester.widget<Chamber>(find.byType(Chamber));
+    final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+    Handwriting ink(Finder parent) {
+      final canvas = find.descendant(
+        of: parent,
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is Handwriting,
+        ),
+      );
+      return tester.widget<CustomPaint>(canvas).painter! as Handwriting;
+    }
+
+    expect(find.text('Reach'), findsNothing);
+    const wave = [
+      Offset(0, 4),
+      Offset(10, -6),
+      Offset(15, -15),
+      Offset(12, -24),
+      Offset(-11, -43),
+      Offset(-15, -52),
+      Offset(-11, -61),
+      Offset(0, -73),
+    ];
+    await draw(wave);
+    await draw(const [
+      Offset(-68, 62),
+      Offset(-44, 26),
+      Offset(-22, 60),
+      Offset(1, 24),
+      Offset(24, 63),
+      Offset(46, 26),
+      Offset(68, 61),
+    ]);
+    final circle = [
+      for (var i = 0; i <= 48; i++)
+        Offset.fromDirection(
+          math.pi * i / 24,
+          pad.shortestSide * .38 + math.sin(i / 3) * 2,
+        ),
+    ];
+    await draw(const [Offset(-51, 87), Offset(1, 86), Offset(52, 87)]);
+    await draw(circle);
+    await tester.pump(const Duration(seconds: 2));
+    final drawing = ink(find.byType(DrawingPad));
+    expect(drawing.strokeColor(drawing.lines.first), heatInk);
+    expect(drawing.strokeColor(drawing.lines[2]), basalt);
+    await capture('editing');
+    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.pump();
+    expect(room().attempt.program, isEmpty);
+    expect(ink(slot).highlight, 0);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(ink(slot).highlight, 0);
+    expect(room().attempt.active, isNull);
+    await tap(find.byTooltip('Pause'));
+    await tap(find.byTooltip('Retry'));
+    await tap(slot);
+    // Erase the stray horizontal stroke without disturbing the later ring.
+    final padFinder = find.byType(DrawingPad);
+    final before = ink(padFinder).lines;
+    final hold = await tester.startGesture(centre + const Offset(0, 87));
+    await tester.pump(const Duration(milliseconds: 140));
+    expect(ink(padFinder).candidate, same(before[2]));
+    await capture('holding');
+    await tester.pump(const Duration(milliseconds: 550));
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(ink(padFinder).lines, [before[0], before[1], before[3]]);
+    await capture('recognised');
+    await tap(find.text('Assemble'));
+    expect(find.byType(DrawingPad), findsNothing);
+    expect(find.text('Target'), findsOneWidget);
+    await tap(find.text('Action'));
+    await tap(find.text('Give heat'));
+    await tap(find.text('Target'));
+    await capture('assembled');
+    await tap(find.text('Draw'));
+    await tap(find.byTooltip('Confirm spell'));
+    expect(room().attempt.spell, Spell.nearby);
+    await tap(slot);
+    await tap(find.byTooltip('Erase glyph'));
+    // Draw the outer arch first and the heat wave last.
+    await draw(circle.skip(24).toList());
+    await draw(const [
+      Offset(68, 57),
+      Offset(53, 43),
+      Offset(49, 42),
+      Offset(34, 51),
+      Offset(15, 33),
+      Offset(9, 34),
+      Offset(-9, 60),
+      Offset(-35, 37),
+      Offset(-40, 38),
+      Offset(-59, 67),
+    ]);
+    await draw(wave.reversed.toList());
+    await capture('reordered');
+    await tap(find.byTooltip('Confirm spell'));
+    expect(room().attempt.spell, Spell.ahead);
+    expect(ink(slot).highlight, 0);
+    for (final speed in ['1×', '2×', '4×', '¼×']) {
+      await tap(find.text(speed));
+    }
+    expect(find.text('½×'), findsOneWidget);
+    await capture('idle');
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(ink(slot).highlight, 0);
+    // Observe the fade between consecutive hits on the very same block.
+    for (var hit = 1; hit <= 3; hit++) {
+      for (var i = 0; i < 600 && room().highlight == 0; i++) {
+        await tester.pump(const Duration(milliseconds: 24));
+      }
+      expect(room().showLines, isFalse);
+      expect(room().highlight, greaterThan(0));
+      expect(ink(slot).highlight, room().highlight);
+      final run = room().attempt;
+      expect(run.transfers.keys, [run.fuel[1]]);
+      final middle = run.fuel[1];
+      expect(run.transfers[middle], 4 * quanta);
+      expect(middle.received - middle.conducted, hit * 4 * quanta);
+      expect(
+        run.fuel.fold<int>(0, (sum, b) => sum + b.received),
+        hit * 4 * quanta,
+      );
+      if (hit == 3) {
+        await tester.pump(const Duration(milliseconds: 48));
+        await capture('match');
+      } else {
+        for (var i = 0; i < 30 && room().highlight > 0; i++) {
+          await tester.pump(const Duration(milliseconds: 18));
+        }
+        expect(ink(slot).highlight, 0);
+      }
+    }
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    expect(room().highlight, 0);
+    expect(ink(slot).highlight, 0);
+    await tester.tap(find.byTooltip('Resume'));
+    await tester.pumpAndSettle();
+    expect(room().attempt.outcome, Outcome.escaped);
+  });
+}
