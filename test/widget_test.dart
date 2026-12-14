@@ -76,6 +76,19 @@ Future<void> play(WidgetTester tester, int seconds) async {
 }
 
 void main() {
+  test(
+    'a failed settings read starts with writable session defaults',
+    () async {
+      final settings = await loadSettings(
+        () async => throw Exception('store unavailable'),
+      );
+      expect(settings.debug, isFalse);
+      expect(settings.lines, isTrue);
+      settings.setLines(false);
+      expect(settings.showLines, isFalse);
+    },
+  );
+
   testWidgets('each room keeps its own paused attempt and glyph', (
     tester,
   ) async {

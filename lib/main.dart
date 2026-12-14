@@ -13,7 +13,17 @@ const gameTitle = 'Pip of the Flame';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(_Startup(settings: GameSettings.load()));
+  runApp(_Startup(settings: loadSettings(GameSettings.load)));
+}
+
+// A failed preferences read should never strand the player on the cover.
+Future<GameSettings> loadSettings(Future<GameSettings> Function() read) async {
+  try {
+    return await read();
+  } on Exception catch (error) {
+    debugPrint('Could not load settings. Using session defaults. $error');
+    return GameSettings();
+  }
 }
 
 class _Startup extends StatefulWidget {
