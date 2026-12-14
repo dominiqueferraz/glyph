@@ -286,30 +286,21 @@ class _ChamberState extends State<Chamber> {
       v.position(pile.column + .5, pile.row + .5);
 
   Widget flight(ChamberView v, Widget pip) {
+    final t = widget.ending.value;
+    if (t == 1) return const SizedBox.shrink();
     final from = v.position(a.previousX, a.previousY);
     final travel = v.at(cave.sunlight.dx, cave.sunlight.dy) - from;
     final tangent = Offset(a.vx, a.velocity) * v.cell * Chamber.flightSeconds;
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: widget.ending,
+    // Cubic Hermite path. Keep the incoming velocity at the sill,
+    // turn towards the light and come to rest at its centre.
+    final offset =
+        travel * (t * t * (3 - 2 * t)) + tangent * (t * (1 - t) * (1 - t));
+    final fade = ((t - .5) * 2).clamp(0.0, 1.0);
+    return Transform.translate(
+      offset: offset,
+      child: Opacity(
+        opacity: 1 - fade * fade * (3 - 2 * fade),
         child: Stack(children: [pip]),
-        builder: (context, child) {
-          final t = widget.ending.value;
-          if (t == 1) return const SizedBox.shrink();
-          // Cubic Hermite path. Keep the incoming velocity at the sill,
-          // turn towards the light and come to rest at its centre.
-          final offset =
-              travel * (t * t * (3 - 2 * t)) +
-              tangent * (t * (1 - t) * (1 - t));
-          final fade = ((t - .5) * 2).clamp(0.0, 1.0);
-          return Transform.translate(
-            offset: offset,
-            child: Opacity(
-              opacity: 1 - fade * fade * (3 - 2 * fade),
-              child: child,
-            ),
-          );
-        },
       ),
     );
   }

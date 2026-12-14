@@ -39,13 +39,11 @@ class Room extends StatefulWidget {
 class _RoomState extends State<Room>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker ticker = createTicker(tick);
-  late final AnimationController ending =
-      AnimationController(vsync: this, value: 1)..addListener(() {
-        // The flight animates only Pip. Leave the settled room untouched.
-        if (a.outcome != Outcome.escaped || !ending.isAnimating) {
-          setState(() {});
-        }
-      });
+  late final AnimationController ending = AnimationController(
+    vsync: this,
+    value: 1,
+  )..addListener(updateEnding);
+  double flightBlend = 1;
   late Attempt a = widget.initial;
   Duration previous = Duration.zero;
   int remainder = 0;
@@ -149,7 +147,19 @@ class _RoomState extends State<Room>
     if (a.outcome != null) finish(elapsedSteps: frame);
   }
 
-  // Freeze all quantities at the outcome, including during the exit flight.
+  void updateEnding() {
+    if (a.outcome == Outcome.escaped) {
+      // Match the interpolation delay of regular playback. The last frame
+      // lands exactly on the last simulated pose and stays there.
+      final elapsed = ending.value * Chamber.flightSeconds * HeatEngine.hz;
+      final steps = math.max(0, elapsed.ceil() - 1);
+      a.advanceFlightTo(steps);
+      flightBlend = elapsed - steps;
+      if (ending.isAnimating) return;
+    }
+    setState(() {});
+  }
+
   Future<void> finish({double elapsedSteps = 0}) async {
     final outcome = a.outcome!;
     ending.duration = switch (outcome) {
@@ -635,21 +645,28 @@ class _RoomState extends State<Room>
                         Expanded(
                           child: IgnorePointer(
                             ignoring: editing != null,
-                            child: Chamber(
-                              attempt: a,
-                              highlight: highlight,
-                              editing: editing != null,
-                              showLines: widget.settings.showLines,
-                              selected: inspected,
-                              onSelect: select,
-                              frame: finishing
-                                  ? finalBeat * HeatEngine.beat
-                                  : playing
-                                  ? frame
-                                  : 0,
-                              ending: ending.view,
-                              blend: playing ? frame : 1,
-                              finishing: finishing,
+                            child: AnimatedBuilder(
+                              animation: ending,
+                              builder: (context, _) => Chamber(
+                                attempt: a,
+                                highlight: highlight,
+                                editing: editing != null,
+                                showLines: widget.settings.showLines,
+                                selected: inspected,
+                                onSelect: select,
+                                frame: finishing
+                                    ? finalBeat * HeatEngine.beat
+                                    : playing
+                                    ? frame
+                                    : 0,
+                                ending: ending.view,
+                                blend: a.outcome == Outcome.escaped
+                                    ? flightBlend
+                                    : playing
+                                    ? frame
+                                    : 1,
+                                finishing: finishing,
+                              ),
                             ),
                           ),
                         ),

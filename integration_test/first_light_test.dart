@@ -169,8 +169,16 @@ void main() {
     await until(14 * HeatEngine.hz);
     expect(room().outcome, Outcome.escaped);
     expect(tester.getRect(find.byType(Chamber)), frame);
-    await tester.pump(const Duration(milliseconds: 310));
+    // Present the approach and fade at display cadence, including when
+    // recording a frame partway through the turn towards the light.
+    final flight = tester.widget<Chamber>(find.byType(Chamber)).ending;
+    while (flight.value < .3) {
+      await tester.pump();
+    }
     await capture('flight');
+    while (flight.isAnimating) {
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
     expect(find.text('Level complete!'), findsOneWidget);
     expect(flame, findsNothing);

@@ -8,7 +8,7 @@ import 'package:glyph/main.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
-import 'package:glyph/phase_painter.dart' show PoolPainter;
+import 'package:glyph/phase_painter.dart' show PoolPainter, motionStep;
 import 'package:material_ui/material_ui.dart' show IconButton, TextButton;
 
 void screen(WidgetTester tester, Size size) {
@@ -962,10 +962,27 @@ void main() {
       }
       expect(flying, 3);
       final step = run.step;
+      final heat = run.remaining;
+      double sceneTime() =>
+          motionStep(run, tester.widget<Chamber>(find.byType(Chamber)).blend);
+      final start = sceneTime();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(
+        sceneTime() - start,
+        closeTo(HeatEngine.hz * .1 * speed.quarters / 4, .001),
+      );
       await tester.pumpAndSettle();
       expect(run.step, step);
+      expect(run.remaining, heat);
       expect(flame, findsNothing);
       expect(find.text('Level complete!'), findsOneWidget);
+      final stopped = sceneTime();
+      expect(
+        stopped,
+        closeTo(step - 1 + HeatEngine.hz * Chamber.flightSeconds, .001),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(sceneTime(), stopped);
     });
   }
 

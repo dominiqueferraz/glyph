@@ -269,6 +269,8 @@ class HeatEngine {
   late double previousX = x, previousY = y;
   double exportedMass = 0, exportedEnergy = 0;
   int step = 0, recovered = 0;
+  int _flightSteps = 0;
+  int get sceneStep => step + _flightSteps;
   late int remaining = startingHeat * quanta;
   Outcome? outcome;
 
@@ -584,6 +586,30 @@ class HeatEngine {
     };
   }
 
+  // The exit locks the puzzle clock. Existing material keeps moving under
+  // the same fixed-step rules, without another cast, recovery or Pip contact.
+  void advanceFlightTo(int elapsedSteps) {
+    if (outcome != Outcome.escaped) return;
+    while (_flightSteps < elapsedSteps) {
+      _moveParcels();
+      _moveFluids();
+      _flightSteps++;
+      _burnFuel();
+    }
+  }
+
+  void _burnFuel() {
+    if (sceneStep % _burnPeriod != 0) return;
+    var opened = false;
+    for (final b in bodies) {
+      if (b.lit && b.solid) {
+        _burn(b);
+        opened |= b.passable;
+      }
+    }
+    if (opened && outcome == null) _replan();
+  }
+
   void advance() {
     if (outcome != null) return;
     previousX = x;
@@ -595,16 +621,7 @@ class HeatEngine {
     final gain = math.min(_recovery, capacity * quanta - remaining);
     remaining += gain;
     recovered += gain;
-    var opened = false;
-    if (step % _burnPeriod == 0) {
-      for (final b in bodies) {
-        if (b.lit && b.solid) {
-          _burn(b);
-          opened |= b.passable;
-        }
-      }
-    }
-    if (opened) _replan();
+    _burnFuel();
     if (step % beat == 0) {
       // A surface can lose heat by conduction and receive a glyph on
       // the same tick. Interpolate their net effect from one snapshot.
@@ -696,7 +713,7 @@ class HeatEngine {
       }
       final dx = p.x - x, dy = p.y - y;
       final d = math.sqrt(dx * dx + dy * dy);
-      if (d < radius + .03) {
+      if (outcome == null && d < radius + .03) {
         p.touched = true;
         final nx = dx / d, ny = dy / d;
         p.x = x + nx * (radius + .03);

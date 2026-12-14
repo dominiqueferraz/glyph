@@ -35,7 +35,7 @@ extension Humidity on HeatEngine {
       // A final parcel can start exactly at the bottom of an empty pool.
       final col = p.x.floor(), row = math.min(p.parent.row, p.y.floor());
       var local = p.mass;
-      final share = local * p.spread(step) / 6;
+      final share = local * p.spread(sceneStep) / 6;
       if (share > 0) {
         final lip = p.evaporation!.y.floor();
         for (final (dx, dy) in const [(-1, 0), (1, 0), (0, 1)]) {
@@ -314,7 +314,10 @@ extension _Phases on HeatEngine {
 
   void _moveFluids() {
     const dt = 1 / HeatEngine.hz;
-    impacts.removeWhere((hit) => step - hit.step >= HeatEngine.hz);
+    final now = sceneStep;
+    final nextStep = now + 1;
+    final pipPresent = outcome == null;
+    impacts.removeWhere((hit) => now - hit.step >= HeatEngine.hz);
     final returns = <Body, int>{};
     mist.removeWhere((p) {
       p.previousY = p.y;
@@ -333,15 +336,15 @@ extension _Phases on HeatEngine {
               // A nearby flame keeps the exposed face warm. A cold rock
               // can collect the same water again once Pip moves away.
               if (p.evaporation != null &&
-                  (_radiance(p, null) > 0 ||
-                      step - p.evaporation!.step < HeatEngine.beat)) {
+                  ((pipPresent && _radiance(p, null) > 0) ||
+                      now - p.evaporation!.step < HeatEngine.beat)) {
                 p.vy = 0;
                 break;
               }
               p.y = next;
               p.evaporation = null;
               p.phase = Phase.bead;
-              p.condensedAt = step + 1;
+              p.condensedAt = nextStep;
               if (p.hold <= 0) p.hold = HeatEngine.beat;
               p.vy = 0;
               wallHeat += p.latent;
@@ -362,7 +365,7 @@ extension _Phases on HeatEngine {
           p.y += p.vy * dt;
           final body = p.parent;
           if (p.y >= body.row + body.gap) {
-            impacts.add(SurfaceImpact(body, p.x, step + 1, p.latent));
+            impacts.add(SurfaceImpact(body, p.x, nextStep, p.latent));
             returns[body] = (returns[body] ?? 0) + p.latent;
             return true;
           }
@@ -389,8 +392,8 @@ extension _Phases on HeatEngine {
                 drop.x < pool.column + pool.width &&
                 next + drop.radius >= pool.row + pool.gap &&
                 drop.y < pool.bottom) {
-              drop.submergedAt = step + 1;
-              impacts.add(SurfaceImpact(pool, drop.x, step + 1, 0));
+              drop.submergedAt = nextStep;
+              impacts.add(SurfaceImpact(pool, drop.x, nextStep, 0));
               break;
             }
           }
@@ -408,7 +411,7 @@ extension _Phases on HeatEngine {
           3 * quanta ~/ HeatEngine.hz,
           math.min(f.heat - f.parent.warmup, capacity * quanta - remaining),
         );
-        if (gain > 0) {
+        if (pipPresent && gain > 0) {
           remaining += gain;
           f.returned += gain;
         }
@@ -424,7 +427,7 @@ extension _Phases on HeatEngine {
               _aboveFloor(dx, y + .21 + .45 * f.drain, radius),
               math.max(.35, velocity + .4),
               radius,
-              releasedAt: step + 1,
+              releasedAt: nextStep,
             ),
           );
         }
@@ -438,14 +441,15 @@ extension _Phases on HeatEngine {
       f.speed = math.min(Flow.terminalSpeed, f.speed + Flow.gravity * dt);
       f.y += f.speed * dt;
       final base = f.y + .5 - .35 * f.liquid;
-      if (!f.caught &&
+      if (pipPresent &&
+          !f.caught &&
           (x - f.x).abs() < .56 &&
           base >= y - HeatEngine.radius &&
           f.y <= y) {
         addedMass += f.parent.mass;
         momentum += f.parent.mass * f.speed;
         f.impactOffset = f.y - y;
-        f.caughtAt = step + 1;
+        f.caughtAt = nextStep;
         continue;
       }
       final floor = base.floor();
@@ -454,7 +458,7 @@ extension _Phases on HeatEngine {
         // the rest of the mass over time from this exact contact pose.
         f.y = floor - .5 + .35 * f.liquid;
         f.speed = 0;
-        f.settledAt = step + 1;
+        f.settledAt = nextStep;
       }
     }
     if (addedMass > 0) {
@@ -463,7 +467,7 @@ extension _Phases on HeatEngine {
     if (returns.isNotEmpty) {
       final open = returns.keys.where((b) => b.passable).toList();
       returns.forEach((body, heat) => body.returned += heat);
-      if (open.any((b) => !b.passable)) _replan();
+      if (pipPresent && open.any((b) => !b.passable)) _replan();
     }
   }
 }

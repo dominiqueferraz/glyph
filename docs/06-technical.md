@@ -36,6 +36,8 @@ In The Siphon, the [phase painter](../lib/phase_painter.dart) clips water to the
 
 The [slag shader](../shaders/slag.frag) joins the softened pane, coating and draining drops into a moving surface. The pane’s diagonal bands follow the glass as it drains, narrowing to two amber facets on each drop. The [simulation](../lib/phases.dart) records surface impacts for one second. Both returning water and slag send ripples out from the point of contact. Only returning water restores liquid volume. Submerged slag darkens and flattens as it settles. The effects follow game time and freeze on pause.
 
+At escape, lock the outcome, puzzle tick and Pip’s heat. Carry the unused portion of the display frame into Pip’s flight. Pip keeps its incoming velocity and slows to a stop at the light. The same clock advances vapour, runoff, slag, water and ash at the selected playback speed. The scene stops on the frame where the completion dialog opens.
+
 ## Room and material authoring
 
 A room needs a stable identifier and revision, authored cell scale, solid outlines, initial body geometry, exits, Pip's starting conditions, material instances, accessible source faces, environmental boundaries, slot allowance and offered expressions. Keep trial variants explicit. Two versions with a colder ceiling should differ in that initial condition alone.

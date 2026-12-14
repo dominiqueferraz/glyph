@@ -9,7 +9,7 @@ import 'engine.dart';
 // Positions blend from the preceding confirmed step to this one. Sample
 // every surface, release, impact and ripple at that same instant.
 double motionStep(HeatEngine run, double blend) =>
-    math.max(0, run.step - 1 + blend);
+    math.max(0, run.sceneStep - 1 + blend);
 
 /// Each lava cell bubbles in simulation time, fading as its heat is spent.
 class LavaBubbles extends CustomPainter {
@@ -494,7 +494,9 @@ class FlowPainter extends CustomPainter {
             )
           : 0.0;
       final px = body.column + .5;
-      final pipY = ui.lerpDouble(run.previousY, run.y, blend)!;
+      final pipY = run.outcome == Outcome.escaped
+          ? run.y
+          : ui.lerpDouble(run.previousY, run.y, blend)!;
       final landed = f?.settledAt;
       final settled = landed == null || contact
           ? 0.0
