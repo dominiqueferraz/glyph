@@ -764,11 +764,7 @@ class _RoomState extends State<Room>
 
   @override
   Widget build(BuildContext context) {
-    final inspected = switch (selected) {
-      Parcel(:final deposit?) => deposit,
-      Deposit pile => pile.firstGrain.deposit ?? pile.firstGrain,
-      _ => selected,
-    };
+    final inspected = trackedItem(selected);
     return PopScope(
       canPop: editing == null,
       onPopInvokedWithResult: (popped, result) {
@@ -781,6 +777,8 @@ class _RoomState extends State<Room>
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
+          // The object picker handles its own keyboard insets above the board.
+          resizeToAvoidBottomInset: false,
           body: AbsorbPointer(
             absorbing: ending.isAnimating,
             child: SafeArea(
@@ -835,7 +833,7 @@ class _RoomState extends State<Room>
                             child: SafeArea(
                               child: Inspector(
                                 run: a,
-                                item: inspected,
+                                selection: selected!,
                                 onSelect: select,
                                 onStep: step,
                                 pause: pause,

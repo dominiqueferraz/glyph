@@ -72,9 +72,12 @@ void main() {
   test('the inspector names the qualifier on liquid cells', () {
     final run = Attempt(Level.siphon);
     for (final cell in [...run.sources, ...run.waters]) {
-      expect(properties(run, cell), contains('Spillable'));
+      expect(inspectItem(run, cell).state, contains('Spillable'));
     }
-    expect(properties(run, run.panes.first), isNot(contains('Spillable')));
+    expect(
+      inspectItem(run, run.panes.first).state,
+      isNot(contains('Spillable')),
+    );
   });
 
   test('inspection distinguishes the two cells of a vertical stack', () {

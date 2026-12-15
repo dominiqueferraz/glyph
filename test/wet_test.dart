@@ -87,11 +87,11 @@ void main() {
     while (run.outcome == null && !run.hasProperty(pane, Property.wet)) {
       run.advance();
     }
-    expect(properties(run, pane), contains('Wet'));
+    expect(inspectItem(run, pane).state, contains('Wet'));
     while (run.outcome == null && run.hasProperty(pane, Property.wet)) {
       run.advance();
     }
-    expect(properties(run, pane), isNot(contains('Wet')));
+    expect(inspectItem(run, pane).state, isNot(contains('Wet')));
     // The film can fall away before the rising vapour reaches this cell.
     while (pane.solid &&
         run.outcome == null &&
@@ -99,13 +99,16 @@ void main() {
       run.advance();
     }
     expect(pane.solid, isTrue);
-    expect(properties(run, air), startsWith('Wet'));
-    expect(properties(run, run), contains('Evaporation'));
+    expect(inspectItem(run, air).state, startsWith('Wet'));
+    expect(
+      inspectItem(run, run).details!()['Heat since start'],
+      contains('Evaporation'),
+    );
     while (run.outcome == null) {
       run.advance();
     }
     expect(run.outcome, Outcome.escaped);
-    expect(properties(run, air), startsWith('Dry'));
+    expect(inspectItem(run, air).state, startsWith('Dry'));
     // The original film has cleared. The slag boiled the right cell
     // after Pip passed, leaving a second plume farther down the shaft.
     expect(run.flows.single.toWater, greaterThan(0));

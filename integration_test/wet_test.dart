@@ -60,7 +60,7 @@ void main() {
     }
 
     await tapCell(pane.column, pane.row);
-    expect(find.textContaining('Meltable   ·   Wet'), findsOneWidget);
+    expect(find.textContaining('Meltable · Wet'), findsOneWidget);
     for (int i = 0; i < 4; i++) {
       await tick();
     }
@@ -77,12 +77,14 @@ void main() {
     }
     expect(pane.solid, isTrue);
     await tapCell(air.column, air.row);
-    expect(find.textContaining('Wet   ·   Vapour'), findsOneWidget);
+    expect(find.text('Wet'), findsOneWidget);
+    expect(find.text('Vapour'), findsOneWidget);
     await capture('air');
     while (run.hasProperty(air, Property.wet) && run.outcome == null) {
       await tick();
     }
-    expect(find.textContaining('Dry   ·   Vapour'), findsOneWidget);
+    expect(find.text('Dry'), findsOneWidget);
+    expect(find.text('Vapour'), findsOneWidget);
     await capture('vent');
   });
 }

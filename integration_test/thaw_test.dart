@@ -260,6 +260,33 @@ void main() {
     });
   }
 
+  testWidgets('inspect each glass pane in Three Chimneys', (tester) async {
+    final run = Attempt(Level.threeChimneys);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData.dark(),
+        home: Room(
+          initial: run,
+          settings: GameSettings(debug: true),
+          onAttempt: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final name in ['Glass (0, 2)', 'Glass (4, 3)', 'Glass (2, 3)']) {
+      await tester.tap(find.bySemanticsLabel(name));
+      await tester.pumpAndSettle();
+      expect(find.text(name), findsOneWidget);
+    }
+    if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+      await tester.pump(const Duration(milliseconds: 450));
+      final bytes = await binding.takeScreenshot('pane-inspector');
+      await File('${Directory.systemTemp.path}/glyph-thaw-pane-inspector.png')
+          .writeAsBytes(bytes);
+    }
+  });
+
   testWidgets('Check each starting chamber with its material sprites', (
     tester,
   ) async {

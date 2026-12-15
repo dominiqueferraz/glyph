@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/cavern.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
@@ -36,7 +37,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark(),
+        theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: basalt),
         home: Room(
           initial: run,
           settings: GameSettings(debug: true),
@@ -55,8 +56,8 @@ void main() {
     }
 
     for (final (name, detail) in [
-      ('Left lava', '30 heat left'),
-      ('Right lava', '30 heat left'),
+      ('Left lava', 'Heat left 30'),
+      ('Right lava', 'Heat left 30'),
       ('Right water', 'Heat in 2/20'),
       ('Left water', 'Heat in 12/20'),
       ('Middle water', 'Heat in 10/20'),
@@ -64,12 +65,18 @@ void main() {
       await tester.tap(find.bySemanticsLabel(name));
       await tester.pumpAndSettle();
       expect(find.text(name), findsOneWidget);
-      expect(find.textContaining(detail), findsOneWidget);
+      expect(find.bySemanticsLabel(detail), findsOneWidget);
       if (name.endsWith('water')) {
-        expect(find.textContaining('Pool 70% full'), findsOneWidget);
+        expect(find.bySemanticsLabel('Pool 70%'), findsOneWidget);
       }
     }
     await capture('inspection');
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Glyph 1'), findsOneWidget);
+    await capture('details');
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Right water'));
     await tester.pumpAndSettle();
     final before = run.waters.last.conducted;
@@ -78,7 +85,30 @@ void main() {
     expect(run.waters.last.conducted, greaterThan(before));
     expect(run.sources.every((s) => s.supplied == 0), isTrue);
     expect(run.waters.last.received, run.waters.last.conducted);
-    expect(find.textContaining('from neighbours'), findsOneWidget);
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Contact with neighbours'), findsOneWidget);
     await capture('conduction');
+    final step = run.step;
+    await tester.tap(find.text('Step').hitTestable());
+    await tester.pumpAndSettle();
+    expect(run.step, step + 1);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Right water'));
+    await tester.pumpAndSettle();
+    await capture('objects');
+    await tester.enterText(find.byType(TextField), 'gly');
+    await tester.pumpAndSettle();
+    expect(find.text('Left water'), findsNothing);
+    await tester.tap(find.text('Glyph'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Glyph 1'), findsOneWidget);
+    await capture('glyphs');
+    if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+      await tester.pump(const Duration(seconds: 2));
+    }
   });
 }
