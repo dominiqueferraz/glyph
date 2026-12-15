@@ -23,14 +23,14 @@ The [renderer](../tool/render_launch.dart) loads the same bundled [Alegreya font
 | Room authoring | Geometry, exit spans, composition, initial quantities, available vocabulary, display seed | Which instruction wins or what happens after Pip passes |
 | Simulation | Positions, materials, fields, forces, energy, inventory and event order | Art frame, device refresh rate or UI layout |
 | Navigation | Clearance, route candidates, intended heading and obstacle identity | A scripted solution or hidden dodge |
-| Glyph interpreter | Ordered slots, cursor, matching, active link and limits | Material-specific reactions or ad hoc room events |
+| Glyph interpreter | Ordered slots, matching, transfers and limits | Material-specific reactions or ad hoc room events |
 | Presentation | Readable state, effects, sound, touch interaction and editor | Additional damage, heat, motion or authoritative timing |
 | Attempt history | Initial state, effective edits, checkpoints, comparison and result | New outcomes during playback |
 | Verification | Replay checks, conservation accounts, route and timing margins | Changes to game state in normal play |
 
 Data should travel from a player action to a time-stamped decision, then to physical consequences, then to a presentation snapshot. For a heat thread, the amount the player sees moving is the amount the world accepted.
 
-Resolve all recipients of a glyph before emitting vapour or releasing a pane. During a motion step, test every impact against the same incoming state. Combine the momentum of panes hitting Pip together and apply returning water to each pool after all contacts have been tested. Each film, pane and runoff drop records its own transitions. The painter samples those times alongside Pip’s interpolated position, so a second melt can begin while the first is still falling or draining. Pausing and changing speed affect the whole scene together.
+Resolve all recipients of a glyph before emitting vapour or releasing a pane. Apply those effects before checking the next slot. Keep each successful transfer for rendering and report the net change per cell. During a motion step, test every impact against the same incoming state. Combine the momentum of panes hitting Pip together and apply returning water to each pool after all contacts have been tested. Each film, pane and runoff drop records its own transitions. The painter samples those times alongside Pip’s interpolated position, so a second melt can begin while the first is still falling or draining. Pausing and changing speed affect the whole scene together.
 
 In The Siphon, the [phase painter](../lib/phase_painter.dart) clips water to the current depth and draws bubbles at their own scale. The [vapour shader](../shaders/vapour.frag) follows the rising parcels in each open shaft with three translucent strokes from the [steam study](../concepts/sprites/png/steam.png). Water from boiling, a warming film or a falling drop shares this renderer. Opacity depends on water mass per plume length. Dividing a parcel into smaller ones preserves the same appearance. Condensation meets the drawn ceiling. A thin film gathers into uneven beads. Pip supplies the missing latent heat before glyph resolution. The [Wet property](03a-water.md) follows the parcel’s mass as it disperses, then clears when the last vapour leaves. New vapour stays gaseous against the warm surface. At an open exit, its mass and energy leave the chamber once. The ceiling offset affects drawing only and fades as the drop falls.
 
@@ -81,7 +81,7 @@ Before the first motion step, [check whether the first barrier can open](../lib/
 
 Include submerged slag when checking whether a pool can open. When only passive exchange can heat identical water cells, only heat above the boiling temperature can evaporate additional water. A closed group of cold fuel touching only water cannot ignite by conduction when even the lowest ignition threshold is at or above the water’s boiling temperature. These bounds let the game stop at an impossible gate while water elsewhere is still cooling.
 
-Otherwise sample the [progress monitor](../lib/progress.dart) on cast boundaries, which also align the burn clock. Compare immutable snapshots including the cursor, remaining route, velocities, stores, parent identities, moisture, contact delays, runoff and deposits. Exact repeats signal a stall if nothing changed or a loop after intervening changes. Keep the first sample, 32 recent samples and one doubling checkpoint for longer cycles. Clear history on irreversible vaporisation and at completion. Wall time and interpolation never decide a result.
+Otherwise sample the [progress monitor](../lib/progress.dart) on cast boundaries, which also align the burn clock. Compare immutable snapshots including the remaining route, velocities, stores, parent identities, moisture, contact delays, runoff and deposits. If a pass reverses itself, report an unavoidable locked gate first. Otherwise exact repeats signal a stall if nothing changed or a loop after intervening changes. Keep the first sample, 32 recent samples and one doubling checkpoint for longer cycles. Clear history on irreversible vaporisation and at completion. Wall time and interpolation never decide a result.
 
 ## Reproducibility and recovery
 
@@ -94,7 +94,7 @@ Otherwise sample the [progress monitor](../lib/progress.dart) on cast boundaries
 | Room selection | Identifier, content revision, material definitions revision, simulation version and visual seed |
 | Start of attempt | Starting snapshot or reproducible room reference, initial rule list, stable entity sequence |
 | Effective input history | Step numbers and accepted program revisions, including branch origin |
-| Checkpoint | Clock phase, positions, navigation state, fields, material fractions, contacts, attached masses, reservoirs, delayed exchanges, cursor, active transfer, pending program and all numerical remainders |
+| Checkpoint | Clock phase, positions, navigation state, fields, material fractions, contacts, attached masses, reservoirs, delayed exchanges, transfers from the current pass, pending program and all numerical remainders |
 | Outcome | Last step, result, resource account, intended and actual route, checks at selected steps |
 
 Start by recording enough to replay from the beginning. At Build 4 add periodic checkpoints, initially one per second plus major events. Seek from the previous checkpoint and advance deterministically. Retain the original branch while reviewing an alternative. Snapshotting mid-pulse must restore the remaining fraction of the existing pulse.

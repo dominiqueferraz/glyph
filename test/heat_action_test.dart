@@ -65,14 +65,15 @@ void main() {
       store.received = 3 * quanta;
       expect(run.hasProperty(store, Property.hot), isTrue);
       beat(run);
-      expect(run.donor, same(store));
+      expect(run.casts.map((c) => c.rule), run.program);
+      expect(run.casts.first.donor, same(store));
+      expect(run.casts.first.delta(target), 3 * quanta);
+      expect(run.casts.last.delta(target), -3 * quanta);
       expect(run.glyphDelta(store), -3 * quanta);
-      expect(run.glyphDelta(target), 3 * quanta);
-      expect(run.coreCost, 0);
+      expect(run.glyphDelta(target), 0);
+      expect(run.coreCost, -3 * quanta);
       expect(run.hasProperty(store, Property.hot), isFalse);
-      expect(run.hasProperty(target, Property.hot), isTrue);
-      beat(run);
-      expect(run.active, same(takeHot));
+      expect(run.hasProperty(target, Property.hot), isFalse);
       expect(target.heat, 0);
       expect(run.taken, 3 * quanta);
     });
@@ -97,7 +98,7 @@ void main() {
         );
         final run = scene([rule], bodies: [cell], lava: [lava]);
         beat(run);
-        expect(run.active, rule);
+        expect(run.casts.single.rule, rule);
         final cost = switch (action) {
           HeatAction.give => 4,
           HeatAction.take => -4,
@@ -134,7 +135,7 @@ void main() {
     );
     final run = scene([move], bodies: [glass, water], lava: [reserve]);
     beat(run);
-    expect(run.donor, same(water));
+    expect(run.casts.single.donor, same(water));
     expect(glass.received, 2 * quanta);
     expect(water.heat, quanta);
     expect(water.vaporised, 4 * quanta);
@@ -148,9 +149,8 @@ void main() {
     beat(next);
     expect(water.heat, 0);
     expect(next.hasProperty(water, Property.hot), isFalse);
-    expect(pane.received, quanta);
-    beat(next);
-    expect(next.active?.action, HeatAction.give);
+    expect(next.casts.map((c) => c.rule), next.program);
+    expect(next.casts.map((c) => c.amount), [quanta, 4 * quanta]);
     expect(pane.received, 5 * quanta);
     expect(reserve.supplied, 0);
     expect(next.spentHeat, 4);
@@ -165,7 +165,7 @@ void main() {
       bodies: [warm, cold],
     );
     beat(run);
-    expect(run.transfers, {warm: 4 * quanta});
+    expect(run.casts.single.transfers, {warm: 4 * quanta});
     expect(cold.received, 0);
   });
 
@@ -191,11 +191,9 @@ void main() {
           final donors = <ThermalCell>{};
           while (run.outcome == null && run.step < 70 * HeatEngine.hz) {
             run.advance();
-            final donor = run.donor;
-            if (run.step % HeatEngine.beat == 0 && donor != null) {
-              donors.add(donor);
-              expect(run.coreCost, 0);
-              expect(run.transfers.containsKey(donor), isFalse);
+            if (run.step % HeatEngine.beat != 0) continue;
+            for (final cast in run.casts) {
+              if (cast.donor case final donor?) donors.add(donor);
             }
           }
           expect(run.outcome, Outcome.stalled);
@@ -228,8 +226,8 @@ void main() {
             run.walls[2][1] = true;
           }
           beat(run);
-          expect(run.active, same(give));
-          expect(run.donor, isNull);
+          expect(run.casts.single.rule, same(give));
+          expect(run.casts.single.donor, isNull);
           expect(lava.supplied, 0);
           expect(run.spentHeat, 4);
         }
@@ -265,7 +263,7 @@ void main() {
     expect(pool.vaporised, 5 * quanta);
     expect(pool.gap, 5 / 18);
     beat(run);
-    expect(run.active, isNull);
+    expect(run.casts, isEmpty);
     expect(run.taken, 2 * quanta);
   });
 
@@ -276,13 +274,16 @@ void main() {
     final run = scene([takeHot], lava: [left, right, far], start: 23);
     beat(run);
     expect(run.hasProperty(left, Property.hot), isTrue);
-    expect(run.transfers, {left: -left.supplied, right: -right.supplied});
+    expect(run.casts.single.transfers, {
+      left: -left.supplied,
+      right: -right.supplied,
+    });
     expect(left.supplied, right.supplied);
     expect(run.taken, quanta - run.recovered);
     expect(run.heat, 24);
     expect(far.supplied, 0);
     beat(run);
-    expect(run.active, isNull);
+    expect(run.casts, isEmpty);
   });
 
   test('Take waits for the next barrier to enter the visible 3 × 3', () {
@@ -313,13 +314,13 @@ void main() {
     run.walls[1][0] = true;
     run.walls[2][1] = true;
     beat(run);
-    expect(run.transfers, isEmpty);
+    expect(run.casts, isEmpty);
     expect(right.supplied, 0);
     final pane = Body(1, 0, property: Property.meltable, heatLimit: 16)
       ..received = 5 * quanta;
     final ahead = scene(run.program, bodies: [pane]);
     beat(ahead);
-    expect(ahead.transfers, {pane: -4 * quanta});
+    expect(ahead.casts.single.transfers, {pane: -4 * quanta});
     expect(blocked.supplied, 0);
     expect(far.supplied, 0);
   });
@@ -331,22 +332,22 @@ void main() {
       lava: [local],
     );
     beat(run);
-    expect(run.active?.action, HeatAction.give);
-    expect(run.transfers, {local: quanta});
+    expect(run.casts.single.rule.action, HeatAction.give);
+    expect(run.casts.single.transfers, {local: quanta});
     expect(local.remaining, local.supply);
     beat(run);
-    expect(run.active, isNull);
+    expect(run.casts, isEmpty);
     local.supplied = 3 * quanta;
     final remote = HeatSource(3, 4, supply: 8);
     final blocked = scene([moveHot], lava: [local, remote]);
     beat(blocked);
-    expect(blocked.active, isNull);
+    expect(blocked.casts, isEmpty);
     expect(remote.supplied, 0);
     final near = HeatSource(2, 2, supply: 8);
     final transfer = scene([moveHot], lava: [local, remote, near]);
     beat(transfer);
-    expect(transfer.donor, near);
-    expect(transfer.transfers, {local: 3 * quanta});
+    expect(transfer.casts.single.donor, near);
+    expect(transfer.casts.single.transfers, {local: 3 * quanta});
     expect(local.remaining, local.supply);
     expect(near.remaining, 5 * quanta);
     expect(remote.supplied, 0);

@@ -106,30 +106,63 @@ void main() {
     final source = HeatSource(0, 2, supply: 6);
     final run = fixture([a, b], [transfer, give], sources: [source]);
     beat(run);
-    expect(run.active, same(transfer));
-    expect(run.cursor, 1);
-    expect(run.heat, 24);
+    expect(run.casts.map((c) => c.rule), [transfer, give]);
+    expect(run.heat, 20);
     expect(source.supplied, 4 * quanta);
     expect(a.conducted, 3 * quanta ~/ 4);
     expect(a.received + source.remaining, 6 * quanta);
     beat(run);
-    expect(run.active, same(give));
-    expect(run.cursor, 0);
-    expect(run.heat, 20);
-    beat(run);
-    expect(run.active, same(transfer));
-    expect(run.coreCost, 0);
     expect(source.remaining, 0);
     expect(a.received, 6 * quanta);
-    beat(run);
-    expect(run.active, same(give));
     expect(b.received, 8 * quanta);
     beat(run);
-    expect(run.active, same(transfer));
-    expect(run.donor, same(b));
-    expect(b.received, 4 * quanta);
+    expect(run.casts.map((c) => c.rule), [transfer, give]);
+    expect(run.casts.first.donor, same(b));
+    expect(run.glyphDelta(b), 0);
+    expect(run.glyphActivity(b), 8 * quanta);
+    expect(b.received, 8 * quanta);
     expect(a.received, 10 * quanta);
-    expect(run.spentHeat, 8);
+    expect(run.spentHeat, 12);
+  });
+
+  test(
+    'a failed slot waits for the next pass even if a later slot enables it',
+    () {
+      const take = Rule(Property.hot, Spell.nearby, action: HeatAction.take);
+      for (final giveFirst in [true, false]) {
+        final pane = Body(1, 0, property: Property.meltable, heatLimit: 24);
+        final run = fixture([pane], giveFirst ? [give, take] : [take, give]);
+        beat(run);
+        expect(run.casts.map((c) => c.rule), [give, if (giveFirst) take]);
+        expect(run.taken, giveFirst ? 4 * quanta : 0);
+        expect(pane.heat, giveFirst ? 0 : 4 * quanta);
+        expect(run.heat, giveFirst ? 24 : 20);
+        if (!giveFirst) {
+          beat(run);
+          expect(run.casts.map((c) => c.rule), [take, give]);
+          expect(run.heat, 20);
+        }
+      }
+    },
+  );
+
+  test('each slot checks the capacity left by earlier slots', () {
+    final pane = Body(1, 0, property: Property.meltable, heatLimit: 6);
+    final run = fixture([pane], [give, give, give]);
+    beat(run);
+    expect(run.casts.map((c) => c.amount), [4 * quanta, 2 * quanta]);
+    expect(run.spentHeat, 6);
+    expect(run.glyphDelta(pane), 6 * quanta);
+  });
+
+  test('spending the last heat ends the pass before a later Take', () {
+    final pane = Body(1, 0, property: Property.meltable, heatLimit: 24);
+    const take = Rule(Property.hot, Spell.nearby, action: HeatAction.take);
+    final run = fixture([pane], [give, take])..remaining = quanta;
+    beat(run);
+    expect(run.casts.single.rule, give);
+    expect(run.outcome, Outcome.extinguished);
+    expect(run.taken, 0);
   });
 
   for (final column in [0, 2]) {
@@ -155,7 +188,7 @@ void main() {
           sources: [source],
         );
         beat(run);
-        expect(run.transfers, {target: 4 * quanta});
+        expect(run.casts.single.transfers, {target: 4 * quanta});
         expect(run.heat, 24);
         expect(source.supplied, target.received);
       },
@@ -196,7 +229,7 @@ void main() {
       sources: [far],
     );
     beat(run);
-    expect(run.cursor, 0);
+    expect(run.casts, isEmpty);
     expect(run.outcome, isNull);
     beat(run);
     expect(run.outcome, Outcome.stalled);
@@ -222,7 +255,10 @@ void main() {
             ..x = 1.96
             ..y = 1.98;
       beat(run);
-      expect(run.transfers, {diagonal: 2 * quanta, beside: 2 * quanta});
+      expect(run.casts.single.transfers, {
+        diagonal: 2 * quanta,
+        beside: 2 * quanta,
+      });
       expect(outside.received, 3 * quanta ~/ 2);
       expect(outside.received, outside.conducted);
       expect(remote.conducted, -outside.conducted);
@@ -241,12 +277,11 @@ void main() {
     run.walls[1][0] = true;
     run.walls[0][1] = true;
     beat(run);
-    expect(run.donor, near);
-    expect(run.transfers, {target: 3 * quanta});
+    expect(run.casts.single.donor, near);
+    expect(run.casts.single.transfers, {target: 3 * quanta});
     expect(far.remaining, 9 * quanta);
     beat(run);
-    expect(run.donor, isNull);
-    expect(run.transfers, isEmpty);
+    expect(run.casts, isEmpty);
     expect(far.supplied, 0);
     expect(near.remaining, 0);
     expect(hidden.received, 0);
@@ -270,9 +305,9 @@ void main() {
     expect(run.checkRelease(), isFalse);
     for (var i = 0; i < 30 && run.outcome == null; i++) {
       beat(run);
-      if (run.donor != null) {
+      if (run.casts.isNotEmpty) {
         expect(run.nearbyCentre, (1, 1));
-        expect(run.donor, same(lava));
+        expect(run.casts.single.donor, same(lava));
       }
     }
     expect(run.outcome, Outcome.escaped);
@@ -284,8 +319,7 @@ void main() {
     final b = Body(1, 0, property: Property.meltable, heatLimit: 8);
     final run = fixture([b], [transfer, give])..y = 3.5;
     beat(run);
-    expect(run.active, isNull);
-    expect(run.cursor, 0);
+    expect(run.casts, isEmpty);
     expect(run.outcome, isNull);
     for (var i = 0; i < 30 && run.outcome == null; i++) {
       beat(run);

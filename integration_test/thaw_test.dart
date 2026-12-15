@@ -14,6 +14,68 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'Frozen Sill heats the water in the same pass that melts the ice',
+    (tester) async {
+      final run = Attempt(Level.frozenSill, [
+        const Inscription.assembled((
+          action: HeatAction.transfer,
+          source: Property.hot,
+          target: Property.meltable,
+          reach: Spell.ahead,
+        )),
+        const Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.liquid,
+          reach: Spell.ahead,
+        )),
+      ]);
+      while (run.outcome == null &&
+          run.casts.length < 2 &&
+          run.step < 5 * HeatEngine.hz) {
+        run.advance();
+      }
+      expect(run.casts.map((cast) => cast.rule), run.program);
+      final ice = run.casts.first.transfers.keys.single;
+      expect(run.casts.last.transfers, {ice: 4 * quanta});
+      // Pause partway through the animation of both transfers.
+      for (var i = 0; i < HeatEngine.beat ~/ 2; i++) {
+        run.advance();
+      }
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData.dark(),
+          home: Room(
+            initial: run,
+            settings: GameSettings(debug: true),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TutorialBubble), findsNothing);
+      expect(find.textContaining('→'), findsWidgets);
+      expect(find.text('−4'), findsOneWidget);
+      if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+        // The first room can appear while iOS is fading the launch screen
+        // and Flutter is still decoding the cavern and sprite textures.
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        final bytes = await binding.takeScreenshot('ordered');
+        await File('${Directory.systemTemp.path}/glyph-thaw-ordered.png')
+            .writeAsBytes(bytes);
+      }
+      await tester.tap(find.byTooltip('Resume'));
+      for (var i = 0; i < 300 && run.outcome == null; i++) {
+        await tester.pump(const Duration(milliseconds: 75));
+      }
+      expect(run.outcome, Outcome.escaped);
+    },
+  );
+
   testWidgets('use four slots to enter the middle chimney', (tester) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
@@ -40,17 +102,22 @@ void main() {
     }
     await tap(find.text('Three Chimneys'));
     await capture('start');
-    for (final (index, (transfer, target, reach)) in [
-      (true, 'Meltable', 'Nearby'),
-      (true, 'Meltable', 'Ahead'),
-      (false, 'Meltable', 'Ahead'),
-      (false, 'Flammable', 'Ahead'),
+    for (final (index, (source, target, reach)) in [
+      ('Hot', 'Meltable', 'Nearby'),
+      ('Liquid', 'Meltable', 'Ahead'),
+      (null, 'Meltable', 'Ahead'),
+      (null, 'Flammable', 'Ahead'),
     ].indexed) {
       await tap(find.bySemanticsLabel(RegExp('Edit glyph ${index + 1}')));
       for (final label in [
         'Assemble',
         'Action',
-        if (transfer) ...['Transfer heat', 'Source', 'Hot'] else 'Give heat',
+        if (source != null) ...[
+          'Transfer heat',
+          'Source',
+          source,
+        ] else
+          'Give heat',
         'Target',
         target,
         'Reach',

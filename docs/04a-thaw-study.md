@@ -12,7 +12,7 @@
 
 A player ought to be able to point at a promising passage, escape a different way and explain which cast turned Pip around. In a sweep of the ten present rooms, eight admitted at least one single repeating glyph. In The Cistern a single Give heat to Flammable Ahead finished with 50.6 of 56 heat. That leaves little reason to learn what the cistern does.
 
-**Four slots after the opening tutorials.** Keep Kindling and Thin Glass focused on their one guided mark. Offer all four slots from 03 First Light, including 04 The Siphon, every room below and later teaching rooms. All four work with Draw and Assemble. Keep empty slots legal. Preserve the cursor and the single successful transfer per beat. Show only the new gesture in a lesson. Let players replace the example, add any known rule or leave space unused. Check saved shorter programs with empty trailing slots.
+**Four slots after the opening tutorials.** Keep Kindling and Thin Glass focused on their one guided mark. Offer all four slots from 03 First Light, including 04 The Siphon, every room below and later teaching rooms. All four work with Draw and Assemble. Keep empty slots legal. Try each slot once per pass in left-to-right order. Show only the new gesture in a lesson. Let players replace the example, add any known rule or leave space unused. Check saved shorter programs with empty trailing slots.
 
 Keep Pip autonomous. The player chooses properties, reach and order. Pip follows the route with fewer obstructions, then the shorter distance. Changes in clearance can reverse the choice. The eyes show intention, the trail shows actual motion. Use the heat reserve, the water still present and the impulse still available to create pressure. Travel alone can restore heat.
 
@@ -144,7 +144,7 @@ Seeds are 83, 17 and 17. The drawings use the same initial art, rock seams, rope
 <details>
 <summary>Three Chimneys · measured routes and failures</summary>
 
-An isolated run of the current HeatEngine used the grid above, the existing room decoding rules, support checks, 24 initial and maximum heat and the present heat vocabulary. Record the minimum during the whole run as well as the amount at the exit. Times are simulation seconds. In the following table Transfer always draws from Hot. Reach defaults to Ahead.
+These historical measurements predate ordered passes. An isolated run of the earlier HeatEngine used the grid above, the existing room decoding rules, support checks, 24 initial and maximum heat and the present heat vocabulary. Record the minimum during the whole run as well as the amount at the exit. Times are simulation seconds. In the following table Transfer always draws from Hot. Reach defaults to Ahead.
 
 | Outcome | Program in order | Lowest heat | Exit heat | Seconds |
 |---|---|---:|---:|---:|

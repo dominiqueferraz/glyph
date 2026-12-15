@@ -220,6 +220,25 @@ class Rule {
   final HeatAction action;
 }
 
+/// One successful slot, recorded before later slots change the same cells.
+class GlyphCast {
+  GlyphCast(this.rule, this.donor, this.transfers);
+  final Rule rule;
+  final ThermalCell? donor;
+  // Signed from the selected cell's perspective. The donor is separate.
+  final Map<ThermalCell, int> transfers;
+  late final int amount = transfers.values.fold<int>(
+    0,
+    (sum, n) => sum + n.abs(),
+  );
+  int delta(ThermalCell cell) => cell == donor ? -amount : transfers[cell] ?? 0;
+  int get coreCost => switch (rule.action) {
+    HeatAction.give => amount,
+    HeatAction.take => -amount,
+    HeatAction.transfer => 0,
+  };
+}
+
 class Parcel {
   Parcel(
     this.id,
@@ -342,13 +361,13 @@ class HeatEngine {
   late List<ThermalCell> _loose = _unsupported();
   late List<_Leg> _legs = _plan(this);
   int _leg = 0;
-  int cursor = 0;
-  Rule? active;
+  final casts = <GlyphCast>[];
   // Keep the display aligned with the cast even if Pip changes cells mid-beat.
   (int, int)? nearbyCentre;
-  ThermalCell? donor;
   int glyphDelta(ThermalCell cell) =>
-      cell == donor ? -pulseCost : transfers[cell] ?? 0;
+      casts.fold(0, (sum, cast) => sum + cast.delta(cell));
+  int glyphActivity(ThermalCell cell) =>
+      casts.fold(0, (sum, cast) => sum + cast.delta(cell).abs());
   final particles = <Parcel>[];
   final mist = <Condensate>[];
   final impacts = <SurfaceImpact>[];
@@ -358,8 +377,6 @@ class HeatEngine {
   int evaporationHeat = 0;
   int get contactHeat => flows.fold(0, (sum, f) => sum + f.returned);
   final deposits = <(int, int), Deposit>{};
-  // Signed from the selected cell’s perspective. The donor is separate.
-  final transfers = <ThermalCell, int>{};
   int taken = 0;
   final _progress = ProgressMonitor();
   int _restSteps = 0, _quietBeats = 0;
@@ -380,12 +397,8 @@ class HeatEngine {
   double get spentHeat =>
       (startingHeat * quanta + recovered + contactHeat + taken - remaining) /
       quanta;
-  int get pulseCost => transfers.values.fold(0, (sum, n) => sum + n.abs());
-  int get coreCost => switch (active?.action) {
-    HeatAction.give => pulseCost,
-    HeatAction.take => -pulseCost,
-    _ => 0,
-  };
+  int get pulseCost => casts.fold(0, (sum, cast) => sum + cast.amount);
+  int get coreCost => casts.fold(0, (sum, cast) => sum + cast.coreCost);
   int tickCost = 0;
   Body? get obstacle =>
       _legs.skip(_leg).map((l) => l.barrier).whereType<Body>().firstOrNull;
@@ -551,13 +564,12 @@ class HeatEngine {
       (tx - x) * (tx - x) + (ty - y) * (ty - y);
 
   void _cast() {
-    transfers.clear();
-    active = null;
+    casts.clear();
     nearbyCentre = null;
-    donor = null;
-    for (var i = 0; i < program.length; i++) {
-      final index = (cursor + i) % program.length;
-      final rule = program[index];
+    // Resolve each slot once. Even matching must see the previous slot's
+    // changes to heat, material properties and the route ahead.
+    for (final rule in program) {
+      if (remaining == 0) break;
       final targets = _matches(rule);
       if (targets.isEmpty) continue;
       final source = rule.action == HeatAction.transfer
@@ -575,6 +587,7 @@ class HeatEngine {
       // every beat would let a depleted Pip survive on rounding alone.
       final base = pulse ~/ targets.length;
       final extra = pulse % targets.length;
+      final transfers = <ThermalCell, int>{};
       final bodyDeltas = <Body, int>{};
       for (final (index, cell) in targets.indexed) {
         final share = base + (index < extra ? 1 : 0);
@@ -590,7 +603,8 @@ class HeatEngine {
             cell.supplied -= delta;
         }
       }
-      final amount = pulseCost;
+      final cast = GlyphCast(rule, source, transfers);
+      final amount = cast.amount;
       switch (rule.action) {
         case HeatAction.give:
           remaining -= amount;
@@ -606,11 +620,8 @@ class HeatEngine {
           }
       }
       _applyHeat(bodyDeltas);
-      donor = source;
-      active = rule;
+      casts.add(cast);
       if (rule.reach == Spell.nearby) nearbyCentre = (x.floor(), y.floor());
-      cursor = (index + 1) % program.length;
-      return;
     }
   }
 
@@ -639,7 +650,7 @@ class HeatEngine {
 
   Outcome? _checkProgress() {
     final boundary = step % beat == 0;
-    if (boundary) _quietBeats = active == null ? _quietBeats + 1 : 0;
+    if (boundary) _quietBeats = casts.isEmpty ? _quietBeats + 1 : 0;
     final resting = speed == 0 && obstacle != null && !_movingMaterial;
     _restSteps = resting ? _restSteps + 1 : 0;
 
@@ -657,8 +668,8 @@ class HeatEngine {
     if (!boundary) return null;
     if (bodies.any((b) => b.evaporating)) _progress.clear();
     final failure = _progress.observe(
-      phase: cursor,
-      changed: active != null,
+      phase: 0, // Every pass starts at the first slot.
+      changed: casts.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),
         for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
@@ -720,6 +731,12 @@ class HeatEngine {
       ],
     );
     if (failure != null) {
+      // A whole sequence can now undo itself in one pass. Prefer the
+      // specific unreachable gate over a generic loop message.
+      if (obstacle != null && !_movingMaterial) {
+        final barrier = _lockedBarrier(repeating: true);
+        if (barrier != null) return _blocked(barrier);
+      }
       blockedBy = obstacle;
       stallReason = _reason(blockedBy);
     }

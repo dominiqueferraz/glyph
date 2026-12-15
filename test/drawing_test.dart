@@ -418,7 +418,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(painter().highlight, 0);
       expect(painter().strokeColor(painter().lines.last), paper);
-      expect(game(tester).active, isNull);
+      expect(game(tester).casts, isEmpty);
       expect(tester.widget<Chamber>(find.byType(Chamber)).highlight, 0);
       await tester.pumpAndSettle();
       expect(find.textContaining('couldn’t read'), findsOneWidget);
@@ -526,7 +526,7 @@ void main() {
       expect(invalid.marks.first.ink, all);
       while (invalid.outcome == null && invalid.step < 1000) {
         invalid.advance();
-        expect(invalid.active, isNull);
+        expect(invalid.casts, isEmpty);
       }
       expect(invalid.outcome, Outcome.stalled);
       expect(invalid.heat, 10);
@@ -630,11 +630,11 @@ void main() {
     Chamber chamber() => tester.widget<Chamber>(find.byType(Chamber));
     await tester.tap(find.byTooltip('Release Pip'));
     await tester.pump();
-    for (var i = 0; i < 80 && game(tester).active == null; i++) {
+    for (var i = 0; i < 80 && game(tester).casts.isEmpty; i++) {
       expect(chamber().highlight, 0);
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(game(tester).transfers.keys, [game(tester).fuel[1]]);
+    expect(game(tester).casts.single.transfers.keys, [game(tester).fuel[1]]);
     expect(chamber().highlight, greaterThan(0));
     await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();

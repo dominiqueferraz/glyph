@@ -22,7 +22,7 @@ The quantities below are proposed game units for the first trials. They preserve
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
 | Casting reach | Ahead uses 1.5 cells to the exposed face. Nearby covers a 3×3 square centred on Pip’s cell. | Targets require sight. Every source for Take and Transfer must be visible in Pip’s 3×3 on that beat, including with Ahead. |
-| Transfer rate | 20 heat units per second | Five ticks move up to 20 units. Both teaching rooms commit up to 4 per tick. |
+| Transfer rate | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
 
 Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
 
@@ -160,12 +160,12 @@ Released glass carries its heat and falls under gravity. Show its softening and 
 |---|---:|---|
 | Motion and contacts | 120 steps/s | Continuous bodies, collisions and forces |
 | Burning | Every 6 motion steps, 20/s | Advance lit timber and release ash and smoke |
-| Heat and glyph decision | Every 24 motion steps, 5/s | Conduct heat, warm condensate, scan and settle at most one pulse |
+| Heat and glyph decision | Every 24 motion steps, 5/s | Conduct heat, warm condensate, then settle each glyph in slot order |
 | Presentation | Each display frame | Interpolate poses, trails, light and sound from confirmed events |
 
 The [engine](../lib/engine.dart) starts at step zero. Move Pip, particles and fluids each step, then credit recovery up to capacity. Resolve any burn due and replan if the way opened. The first glyph decision is at step 24, 200 ms after release. Heat exchanged along shared edges and heat spent drying condensate are already reflected when that scan begins. After the step, test extinction, then escape, then whether the room has stalled or repeated.
 
-In both teaching rooms, resolve up to 4 heat at the boundary. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
+Each glyph can move up to 4 heat per pass. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
 
 ## Checks before balancing levels
 

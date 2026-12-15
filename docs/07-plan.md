@@ -14,7 +14,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 |---|---|---|---|
 | 1 | A timber gate and a flooded bend | First small mobile game loop | Is watching Pip make progress enjoyable? |
 | 2 | A sequence that can save or extinguish Pip | One reliable physical transfer | Can I predict the order? |
-| 3 | Two wet passages, joined glyphs, condensation and rain | A transferable heat budget and readable cursor | When should I channel heat and when should I store it? |
+| 3 | Two wet passages, joined glyphs, condensation and rain | A transferable heat budget and clear slot order | When should I channel heat and when should I store it? |
 | 4 | The entire Siphon and rewind | Predictable wet crossing | Can I diagnose a problem several steps upstream? |
 | 5 | Rebound, steam impulse and falling glass | Siphon recording and contact accounting | Can I influence movement without steering? |
 | 6 | Carrying water, drying moss and changing inertia | Working phases, contacts and momentum | Is transporting matter worth the burden? |
@@ -25,7 +25,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 **Trial entry** — [01 Kindling through 04 The Siphon](04-dungeons.md#01--kindling). Target a two-minute first session.
 
-**Playable now.** All four rooms use the same editor, heat budget rules and cyclic scan. Kindling and Thin Glass teach three strokes on blank paper. First Light adds a source. The Siphon combines two glyphs. Drawing, assembly, recovery, debug stepping, the returning water, wet films and falling glass arrived in the first playable build. Later milestones below describe experiments with that foundation. Read them as proposals. Changes to the rules still need approval.
+**Playable now.** All four rooms use the same editor, heat budget rules and left-to-right pass. Kindling and Thin Glass teach three strokes on blank paper. First Light adds a source. The Siphon combines two glyphs. Drawing, assembly, recovery, debug stepping, the returning water, wet films and falling glass arrived in the first playable build. Later milestones below describe experiments with that foundation. Read them as proposals. Changes to the rules still need approval.
 
 1. Release Pip with no mark in First Light. Check that the game explains the blocked timber and offers an edit before Pip moves.
 2. Try the Kindling glyph with both reaches. Check that Pip runs out of heat each time. Transfer from Hot with Ahead and follow one grain from the burning timber to its resting place. Change only the reach and check that Nearby draws from both wells in turn.
@@ -41,13 +41,13 @@ The eight builds below are a proposed order of work, with no release dates assum
 **Trial entry** — [05 Last Spark](04-dungeons.md#05--last-spark). Keep rooms 01–04 available.
 
 1. Add a finite geothermal reservoir with an exposed hot face. Use the existing Take action and Hot property to test local reach and core capacity.
-2. Reuse the four slots and cyclic scan from The Siphon. Make the next cursor visible. Permit swapping, removing and restoring a rule. Surface the most recent skip reason.
+2. Reuse the four slots and left-to-right pass from The Siphon. Show each successful transfer. Permit swapping, removing and restoring a rule. Surface the most recent skip reason.
 3. Extend pause-to-edit and debug stepping to support replay from the beginning with timed edits. Show when a change is pending and when it takes effect.
 4. Set up the simultaneous-match encounter. Show Pip trying to advance during both successful and failed scans.
 
-**Prove it.** Reverse the order and reproduce the two different outcomes. Confirm an all-skip scan costs one decision opportunity, a successful scan moves the cursor, and the full debit and credits settle on the same beat. A full core must leave the donor unchanged. Check multiple pause edits do not duplicate a pulse.
+**Prove it.** Reverse the order and reproduce the two different outcomes. Confirm every pass starts at the left, skips cost nothing and each debit and credit settles before the following slot. A full core must leave the donor unchanged. Check multiple pause edits do not duplicate a pulse.
 
-**Trial decision.** Ask the player which rule will run next before they step. If the answer is surprising, distinguish the next check from the last execution more clearly. Keep a single reading order.
+**Trial decision.** Ask the player which glyphs will act before they step. If the result surprises them, check whether they saw the effect of the first glyph on the second. Keep a single reading order.
 
 ## Build 3 · The returning water
 

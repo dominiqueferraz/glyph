@@ -175,7 +175,7 @@ String properties(Attempt run, Object item) {
       }
       if (item == Spell.empty) return '$glyphs\nNo instruction';
       return '$glyphs   ·   Reach ${item == Spell.nearby ? '3 × 3' : '1½ cells'}\n'
-          '${run.transfers.isEmpty ? 'No transfer' : run.transfers.entries.map((e) => '${nameOf(run, e.key).split(' ').first} ${_gain(e.value)}').join('   ')}';
+          '${run.casts.isEmpty ? 'No transfer' : run.casts.single.transfers.entries.map((e) => '${nameOf(run, e.key).split(' ').first} ${_gain(e.value)}').join('   ')}';
     default:
       throw ArgumentError.value(item);
   }

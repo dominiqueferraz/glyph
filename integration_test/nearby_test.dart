@@ -31,8 +31,8 @@ void main() {
         run.step < 1200) {
       run.advance();
     }
-    expect(run.transfers.keys, run.waters.take(2));
-    expect(run.donor, isNull);
+    expect(run.casts.single.transfers.keys, run.waters.take(2));
+    expect(run.casts.single.donor, isNull);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,

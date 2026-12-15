@@ -44,7 +44,7 @@ Try the rooms in pairs. Predict the first recipient and the route before releasi
 
 **About three minutes.** Fill both cells. Predict the first two actions. Pause and step a beat at a time, then try the opposite order. Return to an earlier room with an empty cell.
 
-- What is the difference between the highlighted cell and the cursor?
+- How did the first glyph change what the second could do?
 - Can you see why an instruction did nothing?
 - After a paused change, did you know when the new program would start?
 

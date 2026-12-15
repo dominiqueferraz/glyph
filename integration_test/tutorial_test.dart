@@ -114,10 +114,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(TutorialBubble), findsOneWidget);
       await capture('${level.name}-climb');
-      for (int i = 0; i < 300 && run.active == null; i++) {
+      for (int i = 0; i < 300 && run.casts.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 40));
       }
-      expect(run.active, isNotNull);
+      expect(run.casts, isNotEmpty);
       expect(find.textContaining('Pip →'), findsOneWidget);
       if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
         await tester.pump(const Duration(milliseconds: 80));
@@ -126,7 +126,7 @@ void main() {
         await File('${Directory.systemTemp.path}/glyph-$name.png')
             .writeAsBytes(bytes);
       }
-      while (run.active != null && run.outcome == null) {
+      while (run.casts.isNotEmpty && run.outcome == null) {
         await tester.pump(const Duration(milliseconds: 50));
       }
       await capture('${level.name}-reaction');

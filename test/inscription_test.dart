@@ -172,7 +172,7 @@ void main() {
     final used = <Rule>{};
     while (run.outcome == null && run.step < 30 * HeatEngine.hz) {
       run.advance();
-      if (run.active case final rule?) used.add(rule);
+      used.addAll(run.casts.map((c) => c.rule));
     }
     expect(used, containsAll(run.program));
     expect(run.outcome, Outcome.escaped);
@@ -189,7 +189,7 @@ void main() {
     ]);
     while (run.step < 1000 && run.outcome == null) {
       run.advance();
-      expect(run.active, isNull);
+      expect(run.casts, isEmpty);
     }
     expect(run.outcome, Outcome.stalled);
     expect(run.step, 0);
@@ -213,15 +213,15 @@ void main() {
         [liquid, invalid],
       ]) {
         final run = Attempt(Level.siphon, marks);
-        while (run.outcome == null && run.step < 900 && run.active == null) {
+        while (run.outcome == null && run.step < 900 && run.casts.isEmpty) {
           run.advance();
         }
         expect(
           run.program.single,
           same(run.instructions[marks.indexOf(liquid)]),
         );
-        expect(run.active, same(run.program.single));
-        expect(run.transfers, {
+        expect(run.casts.single.rule, same(run.program.single));
+        expect(run.casts.single.transfers, {
           run.waters[0]: 2 * quanta,
           run.waters[1]: 2 * quanta,
         });

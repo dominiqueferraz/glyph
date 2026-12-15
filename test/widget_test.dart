@@ -641,7 +641,7 @@ void main() {
       )),
       const Inscription.empty(),
     ]);
-    while (run.outcome == null && run.active == null && run.step < 1000) {
+    while (run.outcome == null && run.casts.isEmpty && run.step < 1000) {
       run.advance();
     }
     for (final lines in [true, false]) {
@@ -685,7 +685,9 @@ void main() {
           ? [run.fuel[1]]
           : [run.waters[1], run.panes.last];
       for (final target in targets) {
-        run.transfers[target] = quanta;
+        run.casts.add(
+          GlyphCast(Rule(target.property, Spell.ahead), null, {target: quanta}),
+        );
         target.received = quanta;
       }
       for (final (lines, debug) in [
@@ -831,7 +833,7 @@ void main() {
       for (var hit = 1; hit <= 5; hit++) {
         expect(glow(), greaterThan(.95));
         final run = game(tester);
-        expect(run.donor, same(run.sources.first));
+        expect(run.casts.single.donor, same(run.sources.first));
         expect(
           run.sources.first.supplied,
           run.fuel[1].received - run.fuel[1].conducted,
@@ -845,7 +847,7 @@ void main() {
         await tester.pump(Duration(microseconds: 40000 ~/ speed.quarters));
       }
       expect(glow(), 0);
-      expect(game(tester).active, isNull);
+      expect(game(tester).casts, isEmpty);
       expect(game(tester).heat, 10);
       await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();

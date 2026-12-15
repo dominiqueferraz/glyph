@@ -163,17 +163,17 @@ void main() {
         )),
         const Inscription.empty(),
       ]);
-      while (run.outcome == null && run.step < 1200 && run.active == null) {
+      while (run.outcome == null && run.step < 1200 && run.casts.isEmpty) {
         run.advance();
       }
       expect(run.nearbyCentre, (3, 6));
-      expect(run.transfers, {
+      expect(run.casts.single.transfers, {
         run.waters[0]: 2 * quanta,
         run.waters[1]: 2 * quanta,
       });
       expect(run.waters.last.received, 0);
       expect(run.sources.map((s) => s.remaining / quanta), [30, 30]);
-      expect(run.donor, isNull);
+      expect(run.casts.single.donor, isNull);
       expect(run.spentHeat, 4);
       for (var i = 0; i < HeatEngine.beat; i++) {
         run.advance();
@@ -183,7 +183,7 @@ void main() {
       expect(run.sources.last.conducted, 0);
       expect(run.waters.last.received, greaterThan(0));
       expect(run.waters.last.received, run.waters.last.conducted);
-      expect(run.transfers, isNot(contains(run.waters.last)));
+      expect(run.casts.single.transfers, isNot(contains(run.waters.last)));
       while (run.outcome == null &&
           run.step < 1200 &&
           run.waters.last.gap == 0) {
@@ -264,7 +264,7 @@ void main() {
         var separated = false;
         while (run.step < 30 * HeatEngine.hz && run.outcome == null) {
           run.advance();
-          if (run.active case final rule?) {
+          for (final rule in run.casts.map((c) => c.rule)) {
             if (sequence.lastOrNull != rule.target) sequence.add(rule.target);
           }
           for (final f in run.flows) {
@@ -360,7 +360,10 @@ void main() {
             for (final s in run.sources) {
               expect(s.remaining, inInclusiveRange(0, 30 * quanta));
             }
-            expect(run.pulseCost, lessThanOrEqualTo(4 * quanta));
+            expect(
+              run.casts.map((c) => c.amount),
+              everyElement(lessThanOrEqualTo(4 * quanta)),
+            );
             for (final b in run.waters.where((b) => b.spans(run.x))) {
               expect(run.y + HeatEngine.radius, lessThan(b.row + b.gap));
             }
@@ -474,7 +477,7 @@ void main() {
     expect(a.heat, 10);
     a.advance();
     expect(a.heat, 6);
-    expect(a.transfers, {a.fuel[1]: 4 * quanta});
+    expect(a.casts.single.transfers, {a.fuel[1]: 4 * quanta});
     final start = a.y;
     for (int i = 1; i < HeatEngine.beat; i++) {
       a.advance();
@@ -644,7 +647,7 @@ void main() {
       expect(run.sources.map((s) => (s.column, s.row)), [(1, 2), (3, 2)]);
       while (run.outcome == null && run.step < 16 * HeatEngine.hz) {
         run.advance();
-        if (run.donor case final donor?) donors.add(donor);
+        if (run.casts.firstOrNull?.donor case final donor?) donors.add(donor);
         if (run.step % HeatEngine.beat == 0) {
           checkBalance(run, initialEnergy: 142, initialMass: 126);
           // Each burning timber releases its own inspectable smoke and ash.

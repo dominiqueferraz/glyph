@@ -85,7 +85,7 @@ void main() {
       [const Rule(Property.meltable, Spell.ahead)],
     );
     beat(run);
-    expect(run.transfers.keys, [hot]);
+    expect(run.casts.single.transfers.keys, [hot]);
     expect(cold.received, greaterThan(0));
     expect(hot.receivedAt(0), 8 * quanta);
     expect(cold.receivedAt(0), 0);

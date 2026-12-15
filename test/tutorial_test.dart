@@ -103,7 +103,7 @@ void main() {
       await tester.tap(find.byTooltip('Release Pip'));
       await tester.pump();
       prompt('Ahead checks the next barrier');
-      for (var i = 0; i < 150 && run.active == null; i++) {
+      for (var i = 0; i < 150 && run.casts.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       final material = level == Level.kindling ? 'timber' : 'glass';
@@ -114,7 +114,7 @@ void main() {
       prompt('Pip → $material · 4 heat');
       await tester.tap(find.byTooltip('Resume'));
       await tester.pump();
-      for (var i = 0; i < 40 && run.active != null; i++) {
+      for (var i = 0; i < 40 && run.casts.isNotEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(run.reaction, isNotNull);
@@ -190,7 +190,28 @@ void main() {
     }
     expect(find.textContaining('Nearby shares'), findsOneWidget);
     await tap(find.byTooltip('Confirm spell'));
-    expect(find.text('One glyph acts per beat'), findsOneWidget);
+    expect(find.text('Pip tries glyphs from left to right'), findsOneWidget);
+  });
+
+  test('four successful slots all appear in pass order', () {
+    final run = Attempt(
+      Level.siphon,
+      List.filled(
+        4,
+        const Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.liquid,
+          reach: Spell.nearby,
+        )),
+      ),
+    );
+    while (run.casts.isEmpty && run.step < 1200 && run.outcome == null) {
+      run.advance();
+    }
+    expect(run.casts.map((cast) => cast.rule), run.program);
+    expect(run.pulseLesson.title, matches(r'Glyph 1 .*Glyph 2 '));
+    expect(run.pulseLesson.detail, matches(r'Glyph 3 .*Glyph 4 '));
   });
 
   test('Nearby explains a split, then the result of burning the gate', () {
@@ -202,10 +223,10 @@ void main() {
         reach: Spell.nearby,
       )),
     ]);
-    while (run.active == null && run.outcome == null && run.step < 1200) {
+    while (run.casts.isEmpty && run.outcome == null && run.step < 1200) {
       run.advance();
     }
-    expect(run.transfers, hasLength(3));
+    expect(run.casts.single.transfers, hasLength(3));
     expect(run.pulseLesson.title, contains('3 cells'));
     expect(run.pulseLesson.detail, contains('splits one pulse'));
     while (run.outcome == null && run.step < 3000) {
@@ -236,7 +257,7 @@ void main() {
       final events = <String>{};
       while (run.outcome == null && run.step < 30 * HeatEngine.hz) {
         run.advance();
-        if (run.step % HeatEngine.beat == 0 && run.active != null) {
+        if (run.step % HeatEngine.beat == 0 && run.casts.isNotEmpty) {
           events.add(run.pulseLesson.title);
         }
       }

@@ -121,24 +121,24 @@ Measurements use the water glyph first and 120 physics steps per second. Reversi
 
 Rooms 05–14 follow The Siphon. All have four slots. Tutorial bubbles stop here in both the chamber and the editor. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
 
-The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Pip. **Transfer** always uses Hot as the source here. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
+The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Pip. **Transfer** uses Hot as the source unless specified. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
 
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
-| 05 The Frozen Sill | 39 | Transfer to Meltable, give to Liquid. Descend to the lava first. | Give to Meltable, transfer to Liquid. Save heat for the climb. |
+| 05 The Frozen Sill | 39 | Transfer to Meltable, give to Liquid. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid. Save heat for the climb. |
 | 06 The Other Diamond | 39 | Give to Meltable, give to Flammable. Climb through the pane. | Transfer to Meltable Nearby, give to Flammable. Cross the thawed ice beneath the intact glass. |
 | 07 The Foundry | 34 | Give to Flammable, transfer to Meltable. The iron at the turn supplies the pane. | Transfer to Flammable, give to Meltable. Watch the two hot ends warm the cold iron between them. |
 | 08 Cold Shoulder | 38 | Transfer to Flammable, give to Meltable. Cross the upper gate beside the cold iron. | Change the first reach to Nearby. The left timber opens a shorter way around the iron. |
-| 09 The Long Fuse | 44 | Give to Flammable Nearby, transfer to Meltable, give to Meltable. Follow the fire past the lower pane. | Omit the first glyph. Pay for both panes and leave the rope intact. |
+| 09 The Long Fuse | 44 | Give to Flammable Nearby twice, give to Meltable. Follow the fire past the intact lower pane. | Transfer to Meltable, give to Meltable. Pay for both panes and leave the rope intact. |
 | 10 The Cistern | 55 | Give to Flammable, give to Meltable. Leave the timber between the pools intact. | Give to Flammable Nearby, give to Liquid, give to Meltable. Burning the rope floods the crossing. |
-| 11 The Thirsty Banks | 28 | Transfer to Liquid, give to Flammable. The damp bank can absorb less water than the dry one. | Give to Liquid, transfer to Liquid, give to Flammable. Pip shares the cost of boiling and has less heat at the timber. |
+| 11 The Thirsty Banks | 28 | Transfer to Liquid, give to Flammable. The damp bank can absorb less water than the dry one. | Transfer to Liquid, give to Liquid, give to Flammable. Pip shares the cost of boiling and has less heat at the timber. |
 | 12 The Firebreak | 15 | Transfer to Flammable Nearby, give to Flammable. Dry the link, then light the upper timber. | Transfer to Meltable, give to Flammable. Leave the moss wet. |
 | 13 The Heat Thief | 55 | Transfer to Meltable, give to Meltable. Drawing from the iron under Pip prevents the thaw. | Give to Meltable, give to Liquid. Let the flood spread across six cells and pay to get through it. |
-| 14 Three Chimneys | 32 | Transfer to Meltable Nearby, transfer to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Change only the final reach to Nearby. Pip doubles back to the left shaft after the rope catches. |
+| 14 Three Chimneys | 32 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Pip doubles back to the left shaft after the rope catches. |
 
-**Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Pip climbs while the ice is still solid. At 3.4 seconds the slag starts warming it. At 3.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Pip out of heat at the timber.
+**Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Pip climbs while the ice is still solid. At 2.4 seconds the slag starts warming it. At 2.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Pip out of heat at the timber.
 
-**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 48 heat instructions in every room of The Thaw. In Three Chimneys a further sweep of all 2,304 ordered pairs, including repeated instructions, gave 2,215 blocked runs, 87 extinctions and two loops. All three exits can be reached with three glyphs. For the left escape, drop the second instruction from the four-glyph example. Pip survives with less than one heat at the lowest point. For the middle escape, also change Give to Meltable from Ahead to Nearby. Leaving it on Ahead exhausts Pip’s heat. The playthroughs check each exit with both three and four glyphs.
+**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 48 heat instructions in every room of The Thaw. In Three Chimneys, a sweep of all 2,304 ordered pairs including repeats found no escape in 90 simulated seconds. There were 2,176 blocked runs, 87 extinctions and five loops. The remaining 36 were still running at that point. The playthroughs check all three exits with both three and four glyphs. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
 
 ## Earlier proposals
 
@@ -150,7 +150,7 @@ The following numbers belong to the original eight-build plan. The slot examples
 
 Use a short vertical passage with an unlit timber gate directly above Pip and the accessible face of a geothermal seam beside Pip. Both must be within reach at release and throughout the first six pulses. Keep the seam behind a rock face with only its mouth exposed. Give the exit enough space above the gate for a visible final climb.
 
-**Expected discovery.** Drawing first, then giving, keeps a reserve. Three pairs light the gate. Check that the first decision happens at release if the trial requires giving first to spend the last 4. A delay allows passive recovery and can save Pip. Watch whether the player can identify the starting cursor. After ignition the give rule skips. The exact finishing charge depends on the remaining time in reach.
+**Expected discovery.** Drawing first, then giving, keeps a reserve. Three pairs light the gate. Check that the first decision happens at release if the trial requires giving first to spend the last 4. A delay allows passive recovery and can save Pip. Check that the player can explain why Take cannot rescue Pip after a fatal Give. After ignition the give rule skips. The exact finishing charge depends on the remaining time in reach.
 
 **Second experiment.** Start empty, pause beside the gate, add only a draw, then add the give rule after charging. This escape counts. Compare it with a single uninterrupted program. Ensure a well-timed edit cannot cancel a debit that already occurred.
 

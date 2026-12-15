@@ -86,7 +86,7 @@ void main() {
       run.advance();
     }
     expect(run.step, 2 * HeatEngine.beat);
-    expect(run.transfers, isEmpty);
+    expect(run.casts, isEmpty);
     expect(run.outcome, isNull);
   });
 
@@ -101,7 +101,7 @@ void main() {
   for (final target in [Property.hot, Property.liquid]) {
     for (final reversed in [false, true]) {
       test(
-        'alternating Give and Take $target identifies locked glass, reversed=$reversed',
+        'ordered Give and Take $target identifies locked glass, reversed=$reversed',
         () {
           final take = mark(HeatAction.take, target);
           final run = play(reversed ? [take, give] : [give, take], 10);

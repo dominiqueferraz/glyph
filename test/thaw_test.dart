@@ -68,6 +68,36 @@ void main() {
   final heatFuel = transfer(Property.flammable),
       heatPane = transfer(Property.meltable);
   final split = transfer(Property.meltable, Spell.nearby);
+  const fromWater = Inscription.assembled((
+    action: HeatAction.transfer,
+    source: Property.liquid,
+    target: Property.meltable,
+    reach: Spell.ahead,
+  ));
+  test(
+    'reversing the Frozen Sill slots delays heating the new water by one pass',
+    () {
+      int firstWaterHeat(List<Inscription> marks) {
+        final run = Attempt(Level.frozenSill, marks);
+        final ice = run.bodies.singleWhere((cell) => cell.meltsToWater);
+        while (run.outcome == null && run.step < 5 * HeatEngine.hz) {
+          run.advance();
+          if (run.step % HeatEngine.beat != 0) continue;
+          if (run.casts.any((c) => c.rule.target == Property.liquid)) {
+            expect(run.casts.last.transfers, {ice: 4 * quanta});
+            expect(ice.property, Property.liquid);
+            return run.step;
+          }
+        }
+        fail('No water heated');
+      }
+
+      final forward = firstWaterHeat([heatPane, boil]);
+      final reverse = firstWaterHeat([boil, heatPane]);
+      expect(reverse, forward + HeatEngine.beat);
+    },
+  );
+
   // Each entry records a required waypoint and an independent program.
   final routes = <Level, List<(int, int, List<Inscription>)>>{
     Level.frozenSill: [
@@ -87,7 +117,7 @@ void main() {
       (1, 6, [transfer(Property.flammable, Spell.nearby), melt]),
     ],
     Level.longFuse: [
-      (2, 5, [spread, heatPane, melt]),
+      (2, 5, [spread, spread, melt]),
       (3, 4, [heatPane, melt]),
     ],
     Level.cistern: [
@@ -96,7 +126,7 @@ void main() {
     ],
     Level.thirstyBanks: [
       (2, 6, [transfer(Property.liquid), burn]),
-      (2, 6, [boil, transfer(Property.liquid), burn]),
+      (2, 6, [transfer(Property.liquid), boil, burn]),
     ],
     Level.firebreak: [
       (2, 5, [transfer(Property.flammable, Spell.nearby), burn]),
@@ -107,7 +137,7 @@ void main() {
       (4, 6, [melt, boil]),
     ],
     Level.threeChimneys: [
-      (2, 0, [split, heatPane, melt, burn]),
+      (2, 0, [split, fromWater, melt, burn]),
       (0, 0, [split, heatPane, melt, spread]),
       (4, 0, [heatPane, heatPane, melt, burn]),
       (0, 0, [split, melt, spread]),
@@ -116,7 +146,7 @@ void main() {
     ],
   };
   test('ash settles on the ice, then falls again when the ice thaws', () {
-    final run = Attempt(Level.threeChimneys, [split, heatPane, melt, burn]);
+    final run = Attempt(Level.threeChimneys, [split, fromWater, melt, burn]);
     final grains = [
       for (var i = 0; i < 3; i++)
         Parcel(
@@ -191,9 +221,11 @@ void main() {
             isTrue,
             reason: 'ash at ${run.deposits.keys} on step ${run.step}',
           );
-          if (run.donor case final source?) donors.add(source);
-          if (run.active case final rule?) used.add(rule);
-          if (run.active?.target == Property.liquid) liquidCasts++;
+          for (final cast in run.casts) {
+            if (cast.donor case final source?) donors.add(source);
+            used.add(cast.rule);
+            if (cast.rule.target == Property.liquid) liquidCasts++;
+          }
           final (currentEnergy, currentMass) = totals(run);
           expect(
             currentMass,

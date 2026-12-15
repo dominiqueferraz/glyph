@@ -3,7 +3,7 @@ import 'package:glyph/shaft.dart';
 
 void main() {
   // Exercise the real inscription compiler, including blank slots, equal
-  // slots and both cursor orders. Durations are regression bounds for the
+  // slots and both slot orders. Durations are regression bounds for the
   // authored rooms, never a timeout in the game.
   final choices = [
     const Inscription.empty(),
@@ -37,7 +37,7 @@ void main() {
           var everCast = false;
           while (run.outcome == null && run.step < 70 * HeatEngine.hz) {
             run.advance();
-            everCast |= run.active != null;
+            everCast |= run.casts.isNotEmpty;
           }
           final give = run.program
               .where((r) => r.action == HeatAction.give)

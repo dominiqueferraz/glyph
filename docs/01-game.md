@@ -40,7 +40,7 @@ A glyph describes a transfer between matching properties. A cell address, a mate
 ## A run
 
 1. **Look.** The world waits. The exit, Pip, obvious obstacles and initial heading are visible. In debug mode, inspect a material to see its current properties.
-2. **Prepare.** Choose or edit a short sequence. The actual recipients depend on reach and the state of the room at each beat. Empty slots are legal. An empty program on a blocked route opens the edit prompt immediately.
+2. **Prepare.** Choose or edit a short sequence. Pip tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. An empty program on a blocked route opens the edit prompt immediately.
 3. **Release.** Check the first barrier. If it can open, the room begins advancing. Pip tries to escape from the first instant, even while casting. The player may watch at normal or reduced speed.
 4. **Intervene through rules.** Opening a slot pauses the room. Cancel to keep the current attempt or confirm a change to restart it. Retry keeps the glyphs. Applying an edit mid-run is a later proposal.
 5. **Understand the outcome.** Preserve the final state. Offer a short factual explanation and the last causal event. Retry with the current sequence, inspect the attempt, or continue after an escape.

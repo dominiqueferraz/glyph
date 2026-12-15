@@ -125,7 +125,7 @@ class _RoomState extends State<Room>
 
   void advance() {
     a.advance();
-    if (a.step % HeatEngine.beat == 0 && a.active != null) {
+    if (a.step % HeatEngine.beat == 0 && a.casts.isNotEmpty) {
       if (a.level.guided) lastPulse = a.pulseLesson;
       lastPulseStep = a.step;
       final reduced = MediaQuery.disableAnimationsOf(context);
@@ -137,7 +137,7 @@ class _RoomState extends State<Room>
   }
 
   double get highlight {
-    if (editing != null || a.active == null || flash.value == 0) return 0;
+    if (editing != null || a.casts.isEmpty || flash.value == 0) return 0;
     if (MediaQuery.disableAnimationsOf(context)) return 1;
     return Curves.easeInOut.transform(flash.value);
   }
@@ -517,7 +517,7 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget glyphSlot(int index, Inscription mark, bool active) => Semantics(
+  Widget glyphSlot(int index, Inscription mark, GlyphCast? cast) => Semantics(
     button: true,
     label: 'Edit glyph ${index + 1}. ${mark.label}',
     child: InkWell(
@@ -535,28 +535,28 @@ class _RoomState extends State<Room>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   boxShadow: [
-                    if (active && highlight > 0)
+                    if (cast != null && highlight > 0)
                       BoxShadow(
                         color: amber.withValues(alpha: .20 * highlight),
                         blurRadius: 10,
                       ),
                   ],
                 ),
-                child: thumbnail(mark, active ? highlight : 0),
+                child: thumbnail(mark, cast != null ? highlight : 0),
               ),
               const SizedBox(height: 3),
-              if (active && widget.settings.debug)
+              if (cast != null && widget.settings.debug)
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: pulse(
                       a.step ~/ HeatEngine.beat,
                       Text(
-                        '${a.coreCost < 0
+                        '${cast.coreCost < 0
                             ? '+'
-                            : a.donor == null
+                            : cast.donor == null
                             ? '−'
-                            : '→'}${amount(a.pulseCost / quanta)}',
+                            : '→'}${amount(cast.amount / quanta)}',
                         style: const TextStyle(
                           color: amber,
                           fontSize: 13,
@@ -585,7 +585,7 @@ class _RoomState extends State<Room>
     if (!a.level.guided) return null;
     if (editing != null || selected != null || a.outcome != null) return null;
     if (a.step == 0 && !playing) return a.ready;
-    if (a.active != null) return lastPulse ?? a.pulseLesson;
+    if (a.casts.isNotEmpty) return lastPulse ?? a.pulseLesson;
     // Hold short casts long enough to read, then follow the next obstacle.
     if (a.reaction case final effect?) return effect;
     if (lastPulse != null && a.step - lastPulseStep < HeatEngine.hz * 2) {
@@ -598,7 +598,7 @@ class _RoomState extends State<Room>
     final width = a.marks.length == 1 ? 48.0 : ControlBand.cellWidth(context);
     Widget control(Widget child) =>
         SizedBox.square(dimension: width, child: child);
-    final active = a.transfers.isNotEmpty && (a.outcome == null || finishing);
+    final showCasts = a.outcome == null || finishing;
     final status = a.outcome == Outcome.escaped
         ? 'Pip escaped.'
         : a.explanation ?? '';
@@ -630,7 +630,11 @@ class _RoomState extends State<Room>
               glyphSlot(
                 index,
                 mark,
-                active && a.active == a.instructions[index],
+                showCasts
+                    ? a.casts
+                          .where((c) => c.rule == a.instructions[index])
+                          .firstOrNull
+                    : null,
               ),
           ], frame: _GlyphBrackets(a.marks.length)),
           Align(

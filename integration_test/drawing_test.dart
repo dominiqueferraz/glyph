@@ -200,7 +200,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(ink(slot).highlight, 0);
-    expect(room().attempt.active, isNull);
+    expect(room().attempt.casts, isEmpty);
     await tester.pumpAndSettle();
     expect(find.textContaining('couldn’t read'), findsOneWidget);
     await tap(find.text('Edit glyph'));
@@ -265,9 +265,9 @@ void main() {
       expect(room().highlight, greaterThan(0));
       expect(ink(slot).highlight, room().highlight);
       final run = room().attempt;
-      expect(run.transfers.keys, [run.fuel[1]]);
+      expect(run.casts.single.transfers.keys, [run.fuel[1]]);
       final middle = run.fuel[1];
-      expect(run.transfers[middle], 4 * quanta);
+      expect(run.casts.single.transfers[middle], 4 * quanta);
       expect(middle.received - middle.conducted, hit * 4 * quanta);
       expect(
         run.fuel.fold<int>(0, (sum, b) => sum + b.received),

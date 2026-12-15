@@ -104,7 +104,7 @@ These diagrams spell the outlines out in words for legibility. On the phone, eac
 |---|---|---|
 | Only a vent is near | Pip charges and can carry heat away. | The pair skips because no recipient matches. |
 | Only a liquid is near | Pip can spend its own heat, down to extinction. | The pair skips because no donor matches. |
-| Both stay near for one second, Pip starts half full, draw first | Three draw pulses and two give pulses. The pool receives 8 and Pip gains 4 net. | Five pulses pass 20 directly. Pip's core is unchanged by the spell. |
+| Both stay near for one second, Pip starts half full, draw first | Five draws and five gives. The pool receives 20 and Pip’s heat stays level. | Five pulses pass 20 directly. Pip's core is unchanged by the spell. |
 | A wall comes between Pip and the vent | Stored energy is still available for the next instruction. | The active channel breaks. Any undelivered heat stays at the source. |
 | Pip's core is already full | Drawing skips. Giving may create room for the next draw. | The channel still works because it needs no storage. |
 
@@ -120,7 +120,7 @@ The one-second comparison assumes uninterrupted full pulses, a sufficiently larg
 
 ## Build a spell out of cells
 
-Cells run in displayed order, left to right, then wrap. In the [compact phone controls](05-mobile.md#control-study--first-light-and-the-siphon), a small diamond under a mark shows where the next check begins. A filled mark shows the instruction that actually did work. A joined pair lights at both ends together. Do not draw a wiring puzzle on top of the reading order.
+Each pass runs left to right. Each successful mark lights up in the [compact phone controls](05-mobile.md#control-study--first-light-and-the-siphon). A joined pair lights at both ends together. Do not draw a wiring puzzle on top of the reading order.
 
 ### Choosing reach in The Siphon
 
@@ -136,7 +136,7 @@ Give each mark an arch or a circle. The arch selects the next obstruction. The c
 | 2 | Wave · Liquid · Ahead | The pool obstructs the intended passage. | A continuous gap has opened or the pool is out of reach. |
 | 3 | Wave · Brittle solid · Ahead | The glass is the next obstruction. | The pane loses the qualifying structure or a clear route opens. |
 
-At the vent the player may see **1, 1, 1**. The cursor still begins after cell 1 each time. Cells 2 and 3 are being checked and skipped. Where the vent and pool overlap the visible sequence can become **2, 1, 2, 1**. Around the corner only 2 acts. On the climb the whole sequence can go quiet. Near the pane 3 acts repeatedly.
+At the vent only **1** acts while Pip has room. Where the vent and pool overlap, **1** can draw and **2** can give in the same pass. Around the corner only 2 acts. On the climb the whole sequence can go quiet. Near the pane 3 acts repeatedly.
 
 If cell 1 also matches hot mist, the same rule may harvest heat the player just spent. That changes the plume's energy and can encourage earlier condensation. Narrowing the donor to a hot solid face avoids that interaction if the vent surface qualifies. A third option is to join 1 and 2, leaving a slot free but losing the ability to store heat at the vent. The geometry determines which trade is worthwhile.
 

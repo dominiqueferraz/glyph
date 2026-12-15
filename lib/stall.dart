@@ -70,7 +70,7 @@ extension _Stalls on HeatEngine {
         source.column <= target.column + target.width - 1 + span;
   }
 
-  Body? _lockedBarrier() {
+  Body? _lockedBarrier({bool repeating = false}) {
     final warm = <ThermalCell>{
       for (final c in _cells)
         if (c.heat > 0 || c is Body && c.bedHeat > 0) c,
@@ -220,9 +220,12 @@ extension _Stalls on HeatEngine {
     // Prefer the current barrier. Give visible progress time to develop
     // before identifying a later gate that every route must cross.
     if (locked.contains(obstacle)) return obstacle;
-    if (_restSteps < 2 * HeatEngine.beat ||
-        obstacle!.basin.any((b) => b.evaporating)) {
-      return null;
+    // A Take can reclaim the heat just given to the pool. Traces of
+    // evaporation can continue for a long time without unlocking the gate.
+    if (!repeating) {
+      if (_restSteps < 2 * HeatEngine.beat) return null;
+      final taking = casts.any((c) => c.rule.action == HeatAction.take);
+      if (!taking && pool.basin.any((b) => b.evaporating)) return null;
     }
     // A disconnected cell may have the same property as a real gate.
     // Report the first unavoidable obstruction on the intended route.

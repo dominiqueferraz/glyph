@@ -82,9 +82,9 @@ class _ChamberState extends State<Chamber> {
       _glows.clear();
       return;
     }
-    if (a.active == null || _lastCast == step) return;
+    if (a.casts.isEmpty || _lastCast == step) return;
     _lastCast = step;
-    for (final entry in a.transfers.entries) {
+    for (final entry in a.casts.expand((cast) => cast.transfers.entries)) {
       final cell = entry.key;
       final toPip = entry.value < 0;
       final surface = cell is Body && cell.property == Property.liquid
@@ -140,14 +140,12 @@ class _ChamberState extends State<Chamber> {
         rect: Rect.fromCenter(center: centre, width: size, height: size),
         child: Semantics(
           label: nameOf(a, item),
-          value: widget.showLines && !widget.editing && phase < 1
-              ? a.transfers.containsKey(item)
-                    ? a.transfers[item]! < 0
-                          ? 'Supplying heat'
-                          : 'Receiving heat'
-                    : a.donor == item
-                    ? 'Supplying heat'
-                    : null
+          value:
+              widget.showLines &&
+                  !widget.editing &&
+                  phase < 1 &&
+                  item is ThermalCell
+              ? heatRole(item)
               : null,
           button: widget.selected != null,
           child: GestureDetector(
@@ -158,8 +156,16 @@ class _ChamberState extends State<Chamber> {
         ),
       );
 
+  String? heatRole(ThermalCell cell) {
+    final activity = a.glyphActivity(cell);
+    if (activity == 0) return null;
+    final delta = a.glyphDelta(cell);
+    if (delta.abs() < activity) return 'Receiving and supplying heat';
+    return delta < 0 ? 'Supplying heat' : 'Receiving heat';
+  }
+
   BoxDecoration matchGlow(ThermalCell cell) {
-    final strength = widget.highlight * _power(a.glyphDelta(cell));
+    final strength = widget.highlight * _power(a.glyphActivity(cell));
     return BoxDecoration(
       color: amber.withValues(alpha: .08 * strength),
       borderRadius: BorderRadius.circular(5),
@@ -182,7 +188,7 @@ class _ChamberState extends State<Chamber> {
         ? timberArt[(b.column - 1) % timberArt.length]
         : 'concepts/sprites';
     final sprite = material == Appearance.timber ? 'wood' : material.name;
-    final active = !widget.editing && a.glyphDelta(b) != 0 && phase < 1;
+    final active = !widget.editing && a.glyphActivity(b) != 0 && phase < 1;
     Widget draw(Widget sprite) => material == Appearance.rope
         ? ropeCell(
             a.grid,
@@ -269,7 +275,7 @@ class _ChamberState extends State<Chamber> {
     final size = v.cell;
     final time = motion ? motionStep(a, widget.blend) / HeatEngine.hz : 0.0;
     for (final (index, source) in room.sources.indexed) {
-      final active = a.glyphDelta(source) != 0 && phase < 1;
+      final active = a.glyphActivity(source) != 0 && phase < 1;
       final cooled = 1 - source.remainingAt(phase) / source.supply;
       yield object(
         v.position(source.column + .5, source.top + .5),
@@ -310,7 +316,7 @@ class _ChamberState extends State<Chamber> {
       );
     }
     for (final MapEntry(key: pool, value: water) in waters.entries) {
-      final active = a.glyphDelta(pool) != 0 && phase < 1;
+      final active = a.glyphActivity(pool) != 0 && phase < 1;
       yield object(
         v.position(pool.column + .5, pool.row + .5),
         size,
@@ -333,7 +339,7 @@ class _ChamberState extends State<Chamber> {
       );
     }
     for (final pane in room.panes) {
-      final active = a.glyphDelta(pane) != 0 && phase < 1;
+      final active = a.glyphActivity(pane) != 0 && phase < 1;
       final softness = pane.softnessAt(phase);
       if (softness >= 1) continue;
       final warmth = (pane.receivedAt(phase) / math.max(1, pane.warmup)).clamp(
@@ -745,7 +751,11 @@ class _Effects extends CustomPainter {
         pen,
       );
     }
-    for (final b in a.transfers.keys) {
+    for (final b
+        in a.casts
+            .where((cast) => cast.rule.reach == Spell.nearby)
+            .expand((cast) => cast.transfers.keys)
+            .toSet()) {
       final rect = Rect.fromCenter(
         center: view.position(b.column + .5, b.top + .5),
         width: cell,
@@ -821,66 +831,71 @@ class _Effects extends CustomPainter {
       cell.column + cell.width / 2,
       cell.bottom - (waters[cell]?.depth ?? (cell is HeatSource ? 1.0 : .15)),
     );
-    for (final b in a.transfers.keys) {
+    for (final cast in a.casts) {
       if (!showLines || phase >= 1) break;
-      final power = _power(a.transfers[b]!);
-      final water = waters[b];
-      final end = contact(b);
-      final progress = Curves.easeInOut.transform(phase);
-      final donor = a.donor;
-      final origin = donor == null ? pip : contact(donor);
-      final line = Path()..moveTo(origin.dx, origin.dy);
-      final Offset pulse;
-      if (donor != null) {
-        canvas.drawCircle(
-          origin,
-          4,
-          paint
-            ..style = PaintingStyle.fill
-            ..color = amber,
-        );
-        canvas.drawCircle(origin, 2, paint..color = paper);
-      }
-      if (donor is HeatSource && water != null && a.level == Level.siphon) {
-        // Cross the rim above the entry cell, then follow the open gap
-        // beneath the pillar to each actual recipient.
-        final entry = v.position(a.waters.first.column + .5, b.row.toDouble());
-        final crest = Offset(entry.dx, origin.dy - v.cell);
-        line.quadraticBezierTo(crest.dx, crest.dy, entry.dx, entry.dy);
-        if (end.dx > entry.dx) {
-          final gap = 1 - water.depth;
-          final level = entry.dy + gap * v.cell * .45;
-          line
-            ..lineTo(entry.dx, level)
-            ..lineTo(end.dx, level);
+      for (final b in cast.transfers.keys) {
+        final power = _power(cast.transfers[b]!);
+        final water = waters[b];
+        final end = contact(b);
+        final progress = Curves.easeInOut.transform(phase);
+        final donor = cast.donor;
+        final origin = donor == null ? pip : contact(donor);
+        final line = Path()..moveTo(origin.dx, origin.dy);
+        final Offset pulse;
+        if (donor != null) {
+          canvas.drawCircle(
+            origin,
+            4,
+            paint
+              ..style = PaintingStyle.fill
+              ..color = amber,
+          );
+          canvas.drawCircle(origin, 2, paint..color = paper);
         }
-        line.lineTo(end.dx, end.dy);
-        final path = line.computeMetrics().first;
-        pulse =
-            path.getTangentForOffset(path.length * progress)?.position ?? end;
-      } else {
-        line.lineTo(end.dx, end.dy);
-        pulse = Offset.lerp(
-          origin,
+        if (donor is HeatSource && water != null && a.level == Level.siphon) {
+          // Cross the rim above the entry cell, then follow the open gap
+          // beneath the pillar to each actual recipient.
+          final entry = v.position(
+            a.waters.first.column + .5,
+            b.row.toDouble(),
+          );
+          final crest = Offset(entry.dx, origin.dy - v.cell);
+          line.quadraticBezierTo(crest.dx, crest.dy, entry.dx, entry.dy);
+          if (end.dx > entry.dx) {
+            final gap = 1 - water.depth;
+            final level = entry.dy + gap * v.cell * .45;
+            line
+              ..lineTo(entry.dx, level)
+              ..lineTo(end.dx, level);
+          }
+          line.lineTo(end.dx, end.dy);
+          final path = line.computeMetrics().first;
+          pulse =
+              path.getTangentForOffset(path.length * progress)?.position ?? end;
+        } else {
+          line.lineTo(end.dx, end.dy);
+          pulse = Offset.lerp(
+            origin,
+            end,
+            cast.transfers[b]! < 0 ? 1 - progress : progress,
+          )!;
+        }
+        canvas.drawPath(
+          line,
+          paint
+            ..style = PaintingStyle.stroke
+            ..color = amber.withValues(alpha: .82 * power)
+            ..strokeWidth = (1 + 1.1 * power) * (1 - .55 * phase),
+        );
+        canvas.drawCircle(
           end,
-          a.transfers[b]! < 0 ? 1 - progress : progress,
-        )!;
+          1.8 + 2 * power,
+          paint..style = PaintingStyle.fill,
+        );
+        canvas.drawCircle(end, 1.1 + 1.6 * power, paint..color = paper);
+        canvas.drawCircle(pulse, 1.2 + 2 * power, paint..color = amber);
+        canvas.drawCircle(pulse, 1.6 * power, paint..color = paper);
       }
-      canvas.drawPath(
-        line,
-        paint
-          ..style = PaintingStyle.stroke
-          ..color = amber.withValues(alpha: .82 * power)
-          ..strokeWidth = (1 + 1.1 * power) * (1 - .55 * phase),
-      );
-      canvas.drawCircle(
-        end,
-        1.8 + 2 * power,
-        paint..style = PaintingStyle.fill,
-      );
-      canvas.drawCircle(end, 1.1 + 1.6 * power, paint..color = paper);
-      canvas.drawCircle(pulse, 1.2 + 2 * power, paint..color = amber);
-      canvas.drawCircle(pulse, 1.6 * power, paint..color = paper);
     }
     for (final p in a.particles) {
       final point = _parcel(v, p, blend);

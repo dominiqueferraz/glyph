@@ -166,7 +166,7 @@ void main() {
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));
     await until(656);
-    expect(room().donor, same(room().sources.first));
+    expect(room().casts.single.donor, same(room().sources.first));
     expect(room().heat, 10);
     await capture('heat');
     await until(750);
@@ -321,8 +321,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 25));
     }
     expect(run.nearbyCentre, (2, 1));
-    expect(run.donor, same(run.sources.first));
-    expect(run.transfers.keys, run.fuel);
+    expect(run.casts.single.donor, same(run.sources.first));
+    expect(run.casts.single.transfers.keys, run.fuel);
     await capture('local-split');
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.escaped);

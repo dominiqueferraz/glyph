@@ -38,7 +38,7 @@ void main() {
     while (run.step < HeatEngine.beat) {
       run.advance();
     }
-    expect(run.transfers, isEmpty);
+    expect(run.casts, isEmpty);
     expect(pane.received, 0);
     expect(run.hasProperty(pane, Property.wet), isFalse);
     expect(run.hasProperty(pane, Property.meltable), isTrue);

@@ -83,8 +83,8 @@ extension RunLesson on Attempt {
     }
     if (program.length > 1) {
       return (
-        title: 'One glyph acts per beat',
-        detail: 'The next beat starts at the next glyph.',
+        title: 'Pip tries glyphs from left to right',
+        detail: 'Each glyph sees earlier changes.',
       );
     }
     if (level == Level.siphon) {
@@ -111,8 +111,8 @@ extension RunLesson on Attempt {
     }
     if (program.length > 1) {
       return (
-        title: 'Pip checks each glyph in turn',
-        detail: 'The first match acts. Skips cost no heat.',
+        title: 'Pip keeps checking from left to right',
+        detail: 'If a glyph can’t act, Pip skips it for free.',
       );
     }
     final rule = program.firstOrNull;
@@ -178,24 +178,23 @@ extension RunLesson on Attempt {
   // Capture the event on the beat, before the next scan clears transfers.
   // Keep the explanation readable through the reaction and the climb.
   Prompt get pulseLesson {
-    final rule = active!;
-    final slot = instructions.indexOf(rule) + 1;
-    final prefix = program.length > 1 ? 'Glyph $slot · ' : '';
-    final first = transfers.keys.first;
-    final split = transfers.length > 1;
-    final cells = split
-        ? '${transfers.length} cells'
-        : first is Body &&
-              first.meltsToWater &&
-              rule.target == Property.meltable
-        ? 'ice'
-        : material(first);
-    final heat = amount(pulseCost / quanta);
-    final title = switch (rule.action) {
-      HeatAction.give => 'Pip → $cells · $heat heat',
-      HeatAction.take => '$cells → Pip · $heat heat',
-      HeatAction.transfer => '${material(donor!)} → $cells · $heat heat',
-    };
+    if (casts.length > 2) {
+      String row(Iterable<GlyphCast> group) => group
+          .map((cast) {
+            final slot = instructions.indexOf(cast.rule) + 1;
+            return 'Glyph $slot · ${amount(cast.amount / quanta)} heat';
+          })
+          .join('   ');
+      return (title: row(casts.take(2)), detail: row(casts.skip(2)));
+    }
+    if (casts.length == 2) {
+      return (title: _summary(casts.first), detail: _summary(casts.last));
+    }
+    final cast = casts.single;
+    final rule = cast.rule;
+    final first = cast.transfers.keys.first;
+    final split = cast.transfers.length > 1;
+    final title = _summary(cast);
     final detail = switch (first) {
       _ when rule.action == HeatAction.take =>
         'Pip refills by cooling the target.',
@@ -224,6 +223,29 @@ extension RunLesson on Attempt {
       Body() =>
         '${amount(first.received / quanta)} of ${first.heatLimit ~/ quanta} heat to ${first.property == Property.flammable ? "ignite" : "melt"}.',
     };
-    return (title: '$prefix$title', detail: detail);
+    return (title: title, detail: detail);
+  }
+
+  String _summary(GlyphCast cast) {
+    final rule = cast.rule;
+    final transfers = cast.transfers;
+    final slot = instructions.indexOf(rule) + 1;
+    final prefix = program.length > 1 ? 'Glyph $slot · ' : '';
+    final first = transfers.keys.first;
+    final split = transfers.length > 1;
+    final cells = split
+        ? '${transfers.length} cells'
+        : first is Body &&
+              first.meltsToWater &&
+              rule.target == Property.meltable
+        ? 'ice'
+        : material(first);
+    final heat = amount(cast.amount / quanta);
+    final title = switch (rule.action) {
+      HeatAction.give => 'Pip → $cells · $heat heat',
+      HeatAction.take => '$cells → Pip · $heat heat',
+      HeatAction.transfer => '${material(cast.donor!)} → $cells · $heat heat',
+    };
+    return '$prefix$title';
   }
 }

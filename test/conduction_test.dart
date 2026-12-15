@@ -95,7 +95,7 @@ void main() {
     final left = water(1), right = water(2);
     final run = sealedRoom([left, right], [lava]);
     beat(run);
-    expect(run.transfers, isEmpty);
+    expect(run.casts, isEmpty);
     expect(lava.supplied, 0);
     expect(lava.remaining, 28 * quanta);
     expect(left.heat, 2 * quanta);

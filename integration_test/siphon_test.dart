@@ -177,7 +177,7 @@ void main() {
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));
     await until(725);
-    expect(run().transfers.keys, run().fuel);
+    expect(run().casts.single.transfers.keys, run().fuel);
     await capture('nearby');
     await finish(Outcome.extinguished);
   });

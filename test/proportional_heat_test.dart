@@ -70,7 +70,7 @@ void main() {
       final edge = run.panes.first;
       while (run.outcome == null && run.step < HeatEngine.hz * 32) {
         run.advance();
-        expect(run.transfers.containsKey(edge), isFalse);
+        expect(run.casts.any((c) => c.transfers.containsKey(edge)), isFalse);
       }
       expect(run.outcome, Outcome.escaped);
       expect(edge.received, edge.conducted);
