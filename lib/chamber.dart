@@ -35,6 +35,7 @@ class Chamber extends StatefulWidget {
     this.selected,
     this.ending = kAlwaysCompleteAnimation,
     this.editing = false,
+    this.stars,
   });
   final Attempt attempt;
   final double highlight;
@@ -46,6 +47,13 @@ class Chamber extends StatefulWidget {
   final Object? selected;
   final ValueChanged<Object> onSelect;
   final bool editing;
+  final Widget? stars;
+
+  static Rect starBounds(Size size, Level level, double safeRight) {
+    final width = level.starCount == 1 ? 48.0 : 82.0;
+    return Rect.fromLTWH(size.width - safeRight - 6 - width, 0, width, 48);
+  }
+
   @override
   State<Chamber> createState() => _ChamberState();
 }
@@ -525,7 +533,16 @@ class _ChamberState extends State<Chamber> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final view = ChamberView(box.biggest, a.grid);
+      final corner = Chamber.starBounds(
+        box.biggest,
+        a.level,
+        MediaQuery.paddingOf(context).right,
+      );
+      // Frame the first attempt and every replay identically.
+      final view = ChamberView(
+        box.biggest,
+        a.grid,
+      ).clearCorner(box.biggest, cave, corner.inflate(3));
       final waters = {for (final b in a.waters) b: poolPainter(b)};
       final below = waters.keys
           .where((b) => b.column == a.x.floor())
@@ -721,6 +738,40 @@ class _ChamberState extends State<Chamber> {
             for (final f in a.flows)
               for (final rect in flowTargets(view, f))
                 object(rect.center, rect.width, f.parent, const SizedBox()),
+            if (widget.stars != null &&
+                !widget.editing &&
+                widget.selected == null &&
+                !escaped)
+              if (a.level.starTarget case (final col, final row, final label))
+                Positioned.fromRect(
+                  rect: Rect.fromCenter(
+                    center: view.position(col + .5, row + .5),
+                    width: size * .86,
+                    height: size * .86,
+                  ),
+                  child: IgnorePointer(
+                    child: Semantics(
+                      label: 'Star target, $label',
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: amber, width: 1.5),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Align(
+                          alignment: Alignment.topRight,
+                          child: Icon(
+                            Icons.star_rounded,
+                            color: amber,
+                            size: size * .32,
+                            shadows: const [
+                              Shadow(blurRadius: 3, color: basalt),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             if (widget.selected != null && !widget.editing) ...[
               for (final p in a.particles)
                 if (!p.confined)
@@ -743,6 +794,8 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
             ],
+            if (!widget.editing && widget.stars != null)
+              Positioned.fromRect(rect: corner, child: widget.stars!),
           ],
         ),
       );

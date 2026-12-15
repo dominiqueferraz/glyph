@@ -132,7 +132,7 @@ class _HomeState extends State<_Home> {
       levels: Level.values,
       initialLevel: Level.values.asNameMap()[settings.lastLevel],
       attempts: attempts,
-      completed: settings.completed,
+      records: settings.records,
       onOpen: open,
       onSettings: () async => refresh(await settings.open(context)),
     ),

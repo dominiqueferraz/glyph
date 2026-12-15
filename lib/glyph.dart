@@ -1150,7 +1150,7 @@ class _EditorState extends State<Editor> {
     final panel = ClipPath(
       clipper: const _Ridge(),
       child: Material(
-        color: basalt,
+        color: rockBase,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

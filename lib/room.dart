@@ -256,9 +256,7 @@ class _RoomState extends State<Room>
 
   Future<void> finish({double elapsedSteps = 0}) async {
     final outcome = a.outcome!;
-    if (outcome == Outcome.escaped) {
-      widget.settings.markComplete(a.level);
-    }
+    final result = widget.settings.finish(a);
     ending.duration = switch (outcome) {
       Outcome.escaped => Duration(
         microseconds: (Chamber.flightSeconds * stepUnits / speed.quarters)
@@ -283,8 +281,12 @@ class _RoomState extends State<Room>
       context: context,
       useSafeArea: false,
       barrierColor: const Color(0x70201a19),
-      builder: (context) =>
-          _ResultDialog(outcome: outcome, reason: a.explanation),
+      builder: (context) => _ResultDialog(
+        outcome: outcome,
+        reason: a.explanation,
+        level: a.level,
+        result: result,
+      ),
     );
     if (!mounted || replay == null) return;
     reset();
@@ -430,6 +432,66 @@ class _RoomState extends State<Room>
     );
   }
 
+  Widget starButton(StarRecord record) {
+    final counter = a.replayCounter;
+    void review() {
+      pause();
+      showStarGoals(context, a, record);
+    }
+
+    return Semantics(
+      button: true,
+      label: 'Star goals, ${record.count} of ${a.level.starCount} stars',
+      value: counter,
+      onTap: review,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: 'Star goals',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: review,
+          child: Align(
+            alignment: const Alignment(0, -.5),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: 7,
+                vertical: counter == null ? 3 : 2,
+              ),
+              decoration: BoxDecoration(
+                color: rockBase,
+                borderRadius: BorderRadius.circular(counter == null ? 22 : 14),
+                border: Border.all(color: const Color(0xff886d52)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CompletionMark(
+                    a.level,
+                    record,
+                    size: counter == null ? 21 : 19,
+                  ),
+                  if (counter != null)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        counter,
+                        style: const TextStyle(
+                          color: paper,
+                          fontSize: 12,
+                          height: 1.1,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget header() {
     final complete = widget.settings.isComplete(a.level);
     final title = a.level.title;
@@ -478,10 +540,6 @@ class _RoomState extends State<Room>
                           ),
                         ),
                       ),
-                      if (complete) ...[
-                        const SizedBox(width: 6),
-                        const CompletionMark(size: 18),
-                      ],
                     ],
                   ),
                 ),
@@ -852,6 +910,7 @@ class _RoomState extends State<Room>
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
+          backgroundColor: rockBase,
           // The object picker handles its own keyboard insets above the board.
           resizeToAvoidBottomInset: false,
           body: AbsorbPointer(
@@ -877,6 +936,12 @@ class _RoomState extends State<Room>
                                 animation: ending,
                                 builder: (context, _) => Chamber(
                                   attempt: a,
+                                  stars: switch (widget.settings.record(
+                                    a.level,
+                                  )) {
+                                    final record? => starButton(record),
+                                    null => null,
+                                  },
                                   highlight: highlight,
                                   editing: editing != null,
                                   showLines: widget.settings.showLines,
@@ -1029,7 +1094,14 @@ class _GlyphBrackets extends CustomPainter {
 }
 
 class _ResultDialog extends StatelessWidget {
-  const _ResultDialog({required this.outcome, required this.reason});
+  const _ResultDialog({
+    required this.outcome,
+    required this.reason,
+    required this.level,
+    required this.result,
+  });
+  final Level level;
+  final StarResult? result;
   final String? reason;
   final Outcome outcome;
 
@@ -1071,89 +1143,93 @@ class _ResultDialog extends StatelessWidget {
           ) +
           MediaQuery.paddingOf(context).copyWith(left: 0, right: 0),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 286),
-        child: SingleChildScrollView(
-          child: Stack(
-            alignment: Alignment.topCenter,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 18),
-                child: Column(
+        constraints: BoxConstraints(maxWidth: won ? 342 : 286),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: SingleChildScrollView(
+                child: Stack(
+                  alignment: Alignment.topCenter,
                   children: [
-                    CustomPaint(
-                      foregroundPainter: _Sparks(won),
-                      child: SizedBox.square(
-                        dimension: 66,
-                        child: outcome != Outcome.extinguished
-                            ? Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Image.asset(
-                                    pipArt,
-                                    excludeFromSemantics: true,
-                                  ),
-                                  if (won)
-                                    const Positioned(
-                                      bottom: 2,
-                                      right: 0,
-                                      child: ExcludeSemantics(
-                                        child: CompletionMark(),
-                                      ),
-                                    ),
-                                ],
-                              )
-                            : const SpentPip(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                      child: Column(
+                        children: [
+                          CustomPaint(
+                            foregroundPainter: _Sparks(won),
+                            child: SizedBox.square(
+                              dimension: 66,
+                              child: outcome != Outcome.extinguished
+                                  ? Image.asset(
+                                      pipArt,
+                                      excludeFromSemantics: true,
+                                    )
+                                  : const SpentPip(),
+                            ),
+                          ),
+                          Text(
+                            switch (outcome) {
+                              Outcome.escaped => 'Level complete!',
+                              Outcome.stalled => 'Path blocked',
+                              Outcome.loop ||
+                              Outcome.extinguished => 'Level failed',
+                            },
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: displayFont,
+                              fontFamilyFallback: ['serif'],
+                              fontWeight: FontWeight.bold,
+                              fontSize: 25,
+                              color: basalt,
+                            ),
+                          ),
+                          if (result case final win?)
+                            StarList(
+                              win.record,
+                              win.goals,
+                              level: level,
+                              result: true,
+                            ),
+                          if (reason case final message?)
+                            Text(
+                              message,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Color(0xff6c5042),
+                                fontSize: 15,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    Text(
-                      switch (outcome) {
-                        Outcome.escaped => 'Level complete!',
-                        Outcome.stalled => 'Path blocked',
-                        Outcome.loop || Outcome.extinguished => 'Level failed',
-                      },
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontFamily: displayFont,
-                        fontFamilyFallback: ['serif'],
-                        fontWeight: FontWeight.bold,
-                        fontSize: 25,
-                        color: basalt,
-                      ),
-                    ),
-                    if (reason case final message?)
-                      Text(
-                        message,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xff6c5042),
-                          fontSize: 15,
+                    Positioned(
+                      top: 1,
+                      right: 1,
+                      child: IconButton(
+                        tooltip: 'Close',
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          size: 20,
+                          color: Color(0xff775747),
                         ),
                       ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 10,
-                      runSpacing: 6,
-                      children: [action(won), action(!won)],
                     ),
                   ],
                 ),
               ),
-              Positioned(
-                top: 1,
-                right: 1,
-                child: IconButton(
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    size: 20,
-                    color: Color(0xff775747),
-                  ),
-                ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 18),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 10,
+                runSpacing: 6,
+                children: [action(won), action(!won)],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

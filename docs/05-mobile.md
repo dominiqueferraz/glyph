@@ -12,13 +12,13 @@ The iOS launch storyboard and Flutter share the same two images. The hills fill 
 
 ## Choosing a room
 
-Keep Home fixed vertically. Fit four rooms per page in reading order below the cover. Use two columns by default. On narrow screens or with large text, place each title beside its preview in a single column. Draw each miniature from the starting grid so the entrance, obstacles and exit match the room. Tapping the picture or its title opens the same room. Save completion on the device by room identifier as soon as Pip escapes. Show the same check mark on the result, the Home preview, the **All levels** entry and beside the room title. Keep it through retries, edits, later losses and relaunches. Show **Resume** as well when a replay is paused.
+Keep Home fixed vertically. Fit four rooms per page in reading order below the cover. Use two columns by default. On narrow screens or with large text, place each title beside its preview in a single column. Draw each miniature from the starting grid so the entrance, obstacles and exit match the room. Tapping the picture or its title opens the same room. Save completion on the device by room identifier as soon as Pip escapes. Show earned [stars](04c-stars.md) on the result, Home preview, **All levels** entry and above the chamber on the right. Keep them through retries, edits, later losses and relaunches. Show **Resume** as well when a replay is paused.
 
 When there are more than four rooms, show the level numbers for the current page between two arrows. Swipe across the previews or tap an arrow to turn the page. Open **All levels** to search by part of a name or an exact number. For more than 25 rooms, group the index into expandable ranges of 25 and search across them all. Selecting a result opens the room and moves Home to its page. All rooms stay available.
 
 Keep the page when returning from play or Settings. Save the last room’s identifier on the device so the next launch opens Home on that page, even if the rooms have been reordered. Start on the first page if the room is gone. Glyphs and paused climbs still last only for the session.
 
-Offer **Reset levels** in Settings from Home and during play. Ask before clearing completion marks, the last room, glyphs and paused climbs across all rooms. Cancel keeps progress intact. Confirm returns to the first page of Home with the opening tutorials ready to replay. Keep both display preferences.
+Offer **Reset levels** in Settings from Home and during play. Ask before clearing stars, exit history, personal bests, the last room, glyphs and paused climbs across all rooms. Cancel keeps progress intact. Confirm returns to the first page of Home with the opening tutorials ready to replay. Keep both display preferences.
 
 ## Protect the view of the dungeon
 
@@ -51,6 +51,10 @@ The fine paper grain stays fixed to the rock, clear of Pip, the interactive cell
 
 Tap any sign to see [what its strokes mean](02a-composition.md#two-ways-to-play-the-siphon). Each successful sign turns amber. Debug mode shows the heat change below each sign.
 
+After the first escape, tap the stars at the upper right of the chamber to pause and review the goals. The result teaches that stars add up across escapes. Keep Retry and Levels visible while long results scroll. Reserve the corner before the first escape so the framing stays still when stars appear. Only rescale a board if a cell or an exit would overlap the button. The Rain Room has an exit in this corner. Keep the stars clear of the tutorial below the board and hide them during editing.
+
+Keep heat, momentum and cargo in one row to the right of the title, with a 50 × 52 target for each reading. Both control bands and the glyph editor toolbar share the neutral charcoal base of the cave grain.
+
 **Momentum** uses three thick, evenly spaced horizontal chevrons. More light up in place as Pip gains speed. The trail shows direction. Pausing holds the reading and quarter speed leaves it unchanged.
 
 **Cargo** uses three round pips that fill from left to right. Tap them to [compare empty through full](../concepts/controls/cargo.png). Neither example room gives Pip cargo. The flame beside these marks shows available heat.
@@ -65,7 +69,7 @@ These visual studies use scripted paths and heat transfers from the [room propos
 
 Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. From room 23 use two rows of three in reading order. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Keep the active glyph in the same position in the editor. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with no tutorial bubbles on the board or in either editor.
 
-In rooms 15, 16, 18, 20 and 22 place an amber pointer below the next suggested slot. Include the suggestion in the slot’s accessibility hint. Keep examples inside the editor. Show a check when the mark matches and allow any valid alternative. Treat these rooms like every other entry in the level list, including completion marks and replay.
+In rooms 15, 16, 18, 20 and 22 place an amber pointer below the next suggested slot. Include the suggestion in the slot’s accessibility hint. Keep examples inside the editor. Show a check when the mark matches and allow any valid alternative. Treat these rooms like every other entry in the level list, including stars and replay.
 
 - In normal play, taps on objects and meters leave play uninterrupted. In debug mode, tap a material to inspect it. During motion this pauses the entire room at a confirmed step. Use the object list to select an obscured part of the scene.
 - In debug mode, tap Pip to inspect core heat, voluntary payload, attached material, intended direction, actual motion and recent transfers. There is no drag handle on Pip.

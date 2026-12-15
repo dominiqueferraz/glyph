@@ -75,7 +75,7 @@ void main() {
                   Level.siphon,
                 ],
                 attempts: const {},
-                completed: const {Level.kindling},
+                records: const {Level.kindling: StarRecord()},
                 onOpen: (level) => opened = level,
                 onSettings: () {},
               ),
@@ -97,7 +97,7 @@ void main() {
       find.bySemanticsLabel('Level 1, Kindling, complete'),
       findsOneWidget,
     );
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
     await tap(find.byTooltip('Next levels'));
     expect(find.text('05–08'), findsOneWidget);
     await tester.drag(find.text('First Light'), const Offset(-120, 0));

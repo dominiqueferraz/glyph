@@ -4,9 +4,11 @@ Pip of the Flame is a portrait puzzle game for iOS and Android. Pip, a small fla
 
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Home shows four rooms at a time. Swipe across the previews or tap the arrows to turn the page. Open **All levels** to find a room by name or number. The next launch shows the page of the last room you opened. A check beside a room means Pip has escaped it at least once. Your device remembers completed rooms across launches. Paused climbs and glyphs last for the session.
+Home shows four rooms at a time. Swipe across the previews or tap the arrows to turn the page. Open **All levels** to find a room by name or number. The next launch shows the page of the last room you opened. Your device remembers stars and personal bests across launches. Paused climbs and glyphs last for the session.
 
-To replay the tutorials from scratch, open **Settings → Reset levels** from Home or any room. Confirm to clear every completion mark, glyph and paused climb and return to the first page of Home. **Glyph lines** and **Debug mode** keep their settings. If the inspector is open, close it to see the tutorial prompts.
+**Collect 80 stars.** Escape from Kindling and Thin Glass for one star each. From First Light onwards the first escape reveals two bonus goals. Earn them together or on separate runs. Tap the stars at the upper right of the chamber to pause and review the goals, exits and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
+
+To replay the tutorials from scratch, open **Settings → Reset levels** from Home or any room. Confirm to clear all stars, records, glyphs and paused climbs and return to the first page of Home. **Glyph lines** and **Debug mode** keep their settings. If the inspector is open, close it to see the tutorial prompts.
 
 Start with **01 Kindling**. Tap **+** to open a blank sheet. Draw a vertical wave to give Pip’s heat, three connected peaks to select flammable material and an arch to aim at the next barrier. Lift between strokes. **Assemble** lets you choose the same parts by tapping. Save with the check mark and press play. Watch each pulse add heat until the timber ignites. In **02 Thin Glass**, build another glyph from scratch. Swap the peaks for a diamond to melt glass.
 

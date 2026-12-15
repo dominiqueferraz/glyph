@@ -1,8 +1,8 @@
 part of 'level_book.dart';
 
 class _LevelIndex extends StatefulWidget {
-  const _LevelIndex(this.levels, this.attempts, this.completed);
-  final Set<Level> completed;
+  const _LevelIndex(this.levels, this.attempts, this.records);
+  final Map<Level, StarRecord> records;
   final List<Level> levels;
   final Map<Level, Attempt> attempts;
 
@@ -46,8 +46,8 @@ class _LevelIndexState extends State<_LevelIndex> {
         ),
       ),
       subtitle: resume ? const Text('Resume') : null,
-      trailing: widget.completed.contains(level)
-          ? const CompletionMark()
+      trailing: widget.records[level] != null
+          ? CompletionMark(level, widget.records[level]!)
           : const Icon(Icons.play_arrow_rounded, color: amber),
     );
   }

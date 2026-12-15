@@ -60,7 +60,7 @@ Show six as two rows of three and eight as two rows of four in reading order. Ch
 
 ## Rooms 15–28
 
-Five numbered rooms teach the new glyphs. Each starts empty, accepts any escape and awards the usual completion mark. The [tutorial tests](../test/physical_tutorial_test.dart) run each suggested program and remove one instruction at a time. The first four glyph slots stay available throughout these lessons.
+Five numbered rooms teach the new glyphs. Each starts empty, accepts any escape and awards the Escape star and any [bonus stars](04c-stars.md) earned on that run. The [tutorial tests](../test/physical_tutorial_test.dart) run each suggested program and remove one instruction at a time. The first four glyph slots stay available throughout these lessons.
 
 - **15 and 16.** Move the cork with a single Push. In The Interval, reverse the aim and leave two beats between impulses. Push Ahead can also clear The Interval because Pip changes aim as the route turns. Both ideas come back in The Kickoff.
 - **18.** Pull the cork toward Pip to clear a rightward passage. The Elbow then uses the same action on an attached face.

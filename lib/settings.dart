@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,12 +17,15 @@ class GameSettings {
     this.lastLevel,
     Iterable<Level> completed = const [],
     this._store,
-  }) : _completed = completed.toSet();
+  }) : _records = {for (final level in completed) level: const StarRecord()};
 
   final SharedPreferencesAsync? _store;
-  final Set<Level> _completed;
-  Set<Level> get completed => Set.unmodifiable(_completed);
-  bool isComplete(Level level) => _completed.contains(level);
+  final Map<Level, StarRecord> _records;
+  Map<Level, StarRecord> get records => Map.unmodifiable(_records);
+  StarRecord? record(Level level) => _records[level];
+  Set<Level> get completed => Set.unmodifiable(_records.keys);
+  bool isComplete(Level level) => _records.containsKey(level);
+  Future<void> _pending = Future.value();
 
   String? lastLevel;
   bool debug;
@@ -30,7 +35,7 @@ class GameSettings {
   static Future<GameSettings> load({SharedPreferencesAsync? store}) async {
     store ??= SharedPreferencesAsync();
     final values = await store.getAll(
-      allowList: {'debug', 'glyphLines', 'lastLevel'},
+      allowList: {'debug', 'glyphLines', 'lastLevel', 'roomStars'},
     );
     final names = Level.values.asNameMap();
     final last = values['lastLevel'];
@@ -41,13 +46,28 @@ class GameSettings {
     } on TypeError catch (error) {
       debugPrint('Could not read completed levels. $error');
     }
-    return GameSettings(
+    final settings = GameSettings(
       completed: completed,
       debug: values['debug'] == true,
       lines: values['glyphLines'] != false,
       lastLevel: last is String ? last : null,
       store: store,
     );
+    if (values['roomStars'] case final String encoded) {
+      try {
+        final data = jsonDecode(encoded);
+        if (data is Map) {
+          for (final level in Level.values) {
+            if (data[level.name] case final Map<String, dynamic> item) {
+              settings._records[level] = StarRecord.fromJson(level, item);
+            }
+          }
+        }
+      } on FormatException catch (error) {
+        debugPrint('Could not read stars. $error');
+      }
+    }
+    return settings;
   }
 
   // Session changes survive a failed write. Reset is different and must
@@ -64,13 +84,23 @@ class GameSettings {
     }
   }
 
-  Future<void> markComplete(Level level) async {
-    if (!_completed.add(level)) return;
-    await _save(
-      (store) => store.setStringList('completedLevels', [
-        for (final room in _completed) room.name,
-      ]),
+  // Queue full snapshots so a slow write cannot overwrite a later escape.
+  Future<void> _persist() {
+    final snapshot = jsonEncode({
+      for (final e in _records.entries) e.key.name: e.value,
+    });
+    return _pending = _pending.then(
+      (_) => _save((store) => store.setString('roomStars', snapshot)),
     );
+  }
+
+  StarResult? finish(Attempt run) {
+    final result = run.score(record(run.level));
+    if (result != null) {
+      _records[run.level] = result.record;
+      _persist();
+    }
+    return result;
   }
 
   void rememberLevel(String name) {
@@ -80,9 +110,12 @@ class GameSettings {
   }
 
   Future<void> resetLevels() async {
-    await _store?.clear(allowList: {'lastLevel', 'completedLevels'});
+    await _pending;
+    await _store?.clear(
+      allowList: {'lastLevel', 'completedLevels', 'roomStars'},
+    );
     lastLevel = null;
-    _completed.clear();
+    _records.clear();
   }
 
   void setDebug(bool value) {
@@ -326,7 +359,7 @@ class _ResetLevelsDialogState extends State<_ResetLevelsDialog> {
       content: Text(
         failed
             ? 'Couldn’t reset levels. Please try again.'
-            : 'This clears all completion marks, glyphs and paused climbs. '
+            : 'This clears all stars, records, glyphs and paused climbs. '
                   'Your settings stay the same. This can’t be undone.',
         style: const TextStyle(color: basalt, fontSize: 16),
       ),

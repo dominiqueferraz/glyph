@@ -1,0 +1,123 @@
+# 04C · Stars for replaying rooms
+
+[Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
+
+**Rooms 01–28 have 80 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+
+## What the player sees
+
+Let the first escape be a surprise. On the result, light every star earned on that run, including any bonuses. Reveal the other goals with the player's actual result beside each one. Here is one possible first result for The Siphon.
+
+> ★ Pip escaped
+>
+> ★ Keep 20 heat · 23 left
+>
+> ☆ Melt both panes · 1 of 2
+
+On a second run, melting both panes with 10 heat left completes the set. Keep the earlier heat star lit and distinguish stars earned this time from earlier ones. **Retry** keeps the program. **Levels** goes back to the book. Show the same stars on Home, All levels and in the upper-right corner of the chamber. Tapping the stars pauses the run and opens the goals and personal bests. Give each an accessible name with its goal, progress and earned state. Draw only one star in rooms 01 and 02.
+
+A star never gates another room. A later failure, edit or less efficient solution never removes one. Credit existing completions with Escape when upgrading. An old completion contains no program, exit or final state from which to reconstruct bonuses. Reset levels clears stars, exit history and records with the rest of progress. Keep fewest glyphs and most heat as separate personal bests across successful runs.
+
+## The goals
+
+Every entry below requires an escape. Each bonus stands on its own. A player can earn Discovery before Ingenuity. A single escape may satisfy both. Goals that mention several exits accumulate across successful runs.
+
+| Room | ★ Ingenuity | ★ Discovery |
+|---|---|---|
+| 01 Kindling | — | — |
+| 02 Thin Glass | — | — |
+| 03 First Light | Leave two timbers standing | Burn all three timbers |
+| 04 The Siphon | Keep 20 heat | Melt both panes |
+| 05 The Frozen Sill | Keep 35 heat | Leave 50 heat in the lava |
+| 06 The Other Diamond | Keep the ice solid | Leave the glass intact |
+| 07 The Foundry | Use only Transfer | Leave 40 heat in the iron |
+| 08 Cold Shoulder | Spare the lower timber | Spare the upper timber |
+| 09 The Long Fuse | Use at most 2 glyphs | Leave the lower pane intact |
+| 10 The Cistern | Use at most 2 glyphs | Burn the divider and join the pools |
+| 11 The Thirsty Banks | Keep 20 heat | Leave the lava at full heat |
+| 12 The Firebreak | Leave the moss wet | Leave the glass intact |
+| 13 The Heat Thief | Keep the ice solid | Flood the crossing and keep 20 heat |
+| 14 Three Chimneys | Use at most 3 glyphs | Escape through all three chimneys |
+
+| Room | ★ Ingenuity | ★ Discovery |
+|---|---|---|
+| 15 The Cork Lift | Push exactly once | Lower the cork by one cell |
+| 16 The Interval | Use 1 glyph | Leave the cork at the far right of the pool |
+| 17 The Kickoff | Use 1 glyph | Spare the timber |
+| 18 The Drawbridge | Never Push or Pull a wall | Move the cork and return it to its starting cell |
+| 19 The Elbow | Use 1 glyph | Burn the timber without casting heat on it |
+| 20 The Last Grain | Carry out a full load of sand | Leave all the sand in the pile |
+| 21 The Dry Span | Use 1 glyph | Spare both timbers |
+| 22 The Spillway | Use at most 2 glyphs | Soak the rush with just one scoop |
+| 23 The Counterweight | Exit at the top with at most 2 glyphs | Leave one scoop of sand in the pit and exit right |
+| 24 The Undercroft | Exit left with 1 glyph | Take the bottom exit with the timber intact |
+| 25 The Rain Room | Take the bottom exit with at most 2 glyphs | Exit right with the rush dry |
+| 26 The Skating Hall | Use 1 glyph | Carry a full load of sand through each exit |
+| 27 The Copper Tree | Exit right with the ice solid | Take the bottom exit with at least 45 heat |
+| 28 The Cathedral | Reach two different exits with at most 2 glyphs each | Escape through all four exits |
+
+**Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. The last six rooms revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
+
+## How to judge a run
+
+- **When.** Read the board on the first step that reports escape, before the exit animation advances the room. Commit the earned stars and any partial exit sets together. A stalled, looping or extinguished attempt contributes nothing.
+- **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer.
+- **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show the Push count in 15 and the scoop count in 22 when replaying. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed.
+- **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05 and 07 sum the remaining heat in the two lava wells or three iron cells before rounding. Show this total with the objective so no one needs debug mode. In 11 the well must hold its full 30 heat.
+- **Materials.** Spare timber by leaving it unlit and unburned. A burned timber has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
+- **Cargo.** A full load is 0.5 mass of sand. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
+- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. Repeating an exit never advances a set. Show which openings remain with named exit marks, for example “Left ✓ · Middle ○ · Right ✓”.
+
+## Verification and solutions
+
+The [route checks](../test/star_routes_test.dart) replay **58 successful programs** against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+
+For 23 rooms the two examples each earn a different bonus and miss the other. Three rooms use several runs to check distinct exits. The first two rooms have one example each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+
+<details>
+<summary>Show all 58 solutions and the physical results behind the goals</summary>
+
+Each space separates slots. Use **Ahead** unless a suffix changes the reach. The codes match the test file.
+
+| Code | Glyph |
+|---|---|
+| `B`, `M`, `W` | Give to Flammable, Meltable, Liquid respectively |
+| `F`, `T`, `H` | Transfer from Hot to Flammable, Meltable, Liquid respectively |
+| `P`, `L`, `C`, `D` | Push, Pull, Pick up, Drop |
+| `2`, `3` | Wait 2, Wait 3 |
+| `x` | Nearby |
+| `u`, `d`, `l`, `r` | Up, down, left, right |
+| `e`, `c`, `z` | Up-right, down-right, down-left |
+
+| Room | Ingenuity route | Discovery route or additional escapes |
+|---|---|---|
+| 01 | `B` opens the timber | — |
+| 02 | `M` opens the glass | — |
+| 03 | `F` opens the centre | `Fx` spreads heat across the row |
+| 04 | `H M` leaves 23 heat and one pane | `H Mx` melts both and leaves 10 heat |
+| 05 | `M H` leaves Pip 39 and the wells 24 | `T W` leaves Pip 12 and the wells 52 |
+| 06 | `M B` goes through glass | `Tx B` thaws the ice below it |
+| 07 | `F T` leaves the iron 12 | `F M` leaves the iron 44 |
+| 08 | `F M` opens the upper timber | `Fx M` opens the lower timber |
+| 09 | `T M` opens both panes | `Bx Bx M` takes the burning rope route |
+| 10 | `B M` leaves the divider | `Bx W M` burns it and crosses the joined pools |
+| 11 | `H B` leaves Pip 23 and the well 6 | `W B` leaves Pip 7 and the well 30 |
+| 12 | `T B` leaves 0.4 water in the moss | `Fx B` dries the link and bypasses the glass |
+| 13 | `T M` stops the thaw | `M W` crosses the flood with 25 heat |
+| 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `T T M B` for right. The four-slot escape still counts toward the set. |
+| 15 | `P` acts once on the cork | `Pr Cd` removes water and lowers the cork. The fixed arrow also pushes on walls. |
+| 16 | `P` leaves the cork on the left | `P Lz` sends it back to the right |
+| 17 | `B` burns the timber | `Pr 3` moves the cork instead |
+| 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
+| 19 | `Bx` heats the timber | `3 M` heats the adjoining glass and the timber catches |
+| 20 | `Cl` takes two scoops | `Bx` opens the higher path |
+| 21 | `B` burns both timbers | `Lr 2 Mx` thaws the ice and wets the rush |
+| 22 | `D Cz` skips the first Drop and releases water on the next pass | `Cz 3 D` delivers one scoop. The tutorial's Wait 2 takes two scoops. |
+| 23 | `Cr Be` climbs with sand | `Cr Pl 2 Ll D Bc` brakes, drops sand in the pit and opens the right exit |
+| 24 | `Mx` drops granite through the pitch | `Pl 3 Mx` moves it aside first |
+| 25 | `D Cz` repeats the short delivery from 22 | `Br` burns a path to the right |
+| 26 | `Pl` exits left empty | `Cd Pl` exits left with sand and `Cd B` exits above with sand |
+| 27 | `Mc` melts the pitch alone | `Mx 2 P` exits below with 49 heat |
+| 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 Lu` for right and `Cz 2 D` for the bottom |
+
+</details>

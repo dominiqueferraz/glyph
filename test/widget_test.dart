@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glyph/cavern.dart' show ChamberView, amber, paper, pipArt;
+import 'package:glyph/cavern.dart'
+    show Cavern, ChamberView, amber, paper, pipArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
@@ -230,7 +231,19 @@ void main() {
       settings.setDebug(false);
       settings.setLines(true);
       settings.rememberLevel(Level.thinGlass.name);
-      await settings.markComplete(Level.kindling);
+      final run = Attempt(Level.kindling, [
+        const Inscription.assembled((
+          action: HeatAction.give,
+          target: Property.flammable,
+          source: null,
+          reach: Spell.ahead,
+        )),
+      ]);
+      while (run.outcome == null) {
+        run.advance();
+      }
+      settings.finish(run);
+      await Future<void>.delayed(Duration.zero);
       expect(settings.debug, isFalse);
       expect(settings.lines, isTrue);
       expect(settings.lastLevel, Level.thinGlass.name);
@@ -782,7 +795,10 @@ void main() {
     expect(settings.lastLevel, Level.values.last.name);
     await tap(confirm);
     expect(requests, hasLength(2));
-    expect(requests, everyElement(equals({'lastLevel', 'completedLevels'})));
+    expect(
+      requests,
+      everyElement(equals({'lastLevel', 'completedLevels', 'roomStars'})),
+    );
     expect(settings.completed, isEmpty);
     expect(settings.lastLevel, isNull);
     expect(settings.debug, isTrue);
@@ -1521,7 +1537,11 @@ void main() {
       final attempt = game(tester);
       final chamber = find.byType(Chamber);
       final boundsOfRoom = tester.getRect(chamber);
-      final view = ChamberView(boundsOfRoom.size, level.grid);
+      final view = ChamberView(boundsOfRoom.size, level.grid).clearCorner(
+        boundsOfRoom.size,
+        Cavern.forLevel(level),
+        Chamber.starBounds(boundsOfRoom.size, level, 0).inflate(3),
+      );
       final title = tester.getCenter(find.text(level.title));
       for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));

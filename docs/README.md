@@ -24,6 +24,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04 · Dungeon book](04-dungeons.md) | Twenty-eight playable rooms and eight proposals, with layouts, budgets, alternative approaches and failure cases |
 | [04A · Rethinking The Thaw](04a-thaw-study.md) | Proposed rooms 05–14, momentum and cargo tutorials, traps and a measured Three Chimneys sketch |
 | [04B · The Deepworks](04b-deepworks.md) | Playable rooms 15–28, timed Wait, Heavy walls, carrying, slot increases and the material schedule through room 78 |
+| [04C · Stars for replaying rooms](04c-stars.md) | Stars and replay goals for all 28 rooms, with 58 verified escapes in a separate solution key |
 | [05 · Playing on a phone](05-mobile.md) | Inspecting, composing, observing, rewinding, and reading the effects through art and sound |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | Eight independently playable deliveries, work order, checks and decisions |

@@ -1,0 +1,392 @@
+part of 'shaft.dart';
+
+enum RoomStar { escape, ingenuity, discovery }
+
+enum Mouth {
+  left('Left'),
+  middle('Middle'),
+  right('Right'),
+  top('Top'),
+  bottom('Bottom');
+
+  const Mouth(this.label);
+  final String label;
+}
+
+extension StarBook on Level {
+  int get starCount =>
+      this == Level.kindling || this == Level.thinGlass ? 1 : 3;
+
+  // Column, row and accessible description for the replay marker.
+  (int, int, String)? get starTarget => switch (this) {
+    Level.interval => (5, 4, 'Far right of the pool'),
+    Level.drawbridge => (2, 2, 'Cork starting cell'),
+    Level.counterweight => (3, 10, 'Sand pit'),
+    _ => null,
+  };
+
+  List<Mouth> get collection => switch (this) {
+    Level.threeChimneys => const [Mouth.left, Mouth.middle, Mouth.right],
+    Level.skatingHall => const [Mouth.left, Mouth.top],
+    Level.cathedral => const [Mouth.top, Mouth.right, Mouth.bottom, Mouth.left],
+    _ => const [],
+  };
+}
+
+// Presence of a record awards Escape, including rooms from older saves.
+class StarRecord {
+  const StarRecord({
+    this.ingenuity = false,
+    this.discovery = false,
+    this.exits = const {},
+    this.shortExits = const {},
+    this.fewest,
+    this.mostHeat,
+  });
+
+  final bool ingenuity, discovery;
+  final Set<Mouth> exits, shortExits;
+  final int? fewest, mostHeat;
+
+  bool earned(RoomStar star) => switch (star) {
+    RoomStar.escape => true,
+    RoomStar.ingenuity => ingenuity,
+    RoomStar.discovery => discovery,
+  };
+  int get count => 1 + (ingenuity ? 1 : 0) + (discovery ? 1 : 0);
+
+  Map<String, Object?> toJson() => {
+    'ingenuity': ingenuity,
+    'discovery': discovery,
+    'exits': [for (final exit in exits) exit.name],
+    'shortExits': [for (final exit in shortExits) exit.name],
+    'fewest': fewest,
+    'mostHeat': mostHeat,
+  };
+
+  factory StarRecord.fromJson(Level level, Map<String, dynamic> data) {
+    Set<Mouth> read(String key) => {
+      for (final exit in level.collection)
+        if (data[key] is List && (data[key] as List).contains(exit.name)) exit,
+    };
+    int? best(String key, int limit) {
+      final value = data[key];
+      return value is int && value >= 0 && value <= limit ? value : null;
+    }
+
+    return StarRecord(
+      ingenuity: level.starCount > 1 && data['ingenuity'] == true,
+      discovery: level.starCount > 1 && data['discovery'] == true,
+      exits: read('exits'),
+      shortExits: read('shortExits'),
+      fewest: best('fewest', level.slotCount),
+      mostHeat: best('mostHeat', level.capacity),
+    );
+  }
+}
+
+// Count events on the simulation clock, including manual steps and pauses.
+class _StarEvents {
+  int pushes = 0, scoops = 0;
+  bool wall = false, moved = false, heatedTimber = false;
+
+  void observe(Attempt a) {
+    if (a.level == Level.drawbridge && !moved) {
+      final cork = a.bodies.single;
+      moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
+    }
+    if (a.step % HeatEngine.beat != 0) return;
+    for (final entry in a.interactions.entries) {
+      final action = entry.key.action;
+      if (action == PhysicalAction.pickUp) scoops++;
+      if (action == PhysicalAction.push) pushes++;
+      if (action == PhysicalAction.push || action == PhysicalAction.pull) {
+        final (x, y) = entry.value;
+        if (a.walls[y.floor()][x.floor()]) wall = true;
+      }
+    }
+    if (a.level == Level.elbow) {
+      for (final cast in a.casts) {
+        for (final entry in cast.transfers.entries) {
+          if (entry.value > 0 && a.art[entry.key] == Appearance.timber) {
+            heatedTimber = true;
+          }
+        }
+      }
+    }
+  }
+}
+
+class StarGoal {
+  const StarGoal(this.title, this.met, [this.detail = '']);
+  final String title, detail;
+  final bool met;
+}
+
+class StarResult {
+  const StarResult(this.goals, this.record);
+  final List<StarGoal> goals;
+  final StarRecord record;
+}
+
+extension StarScoring on Attempt {
+  int get glyphCount => marks.where((mark) => !mark.isEmpty).length;
+
+  Mouth? get mouth {
+    if (outcome != Outcome.escaped) return null;
+    if (level == Level.threeChimneys) {
+      return switch (x.floor()) {
+        0 => Mouth.left,
+        2 => Mouth.middle,
+        4 => Mouth.right,
+        _ => null,
+      };
+    }
+    final exit = escapedThrough;
+    return switch ((exit?.dx, exit?.dy)) {
+      (1, 0) => Mouth.right,
+      (-1, 0) => Mouth.left,
+      (0, 1) => Mouth.bottom,
+      (0, -1) => Mouth.top,
+      _ => null,
+    };
+  }
+
+  bool get _fullSand =>
+      cargo?.loads.singleOrNull?.property == Property.loose &&
+      cargo?.mass == HeatEngine.payloadLimit;
+
+  String? get replayCounter => switch (level) {
+    Level.corkLift => 'Push × ${_events.pushes}',
+    Level.spillway => 'Scoops × ${_events.scoops}',
+    _ => null,
+  };
+
+  // Capture the ending here, before the flight continues to move matter.
+  StarResult? score(StarRecord? previous) {
+    if (outcome != Outcome.escaped) return null;
+    final old = previous ?? const StarRecord();
+    final exit = mouth;
+    final exits = {...old.exits};
+    final short = {...old.shortExits};
+    if (exit != null && level.collection.contains(exit)) {
+      if (level != Level.skatingHall || _fullSand) exits.add(exit);
+      if (level == Level.cathedral && glyphCount <= 2) short.add(exit);
+    }
+    final goals = starGoals(StarRecord(exits: exits, shortExits: short));
+    final record = StarRecord(
+      ingenuity: old.ingenuity || goals.elementAtOrNull(1)?.met == true,
+      discovery: old.discovery || goals.elementAtOrNull(2)?.met == true,
+      exits: Set.unmodifiable(exits),
+      shortExits: Set.unmodifiable(short),
+      fewest: glyphCount < (old.fewest ?? level.slotCount + 1)
+          ? glyphCount
+          : old.fewest,
+      mostHeat: heat.round() > (old.mostHeat ?? -1)
+          ? heat.round()
+          : old.mostHeat,
+    );
+    return StarResult(goals, record);
+  }
+
+  List<StarGoal> starGoals(StarRecord progress) {
+    final n = glyphCount, h = heat.round(), exit = mouth;
+    final glyphs = '$n glyph${n == 1 ? '' : 's'}';
+    final route = exit == null ? '' : '${exit.label} · ';
+    final goals = [
+      StarGoal(
+        'Pip escaped',
+        outcome == Outcome.escaped,
+        '$route$glyphs · $h heat',
+      ),
+    ];
+    void bonus(String title, bool met, [String detail = '']) =>
+        goals.add(StarGoal(title, met, detail));
+    void compact(int limit) => bonus(
+      limit == 1 ? 'Use 1 glyph' : 'Use at most $limit glyphs',
+      n <= limit,
+    );
+    void keep(int minimum) => bonus('Keep $minimum heat', h >= minimum);
+    void reserve(int min, String material) {
+      final left =
+          (sources.fold<int>(0, (sum, s) => sum + s.remaining) / quanta)
+              .round();
+      bonus(
+        'Leave $min heat in the $material',
+        left >= min,
+        '$left heat remaining',
+      );
+    }
+
+    Body only(Appearance kind) => art.keys.singleWhere((b) => art[b] == kind);
+    Body at(int col, int row) => bodies.singleWhere(
+      (b) => b.initialColumn == col && b.initialRow == row,
+    );
+    bool spared(Body b) => b.solid && !b.lit && b.reacted == 0;
+    void collect(String title, Set<Mouth> set, int target) {
+      final names = [
+        for (final side in level.collection)
+          '${side.label} ${set.contains(side) ? '✓' : '○'}',
+      ];
+      bonus(
+        title,
+        set.length >= target,
+        '${set.length.clamp(0, target)} of $target · ${names.join('  ')}',
+      );
+    }
+
+    switch (level) {
+      case Level.kindling || Level.thinGlass:
+        break;
+      case Level.firstLight:
+        final left = fuel.where(spared).length;
+        bonus('Leave two timbers standing', left == 2, '$left standing');
+        bonus('Burn all three timbers', fuel.every((b) => !b.solid));
+      case Level.siphon:
+        keep(20);
+        final melted = panes.where((p) => p.full).length;
+        bonus('Melt both panes', melted == 2, '$melted of 2 melted');
+      case Level.frozenSill:
+        keep(35);
+        reserve(50, 'lava');
+      case Level.otherDiamond:
+        bonus('Keep the ice solid', only(Appearance.ice).solid);
+        bonus('Leave the glass intact', only(Appearance.glass).solid);
+      case Level.foundry:
+        bonus(
+          'Use only Transfer',
+          program.length == n &&
+              program.every((r) => r.action == HeatAction.transfer),
+        );
+        reserve(40, 'iron');
+      case Level.coldShoulder:
+        bonus('Spare the lower timber', spared(at(1, 6)));
+        bonus('Spare the upper timber', spared(at(2, 5)));
+      case Level.longFuse:
+        compact(2);
+        bonus('Leave the lower pane intact', at(3, 4).solid);
+      case Level.cistern:
+        compact(2);
+        bonus(
+          'Burn the divider and join the pools',
+          !at(2, 6).solid && waters.length == 6,
+        );
+      case Level.thirstyBanks:
+        keep(20);
+        bonus(
+          'Leave the lava at full heat',
+          sources.single.remaining == 30 * quanta,
+          '${(sources.single.remaining / quanta).round()} of 30 heat',
+        );
+      case Level.firebreak:
+        bonus('Leave the moss wet', only(Appearance.moss).boundWater > 0);
+        bonus('Leave the glass intact', only(Appearance.glass).solid);
+      case Level.heatThief:
+        bonus('Keep the ice solid', only(Appearance.ice).solid);
+        bonus(
+          'Flood the crossing and keep 20 heat',
+          waters.length == 6 && h >= 20,
+        );
+      case Level.threeChimneys:
+        compact(3);
+        collect('Use all three chimneys', progress.exits, 3);
+      case Level.corkLift:
+        bonus('Push exactly once', _events.pushes == 1, replayCounter!);
+        bonus('Lower the cork by one cell', only(Appearance.cork).row == 3);
+      case Level.interval:
+        compact(1);
+        bonus(
+          'Leave the cork at the far right of the pool',
+          only(Appearance.cork).column == 5,
+        );
+      case Level.kickoff:
+        compact(1);
+        bonus('Spare the timber', spared(only(Appearance.timber)));
+      case Level.drawbridge:
+        bonus('Never Push or Pull a wall', !_events.wall);
+        final cork = only(Appearance.cork);
+        bonus(
+          'Move the cork and return it to its starting cell',
+          _events.moved &&
+              cork.column == cork.initialColumn &&
+              cork.row == cork.initialRow,
+        );
+      case Level.elbow:
+        compact(1);
+        bonus(
+          'Burn the timber without casting heat on it',
+          !_events.heatedTimber && !only(Appearance.timber).solid,
+        );
+      case Level.lastGrain:
+        bonus('Carry out a full load of sand', _fullSand);
+        bonus(
+          'Leave all the sand in the pile',
+          only(Appearance.sand).mass == .6,
+        );
+      case Level.drySpan:
+        compact(1);
+        bonus('Spare both timbers', fuel.where(spared).length == 2);
+      case Level.spillway:
+        compact(2);
+        bonus(
+          'Soak the rush with just one scoop',
+          _events.scoops == 1 && only(Appearance.rush).boundWater == .25,
+          replayCounter!,
+        );
+      case Level.counterweight:
+        bonus(
+          'Exit at the top with at most 2 glyphs',
+          exit == Mouth.top && n <= 2,
+        );
+        final sand = released.singleOrNull;
+        bonus(
+          'Leave one scoop of sand in the pit and exit right',
+          exit == Mouth.right &&
+              sand != null &&
+              sand.property == Property.loose &&
+              sand.mass == .25 &&
+              sand.x.floor() == 3 &&
+              sand.y.floor() == 10,
+        );
+      case Level.undercroft:
+        bonus('Exit left with 1 glyph', exit == Mouth.left && n == 1);
+        bonus(
+          'Take the bottom exit with the timber intact',
+          exit == Mouth.bottom && spared(only(Appearance.timber)),
+        );
+      case Level.rainRoom:
+        bonus(
+          'Take the bottom exit with at most 2 glyphs',
+          exit == Mouth.bottom && n <= 2,
+        );
+        bonus(
+          'Exit right with the rush dry',
+          exit == Mouth.right && only(Appearance.rush).boundWater == 0,
+        );
+      case Level.skatingHall:
+        compact(1);
+        collect(
+          'Carry a full load of sand through each exit',
+          progress.exits,
+          2,
+        );
+      case Level.copperTree:
+        bonus(
+          'Exit right with the ice solid',
+          exit == Mouth.right && only(Appearance.ice).solid,
+        );
+        bonus(
+          'Take the bottom exit with 45 heat',
+          exit == Mouth.bottom && h >= 45,
+        );
+      case Level.cathedral:
+        collect(
+          'Reach two exits with at most 2 glyphs each',
+          progress.shortExits,
+          2,
+        );
+        collect('Escape through all four exits', progress.exits, 4);
+    }
+    return goals;
+  }
+}

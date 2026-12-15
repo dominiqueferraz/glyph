@@ -1,0 +1,308 @@
+// Verify the physical results as well as the stars awarded for docs/04c-stars.md.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/shaft.dart';
+
+import 'deepworks_test.dart' show glyph;
+
+// Extend the existing Deepworks route notation with the heat-only rooms.
+Inscription _mark(String code) {
+  final target = switch (code) {
+    'F' || 'Fx' => Property.flammable,
+    'T' || 'Tx' => Property.meltable,
+    'H' || 'W' => Property.liquid,
+    _ => null,
+  };
+  if (target == null) return glyph(code);
+  return Inscription.assembled((
+    action: code == 'W' ? HeatAction.give : HeatAction.transfer,
+    source: code == 'W' ? null : Property.hot,
+    target: target,
+    reach: code.endsWith('x') ? Spell.nearby : Spell.ahead,
+  ));
+}
+
+class _Escape {
+  _Escape(Level level, String code)
+    : run = Attempt(level, code.split(' ').map(_mark).toList()) {
+    final reason = '${level.title} · $code';
+    expect(run.program, hasLength(slots), reason: reason);
+    final cork = level == Level.drawbridge ? only(Appearance.cork) : null;
+    while (run.outcome == null && run.step < 40 * HeatEngine.hz) {
+      run.advance();
+      if (cork != null &&
+          (cork.column != cork.initialColumn || cork.row != cork.initialRow)) {
+        corkMoved = true;
+      }
+      // Casts and interactions persist until the next beat.
+      if (run.step % HeatEngine.beat != 0) continue;
+      for (final entry in run.interactions.entries) {
+        final action = entry.key.action;
+        if (action == PhysicalAction.pickUp) pickups++;
+        if (action == PhysicalAction.push) pushes++;
+        if (action == PhysicalAction.push || action == PhysicalAction.pull) {
+          final (x, y) = entry.value;
+          if (run.walls[y.floor()][x.floor()]) targetedWall = true;
+        }
+      }
+      for (final cast in run.casts) {
+        for (final entry in cast.transfers.entries) {
+          if (entry.value > 0 && run.art[entry.key] == Appearance.timber) {
+            heatedTimber = true;
+          }
+        }
+      }
+    }
+    expect(run.outcome, Outcome.escaped, reason: reason);
+  }
+
+  final Attempt run;
+  int pushes = 0, pickups = 0;
+  bool targetedWall = false, corkMoved = false, heatedTimber = false;
+
+  int get slots => run.marks.where((m) => !m.isEmpty).length;
+  int get heat => run.heat.round();
+  int get sourceHeat =>
+      (run.sources.fold<int>(0, (n, s) => n + s.remaining) / quanta).round();
+  (int, int) get exit => (run.escapedThrough!.dx, run.escapedThrough!.dy);
+  Body only(Appearance kind) =>
+      run.art.keys.singleWhere((b) => run.art[b] == kind);
+  Body at(int x, int y) =>
+      run.bodies.singleWhere((b) => b.initialColumn == x && b.initialRow == y);
+  bool spared(Body b) => b.solid && !b.lit && b.reacted == 0;
+  bool get fullSand =>
+      run.cargo?.loads.singleOrNull?.property == Property.loose &&
+      run.cargo?.mass == HeatEngine.payloadLimit;
+}
+
+void main() {
+  const up = (0, -1), down = (0, 1), left = (-1, 0), right = (1, 0);
+  final covered = <Level>[];
+  void room(Level level, void Function(_Escape Function(String)) check) {
+    covered.add(level);
+    test('${level.index + 1} ${level.title} star routes', () {
+      StarRecord? record;
+      check((program) {
+        final escape = _Escape(level, program);
+        final result = escape.run.score(record)!;
+        expect(result.goals, hasLength(level.starCount));
+        record = result.record;
+        return escape;
+      });
+      expect(record!.count, level.starCount);
+    });
+  }
+
+  // Each bonus must also have a successful escape that misses it.
+  void pair(
+    Level level,
+    String first,
+    String second,
+    bool Function(_Escape) ingenuity,
+    bool Function(_Escape) discovery,
+  ) {
+    room(level, (play) {
+      final runs = [play(first), play(second)];
+      for (final e in runs) {
+        final score = e.run.score(null)!.record;
+        expect(score.ingenuity, ingenuity(e));
+        expect(score.discovery, discovery(e));
+      }
+      expect(runs.map(ingenuity), [true, false], reason: 'Ingenuity');
+      expect(runs.map(discovery), [false, true], reason: 'Discovery');
+    });
+  }
+
+  room(Level.kindling, (play) {
+    play('B');
+  });
+  room(Level.thinGlass, (play) {
+    play('M');
+  });
+  pair(
+    Level.firstLight,
+    'F',
+    'Fx',
+    (e) => e.run.fuel.where(e.spared).length == 2,
+    (e) => e.run.fuel.every((b) => !b.solid),
+  );
+  pair(
+    Level.siphon,
+    'H M',
+    'H Mx',
+    (e) => e.heat >= 20,
+    (e) => e.run.panes.where((b) => b.full).length == 2,
+  );
+  pair(
+    Level.frozenSill,
+    'M H',
+    'T W',
+    (e) => e.heat >= 35,
+    (e) => e.sourceHeat >= 50,
+  );
+  pair(
+    Level.otherDiamond,
+    'M B',
+    'Tx B',
+    (e) => e.only(Appearance.ice).solid,
+    (e) => e.only(Appearance.glass).solid,
+  );
+  pair(
+    Level.foundry,
+    'F T',
+    'F M',
+    (e) => e.run.program.every((r) => r.action == HeatAction.transfer),
+    (e) => e.sourceHeat >= 40,
+  );
+  pair(
+    Level.coldShoulder,
+    'F M',
+    'Fx M',
+    (e) => e.spared(e.at(1, 6)),
+    (e) => e.spared(e.at(2, 5)),
+  );
+  pair(
+    Level.longFuse,
+    'T M',
+    'Bx Bx M',
+    (e) => e.slots <= 2,
+    (e) => e.at(3, 4).solid,
+  );
+  pair(
+    Level.cistern,
+    'B M',
+    'Bx W M',
+    (e) => e.slots <= 2,
+    (e) => !e.at(2, 6).solid && e.run.waters.length == 6,
+  );
+  pair(
+    Level.thirstyBanks,
+    'H B',
+    'W B',
+    (e) => e.heat >= 20,
+    (e) => e.run.sources.single.remaining == 30 * quanta,
+  );
+  pair(
+    Level.firebreak,
+    'T B',
+    'Fx B',
+    (e) => e.only(Appearance.moss).boundWater > 0,
+    (e) => e.only(Appearance.glass).solid,
+  );
+  pair(
+    Level.heatThief,
+    'T M',
+    'M W',
+    (e) => e.only(Appearance.ice).solid,
+    (e) => e.run.waters.length == 6 && e.heat >= 20,
+  );
+  room(Level.threeChimneys, (play) {
+    final runs = [play('T T M B'), play('Tx Mx B'), play('Tx M Bx')];
+    expect(runs.map((e) => e.slots <= 3), [false, true, true]);
+    expect(runs.map((e) => e.run.x.floor()), [4, 2, 0]);
+  });
+
+  pair(
+    Level.corkLift,
+    'P',
+    'Pr Cd',
+    (e) => e.pushes == 1,
+    (e) => e.only(Appearance.cork).row == 3,
+  );
+  pair(
+    Level.interval,
+    'P',
+    'P Lz',
+    (e) => e.slots == 1,
+    (e) => e.only(Appearance.cork).column == 5,
+  );
+  pair(
+    Level.kickoff,
+    'B',
+    'Pr 3',
+    (e) => e.slots == 1,
+    (e) => e.spared(e.only(Appearance.timber)),
+  );
+  pair(Level.drawbridge, 'L 3', 'Pe Lc', (e) => !e.targetedWall, (e) {
+    final cork = e.only(Appearance.cork);
+    return e.corkMoved &&
+        cork.column == cork.initialColumn &&
+        cork.row == cork.initialRow;
+  });
+  pair(
+    Level.elbow,
+    'Bx',
+    '3 M',
+    (e) => e.slots == 1,
+    (e) => !e.heatedTimber && !e.only(Appearance.timber).solid,
+  );
+  pair(
+    Level.lastGrain,
+    'Cl',
+    'Bx',
+    (e) => e.fullSand,
+    (e) => e.only(Appearance.sand).mass == .6,
+  );
+  pair(
+    Level.drySpan,
+    'B',
+    'Lr 2 Mx',
+    (e) => e.slots == 1,
+    (e) => e.run.fuel.where(e.spared).length == 2,
+  );
+  pair(
+    Level.spillway,
+    'D Cz',
+    'Cz 3 D',
+    (e) => e.slots <= 2,
+    (e) => e.pickups == 1 && e.only(Appearance.rush).boundWater == .25,
+  );
+  pair(
+    Level.counterweight,
+    'Cr Be',
+    'Cr Pl 2 Ll D Bc',
+    (e) => e.exit == up && e.slots <= 2,
+    (e) {
+      final sand = e.run.released.singleOrNull;
+      return e.exit == right &&
+          sand != null &&
+          sand.property == Property.loose &&
+          sand.mass == .25 &&
+          sand.x.floor() == 3 &&
+          sand.y.floor() == 10;
+    },
+  );
+  pair(
+    Level.undercroft,
+    'Mx',
+    'Pl 3 Mx',
+    (e) => e.exit == left && e.slots == 1,
+    (e) => e.exit == down && e.spared(e.only(Appearance.timber)),
+  );
+  pair(
+    Level.rainRoom,
+    'D Cz',
+    'Br',
+    (e) => e.exit == down && e.slots <= 2,
+    (e) => e.exit == right && e.only(Appearance.rush).boundWater == 0,
+  );
+  room(Level.skatingHall, (play) {
+    final runs = [play('Pl'), play('Cd Pl'), play('Cd B')];
+    expect(runs.map((e) => e.slots == 1), [true, false, false]);
+    expect(runs.where((e) => e.fullSand).map((e) => e.exit), [left, up]);
+  });
+  pair(
+    Level.copperTree,
+    'Mc',
+    'Mx 2 P',
+    (e) => e.exit == right && e.only(Appearance.ice).solid,
+    (e) => e.exit == down && e.heat >= 45,
+  );
+  room(Level.cathedral, (play) {
+    final runs = [play('Mu'), play('Bl Cl'), play('Mx 2 Lu'), play('Cz 2 D')];
+    expect(runs.where((e) => e.slots <= 2).map((e) => e.exit), [up, left]);
+    expect(runs.map((e) => e.exit), [up, left, right, down]);
+  });
+  test('the proposal covers the playable book in order', () {
+    expect(covered, orderedEquals(Level.values));
+  });
+}

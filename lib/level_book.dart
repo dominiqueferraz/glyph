@@ -20,10 +20,10 @@ class LevelBook extends StatefulWidget {
     required this.onOpen,
     required this.onSettings,
     this.initialLevel,
-    this.completed = const {},
+    this.records = const {},
   });
 
-  final Set<Level> completed;
+  final Map<Level, StarRecord> records;
   final Level? initialLevel;
   final List<Level> levels;
   final Map<Level, Attempt> attempts;
@@ -57,7 +57,7 @@ class _LevelBookState extends State<LevelBook> {
       context,
       MaterialPageRoute(
         builder: (_) =>
-            _LevelIndex(widget.levels, widget.attempts, widget.completed),
+            _LevelIndex(widget.levels, widget.attempts, widget.records),
       ),
     );
     if (!mounted || index == null) return;
@@ -209,7 +209,8 @@ class _LevelBookState extends State<LevelBook> {
     final attempt = widget.attempts[level];
     final resume =
         attempt != null && attempt.step > 0 && attempt.outcome == null;
-    final complete = widget.completed.contains(level);
+    final record = widget.records[level];
+    final complete = record != null;
     void open() => widget.onOpen(level);
     final preview = AspectRatio(
       aspectRatio: 1.55,
@@ -241,7 +242,15 @@ class _LevelBookState extends State<LevelBook> {
               bottom: 0,
               child: Center(
                 child: complete
-                    ? const CompletionMark()
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: CompletionMark(
+                          level,
+                          record,
+                          size: 19,
+                          vertical: true,
+                        ),
+                      )
                     : Icon(
                         Icons.play_arrow_rounded,
                         color: resume ? silver : amber,
@@ -274,6 +283,7 @@ class _LevelBookState extends State<LevelBook> {
       button: true,
       excludeSemantics: true,
       onTap: open,
+      value: complete ? '${record.count} of ${level.starCount} stars' : null,
       label: resume
           ? 'Resume ${level.title}${complete ? ', complete' : ''}'
           : 'Level ${index + 1}, ${level.title}${complete ? ', complete' : ''}',

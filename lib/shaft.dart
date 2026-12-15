@@ -9,6 +9,7 @@ export 'engine.dart';
 export 'inscription.dart';
 
 part 'forecast.dart';
+part 'stars.dart';
 
 enum Level {
   kindling('Kindling', 24, [
@@ -677,9 +678,17 @@ class Attempt extends HeatEngine {
       return;
     }
     if (step == 0 && checkRelease()) return;
+    if (outcome != null) return;
     super.advance();
+    if (level == Level.corkLift ||
+        level == Level.spillway ||
+        level == Level.drawbridge ||
+        level == Level.elbow) {
+      _events.observe(this);
+    }
   }
 
+  final _events = _StarEvents();
   final Level level;
   // An edit creates a new attempt. Pausing and resuming the same timeline
   // can reuse the pending or completed forecast.

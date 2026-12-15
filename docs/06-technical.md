@@ -89,7 +89,7 @@ Otherwise sample the [progress monitor](../lib/progress.dart) on cast boundaries
 
 ## Reproducibility and recovery
 
-**Current behaviour.** Each room keeps its program and paused attempt in memory for the session. [Settings](../lib/settings.dart) persists completed rooms, the last room opened, debug mode and the glyph-line preference. A retry starts the current room over with its marks intact. **Reset levels** clears only the two room preferences before discarding all attempts and returning Home.
+**Current behaviour.** Each room keeps its program and paused attempt in memory for the session. [Settings](../lib/settings.dart) persists stars, exit history and personal bests in one room-name map under `roomStars`. Load the legacy `completedLevels` list as Escape stars. [Score](../lib/stars.dart) the live attempt at escape before advancing the flight. Record successful interactions on their simulation beats. Store progress for distinct exits even if that escape earned no new star. A retry starts the current room over with its marks intact. **Reset levels** waits for pending saves, clears both progress keys and the last room, then discards attempts and returns Home. Debug mode and glyph lines keep their settings.
 
 **Proposed replay records**
 

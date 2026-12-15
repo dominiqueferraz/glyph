@@ -12,6 +12,8 @@ part 'specimen.dart';
 const displayFont = 'Alegreya';
 const paper = Color(0xfffdf1df);
 const basalt = Color(0xff1f1a19);
+// The neutral midpoint of the modulated grain, also used by the room controls.
+const rockBase = Color(0xff0e0e0e);
 const amber = Color(0xffffa11b);
 const silver = Color(0xffd7d6df);
 const teal = Color(0xff147276);
@@ -627,7 +629,7 @@ Paint stoneInk(ui.Image? grain) {
 
 // Neutralise the warm paper grain for the cave without tinting the launch art.
 Paint _rockInk(ui.Image? grain) {
-  if (grain == null) return Paint()..color = const Color(0xff0e0e0e);
+  if (grain == null) return Paint()..color = rockBase;
   return stoneInk(grain)
     ..colorFilter = const ColorFilter.mode(
       Color(0xff748a8f),
@@ -717,6 +719,38 @@ class ChamberView {
       columns,
       scale,
       size.center(Offset.zero) - bounds.center * scale,
+    );
+  }
+
+  // Scale towards the bottom centre only when the top-right control
+  // would cover a playable square or the hit target of an exit light.
+  ChamberView clearCorner(Size size, Cavern cave, Rect corner) {
+    var fraction = 1.0;
+    final anchor = size.bottomCenter(Offset.zero);
+    void protect(Offset point, double radius) {
+      if (point.dy - radius >= corner.bottom ||
+          math.max(point.dx, anchor.dx) + radius <= corner.left) {
+        return;
+      }
+      final available = anchor.dy - corner.bottom - radius;
+      if (available > 0) {
+        fraction = math.min(fraction, available / (anchor.dy - point.dy));
+      }
+    }
+
+    for (final light in cave.lights) {
+      protect(at(light.dx, light.dy), math.max(24, cell / 2));
+    }
+    for (final (y, line) in cave.grid.indexed) {
+      if (position(0, y.toDouble()).dy >= corner.bottom) break;
+      final last = line.lastIndexOf(RegExp('[^#]'));
+      if (last >= 0) protect(position(last + 1.0, y.toDouble()), 0);
+    }
+    if (fraction == 1) return this;
+    return ChamberView._(
+      columns,
+      scale * fraction,
+      anchor + (origin - anchor) * fraction,
     );
   }
 
