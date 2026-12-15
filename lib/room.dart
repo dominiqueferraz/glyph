@@ -109,7 +109,8 @@ class _RoomState extends State<Room>
   Object? selected;
   static const stepUnits = 4000000;
   double get frame => remainder / stepUnits;
-  double get lastBeatMs => 800 / speed.quarters;
+  double get lastBeatMs =>
+      HeatEngine.beat * 4000 / (HeatEngine.hz * speed.quarters);
   double get finalBeat =>
       (ending.value * (lastBeatMs + 750) / lastBeatMs).clamp(0.0, 1.0);
   bool get finishing => a.outcome == Outcome.extinguished && finalBeat < 1;

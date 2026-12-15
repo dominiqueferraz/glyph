@@ -8,9 +8,8 @@ void main() {
     final run = Attempt(Level.heatThief, [
       transfer(Property.meltable, Spell.upLeft),
     ]);
-    final forecast = run.forecast;
-    expect(run.forecast, same(forecast));
-    final result = await forecast;
+    // Compare the simulations independently of scheduling on a busy host.
+    final result = await forecastFailure(run, budget: null);
     expect(result?.outcome, Outcome.stalled);
     expect(run.step, 0);
     expect(run.outcome, isNull);
@@ -25,6 +24,17 @@ void main() {
     expect(result.property, run.blockedBy!.property);
   });
 
+  test('a timed-out prediction leaves the live attempt playable', () async {
+    final run = Attempt(Level.heatThief, [
+      transfer(Property.meltable, Spell.upLeft),
+    ]);
+    expect(await forecastFailure(run, budget: Duration.zero), isNull);
+    expect(run.step, 0);
+    expect(run.outcome, isNull);
+    run.advance();
+    expect(run.step, 1);
+  });
+
   test('a repeating heat exchange forecasts a loop', () async {
     final run = Attempt(Level.firstLight, [
       const Inscription.assembled((
@@ -35,7 +45,9 @@ void main() {
       )),
       transfer(Property.flammable, Spell.upLeft),
     ]);
-    expect((await run.forecast)?.outcome, Outcome.loop);
+    final forecast = run.forecast;
+    expect(run.forecast, same(forecast));
+    expect((await forecast)?.outcome, Outcome.loop);
   });
 
   test(

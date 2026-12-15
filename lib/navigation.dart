@@ -151,10 +151,12 @@ extension _Steering on HeatEngine {
       face(cell.column.toDouble(), cell.top, cell.column + 1.0, cell.bottom);
     }
     for (final b in bodies) {
-      if (b.solid || (b.property == Property.liquid && b.inPlace)) {
+      if (b.solid || b.property == Property.liquid) {
+        final gap = b.gap;
+        if (gap >= 1) continue;
         face(
           b.column.toDouble(),
-          b.top + b.gap,
+          b.top + gap,
           b.column + b.width.toDouble(),
           b.bottom,
         );

@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show compute, debugPrint;
+import 'package:flutter/foundation.dart'
+    show compute, debugPrint, visibleForTesting;
 
 import 'containment.dart';
 import 'engine.dart';
@@ -205,6 +206,8 @@ extension InscriptionLabel on Inscription {
   }
 }
 
+const transferDistance = '${Rule.transferRange} cells';
+
 extension SpellLabel on Spell {
   String get reachLabel => switch (this) {
     Spell.ahead => 'Ahead',
@@ -315,11 +318,11 @@ class Attempt extends HeatEngine {
                   col,
                   row,
                   property: Property.liquid,
-                  warmup: 4,
-                  heatLimit: 20,
+                  warmup: Body.waterWarmup,
+                  heatLimit: Body.waterLimit,
                   missing: switch (line[col]) {
-                    's' => 16 * quanta * 2 ~/ 3,
-                    '_' => 16 * quanta,
+                    's' => Body.waterLatent * 2 ~/ 3,
+                    '_' => Body.waterLatent,
                     _ => 0,
                   },
                 )] =
@@ -369,7 +372,7 @@ class Attempt extends HeatEngine {
   final Level level;
   // An edit creates a new attempt. Pausing and resuming the same timeline
   // can reuse the pending or completed forecast.
-  late final Future<FailureForecast?> forecast = _forecast(this);
+  late final Future<FailureForecast?> forecast = forecastFailure(this);
   Property? _forecastProperty;
   Property? get blockedProperty => _forecastProperty ?? blockedBy?.property;
 

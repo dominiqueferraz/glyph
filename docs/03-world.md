@@ -34,7 +34,7 @@ A cell keeps its identity when its contents change. The [material simulation](..
 
 - **Ice** absorbs 8 heat to become one cell of cold water. The energy of fusion stays in the ledger. The new liquid shares a surface with adjoining beds. When a timber divider burns through between two pools, its empty square adds space to the joined bed.
 - **Iron** starts with 0 or 28 heat, except for the partially charged 22-heat block in The Heat Thief. Its capacity is 28. An iron edge exchanges one quarter of the temperature difference per beat, twice the ordinary rate. Price outgoing exchanges at cooler edges first so a nearly full recipient can accept heat as it loses some to its neighbours.
-- **Rope** ignites at 4 heat and burns in eight batches. **Moss** ignites at 8 after drying and burns in twelve batches. Each sends up to 70% of its 24 chemical heat to intact fuel on shared edges, split between recipients. Smoke and ash carry the balance. Ordinary timber keeps its original burn behaviour.
+- **Rope** ignites at 4 heat and burns in eight batches. **Moss** ignites at 8 after drying and burns in twelve batches. Each sends up to 70% of its 24 chemical heat to intact fuel on shared edges, split between recipients. A neighbour ignited by a batch starts burning in the next batch, regardless of the order of the cells. Smoke and ash carry the balance. Ordinary timber keeps its original burn behaviour.
 - A moss cell holds one measure of water. Each touching water cell can supply up to one sixteenth of a measure per beat. Drying costs 20 heat per measure. The Firebreak starts with 0.4 in its moss, so the first 8 heat dry it.
 
 Pip’s sprite and inspection target share a centre. When crossing a pool the flame tucks into the visible gap. An opening beside Pip can require lining up with a different shaft before turning.
@@ -57,7 +57,7 @@ When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. 
 
 **Spillable** describes lava, free water including thawed ice, liquid condensate and mobile molten glass. It is a physical property in the inspector. It adds no heat target. Dry beds, frozen ice, water held inside fibres and vapour have no free liquid to spill.
 
-Every pool needs a bed and two closed ends. The [container layout](../lib/containment.dart) uses the cave boundary, solid banks and adjacent cells of the same reservoir. It builds stone only at exposed ends, rooted in the floor or in the wall below. A shallow trough has a lower rim sized for the water that can reach it after thawing. The simulation and artwork share those faces. The engine reports the row, column and open side of an uncontained liquid. The room rejects an unsafe starting layout. A burned bank can open the next supported square to the pool.
+Every pool needs a bed and two closed ends. The [container layout](../lib/containment.dart) uses the cave boundary, solid banks and adjacent cells of the same reservoir. It builds stone only at exposed ends, rooted in the floor or in the wall below. A shallow trough has a lower rim sized for the water that can reach it after thawing. The simulation and artwork share those faces. The engine reports the row, column and open side of an uncontained liquid. The room rejects an unsafe starting layout. A burned bank can open the next supported square to the pool. An intact retaining wall keeps the two surfaces separate. When beds join, steam already released by each cell still counts against its remaining water.
 
 **Warm water melts touching ice.** Each beat the water can supply one eighth of its usable heat per square across a fully wet edge. A partly submerged side receives the same fraction as its wet height. A gap beneath ice breaks contact with water below it. Water loses exactly what the ice absorbs, up to the remaining cost of fusion. Partly melted ice cannot heat the pool back through that contact.
 
@@ -112,7 +112,7 @@ Store quantities on each instance. A material definition supplies the initial co
 | Air and vapour | Mass, temperature, velocity, available space | A rising plume can carry energy and momentum out of a passage. |
 | Pip and cargo | Core energy, payload mass, payload energy, velocity | A chilled Pip can still carry a warm drop. Those are separate stores. |
 
-Free water is wet and liquid. Bound moisture makes its host wet without turning it into a liquid target. A hot liquid might be molten glass. A brittle pane can be transparent and still block transfers. A warmed pane can be Hot, Wet and Meltable together. Released slag remains Hot while it carries heat. Only material cells still in place can supply a glyph.
+Free water is wet and liquid. Bound moisture makes its host wet without turning it into a liquid target. A hot liquid might be molten glass. A transparent pane blocks movement and radiant warmth. Glyphs can sense through it. A warmed pane can be Hot, Wet and Meltable together. Released slag remains Hot while it carries heat. Only material cells still in place can supply a glyph.
 
 Use the [existing state artwork](../concepts/sprites/states.json) as a visual vocabulary. The presence of a rusted iron sprite, for example, does not introduce corrosion into the planned rooms.
 

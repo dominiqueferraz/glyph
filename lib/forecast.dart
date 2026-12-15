@@ -11,10 +11,14 @@ typedef FailureForecast = ({
 
 // The input is the complete deterministic program. Never copy the live
 // particle lists, drawing paths, or progress history onto the worker.
-Future<FailureForecast?> _forecast(Attempt run) async {
+@visibleForTesting
+Future<FailureForecast?> forecastFailure(
+  Attempt run, {
+  Duration? budget = const Duration(milliseconds: 500),
+}) async {
   final parts = [for (final mark in run.marks) mark.parts ?? emptySlot];
   try {
-    final input = (run.level, parts);
+    final input = (run.level, parts, budget);
     return await compute(_simulate, input, debugLabel: 'Pip failure forecast');
   } catch (error) {
     // The ordinary live progress monitor remains authoritative.
@@ -23,15 +27,18 @@ Future<FailureForecast?> _forecast(Attempt run) async {
   }
 }
 
-FailureForecast? _simulate((Level, List<Composition>) input) {
-  final (level, parts) = input;
+FailureForecast? _simulate((Level, List<Composition>, Duration?) input) {
+  final (level, parts, budget) = input;
   final run = Attempt(level, parts.map(Inscription.assembled).toList());
   final clock = Stopwatch()..start();
   // Bound speculative work even if the state never repeats. Neither
   // reaching a limit nor a quiet stretch is proof that the path is blocked.
   while (run.outcome == null && run.step < forecastSteps) {
     run.advance();
-    if (run.step % HeatEngine.hz == 0 && clock.elapsedMilliseconds >= 500) {
+    if (run.outcome == null &&
+        run.step % HeatEngine.hz == 0 &&
+        budget != null &&
+        clock.elapsed >= budget) {
       return null;
     }
   }

@@ -183,13 +183,17 @@ class Runoff {
 }
 
 extension on Body {
-  bool _immerses(double x, double y, double radius) =>
-      property == Property.liquid &&
-      x >= column &&
-      x < column + width &&
-      y - radius < bottom &&
-      gap < 1 &&
-      y + radius >= top + gap;
+  bool _immerses(double x, double y, double radius) {
+    if (property != Property.liquid ||
+        x < column ||
+        x >= column + width ||
+        y - radius >= bottom ||
+        y + radius < top) {
+      return false;
+    }
+    final surface = gap;
+    return surface < 1 && y + radius >= top + surface;
+  }
 }
 
 extension _Phases on HeatEngine {
@@ -337,16 +341,14 @@ extension _Phases on HeatEngine {
     }
     // Once the entire connected bed dries there is no water to own
     // sensible heat. Keep that energy in the rock, outside glyph reach.
-    for (final b in bodies) {
-      if (b.property == Property.liquid && b.gap == 1 && b.heat > 0) {
-        b.bedHeat += b.heat;
-      }
-    }
+    bodies.forEach(_storeBedHeat);
+    // A full pool still blocks movement, but cannot support a joint.
+    final melted = blocked.any(
+      (b) => b.property == Property.meltable && !b.solid,
+    );
     released.forEach(_phaseChange);
-    if (blocked.any((b) => b.passable)) {
-      if (blocked.any((b) => b.property != Property.liquid || b.meltsToWater)) {
-        _loose = _unsupported();
-      }
+    if (melted) _loose = _unsupported();
+    if (outcome == null && (melted || blocked.any((b) => b.passable))) {
       _replan();
     }
   }
@@ -373,7 +375,6 @@ extension _Phases on HeatEngine {
         );
         depths[body] = width == 0 ? 0 : volume / width;
         body.thaw = (step: sceneStep, warmth: warmth, depths: depths);
-        _replan();
       } else if (body.full && body.mass > 0) {
         flows.add(Flow(body, releasedAt: step));
       }
@@ -458,12 +459,15 @@ extension _Phases on HeatEngine {
     return true;
   }
 
-  void _moveFluids() {
+  bool _immersed(double x, double y, double radius) =>
+      bodies.any((pool) => pool._immerses(x, y, radius));
+
+  Map<Body, int> _moveMist() {
+    if (mist.isEmpty) return const {};
     const dt = 1 / HeatEngine.hz;
     final now = sceneStep;
     final nextStep = now + 1;
     final pipPresent = outcome == null;
-    impacts.removeWhere((hit) => now - hit.step >= HeatEngine.hz);
     final returns = <Body, int>{};
     final landings = <(Body, double), (int, double)>{};
     mist.removeWhere((p) {
@@ -526,6 +530,20 @@ extension _Phases on HeatEngine {
       );
     });
 
+    return returns;
+  }
+
+  void _moveFluids() {
+    final now = sceneStep;
+    if (impacts.isNotEmpty) {
+      impacts.removeWhere((hit) => now - hit.step >= HeatEngine.hz);
+    }
+    if (mist.isEmpty && flows.isEmpty) return;
+    const dt = 1 / HeatEngine.hz;
+    final nextStep = now + 1;
+    final pipPresent = outcome == null;
+    final returns = _moveMist();
+
     // Resolve contacts against one snapshot. A second hit sees Pip's
     // incoming velocity and the same free surface as the first hit.
     final movingMass = 1 + carriedMass;
@@ -535,7 +553,7 @@ extension _Phases on HeatEngine {
       f.previousDrain = f.drain;
       for (final drop in f.rivulets) {
         drop.previousY = drop.y;
-        final wet = drop.submergedAt != null;
+        final wet = _immersed(drop.x, drop.y, drop.radius);
         drop.vy = math.min(wet ? 1.65 : 3.6, drop.vy + 5 * dt);
         final next = drop.y + drop.vy * dt;
         drop.y = _aboveFloor(drop.x, next, drop.radius);
@@ -588,7 +606,9 @@ extension _Phases on HeatEngine {
         f.speed = velocity + .6;
         continue;
       }
-      final limit = f.submergedAt == null ? Flow.terminalSpeed : 1.45;
+      final limit = !f.caught && _immersed(f.x, f.y, f.halfHeight)
+          ? 1.45
+          : Flow.terminalSpeed;
       f.speed = math.min(limit, f.speed + Flow.gravity * dt);
       f.y += f.speed * dt;
       final base = f.y + f.halfHeight;
@@ -621,13 +641,7 @@ extension _Phases on HeatEngine {
     if (returns.isNotEmpty) {
       final open = returns.keys.where((b) => b.passable).toList();
       returns.forEach((body, heat) => body.returned += heat);
-      // Each returning volume takes only its share of the bed's heat.
-      for (final b in bodies) {
-        if (b.bedHeat <= 0) continue;
-        final room = math.max(0, (b.warmup * (1 - b.gap)).floor() - b.heat);
-        final gain = math.min(room, b.bedHeat);
-        b.bedHeat -= gain;
-      }
+      _restoreBedHeat(bodies);
       if (pipPresent && open.any((b) => !b.passable)) _replan();
     }
   }

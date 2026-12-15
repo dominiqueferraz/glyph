@@ -12,10 +12,17 @@ extension _Stalls on HeatEngine {
       flows.any((f) => !f.settled || f.rivulets.any((d) => d.vy != 0)) ||
       flows.isNotEmpty && _slagContacts.any((pair) => pair.$2.solid);
 
-  bool _canMatch(ThermalCell cell, Property property, Set<ThermalCell> warm) =>
-      property == Property.hot
-      ? warm.contains(cell)
-      : cell is Body && cell.property == property;
+  bool _canMatch(ThermalCell cell, Property property, Set<ThermalCell> warm) {
+    if (property == Property.hot) return warm.contains(cell);
+    if (cell is! Body) return false;
+    if (cell.property == property) return true;
+    // An earlier glyph can thaw ice or burn away a divider. The resulting
+    // water is eligible immediately, even as a source for a later slot.
+    return property == Property.liquid &&
+        warm.contains(cell) &&
+        (cell.meltsToWater ||
+            cell.property == Property.flammable && _besidePool(cell));
+  }
 
   // A glyph cannot create a new donor on the far side of the very
   // barrier that donor must open. Flood all possible approaches, allowing
@@ -205,7 +212,7 @@ extension _Stalls on HeatEngine {
             0,
             (sum, c) => sum + usable(c.heat + (c is Body ? c.bedHeat : 0)),
           );
-      final clearance = 2 * (HeatEngine.radius + .03) - pool.gap;
+      final clearance = HeatEngine.minimumGap - pool.gap;
       final slag = flows.fold<int>(0, (sum, f) => sum + usable(f.heat));
       if (reserve + slag <
           clearance *

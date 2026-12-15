@@ -406,6 +406,24 @@ void main() {
       expect(run.remaining, 24 * quanta);
     });
 
+    test('glass regains air speed when water recedes after a splash', () {
+      slag
+        ..submergedAt = 0
+        ..y = 3.1
+        ..speed = 2;
+      final drop = Runoff(.5, 3.1, 2, .1)..submergedAt = 0;
+      slag.rivulets.add(drop);
+      expect(run.hasProperty(drop, Property.spillable), isFalse);
+      pool.missing = 12 * quanta;
+      expect(run.hasProperty(drop, Property.spillable), isTrue);
+      run.advance();
+      expect(slag.speed, greaterThan(2));
+      expect(drop.vy, greaterThan(2));
+      expect(run.impacts, isEmpty);
+      drop.landedAt = run.step;
+      expect(run.hasProperty(drop, Property.spillable), isFalse);
+    });
+
     test('a splash is not evidence of current contact', () {
       pool.missing = 12 * quanta;
       slag

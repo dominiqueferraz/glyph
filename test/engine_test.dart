@@ -34,6 +34,237 @@ void main() {
   );
   const give = Rule(Property.meltable, Spell.ahead);
 
+  test('release allows a later glyph to draw from newly thawed ice', () {
+    final ice = Body(
+      0,
+      2,
+      property: Property.meltable,
+      heatLimit: 8,
+      meltsToWater: true,
+    );
+    final wood = Body(
+      1,
+      0,
+      property: Property.flammable,
+      heatLimit: 4,
+      mass: 1,
+      batches: 1,
+    );
+    final run = fixture(
+      [wood, ice],
+      const [
+        Rule(Property.meltable, Spell.nearby),
+        Rule(Property.liquid, Spell.nearby),
+        Rule(
+          Property.flammable,
+          Spell.ahead,
+          action: HeatAction.transfer,
+          source: Property.liquid,
+        ),
+        Rule(Property.liquid, Spell.nearby, action: HeatAction.take),
+      ],
+    );
+    expect(run.checkRelease(), isFalse);
+    beat(run);
+    beat(run);
+    expect(run.casts.last.donor, same(ice));
+    for (var i = 0; i < 20 && run.outcome == null; i++) {
+      beat(run);
+    }
+    expect(run.outcome, Outcome.escaped);
+  });
+
+  test('a thaw shares missing volume without overdraw on a boiled tile', () {
+    final empty = Body(
+      0,
+      2,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+      missing: 16 * quanta,
+    );
+    final ice = Body(
+      1,
+      2,
+      property: Property.meltable,
+      heatLimit: 4,
+      meltsToWater: true,
+    );
+    final boiled = Body(
+      2,
+      2,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+    )..received = 20 * quanta;
+    final run = fixture(
+      [empty, ice, boiled],
+      const [Rule(Property.meltable, Spell.down)],
+    );
+    beat(run);
+    expect(ice.property, Property.liquid);
+    expect(ice.basinWidth, 3);
+    expect(ice.gap, closeTo(2 / 3, 1e-9));
+    expect(boiled.missing, 0);
+    expect(ice.missing + empty.missing, 16 * quanta);
+    expect(ice.basin.map((b) => b.headroom), everyElement(isNonNegative));
+  });
+
+  test(
+    'wicking conserves volume for a wider pool with a different capacity',
+    () {
+      final pool = Body(
+        0,
+        3,
+        width: 2,
+        property: Property.liquid,
+        heatLimit: 24,
+      );
+      final moss = Body(
+        2,
+        3,
+        property: Property.flammable,
+        heatLimit: 8,
+        mass: 1,
+        batches: 1,
+        poreCapacity: .125,
+      );
+      final run = fixture([pool, moss], []);
+      beat(run);
+      expect(moss.boundWater, 1 / 16);
+      expect(moss.boundWater, closeTo(pool.gap * pool.width, 1e-9));
+      beat(run);
+      expect(moss.boundWater, moss.poreCapacity);
+      expect(pool.gap * pool.width, moss.boundWater);
+    },
+  );
+
+  test(
+    'wicking the last water stores its heat until a thaw refills the bed',
+    () {
+      final moss = Body(
+        0,
+        2,
+        property: Property.flammable,
+        heatLimit: 8,
+        mass: 1,
+        batches: 1,
+        poreCapacity: 1,
+      );
+      final pool = Body(
+        1,
+        2,
+        property: Property.liquid,
+        heatLimit: 20,
+        warmup: 4,
+        missing: 15 * quanta,
+      )..received = 3 * quanta;
+      final ice = Body(
+        2,
+        2,
+        property: Property.meltable,
+        heatLimit: 8,
+        meltsToWater: true,
+      );
+      final run = fixture(
+        [moss, pool, ice],
+        const [Rule(Property.meltable, Spell.nearby)],
+      )..y = 1.5;
+      beat(run);
+      expect(pool.gap, 1);
+      expect(pool.heat, 0);
+      expect(pool.bedHeat, 3 * quanta);
+      beat(run);
+      expect(pool.gap, .5);
+      expect(pool.heat, 2 * quanta);
+      expect(pool.bedHeat, quanta);
+    },
+  );
+
+  test('a thaw preserves volume across beds with different capacities', () {
+    final shallow = Body(
+      0,
+      2,
+      property: Property.liquid,
+      heatLimit: 12,
+      missing: 6 * quanta,
+    );
+    final ice = Body(
+      1,
+      2,
+      property: Property.meltable,
+      heatLimit: 4,
+      meltsToWater: true,
+    );
+    final run = fixture(
+      [shallow, ice],
+      const [Rule(Property.meltable, Spell.down)],
+    );
+    beat(run);
+    expect(ice.basinWidth, 2);
+    expect(ice.gap, .25);
+    expect(shallow.gap, .25);
+  });
+
+  test('a burned moss bed no longer wicks water', () {
+    final moss = Body(
+      0,
+      3,
+      property: Property.flammable,
+      heatLimit: 8,
+      mass: 1,
+      batches: 1,
+      poreCapacity: 1,
+    )..received = 8 * quanta;
+    final pool = Body(
+      1,
+      3,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+    );
+    final run = fixture([moss, pool], []);
+    beat(run);
+    expect(moss.property, Property.liquid);
+    expect(moss.boundWater, 0);
+    expect(pool.gap, .5);
+  });
+
+  test('new fuel burns on the next batch regardless of list order', () {
+    for (final reversed in [true, false]) {
+      Body fuel(int x) => Body(
+        x,
+        3,
+        property: Property.flammable,
+        heatLimit: 4,
+        mass: 1,
+        batches: 1,
+        chemicalHeat: 24,
+        flameShare: .7,
+      );
+      final lit = fuel(0)..received = 4 * quanta;
+      final neighbour = fuel(1);
+      final run = fixture(reversed ? [neighbour, lit] : [lit, neighbour], []);
+      while (run.step < 6) {
+        run.advance();
+      }
+      expect(neighbour.lit, isTrue);
+      expect(neighbour.reacted, 0);
+      beat(run);
+      expect(neighbour.reacted, 1);
+    }
+  });
+
+  test('surface impacts expire even after the last drop has landed', () {
+    final pool = Body(0, 3, property: Property.liquid, heatLimit: 16);
+    final run = fixture([pool], []);
+    run.impacts.add(SurfaceImpact(pool, .5, 0, quanta));
+    for (var i = 0; i <= HeatEngine.hz; i++) {
+      run.advance();
+    }
+    expect(run.impacts, isEmpty);
+  });
+
   test('water redistributes immediately across a flat connected bed', () {
     Body water(int x, int y) =>
         Body(x, y, property: Property.liquid, warmup: 4, heatLimit: 20);

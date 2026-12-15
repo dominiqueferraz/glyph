@@ -71,6 +71,60 @@ void main() {
     hanging.validateLayout('Hanging rope');
   });
 
+  test('a retaining bank separates adjacent water surfaces', () {
+    final full = Body(0, 4, property: Property.liquid, heatLimit: 16);
+    final dry = Body(
+      1,
+      4,
+      property: Property.liquid,
+      heatLimit: 16,
+      missing: 16 * quanta,
+    );
+    final run = scene(bodies: [full, dry], banks: {(1, 4): 1});
+    run.validateLayout('Divided bed');
+    expect(full.gap, 0);
+    expect(dry.gap, 1);
+  });
+
+  test('a full pool cannot carry the former ice joint', () {
+    final ice = Body(
+      0,
+      2,
+      property: Property.meltable,
+      heatLimit: 4,
+      meltsToWater: true,
+    );
+    final beam = Body(
+      1,
+      2,
+      property: Property.flammable,
+      heatLimit: 12,
+      mass: 1,
+      batches: 1,
+    );
+    final run = HeatEngine(
+      x: 1.5,
+      y: 3.5,
+      startingHeat: 10,
+      capacity: 10,
+      walls: List.generate(5, (_) => List.filled(5, false)),
+      exitLeft: 3,
+      exitRight: 4,
+      bodies: [ice, beam],
+      checkSupports: true,
+      program: const [Rule(Property.meltable, Spell.nearby)],
+    );
+    expect(run.attached(beam), isTrue);
+    for (var i = 0; i < HeatEngine.beat; i++) {
+      run.advance();
+    }
+    expect(ice.property, Property.liquid);
+    expect(ice.passable, isFalse);
+    expect(run.attached(beam), isFalse);
+    run.advance();
+    expect(beam.falling, isTrue);
+  });
+
   test('a bank must reach the surface and have a stable footing', () {
     rejects(scene(banks: {(1, 2): 1}), 'unanchored bank');
     final lava = HeatSource.lava(1, 4, supply: 30);

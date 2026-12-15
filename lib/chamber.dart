@@ -270,7 +270,9 @@ class _ChamberState extends State<Chamber> {
       }
     }
     final boiling = phase < 1
-        ? math.sqrt((pool.evaporatedThisBeat / (4 * quanta)).clamp(0.0, 1.0))
+        ? math.sqrt(
+            (pool.evaporatedThisBeat / HeatEngine.maxPulse).clamp(0.0, 1.0),
+          )
         : 0.0;
     return PoolPainter(depth, time, boiling, hits, pool.column);
   }
@@ -461,7 +463,7 @@ class _ChamberState extends State<Chamber> {
       Attempt() when a.outcome != Outcome.escaped => (centre, v.cell),
       Deposit pile => (ashCentre(v, pile), v.cell),
       Body b => (v.position(b.column + b.width / 2, b.bottom - .5), v.cell),
-      HeatSource s => (v.position(s.column + .5, s.row + .5), v.cell),
+      HeatSource s => (v.position(s.column + .5, s.top + .5), v.cell),
       Parcel p when a.particles.contains(p) => (
         _parcel(v, p, widget.blend),
         18.0,
@@ -708,7 +710,7 @@ class _SpentPainter extends CustomPainter {
 
 // Even a one-quantum exchange has a legible marker.
 double _power(int amount) =>
-    .28 + .72 * math.sqrt((amount.abs() / (4 * quanta)).clamp(0.0, 1.0));
+    .28 + .72 * math.sqrt((amount.abs() / HeatEngine.maxPulse).clamp(0.0, 1.0));
 
 class _Effects extends CustomPainter {
   const _Effects(

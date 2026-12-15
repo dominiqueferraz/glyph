@@ -102,6 +102,8 @@ class Body extends ThermalCell {
        heatLimit = heatLimit * quanta,
        warmup = warmup * quanta;
 
+  static const waterWarmup = 4, waterLimit = 20;
+  static const waterLatent = (waterLimit - waterWarmup) * quanta;
   Property property;
   final double flameShare, poreCapacity;
   final bool meltsToWater, supportsDeposits;
@@ -155,9 +157,8 @@ class Body extends ThermalCell {
   int get headroom => heatLimit + returned - received - missing + dryingCost;
   @override
   bool get inPlace => property == Property.liquid ? gap < 1 : solid && !lit;
-  bool get boiled =>
-      property == Property.liquid &&
-      vaporised - returned + missing >= heatLimit - warmup;
+  int get latentCapacity => heatLimit - warmup - vaporised + returned;
+  bool get boiled => property == Property.liquid && missing >= latentCapacity;
 
   bool get full => headroom == 0;
   bool get lit => property == Property.flammable && full;
@@ -189,9 +190,8 @@ class Body extends ThermalCell {
 
   bool get evaporating => evaporatedThisBeat > 0;
   double get gap => property == Property.liquid ? surfaceGap() : 0;
-  bool get passable => property == Property.liquid
-      ? gap >= 2 * (HeatEngine.radius + .03)
-      : !solid;
+  bool get passable =>
+      property == Property.liquid ? gap >= HeatEngine.minimumGap : !solid;
 }
 
 /// A fixed heat store or a mobile cell of lava with its own reserve.
@@ -378,7 +378,8 @@ class HeatEngine {
     for (final cell in water) {
       if (previous != null &&
           previous.row == cell.row &&
-          previous.column + previous.width == cell.column) {
+          previous.column + previous.width == cell.column &&
+          !banks.containsKey((cell.column, cell.row))) {
         cell._basin = previous._basin..add(cell);
       } else {
         cell._basin = [cell];
@@ -391,6 +392,8 @@ class HeatEngine {
   static const hz = 120, beat = 24, _burnPeriod = 6;
   static const waitingY = 1.5, castingDistance = .82;
   static const crossingDepth = radius + .04;
+  static const minimumGap = 2 * (radius + .03);
+  static const maxPulse = 4 * quanta;
   static const recoveryHeat = 3, recoverySeconds = 5;
   static const _recovery = recoveryHeat * quanta ~/ (recoverySeconds * hz);
 
@@ -666,7 +669,7 @@ class HeatEngine {
         HeatAction.take => capacity * quanta - remaining,
         HeatAction.transfer => source?.heat ?? 0,
       };
-      final pulse = math.min(4 * quanta, budget);
+      final pulse = math.min(maxPulse, budget);
       if (pulse <= 0) continue;
       // Allocate indivisible quanta in cell order. Leaving one behind
       // every beat would let a depleted Pip survive on rounding alone.
@@ -801,13 +804,11 @@ class HeatEngine {
             f.drain,
             f.caught,
             f.settled,
-            f.submergedAt != null,
             f.returned,
             f.conducted,
           ),
         for (final f in flows)
-          for (final d in f.rivulets)
-            (d.x, d.y, d.vy, d.radius, d.submergedAt != null),
+          for (final d in f.rivulets) (d.x, d.y, d.vy, d.radius),
         for (final p in particles)
           (p.id, p.buoyant, p.x, p.y, p.vx, p.vy, p.touched, p.mass, p.energy),
         for (final pile in deposits.values)
@@ -861,15 +862,18 @@ class HeatEngine {
 
   void _burnFuel() {
     if (sceneStep % _burnPeriod != 0) return;
+    // Fire spread ignites neighbours for the next batch, in either direction.
+    final burning = [
+      for (final b in bodies)
+        if (b.lit && b.solid) b,
+    ];
     var opened = false;
-    for (final b in bodies) {
-      if (b.lit && b.solid) {
-        _burn(b);
-        opened |= b.passable;
-        if (b.passable) {
-          _releaseAsh(b);
-          _openBed(b);
-        }
+    for (final b in burning) {
+      _burn(b);
+      if (b.passable) {
+        opened = true;
+        _releaseAsh(b);
+        _openBed(b);
       }
     }
     if (opened) {

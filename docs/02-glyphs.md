@@ -33,7 +33,7 @@ Absorb and release are readable names for transfers into and out of Pip. Retaini
 | Water the fuel | Carried water enters the nearest absorbent flammable surface up to its remaining pore volume. |
 | Borrow a rising current | A moving gas parcel shares upward momentum with Pip. Its upward momentum falls accordingly. |
 
-**Flammable** describes a property of the recipient. Timber reaches its heat capacity at ignition and stops receiving pulses then. Other materials can have their own limits. Show any explicit qualifiers such as “solid” and “ahead” in the inspection view. A broad liquid rule can heat exposed molten glass. A narrow rule for a wet liquid will leave molten glass alone. Neither rule may inspect the art name or the room number.
+**Flammable** describes a property of the recipient. Timber reaches its heat capacity at ignition and stops receiving pulses then. Other materials can have their own limits. Show any explicit qualifiers such as “solid” and “ahead” in the inspection view. Liquid selects free water, including newly thawed ice. Released glass can warm water by contact, but a glyph cannot select it. Match the current properties of each cell independently of its artwork and room.
 
 ### What changes between glyphs in The Thaw
 

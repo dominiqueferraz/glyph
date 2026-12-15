@@ -25,7 +25,8 @@ extension MaterialProperties on HeatEngine {
       HeatSource source => source.isLava,
       Body b => b.property == Property.liquid && b.inPlace,
       Flow f => !f.settled && (!f.caught || f.coating),
-      Runoff drop => drop.submergedAt == null,
+      Runoff drop =>
+        drop.landedAt == null && !_immersed(drop.x, drop.y, drop.radius),
       Condensate bead => bead.phase != Phase.vapour,
       _ => false,
     },

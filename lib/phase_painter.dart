@@ -232,7 +232,7 @@ class IcePainter extends CustomPainter {
     // narrow highlight where the ice meets the moving waterline.
     if (water case final pool? when depth > 0) {
       canvas.scale(144);
-      final edge = pool._wave(.01, 1);
+      final edge = pool._waves(1, const [.01]).single;
       canvas.drawPath(
         edge,
         paint
@@ -273,48 +273,50 @@ class PoolPainter extends CustomPainter {
   bool get boiling => intensity > 0;
   final List<SurfaceImpact> hits;
 
-  Path _wave(double offset, double width) {
+  List<Path> _waves(double width, List<double> offsets) {
     final top = 1 - depth;
-    double waveHeight(double x) {
-      // Sample one continuous wave across the basin. Only the boiling
-      // disturbance is local, tapering to zero at each edge of the tile.
+    // Sample all visible layers together. Only the two longer waves
+    // vary by layer, and only the surface and its highlights ripple.
+    final paths = [for (final _ in offsets) Path()];
+    final scale = math.min(1.0, depth * 6);
+    for (var i = 0; i <= 96; i++) {
+      final x = width * i / 96;
       final worldX = column + x;
-      final swell =
-          .021 * math.sin(6.4 * worldX + time * 2.4 + offset * 7) +
-          .013 * math.sin(11 * worldX - time * 3.6 + offset * 3) +
-          .008 * math.cos(21 * worldX + time * 5);
+      final shortWave = .008 * math.cos(21 * worldX + time * 5);
       final boil = boiling
           ? intensity *
                 .018 *
                 math.sin(math.pi * x) *
                 math.sin(worldX * 34 + time * 11)
-          : 0;
+          : 0.0;
       var ripple = 0.0;
-      if (offset < .1) {
-        for (final hit in hits) {
-          final age = time - hit.step / HeatEngine.hz;
-          if (age < 0) continue;
-          final distance = (worldX - hit.x).abs();
-          final wave = distance - 1.35 * age;
-          if (wave.abs() > .38) continue;
-          final amplitude = hit.amplitude;
-          ripple +=
-              amplitude *
-              math.cos(wave * 21) *
-              math.exp(-32 * wave * wave - 3.8 * age);
+      for (final hit in hits) {
+        final age = time - hit.step / HeatEngine.hz;
+        if (age < 0) continue;
+        final wave = (worldX - hit.x).abs() - 1.35 * age;
+        if (wave.abs() > .38) continue;
+        ripple +=
+            hit.amplitude *
+            math.cos(wave * 21) *
+            math.exp(-32 * wave * wave - 3.8 * age);
+      }
+      ripple = ripple.clamp(-.1, .1);
+      for (var band = 0; band < offsets.length; band++) {
+        final offset = offsets[band];
+        final swell =
+            .021 * math.sin(6.4 * worldX + time * 2.4 + offset * 7) +
+            .013 * math.sin(11 * worldX - time * 3.6 + offset * 3) +
+            shortWave;
+        final y =
+            top + offset + (swell + boil + (offset < .1 ? ripple : 0)) * scale;
+        if (i == 0) {
+          paths[band].moveTo(x, y);
+        } else {
+          paths[band].lineTo(x, y);
         }
       }
-      return top +
-          offset +
-          (swell + boil + ripple.clamp(-.1, .1)) * math.min(1, depth * 6);
     }
-
-    final path = Path()..moveTo(0, waveHeight(0));
-    for (var i = 1; i <= 96; i++) {
-      final x = width * i / 96;
-      path.lineTo(x, waveHeight(x));
-    }
-    return path;
+    return paths;
   }
 
   @override
@@ -325,8 +327,14 @@ class PoolPainter extends CustomPainter {
     canvas.clipRect(Rect.fromLTWH(0, 0, width, 1));
     final paint = Paint();
     final top = 1 - depth;
-    Path wave(double offset) => _wave(offset, width);
-    final pool = wave(0)
+    const surface = [0.0, .01, .043];
+    const bands = [(.12, shallows), (.41, midwater), (.73, Color(0xff535f70))];
+    final paths = _waves(width, [
+      ...surface,
+      for (final (offset, _) in bands)
+        if (offset <= depth + .05) offset,
+    ]);
+    final pool = paths.first
       ..lineTo(width, 1)
       ..lineTo(0, 1)
       ..close();
@@ -334,14 +342,10 @@ class PoolPainter extends CustomPainter {
     // Flat bands echo the glass and timber beside the pool. Keep a lighter
     // edge at the surface even when only a shallow strip of water remains.
     canvas.drawColor(const Color(0xffc8cdd2), BlendMode.srcOver);
-    for (final (offset, ink) in const [
-      (.12, shallows),
-      (.41, midwater),
-      (.73, Color(0xff535f70)),
-    ]) {
-      if (offset > depth + .05) break;
+    for (final (index, band) in paths.skip(surface.length).indexed) {
+      final ink = bands[index].$2;
       canvas.drawPath(
-        wave(offset)
+        band
           ..lineTo(width, 1)
           ..lineTo(0, 1)
           ..close(),
@@ -407,13 +411,13 @@ class PoolPainter extends CustomPainter {
         ..strokeWidth = .035,
     );
     canvas.drawPath(
-      wave(.01),
+      paths[1],
       paint
         ..color = crest
         ..strokeWidth = .029,
     );
     canvas.drawPath(
-      wave(.043),
+      paths[2],
       paint
         ..color = const Color(0x84e8e8ed)
         ..strokeWidth = .009,
