@@ -442,6 +442,7 @@ void main() {
     expect(bounds.size, const Size(50, 52));
     final flame = find.descendant(of: meter, matching: find.byType(Icon));
     final flameBounds = tester.getRect(flame);
+    expect(flameBounds.size, const Size.square(22));
     final countCenter = tester.getCenter(
       find.descendant(of: meter, matching: find.text('10')),
     );

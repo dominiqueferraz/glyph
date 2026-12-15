@@ -365,7 +365,7 @@ class _RoomState extends State<Room>
         width: 50,
         height: 52,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Center(child: ExcludeSemantics(child: icon)),
         ),
       ),
@@ -458,7 +458,7 @@ class _RoomState extends State<Room>
                   padding: EdgeInsets.only(top: 1),
                   child: Icon(
                     Icons.local_fire_department_rounded,
-                    size: 14,
+                    size: 22,
                     color: amber,
                   ),
                 ),
