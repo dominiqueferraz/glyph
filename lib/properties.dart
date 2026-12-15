@@ -4,6 +4,21 @@ part of 'engine.dart';
 /// must be visible to the next query without updating a second set of flags.
 extension MaterialProperties on HeatEngine {
   bool hasProperty(Object item, Property property) => switch (property) {
+    Property.heavy => switch (item) {
+      (int col, int row) =>
+        row >= 0 &&
+            row < walls.length &&
+            col >= 0 &&
+            col < walls[row].length &&
+            _fixedWall(col, row),
+      HeatSource source => !source.isLava,
+      Body b =>
+        b.solid &&
+            (hasProperty(b, Property.needsAttachment) ||
+                b.mass > HeatEngine.payloadLimit),
+      Load l => l.mass > HeatEngine.payloadLimit,
+      _ => false,
+    },
     Property.wet => moistureOf(item) > 0,
     Property.hot => switch (item) {
       ThermalCell cell => cell.inPlace && cell.heat > 0,
@@ -12,7 +27,8 @@ extension MaterialProperties on HeatEngine {
       _ => false,
     },
     Property.needsAttachment =>
-      item is Body && item.solid || item is HeatSource && !item.isLava,
+      item is Body && item.solid && !item.free && !item.divisible ||
+          item is HeatSource && !item.isLava,
     Property.needsCeiling => item is Body && item.solid && item.hangs,
     Property.retainsLiquid => switch (item) {
       HeatSource source => !source.isLava,

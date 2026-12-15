@@ -118,7 +118,8 @@ extension _Materials on HeatEngine {
   }
 
   bool _canWick(Body host, Body pool) =>
-      host.property == Property.flammable &&
+      host.solid &&
+      host.poreCapacity > 0 &&
       host.inPlace &&
       host.poreCapacity > host.boundWater &&
       pool.property == Property.liquid &&
@@ -127,20 +128,20 @@ extension _Materials on HeatEngine {
   void _wick() {
     for (final (a, b) in _contacts) {
       if (a is! Body || b is! Body) continue;
-      final (moss, pool) = _canWick(a, b) ? (a, b) : (b, a);
-      if (!_canWick(moss, pool)) continue;
-      final open = pool.passable;
+      final (host, pool) = _canWick(a, b) ? (a, b) : (b, a);
+      if (!_canWick(host, pool)) continue;
+      final open = pool.passable, clear = host.passable;
       // Cap the rate in units of water, independent of the bed's width.
-      final volume = math.min(1 / 16, moss.poreCapacity - moss.boundWater);
+      final volume = math.min(1 / 16, host.poreCapacity - host.boundWater);
       final draw = math.min(
         (volume / pool.volumeFor(1)).round(),
         pool.latentCapacity - pool.missing,
       );
-      moss.boundWater += pool.volumeFor(draw);
+      host.boundWater += pool.volumeFor(draw);
       pool.missing += draw;
       _levelPool(pool);
       if (pool.gap == 1) pool.basin.forEach(_storeBedHeat);
-      if (!open && pool.passable) _replan();
+      if ((!open && pool.passable) || clear != host.passable) _replan();
     }
   }
 }

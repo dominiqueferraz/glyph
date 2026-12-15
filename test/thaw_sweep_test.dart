@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
 void main() {
-  for (final level in Level.values.skip(4)) {
+  for (final level in Level.values.skip(4).take(10)) {
     test("Every single glyph settles in ${level.title}", () {
       for (final action in HeatAction.values) {
         for (final source

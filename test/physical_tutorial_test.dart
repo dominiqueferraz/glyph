@@ -1,0 +1,172 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/drawing_pad.dart';
+import 'package:glyph/glyph.dart';
+import 'package:glyph/main.dart';
+import 'package:glyph/recognizer.dart';
+import 'package:glyph/room.dart';
+import 'package:glyph/settings.dart';
+import 'package:glyph/shaft.dart';
+import 'package:glyph/tutorial.dart';
+import 'package:glyph/tutorial_bubble.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'deepworks_test.dart' show advance, marks;
+import 'widget_test.dart' show game, screen;
+
+void main() {
+  const lessons = {
+    Level.corkLift: 'Pr',
+    Level.interval: 'Pl 2',
+    Level.drawbridge: 'Lc',
+    Level.lastGrain: 'Cl',
+    Level.spillway: 'Cz 2 D',
+  };
+  test('introductions are numbered levels in the same progression', () {
+    expect(
+      [
+        for (final level in Level.values)
+          if (level.physicalExamples.isNotEmpty)
+            (level.index + 1, level.physicalExamples.last.action),
+      ],
+      [
+        (15, PhysicalAction.push),
+        (16, PhysicalAction.wait2),
+        (18, PhysicalAction.pull),
+        (20, PhysicalAction.pickUp),
+        (22, PhysicalAction.drop),
+      ],
+    );
+    expect(
+      Level.values.firstWhere((level) => level.slotCount == 6),
+      Level.counterweight,
+    );
+  });
+
+  for (final entry in lessons.entries) {
+    final level = entry.key;
+    test('${level.title} example works in the ordinary simulation', () {
+      final board = Attempt(level);
+      final example = marks(entry.value);
+      expect(board.program, isEmpty);
+      expect(board.marks, hasLength(4));
+      expect(level.physicalExamples, example.map((m) => m.parts));
+      final run = Attempt(level, example);
+      advance(run, 200);
+      expect(run.outcome, Outcome.escaped);
+      for (var i = 0; i < example.length; i++) {
+        final missing = Attempt(
+          level,
+          [...example]..[i] = const Inscription.empty(),
+        );
+        advance(missing, 200);
+        expect(
+          missing.outcome,
+          isNot(Outcome.escaped),
+          reason: 'Without slot ${i + 1}',
+        );
+        expect(missing.repairSlot, i);
+      }
+    });
+  }
+
+  testWidgets('tracing Push earns a completion mark for the numbered room', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    final settings = GameSettings(lastLevel: Level.corkLift.name);
+    await tester.pumpWidget(GlyphApp(settings: settings));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(Level.corkLift.title));
+    await tester.tap(find.text(Level.corkLift.title));
+    await tester.pumpAndSettle();
+    expect(game(tester).level, Level.corkLift);
+    expect(find.byType(TutorialBubble), findsNothing);
+    await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Try Push · Right'), findsOneWidget);
+    expect(tester.widget<DrawingPad>(find.byType(DrawingPad)).lines, isEmpty);
+    final pad = tester.getRect(find.byType(DrawingPad));
+    for (final (stroke, y, extent) in [
+      (GlyphStroke.push, .64, .46),
+      (GlyphStroke.right, .21, .25),
+    ]) {
+      final path = strokePath(stroke);
+      final bounds = path.getBounds();
+      final metric = path.computeMetrics().first;
+      Offset point(int i) =>
+          Offset(pad.center.dx, pad.top + pad.height * y) +
+          (metric.getTangentForOffset(metric.length * i / 60)!.position -
+                  bounds.center) *
+              (pad.shortestSide * extent / bounds.longestSide);
+      final gesture = await tester.startGesture(point(0));
+      for (var i = 1; i <= 60; i++) {
+        await gesture.moveTo(point(i));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+    expect(find.bySemanticsLabel('Example matched'), findsOneWidget);
+    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.pumpAndSettle();
+    expect(game(tester).marks.first.ink, hasLength(2));
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(settings.completed, {Level.corkLift});
+    expect(find.text('Level complete!'), findsOneWidget);
+    await tester.tap(find.text('Levels'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Level.corkLift.title));
+    await tester.pumpAndSettle();
+    expect(game(tester).marks.first.ink, hasLength(2));
+    expect(find.byType(StrokeGuide), findsNothing);
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets(
+    'Assemble teaches the three-step delivery in an ordinary four-slot level',
+    (tester) async {
+      screen(tester, const Size(320, 568));
+      final settings = GameSettings();
+      final original = Attempt(Level.spillway);
+      var cached = original;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            initial: original,
+            settings: settings,
+            onAttempt: (a) => cached = a,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder f) async {
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      expect(game(tester).marks, hasLength(4));
+      for (final (i, mark) in marks('Cz 2 D').indexed) {
+        await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
+        expect(find.text('Try ${mark.label}'), findsOneWidget);
+        await tap(find.text('Assemble'));
+        await tap(
+          find.descendant(
+            of: find.byType(Editor),
+            matching: find.text(mark.parts!.action!.label),
+          ),
+        );
+        if (mark.parts!.reach case final reach?) {
+          await tap(find.bySemanticsLabel(reach.reachLabel));
+        }
+        expect(find.bySemanticsLabel('Example matched'), findsOneWidget);
+        await tap(find.byTooltip('Confirm spell'));
+        expect(game(tester).marks[i].parts, mark.parts);
+        expect(cached, same(game(tester)));
+      }
+      expect(game(tester).program, hasLength(3));
+      await tap(find.byTooltip('Release Pip'));
+      expect(settings.completed, {Level.spillway});
+      expect(find.text('Level complete!'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.mobile(),
+  );
+}

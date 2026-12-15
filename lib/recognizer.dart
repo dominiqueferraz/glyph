@@ -23,10 +23,62 @@ enum GlyphStroke {
   bracket,
   liquid,
   meltable,
+  push,
+  pull,
+  pickUp,
+  drop,
+  heavy,
+  wait1,
+  wait2,
+  wait3,
 }
 
 // Use the same paths for the assembly palette and the templates.
 Path strokePath(GlyphStroke stroke) => switch (stroke) {
+  GlyphStroke.push =>
+    Path()
+      ..moveTo(12, 6)
+      ..lineTo(52, 32)
+      ..lineTo(12, 58),
+  GlyphStroke.pull =>
+    Path()
+      ..moveTo(52, 6)
+      ..lineTo(12, 32)
+      ..lineTo(52, 58),
+  GlyphStroke.pickUp =>
+    Path()
+      ..moveTo(6, 8)
+      ..lineTo(6, 55)
+      ..lineTo(58, 55)
+      ..lineTo(58, 8),
+  GlyphStroke.drop =>
+    Path()
+      ..moveTo(8, 8)
+      ..lineTo(56, 8)
+      ..lineTo(8, 56)
+      ..lineTo(56, 56),
+  GlyphStroke.heavy => Path()..addRect(const Rect.fromLTWH(6, 6, 52, 52)),
+  GlyphStroke.wait1 =>
+    Path()
+      ..moveTo(12, 5)
+      ..lineTo(12, 55)
+      ..lineTo(52, 55),
+  GlyphStroke.wait2 =>
+    Path()
+      ..moveTo(7, 6)
+      ..lineTo(7, 54)
+      ..lineTo(32, 54)
+      ..lineTo(32, 6)
+      ..lineTo(57, 6),
+  GlyphStroke.wait3 =>
+    Path()
+      ..moveTo(5, 6)
+      ..lineTo(5, 54)
+      ..lineTo(23, 54)
+      ..lineTo(23, 6)
+      ..lineTo(41, 6)
+      ..lineTo(41, 54)
+      ..lineTo(59, 54),
   GlyphStroke.give =>
     Path()
       ..moveTo(32, 33)
@@ -174,6 +226,19 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   // Apply the same noise floor to compact, carefully drawn signs in either
   // orientation. A shallow arch or a row of peaks can be only a few units high.
   if (box.longestSide < 14 || box.shortestSide < 4) return null;
+  if (box.size.aspectRatio >= .42 && box.size.aspectRatio <= 2.1) {
+    final sample = _sample(path), back = sample.reversed.toList();
+    var best = .098;
+    GlyphStroke? result;
+    for (final s in GlyphStroke.values.skip(GlyphStroke.push.index)) {
+      final error = math.min(_error(sample, s), _error(back, s));
+      if (error < best) {
+        best = error;
+        result = s;
+      }
+    }
+    if (result != null) return result;
+  }
   if (points.length >= 5) {
     final forward = _arrowAxis(points);
     final reverse = _arrowAxis(points.reversed.toList());

@@ -142,7 +142,8 @@ extension Suspension on HeatEngine {
       ..sort((a, b) => b.top.compareTo(a.top));
   }
 
-  bool attached(Body b) => b.solid && !_loose.contains(b);
+  bool attached(Body b) =>
+      b.solid && !b.free && !b.divisible && !_loose.contains(b);
 
   double _clearance(ThermalCell b) {
     var limit = walls.length.toDouble();

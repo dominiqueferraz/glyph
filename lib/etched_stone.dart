@@ -25,7 +25,9 @@ class _EtchedStone {
 
     // Offset four interrupted lines from the rim. Clipping leaves just
     // the dashes on the stone side of the contour.
-    final contour = rock.computeMetrics().single;
+    final contour = rock.computeMetrics().reduce(
+      (a, b) => a.length > b.length ? a : b,
+    );
     for (var i = 0; i < 4; i++) {
       final shift = Offset(dice.range(-20, 20), dice.range(-14, 15));
       final dash = dice.range(29, 83), gap = dice.range(28, 100);

@@ -4,8 +4,63 @@ import 'shaft.dart';
 
 typedef Prompt = ({String title, String detail});
 
+const _pushRight = (
+  action: PhysicalAction.push,
+  reach: Spell.right,
+  target: null,
+  source: null,
+);
+const _twoBeats = (
+  action: PhysicalAction.wait2,
+  reach: null,
+  target: null,
+  source: null,
+);
+
 extension Lesson on Level {
+  // Hints only. Every level starts with an empty program and any escape counts.
+  List<Composition> get physicalExamples => switch (this) {
+    Level.corkLift => const [_pushRight],
+    Level.interval => const [
+      (
+        action: PhysicalAction.push,
+        reach: Spell.left,
+        target: null,
+        source: null,
+      ),
+      _twoBeats,
+    ],
+    Level.drawbridge => const [
+      (
+        action: PhysicalAction.pull,
+        reach: Spell.downRight,
+        target: null,
+        source: null,
+      ),
+    ],
+    Level.lastGrain => const [
+      (
+        action: PhysicalAction.pickUp,
+        reach: Spell.left,
+        target: null,
+        source: null,
+      ),
+    ],
+    Level.spillway => const [
+      (
+        action: PhysicalAction.pickUp,
+        reach: Spell.downLeft,
+        target: null,
+        source: null,
+      ),
+      _twoBeats,
+      (action: PhysicalAction.drop, reach: null, target: null, source: null),
+    ],
+    _ => const [],
+  };
+
   bool get guided => examples.isNotEmpty;
+  bool get hasPhysicalGlyphs => index >= Level.corkLift.index;
 
   // Suggestions only. No part of an example goes into either editor.
   List<Rule> get examples => switch (this) {
@@ -86,7 +141,7 @@ extension LessonChoice on List<Rule> {
 
 extension DrawingLesson on InkLines {
   // Two endpoints require Transfer even in a room that teaches Give.
-  HeatAction missingAction(HeatAction suggested) =>
+  GlyphAction missingAction(GlyphAction suggested) =>
       materialSigns.length == 2 ? HeatAction.transfer : suggested;
 
   DrawingStep get nextStep {
@@ -118,7 +173,7 @@ extension DrawingLesson on InkLines {
         : DrawingStep.complete;
   }
 
-  String correction(HeatAction suggested) => switch (nextStep) {
+  String correction(GlyphAction suggested) => switch (nextStep) {
     DrawingStep.unknown =>
       'Redraw the plain line (stroke ${indexWhere((line) => line.symbol == null) + 1}).',
     DrawingStep.conflict => 'Use one stroke per sign in this slot.',
@@ -164,6 +219,9 @@ extension GlyphLesson on Rule {
   };
 
   Prompt get meaning {
+    if (action is PhysicalAction) {
+      return (title: action.label, detail: 'Pip follows the glyphs in order.');
+    }
     final material = switch (target) {
       Property.flammable => 'flammable material',
       Property.liquid => 'liquid',
@@ -172,6 +230,7 @@ extension GlyphLesson on Rule {
       _ => throw StateError('Invalid heat target'),
     };
     final title = switch (action) {
+      PhysicalAction() => action.label,
       HeatAction.give => 'Pip gives heat to $material',
       HeatAction.take => 'Pip takes heat from $material',
       HeatAction.transfer =>
@@ -220,6 +279,12 @@ extension RunLesson on Attempt {
 
   String correctionFor(int index) {
     final ink = marks[index].ink!;
+    for (final op in PhysicalAction.values) {
+      if (!ink.any((line) => line.symbol == op.stroke)) continue;
+      if (!op.needsReach) return 'Draw ${op.label} alone.';
+      if (op == PhysicalAction.pickUp) return 'Add only a reach to Pick up.';
+      return 'Use ${op.label} with a reach. Heavy is optional.';
+    }
     final lesson = missingExamples(index).toList().forDraft(ink, emptySlot);
     return ink.correction(lesson?.action ?? HeatAction.give);
   }
@@ -237,6 +302,9 @@ extension RunLesson on Attempt {
   int get repairSlot {
     if (unreadable >= 0) return unreadable;
     if (reversedTransfer case final repair?) return repair.index;
+    for (final (index, example) in level.physicalExamples.indexed) {
+      if (marks[index].parts != example) return index;
+    }
     if (level.guided) {
       final wrong = instructions.indexWhere(
         (rule) => rule != null && !level.examples.any(rule.matchesExample),
@@ -369,6 +437,8 @@ extension RunLesson on Attempt {
   }
 
   String material(ThermalCell cell) => switch (cell) {
+    HeatSource() when isCopper(cell) => 'copper',
+    HeatSource() when isCopper(cell) => 'copper',
     HeatSource() => isIron(cell) ? 'iron' : 'lava',
     Body() => appearance(cell).name,
   };
@@ -440,6 +510,7 @@ extension RunLesson on Attempt {
         : material(first);
     final heat = amount(cast.amount / quanta);
     final title = switch (rule.action) {
+      PhysicalAction() => rule.action.label,
       HeatAction.give => 'Pip → $cells · $heat heat',
       HeatAction.take => '$cells → Pip · $heat heat',
       HeatAction.transfer => '${material(cast.donor!)} → $cells · $heat heat',

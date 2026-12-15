@@ -37,7 +37,10 @@ FailureForecast? _simulate((Level, List<Composition>, Duration?) input) {
   // reaching a limit nor a quiet stretch is proof that the path is blocked.
   while (run.outcome == null && run.step < forecastSteps) {
     run.advance();
-    if (run.step % HeatEngine.beat == 0 && run.casts.isNotEmpty) {
+    if (run.step % HeatEngine.beat == 0 &&
+        (run.casts.isNotEmpty ||
+            run.interactions.isNotEmpty ||
+            run.waitingRule != null)) {
       lastCastStep = run.step;
     }
     if (run.outcome == null &&

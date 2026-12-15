@@ -129,15 +129,7 @@ enum Level {
   heatThief(
     'The Heat Thief',
     55,
-    [
-      '####.#',
-      '####..',
-      '#####.',
-      '###.#.',
-      '##PG#.',
-      '##H.#.',
-      'WWIsss',
-    ],
+    ['####.#', '####..', '#####.', '###.#.', '##PG#.', '##H.#.', 'WWIsss'],
     seed: 83,
     ironHeat: 22,
   ),
@@ -150,7 +142,197 @@ enum Level {
     '.#.H.P',
     'BR__I#',
     '######',
-  ], seed: 17);
+  ], seed: 17),
+  corkLift('The Cork Lift', 15, [
+    '##^###',
+    '##.###',
+    '#PC..#',
+    '##WWW#',
+    '######',
+  ], seed: 17),
+  interval('The Interval', 30, [
+    '#######',
+    '<..####',
+    '##...##',
+    '###.###',
+    '#..CP.#',
+    '##WWWW#',
+    '#######',
+  ], seed: 83),
+  kickoff('The Kickoff', 15, [
+    '#######',
+    '####..>',
+    '###..##',
+    '##...##',
+    '##B.###',
+    '#P.C..#',
+    '###WWW#',
+    '#######',
+    '#######',
+  ], seed: 17),
+  drawbridge('The Drawbridge', 36, [
+    '#####',
+    '#P.##',
+    '#.C.>',
+    '#####',
+  ], seed: 83),
+  elbow('The Elbow', 36, [
+    '######',
+    '#...##',
+    '#.P###',
+    '#BG###',
+    '#..###',
+    '#....#',
+    '###..#',
+    '##..##',
+    '##.###',
+    '##..##',
+    '###v##',
+  ], seed: 83),
+  lastGrain('The Last Grain', 18, [
+    '########',
+    '########',
+    '######.#',
+    '##.B...#',
+    '<..S.P.#',
+    '####C.##',
+    '####WW##',
+    '########',
+  ], seed: 17),
+  drySpan('The Dry Span', 30, [
+    '#########',
+    '#########',
+    '##..#####',
+    '#P.BB####',
+    '#_IA..###',
+    '#####..##',
+    '######.##',
+    '#####..##',
+    '#####v###',
+  ], seed: 83),
+  spillway('The Spillway', 42, [
+    '########',
+    '#.P..###',
+    '##W#A###',
+    '####v###',
+  ], seed: 83),
+  counterweight(
+    'The Counterweight',
+    42,
+    [
+      '###^###',
+      '###.###',
+      '##..###',
+      '##.####',
+      '##.####',
+      '##.####',
+      '##.####',
+      '##B####',
+      '#PS.N.>',
+      '###.B##',
+      '###..##',
+      '#######',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  undercroft(
+    'The Undercroft',
+    38,
+    [
+      '#########',
+      '#########',
+      '#########',
+      '#####..##',
+      '<...NP..#',
+      '####TB###',
+      '####...##',
+      '#####..##',
+      '######.##',
+      '######v##',
+    ],
+    seed: 83,
+    slots: 6,
+  ),
+  rainRoom(
+    'The Rain Room',
+    18,
+    [
+      '########',
+      '######.>',
+      '##.P.B.#',
+      '##WQA#C#',
+      '###_.#W#',
+      '####.###',
+      '####.###',
+      '####.###',
+      '####..##',
+      '#####.##',
+      '####..##',
+      '####v###',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  skatingHall(
+    'The Skating Hall',
+    20,
+    [
+      '#####^####',
+      '#####.####',
+      '####..####',
+      '<...B#####',
+      '##.C...P##',
+      '##WWWZZS##',
+      '##########',
+      '##########',
+    ],
+    seed: 83,
+    slots: 6,
+  ),
+  copperTree(
+    'The Copper Tree',
+    56,
+    [
+      '#########',
+      '#####.###',
+      '#####.###',
+      '#####.###',
+      '##HKKP###',
+      '###.I_N.>',
+      '###.KKT##',
+      '###.#####',
+      '###.#####',
+      '###.QC.##',
+      '###.WWW##',
+      '###.#####',
+      '###v#####',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  cathedral(
+    'The Cathedral',
+    40,
+    [
+      '####^#####',
+      '####..####',
+      '#####.####',
+      '#####.####',
+      '#####.####',
+      '#####G#NK#',
+      '<..SBPTT.>',
+      '###ZW.K.##',
+      '#####A####',
+      '###...C.##',
+      '###Q..WW##',
+      '####.#####',
+      '####.#####',
+      '####v#####',
+    ],
+    seed: 83,
+    slots: 6,
+  );
 
   const Level(
     this.title,
@@ -158,6 +340,7 @@ enum Level {
     this.grid, {
     required this.seed,
     this.ironHeat = 28,
+    this.slots = 4,
   });
   Map<(int, int), double> get banks => containerWalls(grid);
   final String title;
@@ -165,10 +348,32 @@ enum Level {
   final List<String> grid;
   final int seed;
   int get capacity => startingHeat;
-  int get slotCount => this == kindling || this == thinGlass ? 1 : 4;
+  final int slots;
+  int get slotCount => this == kindling || this == thinGlass ? 1 : slots;
+  List<Outlet> get outlets => gridOutlets(grid);
   int get exitLeft => grid.first.indexOf(RegExp('[BG.]'));
   int get exitRight => grid.first.lastIndexOf(RegExp('[BG.]')) + 1;
 }
+
+List<Outlet> gridOutlets(List<String> grid) => [
+  for (final (y, line) in grid.indexed)
+    for (final (x, tile) in line.split('').indexed)
+      if (const {'^', '<', '>', 'v'}.contains(tile))
+        (
+          x: x,
+          y: y,
+          dx: tile == '<'
+              ? -1
+              : tile == '>'
+              ? 1
+              : 0,
+          dy: tile == '^'
+              ? -1
+              : tile == 'v'
+              ? 1
+              : 0,
+        ),
+];
 
 extension PropertyLabel on Property {
   String get label => switch (this) {
@@ -176,6 +381,9 @@ extension PropertyLabel on Property {
     Property.liquid => 'Liquid',
     Property.meltable => 'Meltable',
     Property.hot => 'Hot',
+    Property.heavy => 'Heavy',
+    Property.loose => 'Loose',
+    Property.porous => 'Porous',
     Property.wet => 'Wet',
     Property.spillable => 'Spillable',
     Property.needsAttachment => 'Needs attachment',
@@ -185,17 +393,39 @@ extension PropertyLabel on Property {
   };
 }
 
-extension ActionLabel on HeatAction {
+extension ActionLabel on GlyphAction {
   String get label => switch (this) {
     HeatAction.give => 'Give',
     HeatAction.take => 'Take',
     HeatAction.transfer => 'Transfer',
+    PhysicalAction.push => 'Push',
+    PhysicalAction.pull => 'Pull',
+    PhysicalAction.pickUp => 'Pick up',
+    PhysicalAction.drop => 'Drop',
+    PhysicalAction a => 'Wait ${a.beats}',
+  };
+}
+
+extension PhysicalHint on PhysicalAction {
+  String get explanation => switch (this) {
+    PhysicalAction.push => 'Recoil from a face or move a loose body.',
+    PhysicalAction.pull => 'Draw a body closer or brake against a wall.',
+    PhysicalAction.pickUp => 'Collect only what fits. Limit ½ mass.',
+    PhysicalAction.drop => 'Release everything at Pip’s velocity.',
+    _ => 'Pause casting for ${beats * 200} ms. Pip keeps moving.',
   };
 }
 
 extension InscriptionLabel on Inscription {
   String get label {
     if (isEmpty) return 'Empty slot';
+    if (parts?.action case PhysicalAction action) {
+      return [
+        action.label,
+        if (parts?.target case final target?) target.label,
+        if (action.needsReach) reach.reachLabel,
+      ].join(' · ');
+    }
     final target = parts?.target;
     if (target == null || reach == Spell.empty) return 'Unreadable';
     final from = parts!.source;
@@ -227,7 +457,20 @@ extension SpellLabel on Spell {
   };
 }
 
-enum Appearance { timber, water, glass, rope, moss, ice }
+enum Appearance {
+  timber,
+  water,
+  glass,
+  rope,
+  moss,
+  ice,
+  cork,
+  sand,
+  rush,
+  granite,
+  pitch,
+  pumice,
+}
 
 const timberMass = 42.0;
 
@@ -235,24 +478,77 @@ const timberMass = 42.0;
 /// to the simulation. Names and artwork remain on the room side.
 class Attempt extends HeatEngine {
   factory Attempt(Level level, [List<Inscription>? glyphs]) {
+    final grid = level.grid;
+    final slots = level.slotCount;
     final supplied = glyphs ?? const <Inscription>[];
-    if (supplied.length > level.slotCount) {
-      throw ArgumentError('At most ${level.slotCount} glyphs fit');
+    if (supplied.length > slots) {
+      throw ArgumentError('At most $slots glyphs fit');
     }
     final marks = List<Inscription>.unmodifiable([
       ...supplied,
-      for (int i = supplied.length; i < level.slotCount; i++)
-        const Inscription.empty(),
+      for (int i = supplied.length; i < slots; i++) const Inscription.empty(),
     ]);
     final art = <Body, Appearance>{};
     final sources = <HeatSource>[];
     late double x, y;
-    for (final (row, line) in level.grid.indexed) {
+    for (final (row, line) in grid.indexed) {
       for (var col = 0; col < line.length; col++) {
         switch (line[col]) {
           case 'P':
             x = col + .5;
             y = row + .5;
+          case 'K':
+            sources.add(
+              HeatSource(col, row, supply: 32, initial: 0, conductivity: 4),
+            );
+          case 'C' || 'N':
+            final light = line[col] == 'C';
+            art[Body(
+              col,
+              row,
+              property: Property.loose,
+              free: true,
+              mass: light ? .38 : 2.0,
+              heatLimit: 24,
+              supportsDeposits: true,
+            )] = light
+                ? Appearance.cork
+                : Appearance.granite;
+          case 'S':
+            art[Body(
+                  col,
+                  row,
+                  property: Property.loose,
+                  heatLimit: 12,
+                  divisible: true,
+                  free: true,
+                  mass: .6,
+                  bulk: .6,
+                )] =
+                Appearance.sand;
+          case 'A' || 'Q':
+            final folds = line[col] == 'A';
+            art[Body(
+              col,
+              row,
+              property: Property.porous,
+              heatLimit: 12,
+              poreCapacity: folds ? .25 : .5,
+              contraction: folds ? 4 : 0,
+              seep: folds ? 0 : 1 / 32,
+            )] = folds
+                ? Appearance.rush
+                : Appearance.pumice;
+          case 'T':
+            art[Body(
+                  col,
+                  row,
+                  property: Property.meltable,
+                  heatLimit: 4,
+                  mass: 1.2,
+                  supportsDeposits: true,
+                )] =
+                Appearance.pitch;
           case 'L':
             sources.add(HeatSource.lava(col, row, supply: 30));
           case 'H' || 'F':
@@ -353,11 +649,17 @@ class Attempt extends HeatEngine {
         program: instructions.whereType<Rule>().toList(),
         startingHeat: level.startingHeat,
         capacity: level.capacity,
+        outlets: level.outlets,
+        slip: {
+          for (final (y, line) in level.grid.indexed)
+            for (var x = 0; x < line.length; x++)
+              if (line[x] == 'Z') (x, y): .14,
+        },
         exitLeft: level.exitLeft,
         exitRight: level.exitRight,
         walls: [
           for (final row in level.grid)
-            [for (final cell in row.split('')) '#HF'.contains(cell)],
+            [for (final cell in row.split('')) '#HFKZ'.contains(cell)],
         ],
         bodies: art.keys.toList(),
         checkSupports: true,
@@ -432,7 +734,9 @@ class Attempt extends HeatEngine {
   // Each slot owns a distinct rule, even when two glyphs read identically.
   final List<Rule?> instructions;
   Spell get spell => marks.first.reach;
-  bool isIron(HeatSource source) => !source.isLava;
+  bool isCopper(HeatSource source) =>
+      level.grid[source.initialRow][source.column] == 'K';
+  bool isIron(HeatSource source) => !source.isLava && !isCopper(source);
   late final fuel = bodies.where((b) => art[b] == Appearance.timber).toList();
   late final panes = bodies.where((b) => art[b] == Appearance.glass).toList();
   Iterable<Body> get waterCells =>

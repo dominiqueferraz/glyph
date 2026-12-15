@@ -126,3 +126,11 @@ Keep one rejected mark and one recognised mark that did something unexpected.
 | The one thing I would change | |
 
 A useful report can be as short as “In Rain Shadow I reached the gate with a dimmer flame. I saw the drip, but I thought the glyph was still spending heat. I wanted to tap the drop and see what it cost.”
+
+## The Deepworks
+
+- **15–21** Compare a wall and a floating slab. Can you brake with a Pull, carry the crest of the mound, and see Pip move during Wait?
+- **22–25** Try releasing first, then waiting before release. Where does the load settle? Change just one beat. Compare a fixed wall with loose granite. Watch the comb drain.
+- **26–28** Follow the glide on polished stone and watch heat move through copper. Escape The Cathedral through each edge. Try a different Wait with the other glyphs unchanged.
+
+See the [reference replays](04b-deepworks.md#replayed-routes) after trying the rooms.

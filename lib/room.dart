@@ -43,6 +43,10 @@ extension on Attempt {
     if (invalid >= 0) {
       return 'Pip couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
+    if (level.physicalExamples.elementAtOrNull(repairSlot)
+        case final example?) {
+      return 'Check glyph ${repairSlot + 1}. Try ${Inscription.assembled(example).label}.';
+    }
     if (reversedTransfer case final repair?
         when repair.lesson.target == property) {
       final fix = repair.lesson.repairDirection(
@@ -156,7 +160,8 @@ class _RoomState extends State<Room>
 
   void advance() {
     a.advance();
-    if (a.step % HeatEngine.beat == 0 && a.casts.isNotEmpty) {
+    if (a.step % HeatEngine.beat == 0 &&
+        (a.casts.isNotEmpty || a.interactions.isNotEmpty)) {
       if (a.level.guided) lastPulse = a.pulseLesson;
       lastPulseStep = a.step;
       flash.value = 1;
@@ -167,7 +172,9 @@ class _RoomState extends State<Room>
   // A frame can land anywhere in a beat. Follow the transfer line's
   // phase, leaving a short gap even when the same glyph fires again.
   double get flashLevel {
-    if (flash.value == 0 || a.visibleCasts.isEmpty) return 0;
+    if (flash.value == 0 || a.visibleCasts.isEmpty && a.interactions.isEmpty) {
+      return 0;
+    }
     if (MediaQuery.disableAnimationsOf(context)) return flash.value;
     final phase = (a.step % HeatEngine.beat + frame) / HeatEngine.beat;
     return (1 - phase / .85).clamp(0.0, flash.value);
@@ -249,7 +256,9 @@ class _RoomState extends State<Room>
 
   Future<void> finish({double elapsedSteps = 0}) async {
     final outcome = a.outcome!;
-    if (outcome == Outcome.escaped) widget.settings.markComplete(a.level);
+    if (outcome == Outcome.escaped) {
+      widget.settings.markComplete(a.level);
+    }
     ending.duration = switch (outcome) {
       Outcome.escaped => Duration(
         microseconds: (Chamber.flightSeconds * stepUnits / speed.quarters)
@@ -423,6 +432,7 @@ class _RoomState extends State<Room>
 
   Widget header() {
     final complete = widget.settings.isComplete(a.level);
+    final title = a.level.title;
     final speed = a.speed;
     final heat = amount(a.heat);
     final recovery =
@@ -444,7 +454,7 @@ class _RoomState extends State<Room>
               child: Semantics(
                 button: true,
                 label: editing == null ? 'Back to levels' : 'Cancel changes',
-                value: complete ? '${a.level.title}, complete' : a.level.title,
+                value: complete ? '$title, complete' : title,
                 child: ExcludeSemantics(
                   child: Row(
                     children: [
@@ -457,7 +467,7 @@ class _RoomState extends State<Room>
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            a.level.title,
+                            title,
                             style: const TextStyle(
                               fontFamily: displayFont,
                               fontFamilyFallback: ['serif'],
@@ -549,7 +559,9 @@ class _RoomState extends State<Room>
           ),
           meter(
             'Cargo',
-            'Pip is carrying nothing.',
+            a.cargo == null
+                ? 'Pip is carrying nothing.'
+                : 'Carrying ${a.cargo!.mass.toStringAsFixed(2)} of 0.5.',
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -560,6 +572,7 @@ class _RoomState extends State<Room>
                     margin: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
+                      color: i < (a.cargo?.mass ?? 0) * 6 ? amber : null,
                       border: Border.all(color: silver, width: 1.5),
                     ),
                   ),
@@ -591,57 +604,102 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget glyphSlot(int index, Inscription mark, GlyphCast? cast) => Semantics(
-    button: true,
-    label: 'Edit glyph ${index + 1}. ${mark.label}',
-    child: InkWell(
-      onTap: () => edit(index),
-      child: SizedBox(
-        width: a.marks.length == 1
-            ? ControlBand.slotWidth(context)
-            : ControlBand.cellWidth(context),
-        height: 66,
-        child: ExcludeSemantics(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              glyphInk(mark, cast),
-              const SizedBox(height: 3),
-              if (cast != null && widget.settings.debug)
+  Widget glyphSlot(int index, Inscription mark, GlyphCast? cast) {
+    final example =
+        mark.isEmpty &&
+            !playing &&
+            index == a.marks.indexWhere((m) => m.isEmpty)
+        ? a.level.physicalExamples.elementAtOrNull(index)
+        : null;
+    final rule = a.instructions[index];
+    final beats = switch (rule?.action) {
+      PhysicalAction action => action.beats,
+      _ => 0,
+    };
+    final remaining = rule != null && rule == a.waitingRule ? a.beatsLeft : 0;
+    return Semantics(
+      button: true,
+      value: remaining == 0
+          ? null
+          : '$remaining ${remaining == 1 ? "beat" : "beats"} left',
+      label: 'Edit glyph ${index + 1}. ${mark.label}',
+      hint: example == null
+          ? null
+          : 'Try ${Inscription.assembled(example).label}',
+      child: InkWell(
+        onTap: () => edit(index),
+        child: SizedBox(
+          width: a.marks.length == 1
+              ? ControlBand.slotWidth(context)
+              : ControlBand.cellWidth(context),
+          height: a.marks.length > 4 ? 54 : 66,
+          child: ExcludeSemantics(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: pulse(
-                      a.step ~/ HeatEngine.beat,
-                      Text(
-                        '${cast.coreCost < 0
-                            ? '+'
-                            : cast.donor == null
-                            ? '−'
-                            : '→'}${amount(cast.amount / quanta)}',
-                        style: const TextStyle(
-                          color: amber,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                    child: glyphInk(mark, cast),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                if (example != null)
+                  const Icon(
+                    Icons.arrow_drop_up_rounded,
+                    color: amber,
+                    size: 20,
+                  )
+                else if (beats > 0)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < beats; i++)
+                        Icon(
+                          i < remaining ? Icons.circle : Icons.circle_outlined,
+                          color: i < remaining ? amber : silver,
+                          size: 10,
+                        ),
+                    ],
+                  )
+                else if (a.interactions.containsKey(rule))
+                  const Icon(Icons.bolt, size: 12, color: amber)
+                else if (cast != null && widget.settings.debug)
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: pulse(
+                        a.step ~/ HeatEngine.beat,
+                        Text(
+                          '${cast.coreCost < 0
+                              ? '+'
+                              : cast.donor == null
+                              ? '−'
+                              : '→'}${amount(cast.amount / quanta)}',
+                          style: const TextStyle(
+                            color: amber,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
+                  )
+                else if (!mark.isEmpty)
+                  Transform.rotate(
+                    angle: math.pi / 4,
+                    child: const SizedBox.square(
+                      dimension: 6,
+                      child: ColoredBox(color: amber),
+                    ),
                   ),
-                )
-              else if (!mark.isEmpty)
-                Transform.rotate(
-                  angle: math.pi / 4,
-                  child: const SizedBox.square(
-                    dimension: 6,
-                    child: ColoredBox(color: amber),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Prompt? get guidance {
     if (!a.level.guided) return null;
@@ -672,6 +730,7 @@ class _RoomState extends State<Room>
         ? 'Release Pip'
         : 'Resume';
     return ControlBand(
+      rows: a.marks.length > 4 ? 2 : 1,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
@@ -886,6 +945,10 @@ class _RoomState extends State<Room>
                         child: Align(
                           alignment: Alignment.bottomCenter,
                           child: Editor(
+                            physical: a.level.hasPhysicalGlyphs,
+                            example: a.level.physicalExamples.elementAtOrNull(
+                              editing!,
+                            ),
                             original: a.marks[editing!],
                             lessons: a.missingExamples(editing!).toList(),
                             index: editing!,

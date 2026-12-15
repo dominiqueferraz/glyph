@@ -5,6 +5,8 @@ enum Landmark { stone, exit }
 String nameOf(Attempt run, Object item) => switch (item) {
   Attempt() => 'Pip',
   AirCell cell => 'Air (${cell.column}, ${cell.row})',
+  HeatSource() when run.isCopper(item) =>
+    'Copper (${item.column}, ${item.row})',
   HeatSource() when run.isIron(item) => 'Iron (${item.column}, ${item.row})',
   HeatSource() when run.sources.length == 1 => 'Lava',
   HeatSource() when run.sources.length != 2 =>
@@ -27,9 +29,12 @@ String nameOf(Attempt run, Object item) => switch (item) {
     Appearance.timber when run.level == Level.firstLight =>
       '${const ['Left', 'Middle', 'Right'][column - 1]} timber',
     Appearance.timber => 'Timber ($column, $row)',
+    final a =>
+      '${a.name[0].toUpperCase()}${a.name.substring(1)} ($column, $row)',
   },
   Parcel(:final buoyant, :final id) => '${buoyant ? 'Smoke' : 'Ash'} $id',
   Deposit(:final column, :final row) => 'Ash pile ($column, $row)',
+  (int x, int y) => 'Polished basalt ($x, $y)',
   Landmark.stone => 'Stone',
   Landmark.exit => 'Exit',
   Spell() => 'Glyph',
@@ -120,7 +125,9 @@ Inspection inspectItem(Attempt run, Object item) {
       );
     case Attempt():
       return Inspection(
-        run.carriedMass > 0
+        run.cargo != null
+            ? 'Carrying ${run.cargo!.mass.toStringAsFixed(2)}'
+            : run.carriedMass > 0
             ? 'Carrying slag'
             : run.speed == 0
             ? 'At rest'
@@ -134,7 +141,8 @@ Inspection inspectItem(Attempt run, Object item) {
           'Motion · % of a cell per second': _motion(run.vx, run.velocity),
           'Body': {
             'Mass': '1',
-            'Slag load': amount(run.carriedMass),
+            'Slag load': amount(run.carriedMass - (run.cargo?.mass ?? 0)),
+            'Cargo': run.cargo?.mass.toStringAsFixed(2) ?? '0',
             'Radius': '${_percent(HeatEngine.radius)} of a cell',
           },
           'Heat since start': {
@@ -198,6 +206,9 @@ Inspection inspectItem(Attempt run, Object item) {
       final fuel = body.property == Property.flammable;
       final drying = body.poreCapacity > 0 && body.boundWater > 0;
       final state = [
+        if (body.free) 'Loose',
+        if (body.divisible) 'Divisible',
+        if (run.hasProperty(body, Property.heavy)) 'Heavy',
         if (body.falling) 'Falling',
         if (water) ...[
           if (body.inPlace) 'Liquid' else 'Dry bed',
@@ -211,7 +222,9 @@ Inspection inspectItem(Attempt run, Object item) {
             'Flammable',
           if (run.hasProperty(body, Property.needsCeiling))
             run.attached(body) ? 'Hanging' : 'Loose',
-        ] else ...[
+        ] else if (body.poreCapacity > 0)
+          'Porous'
+        else if (body.property == Property.meltable) ...[
           if (body.full) 'Melted' else 'Meltable',
         ],
       ].join(' · ');
@@ -220,7 +233,13 @@ Inspection inspectItem(Attempt run, Object item) {
       return Inspection(
         stateOf(body, state),
         {
-          if (drying) ...{
+          if (body.property == Property.loose) ...{
+            'Mass': body.mass.toStringAsFixed(2),
+            'Volume': body.bulk.toStringAsFixed(2),
+          } else if (body.property == Property.porous) ...{
+            'Pores': _percent(body.boundWater / body.poreCapacity),
+            'Passable': body.passable ? 'Yes' : 'No',
+          } else if (drying) ...{
             'Pores': _percent(body.boundWater / body.poreCapacity),
             'Heat to dry': _heat(body.dryingCost),
           } else ...{
@@ -265,6 +284,7 @@ Inspection inspectItem(Attempt run, Object item) {
           .firstOrNull;
       final resting = switch (surface) {
         Body() => 'On ${run.appearance(surface).name}',
+        HeatSource() when run.isCopper(surface) => 'On copper',
         HeatSource() => run.isIron(surface) ? 'On iron' : 'On lava',
         null => 'Settled',
       };
@@ -287,13 +307,40 @@ Inspection inspectItem(Attempt run, Object item) {
         'Mass': amount(item.mass),
         'Heat': amount(item.energy),
       }, () => {'Motion · % of a cell per second': _motion(item.vx, item.vy)});
+    case (int x, int y):
+      return Inspection('Solid · Fixed · Heavy', {
+        'Cell': '$x, $y',
+        'Braking': _percent(run.slip[(x, y)]!),
+      });
     case Landmark.stone:
-      return Inspection('Solid · Fixed', {
+      return Inspection('Solid · Fixed · Heavy', {
         'Grid': '${run.grid.first.length} × ${run.grid.length}',
         'Seed': '${run.level.seed}',
         'Restitution': '65%',
       });
     case Landmark.exit:
+      if (run.outlets.isNotEmpty) {
+        return Inspection(
+          run.clear ? 'Clear' : 'Blocked',
+          {
+            'Openings': '${run.outlets.length}',
+            'Mass out': amount(run.exportedMass),
+            'Heat out': amount(run.exportedEnergy),
+          },
+          () => {
+            'Exits': {
+              for (final p in run.outlets)
+                '${p.x}, ${p.y}': p.dx < 0
+                    ? 'Left'
+                    : p.dx > 0
+                    ? 'Right'
+                    : p.dy > 0
+                    ? 'Down'
+                    : 'Up',
+            },
+          },
+        );
+      }
       final openings = RegExp(r'[^#]+').allMatches(run.grid.first);
       final columns = openings.length == 1
           ? '${run.exitLeft}–${run.exitRight}'
@@ -314,7 +361,7 @@ Inspection inspectItem(Attempt run, Object item) {
         'This tick',
         {
           'Slots': '${run.marks.length}',
-          'Casts': '${run.casts.length}',
+          'Casts': '${run.casts.length + run.interactions.length}',
           'Heat moved': _heat(run.pulseCost),
         },
         () => {
@@ -332,7 +379,13 @@ Readings _slot(Attempt run, int index, Inscription mark) {
   final cast = run.casts.where((c) => c.rule == rule).firstOrNull;
   return {
     'Instruction': mark.label,
-    if (rule != null) ...{
+    if (rule != null && rule.action is PhysicalAction) ...{
+      'This tick': run.waitingRule == rule
+          ? '${run.beatsLeft} beats left'
+          : run.interactions.containsKey(rule)
+          ? 'Active'
+          : 'Idle',
+    } else if (rule != null) ...{
       'Reach': rule.reach == Spell.nearby
           ? '3 × 3'
           : rule.range == 1

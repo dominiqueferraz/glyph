@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 
 import 'cavern.dart';
+import 'engine.dart' show Spell;
 import 'inscription.dart';
 import 'recognizer.dart';
 
@@ -180,6 +181,14 @@ class Handwriting extends CustomPainter {
   Color strokeColor(InkStroke line) {
     final small = live == null;
     final accent = switch (line.symbol) {
+      GlyphStroke.heavy => small ? const Color(0xff7fe6d3) : teal,
+      GlyphStroke.push ||
+      GlyphStroke.pull ||
+      GlyphStroke.pickUp ||
+      GlyphStroke.drop ||
+      GlyphStroke.wait1 ||
+      GlyphStroke.wait2 ||
+      GlyphStroke.wait3 ||
       GlyphStroke.give ||
       GlyphStroke.take ||
       GlyphStroke.transfer => small ? amber : heatInk,
@@ -251,4 +260,94 @@ class Handwriting extends CustomPainter {
       candidate != old.candidate ||
       live != old.live ||
       highlight != old.highlight;
+}
+
+/// Trace the same paths as the recognizer. The guide never adds ink.
+class StrokeGuide extends StatelessWidget {
+  const StrokeGuide(this.example, this.lines, {super.key});
+  final Composition example;
+  final InkLines lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = [
+      example.action!.stroke,
+      if (example.reach case final reach?) reach.stroke,
+    ]..removeWhere((sign) => lines.any((line) => line.symbol == sign));
+    if (remaining.isEmpty) return const SizedBox.shrink();
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(remaining.first),
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 1500),
+      builder: (_, t, _) =>
+          CustomPaint(painter: _Trace(remaining, example.reach != null, t)),
+    );
+  }
+}
+
+class _Trace extends CustomPainter {
+  const _Trace(this.signs, this.hasArrow, this.progress);
+  final List<GlyphStroke> signs;
+  final bool hasArrow;
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final sign in signs) {
+      final arrow = Spell.reaches.any((reach) => reach.stroke == sign);
+      final path = strokePath(sign);
+      final bounds = path.getBounds();
+      final scale =
+          size.shortestSide *
+          (arrow
+              ? .25
+              : hasArrow
+              ? .46
+              : .60) /
+          bounds.longestSide;
+      final center = Offset(
+        size.width / 2,
+        size.height *
+            (arrow
+                ? .21
+                : hasArrow
+                ? .64
+                : .5),
+      );
+      final color = arrow ? basalt : heatInk;
+      final pen = Paint()
+        ..strokeWidth = 4 / scale
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round
+        ..color = color.withValues(alpha: .29);
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.scale(scale);
+      canvas.translate(-bounds.center.dx, -bounds.center.dy);
+      canvas.drawPath(path, pen);
+      final metric = path.computeMetrics().first;
+      final start = metric.getTangentForOffset(0)!.position;
+      if (sign == signs.first && progress < 1) {
+        final distance = metric.length * progress;
+        canvas.drawPath(
+          metric.extractPath(0, distance),
+          pen..color = color.withValues(alpha: .6),
+        );
+        canvas.drawCircle(
+          metric.getTangentForOffset(distance)!.position,
+          11 / scale,
+          Paint()..color = color.withValues(alpha: .35),
+        );
+      }
+      canvas.drawCircle(start, 5 / scale, Paint()..color = color);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Trace old) =>
+      old.progress != progress ||
+      old.signs != signs ||
+      old.hasArrow != hasArrow;
 }

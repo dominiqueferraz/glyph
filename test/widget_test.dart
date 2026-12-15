@@ -114,6 +114,98 @@ Future<void> play(WidgetTester tester, int seconds) async {
 }
 
 void main() {
+  testWidgets('Wait counts down only beneath its own glyph', (tester) async {
+    screen(tester, const Size(320, 568));
+    const wait = Inscription.assembled((
+      action: PhysicalAction.wait2,
+      reach: null,
+      target: null,
+      source: null,
+    ));
+    for (final level in [Level.drySpan, Level.cathedral]) {
+      final run = Attempt(level, [
+        wait,
+        for (var i = 1; i < level.slotCount - 1; i++) const Inscription.empty(),
+        wait,
+      ]);
+      for (final (first, last) in [(0, 0), (2, 0), (1, 0), (0, 2)]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Room(
+              key: ValueKey(level),
+              initial: run,
+              settings: GameSettings(),
+              onAttempt: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Wait'), findsNothing);
+        for (final (index, left) in [(1, first), (level.slotCount, last)]) {
+          final slot = find.bySemanticsLabel('Edit glyph $index. Wait 2');
+          final filled = find.descendant(
+            of: slot,
+            matching: find.byIcon(Icons.circle),
+          );
+          final empty = find.descendant(
+            of: slot,
+            matching: find.byIcon(Icons.circle_outlined),
+          );
+          expect(filled, findsNWidgets(left));
+          expect(empty, findsNWidgets(2 - left));
+          if (left > 0) {
+            expect(
+              tester.getCenter(filled.first).dy,
+              greaterThan(tester.getCenter(slot).dy),
+            );
+            expect(
+              tester.getSemantics(slot).value,
+              left == 1 ? '1 beat left' : '2 beats left',
+            );
+          }
+        }
+        for (var i = 0; i < HeatEngine.beat; i++) {
+          run.advance();
+        }
+      }
+    }
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('the sixth slot and both editors fit a compact phone', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    var run = Attempt(Level.cathedral);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(
+          initial: run,
+          settings: GameSettings(),
+          onAttempt: (a) => run = a,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final slot = find.bySemanticsLabel(RegExp('Edit glyph 6'));
+    final bounds = tester.getRect(slot);
+    expect(bounds.bottom, lessThanOrEqualTo(568));
+    await tester.tap(slot);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.bySemanticsLabel('Close glyph editor')), bounds);
+    expect(find.byType(DrawingPad), findsOneWidget);
+    await tester.tap(find.text('Assemble'));
+    await tester.pumpAndSettle();
+    final wait = find.text('Wait 3');
+    await tester.ensureVisible(wait);
+    await tester.pumpAndSettle();
+    await tester.tap(wait);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.pumpAndSettle();
+    expect(run.instructions.last?.action, PhysicalAction.wait3);
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.mobile());
+
   test(
     'a failed settings read starts with writable session defaults',
     () async {
@@ -1423,8 +1515,8 @@ void main() {
         find.byType(TutorialBubble),
         guided ? findsOneWidget : findsNothing,
       );
-      final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-4]'));
-      expect(slots, findsNWidgets(level.index < 2 ? 1 : 4));
+      final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-6]'));
+      expect(slots, findsNWidgets(level.slotCount));
       final bounds = tester.getRect(slots.first);
       final attempt = game(tester);
       final chamber = find.byType(Chamber);

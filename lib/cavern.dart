@@ -4,9 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import 'containment.dart';
-import 'shaft.dart' show Level;
+import 'shaft.dart' show Level, Outlet, gridOutlets, Load, Property;
 
 part 'etched_stone.dart';
+part 'specimen.dart';
 
 const displayFont = 'Alegreya';
 const paper = Color(0xfffdf1df);
@@ -141,6 +142,11 @@ class Cavern {
     // The middle shaft opens onto the skyline. Additional shafts end
     // in daylight arches cut into the hillside, keeping every divider
     // connected to the surrounding rock above the playable cells.
+    final ports = gridOutlets(grid);
+    if (ports.isNotEmpty) {
+      _carve(grid, ports, ox, banks, seams, sockets);
+      return;
+    }
     final mouths = RegExp(r'[^#]+').allMatches(grid.first).toList();
     final sky = mouths[mouths.length ~/ 2];
     final mouth = sky.start, end = sky.end;
@@ -362,6 +368,106 @@ class Cavern {
     WallDice(_stoneSeed ^ 0xe21a),
   );
   final List<String> grid;
+  // A cut on any edge uses the same board coordinates as the solver.
+  // Expose a single continuous silhouette at the first arch. The other
+  // apertures terminate in lit pockets just outside the board.
+  final openings = <Outlet, Offset>{};
+  Offset getLight(Outlet? port, int column) =>
+      openings[port] ?? lightAt(column);
+  void _carve(
+    List<String> grid,
+    List<Outlet> ports,
+    double ox,
+    Map<(int, int), double> banks,
+    WallDice seams,
+    WallDice sockets,
+  ) {
+    final air = Path();
+    bool open(int x, int y) =>
+        x >= 0 &&
+        y >= 0 &&
+        y < grid.length &&
+        x < grid.first.length &&
+        grid[y][x] != '#';
+    for (final (y, line) in grid.indexed) {
+      for (var x = 0; x < line.length; x++) {
+        if (!open(x, y)) continue;
+        final pos = Offset(ox + x * 144, gridTop + y * 144);
+        final tile = line[x];
+        final port = ports.where((p) => p.x == x && p.y == y).firstOrNull;
+        final path = Path();
+        for (final (i, (a, b, dx, dy)) in const [
+          (0, 0, 1, 0),
+          (1, 0, 0, 1),
+          (1, 1, -1, 0),
+          (0, 1, 0, -1),
+        ].indexed) {
+          final pt = pos + Offset(a * 144.0, b * 144.0);
+          final axis = Offset(dx.toDouble(), dy.toDouble());
+          final normal = Offset(axis.dy, -axis.dx);
+          final free =
+              open(x + dy, y - dx) ||
+              port != null && port.dx == dy && port.dy == -dx;
+          if (i == 0) path.moveTo(pt.dx, pt.dy);
+          final end = pt + axis * 144;
+          if (!free && '.P<>^v'.contains(tile)) {
+            final middle = pt + axis * 72 + normal * (seams.range(-13, 18));
+            path.quadraticBezierTo(
+              pt.dx + axis.dx * 24,
+              pt.dy + axis.dy * 24,
+              middle.dx,
+              middle.dy,
+            );
+            path.quadraticBezierTo(
+              end.dx - axis.dx * 28,
+              end.dy - axis.dy * 28,
+              end.dx,
+              end.dy,
+            );
+          } else {
+            path.lineTo(end.dx, end.dy);
+            if (!free && (tile != 'R' || dx == 1)) {
+              _lip(end, -axis, seams, sockets, tile, corner: false);
+            }
+          }
+        }
+        air.addPath(path..close(), Offset.zero);
+      }
+    }
+    for (final (i, p) in ports.indexed) {
+      final centre = Offset(ox + (p.x + .5) * 144, gridTop + (p.y + .5) * 144);
+      final dir = Offset(p.dx.toDouble(), p.dy.toDouble());
+      final light = centre + dir * 166;
+      openings[p] = light;
+      _lights[i] = light;
+      final outer = centre + dir * (i == 0 ? 6000 : 175);
+      final cut = Rect.fromPoints(centre, outer).inflate(72);
+      air.addRRect(RRect.fromRectAndRadius(cut, const Radius.circular(62)));
+    }
+    sunlight = openings.values.first;
+    rock.addPath(
+      Path.combine(
+        PathOperation.difference,
+        Path()..addRect(const Rect.fromLTRB(-2200, -2300, 3200, 4800)),
+        air,
+      ),
+      Offset.zero,
+    );
+    for (final entry in banks.entries) {
+      final (x, y) = entry.key;
+      final base = Offset(ox + 144 * x, gridTop + (y + 1) * 144);
+      retainingRock.addRRect(
+        RRect.fromLTRBR(
+          base.dx - 10,
+          base.dy - entry.value * 144 - 1,
+          base.dx + 10,
+          base.dy + 9,
+          const Radius.circular(5),
+        ),
+      );
+    }
+  }
+
   late final Offset sunlight;
   final _lights = <int, Offset>{};
   Iterable<Offset> get lights => _lights.values.toSet();
@@ -565,6 +671,35 @@ class ChamberView {
     // Pip travels all the way to the light. The side exits sit lower
     // and inside the outer columns, so only the sky exit extends the box.
     final x0 = 470 - 72.0 * columns;
+    final ports = gridOutlets(grid);
+    if (ports.isNotEmpty) {
+      var bounds = Rect.fromLTRB(
+        x0 + 144 * left,
+        Cavern.gridTop + 144 * top,
+        x0 + 144 * right,
+        Cavern.gridTop + 144 * bottom,
+      );
+      for (final p in ports) {
+        bounds = bounds.expandToInclude(
+          Rect.fromCircle(
+            center: Offset(
+              x0 + (p.x + .5) * 144 + p.dx * 166,
+              Cavern.gridTop + (p.y + .5) * 144 + p.dy * 166,
+            ),
+            radius: Cavern.lightRadius,
+          ),
+        );
+      }
+      final scale = math.min(
+        size.width / (bounds.width + 96),
+        size.height / (bounds.height + 126),
+      );
+      return ChamberView._(
+        columns,
+        scale,
+        size.center(Offset.zero) - bounds.center * scale,
+      );
+    }
     final bounds = Rect.fromLTRB(
       x0 + 144 * left,
       Cavern.sunlightY + 144 * top - Cavern.lightRadius,
@@ -627,8 +762,10 @@ class CavernPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
     final fill = Paint()..color = paper;
-    for (double y = 514; y < 1600; y += 144) {
-      canvas.drawLine(Offset(0, y), Offset(940, y), line);
+    final bottom = 370.0 + 144 * cave.grid.length;
+    final left = 470.0 - 72 * cave.grid.first.length;
+    for (double y = 514; y < bottom; y += 144) {
+      canvas.drawLine(Offset(left, y), Offset(940 - left, y), line);
     }
     final crossing = Path()
       ..moveTo(0, -14)
@@ -636,9 +773,13 @@ class CavernPainter extends CustomPainter {
       ..quadraticBezierTo(0, 0, 0, 14)
       ..quadraticBezierTo(0, 0, -14, 0)
       ..quadraticBezierTo(0, 0, 0, -14);
-    for (double x = 470.0 - 72 * cave.grid.first.length; x < 940; x += 144) {
-      canvas.drawLine(Offset(x, 514), Offset(x, 1600), line);
-      for (double y = 658; y < 1600; y += 144) {
+    for (
+      double x = 470.0 - 72 * cave.grid.first.length;
+      x < 940 - left;
+      x += 144
+    ) {
+      canvas.drawLine(Offset(x, 514), Offset(x, bottom), line);
+      for (double y = 658; y < bottom; y += 144) {
         final p = crossing.shift(Offset(x, y));
         canvas.drawPath(p, fill);
         canvas.drawPath(p, line);

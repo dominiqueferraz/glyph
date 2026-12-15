@@ -18,7 +18,7 @@ The quantities below are proposed game units for the first trials. They preserve
 | Cargo limit | 0.5 mass unit | Partial loads are possible. Full cargo stops further pickup. |
 | Core capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
 | Passive recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
-| Propulsion limit | 3 force units | Empty Pip can change velocity by up to 3 cells per second each second under thrust alone. |
+| Propulsion limit | 2.25 force units | Empty Pip can change velocity by up to 2.25 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
 | Casting reach | Ahead follows the route. Every arrow starts at Pip. Give and Take reach the first neighbour. Transfer needs a source followed by a target in the next three cells along the arrow. | Empty cells and walls count. Pip senses through walls. Ahead checks each end independently within one step for Give and Take or three for Transfer. Nearby keeps all endpoints in Pip’s 3×3. |
@@ -27,6 +27,10 @@ The quantities below are proposed game units for the first trials. They preserve
 Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
 
 Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends the attempt before the next step can restore heat. There is no automatic drain in still air. A stall or loop ends play only when the physical state and schedule repeat. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Pip. Record losses separately from intentional transfers. Giving away the last unit is possible.
+
+## Motion and cargo
+
+The [mechanics solver](../lib/mechanics.dart) accepts physical properties and geometry. Push and Pull change momentum by 1 along the line of action. Divide the impulse by each moving mass. Heavy is a filter. A fixed wall transfers its share to the terrain. A loose block can be Heavy. A light slab can be too bulky to carry. Picking up matter mixes velocities by mass. Drop releases the load at the current velocity. See the [material key and delivery replay](04b-deepworks.md#material-key).
 
 ## The Thaw
 
@@ -43,7 +47,7 @@ Pip’s sprite and inspection target share a centre. When crossing a pool the fl
 
 ### Physical properties
 
-The engine [queries physical properties](../lib/properties.dart) from the current state. Only Flammable, Liquid, Meltable and Hot are available as glyph targets. Wet and the physical properties below can coexist with them. A cell can lose one property and gain another during the same beat.
+The engine [queries physical properties](../lib/properties.dart) from the current state. Heat glyphs match Flammable, Liquid, Meltable and Hot. Push and Pull can filter by Heavy. Wet and the physical properties below can coexist with them. A cell can lose one property and gain another during the same beat.
 
 | Property | Where it applies | What the engine checks |
 |---|---|---|
@@ -79,7 +83,7 @@ In Three Chimneys two ribs of rock descend from the roof. The left rib anchors t
 
 The [navigator](../lib/navigation.dart) searches for a route to the exit using the geometry and current clearance. Each newly passable obstruction triggers a new search, including openings off the previous path. The navigation model has to solve the U-shaped Siphon. A straight attraction to the exit would pin Pip against the ceiling of the starting chamber.
 
-1. Trace the reachable corridors using the authored collision shapes expanded by Pip's clearance. Rock, iron and the current positions of lava block passage. Mark the exit as a span rather than one point.
+1. Trace the reachable corridors using the authored collision shapes expanded by Pip's clearance. Rock, iron and the current positions of lava block passage. The original shafts use upper spans. Explicit edge openings can face up, down, left or right. The entire core must cross one opening.
 2. Prefer a currently open route. Among open routes choose the shortest travel distance. If none exists, consider a second map where a removable obstruction can be approached as a potential passage. Rank those paths by fewest obstructed sections, then distance. Never assume Pip understands the program or can pay the cost.
 3. Aim for the next visible bend along that route. With a blocked route, seek the near face of the first obstruction. Re-evaluate when a passage opens, closes or Pip is displaced into another corridor. Equal routes favour the previous heading, then stable map order.
 4. If no potential route exists, continue seeking the closest reachable approach to the exit. Treat this situation at room start as an authoring error.
@@ -95,7 +99,7 @@ Resolve the normal component of an incoming velocity against the surface, revers
 
 As Pip approaches the timber or glass gate, limit upward speed by the remaining braking distance. Leave 0.82 cell between the centre and the lower face until the gate clears. This leaves the whole flame visible and allows falling ash to push Pip away. With an empty slot in First Light, Pip stays at the start. When a side block falls away, Pip crosses to the opening before ascending. In The Siphon, Pip waits at the pool until there is 0.56 cell of clearance under the pillar.
 
-An intact block is too heavy for Pip to displace. Loose grains and mobile fractions can part around the core. Pip's impact changes Pip's motion. A detached block can still fall under its own weight, a released support or a current strong enough to move it. Ordinary propulsion cannot break rock. A sufficiently fragile pane may fracture from impact in a later experiment, after the base rebound has proved readable.
+Touch alone does not displace an intact block. Push or Pull can move a free block. Loose grains and mobile fractions can part around the core. Pip's impact changes Pip's motion. A detached block can still fall under its own weight, a released support or a current strong enough to move it. Ordinary propulsion cannot break rock. A sufficiently fragile pane may fracture from impact in a later experiment, after the base rebound has proved readable.
 
 ## Matter and its descriptions
 
@@ -155,7 +159,7 @@ All Ahead exchanges stop when the obstruction clears. Conduction can still warm 
 
 Released glass carries its heat and falls under gravity. Show its softening and the direction of the hanging drop before release. A direct hit can drag Pip down as the material wraps and drains. A rigid mass compressing Pip against a hard surface can crush it. Enough sideways displacement before release clears the footprint. The simulation must permit the miss without a tap or hidden evasion behaviour.
 
-**Build 6** introduces carried water and porous solids. Water keeps its mass and energy when taken, transported and deposited. Split a partial load proportionally. Momentum mixes on pickup and the released mass initially shares Pip's velocity. Any water that evaporates in transit leaves the load and enters the room. Start with weak thermal coupling to the core, so the first delivery can succeed before it boils away.
+**The Deepworks** introduces carried water and porous solids. Water keeps its mass and energy when taken, transported and deposited. Split a partial load proportionally. Momentum mixes on pickup and the released mass initially shares Pip's velocity. Water keeps its stored heat in transit. Drop always releases it. The surface it reaches determines whether it collects in a bed, enters pores or rests as a bead.
 
 ## Clocks and ordering
 
@@ -163,12 +167,12 @@ Released glass carries its heat and falls under gravity. Show its softening and 
 |---|---:|---|
 | Motion and contacts | 120 steps/s | Continuous bodies, collisions and forces |
 | Burning | Every 6 motion steps, 20/s | Advance lit timber and release ash and smoke |
-| Heat and glyph decision | Every 24 motion steps, 5/s | Conduct heat, warm condensate, then settle each glyph in slot order |
+| Heat and glyph decision | Every 24 motion steps, 5/s | Wick and drain, conduct heat, warm condensate, then resume the program if due |
 | Presentation | Each display frame | Interpolate poses, trails, light and sound from confirmed events |
 
 The [engine](../lib/engine.dart) starts at step zero. Move Pip, particles and fluids each step, then credit recovery up to capacity. Resolve any burn due and replan if the way opened. The first glyph decision is at step 24, 200 ms after release. Heat exchanged along shared edges and heat spent drying condensate are already reflected when that scan begins. After the step, test extinction, then escape, then whether the room has stalled or repeated.
 
-Each glyph can move up to 4 heat per pass. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
+Each heat glyph can move up to 4 heat per pass. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
 
 ## Checks before balancing levels
 

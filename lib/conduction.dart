@@ -47,6 +47,11 @@ List<_Contact> _thermalContacts(List<ThermalCell> cells) {
       if (b == null || a == b) continue;
       // Rounded grid neighbours can still have air between their faces.
       if (neighbour.$1 == x && b.top - a.bottom > 1e-9) continue;
+      if (neighbour.$2 == y) {
+        final left = a is Body ? a.left : a.column.toDouble();
+        final right = b is Body ? b.left : b.column.toDouble();
+        if (right - (left + a.width) > 1e-9) continue;
+      }
       contacts.add((a, b));
     }
   }

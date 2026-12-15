@@ -198,10 +198,26 @@ class _ChamberState extends State<Chamber> {
   Widget block(ChamberView view, Body b) {
     final material = a.appearance(b);
     final art = spriteRoot(
-      a.grid[b.initialRow][b.column],
+      a.grid[b.initialRow][b.initialColumn],
       b.column,
       b.initialRow,
     );
+    final tile = a.grid[b.initialRow][b.initialColumn];
+    if (materialColors.containsKey(tile)) {
+      return object(
+        view.position(b.left + .5, b.top + .5),
+        view.cell,
+        b,
+        CustomPaint(
+          painter: Specimen(
+            tile,
+            fill: b.divisible ? b.bulk : 1 - b.contraction * b.boundWater,
+            moisture: b.poreCapacity > 0 ? b.boundWater / b.poreCapacity : 0,
+            heat: b.received / b.heatLimit,
+          ),
+        ),
+      );
+    }
     final sprite = material == Appearance.timber ? 'wood' : material.name;
     final active = !widget.editing && a.visibleActivity(b) != 0 && phase < 1;
     Widget draw(Widget sprite) => material == Appearance.rope
@@ -330,7 +346,9 @@ class _ChamberState extends State<Chamber> {
         Stack(
           fit: StackFit.expand,
           children: [
-            if (a.isIron(source)) ...[
+            if (a.isCopper(source))
+              CustomPaint(painter: Specimen('K', heat: reserve))
+            else if (a.isIron(source)) ...[
               Image.asset('$art/png/iron.png'),
               Opacity(
                 opacity: warmth,
@@ -428,7 +446,7 @@ class _ChamberState extends State<Chamber> {
     final t = widget.ending.value;
     if (t == 1) return const SizedBox.shrink();
     final from = v.position(a.previousX, a.previousY);
-    final light = cave.lightAt(a.x.floor());
+    final light = cave.getLight(a.escapedThrough, a.x.floor());
     final travel = v.at(light.dx, light.dy) - from;
     final tangent = Offset(a.vx, a.velocity) * v.cell * Chamber.flightSeconds;
     // Cubic Hermite path. Keep the incoming velocity at the sill,
@@ -491,7 +509,7 @@ class _ChamberState extends State<Chamber> {
       AirCell cell => (v.position(cell.column + .5, cell.row + .5), v.cell),
       Attempt() when a.outcome != Outcome.escaped => (centre, v.cell),
       Deposit pile => (ashCentre(v, pile), v.cell),
-      Body b => (v.position(b.column + b.width / 2, b.bottom - .5), v.cell),
+      Body b => (v.position(b.left + b.width / 2, b.bottom - .5), v.cell),
       HeatSource s => (v.position(s.column + .5, s.top + .5), v.cell),
       Parcel p when a.particles.contains(p) => (
         _parcel(v, p, widget.blend),
@@ -584,6 +602,13 @@ class _ChamberState extends State<Chamber> {
                   }
                 },
               ),
+            for (final tile in a.slip.keys)
+              object(
+                view.position(tile.$1 + .5, tile.$2 + .5),
+                view.cell,
+                tile,
+                const CustomPaint(painter: Specimen('Z')),
+              ),
             for (final light in cave.lights)
               object(
                 view.at(light.dx, light.dy),
@@ -629,7 +654,47 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
               ),
+            for (final drop in a.released)
+              Positioned.fromRect(
+                rect: Rect.fromCircle(
+                  center: view.position(drop.x, drop.y),
+                  radius: view.cell * drop.radius,
+                ),
+                child: CargoBead(drop),
+              ),
+            if (widget.showTargets)
+              for (final point in a.interactions.values)
+                Positioned.fromRect(
+                  rect: Rect.fromCenter(
+                    center: view.position(point.$1, point.$2),
+                    width: view.cell,
+                    height: view.cell,
+                  ),
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: amber, width: 2),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                  ),
+                ),
             if (escaped) flight(view, pip) else pip,
+            if (a.cargo case final held? when !escaped)
+              for (final (index, load) in held.loads.indexed)
+                Positioned.fromRect(
+                  rect: Rect.fromCircle(
+                    center:
+                        centre +
+                        Offset(
+                              (index - (held.loads.length - 1) / 2) * .32,
+                              .31,
+                            ) *
+                            view.cell,
+                    radius: load.radius * view.cell,
+                  ),
+                  child: CargoBead(load),
+                ),
             if (shaders != null && a.panes.any((b) => b.received > 0))
               IgnorePointer(
                 child: CustomPaint(

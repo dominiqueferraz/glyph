@@ -17,13 +17,13 @@ Map<(int, int), double> containerWalls(List<String> grid) {
         // already close the well. Air, rope and low moss cannot.
         if (outside < 0 ||
             outside == row.length ||
-            !'.PRMD'.contains(row[outside])) {
+            !'.PRMDCAQNS<>v^'.contains(row[outside])) {
           continue;
         }
         // Only build on a solid bed or the next section of wall below.
         if (y + 1 < grid.length &&
-            !'#HF'.contains(grid[y + 1][edge - 1]) &&
-            !'#HF'.contains(grid[y + 1][edge]) &&
+            !'#HFKZ'.contains(grid[y + 1][edge - 1]) &&
+            !'#HFKZ'.contains(grid[y + 1][edge]) &&
             banks[(edge, y + 1)] != 1) {
           continue;
         }

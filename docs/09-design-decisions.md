@@ -59,4 +59,4 @@ Before a trial, open and close Settings from Home and during a climb. Check for 
 
 ## What remains open
 
-The [room book](04-dungeons.md) records the fourteen playable rooms and later proposals. With just the introductory marks, First Light has two winning transfers. The Siphon has eight ways to pair the two suggested glyphs across the four reach combinations and two orders. Both rooms now allow four slots. Whether players find those alternatives meaningfully different is a question for the [trial](08-trials.md). Rewind, cargo puzzles, joined glyphs and the later rooms remain proposals.
+The [room book](04-dungeons.md) covers the first fourteen rooms and links to [rooms 15–28](04b-deepworks.md). With just the introductory marks, First Light has two winning transfers. The Siphon has eight ways to pair the two suggested glyphs across the four reach combinations and two orders. Both rooms now allow four slots. Whether players find those alternatives meaningfully different is a question for the [trial](08-trials.md). Rewind, cargo puzzles, joined glyphs and the later rooms remain proposals.

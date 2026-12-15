@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'progress.dart';
 
 part 'conduction.dart';
+part 'mechanics.dart';
 part 'navigation.dart';
 part 'materials.dart';
 part 'phases.dart';
@@ -16,6 +17,9 @@ enum Property {
   liquid,
   meltable,
   hot,
+  heavy,
+  loose,
+  porous,
   wet,
   spillable,
   needsAttachment,
@@ -73,7 +77,7 @@ const quanta = 1800;
 /// every placement, regardless of the catalogue entry used to draw it.
 class Body extends ThermalCell {
   Body(
-    this.column,
+    this.initialColumn,
     this.initialRow, {
     required this.property,
     required int heatLimit,
@@ -90,13 +94,22 @@ class Body extends ThermalCell {
     this.meltsToWater = false,
     this.supportsDeposits = false,
     this.missing = 0,
-  }) : assert(heatLimit > warmup && warmup >= 0),
+    this.free = false,
+    this.bulk = 1,
+    this.divisible = false,
+    this.contraction = 0,
+    this.seep = 0,
+  }) : assert(!free || mass > 0),
+       assert(!divisible || bulk > 0 && bulk <= 1),
+       assert(heatLimit > warmup && warmup >= 0),
        assert(
          boundWater >= 0 &&
              const [
                Property.flammable,
                Property.liquid,
                Property.meltable,
+               Property.loose,
+               Property.porous,
              ].contains(property),
        ),
        assert(property != Property.flammable || batches > 0 && mass > 0),
@@ -118,15 +131,27 @@ class Body extends ThermalCell {
   int get dryingCost =>
       poreCapacity == 0 ? 0 : (boundWater * 20 * quanta).round();
   @override
-  final int column, width;
+  int get column => initialColumn + offset.round();
+  final int initialColumn;
+  @override
+  final int width;
   @override
   final int initialRow;
-  final bool hangs;
+  final bool hangs, free, divisible;
+  final double contraction, seep;
+  double bulk;
+  double offset = 0, drift = 0;
+  double get left => initialColumn + offset;
+  double get faceTop => top + gap;
+  double get faceBottom => bottom - contraction * boundWater;
+  double get density => bulk > 0 ? mass / bulk : 0;
+  bool get floorFill => divisible || property == Property.liquid;
   @override
   bool get falling => super.falling && solid;
   int heatLimit, warmup;
   final int batches;
-  final double mass, chemicalHeat, residue;
+  double mass;
+  final double chemicalHeat, residue;
   // Water retained in the material itself, separate from a surface film.
   double boundWater;
   int _received = 0, reacted = 0, returned = 0;
@@ -165,6 +190,7 @@ class Body extends ThermalCell {
   bool get lit => property == Property.flammable && full;
   bool get solid => switch (property) {
     Property.flammable => reacted < batches,
+    Property.loose || Property.porous => bulk > 0,
     Property.meltable => !full,
     _ => false,
   };
@@ -190,9 +216,14 @@ class Body extends ThermalCell {
   }
 
   bool get evaporating => evaporatedThisBeat > 0;
-  double get gap => property == Property.liquid ? surfaceGap() : 0;
-  bool get passable =>
-      property == Property.liquid ? gap >= HeatEngine.minimumGap : !solid;
+  double get gap => property == Property.liquid
+      ? surfaceGap()
+      : divisible
+      ? 1 - bulk
+      : 0;
+  bool get passable => floorFill
+      ? gap >= HeatEngine.minimumGap
+      : !solid || contraction * boundWater >= HeatEngine.minimumGap;
 }
 
 /// A fixed heat store or a mobile cell of lava with its own reserve.
@@ -232,7 +263,29 @@ class HeatSource extends ThermalCell {
   int get width => 1;
 }
 
-enum HeatAction { give, take, transfer }
+sealed class GlyphAction {}
+
+enum HeatAction implements GlyphAction { give, take, transfer }
+
+enum PhysicalAction implements GlyphAction {
+  push,
+  pull,
+  pickUp,
+  drop,
+  wait1,
+  wait2,
+  wait3;
+
+  int get beats => switch (this) {
+    wait1 => 1,
+    wait2 => 2,
+    wait3 => 3,
+    _ => 0,
+  };
+  bool get needsReach => this == push || this == pull || this == pickUp;
+}
+
+typedef Outlet = ({int x, int y, int dx, int dy});
 
 class Rule {
   const Rule(
@@ -252,12 +305,13 @@ class Rule {
          target == Property.flammable ||
              target == Property.liquid ||
              target == Property.meltable ||
-             target == Property.hot,
+             target == Property.hot ||
+             action is PhysicalAction,
        );
   final Property? source;
   final Property target;
   final Spell reach;
-  final HeatAction action;
+  final GlyphAction action;
 
   bool get aimedTransfer =>
       action == HeatAction.transfer && reach.direction != null;
@@ -298,7 +352,7 @@ class GlyphCast {
   int get coreCost => switch (rule.action) {
     HeatAction.give => amount,
     HeatAction.take => -amount,
-    HeatAction.transfer => 0,
+    HeatAction.transfer || PhysicalAction() => 0,
   };
 }
 
@@ -360,6 +414,8 @@ class HeatEngine {
     this.sources = const [],
     this.checkSupports = false,
     this.banks = const {},
+    this.outlets = const [],
+    this.slip = const {},
   }) : walls = sources.any((s) => s.isLava)
            ? [
                for (final row in walls) [...row],
@@ -397,6 +453,7 @@ class HeatEngine {
     }
   }
 
+  static const payloadLimit = .5;
   static const radius = .25, radiantReach = 1.5, acceleration = 2.25;
   static const hz = 120, beat = 24, _burnPeriod = 6;
   static const waitingY = 1.5, castingDistance = .82;
@@ -407,11 +464,35 @@ class HeatEngine {
   static const _recovery = recoveryHeat * quanta ~/ (recoverySeconds * hz);
 
   final int startingHeat, capacity, exitLeft, exitRight;
+  final List<Outlet> outlets;
+  final Map<(int, int), double> slip;
+  Outlet? escapedThrough;
+  int _plannedX = -1, _plannedY = -1;
+  final List<Load> released = [];
+  Cargo? cargo;
+  int _cursor = 0, _resumeAt = 0;
+  Rule? waitingRule;
+  int get beatsLeft => math.max(0, (_resumeAt - step + beat - 1) ~/ beat);
+  final Map<Rule, (double, double)> interactions = {};
+  // Continuous steering is necessary when a velocity impulse can displace
+  // Pip from the current leg, or navigation can leave through another edge.
+  bool get kinetic => outlets.isNotEmpty || _mobile.isNotEmpty || _inertial;
+  bool _inertial = false;
+  late final bool _dynamic =
+      kinetic ||
+      program.any((r) => r.action is PhysicalAction) ||
+      bodies.any((b) => b.contraction > 0 || b.seep > 0);
+  late final _mobile = bodies.where((b) => b.free).toList();
   final List<List<bool>> walls;
 
   // The outer bounds can include solid ribs between separate openings.
-  bool isOutlet(int column) =>
-      column >= exitLeft && column < exitRight && !walls.first[column];
+  bool isOutlet(int column) => outlets.isNotEmpty
+      ? outlets.any((p) => p.x == column && p.dy < 0)
+      : column >= 0 &&
+            column < walls.first.length &&
+            column >= exitLeft &&
+            column < exitRight &&
+            !walls.first[column];
 
   bool get _fitsOutlet {
     for (var col = (x - radius).floor(); col < (x + radius).ceil(); col++) {
@@ -460,7 +541,8 @@ class HeatEngine {
   final mist = <Condensate>[];
   final impacts = <SurfaceImpact>[];
   final flows = <Flow>[];
-  double get carriedMass => flows.fold(0.0, (sum, f) => sum + f.carriedMass);
+  double get carriedMass =>
+      flows.fold(cargo?.mass ?? 0.0, (sum, f) => sum + f.carriedMass);
   int wallHeat = 0;
   int evaporationHeat = 0;
   int get contactHeat => flows.fold(0, (sum, f) => sum + f.returned);
@@ -553,7 +635,9 @@ class HeatEngine {
   }
 
   (double, double) _face(ThermalCell cell) => (
-    x.clamp(cell.column, cell.column + cell.width).toDouble(),
+    cell is Body
+        ? x.clamp(cell.left, cell.left + cell.width).toDouble()
+        : x.clamp(cell.column, cell.column + cell.width).toDouble(),
     cell is Body
         ? y.clamp(cell.top + cell.gap, cell.bottom).toDouble()
         : y.clamp(cell.top, cell.bottom).toDouble(),
@@ -669,11 +753,25 @@ class HeatEngine {
 
   void _cast() {
     casts.clear();
+    interactions.clear();
     nearbyCentre = null;
+    if (step < _resumeAt) return;
+    waitingRule = null;
     // Resolve each slot once. Even matching must see the previous slot's
     // changes to heat, material properties and the route ahead.
-    for (final rule in program) {
+    while (_cursor < program.length) {
+      final rule = program[_cursor++];
       if (remaining == 0) break;
+      if (rule.action case PhysicalAction action) {
+        if (action.beats > 0) {
+          waitingRule = rule;
+          _resumeAt = step + beat * action.beats;
+          if (_cursor == program.length) _cursor = 0;
+          return;
+        }
+        _act(rule, action);
+        continue;
+      }
       var targets = _matches(rule);
       if (targets.isEmpty) continue;
       ThermalCell? source;
@@ -691,6 +789,7 @@ class HeatEngine {
         HeatAction.give => remaining,
         HeatAction.take => capacity * quanta - remaining,
         HeatAction.transfer => source?.heat ?? 0,
+        PhysicalAction() => throw StateError('Expected a heat transfer'),
       };
       final pulse = math.min(maxPulse, budget);
       if (pulse <= 0) continue;
@@ -717,6 +816,8 @@ class HeatEngine {
       final cast = GlyphCast(rule, source, transfers);
       final amount = cast.amount;
       switch (rule.action) {
+        case PhysicalAction():
+          continue;
         case HeatAction.give:
           remaining -= amount;
         case HeatAction.take:
@@ -734,12 +835,14 @@ class HeatEngine {
       casts.add(cast);
       if (rule.reach == Spell.nearby) nearbyCentre = (x.floor(), y.floor());
     }
+    _cursor = 0;
   }
 
   /// Check the first unavoidable barrier before starting the clock. This
   /// never spends heat, moves Pip, or skips a viable approach to a target.
   bool checkRelease() {
-    if (step != 0 ||
+    if (_dynamic ||
+        step != 0 ||
         outcome != null ||
         obstacle == null ||
         _movingMaterial ||
@@ -770,7 +873,10 @@ class HeatEngine {
     final quiet = boundary && _quietBeats >= 2;
     final waiting =
         resting && _restSteps > beat && (_restSteps - 1) % beat == 0;
-    if ((quiet || waiting) && obstacle != null && !_movingMaterial) {
+    if (!_dynamic &&
+        (quiet || waiting) &&
+        obstacle != null &&
+        !_movingMaterial) {
       final barrier = _lockedBarrier();
       if (barrier != null) return _blocked(barrier);
     }
@@ -779,14 +885,19 @@ class HeatEngine {
     if (!boundary) return null;
     if (bodies.any((b) => b.evaporating)) _progress.clear();
     final failure = _progress.observe(
-      phase: 0, // Every pass starts at the first slot.
-      changed: casts.isNotEmpty,
+      phase: (_cursor, beatsLeft),
+      changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),
+        if (cargo case final held?)
+          for (final load in held.loads) ('carried', load.state),
+        for (final load in released) load.state,
+        for (final b in bodies)
+          if (b.free || b.divisible) (b.offset, b.drift, b.mass, b.bulk),
         for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
         for (final source in sources)
           (source.remaining, source._drop, source._fallSpeed),
-        for (final b in _movable) (b._drop, b._fallSpeed),
+        for (final b in bodies) (b._drop, b._fallSpeed),
         for (final b in bodies)
           (
             b.property,
@@ -842,7 +953,7 @@ class HeatEngine {
     if (failure != null) {
       // A whole sequence can now undo itself in one pass. Prefer the
       // specific unreachable gate over a generic loop message.
-      if (obstacle != null && !_movingMaterial) {
+      if (!_dynamic && obstacle != null && !_movingMaterial) {
         final barrier = _lockedBarrier(repeating: true);
         if (barrier != null) return _blocked(barrier);
       }
@@ -862,6 +973,7 @@ class HeatEngine {
     if (outcome != Outcome.escaped) return;
     while (_flightSteps < elapsedSteps) {
       _moveLooseBodies();
+      _transport();
       _moveParcels();
       _moveFluids();
       _flightSteps++;
@@ -911,6 +1023,7 @@ class HeatEngine {
     previousY = y;
     _move();
     _resolveMotion();
+    _transport();
     _moveLooseBodies();
     _moveParcels();
     _moveFluids();
@@ -927,7 +1040,9 @@ class HeatEngine {
         source._previousRemaining = source.remaining;
       }
       final before = remaining;
+      if (_mobile.isNotEmpty) _contacts = _thermalContacts(_cells);
       _wick();
+      _drainPores();
       _conduct();
       _conductSlag();
       _warmCondensate();
@@ -936,7 +1051,9 @@ class HeatEngine {
     }
     if (remaining == 0) {
       outcome = Outcome.extinguished;
-    } else if (y + radius <= 0 && clear && _fitsOutlet) {
+    } else if (outlets.isEmpty
+        ? y + radius <= 0 && clear && _fitsOutlet
+        : _crossedExit()) {
       outcome = Outcome.escaped;
     } else {
       outcome = _checkProgress();

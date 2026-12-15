@@ -295,6 +295,7 @@ extension _Stalls on HeatEngine {
 
   StallReason _reason(Body? barrier) {
     if (program.isEmpty) return StallReason.empty;
+    if (_dynamic) return StallReason.noProgress;
     if (barrier == null) return StallReason.noProgress;
     final matching = program.where(
       (r) => r.action != HeatAction.take && hasProperty(barrier, r.target),

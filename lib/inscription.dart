@@ -4,7 +4,7 @@ import 'engine.dart';
 import 'recognizer.dart';
 
 typedef Composition = ({
-  HeatAction? action,
+  GlyphAction? action,
   Property? source,
   Property? target,
   Spell? reach,
@@ -19,6 +19,18 @@ const Composition emptySlot = (
 extension Reading on Composition {
   Spell? get program {
     if (this == emptySlot) return Spell.empty;
+    if (action case PhysicalAction op) {
+      if (source != null) return null;
+      if (!op.needsReach) {
+        return reach == null && target == null ? Spell.empty : null;
+      }
+      if (op == PhysicalAction.pickUp
+          ? target != null
+          : target != null && target != Property.heavy) {
+        return null;
+      }
+      return reach == Spell.empty ? null : reach;
+    }
     if (action == null || !Property.heatTargets.contains(target)) return null;
     if (action == HeatAction.transfer) {
       if (!Property.heatTargets.contains(source)) return null;
@@ -29,8 +41,15 @@ extension Reading on Composition {
   }
 }
 
-extension ActionStroke on HeatAction {
+extension ActionStroke on GlyphAction {
   GlyphStroke get stroke => switch (this) {
+    PhysicalAction.push => GlyphStroke.push,
+    PhysicalAction.pull => GlyphStroke.pull,
+    PhysicalAction.pickUp => GlyphStroke.pickUp,
+    PhysicalAction.drop => GlyphStroke.drop,
+    PhysicalAction.wait1 => GlyphStroke.wait1,
+    PhysicalAction.wait2 => GlyphStroke.wait2,
+    PhysicalAction.wait3 => GlyphStroke.wait3,
     HeatAction.give => GlyphStroke.give,
     HeatAction.take => GlyphStroke.take,
     HeatAction.transfer => GlyphStroke.transfer,
@@ -55,6 +74,7 @@ extension ReachStroke on Spell {
 
 extension GlyphProperty on Property {
   GlyphStroke get stroke => switch (this) {
+    Property.heavy => GlyphStroke.heavy,
     Property.flammable => GlyphStroke.flammable,
     Property.liquid => GlyphStroke.liquid,
     Property.meltable => GlyphStroke.meltable,
@@ -66,7 +86,7 @@ extension GlyphProperty on Property {
 /// Read the roles in any order, with material signs sorted left to right. An unknown or
 /// conflicting symbol invalidates the whole mark, never just that symbol.
 Composition? parseGlyph(Iterable<GlyphStroke?> symbols) {
-  HeatAction? action;
+  GlyphAction? action;
   Property? source, target;
   Spell? reach;
   var rings = 0;
@@ -74,6 +94,18 @@ Composition? parseGlyph(Iterable<GlyphStroke?> symbols) {
     switch (symbol) {
       case null:
         return null;
+      case GlyphStroke.heavy:
+        if (target != null) return null;
+        target = Property.heavy;
+      case GlyphStroke.push ||
+          GlyphStroke.pull ||
+          GlyphStroke.pickUp ||
+          GlyphStroke.drop ||
+          GlyphStroke.wait1 ||
+          GlyphStroke.wait2 ||
+          GlyphStroke.wait3:
+        if (action != null) return null;
+        action = PhysicalAction.values.singleWhere((a) => a.stroke == symbol);
       case GlyphStroke.give || GlyphStroke.take || GlyphStroke.transfer:
         if (action != null) return null;
         action = HeatAction.values.singleWhere((a) => a.stroke == symbol);
@@ -105,7 +137,7 @@ Composition? parseGlyph(Iterable<GlyphStroke?> symbols) {
             : Spell.reaches.singleWhere((r) => r.stroke == symbol);
     }
   }
-  if (action == null || target == null || reach == null) return null;
+  if (action == null) return null;
   final Composition result = (
     action: action,
     source: source,
@@ -183,6 +215,10 @@ class Inscription {
   Spell get reach => parts?.program ?? Spell.empty;
 
   Rule? compile() {
+    if (parts?.action case PhysicalAction op) {
+      if (parts!.program == null) return null;
+      return Rule(parts!.target ?? Property.loose, reach, action: op);
+    }
     final target = parts?.target;
     if (target == null || reach == Spell.empty) return null;
     return Rule(target, reach, action: parts!.action!, source: parts!.source);

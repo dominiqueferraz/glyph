@@ -19,7 +19,10 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
       if (!b.passable)
         for (int i = 0; i < b.width; i++) (b.column + i, b.row): b,
   };
-  final start = (world.x.floor(), world.y.floor().clamp(0, height - 1));
+  final start = (
+    world.x.floor().clamp(0, width - 1),
+    world.y.floor().clamp(0, height - 1),
+  );
   final distance = {start: 0};
   final previous = <_Cell, _Cell>{};
   final frontier = {start};
@@ -29,7 +32,8 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
     );
     frontier.remove(cell);
     final (x, y) = cell;
-    if (y == 0 && world.isOutlet(x)) {
+    final port = world.outlets.where((p) => p.x == x && p.y == y).firstOrNull;
+    if (port != null || world.outlets.isEmpty && y == 0 && world.isOutlet(x)) {
       final path = [cell];
       while (path.last != start) {
         path.add(previous[path.last]!);
@@ -46,6 +50,9 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
             path[i - 1].$1 - path[i].$1 == dx &&
             path[i - 1].$2 - path[i].$2 == dy);
         legs.add(_Leg(dx, dy, path[i], barrier));
+      }
+      if (port != null) {
+        legs.add(_Leg(port.dx, port.dy, (x + port.dx, y + port.dy), null));
       }
       return legs;
     }
@@ -83,7 +90,7 @@ extension _Steering on HeatEngine {
     _legs = _plan(this);
     // A change anywhere in the room can replan a turn mid-step. Finish
     // lining up on the perpendicular axis if the core still spans two cells.
-    if (_legs.isNotEmpty) {
+    if (!kinetic && _legs.isNotEmpty) {
       final horizontal = _legs.first.dx != 0;
       final offset = (horizontal ? y : x) % 1 - .5;
       if (offset.abs() > .5 - HeatEngine.radius) {
@@ -129,9 +136,28 @@ extension _Steering on HeatEngine {
 
     final width = walls.first.length.toDouble(),
         height = walls.length.toDouble();
-    face(-1, -1, 0, height);
-    face(width, -1, width + 1, height);
-    face(0, height, width, height + 1);
+    if (outlets.isNotEmpty) {
+      for (int col = 0; col < width; col++) {
+        if (!outlets.any((p) => p.x == col && p.dy < 0)) {
+          face(col.toDouble(), -1, col + 1.0, 0);
+        }
+        if (!outlets.any((p) => p.x == col && p.dy > 0)) {
+          face(col.toDouble(), height, col + 1.0, height + 1);
+        }
+      }
+      for (int row = 0; row < height; row++) {
+        if (!outlets.any((p) => p.y == row && p.dx < 0)) {
+          face(-1, row.toDouble(), 0, row + 1.0);
+        }
+        if (!outlets.any((p) => p.y == row && p.dx > 0)) {
+          face(width, row.toDouble(), width + 1, row + 1.0);
+        }
+      }
+    } else {
+      face(-1, -1, 0, height);
+      face(width, -1, width + 1, height);
+      face(0, height, width, height + 1);
+    }
     for (
       int row = math.max(0, (math.min(y, previousY) - r).floor());
       row <= math.min(height - 1, (math.max(y, previousY) + r).floor());
@@ -153,18 +179,104 @@ extension _Steering on HeatEngine {
     for (final b in bodies) {
       if (b.solid || b.property == Property.liquid) {
         final gap = b.gap;
-        if (gap >= 1) continue;
-        face(
-          b.column.toDouble(),
-          b.top + gap,
-          b.column + b.width.toDouble(),
-          b.bottom,
-        );
+        if (gap >= 1 || b.faceBottom <= b.faceTop) continue;
+        face(b.left, b.faceTop, b.left + b.width, b.faceBottom);
       }
     }
   }
 
+  bool _crossedExit() {
+    for (final p in outlets) {
+      final normal = (x - p.x - .5) * p.dx + (y - p.y - .5) * p.dy;
+      final side = (x - p.x - .5) * p.dy - (y - p.y - .5) * p.dx;
+      if (normal >= .5 + HeatEngine.radius &&
+          side.abs() <= .5 - HeatEngine.radius + 1e-8) {
+        escapedThrough = p;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Thrust can oppose an impulse only at the available acceleration.
+  // Recompute the next turn after a displacement across a cell boundary.
+  void _steer() {
+    if (step == 0 ||
+        x.floor() != _plannedX ||
+        y.floor() != _plannedY ||
+        step % HeatEngine.beat == 0) {
+      _plannedX = x.floor();
+      _plannedY = y.floor();
+      _replan();
+    }
+    double tx = x, ty = y;
+    if (_legs.isNotEmpty) {
+      final leg = _legs.first;
+      final b = leg.barrier;
+      final (col, row) = leg.end;
+      tx = col + .5;
+      ty = row + .5;
+      if (outlets.isEmpty && row == 0 && leg.dy < 0 && isOutlet(col)) ty = -1;
+      if (b != null) {
+        if (leg.dx != 0) tx = b.left + .5 - leg.dx * 1.12;
+        if (leg.dy != 0) ty = b.top + .5 - leg.dy * 1.12;
+      }
+      // Centre on the next opening before rounding a tight corner.
+      final cx = x.floor(), cy = y.floor();
+      if (leg.dx != 0) {
+        final line = bodies.where(
+          (e) =>
+              e.row == row &&
+              e.column >= math.min(cx, col) &&
+              e.column <= math.max(cx, col) &&
+              e.passable,
+        );
+        if (line.any((e) => e.floorFill)) ty = row + HeatEngine.crossingDepth;
+        if (line.any((e) => e.contraction > 0)) {
+          ty = row + 1 - HeatEngine.crossingDepth;
+        }
+        if ((ty - y).abs() > .21 && (x - cx - .5).abs() > .2) tx = cx + .5;
+      } else if ((tx - x).abs() > .21) {
+        ty = cy + .5;
+      }
+    }
+    if (outlets.isEmpty && _legs.isEmpty && y < 1 && _fitsOutlet) ty = -1;
+    final dt = 1 / HeatEngine.hz;
+    final accel = HeatEngine.acceleration / (1 + carriedMass);
+    double thrust(double d, double speed, double brake) {
+      final desired = d.sign * math.min(1, math.sqrt(2 * accel * d.abs()));
+      final limit = accel * dt * ((desired - speed) * speed < 0 ? brake : 1);
+      final next = speed + (desired - speed).clamp(-limit, limit);
+      if (d.abs() < 1e-7 && next.abs() < limit) return 0;
+      if (next.abs() <= 2 * limit && d.abs() <= next.abs() * dt) return d / dt;
+      return next;
+    }
+
+    final cx = x.floor(), cy = y.floor();
+    final floor = y + HeatEngine.radius >= cy + .5
+        ? slip[(cx, cy + 1)] ?? 1
+        : 1.0;
+    vx = thrust(tx - x, vx, floor);
+    velocity = thrust(ty - y, velocity, 1);
+    // Adhering runoff pulls down as it drains. Voluntary cargo adds inertia.
+    final coating = carriedMass - (cargo?.mass ?? 0);
+    if (coating > 0) {
+      velocity +=
+          coating /
+          (1 + carriedMass) *
+          Flow.gravity *
+          (1 - velocity / Flow.terminalSpeed) *
+          dt;
+    }
+    x += vx * dt;
+    y += velocity * dt;
+  }
+
   void _move() {
+    if (kinetic) {
+      _steer();
+      return;
+    }
     while (_leg < _legs.length) {
       final leg = _legs[_leg];
       final barrier = leg.barrier;

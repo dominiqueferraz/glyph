@@ -25,7 +25,9 @@ class _Miniature extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        final view = ChamberView.preview(box.biggest, level.grid.first.length);
+        final view = level.outlets.isNotEmpty
+            ? ChamberView(box.biggest, level.grid)
+            : ChamberView.preview(box.biggest, level.grid.first.length);
         final cave = _caves.putIfAbsent(level, () => Cavern.forLevel(level));
         return Stack(
           fit: StackFit.expand,
@@ -33,7 +35,18 @@ class _Miniature extends StatelessWidget {
             CustomPaint(painter: _Landscape(cave, view)),
             for (final (y, row) in level.grid.indexed)
               for (var x = 0; x < row.length; x++)
-                if (sprites[row[x]] case final sprite?)
+                if (materialColors.containsKey(row[x]))
+                  Positioned.fromRect(
+                    rect: Rect.fromCenter(
+                      center: view.position(x + .5, y + .5),
+                      width: view.cell,
+                      height: view.cell,
+                    ),
+                    child: CustomPaint(
+                      painter: Specimen(row[x], fill: row[x] == 'S' ? .6 : 1),
+                    ),
+                  )
+                else if (sprites[row[x]] case final sprite?)
                   Positioned.fromRect(
                     rect: Rect.fromCenter(
                       center: view
@@ -72,6 +85,14 @@ class _Landscape extends CustomPainter {
     canvas.drawRect(Offset.zero & size, Paint()..color = paper);
     canvas.save();
     view.transform(canvas);
+    if (cave.openings.isNotEmpty) {
+      for (final light in cave.lights) {
+        canvas.drawCircle(light, 42, Paint()..color = amber);
+      }
+      cave.paintRock(canvas);
+      canvas.restore();
+      return;
+    }
     // Leave room for the hills above the chamber's mouth.
     final sun = cave.sunlight.translate(0, -172);
     canvas.drawCircle(sun, 89, Paint()..color = amber);

@@ -215,6 +215,22 @@ class _Symbol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (item is (int, int) ||
+        item is HeatSource && run.isCopper(item as HeatSource)) {
+      return SizedBox.square(
+        dimension: 26,
+        child: CustomPaint(painter: Specimen(item is HeatSource ? 'K' : 'Z')),
+      );
+    }
+    if (item case Body b) {
+      final tile = run.grid[b.initialRow][b.initialColumn];
+      if (materialColors.containsKey(tile)) {
+        return SizedBox.square(
+          dimension: 26,
+          child: CustomPaint(painter: Specimen(tile)),
+        );
+      }
+    }
     final sprite = switch (item) {
       Attempt() => 'wisp',
       Body body => switch (run.appearance(body)) {
@@ -563,7 +579,7 @@ class _PickerState extends State<_Picker> {
   late final run = widget.run;
   late final groups = <String, List<Object>>{
     'Room': [run, run.spell, Landmark.exit, Landmark.stone],
-    'Materials': [...run.bodies],
+    'Materials': [...run.bodies, ...run.slip.keys],
     'Heat sources': [...run.sources],
     'Wet air': [...run.wetAir.keys],
     'Ash piles': [...run.deposits.values],

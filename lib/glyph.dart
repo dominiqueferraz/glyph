@@ -31,7 +31,9 @@ class Mark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: spell == Spell.empty || parts == emptySlot
+    child:
+        (spell == Spell.empty && parts?.action is! PhysicalAction) ||
+            parts == emptySlot
         ? Icon(Icons.add_rounded, color: ink ?? basalt, size: size * .75)
         : CustomPaint(painter: _Strokes(spell, ink, layer, parts, slot)),
   );
@@ -109,6 +111,24 @@ class _Strokes extends CustomPainter {
         return;
     }
 
+    if (action is PhysicalAction) {
+      if (!action.needsReach) {
+        sign(action.stroke, heatInk, 32, 32, 46);
+        return;
+      }
+      if (parts?.reach != null) sign(spell.stroke, basalt, 32, 10, 18);
+      sign(
+        action.stroke,
+        heatInk,
+        parts?.target == null ? 32 : 17,
+        40,
+        parts?.target == null ? 35 : 24,
+      );
+      if (parts?.target == Property.heavy) {
+        sign(GlyphStroke.heavy, teal, 47, 40, 22);
+      }
+      return;
+    }
     final ring = spell == Spell.nearby;
     final transfer = parts?.action == HeatAction.transfer;
     final target = parts == null ? slot : parts!.target;
@@ -261,6 +281,8 @@ Widget thumbnail(Inscription mark, double highlight) => mark.ink == null
 class Editor extends StatefulWidget {
   const Editor({
     super.key,
+    this.physical = false,
+    this.example,
     required this.original,
     required this.lessons,
     required this.index,
@@ -268,6 +290,8 @@ class Editor extends StatefulWidget {
     required this.restarting,
     required this.close,
   });
+  final bool physical;
+  final Composition? example;
   final Inscription original;
   final List<Rule> lessons;
   final int index, count;
@@ -298,6 +322,11 @@ class _EditorState extends State<Editor> {
     if (draft.action == null) return _Menu.actions;
     if (draft.action == HeatAction.transfer && draft.source == null) {
       return _Menu.sources;
+    }
+    if (draft.action case PhysicalAction op) {
+      return op.needsReach && draft.reach == null
+          ? _Menu.reaches
+          : _Menu.preview;
     }
     if (draft.target == null) return _Menu.targets;
     if (draft.reach == null) return _Menu.reaches;
@@ -393,7 +422,7 @@ class _EditorState extends State<Editor> {
             ),
           ),
           if (selected) const Icon(Icons.check, color: rust, size: 18),
-          if (guide && lesson != null)
+          if (guide && (lesson != null || widget.example != null))
             const Icon(Icons.arrow_back_rounded, color: rust, size: 20),
         ],
       ),
@@ -406,7 +435,7 @@ class _EditorState extends State<Editor> {
     );
   }
 
-  Widget actionIcon(HeatAction action) => Mark(
+  Widget actionIcon(GlyphAction action) => Mark(
     Spell.ahead,
     layer: 0,
     size: 30,
@@ -423,8 +452,8 @@ class _EditorState extends State<Editor> {
       lines.last.symbol != null && lines.any((line) => line.symbol == null);
 
   // Follow the player's action, even when it differs from the example.
-  HeatAction get suggested {
-    final action = lesson?.action ?? HeatAction.give;
+  GlyphAction get suggested {
+    final action = widget.example?.action ?? lesson?.action ?? HeatAction.give;
     return drawing ? lines.missingAction(action) : action;
   }
 
@@ -665,7 +694,11 @@ class _EditorState extends State<Editor> {
           : 'To ';
       return part(
         source ? _Menu.sources : _Menu.targets,
-        source ? 'Source' : 'Target',
+        source
+            ? 'Source'
+            : draft.action is PhysicalAction
+            ? 'Optional'
+            : 'Target',
         property == null ? null : '$prefix${property.label}',
         property == null
             ? Icon(
@@ -688,15 +721,20 @@ class _EditorState extends State<Editor> {
               : actionIcon(draft.action!),
         ),
         if (transfer) material(true),
-        material(false),
-        part(
-          _Menu.reaches,
-          'Reach',
-          draft.reach?.reachLabel,
-          draft.reach == null
-              ? const Icon(Icons.radar_rounded, color: basalt)
-              : Mark(draft.reach!, layer: 2, size: 30),
-        ),
+        if (draft.action is! PhysicalAction ||
+            draft.action == PhysicalAction.push ||
+            draft.action == PhysicalAction.pull)
+          material(false),
+        if (draft.action is! PhysicalAction ||
+            (draft.action as PhysicalAction).needsReach)
+          part(
+            _Menu.reaches,
+            'Reach',
+            draft.reach?.reachLabel,
+            draft.reach == null
+                ? const Icon(Icons.radar_rounded, color: basalt)
+                : Mark(draft.reach!, layer: 2, size: 30),
+          ),
       ],
     );
   }
@@ -710,6 +748,10 @@ class _EditorState extends State<Editor> {
 
   Widget compassCell(Spell? reach) {
     final selected = reach != null && reach == draft.reach;
+    final guided =
+        reach != null &&
+        reach == widget.example?.reach &&
+        draft.action == widget.example?.action;
     return Expanded(
       child: SizedBox(
         height: 48,
@@ -739,7 +781,10 @@ class _EditorState extends State<Editor> {
                   borderRadius: BorderRadius.circular(12),
                   child: Ink(
                     decoration: BoxDecoration(
-                      color: selected ? const Color(0xffffe4b8) : null,
+                      color: selected || guided
+                          ? const Color(0xffffe4b8)
+                          : null,
+                      border: guided ? Border.all(color: rust, width: 2) : null,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
@@ -757,18 +802,37 @@ class _EditorState extends State<Editor> {
     );
   }
 
+  Widget get compass => Column(
+    children: [
+      for (final line in const [
+        [Spell.upLeft, Spell.up, Spell.upRight],
+        [Spell.left, null, Spell.right],
+        [Spell.downLeft, Spell.down, Spell.downRight],
+      ])
+        Row(children: line.map(compassCell).toList()),
+    ],
+  );
+
   Widget get choices {
+    final showDirectionFirst =
+        widget.example?.reach != null && draft.action == suggested;
     final nextCue = cue;
     final choosingSource = menu == _Menu.sources;
     final selected = choosingSource ? draft.source : draft.target;
 
     final rows = switch (menu) {
       _Menu.actions => [
-        for (final action in HeatAction.values)
+        for (final action in <GlyphAction>{
+          ?widget.example?.action,
+          ...HeatAction.values,
+          if (widget.physical) ...PhysicalAction.values,
+        })
           row(
             action.label,
             actionIcon(action),
+            detail: action is PhysicalAction ? action.explanation : null,
             hint: switch (action) {
+              PhysicalAction a => a.explanation,
               HeatAction.give => 'Send heat from Pip to the target',
               HeatAction.take => 'Draw heat into Pip from an adjacent cell',
               HeatAction.transfer =>
@@ -779,13 +843,20 @@ class _EditorState extends State<Editor> {
             tap: () => change((
               action: action == draft.action ? null : action,
               source: null,
-              target: draft.target,
-              reach: draft.reach,
+              target: action is PhysicalAction || draft.action is PhysicalAction
+                  ? null
+                  : draft.target,
+              reach: action is PhysicalAction && !action.needsReach
+                  ? null
+                  : draft.reach,
             )),
           ),
       ],
       _Menu.sources || _Menu.targets => [
-        for (final property in Property.heatTargets)
+        for (final property
+            in draft.action is PhysicalAction
+                ? [Property.heavy]
+                : Property.heatTargets)
           row(
             property.label,
             Mark(Spell.ahead, layer: 1, size: 30, slot: property),
@@ -808,11 +879,13 @@ class _EditorState extends State<Editor> {
           ),
       ],
       _Menu.reaches => [
+        if (showDirectionFirst) compass,
         for (final reach in [Spell.ahead, Spell.nearby])
           row(
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
             detail: switch ((reach, draft.action)) {
+              (Spell.nearby, PhysicalAction()) => 'Nearest match · 3 × 3',
               (Spell.nearby, _) => 'Share · Pip’s 3 × 3',
               (_, HeatAction.transfer) => 'Next barrier · $transferDistance',
               (_, null) => 'Next barrier',
@@ -821,16 +894,7 @@ class _EditorState extends State<Editor> {
             selected: draft.reach == reach,
             tap: () => chooseReach(reach),
           ),
-        Column(
-          children: [
-            for (final line in const [
-              [Spell.upLeft, Spell.up, Spell.upRight],
-              [Spell.left, null, Spell.right],
-              [Spell.downLeft, Spell.down, Spell.downRight],
-            ])
-              Row(children: line.map(compassCell).toList()),
-          ],
-        ),
+        if (!showDirectionFirst) compass,
       ],
       _Menu.preview => [
         Center(child: preview(136)),
@@ -886,6 +950,44 @@ class _EditorState extends State<Editor> {
     );
   }
 
+  Widget exampleStrip(Composition example) {
+    final mark = Inscription.assembled(example);
+    final matches =
+        (drawing ? Inscription.fromStrokes(lines).parts : draft) == example;
+    return Row(
+      children: [
+        Mark(mark.reach, parts: example, size: 44),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Try ${mark.label}',
+                style: const TextStyle(
+                  color: basalt,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                (example.action! as PhysicalAction).explanation,
+                style: const TextStyle(color: basalt, fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+        if (matches)
+          const Icon(
+            Icons.check_circle_rounded,
+            color: teal,
+            semanticLabel: 'Example matched',
+          ),
+      ],
+    );
+  }
+
   Widget workArea(double height) => Flexible(
     child: Padding(
       padding: const EdgeInsets.only(top: 12, bottom: 9),
@@ -901,11 +1003,19 @@ class _EditorState extends State<Editor> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  // Several strokes can finish before the pad rebuilds.
-                  child: DrawingPad(
-                    lines: lines,
-                    onStroke: (stroke) => changeInk([...lines, stroke]),
-                    onRemove: (stroke) => changeInk([...lines]..remove(stroke)),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (widget.example case final example?)
+                        IgnorePointer(child: StrokeGuide(example, lines)),
+                      // Several strokes can finish before the pad rebuilds.
+                      DrawingPad(
+                        lines: lines,
+                        onStroke: (stroke) => changeInk([...lines, stroke]),
+                        onRemove: (stroke) =>
+                            changeInk([...lines]..remove(stroke)),
+                      ),
+                    ],
                   ),
                 ),
               )
@@ -1025,8 +1135,14 @@ class _EditorState extends State<Editor> {
     final screen = MediaQuery.sizeOf(context);
     final inset = ControlBand.inset(context) + 9;
     final switching = !original.isEmpty && drawing != (original.ink != null);
+    final locked =
+        !widget.physical &&
+        drawing &&
+        Inscription.fromStrokes(lines).parts?.action is PhysicalAction;
     final canConfirm =
-        (drawing || draft.program != null) && (!switching || canErase);
+        !locked &&
+        (drawing || draft.program != null) &&
+        (!switching || canErase);
     final height = math.min(
       screen.width - 2 * inset,
       (screen.height * .30).clamp(200.0, 256.0),
@@ -1054,7 +1170,20 @@ class _EditorState extends State<Editor> {
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: [workArea(height), tools],
+                      children: [
+                        if (locked)
+                          const Text(
+                            'Physical glyphs open in room 15.',
+                            style: TextStyle(color: rust),
+                          ),
+                        if (widget.example case final example?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: exampleStrip(example),
+                          ),
+                        workArea(height),
+                        tools,
+                      ],
                     ),
                   ),
                 ),
@@ -1062,6 +1191,7 @@ class _EditorState extends State<Editor> {
             ),
             ControlBand(
               paperAbove: true,
+              rows: widget.count > 4 ? 2 : 1,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -1077,37 +1207,36 @@ class _EditorState extends State<Editor> {
                     ),
                   ),
                   ControlBand.glyphStrip(context, widget.count, [
-                    SizedBox(
-                      width: ControlBand.cellWidth(context) * widget.index,
-                    ),
-                    Semantics(
-                      button: true,
-                      label: 'Close glyph editor',
-                      child: InkWell(
-                        onTap: () => widget.close(null),
-                        child: SizedBox(
-                          width: widget.count == 1
-                              ? ControlBand.slotWidth(context)
-                              : ControlBand.cellWidth(context),
-                          height: 66,
-                          child: Center(
-                            child: drawing
-                                ? SizedBox.square(
-                                    dimension: 40,
-                                    child: CustomPaint(
-                                      painter: Handwriting.editor(lines),
-                                    ),
-                                  )
-                                : preview(40, amber),
+                    for (int i = 0; i < widget.count; i++)
+                      if (i != widget.index)
+                        SizedBox(
+                          width: ControlBand.cellWidth(context),
+                          height: widget.count > 4 ? 54 : 66,
+                        )
+                      else
+                        Semantics(
+                          button: true,
+                          label: 'Close glyph editor',
+                          child: InkWell(
+                            onTap: () => widget.close(null),
+                            child: SizedBox(
+                              width: widget.count == 1
+                                  ? ControlBand.slotWidth(context)
+                                  : ControlBand.cellWidth(context),
+                              height: widget.count > 4 ? 54 : 66,
+                              child: Center(
+                                child: drawing
+                                    ? SizedBox.square(
+                                        dimension: 40,
+                                        child: CustomPaint(
+                                          painter: Handwriting.editor(lines),
+                                        ),
+                                      )
+                                    : preview(40, amber),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    SizedBox(
-                      width:
-                          ControlBand.cellWidth(context) *
-                          (widget.count - widget.index - 1),
-                    ),
                   ]),
                   Align(
                     alignment: Alignment.centerRight,
@@ -1197,9 +1326,11 @@ class ControlBand extends StatelessWidget {
   const ControlBand({
     super.key,
     required this.child,
+    this.rows = 1,
     this.top = false,
     this.paperAbove = false,
   });
+  final int rows;
   final bool top, paperAbove;
   static double cellWidth(BuildContext context) =>
       math.min(48, (MediaQuery.sizeOf(context).width - 2 * inset(context)) / 7);
@@ -1214,8 +1345,19 @@ class ControlBand extends StatelessWidget {
   }) => Padding(
     padding: EdgeInsets.only(right: count == 1 ? 0 : cellWidth(context)),
     child: CustomPaint(
-      painter: frame,
-      child: Row(mainAxisSize: MainAxisSize.min, children: slots),
+      painter: count > 4 ? null : frame,
+      child: count > 4
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < 2; i++)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: slots.sublist(i * 3, i * 3 + 3),
+                  ),
+              ],
+            )
+          : Row(mainAxisSize: MainAxisSize.min, children: slots),
     ),
   );
   final Widget child;
@@ -1246,7 +1388,14 @@ class ControlBand extends StatelessWidget {
             left: top ? MediaQuery.paddingOf(context).left : null,
             bottom: 9 + (top ? Etching.paperEdge : 0),
           ),
-      child: SizedBox(height: top ? 52 : 66, child: child),
+      child: SizedBox(
+        height: top
+            ? 52
+            : rows > 1
+            ? 108
+            : 66,
+        child: child,
+      ),
     ),
   );
 }

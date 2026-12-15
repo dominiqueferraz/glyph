@@ -127,12 +127,23 @@ void main() {
         expect(
           cave.rock.contains(base.translate(-4, 4)) ||
               cave.rock.contains(base.translate(4, 4)) ||
+              // A fixed thermal cell can form the bed under a bank.
+              run.sources.any(
+                (s) =>
+                    !s.isLava &&
+                    s.row == y + 1 &&
+                    (s.column == x - 1 || s.column == x),
+              ) ||
               run.banks[(x, y + 1)] == 1,
           isTrue,
         );
       }
       for (final b in run.bodies.where((b) => b.solid)) {
-        expect(run.attached(b), isTrue, reason: '${b.column}, ${b.row}');
+        expect(
+          run.attached(b),
+          run.hasProperty(b, Property.needsAttachment),
+          reason: '${b.column}, ${b.row}',
+        );
       }
       bool rock(int x, int y) =>
           x < 0 ||
@@ -145,20 +156,25 @@ void main() {
           final centre = origin + Offset(144.0 * x + 72, 144.0 * y + 72);
           expect(cave.rock.contains(centre), cell == '#');
           expect(cave.lips.contains(centre), isFalse);
+          if ('<>v^'.contains(cell)) {
+            final p = level.outlets.singleWhere((p) => p.x == x && p.y == y);
+            expect(cave.rock.contains(cave.openings[p]!), isFalse);
+            continue;
+          }
           if ('.#P'.contains(cell)) continue;
-          if ('HF'.contains(cell)) {
+          if ('HFK'.contains(cell)) {
             expect(
               rock(x - 1, y) ||
                   rock(x + 1, y) ||
                   rock(x, y - 1) ||
                   rock(x, y + 1),
               isTrue,
-              reason: 'Iron at ($x,$y) needs a rock face',
+              reason: 'Conductor at ($x,$y) needs a rock face',
             );
           }
           if ('Ws_IL'.contains(cell)) {
             expect(
-              rock(x, y + 1) || 'LHF'.contains(grid[y + 1][x]),
+              rock(x, y + 1) || 'LHFKZ'.contains(grid[y + 1][x]),
               isTrue,
               reason: 'No bed under $cell at ($x,$y)',
             );

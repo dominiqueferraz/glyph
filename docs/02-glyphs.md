@@ -4,20 +4,20 @@
 
 ## One meaning, several ways to express it
 
-The sentence “Transfer heat from something hot to a nearby liquid” should work whether the player chose an example, combined symbols or drew a mark. Every slot accepts the same vocabulary. The [parser](../lib/inscription.dart) reads a confirmed drawing as one action, one target property and one reach. Transfer also requires a source property. The two property signs read from left to right, regardless of drawing order. Nearby has one ring. A second hand-drawn ring is accepted as the same reach. A missing role, an unknown stroke or a competing reading leaves the original ink intact and produces no instruction. A complete instruction can still find no eligible recipient. Both cases cost nothing and let the next slot run on the same beat.
+The sentence “Transfer heat from something hot to a nearby liquid” should work whether the player chose an example, combined symbols or drew a mark. Every slot accepts the same vocabulary. The [parser](../lib/inscription.dart) reads a heat glyph as one action, one target property and one reach. Transfer also requires a source property. The two property signs read from left to right, regardless of drawing order. Nearby has one ring. A second hand-drawn ring is accepted as the same reach. A missing role, an unknown stroke or a competing reading leaves the original ink intact and produces no instruction. A complete instruction can still find no eligible recipient. Both cases cost nothing and let the next slot run on the same beat.
 
 **Assemble** selects those same roles independently. Each occupied slot retains its own identity, even if another slot has the same instruction. The editor keeps recognised strokes coloured, even in a combination that cannot run. The slot glows on each heat transfer. With **Glyph lines** on, a bright outline also marks the recipients. Its shape, speed and position on the dungeon never multiply the physical effect.
 
 | Part | First vocabulary | Question answered |
 |---|---|---|
 | Operation | Give, Take or Transfer | What changes hands? |
-| Quantity | Heat, later water mass or directed momentum | What is moved? |
+| Quantity | Heat, carried matter or directed momentum | What is moved? |
 | Source | Pip, cargo or an object matching properties | Who pays? |
 | Recipient | Pip, cargo, one matching object or a group | Who receives? |
 | Scope | Nearby, Ahead or one of eight arrows | Which relationships qualify? |
 | Distribution | Focus or share | Where does the available amount go? |
 
-Absorb and release are readable names for transfers into and out of Pip. Retaining a payload is the default until a transfer or physical process changes it. Hold off on a separate retain command. Use the same available parts in all playable rooms.
+From room 15 both editors add **Push** and **Pull** with a reach and optional Heavy filter. **Pick up** takes a reach alone. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
 
 ### Starting examples
 
@@ -29,9 +29,9 @@ Absorb and release are readable names for transfers into and out of Pip. Retaini
 | Transfer · Hot → Liquid · Ahead | Heat the flooded obstruction ahead. The obstruction and a Hot source must each be within three cells of Pip. |
 | Transfer · Liquid → Meltable | Draw only from liquid with available heat. If the pool is cold, skip even when a hot seam is present. |
 | Heat the brittle barrier | Pip gives heat to the first solid brittle obstruction ahead. Remains valid while it softens and still qualifies. |
-| Take moisture | Water leaves a wet porous body and occupies free carrying capacity. |
-| Water the fuel | Carried water enters the nearest absorbent flammable surface up to its remaining pore volume. |
-| Borrow a rising current | A moving gas parcel shares upward momentum with Pip. Its upward momentum falls accordingly. |
+| Pick up ↓ | Take a portion of loose matter directly below Pip if it fits. |
+| Drop | Release the full load at Pip’s current velocity. The landing surface determines what happens next. |
+| Push · Heavy · ← | Recoil from a fixed face or move a Heavy body to the left. |
 
 **Flammable** describes a property of the recipient. Timber reaches its heat capacity at ignition and stops receiving pulses then. Other materials can have their own limits. Show any explicit qualifiers such as “solid” and “ahead” in the inspection view. Liquid selects free water, including newly thawed ice. Released glass can warm water by contact, but a glyph cannot select it. Match the current properties of each cell independently of its artwork and room.
 
@@ -39,7 +39,7 @@ Absorb and release are readable names for transfers into and out of Pip. Retaini
 
 Ice and glass both match Meltable. A thawed cell immediately joins its pool and matches Liquid. Rope, moss and timber all match Flammable, including damp moss. A wet target spends incoming heat on drying before it can ignite. Iron gains and loses Hot like any other store. These materials need no new signs. See the [shared material rules](03-world.md#the-thaw).
 
-## Match a rule
+## Match a heat rule
 
 Use the world at the start of each slot, including all changes from earlier slots. Compute Pip's intended path before testing “ahead.”
 
@@ -68,13 +68,13 @@ The initial list of “ahead” candidates is bound for the interval. A change o
 
 ## Execution order
 
-Every 200 ms of game time, Pip tries each occupied slot once from left to right. The first pass starts 200 ms after release. Every pass starts from the left, including after a pass in which nothing happened.
+The first pass starts 200 ms after release. Every 200 ms, run occupied slots in reading order through the end or the first Wait. Wait suspends only the program. On beat b + duration, resume after that Wait, wrapping immediately if it was the last occupied slot. A completed pass restarts on the next beat. Ignore blank slots. Store the cursor and remaining beats for pause, prediction and loop detection.
 
 1. Check the current route, reach, properties, available heat and capacity. Skip unreadable marks and impossible transfers without spending heat.
 2. If a positive amount can move, settle that glyph’s entire exchange. Apply any material and route changes immediately. Spending Pip’s last heat ends the attempt.
 3. Continue to the next slot whether the previous slot succeeded or failed. A skipped slot waits until the next pass even if a later slot enables it. Two identical marks get separate checks.
 
-A pass is quiet only if no glyph moved heat. A pair of opposite transfers still counts as two successes even when the net heat change is zero. Pausing freezes the simulation and preserves all committed transfers.
+The heat-only shortcut applies only when no glyph moved heat. Physical runs compare the complete state and program phase. A pair of opposite transfers still counts as two successes even when the net heat change is zero. Pausing freezes the simulation and preserves all committed transfers.
 
 ### The Frozen Sill
 

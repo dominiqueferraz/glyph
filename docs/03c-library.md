@@ -2,21 +2,11 @@
 
 [Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04a-thaw-study.md)
 
-**Design shelf · 14 December 2026.** These are game material studies. None of the variants below is a commitment to ship a mechanic. Current behaviour lives in [The Thaw](03-world.md#the-thaw). Start by changing one property of a familiar material. Keep a second variant only if it changes a decision a player can make.
-
-## The small selection
-
-| First trial | Pick | Why this one | What can stay familiar |
-|---|---|---|---|
-| 09 | A1 · Pleated rush | Soaking can create a gap. Later the same gap can admit Pip carrying water from elsewhere. | Melt ice, wick across a shared edge, check actual clearance. |
-| 13 | C1 · Pitch sludge | One supported shelf can determine which of two galleries survives. | Meltable, thermal contact, loss of support, liquid spreading. |
-| 13 | D1 · Loose granite | Makes the shelf's job and the landing site legible before casting. | A rigid falling body too heavy to push. No rolling, shattering or lethal contact required. |
-
-Use the existing pane, steam, water, moss, iron, rope, wood and ice for the rest of the study. Test **borrowing momentum** and **carrying water** with those familiar materials. A different way to use something familiar deserves its own teaching room.
+**Material library · 15 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. Its chapter plan groups the remaining forty. The tables below include later experiments with those properties. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
 
 ## Which properties matter?
 
-**Today** the editor matches Flammable, Meltable, Liquid and Hot. A tag such as Hot can change between beats. **For the study** try Moving gas for taking momentum and Porous for giving water. Taking water from Flammable can work on wet moss since the selected host must also have removable water. Test those meanings before adding further signs. Treat the remaining properties below as explanations of behaviour until a room demonstrates a need to select one.
+Heat glyphs match Flammable, Meltable, Liquid and Hot. Push and Pull can filter for Heavy. A fixed wall and a free block may both match. Pick up uses reach alone. Drop takes no arguments. Porosity affects the landing and the subsequent movement of water. Wait only delays the program.
 
 | Property to vary | Read it in the room | What to compare |
 |---|---|---|

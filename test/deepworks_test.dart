@@ -1,0 +1,372 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/shaft.dart';
+
+// Each word denotes one editor slot. Uppercase gives the operation,
+// lowercase selects a reach, and a digit is a fixed Wait.
+Inscription glyph(String code) {
+  final GlyphAction op = switch (code[0]) {
+    'M' || 'B' => HeatAction.give,
+    'P' => PhysicalAction.push,
+    'L' => PhysicalAction.pull,
+    'C' => PhysicalAction.pickUp,
+    'D' => PhysicalAction.drop,
+    '1' => PhysicalAction.wait1,
+    '2' => PhysicalAction.wait2,
+    '3' => PhysicalAction.wait3,
+    _ => throw ArgumentError(code),
+  };
+  return Inscription.assembled((
+    action: op,
+    source: null,
+    target: switch (code[0]) {
+      'M' => Property.meltable,
+      'B' => Property.flammable,
+      _ => null,
+    },
+    reach: op is PhysicalAction && !op.needsReach
+        ? null
+        : switch (code.substring(1)) {
+            'r' => Spell.right,
+            'l' => Spell.left,
+            'u' => Spell.up,
+            'd' => Spell.down,
+            'z' => Spell.downLeft,
+            'c' => Spell.downRight,
+            'x' => Spell.nearby,
+            'q' => Spell.upLeft,
+            'e' => Spell.upRight,
+            '' => Spell.ahead,
+            _ => throw ArgumentError(code),
+          },
+  ));
+}
+
+List<Inscription> marks(String code) =>
+    code.isEmpty ? [] : code.split(' ').map(glyph).toList();
+
+void advance(HeatEngine a, int beats) {
+  final end = a.step + beats * HeatEngine.beat;
+  while (a.outcome == null && a.step < end) {
+    a.advance();
+  }
+}
+
+Attempt run(Level level, String program) {
+  final a = Attempt(level, marks(program));
+  advance(a, 200);
+  return a;
+}
+
+// No exits or flight target. Measure the change on the exact cast step.
+HeatEngine bench(List<Body> pieces, String code, {bool wall = false}) {
+  final a = HeatEngine(
+    x: 2.5,
+    y: 2.5,
+    startingHeat: 12,
+    capacity: 12,
+    walls: List.generate(
+      4,
+      (y) => List.generate(6, (x) => y == 3 || wall && y == 2 && x == 3),
+    ),
+    exitLeft: 0,
+    exitRight: 0,
+    bodies: pieces,
+    program: [for (final mark in marks(code)) mark.compile()!],
+  );
+  advance(a, 1);
+  return a;
+}
+
+Body block(double mass, {double bulk = 1}) => Body(
+  3,
+  2,
+  property: Property.loose,
+  heatLimit: 12,
+  free: true,
+  mass: mass,
+  bulk: bulk,
+);
+
+void main() {
+  test('the complete delivery carries one portion to the pit and escapes', () {
+    bool delivers(String program) {
+      final a = run(Level.counterweight, program);
+      return a.outcome == Outcome.escaped &&
+          a.released.length == 1 &&
+          a.released.single.mass == .25 &&
+          a.released.single.y > 10;
+    }
+
+    const code = 'Cr Pl 2 Ll D Bc';
+    expect(delivers(code), isTrue);
+    for (int i = 0; i < 6; i++) {
+      final short = code.split(' ')..removeAt(i);
+      expect(
+        delivers(short.join(' ')),
+        isFalse,
+        reason: 'removed slot ${i + 1}',
+      );
+    }
+    for (final altered in [
+      'Cr Pl 1 Ll D Bc',
+      'Cr Pl 3 Ll D Bc',
+      'Cr Pl 2 D Ll Bc',
+    ]) {
+      expect(delivers(altered), isFalse, reason: altered);
+    }
+  });
+  test('equal and opposite default impulses, fixed and free Heavy faces', () {
+    expect(Mechanics.defaultMomentum, 1);
+    final wall = bench([], 'Pr', wall: true);
+    expect(wall.hasProperty((3, 2), Property.heavy), isTrue);
+    expect(wall.vx, -1);
+    expect(bench([], 'Lr', wall: true).vx, 1);
+    expect(bench([], 'Pr').vx, 0);
+    for (final m in [.38, 2.0]) {
+      final body = block(m);
+      final a = bench([body], 'Pr');
+      expect(a.hasProperty(body, Property.heavy), m > .5);
+      expect(a.vx, -1);
+      expect(a.vx + m * body.drift, closeTo(0, 1e-10));
+    }
+  });
+  test(
+    'whole loads must fit both limits, and carried weight changes recoil',
+    () {
+      expect(bench([block(.38)], 'Cr').cargo, isNull);
+      expect(bench([block(.6, bulk: .25)], 'Cr').cargo, isNull);
+      for (final m in [.25, .5]) {
+        final loose = Body(
+          1,
+          2,
+          property: Property.loose,
+          free: true,
+          mass: m,
+          bulk: .25,
+          heatLimit: 12,
+        );
+        final a = bench([loose], 'Cl Pr D', wall: true);
+        expect(a.vx, closeTo(-1 / (1 + m), 1e-10));
+        expect(a.released.single.vx, a.vx);
+        expect(a.released.single.mass, m);
+        expect(loose.solid, isFalse);
+      }
+    },
+  );
+  test('one shared limit and one Drop for mixed matter', () {
+    final pool = Body(
+      1,
+      2,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+    );
+    final pile = Body(
+      3,
+      2,
+      property: Property.loose,
+      divisible: true,
+      heatLimit: 4,
+      mass: .6,
+      bulk: .6,
+    );
+    final a = bench([pool, pile], 'Cl Cr Cl D');
+    expect(a.cargo, isNull);
+    expect(a.released.map((l) => l.mass), [.25, .25]);
+    expect(pool.gap, .25);
+    expect(pile.bulk, .35);
+    expect(
+      a.released.every(
+        (l) => l.x == a.x && l.y == a.y && l.vx == a.vx && l.vy == a.velocity,
+      ),
+      isTrue,
+    );
+  });
+
+  test('sand, cargo and released quantities conserve mass', () {
+    final a = Attempt(Level.counterweight, marks('Cr Pl 2 Ll D Bc'));
+    final pile = a.bodies.singleWhere((b) => b.divisible);
+    final initial = pile.mass;
+    for (var i = 0; i < 16; i++) {
+      advance(a, 1);
+      expect(
+        pile.mass +
+            (a.cargo?.mass ?? 0) +
+            a.released.fold<double>(0, (s, l) => s + l.mass),
+        closeTo(initial, 1e-9),
+      );
+    }
+  });
+
+  const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
+  const routes = {
+    Level.corkLift: {'Pr': north, 'Pl Pr': north},
+    Level.interval: {'Pl 2': west, 'P': west},
+    Level.kickoff: {'Pr 3': east, 'B Pl': east},
+    Level.drawbridge: {'Lc': east, 'Lc 3': east},
+    Level.elbow: {'Md 3 Lu': south, 'Bx': south},
+    Level.lastGrain: {'Cl': west, 'Bx': west},
+    Level.drySpan: {'Lr 2 Mx': south, 'B': south},
+    Level.spillway: {'Cz 2 D': south, 'Cz 2 Lr D': south},
+    Level.counterweight: {'Cr Pl 2 Ll D Bc': east, 'Cr Be': north},
+    Level.undercroft: {'Mx 2 Lu': west, 'Pl 3 Mx': south},
+    Level.rainRoom: {'Cz 2 D': south, 'Br': east},
+    Level.skatingHall: {'Cx Pl 2 D': west, 'Pr 2 Lr B': north},
+    Level.copperTree: {'Mc': east, 'Mx 2 P': south},
+    Level.cathedral: {
+      'Mu': north,
+      'Bl Cl': west,
+      'Mx 2 Lu': east,
+      'Cz 2 D': south,
+    },
+  };
+  test('every Deepworks level has a verified route', () {
+    expect(routes.keys, orderedEquals(Level.values.skip(14)));
+  });
+  for (final entry in routes.entries) {
+    final level = entry.key;
+    test(
+      '${level.title} blocks an empty run and has escapes through every mouth',
+      () {
+        expect(
+          level.slotCount,
+          level.index < Level.counterweight.index ? 4 : 6,
+        );
+        expect(run(level, '').outcome, Outcome.stalled);
+        expect(
+          level.outlets.map((p) => (p.dx, p.dy)),
+          unorderedEquals(entry.value.values.toSet()),
+        );
+        for (final route in entry.value.entries) {
+          final a = run(level, route.key);
+          expect(a.outcome, Outcome.escaped, reason: route.key);
+          expect(
+            (a.escapedThrough!.dx, a.escapedThrough!.dy),
+            route.value,
+            reason: route.key,
+          );
+        }
+      },
+    );
+  }
+  test('timing changes a turn even with the same two actions', () {
+    final quick = run(Level.cathedral, 'Mx Lu');
+    expect(quick.escapedThrough?.dy, -1);
+    expect(run(Level.elbow, 'Md 2 Lu').outcome, Outcome.extinguished);
+  });
+  test('pumice drains into a lower reservoir without a glyph', () {
+    final a = Attempt(Level.rainRoom);
+    final comb = a.art.keys.singleWhere((b) => a.art[b] == Appearance.pumice);
+    advance(a, 3);
+    expect(comb.boundWater, greaterThan(0));
+    advance(a, 12);
+    expect(
+      a.waters
+          .singleWhere((b) => b.column == comb.column && b.row == comb.row + 1)
+          .gap,
+      lessThan(1),
+    );
+  });
+  test('Wait holds the cursor while the payload travels, then Drop releases it once', () {
+    final a = Attempt(Level.counterweight, marks('Cr Pl 2 Ll D Bc'));
+    advance(a, 1);
+    expect(a.cargo!.mass, .25);
+    expect(a.beatsLeft, 2);
+    expect(a.waitingRule, same(a.instructions[2]));
+    final start = a.x;
+    advance(a, 1);
+    expect(a.beatsLeft, 1);
+    expect(a.interactions, isEmpty);
+    expect(a.cargo!.mass, .25);
+    expect(a.x, greaterThan(start));
+    advance(a, 1);
+    expect(a.waitingRule, isNull);
+    expect(a.cargo, isNull);
+    final fallen = a.released.single;
+    expect(
+      (fallen.x, fallen.y, fallen.vx, fallen.vy),
+      (a.x, a.y, a.vx, a.velocity),
+    );
+    expect(fallen.mass, .25);
+    final retry = Attempt(a.level, a.marks);
+    expect(retry.beatsLeft, 0);
+    expect(retry.cargo, isNull);
+  });
+  test(
+    'picked-up water stays aboard through the new gap, even with no delay',
+    () {
+      final a = Attempt(Level.cathedral, marks('Cz'));
+      advance(a, 1);
+      expect(a.cargo?.volume, .25);
+      advance(a, 2);
+      expect(a.cargo?.volume, .5);
+      expect(a.released, isEmpty);
+      final immediate = Attempt(Level.cathedral, marks('Cz D'));
+      advance(immediate, 1);
+      expect(immediate.cargo, isNull);
+      expect(immediate.released.single.volume, .25);
+    },
+  );
+  test('missed Drop, adjacent delays, a trailing Wait and empty slots', () {
+    final a = Attempt(Level.copperTree, marks('D 1 3'));
+    advance(a, 1);
+    expect(a.waitingRule, same(a.instructions[1]));
+    advance(a, 1);
+    expect(a.beatsLeft, 3);
+    expect(a.waitingRule, same(a.instructions[2]));
+    advance(a, 3);
+    expect(a.waitingRule, same(a.instructions[1]));
+    expect(run(Level.lastGrain, '2 3').outcome, Outcome.stalled);
+  });
+  test('picking up from below never releases into the newly open space', () {
+    final a = Attempt(Level.skatingHall, marks('Cd 3 D'));
+    final pile = a.bodies.singleWhere((b) => b.divisible);
+    expect(pile.passable, isFalse);
+    advance(a, 1);
+    expect(pile.passable, isTrue);
+    expect(a.cargo?.mass, .25);
+    advance(a, 2);
+    expect(a.cargo?.mass, .25);
+    expect(a.released, isEmpty);
+    advance(a, 1);
+    expect(a.cargo, isNull);
+    expect(a.released.single.mass, .25);
+  });
+
+  test('a final Wait spaces repeated pushes across empty slots', () {
+    final a = bench([], 'Pr 3', wall: true);
+    expect(a.beatsLeft, 3);
+    advance(a, 2);
+    expect(a.interactions, isEmpty);
+    expect(a.beatsLeft, 1);
+    advance(a, 1);
+    expect(a.waitingRule, same(a.program.last));
+    expect(a.interactions.containsKey(a.program.first), isTrue);
+  });
+
+  test('physical grammar has no material-specific cargo or delay', () {
+    for (final action in PhysicalAction.values) {
+      final read = parseGlyph([
+        action.stroke,
+        if (action.needsReach) Spell.left.stroke,
+      ]);
+      expect(read?.action, action);
+      expect(Inscription.assembled(read!).compile()?.action, action);
+      expect(
+        parseGlyph([action.stroke, Property.liquid.stroke, Spell.down.stroke]),
+        isNull,
+      );
+      if (!action.needsReach) {
+        expect(parseGlyph([action.stroke, Spell.down.stroke]), isNull);
+      }
+    }
+    expect(
+      parseGlyph([
+        PhysicalAction.pull.stroke,
+        Property.heavy.stroke,
+        Spell.up.stroke,
+      ])?.target,
+      Property.heavy,
+    );
+  });
+}

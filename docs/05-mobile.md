@@ -63,7 +63,9 @@ These visual studies use scripted paths and heat transfers from the [room propos
 
 ## What a touch does
 
-Keep Settings, the glyphs, speed and Play on a single row. After Thin Glass the four glyphs share the available width with the three controls. Keep the active glyph in the same position in the editor. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with no tutorial bubbles on the board or in either editor.
+Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. From room 23 use two rows of three in reading order. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Keep the active glyph in the same position in the editor. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with no tutorial bubbles on the board or in either editor.
+
+In rooms 15, 16, 18, 20 and 22 place an amber pointer below the next suggested slot. Include the suggestion in the slot’s accessibility hint. Keep examples inside the editor. Show a check when the mark matches and allow any valid alternative. Treat these rooms like every other entry in the level list, including completion marks and replay.
 
 - In normal play, taps on objects and meters leave play uninterrupted. In debug mode, tap a material to inspect it. During motion this pauses the entire room at a confirmed step. Use the object list to select an obscured part of the scene.
 - In debug mode, tap Pip to inspect core heat, voluntary payload, attached material, intended direction, actual motion and recent transfers. There is no drag handle on Pip.
@@ -83,7 +85,7 @@ Show a plain-language description, its matching properties, what is happening no
 
 ### Inspecting Pip
 
-Show whole numbers on meters and in inspection, including debug mode. Round only for display. Show <1 for small quantities that would round to zero. Show elapsed time in milliseconds and velocity as a percentage of a cell per second. Pulse the heat meter when its visible value changes and ease the momentum chevrons. In debug mode, pulse the cost below the glyph on each cast. Reduce Motion skips this feedback.
+Show whole numbers for heat on meters and in inspection, including debug mode. Preserve two decimals for small loads and volumes. Round only for display. Show <1 for small quantities that would round to zero. Show elapsed time in milliseconds and velocity as a percentage of a cell per second. Pulse the heat meter when its visible value changes and ease the momentum chevrons. In debug mode, pulse the cost below the glyph on each cast. Reduce Motion skips this feedback.
 
 In The Siphon, Pip tucks the flame in to cross under the pillar. Keep the smaller flame centred between the stone and the local waterline, even if the pool boils dry. Return to full size on the climb out. Show changes in available heat through flame intensity and the numerical readout. At zero, close Pip’s eyes, cool the flame to charcoal and leave a curl of smoke. A separate edge mark shows cargo fullness. Adhering matter appears physically on the flame's surface, so an unwanted drop is distinguishable from stored cargo.
 

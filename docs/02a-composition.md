@@ -181,3 +181,9 @@ Compare three experiences using the same meanings. Prepared examples establish w
 - In Build 7, give someone an unseen target description, such as “cool the nearest wet solid.” Ask them to compose it, reverse its direction, then change only the scope. Compare recognition, correction effort and prediction of the resulting transfer.
 
 Keep the cell language if people can infer a new combination from familiar parts. If they memorise whole icons, reduce the active vocabulary and make the reusable strokes more conspicuous before testing a larger spell grid.
+
+## Deepworks strokes
+
+In [the five introductory levels](04b-deepworks.md#rooms-1528), follow the dot on the sheet. Lift between the action and the arrow. Each recognised sign clears its guide. In Assemble, the suggested action appears first and the suggested arrow has a coloured border. Both tools start empty. Guide paths come from the stroke library and never enter the ink or affect recognition.
+
+Use a right-facing chevron for Push and a left-facing one for Pull. An optional square selects Heavy. Draw an open-topped square cup for Pick up. Add a reach to all three. Draw a Z alone for Drop. For Wait, begin with a downward stroke followed by a rightward stroke. For each additional beat add another vertical leg in the opposite direction and continue to the right. All legs form one continuous sign. Assemble shows the same shapes. The two editors use the same [grammar](02-glyphs.md).
