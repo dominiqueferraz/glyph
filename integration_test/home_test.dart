@@ -61,6 +61,18 @@ void main() {
       await tester.pumpWidget(GlyphApp(settings: settings));
       await tester.pumpAndSettle();
       expect(find.text(last.title), findsOneWidget);
+
+      await tap(find.byTooltip('Settings'));
+      await capture('settings');
+      await tap(find.text('Reset levels'));
+      await capture('reset');
+      await tap(find.widgetWithText(TextButton, 'Reset levels'));
+      expect(settings.lastLevel, isNull);
+      expect(find.text('01–04'), findsOneWidget);
+      await tap(find.text(Level.kindling.title));
+      expect(find.text('Add a glyph'), findsOneWidget);
+      await capture('tutorial');
+      await tap(find.text(Level.kindling.title));
     }
 
     // Stress the picker without adding placeholder rooms to the game.

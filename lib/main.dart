@@ -98,33 +98,43 @@ class _Home extends StatefulWidget {
 }
 
 class _HomeState extends State<_Home> {
-  final attempts = <Level, Attempt>{};
+  var attempts = <Level, Attempt>{};
   late final settings = widget.settings ?? GameSettings();
+
+  void refresh(SettingsResult? result) {
+    if (!mounted) return;
+    setState(() {
+      if (result == SettingsResult.resetLevels) attempts = {};
+    });
+  }
 
   Future<void> open(Level level) async {
     settings.rememberLevel(level.name);
-    await Navigator.push<void>(
+    final initial = attempts.putIfAbsent(level, () => Attempt(level));
+    final result = await Navigator.push<SettingsResult>(
       context,
       MaterialPageRoute(
         builder: (_) => Room(
           settings: settings,
-          initial: attempts.putIfAbsent(level, () => Attempt(level)),
+          initial: initial,
           onAttempt: (a) => attempts[level] = a,
         ),
       ),
     );
-    if (mounted) setState(() {});
+    refresh(result);
   }
 
   @override
   Widget build(BuildContext context) => HomeScreen(
     child: LevelBook(
+      // A fresh set of attempts also starts the book on its first page.
+      key: ObjectKey(attempts),
       levels: Level.values,
       initialLevel: Level.values.asNameMap()[settings.lastLevel],
       attempts: attempts,
       completed: settings.completed,
       onOpen: open,
-      onSettings: () => settings.open(context),
+      onSettings: () async => refresh(await settings.open(context)),
     ),
   );
 }

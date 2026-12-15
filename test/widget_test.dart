@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart' show ChamberView, pipArt;
 import 'package:glyph/chamber.dart';
+import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/main.dart';
@@ -11,6 +12,15 @@ import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
 import 'package:glyph/phase_painter.dart' show PoolPainter, motionStep;
 import 'package:material_ui/material_ui.dart' show IconButton, TextButton;
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _LevelStore extends Fake implements SharedPreferencesAsync {
+  _LevelStore(this.onClear);
+  final Future<void> Function(Set<String>?) onClear;
+
+  @override
+  Future<void> clear({Set<String>? allowList}) => onClear(allowList);
+}
 
 void screen(WidgetTester tester, Size size) {
   tester.view.devicePixelRatio = 1;
@@ -517,6 +527,82 @@ void main() {
     expect(find.byType(SettingsPage), findsNothing);
     expect(find.byType(HomeCover), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('reset from Home clears only level progress after confirmation', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    final requests = <Set<String>?>[];
+    final settings = GameSettings(
+      store: _LevelStore((keys) async {
+        requests.add(keys);
+        if (requests.length == 1) throw Exception('unavailable');
+      }),
+      lastLevel: Level.values.last.name,
+      completed: [Level.kindling, Level.values.last],
+      lines: false,
+      debug: true,
+    );
+    await tester.pumpWidget(GlyphApp(settings: settings));
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text(Level.values.last.title), findsOneWidget);
+    await tap(find.byTooltip('Settings'));
+    expect(find.textContaining('Turn off Debug mode'), findsOneWidget);
+    await tap(find.text('Reset levels'));
+    await tap(find.text('Cancel'));
+    expect(requests, isEmpty);
+    expect(settings.completed, hasLength(2));
+    expect(settings.lastLevel, Level.values.last.name);
+    await tap(find.text('Reset levels'));
+    final confirm = find.widgetWithText(TextButton, 'Reset levels');
+    await tap(confirm);
+    expect(find.textContaining('Couldn’t reset'), findsOneWidget);
+    expect(settings.completed, hasLength(2));
+    expect(settings.lastLevel, Level.values.last.name);
+    await tap(confirm);
+    expect(requests, hasLength(2));
+    expect(requests, everyElement(equals({'lastLevel', 'completedLevels'})));
+    expect(settings.completed, isEmpty);
+    expect(settings.lastLevel, isNull);
+    expect(settings.debug, isTrue);
+    expect(settings.lines, isFalse);
+    expect(find.text('01–04'), findsOneWidget);
+    expect(find.byType(CompletionMark), findsNothing);
+    await tap(find.text('All levels'));
+    expect(find.byType(CompletionMark), findsNothing);
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('reset from play discards the climb and restarts the lesson', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    await open(tester, transfer: true);
+    await play(tester, 1);
+    final before = game(tester);
+    expect(before.step, greaterThan(0));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset levels'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Reset levels'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeCover), findsOneWidget);
+    expect(find.bySemanticsLabel('Resume First Light'), findsNothing);
+    await tester.tap(find.text(Level.firstLight.title));
+    await tester.pumpAndSettle();
+    final fresh = game(tester);
+    expect(fresh, isNot(same(before)));
+    expect(fresh.step, 0);
+    expect(fresh.marks.every((mark) => mark.isEmpty), isTrue);
+    expect(find.text('Use the heat in lava'), findsOneWidget);
+  }, variant: TargetPlatformVariant.mobile());
 
   testWidgets('Settings retains the line preference when debug overrides it', (
     tester,

@@ -85,7 +85,7 @@ Otherwise sample the [progress monitor](../lib/progress.dart) on cast boundaries
 
 ## Reproducibility and recovery
 
-**Current behaviour.** Each room keeps its program and paused attempt in memory for the session. [Settings](../lib/settings.dart) persists debug mode and the glyph-line preference. A retry starts from the initial room with the current marks. Closing the process can lose attempts.
+**Current behaviour.** Each room keeps its program and paused attempt in memory for the session. [Settings](../lib/settings.dart) persists completed rooms, the last room opened, debug mode and the glyph-line preference. A retry starts the current room over with its marks intact. **Reset levels** clears only the two room preferences before discarding all attempts and returning Home.
 
 **Proposed replay records**
 

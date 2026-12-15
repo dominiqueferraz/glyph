@@ -6,6 +6,8 @@ import 'cavern.dart';
 import 'glyph.dart';
 import 'shaft.dart';
 
+enum SettingsResult { resetLevels }
+
 class GameSettings {
   GameSettings({
     this.debug = false,
@@ -59,6 +61,12 @@ class GameSettings {
     _store?.setString('lastLevel', name);
   }
 
+  Future<void> resetLevels() async {
+    await _store?.clear(allowList: {'lastLevel', 'completedLevels'});
+    lastLevel = null;
+    _completed.clear();
+  }
+
   void setDebug(bool value) {
     debug = value;
     _store?.setBool('debug', value);
@@ -69,11 +77,11 @@ class GameSettings {
     _store?.setBool('glyphLines', value);
   }
 
-  Future<void> open(BuildContext context) =>
-      Navigator.push<void>(context, _SettingsRoute(this));
+  Future<SettingsResult?> open(BuildContext context) =>
+      Navigator.push(context, _SettingsRoute(this));
 }
 
-class _SettingsRoute extends MaterialPageRoute<void> {
+class _SettingsRoute extends MaterialPageRoute<SettingsResult> {
   _SettingsRoute(GameSettings settings)
     : super(builder: (_) => SettingsPage(settings: settings));
 
@@ -121,6 +129,21 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  Future<void> confirmReset() async {
+    final reset = await showDialog<bool>(
+      context: context,
+      builder: (_) => _ResetLevelsDialog(widget.settings),
+    );
+    if (mounted && reset == true) {
+      Navigator.pop(context, SettingsResult.resetLevels);
+    }
+  }
+
+  static const subtitleStyle = TextStyle(
+    fontSize: 14,
+    color: Color(0xff6c5446),
+  );
+
   @override
   Widget build(BuildContext context) {
     final settings = widget.settings;
@@ -183,6 +206,29 @@ class _SettingsPageState extends State<SettingsPage> {
                         'Inspect heat and step through ticks. Cells sharing an edge exchange heat.',
                         (value) => setState(() => settings.setDebug(value)),
                       ),
+                      const Divider(height: 26, color: Color(0xffdfd0bd)),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text(
+                          'Reset levels',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: rust,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        subtitle: Text(
+                          settings.debug
+                              ? 'Start fresh. Turn off Debug mode to see tutorial prompts.'
+                              : 'Start fresh and replay the tutorials',
+                          style: subtitleStyle,
+                        ),
+                        trailing: const Icon(
+                          Icons.restart_alt_rounded,
+                          color: rust,
+                        ),
+                        onTap: confirmReset,
+                      ),
                     ],
                   ),
                 ),
@@ -209,12 +255,76 @@ class _SettingsPageState extends State<SettingsPage> {
         fontWeight: FontWeight.w600,
       ),
     ),
-    subtitle: Text(
-      subtitle,
-      style: const TextStyle(fontSize: 14, color: Color(0xff6c5446)),
-    ),
+    subtitle: Text(subtitle, style: subtitleStyle),
     value: value,
     onChanged: change,
     activeTrackColor: teal,
+  );
+}
+
+class _ResetLevelsDialog extends StatefulWidget {
+  const _ResetLevelsDialog(this.settings);
+  final GameSettings settings;
+
+  @override
+  State<_ResetLevelsDialog> createState() => _ResetLevelsDialogState();
+}
+
+class _ResetLevelsDialogState extends State<_ResetLevelsDialog> {
+  bool saving = false;
+  bool failed = false;
+
+  Future<void> reset() async {
+    setState(() => saving = true);
+    try {
+      await widget.settings.resetLevels();
+      if (mounted) Navigator.pop(context, true);
+    } on Exception catch (error) {
+      debugPrint('Could not reset levels. $error');
+      if (!mounted) return;
+      setState(() {
+        saving = false;
+        failed = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !saving,
+    child: AlertDialog(
+      scrollable: true,
+      backgroundColor: paper,
+      surfaceTintColor: Colors.transparent,
+      title: const Text(
+        'Reset all levels?',
+        style: TextStyle(
+          fontFamily: displayFont,
+          fontWeight: FontWeight.bold,
+          fontSize: 25,
+          color: basalt,
+        ),
+      ),
+      content: Text(
+        failed
+            ? 'Couldn’t reset levels. Please try again.'
+            : 'This clears all completion marks, glyphs and paused climbs. '
+                  'Your settings stay the same. This can’t be undone.',
+        style: const TextStyle(color: basalt, fontSize: 16),
+      ),
+      actionsOverflowButtonSpacing: 8,
+      actions: [
+        TextButton(
+          style: paperButtonStyle(primary: false),
+          onPressed: saving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          style: paperButtonStyle(primary: true),
+          onPressed: saving ? null : reset,
+          child: Text(saving ? 'Resetting…' : 'Reset levels'),
+        ),
+      ],
+    ),
   );
 }

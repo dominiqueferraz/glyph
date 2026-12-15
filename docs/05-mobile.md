@@ -18,6 +18,8 @@ When there are more than four rooms, show the level numbers for the current page
 
 Keep the page when returning from play or Settings. Save the last room’s identifier on the device so the next launch opens Home on that page, even if the rooms have been reordered. Start on the first page if the room is gone. Glyphs and paused climbs still last only for the session.
 
+Offer **Reset levels** in Settings from Home and during play. Ask before clearing completion marks, the last room, glyphs and paused climbs across all rooms. Cancel keeps progress intact. Confirm returns to the first page of Home with the opening tutorials ready to replay. Keep both display preferences.
+
 ## Protect the view of the dungeon
 
 Use the portrait cutaway, cream interior, near-black stone and orange light already established in the [cavern study](../concepts/walls/comparison.png). Preserve the negative space that lets the eye travel up. Keep the complete playable route, including the starting point, outlet and returning water, visible together.

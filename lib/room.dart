@@ -111,8 +111,12 @@ class _RoomState extends State<Room>
 
   Future<void> openSettings() async {
     pause();
-    await widget.settings.open(context);
+    final result = await widget.settings.open(context);
     if (!mounted) return;
+    if (result == SettingsResult.resetLevels) {
+      Navigator.pop(context, result);
+      return;
+    }
     setState(() => selected = widget.settings.debug ? selected ?? a : null);
   }
 
