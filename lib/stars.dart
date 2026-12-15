@@ -29,6 +29,7 @@ extension StarBook on Level {
     Level.threeChimneys => const [Mouth.left, Mouth.middle, Mouth.right],
     Level.skatingHall => const [Mouth.left, Mouth.top],
     Level.cathedral => const [Mouth.top, Mouth.right, Mouth.bottom, Mouth.left],
+    Level.conservatory => const [Mouth.top, Mouth.left, Mouth.bottom],
     _ => const [],
   };
 }
@@ -386,6 +387,56 @@ extension StarScoring on Attempt {
           2,
         );
         collect('Escape through all four exits', progress.exits, 4);
+      case Level.plug:
+        bonus(
+          'Exit at the top with at most 2 glyphs',
+          exit == Mouth.top && n <= 2,
+        );
+        bonus(
+          'Take the bottom exit with 24 heat',
+          exit == Mouth.bottom && h >= 24,
+        );
+      case Level.leak:
+        compact(1);
+        bonus(
+          'Exit right with at most 2 glyphs',
+          exit == Mouth.right && n <= 2,
+        );
+      case Level.thawLine:
+        bonus('Keep the ice solid', only(Appearance.ice).solid);
+        bonus('Spare the timber', spared(only(Appearance.timber)));
+      case Level.drip:
+        compact(1);
+        bonus('Exit left with 28 heat', exit == Mouth.left && h >= 28);
+      case Level.shuttle:
+        bonus('Exit left with at most 2 glyphs', exit == Mouth.left && n <= 2);
+        bonus(
+          'Open both rushes and exit below',
+          exit == Mouth.bottom &&
+              bodies.where((b) => b.contraction > 0 && b.passable).length == 2,
+        );
+      case Level.overTheCrest:
+        bonus('Spare the timber', spared(only(Appearance.timber)));
+        bonus('Keep the ice solid', only(Appearance.ice).solid);
+      case Level.wrongBank:
+        keep(26);
+        bonus('Exit left with 1 glyph', exit == Mouth.left && n == 1);
+      case Level.copperFork:
+        bonus('Spare the timber', spared(only(Appearance.timber)));
+        bonus(
+          'Keep both ice cells solid',
+          art.keys.where((b) => art[b] == Appearance.ice && b.solid).length ==
+              2,
+        );
+      case Level.narrowLanding:
+        bonus('Exit at the top with 1 glyph', exit == Mouth.top && n == 1);
+        bonus(
+          'Take the bottom exit with 64 heat',
+          exit == Mouth.bottom && h >= 64,
+        );
+      case Level.conservatory:
+        compact(2);
+        collect('Escape through all three exits', progress.exits, 3);
     }
     return goals;
   }

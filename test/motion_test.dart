@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart'
-    show CargoBead, ChamberView, Specimen, pipArt;
+    show CargoBead, Cavern, ChamberView, Specimen, pipArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
@@ -215,7 +215,11 @@ void main() {
         ),
       );
       final board = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(board.size, a.grid);
+      final view = ChamberView(board.size, a.grid).clearCorner(
+        board.size,
+        Cavern.forLevel(a.level),
+        Chamber.starBounds(board.size, a.level, 0).inflate(3),
+      );
       for (final cell in <ThermalCell>[...a.sources, ...a.bodies]) {
         final name = nameOf(a, cell);
         final expected =

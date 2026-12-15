@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–28 have 80 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–38 have 110 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -56,6 +56,19 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 27 The Copper Tree | Exit right with the ice solid | Take the bottom exit with at least 45 heat |
 | 28 The Cathedral | Reach two different exits with at most 2 glyphs each | Escape through all four exits |
 
+| Room | ★ Ingenuity | ★ Discovery |
+|---|---|---|
+| 29 The Plug | Exit at the top with at most 2 glyphs | Take the bottom exit with 24 heat |
+| 30 The Leak | Use 1 glyph | Exit right with at most 2 glyphs |
+| 31 The Thaw Line | Keep the ice solid | Spare the timber |
+| 32 The Drip | Use 1 glyph | Exit left with 28 heat |
+| 33 The Shuttle | Exit left with at most 2 glyphs | Open both rushes and exit below |
+| 34 Over the Crest | Spare the timber | Keep the ice solid |
+| 35 The Wrong Bank | Keep 26 heat | Exit left with 1 glyph |
+| 36 The Copper Fork | Spare the timber | Keep both ice cells solid |
+| 37 The Narrow Landing | Exit at the top with 1 glyph | Take the bottom exit with 64 heat |
+| 38 The Conservatory | Use at most 2 glyphs | Escape through all three exits |
+
 **Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. The last six rooms revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
 
 ## How to judge a run
@@ -66,16 +79,16 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 - **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05 and 07 sum the remaining heat in the two lava wells or three iron cells before rounding. Show this total with the objective so no one needs debug mode. In 11 the well must hold its full 30 heat.
 - **Materials.** Spare timber by leaving it unlit and unburned. A burned timber has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
-- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. Repeating an exit never advances a set. Show which openings remain with named exit marks, for example “Left ✓ · Middle ○ · Right ✓”.
+- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. Repeating an exit never advances a set. Show which openings remain with named exit marks, for example “Left ✓ · Middle ○ · Right ✓”.
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **58 successful programs** against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay **79 successful programs** against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
 
-For 23 rooms the two examples each earn a different bonus and miss the other. Three rooms use several runs to check distinct exits. The first two rooms have one example each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+For 32 rooms the two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
 
 <details>
-<summary>Show all 58 solutions and the physical results behind the goals</summary>
+<summary>Show all 79 solutions and the physical results behind the goals</summary>
 
 Each space separates slots. Use **Ahead** unless a suffix changes the reach. The codes match the test file.
 
@@ -84,10 +97,10 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | `B`, `M`, `W` | Give to Flammable, Meltable, Liquid respectively |
 | `F`, `T`, `H` | Transfer from Hot to Flammable, Meltable, Liquid respectively |
 | `P`, `L`, `C`, `D` | Push, Pull, Pick up, Drop |
-| `2`, `3` | Wait 2, Wait 3 |
+| `1`, `2`, `3` | Wait 1, Wait 2, Wait 3 |
 | `x` | Nearby |
 | `u`, `d`, `l`, `r` | Up, down, left, right |
-| `e`, `c`, `z` | Up-right, down-right, down-left |
+| `e`, `c`, `z`, `q` | Up-right, down-right, down-left, up-left |
 
 | Room | Ingenuity route | Discovery route or additional escapes |
 |---|---|---|
@@ -105,7 +118,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 12 | `T B` leaves 0.4 water in the moss | `Fx B` dries the link and bypasses the glass |
 | 13 | `T M` stops the thaw | `M W` crosses the flood with 25 heat |
 | 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `T T M B` for right. The four-slot escape still counts toward the set. |
-| 15 | `P` acts once on the cork | `Pr Cd` removes water and lowers the cork. The fixed arrow also pushes on walls. |
+| 15 | `P` acts once on the cork | `Pr 2 Cd` lets Pip move before scooping water to lower the cork. The fixed arrow also pushes on walls. |
 | 16 | `P` leaves the cork on the left | `P Lz` sends it back to the right |
 | 17 | `B` burns the timber | `Pr 3` moves the cork instead |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
@@ -119,5 +132,15 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 26 | `Pl` exits left empty | `Cd Pl` exits left with sand and `Cd B` exits above with sand |
 | 27 | `Mc` melts the pitch alone | `Mx 2 P` exits below with 49 heat |
 | 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 Lu` for right and `Cz 2 D` for the bottom |
+| 29 | `Cu Bu` opens the braid and clears the timber | `Cq 2 D` waters the rush |
+| 30 | `Cz` takes water from the braid | `Bu Cr` opens the right path |
+| 31 | `Bu` burns the timber | `Mz` melts the ice |
+| 32 | `Cd` draws water out of the braid | `Cd Pr 1 D` waters the rush on the left |
+| 33 | `Bx Cl` opens the left path | `Cz Pl 3 D Pr 3` waters both rushes on different passes |
+| 34 | `Md` thaws the ice to feed the wick | `Br` burns the timber |
+| 35 | `Cu` draws water from the braid | `Md` melts the ice below Pip |
+| 36 | `Mc` melts the right ice cell | `Br` burns the timber |
+| 37 | `Mu` melts the upper pane | `Cd Pl 1 D` delivers water to the falling wick as it lands |
+| 38 | `Cu Mu` exits at the top | Add `Bl Ll Cl` for the left and `Cu Pl 2 D` for the bottom |
 
 </details>

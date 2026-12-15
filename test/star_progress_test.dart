@@ -49,7 +49,7 @@ void main() {
       ]) {
         final size = Size(
           viewport.width,
-          viewport.height - 85 - (level.slotCount > 4 ? 126 : 84),
+          viewport.height - 85 - (level.slotCount > 4 ? 138 : 84),
         );
         final corner = Chamber.starBounds(size, level, 0);
         final base = ChamberView(size, level.grid);

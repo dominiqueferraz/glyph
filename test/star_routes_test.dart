@@ -204,7 +204,7 @@ void main() {
   pair(
     Level.corkLift,
     'P',
-    'Pr Cd',
+    'Pr 2 Cd',
     (e) => e.pushes == 1,
     (e) => e.only(Appearance.cork).row == 3,
   );
@@ -302,7 +302,85 @@ void main() {
     expect(runs.where((e) => e.slots <= 2).map((e) => e.exit), [up, left]);
     expect(runs.map((e) => e.exit), [up, left, right, down]);
   });
-  test('the proposal covers the playable book in order', () {
+  pair(
+    Level.plug,
+    'Cu Bu',
+    'Cq 2 D',
+    (e) => e.exit == up && e.slots <= 2,
+    (e) => e.exit == down && e.heat >= 24,
+  );
+  pair(
+    Level.leak,
+    'Cz',
+    'Bu Cr',
+    (e) => e.slots == 1,
+    (e) => e.exit == right && e.slots <= 2,
+  );
+  pair(
+    Level.thawLine,
+    'Bu',
+    'Mz',
+    (e) => e.only(Appearance.ice).solid,
+    (e) => e.spared(e.only(Appearance.timber)),
+  );
+  pair(
+    Level.drip,
+    'Cd',
+    'Cd Pr 1 D',
+    (e) => e.slots == 1,
+    (e) => e.exit == left && e.heat >= 28,
+  );
+  pair(
+    Level.shuttle,
+    'Bx Cl',
+    'Cz Pl 3 D Pr 3',
+    (e) => e.exit == left && e.slots <= 2,
+    (e) =>
+        e.exit == down &&
+        e.run.bodies
+                .where(
+                  (b) =>
+                      b.contraction > 0 &&
+                      1 - b.heightFor(b.boundWater) >= HeatEngine.minimumGap,
+                )
+                .length ==
+            2,
+  );
+  pair(
+    Level.overTheCrest,
+    'Md',
+    'Br',
+    (e) => e.spared(e.only(Appearance.timber)),
+    (e) => e.only(Appearance.ice).solid,
+  );
+  pair(
+    Level.wrongBank,
+    'Cu',
+    'Md',
+    (e) => e.heat >= 26,
+    (e) => e.exit == left && e.slots == 1,
+  );
+  pair(
+    Level.copperFork,
+    'Mc',
+    'Br',
+    (e) => e.spared(e.only(Appearance.timber)),
+    (e) => e.run.bodies.where((b) => b.meltsToWater && b.solid).length == 2,
+  );
+  pair(
+    Level.narrowLanding,
+    'Mu',
+    'Cd Pl 1 D',
+    (e) => e.exit == up && e.slots == 1,
+    (e) => e.exit == down && e.heat >= 64,
+  );
+  room(Level.conservatory, (play) {
+    final runs = [play('Cu Mu'), play('Bl Ll Cl'), play('Cu Pl 2 D')];
+    expect(runs.map((e) => e.slots <= 2), [true, false, false]);
+    expect(runs.map((e) => e.exit), [up, left, down]);
+  });
+  test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 110);
   });
 }
