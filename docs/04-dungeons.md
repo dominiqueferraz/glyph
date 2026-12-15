@@ -121,7 +121,7 @@ Measurements use the water glyph first and 120 physics steps per second. Reversi
 
 Rooms 05–14 follow The Siphon. All have four slots. Tutorial bubbles stop here in both the chamber and the editor. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
 
-The [21 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Pip. **Transfer** always uses Hot as the source here. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
+The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Pip. **Transfer** always uses Hot as the source here. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
 
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
@@ -138,7 +138,7 @@ The [21 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 
 **Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Pip climbs while the ice is still solid. At 3.4 seconds the slag starts warming it. At 3.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Pip out of heat at the timber.
 
-**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 48 heat instructions in every room of The Thaw. In Three Chimneys a further sweep of all 2,304 ordered pairs, including repeated instructions, gave 2,215 blocked runs, 87 extinctions and two loops. All three exits can be reached with three glyphs. On the middle and left routes, try dropping the second instruction from the four-glyph examples. Pip survives with less than one heat at the lowest point.
+**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 48 heat instructions in every room of The Thaw. In Three Chimneys a further sweep of all 2,304 ordered pairs, including repeated instructions, gave 2,215 blocked runs, 87 extinctions and two loops. All three exits can be reached with three glyphs. For the left escape, drop the second instruction from the four-glyph example. Pip survives with less than one heat at the lowest point. For the middle escape, also change Give to Meltable from Ahead to Nearby. Leaving it on Ahead exhausts Pip’s heat. The playthroughs check each exit with both three and four glyphs.
 
 ## Earlier proposals
 

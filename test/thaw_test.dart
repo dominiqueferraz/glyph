@@ -110,6 +110,9 @@ void main() {
       (2, 0, [split, heatPane, melt, burn]),
       (0, 0, [split, heatPane, melt, spread]),
       (4, 0, [heatPane, heatPane, melt, burn]),
+      (0, 0, [split, melt, spread]),
+      (2, 0, [split, give(Property.meltable, Spell.nearby), burn]),
+      (4, 0, [heatPane, melt, burn]),
     ],
   };
   test('ash settles on the ice, then falls again when the ice thaws', () {
