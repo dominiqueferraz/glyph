@@ -1352,11 +1352,42 @@ void main() {
     expect(find.bySemanticsLabel('Grains ${pile.grains}'), findsOneWidget);
   });
 
+  testWidgets('pausing a blocked release preserves the real-time delay', (
+    tester,
+  ) async {
+    await open(tester, compose: false);
+    await cycleTo(tester, Speed.quadruple);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    expect(game(tester).outcome, isNull);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 499));
+    expect(game(tester).outcome, isNull);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(game(tester).outcome, Outcome.stalled);
+    await tester.pumpAndSettle();
+    expect(find.text('Path blocked'), findsOneWidget);
+  });
+
   testWidgets('a stall keeps Pip lit and offers a fresh edit', (tester) async {
     await open(tester, compose: false);
     // The outer padding of the smaller play circle still accepts a tap.
     final playCenter = tester.getCenter(find.byTooltip('Release Pip'));
     await tester.tapAt(playCenter + const Offset(23, 0));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 999));
+    expect(game(tester).outcome, isNull);
+    expect(
+      tester.widget<TutorialBubble>(find.byType(TutorialBubble)).label,
+      'Use the heat in lava',
+    );
+    expect(find.text('Path blocked'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
     expect(game(tester).step, 0);
     expect(game(tester).outcome, Outcome.stalled);
     await tester.pumpAndSettle();

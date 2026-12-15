@@ -11,6 +11,7 @@ void main() {
     // Compare the simulations independently of scheduling on a busy host.
     final result = await forecastFailure(run, budget: null);
     expect(result?.outcome, Outcome.stalled);
+    expect(result?.lastCastStep, 0);
     expect(run.step, 0);
     expect(run.outcome, isNull);
     expect(run.sources.single.supplied, 0);
@@ -51,7 +52,7 @@ void main() {
   });
 
   test(
-    'slow wins keep playing and exhaustion is forecast immediately',
+    'slow wins keep playing and exhaustion includes the final pulse',
     () async {
       for (final reach in [Spell.ahead, Spell.nearby]) {
         final run = Attempt(Level.frozenSill, [
@@ -61,7 +62,9 @@ void main() {
         expect(await run.forecast, isNull);
       }
       final burn = Attempt(Level.firstLight, [give(Property.flammable)]);
-      expect((await burn.forecast)?.outcome, Outcome.extinguished);
+      final result = await burn.forecast;
+      expect(result?.outcome, Outcome.extinguished);
+      expect(result?.lastCastStep, 31 * HeatEngine.beat);
       expect(burn.heat, 10);
     },
   );

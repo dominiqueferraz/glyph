@@ -6,7 +6,7 @@
 
 ## Give the player a prediction to test
 
-In First Light, an empty slot cannot heat the timber. Explain this on release and let the player edit immediately. For a viable program, allow the climb to bring the timber into reach. Two quiet beats prompt another check, since travel and conduction can still change what the next beat will find.
+In First Light, an empty slot cannot heat the timber. Give the player one second before explaining the blockage and offering an edit. If the glyph can heat the timber, let Pip climb into reach and cast even when the heat will fall short. Two quiet beats prompt another check, since travel and conduction can still change what the next beat will find.
 
 Kindling lets Pip pay for an isolated timber. First Light gives Pip 10 heat against the same 12 needed for ignition. Both Give reaches exhaust Pip. The result points to lava so players can discover the source stroke before juggling two glyphs.
 

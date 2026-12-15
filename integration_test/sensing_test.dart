@@ -99,6 +99,7 @@ void main() {
       'Stall forecast in ${watch.elapsedMilliseconds} ms at step ${run.step}',
     );
     expect(run.outcome, Outcome.stalled);
+    expect(watch.elapsed, greaterThanOrEqualTo(const Duration(seconds: 1)));
     expect(run.step, lessThan(3 * HeatEngine.hz));
     await tester.pumpAndSettle();
     expect(find.text('Path blocked'), findsOneWidget);
@@ -107,6 +108,28 @@ void main() {
     await tester.tap(find.text('Edit glyph'));
     await tester.pumpAndSettle();
     expect(find.text('Path blocked'), findsNothing);
+  });
+
+  testWidgets('The Heat Thief plays every pulse before reporting the stall', (
+    tester,
+  ) async {
+    final run = Attempt(Level.heatThief, const [
+      Inscription.assembled((
+        action: HeatAction.give,
+        source: null,
+        target: Property.meltable,
+        reach: Spell.ahead,
+      )),
+    ]);
+    await open(tester, run);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pumpAndSettle();
+    expect(run.outcome, Outcome.stalled);
+    expect(run.panes.single.solid, isFalse);
+    expect(run.spentHeat, 32);
+    expect(run.step, greaterThanOrEqualTo(9 * HeatEngine.beat));
+    expect(run.step, lessThan(3 * HeatEngine.hz));
+    expect(find.text('Path blocked'), findsOneWidget);
   });
 
   for (final loop in [true, false]) {
@@ -130,16 +153,28 @@ void main() {
       ]);
       await open(tester, run);
       await tester.tap(find.byTooltip('Release Pip'));
-      for (var i = 0; i < 120 && run.outcome == null; i++) {
+      for (
+        var i = 0;
+        i < 500 && run.casts.isEmpty && run.outcome == null;
+        i++
+      ) {
         await tester.pump(const Duration(milliseconds: 16));
       }
-      expect(run.outcome, loop ? Outcome.loop : Outcome.extinguished);
-      expect(run.step, lessThan(2 * HeatEngine.hz));
-      expect(run.heat, 10);
+      expect(run.outcome, isNull);
+      expect(run.casts.first.rule.action, HeatAction.give);
+      expect(find.text('Level failed'), findsNothing);
+      if (!loop) {
+        expect(run.heat, lessThan(10));
+        // Let the native surface present the transfer before taking the shot.
+        await tester.pump(const Duration(milliseconds: 55));
+        await capture('first-pulse');
+      }
       await tester.pumpAndSettle();
+      expect(run.outcome, loop ? Outcome.loop : Outcome.extinguished);
+      expect(run.heat, loop ? 10 : 0);
       expect(find.text('Level failed'), findsOneWidget);
       expect(
-        find.textContaining(loop ? 'in a loop' : 'run out of heat'),
+        find.textContaining(loop ? 'in a loop' : 'ran out of heat'),
         findsOneWidget,
       );
       await capture(loop ? 'loop' : 'exhaustion');

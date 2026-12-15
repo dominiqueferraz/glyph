@@ -96,11 +96,11 @@ Retry starts at time zero with the current chosen program. Replay reproduces the
 
 ## Failure language
 
-Play stops as soon as the simulation confirms a stall, a loop or heat exhaustion. **Level failed** names a loop or explains that Pip would run out of heat. **Path blocked** explains an obstacle. Explain the eventual obstacle even when Pip has yet to reach it. Keep the current board and all marks available for inspection and editing.
+Wait at least one second of active play before showing a failure. If any glyphs can act, show their transfers before cutting short the remaining wait. **Level failed** names a loop or explains heat exhaustion. **Path blocked** explains an obstacle. Explain the eventual obstacle even when Pip has yet to reach it. Keep the current board and all marks available for inspection and editing.
 
 For a future explanation view, report the first useful mismatch in a fixed order. Examples include “No hot source,” “Out of reach,” “Already full,” “No room for water,” and “The path is clear.” Record a broken link separately from a skipped instruction. On inspection, show the last amount moved and the circumstance that ended it.
 
-Distinguish three problems in the editor. A malformed drawing can be saved and released. The interpreter skips it on each scan. A well-formed rule with no current match may become useful later. If the simulation shows a rule would spend Pip’s last heat, explain the failure immediately.
+Distinguish three problems in the editor. A malformed drawing can be saved and released. The interpreter skips it on each scan. A well-formed rule with no current match may become useful later. If a rule spends Pip’s last heat, let the player see the final transfer before explaining the failure.
 
 ## Vocabulary to defer
 

@@ -368,6 +368,12 @@ class Attempt extends HeatEngine {
 
   @override
   void advance() {
+    // A manual step can also reveal a live result held during playback.
+    if (_heldFailure != null) {
+      outcome = _heldFailure;
+      _heldFailure = null;
+      return;
+    }
     if (step == 0 && checkRelease()) return;
     super.advance();
   }
@@ -375,13 +381,45 @@ class Attempt extends HeatEngine {
   final Level level;
   // An edit creates a new attempt. Pausing and resuming the same timeline
   // can reuse the pending or completed forecast.
-  late final Future<FailureForecast?> forecast = forecastFailure(this);
+  late final Future<FailureForecast?> forecast = forecastFailure(this)
+      .then((result) => _prediction = result);
+  FailureForecast? _prediction;
+  Outcome? _heldFailure;
+  Duration _played = Duration.zero;
+  static const _minimumPlayback = Duration(seconds: 1);
+
+  // Count only active playback, independent of speed. Keep the clock on the
+  // attempt so leaving and reopening a paused room preserves the delay.
+  void playFrame(Duration elapsed, void Function() simulate) {
+    _played += elapsed;
+    if (_heldFailure != null) {
+      if (_played >= _minimumPlayback) advance();
+      return;
+    }
+
+    simulate();
+    if (_played < _minimumPlayback) {
+      if (outcome != null && outcome != Outcome.escaped) {
+        _heldFailure = outcome;
+        outcome = null;
+      }
+      return;
+    }
+    final result = _prediction;
+    if (outcome != null || result == null) return;
+    // Never skip a future cast. Leave a full beat for the final pulse.
+    if (result.lastCastStep == 0 ||
+        step >= result.lastCastStep + HeatEngine.beat) {
+      _stopAtForecast(result);
+    }
+  }
+
   Property? _forecastProperty;
   Property? get blockedProperty => _forecastProperty ?? blockedBy?.property;
 
   // A barrier can thaw before the predicted failure. Preserve its future
   // property for the explanation without changing the material on screen.
-  void stopAtForecast(FailureForecast result) {
+  void _stopAtForecast(FailureForecast result) {
     outcome = result.outcome;
     stallReason = result.reason;
     if (result.barrier case final index?) blockedBy = bodies[index];

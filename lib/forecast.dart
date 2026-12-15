@@ -4,6 +4,7 @@ const forecastSteps = 180 * HeatEngine.hz;
 
 typedef FailureForecast = ({
   Outcome outcome,
+  int lastCastStep,
   StallReason? reason,
   int? barrier,
   Property? property,
@@ -31,10 +32,14 @@ FailureForecast? _simulate((Level, List<Composition>, Duration?) input) {
   final (level, parts, budget) = input;
   final run = Attempt(level, parts.map(Inscription.assembled).toList());
   final clock = Stopwatch()..start();
+  var lastCastStep = 0;
   // Bound speculative work even if the state never repeats. Neither
   // reaching a limit nor a quiet stretch is proof that the path is blocked.
   while (run.outcome == null && run.step < forecastSteps) {
     run.advance();
+    if (run.step % HeatEngine.beat == 0 && run.casts.isNotEmpty) {
+      lastCastStep = run.step;
+    }
     if (run.outcome == null &&
         run.step % HeatEngine.hz == 0 &&
         budget != null &&
@@ -47,6 +52,7 @@ FailureForecast? _simulate((Level, List<Composition>, Duration?) input) {
   final barrier = run.blockedBy;
   return (
     outcome: outcome,
+    lastCastStep: lastCastStep,
     reason: run.stallReason,
     barrier: barrier == null ? null : run.bodies.indexOf(barrier),
     property: barrier?.property,

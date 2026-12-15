@@ -36,9 +36,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(run.outcome, isNull);
+    expect(find.text('Path blocked'), findsNothing);
+    await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
     expect(run.step, 0);
-    await tester.pumpAndSettle();
     expect(find.textContaining('No matching source'), findsOneWidget);
     if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
       await tester.pump(const Duration(milliseconds: 200));

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -210,18 +211,21 @@ class _RoomState extends State<Room>
   }
 
   void tick(Duration elapsed) {
-    final dt = (elapsed - previous).inMicroseconds;
+    final dt = elapsed - previous;
     previous = elapsed;
-    if (dt > 1000000) {
+    if (dt > const Duration(seconds: 1)) {
       pause();
       return;
     }
-    remainder += dt * HeatEngine.hz * speed.quarters;
     setState(() {
-      while (remainder >= stepUnits && a.outcome == null) {
-        advance();
-        remainder -= stepUnits;
-      }
+      a.playFrame(dt, () {
+        remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
+        while (remainder >= stepUnits && a.outcome == null) {
+          advance();
+          remainder -= stepUnits;
+        }
+        if (a.outcome != null && a.outcome != Outcome.escaped) remainder = 0;
+      });
       if (a.outcome != null) {
         ticker.stop();
         fadeFlash();
@@ -307,32 +311,11 @@ class _RoomState extends State<Room>
   void toggle() {
     if (playing) return pause();
     if (a.outcome != null) reset();
-    if (a.checkRelease()) {
-      setState(() {});
-      finish();
-      return;
-    }
     previous = Duration.zero;
     setState(() {
       ticker.start();
     });
-    checkForecast(a);
-  }
-
-  Future<void> checkForecast(Attempt run) async {
-    final result = await run.forecast;
-    if (!mounted ||
-        run != a ||
-        !playing ||
-        run.outcome != null ||
-        result == null) {
-      return;
-    }
-    setState(() {
-      ticker.stop();
-      run.stopAtForecast(result);
-    });
-    await finish();
+    unawaited(a.forecast);
   }
 
   void edit(int index) {
@@ -658,7 +641,7 @@ class _RoomState extends State<Room>
   Prompt? get guidance {
     if (!a.level.guided) return null;
     if (editing != null || selected != null || a.outcome != null) return null;
-    if (a.step == 0 && !playing) return a.ready;
+    if (a.step == 0 && (!playing || a.program.isEmpty)) return a.ready;
     if (a.casts.isNotEmpty) return lastPulse ?? a.pulseLesson;
     // Hold short casts long enough to read, then follow the next obstacle.
     if (a.reaction case final effect?) return effect;

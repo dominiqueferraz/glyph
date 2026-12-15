@@ -78,11 +78,11 @@ The [playable shaft](../lib/shaft.dart) uses seed 17. All four slots start empty
 
 **Transfer · Hot → Flammable · Ahead.** Two wells rest on stone ledges beside Pip’s approach. The left well wins the distance tie. Starting at 3.8 seconds, five pulses supply 18.9 heat. The side timbers conduct away 3.45 each. The centre ignites at 4.6 seconds and sheds 24 batches of smoke and ash over 1.2 seconds. Two grains settle on the right ledge and 22 reach the shaft floor. Pip escapes with 10 heat. The wells retain 11.1 and 30.
 
-**Give · Flammable.** The forecast reports heat exhaustion immediately. In the simulation, reusing the Kindling glyph sends the first pulse at 5.8 seconds and extinguishes Pip at 6.2 seconds. Nearby splits each pulse three ways with the same timing. In both cases Pip spends the initial 10 plus 0.24 recovered between pulses. No timber ignites.
+**Give · Flammable.** Watch the heat meter during playback. Reusing the Kindling glyph sends the first pulse at 5.8 seconds and extinguishes Pip at 6.2 seconds. Nearby splits each pulse three ways with the same timing. In both cases Pip spends the initial 10 plus 0.24 recovered between pulses. No timber ignites.
 
 **Transfer · Hot → Flammable · Nearby.** One row below the gate Pip can sense all three timbers and both wells in the same 3×3. The left well supplies 30 heat. The right supplies the final 6. The whole gate burns, leaving 72 grains of ash. Pip keeps all 10 heat.
 
-**Empty slot.** The timber cannot ignite without a source of heat. **Path blocked** appears immediately on release and offers **Edit glyph**. Pip stays at the start with all 10 heat.
+**Empty slot.** The timber cannot ignite without a source of heat. **Path blocked** appears one second after release and offers **Edit glyph**. Pip stays at the start with all 10 heat.
 
 
 ## 04 · The Siphon

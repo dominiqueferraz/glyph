@@ -14,7 +14,7 @@ Choose **First Light** from Home. The room opens on a cream shaft cut through da
 
 To see why the Kindling glyph fails here, tap any of the four empty slots. Unused slots are skipped. Draw a vertical wave for **Give**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
 
-The game shows **Level failed** as soon as it predicts that Pip would run out of heat on the third pulse. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
+Watch the glyph pulse three times. The last pulse uses the rest of Pip’s heat, then **Level failed** appears. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
 
 Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Pip down before it parts around the flame. Pip climbs through the gap with all 10 heat.
 
@@ -42,7 +42,7 @@ A glyph describes a transfer between matching properties. A cell address, a mate
 ## A run
 
 1. **Look.** The world waits. The exit, Pip, obvious obstacles and initial heading are visible. In debug mode, inspect a material to see its current properties.
-2. **Prepare.** Choose or edit a short sequence. Pip tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. An empty program on a blocked route opens the edit prompt immediately.
+2. **Prepare.** Choose or edit a short sequence. Pip tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. An empty program on a blocked route opens the edit prompt after one second.
 3. **Release.** Check the first barrier. If it can open, the room begins advancing. Pip tries to escape from the first instant, even while casting. The player may watch at normal or reduced speed.
 4. **Intervene through rules.** Opening a slot pauses the room. Cancel to keep the current attempt or confirm a change to restart it. Retry keeps the glyphs. Applying an edit mid-run is a later proposal.
 5. **Understand the outcome.** Preserve the final state. Offer a short factual explanation and the last causal event. Retry with the current sequence, inspect the attempt, or continue after an escape.
@@ -58,7 +58,7 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 
 | Situation | Player sees | Recovery |
 |---|---|---|
-| Pip would run out of heat | **Level failed** explains heat exhaustion as soon as the simulation confirms it. | Retry, or rewind once available. |
+| Pip would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
 | No route can open or the room stops changing | Pip stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
