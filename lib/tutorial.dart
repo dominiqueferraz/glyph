@@ -158,7 +158,8 @@ extension GlyphLesson on Rule {
       : 'Set From to Hot and To to ${target.label}.';
 
   String get suggestion => switch (action) {
-    HeatAction.transfer => 'Transfer heat · ${source!.label} → ${target.label}',
+    HeatAction.transfer =>
+      '${action.label} · ${source!.label} → ${target.label}',
     _ => '${action.label} · ${target.label}',
   };
 
@@ -273,7 +274,7 @@ extension RunLesson on Attempt {
             : switch (next.action) {
                 HeatAction.transfer =>
                   'Triangle left, ${next.targetSign} right.',
-                _ => 'Use a vertical wave to give heat.',
+                _ => 'Draw a vertical wave for Give.',
               },
       );
     }
@@ -307,21 +308,21 @@ extension RunLesson on Attempt {
     if (rule != null && rule.aimedTransfer) {
       return (
         title: 'Aim from source to target',
-        detail: 'Pip must see both within 3 cells.',
+        detail: 'Within 3 cells, even through walls.',
       );
     }
     if (rule?.action == HeatAction.transfer) {
       return (
         title: 'Waiting for a source and target',
         detail: rule?.reach == Spell.nearby
-            ? 'Both must be visible in Pip’s 3×3.'
-            : 'Pip must see both within 3 cells.',
+            ? 'Both must be in Pip’s 3×3.'
+            : 'Within 3 cells, even through walls.',
       );
     }
     if (rule?.reach == Spell.nearby) {
       return (
         title: 'Nearby checks Pip’s 3×3',
-        detail: 'Only visible matches share a pulse.',
+        detail: 'Pip senses matches through walls.',
       );
     }
     if (rule != null && rule.reach.direction != null) return rule.meaning;

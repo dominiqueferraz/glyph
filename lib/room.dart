@@ -16,39 +16,41 @@ import 'tutorial_bubble.dart';
 
 extension on Outcome {
   bool get needsEdit => this == Outcome.stalled || this == Outcome.loop;
-
-  String? get failure => switch (this) {
-    Outcome.stalled => 'Pip’s path is blocked.',
-    Outcome.loop => 'Pip is going in circles.',
-    Outcome.extinguished => 'Pip ran out of heat.',
-    Outcome.escaped => null,
-  };
 }
 
 extension on Attempt {
   String? get explanation {
     if (outcome == Outcome.loop) {
-      return 'Pip is going in circles. Try a different glyph.';
+      return 'These glyphs would trap Pip in a loop. Try a different glyph.';
     }
-    if (outcome == Outcome.extinguished && level == Level.firstLight) {
-      return 'Pip ran out of heat. Try transferring heat from lava.';
+    if (outcome == Outcome.extinguished) {
+      final reason = remaining > 0
+          ? 'Pip would run out of heat.'
+          : 'Pip ran out of heat.';
+      return level == Level.firstLight
+          ? '$reason Try transferring heat from lava.'
+          : reason;
     }
-    if (outcome != Outcome.stalled) return outcome?.failure;
+    if (outcome != Outcome.stalled) return null;
     final barrier = blockedBy;
-    final material = barrier == null ? 'obstacle' : appearance(barrier).name;
+    final property = blockedProperty;
+    final material = switch (property) {
+      Property.liquid => 'water',
+      _ => barrier == null ? 'obstacle' : appearance(barrier).name,
+    };
     final invalid = unreadable;
     if (invalid >= 0) {
       return 'Pip couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
     if (reversedTransfer case final repair?
-        when repair.lesson.target == barrier?.property) {
+        when repair.lesson.target == property) {
       final fix = repair.lesson.repairDirection(
         marks[repair.index].ink != null,
       );
       return 'Glyph ${repair.index + 1} reads ${repair.lesson.backwards}. $fix';
     }
     final hint = missingExamples()
-        .where((rule) => rule.target == barrier?.property)
+        .where((rule) => rule.target == property)
         .firstOrNull
         ?.suggestion;
     final advice = hint == null ? '' : ' Try $hint.';
@@ -59,15 +61,18 @@ extension on Attempt {
         'No glyph can heat the $material.${hint == null ? ' Check the action and target.' : advice}',
       StallReason.noSource =>
         'No matching source can supply heat to the $material.$advice',
+      StallReason.outOfReach
+          when program.any((r) => r.aimedTransfer && r.target == property) =>
+        'Check the arrow to the $material. Both ends must be within 3 cells.',
       StallReason.outOfReach =>
         program.any(
               (r) =>
                   r.action == HeatAction.transfer &&
                   r.reach != Spell.nearby &&
-                  r.target == barrier?.property,
+                  r.target == property,
             )
-            ? 'Pip must see both ends within 3 cells.'
-            : 'Pip needs a visible heat source in the surrounding 3 × 3.',
+            ? 'Both ends must be within 3 cells of Pip.'
+            : 'Pip needs a heat source in the surrounding 3 × 3.',
       StallReason.noHeat =>
         'The selected sources can’t supply enough heat for the $material.',
       _ => 'The $material still blocks Pip. Try another target or reach.',
@@ -229,8 +234,10 @@ class _RoomState extends State<Room>
         microseconds: (Chamber.flightSeconds * stepUnits / speed.quarters)
             .round(),
       ),
-      Outcome.extinguished => Duration(milliseconds: lastBeatMs.round() + 750),
-      Outcome.stalled || Outcome.loop => Duration.zero,
+      Outcome.extinguished when a.remaining == 0 => Duration(
+        milliseconds: lastBeatMs.round() + 750,
+      ),
+      Outcome.extinguished || Outcome.stalled || Outcome.loop => Duration.zero,
     };
     // Playback renders one step behind the solver. Carry the part of this
     // display frame beyond the last step into the flight, even at 4×.
@@ -288,6 +295,23 @@ class _RoomState extends State<Room>
     setState(() {
       ticker.start();
     });
+    checkForecast(a);
+  }
+
+  Future<void> checkForecast(Attempt run) async {
+    final result = await run.forecast;
+    if (!mounted ||
+        run != a ||
+        !playing ||
+        run.outcome != null ||
+        result == null) {
+      return;
+    }
+    setState(() {
+      ticker.stop();
+      run.stopAtForecast(result);
+    });
+    await finish();
   }
 
   void edit(int index) {
@@ -1003,16 +1027,11 @@ class _ResultDialog extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      won
-                          ? 'Level complete!'
-                          : outcome.needsEdit
-                          ? 'Path blocked'
-                          : 'One more try?',
-                      semanticsLabel: won
-                          ? 'Level complete!'
-                          : outcome.needsEdit
-                          ? 'Path blocked'
-                          : 'Level failed. One more try?',
+                      switch (outcome) {
+                        Outcome.escaped => 'Level complete!',
+                        Outcome.stalled => 'Path blocked',
+                        Outcome.loop || Outcome.extinguished => 'Level failed',
+                      },
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontFamily: displayFont,

@@ -92,6 +92,13 @@ void main() {
       run.advance();
     }
     expect(properties(run, pane), isNot(contains('Wet')));
+    // The film can fall away before the rising vapour reaches this cell.
+    while (pane.solid &&
+        run.outcome == null &&
+        !run.hasProperty(air, Property.wet)) {
+      run.advance();
+    }
+    expect(pane.solid, isTrue);
     expect(properties(run, air), startsWith('Wet'));
     expect(properties(run, run), contains('Evaporation'));
     while (run.outcome == null) {

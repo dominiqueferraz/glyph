@@ -6,7 +6,7 @@ Pip wants to get out. You decide what Pip should do whenever the right things co
 
 ![Pip passes a vent, heats water, melts glass and avoids a falling drop in The Siphon](../concepts/pip/sequence.png)
 
-*Early concept sequence for The Siphon. In the playable room, rock covers the vent. Try Transfer heat from Hot to Liquid, then Give heat to Meltable. Change the reach on either glyph to compare where the heat goes. Returning drops refill the pool as the molten pane drags Pip down and drains away.*
+*Early concept sequence for The Siphon. In the playable room, rock covers the vent. Try Transfer from Hot to Liquid, then Give to Meltable. Change the reach on either glyph to compare where the heat goes. Returning drops refill the pool as the molten pane drags Pip down and drains away.*
 
 ## Where to start
 

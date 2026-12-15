@@ -54,7 +54,7 @@ void main() {
           await draw(transferAhead[GlyphStroke.ahead]!);
           expect(find.text('Save'), findsOneWidget);
           await tap(find.byTooltip('Confirm spell'));
-          expect(find.text('Transfer heat · Hot → Liquid'), findsOneWidget);
+          expect(find.text('Transfer · Hot → Liquid'), findsOneWidget);
         }
 
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 4')));
@@ -144,7 +144,7 @@ void main() {
       for (final text in [
         'Assemble',
         'Action',
-        'Transfer heat',
+        'Transfer',
         'Reach',
         'Nearby',
         'Target',
@@ -192,8 +192,8 @@ void main() {
       for (final text in [
         'To Meltable',
         'Flammable',
-        'Transfer heat',
-        'Give heat',
+        'Transfer',
+        'Give',
       ]) {
         await tap(find.text(text));
       }
@@ -225,7 +225,7 @@ void main() {
       for (final text in [
         'Assemble',
         'Action',
-        'Give heat',
+        'Give',
         'Reach',
         'Nearby',
         'Target',
@@ -233,18 +233,18 @@ void main() {
       ]) {
         await tap(find.text(text));
       }
-      expect(find.text('Give heat'), findsOneWidget);
-      await tap(find.text('Give heat'));
+      expect(find.text('Give'), findsOneWidget);
+      await tap(find.text('Give'));
       for (final action in HeatAction.values) {
         expect(find.text(action.label), findsOneWidget);
       }
-      await tap(find.text('Transfer heat'));
+      await tap(find.text('Transfer'));
       expect(find.text('Source'), findsOneWidget);
       expect(find.text('To Liquid'), findsOneWidget);
       expect(find.text('Nearby'), findsOneWidget);
       await tap(find.byTooltip('Undo'));
-      expect(find.text('Give heat'), findsOneWidget);
-      for (final text in ['Liquid', 'Hot', 'Give heat', 'Take heat']) {
+      expect(find.text('Give'), findsOneWidget);
+      for (final text in ['Liquid', 'Hot', 'Give', 'Take']) {
         await tap(find.text(text));
       }
       await tap(find.byTooltip('Confirm spell'));
@@ -264,7 +264,7 @@ void main() {
         mark.parts,
       );
       await tap(edit);
-      for (final text in ['Take heat', 'Hot', 'Nearby']) {
+      for (final text in ['Take', 'Hot', 'Nearby']) {
         expect(find.text(text), findsOneWidget);
       }
     },
@@ -591,7 +591,7 @@ void main() {
       expect(pad, findsNothing);
       expect(find.text('Target'), findsOneWidget);
       await tap(find.text('Action'));
-      await tap(find.text('Give heat'));
+      await tap(find.text('Give'));
       await tap(find.text('Draw'));
       expect(lines(), all);
       await tap(find.byTooltip('Confirm spell'));
@@ -680,7 +680,7 @@ void main() {
         'Target',
         'Flammable',
         'Action',
-        'Give heat',
+        'Give',
         'Reach',
         'Nearby',
       ]) {

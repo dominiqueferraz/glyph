@@ -10,7 +10,7 @@
 
 ## What should change
 
-A player ought to be able to point at a promising passage, escape a different way and explain which cast turned Pip around. In a sweep of the ten present rooms, eight admitted at least one single repeating glyph. In The Cistern a single Give heat to Flammable Ahead finished with 50.6 of 56 heat. That leaves little reason to learn what the cistern does.
+A player ought to be able to point at a promising passage, escape a different way and explain which cast turned Pip around. In a sweep of the ten present rooms, eight admitted at least one single repeating glyph. In The Cistern a single Give to Flammable Ahead finished with 50.6 of 56 heat. That leaves little reason to learn what the cistern does.
 
 **Four slots after the opening tutorials.** Keep Kindling and Thin Glass focused on their one guided mark. Offer all four slots from 03 First Light, including 04 The Siphon, every room below and later teaching rooms. All four work with Draw and Assemble. Keep empty slots legal. Try each slot once per pass in left-to-right order. Show only the new gesture in a lesson. Let players replace the example, add any known rule or leave space unused. Check saved shorter programs with empty trailing slots.
 

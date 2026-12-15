@@ -282,7 +282,7 @@ void main() {
           isTrue,
         );
         expect(run.outcome, Outcome.escaped);
-        expect(run.heat, closeTo(22.92, .01));
+        expect(run.heat, closeTo(23.17, .01));
       },
     );
 
@@ -424,8 +424,8 @@ void main() {
             run.heat,
             closeTo(
               glass == Spell.nearby
-                  ? (split ? 8.75 : 9.47)
-                  : (split ? 22.20 : 22.92),
+                  ? (split ? 8.75 : 9.72)
+                  : (split ? 22.20 : 23.17),
               .01,
             ),
           );

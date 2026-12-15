@@ -14,7 +14,7 @@ In First Light and The Siphon, show the direction as soon as the player reverses
 
 **Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
 
-The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give heat**. It can be narrow, lean to either side or have an extra bend. A V means **Take heat**. A horizontal wave means **Transfer heat**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. A single arrow points along a fixed row, column or diagonal. For Transfer it points from the source to the target. For Give and Take it points from Pip to the selected cell. Draw the shaft and both wings in one stroke, returning to the tip between wings. The tip determines direction even when drawn in reverse. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer place two distinct signs side by side, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
+The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give**. It can be narrow, lean to either side or have an extra bend. A V means **Take**. A horizontal wave means **Transfer**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. A single arrow points along a fixed row, column or diagonal. For Transfer it points from the source to the target. For Give and Take it points from Pip to the selected cell. Draw the shaft and both wings in one stroke, returning to the tip between wings. The tip determines direction even when drawn in reverse. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer place two distinct signs side by side, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
 
 Allow small backtracks, off-centre Vs and small gaps where an outline closes. Leave a stroke plain if it fits two signs, a wave has no clear axis or an arrow points midway between two directions. The room and the other strokes never break a tie.
 
@@ -49,7 +49,7 @@ The vertical wave and valley are complementary. Pip pays for heating and receive
 | Inner | Middle | Outer | Result |
 |---|---|---|---|
 | Wave | Drop | Ring | Share heat among nearby liquid cells. |
-| Valley | Drop | Ring | Draw heat from visible liquid cells in the 3×3 square until Pip is full. |
+| Valley | Drop | Ring | Draw heat from liquid cells in the 3×3 square until Pip is full. |
 | Wave | Diamond | Ring | Share heat among nearby meltable solids. |
 | Wave | Diamond with a split | Arch | Heat a brittle solid blocking the route. |
 | Wave | Three peaks | Arch | Heat the first flammable obstruction ahead. |
@@ -109,7 +109,7 @@ These diagrams spell the outlines out in words for legibility. On the phone, eac
 | Only a vent is near | Pip charges and can carry heat away. | The pair skips because no recipient matches. |
 | Only a liquid is near | Pip can spend its own heat, down to extinction. | The pair skips because no donor matches. |
 | Both stay near for one second, Pip starts half full, draw first | Five draws and five gives. The pool receives 20 and Pip’s heat stays level. | Five pulses pass 20 directly. Pip's core is unchanged by the spell. |
-| A wall comes between Pip and the vent | Stored energy is still available for the next instruction. | The active channel breaks. Any undelivered heat stays at the source. |
+| The vent moves out of range | Stored energy is still available for the next instruction. | The active channel breaks. Any undelivered heat stays at the source. |
 | Pip's core is already full | Drawing skips. Giving may create room for the next draw. | The channel still works because it needs no storage. |
 
 The one-second comparison assumes uninterrupted full pulses, a sufficiently large pool and donor, and no passive exchanges. A nearby drip could still cool Pip during either program.
@@ -128,9 +128,9 @@ Each pass runs left to right. Each successful mark lights up in the [compact pho
 
 ### Choosing reach in The Siphon
 
-Draw a horizontal wave above a triangle on the left and a drop on the right for **Transfer heat · Hot → Liquid**. Draw a vertical wave inside a diamond for **Give heat · Meltable**. Pip pays for the glass.
+Draw a horizontal wave above a triangle on the left and a drop on the right for **Transfer · Hot → Liquid**. Draw a vertical wave inside a diamond for **Give · Meltable**. Pip pays for the glass.
 
-Try an arch or a circle on each mark. The arch selects the next obstruction. The circle shares the pulse across matching neighbours. Transfer needs a visible source within three cells for Ahead or an arrow, or in Pip’s 3×3 for Nearby. The lava is in range at the pool. At the glass it is too far away, so Pip supplies the heat.
+Try an arch or a circle on each mark. The arch selects the next obstruction. The circle shares the pulse across matching neighbours. Transfer needs a source within three cells for Ahead or an arrow, or in Pip’s 3×3 for Nearby. The lava is in range at the pool. At the glass it is too far away, so Pip supplies the heat.
 
 ### Later study · The Siphon as three marks
 

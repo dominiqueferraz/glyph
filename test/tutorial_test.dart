@@ -64,7 +64,7 @@ void main() {
       await tap(find.byTooltip('Undo'));
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(find.text('Assemble'));
-      for (final choice in ['Give heat', target.label, 'Ahead']) {
+      for (final choice in ['Give', target.label, 'Ahead']) {
         prompt('Choose $choice');
         await tap(find.text(choice));
       }
@@ -72,7 +72,7 @@ void main() {
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(find.text('Assemble'));
       await tap(find.byTooltip('Erase glyph'));
-      prompt('Choose Give heat');
+      prompt('Choose Give');
       await tap(find.byTooltip('Undo'));
       expect(
         prompt('Save').right,
@@ -156,7 +156,7 @@ void main() {
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
     expect(find.text('Draw a horizontal wave'), findsOneWidget);
     await tap(find.text('Assemble'));
-    for (final choice in ['Transfer heat', 'Hot', 'Liquid', 'Ahead']) {
+    for (final choice in ['Transfer', 'Hot', 'Liquid', 'Ahead']) {
       expect(find.text('Choose $choice'), findsOneWidget);
       await tap(find.text(choice));
     }
@@ -168,7 +168,7 @@ void main() {
     await tap(find.text('Assemble'));
     for (final choice in [
       'Action',
-      'Give heat',
+      'Give',
       'Target',
       'Meltable',
       'Reach',
@@ -195,7 +195,7 @@ void main() {
     for (final label in [
       'Assemble',
       'Action',
-      'Transfer heat',
+      'Transfer',
       'Source',
       'Liquid',
       'Target',
@@ -222,7 +222,7 @@ void main() {
     }
     await tap(find.byTooltip('Confirm spell'));
     expect(find.text('Add a second glyph'), findsOneWidget);
-    expect(find.text('Give heat · Meltable'), findsOneWidget);
+    expect(find.text('Give · Meltable'), findsOneWidget);
   }, variant: TargetPlatformVariant.mobile());
 
   test('a reversed transfer or taking water cannot satisfy the lesson', () {

@@ -69,17 +69,17 @@ void main() {
       await tick();
     }
     expect(run.evaporationHeat, greaterThan(0));
-    for (int i = 0; i < 3; i++) {
+    final air = (column: pane.column, row: pane.row + 1);
+    while (pane.solid &&
+        run.outcome == null &&
+        !run.hasProperty(air, Property.wet)) {
       await tick();
     }
-    await tapCell(pane.column - 1, pane.row + 1);
+    expect(pane.solid, isTrue);
+    await tapCell(air.column, air.row);
     expect(find.textContaining('Wet   ·   Vapour'), findsOneWidget);
     await capture('air');
-    while (run.hasProperty((
-          column: pane.column - 1,
-          row: pane.row + 1,
-        ), Property.wet) &&
-        run.outcome == null) {
+    while (run.hasProperty(air, Property.wet) && run.outcome == null) {
       await tick();
     }
     expect(find.textContaining('Dry   ·   Vapour'), findsOneWidget);

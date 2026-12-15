@@ -6,21 +6,21 @@
 
 Open **Kindling** from Home. One timber blocks the light. Tap **+** to open a blank sheet. Draw a vertical wave to send heat from Pip. Lift your finger, draw three connected peaks for flammable material, then add an arch to aim ahead. Read the combined instruction, save with the check mark and release Pip. Watch each pulse add 4 heat until the timber catches at 12.
 
-In **Thin Glass**, draw all three parts again. Keep Give heat and Ahead, but replace the peaks with a diamond to select meltable material. Watch the pane soften and pull Pip down as it falls. Both **Draw** and **Assemble** start empty.
+In **Thin Glass**, draw all three parts again. Keep Give and Ahead, but replace the peaks with a diamond to select meltable material. Watch the pane soften and pull Pip down as it falls. Both **Draw** and **Assemble** start empty.
 
 ## Drawing heat from another cell
 
 Choose **First Light** from Home. The room opens on a cream shaft cut through dark stone. A small flame floats near the bottom. Its eyes follow the light above three heavy pieces of timber.
 
-To see why the Kindling glyph fails here, tap any of the four empty slots. Unused slots are skipped. Draw a vertical wave for **Give heat**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give heat**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
+To see why the Kindling glyph fails here, tap any of the four empty slots. Unused slots are skipped. Draw a vertical wave for **Give**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
 
-Pip climbs toward the middle timber. The glyph and the block flash together. At the third pulse, Pip goes out. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
+The game shows **Level failed** as soon as it predicts that Pip would run out of heat on the third pulse. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
 
-Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer heat** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Pip down before it parts around the flame. Pip climbs through the gap with all 10 heat.
+Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Pip down before it parts around the flame. Pip climbs through the gap with all 10 heat.
 
-Replace the arch with ↑. Each well can now heat the timber directly above that well. Pip can stay between them. Draw from the tail to the tip and trace both wings, returning to the tip between them. The neighbouring cell counts as 1 in all eight directions. Give and Take reach that cell. Transfer can start earlier, as soon as Pip sees an aligned source and target within three cells each.
+Replace the arch with ↑. Each well can now heat the timber directly above that well. Pip can stay between them. Draw from the tail to the tip and trace both wings, returning to the tip between them. The neighbouring cell counts as 1 in all eight directions. Give and Take reach that cell. Transfer can start earlier, as soon as both aligned cells are within three steps of Pip, even across a wall.
 
-Replace the arrow with a circle and play again. Once Pip reaches the row below the gate, both lava wells and all three timbers fit inside the visible 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
+Replace the arrow with a circle and play again. Once Pip reaches the row below the gate, both lava wells and all three timbers fit inside Pip’s 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
 
 Turn on **Glyph lines** to see which squares qualify. Follow the glowing borders as each pulse lands.
 
@@ -58,11 +58,11 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 
 | Situation | Player sees | Recovery |
 |---|---|---|
-| Core energy reaches zero | The last glow fades. The final heat transfer or contact remains marked. | Retry, or rewind once available. |
+| Pip would run out of heat | **Level failed** explains heat exhaustion as soon as the simulation confirms it. | Retry, or rewind once available. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
 | No route can open or the room stops changing | Pip stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
-| The same state recurs after motion or other changes | The attempt ends with a loop. | Edit the glyph or return to Levels. |
+| The same state recurs after motion or other changes | **Level failed** explains that the glyphs would trap Pip in a loop. | Edit the glyph or return to Levels. |
 | The player backgrounds the app | The world stops immediately. | Return paused with the same program and state. |
 
 Check the entire room after every simulation step. A repeat at the same point in the schedule means the attempt cannot progress on its own. Compare the exact values driving play. A warming surface, a falling grain or recovering heat can keep the room changing even when Pip holds still. Pauses and display animation never count towards failure.

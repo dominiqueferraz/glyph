@@ -244,7 +244,7 @@ void main() {
       );
     }
   });
-  test('the segment to the nearest face must not cross stone', () {
+  test('a glyph still senses the water as its surface falls behind stone', () {
     int cost(int latent) {
       final water = Body(2, 2, property: Property.liquid, heatLimit: 16)
         ..received = latent;
@@ -258,8 +258,8 @@ void main() {
       return a.pulseCost;
     }
 
-    expect(cost(480), 0);
-    expect(cost(420), 0);
+    expect(cost(480), 4 * quanta);
+    expect(cost(420), 4 * quanta);
   });
   test('a wide liquid should be in Nearby reach from either end', () {
     int cost(double x) {

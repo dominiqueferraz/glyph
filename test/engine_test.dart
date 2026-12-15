@@ -268,26 +268,29 @@ void main() {
     },
   );
 
-  test('Nearby checks sight and stops when the only local donor runs dry', () {
+  test('Nearby shares through corners until the local donor runs dry', () {
     final target = Body(2, 1, property: Property.liquid, heatLimit: 20);
-    final hidden = Body(0, 0, property: Property.liquid, heatLimit: 20);
+    final diagonal = Body(0, 0, property: Property.liquid, heatLimit: 20);
     final far = HeatSource(2, 3, supply: 9);
     final near = HeatSource(0, 2, supply: 3);
-    final run = fixture([target, hidden], [transfer], sources: [far, near]);
+    final run = fixture([target, diagonal], [transfer], sources: [far, near]);
     run.walls[1][0] = true;
     run.walls[0][1] = true;
     beat(run);
     expect(run.casts.single.donor, near);
-    expect(run.casts.single.transfers, {target: 3 * quanta});
+    expect(run.casts.single.transfers, {
+      target: 3 * quanta ~/ 2,
+      diagonal: 3 * quanta ~/ 2,
+    });
     expect(far.remaining, 9 * quanta);
     beat(run);
     expect(run.casts, isEmpty);
     expect(far.supplied, 0);
     expect(near.remaining, 0);
-    expect(hidden.received, 0);
+    expect(diagonal.received, 3 * quanta ~/ 2);
   });
 
-  test('Nearby waits until Pip can see both ends in one square', () {
+  test('Nearby waits until both ends are in Pip’s square', () {
     final gate = Body(1, 0, property: Property.meltable, heatLimit: 8);
     final lava = HeatSource(0, 2, supply: 12);
     final run = fixture(

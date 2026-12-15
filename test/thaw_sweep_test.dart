@@ -17,7 +17,7 @@ void main() {
                   reach: reach,
                 )),
               ]);
-              while (a.outcome == null && a.step < HeatEngine.hz * 90) {
+              while (a.outcome == null && a.step < forecastSteps) {
                 a.advance();
                 if (a.step % HeatEngine.beat == 0) {
                   expect(
@@ -28,9 +28,14 @@ void main() {
                 }
               }
               expect(a.outcome, isNotNull, reason: a.marks.first.label);
+              final throughWater =
+                  level == Level.frozenSill &&
+                  source == Property.hot &&
+                  target == Property.liquid &&
+                  (reach == Spell.downRight || reach == Spell.nearby);
               expect(
                 a.outcome,
-                isNot(Outcome.escaped),
+                throughWater ? Outcome.escaped : isNot(Outcome.escaped),
                 reason: a.marks.first.label,
               );
             }

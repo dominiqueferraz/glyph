@@ -32,7 +32,7 @@ void main() {
       HeatAction action,
       int distance, {
       int sourceDistance = 3,
-      bool sealedCorner = false,
+      bool sharedCorner = false,
       bool wall = false,
       bool second = false,
     }) {
@@ -44,7 +44,7 @@ void main() {
       )..received = 6 * quanta;
       final walls = List.generate(9, (_) => List.filled(9, false));
       if (wall) walls[4 + dy][4 + dx] = true;
-      if (sealedCorner) {
+      if (sharedCorner) {
         walls[4 + distance * dy][4 + (distance - 1) * dx] = true;
         walls[4 + (distance - 1) * dy][4 + distance * dx] = true;
       }
@@ -145,12 +145,14 @@ void main() {
         expect(run.casts.single.donor, same(run.sources.single));
         expect(cast(move, 4).casts, isEmpty);
         expect(cast(move, 1, sourceDistance: 4).casts, isEmpty);
-        expect(cast(move, 3, wall: true).casts, isEmpty);
+        expect(cast(move, 3, wall: true).casts, hasLength(1));
         final two = cast(move, 1, second: true);
         expect(two.casts.single.transfers.keys.single, same(two.bodies.last));
         if (dx != 0 && dy != 0) {
-          expect(cast(move, 1, sealedCorner: true).casts, isEmpty);
-          expect(cast(move, 3, sealedCorner: true).casts, isEmpty);
+          expect(cast(move, 3, sharedCorner: true).casts, hasLength(1));
+          for (final action in HeatAction.values) {
+            expect(cast(action, 1, sharedCorner: true).casts, hasLength(1));
+          }
         }
       },
     );
@@ -299,7 +301,7 @@ void main() {
     expect(cold.received, 0);
   });
 
-  test('Neither reach can draw from the pool or lava at the glass', () {
+  test('Ahead reaches lava through rock before Pip climbs out of range', () {
     for (final water in [Spell.ahead, Spell.nearby]) {
       for (final glass in [Spell.ahead, Spell.nearby]) {
         final marks = [
@@ -328,9 +330,15 @@ void main() {
           }
           expect(run.outcome, Outcome.stalled);
           expect(run.stallReason, StallReason.outOfReach);
-          expect(donors, isEmpty);
-          expect(run.sources.every((s) => s.supplied == 0), isTrue);
-          expect(run.panes.every((p) => p.received == 0), isTrue);
+          if (glass == Spell.ahead) {
+            expect(donors, {run.sources.last, run.panes.first});
+            expect(run.sources.last.supplied, 20 * quanta);
+            expect(run.panes.last.received, 20 * quanta);
+          } else {
+            expect(donors, isEmpty);
+            expect(run.sources.every((s) => s.supplied == 0), isTrue);
+            expect(run.panes.every((p) => p.received == 0), isTrue);
+          }
         }
       }
     }
@@ -338,7 +346,7 @@ void main() {
 
   for (final reach in [Spell.ahead, Spell.nearby]) {
     test(
-      '${reach.name} skips a distant or hidden donor and lets the next glyph fire',
+      '${reach.name} skips a distant donor and lets the next glyph fire',
       () {
         final move = Rule(
           Property.meltable,
@@ -347,18 +355,10 @@ void main() {
           source: Property.hot,
         );
         const give = Rule(Property.meltable, Spell.ahead);
-        for (final (x, y) in [
-          (2 + move.range, 1),
-          (1, 2 + move.range),
-          (0, 2),
-        ]) {
+        for (final (x, y) in [(2 + move.range, 1), (1, 2 + move.range)]) {
           final lava = HeatSource(x, y, supply: 8);
           final glass = Body(1, 0, property: Property.meltable, heatLimit: 16);
           final run = scene([move, give], bodies: [glass], lava: [lava]);
-          if (x == 0) {
-            run.walls[1][0] = true;
-            run.walls[2][1] = true;
-          }
           beat(run);
           expect(run.casts.single.rule, same(give));
           expect(run.casts.single.donor, isNull);
@@ -420,7 +420,7 @@ void main() {
     expect(run.casts, isEmpty);
   });
 
-  test('Take waits for the next barrier to enter the visible 3 × 3', () {
+  test('Take waits for the next barrier to enter Pip’s 3 × 3', () {
     final glass = Body(1, 0, property: Property.meltable, heatLimit: 16)
       ..received = 5 * quanta;
     final run = scene(

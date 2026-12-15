@@ -466,21 +466,15 @@ class HeatEngine {
       _legs.skip(_leg).map((l) => l.barrier).whereType<Body>().firstOrNull;
   bool get clear => obstacle == null && (_legs.isNotEmpty || y < 1);
 
-  // Intersect the open ray with cell interiors. Grazing a single corner
+  // Ambient warmth needs an open ray. Grazing a single corner
   // is legal, but the diagonal between two closed faces is sealed.
-  bool _visible(double tx, double ty, [ThermalCell? endpoint]) {
+  bool _visible(double tx, double ty, Body? endpoint) {
     bool blocked(int col, int row) =>
         row >= 0 &&
         row < walls.length &&
         col >= 0 &&
         col < walls[row].length &&
-        // The occupied grid row can begin above the actual surface of
-        // falling lava. Its own occupancy must not hide that surface.
-        (walls[row][col] &&
-                !(endpoint is HeatSource &&
-                    endpoint.isLava &&
-                    endpoint.column == col &&
-                    endpoint.row == row) ||
+        (walls[row][col] ||
             bodies.any(
               (b) =>
                   b != endpoint &&
@@ -539,23 +533,18 @@ class HeatEngine {
         : y.clamp(cell.top, cell.bottom).toDouble(),
   );
 
-  // The first neighbour is step one, even if it is empty. Sight uses the
-  // exposed face, but moving inside a square never changes the cell count.
+  // Glyphs sense through walls. Count from Pip’s cell to each endpoint
+  // independently, including empty cells and the first neighbour.
   bool _inNeighbourhood(ThermalCell cell, int col, int row, int range) =>
       cell.column <= col + range &&
       cell.column + cell.width > col - range &&
       (cell.row - row).abs() <= range;
 
-  bool _inSight(ThermalCell cell, int range) {
-    if (!_inNeighbourhood(cell, x.floor(), y.floor(), range)) return false;
-    final (tx, ty) = _face(cell);
-    return _visible(tx, ty, cell);
-  }
+  bool _inRange(ThermalCell cell, int range) =>
+      _inNeighbourhood(cell, x.floor(), y.floor(), range);
 
-  // Sight and range are always measured from Pip, even for a transfer
-  // whose arrow runs between two cells on the same side of Pip.
   Iterable<ThermalCell> _sourcesInReach(Rule rule) =>
-      _cells.where((cell) => _inSight(cell, rule.range));
+      _cells.where((cell) => _inRange(cell, rule.range));
 
   ({ThermalCell donor, ThermalCell? aimed})? _nearestSource(
     Rule rule,
@@ -602,7 +591,7 @@ class HeatEngine {
   Iterable<ThermalCell> _within(Rule rule) sync* {
     if (rule.reach == Spell.empty) return;
     if (rule.reach == Spell.nearby || rule.aimedTransfer) {
-      yield* _cells.where((cell) => _inSight(cell, rule.range));
+      yield* _cells.where((cell) => _inRange(cell, rule.range));
       return;
     }
     final direction = rule.reach.direction;
@@ -613,8 +602,7 @@ class HeatEngine {
         for (final cell in _cells) {
           if (cell.row == row &&
               cell.column <= col &&
-              col < cell.column + cell.width &&
-              _inSight(cell, rule.range)) {
+              col < cell.column + cell.width) {
             yield cell;
           }
         }
@@ -623,7 +611,7 @@ class HeatEngine {
     }
     final first = obstacle;
     if (first == null) return;
-    if (_inSight(first, rule.range)) yield first;
+    if (_inRange(first, rule.range)) yield first;
     if (!first.boiled) return;
     final rest = first.basin.where((cell) => cell != first).toList()
       ..sort((a, b) {
@@ -632,7 +620,7 @@ class HeatEngine {
         );
         return d != 0 ? d : a.column.compareTo(b.column);
       });
-    yield* rest.where((cell) => _inSight(cell, rule.range));
+    yield* rest.where((cell) => _inRange(cell, rule.range));
   }
 
   List<ThermalCell> _matches(Rule rule) {

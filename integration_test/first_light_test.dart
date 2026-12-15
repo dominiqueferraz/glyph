@@ -128,7 +128,7 @@ void main() {
     expect(room().spell, Spell.empty);
     await capture('empty');
     await tap(find.text('Assemble'));
-    await tap(find.text('Give heat'));
+    await tap(find.text('Give'));
     await capture('strokes');
     await tap(find.text('Flammable'));
     checkEditor();
@@ -138,21 +138,14 @@ void main() {
     await capture('shared');
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));
-    await until(710);
-    expect(find.text('−4'), findsNothing);
-    expect(tester.getSize(flame), fullSize);
-    expect(
-      tester.getTopLeft(flame).dy,
-      greaterThan(
-        tester.getBottomLeft(find.bySemanticsLabel('Middle timber')).dy,
-      ),
-    );
-    await capture('casting');
-    await until(900);
+    await until(2 * HeatEngine.hz);
+    expect(room().step, lessThan(2 * HeatEngine.hz));
+    expect(room().heat, 10);
     expect(room().outcome, Outcome.extinguished);
     expect(tester.getRect(find.byType(Chamber)), frame);
     await tester.pumpAndSettle();
-    expect(find.text('One more try?'), findsOneWidget);
+    expect(find.text('Level failed'), findsOneWidget);
+    expect(find.textContaining('would run out of heat'), findsOneWidget);
     await capture('loss');
     await tap(find.byTooltip('Close'));
     await capture('spent');
@@ -161,7 +154,7 @@ void main() {
     await tap(slot);
     await tap(find.text('Nearby'));
     await tap(find.text('Ahead'));
-    for (final label in ['Give heat', 'Transfer heat', 'Hot']) {
+    for (final label in ['Give', 'Transfer', 'Hot']) {
       await tap(find.text(label));
     }
     await tap(find.byTooltip('Confirm spell'));
@@ -304,7 +297,7 @@ void main() {
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     for (final label in [
       'Assemble',
-      'Transfer heat',
+      'Transfer',
       'Hot',
       'Flammable',
       'Nearby',
@@ -381,7 +374,7 @@ void main() {
     await tap(slot);
     await tap(find.text('Assemble'));
     await capture('assemble-actions');
-    await tap(find.text('Transfer heat'));
+    await tap(find.text('Transfer'));
     await capture('assemble-source');
     await tap(find.text('Hot'));
     await capture('assemble-target');

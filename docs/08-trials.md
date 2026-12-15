@@ -12,13 +12,13 @@ Card 1 and The Thaw cover the playable rooms. Cards 2–8 are for proposed build
 
 **First pass, about two minutes.** In First Light, release Pip without a rule. Check that the result explains what is missing immediately. Choose **Edit glyph**. Try the Kindling glyph. Can you open a gap while keeping Pip at full heat? Watch which well cools. Change only the reach and compare. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
 
-**Second pass with the inspector.** Choose **Give heat** and then **Liquid**. Check that the action stays selected. Switch to **Transfer heat** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give heat · Meltable** in another slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Pip see a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give heat to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
+**Second pass with the inspector.** Choose **Give** and then **Liquid**. Check that the action stays selected. Switch to **Transfer** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give · Meltable** in another slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Pip sense a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
 
 - Before release, which piece do you think will change first?
 - Can you tell where the energy went and what happened to the remains?
 - Would you try The Siphon again after the first escape?
 
-Now swap who pays. Give heat to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Pip see a source inside the 3×3 or within three steps? Try a diagonal arrow and count the empty cells from Pip.
+Now swap who pays. Give to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Pip sense a source inside the 3×3 or within three steps? Try a diagonal arrow and count the empty cells from Pip.
 
 On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air beside it and follow **Wet** until the vapour escapes. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
 
@@ -34,7 +34,7 @@ To review a contact, tap the **Settings** gear at the left of the bottom bar and
 
 Try the rooms in pairs. Predict the first recipient and the route before releasing Pip. On a retry, change one part of the glyph and watch the same square.
 
-- **05–06** When does the diamond stop matching ice? What else was in reach?
+- **05–06** Can a single ↘ or Nearby transfer melt ice by heating water beyond a wall? When does the diamond stop matching ice? What else was in reach?
 - **07–08** Which piece of iron supplied the heat? Was it already hot at release?
 - **09–10** Where did the glyph act, and how far did the fire travel on its own?
 - **11–12** Where did the water go? What happened to the first heat the moss received?

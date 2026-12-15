@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart' show compute, debugPrint;
+
 import 'containment.dart';
 import 'engine.dart';
 import 'inscription.dart';
 
 export 'engine.dart';
 export 'inscription.dart';
+
+part 'forecast.dart';
 
 enum Level {
   kindling('Kindling', 24, [
@@ -182,9 +186,9 @@ extension PropertyLabel on Property {
 
 extension ActionLabel on HeatAction {
   String get label => switch (this) {
-    HeatAction.give => 'Give heat',
-    HeatAction.take => 'Take heat',
-    HeatAction.transfer => 'Transfer heat',
+    HeatAction.give => 'Give',
+    HeatAction.take => 'Take',
+    HeatAction.transfer => 'Transfer',
   };
 }
 
@@ -362,6 +366,21 @@ class Attempt extends HeatEngine {
   }
 
   final Level level;
+  // An edit creates a new attempt. Pausing and resuming the same timeline
+  // can reuse the pending or completed forecast.
+  late final Future<FailureForecast?> forecast = _forecast(this);
+  Property? _forecastProperty;
+  Property? get blockedProperty => _forecastProperty ?? blockedBy?.property;
+
+  // A barrier can thaw before the predicted failure. Preserve its future
+  // property for the explanation without changing the material on screen.
+  void stopAtForecast(FailureForecast result) {
+    outcome = result.outcome;
+    stallReason = result.reason;
+    if (result.barrier case final index?) blockedBy = bodies[index];
+    _forecastProperty = result.property;
+  }
+
   final Map<Body, Appearance> art;
   List<String> get grid => level.grid;
   final List<Inscription> marks;

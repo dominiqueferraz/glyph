@@ -509,7 +509,7 @@ class _EditorState extends State<Editor> {
           'Aim ${draft.reach!.reachLabel.toLowerCase()}',
           detail: switch (draft.action) {
             HeatAction.transfer =>
-              'Point from source to target. Pip must see both.',
+              'Aim from source to target, even through walls.',
             null => 'The arrow stays fixed when Pip turns.',
             _ => 'Only the neighbouring cell counts.',
           },
@@ -530,10 +530,10 @@ class _EditorState extends State<Editor> {
             : 'Draw a horizontal wave',
         suggested.label,
         suggested == HeatAction.give
-            ? 'Action · Give heat from Pip’s flame.'
+            ? 'Give · Pip supplies the heat.'
             : drawing
             ? 'Four strokes in one slot. Lift after each.'
-            : 'Action · Transfer heat between cells.',
+            : 'Transfer · Move heat between cells.',
         Mark(
           Spell.ahead,
           parts: (action: suggested, source: null, target: null, reach: null),
@@ -768,7 +768,7 @@ class _EditorState extends State<Editor> {
               HeatAction.give => 'Send heat from Pip to the target',
               HeatAction.take => 'Draw heat into Pip from an adjacent cell',
               HeatAction.transfer =>
-                'Move heat between two cells visible to Pip',
+                'Move heat between cells, even through walls',
             },
             guide: nextCue == _Cue.action && action == suggested,
             selected: draft.action == action,
@@ -809,7 +809,7 @@ class _EditorState extends State<Editor> {
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
             detail: switch ((reach, draft.action)) {
-              (Spell.nearby, _) => 'Share · visible 3 × 3',
+              (Spell.nearby, _) => 'Share · Pip’s 3 × 3',
               (_, HeatAction.transfer) => 'Next barrier · 3 cells',
               (_, null) => 'Next barrier',
               _ => 'Next barrier · adjacent',

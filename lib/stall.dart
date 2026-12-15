@@ -2,8 +2,8 @@ part of 'engine.dart';
 
 enum StallReason { empty, noMatch, noSource, outOfReach, noHeat, noProgress }
 
-// Overestimate possible progress. Ignore sight lines, available quantities
-// and slot order, so a delayed or indirect solution is never ruled out.
+// Overestimate possible progress. Ignore available quantities and slot
+// order, so a delayed or indirect solution is never ruled out.
 extension _Stalls on HeatEngine {
   bool get _movingMaterial =>
       particles.isNotEmpty ||

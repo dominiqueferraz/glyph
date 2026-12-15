@@ -29,7 +29,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 1. Release Pip with no mark in First Light. Check that the game explains the blocked timber and offers an edit before Pip moves.
 2. Try the Kindling glyph with Ahead and Nearby. Check that Pip runs out of heat each time. Transfer from Hot with Ahead and follow one grain from the burning timber to its resting place. Change only the reach and check that Nearby draws from both wells in turn.
-3. In The Siphon, compare the four Ahead and Nearby combinations for Hot → Liquid and Give heat to Meltable. Check that reversing the payments stalls when the glass is out of range of every heat source. Record the waterline, actual donors, remaining reserves, panes left standing and heat at escape.
+3. In The Siphon, compare the four Ahead and Nearby combinations for Hot → Liquid and Give to Meltable. Check that reversing the payments stalls when the glass is out of range of every heat source. Record the waterline, actual donors, remaining reserves, panes left standing and heat at escape.
 4. Check the two input methods with the same intended rule. Retry it, change one part and reopen the other room. Confirm each room keeps its own attempt for the session.
 
 **Evidence.** The [First Light playthrough](../integration_test/first_light_test.dart) covers a stall, extinction, a focused escape, ash contact and a full gate burn. The [Siphon playthrough](../integration_test/siphon_test.dart) compares Ahead and Nearby on the water and glass. The [heat action tests](../test/heat_action_test.dart) check each direction and both endpoints at the edge of range. The [room tests](../test/shaft_test.dart) check geometry and outcomes.

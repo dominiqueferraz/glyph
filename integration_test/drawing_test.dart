@@ -339,7 +339,7 @@ void main() {
     expect(find.byType(DrawingPad), findsNothing);
     expect(find.text('Target'), findsOneWidget);
     await tap(find.text('Action'));
-    await tap(find.text('Give heat'));
+    await tap(find.text('Give'));
     await tap(find.text('Target'));
     await capture('assembled');
     await tap(find.text('Draw'));
@@ -366,6 +366,14 @@ void main() {
     await tap(find.byTooltip('Confirm spell'));
     expect(room().attempt.spell, Spell.ahead);
     expect(ink(slot).highlight, 0);
+    // Keep the handwritten Give alive for consecutive pulses. Without
+    // replenishment the forecast ends the attempt before the first hit.
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
+    await tap(find.text('Assemble'));
+    await tap(find.text('Take'));
+    await tap(find.text('Hot'));
+    await tap(find.bySemanticsLabel('Down right'));
+    await tap(find.byTooltip('Confirm spell'));
     for (final speed in ['1×', '2×', '4×', '¼×']) {
       await tap(find.text(speed));
     }
@@ -384,9 +392,9 @@ void main() {
       expect(room().highlight, greaterThan(0));
       expect(ink(slot).highlight, room().highlight);
       final run = room().attempt;
-      expect(run.casts.single.transfers.keys, [run.fuel[1]]);
+      expect(run.casts.first.transfers.keys, [run.fuel[1]]);
       final middle = run.fuel[1];
-      expect(run.casts.single.transfers[middle], 4 * quanta);
+      expect(run.casts.first.transfers[middle], 4 * quanta);
       expect(middle.received - middle.conducted, hit * 4 * quanta);
       expect(
         run.fuel.fold<int>(0, (sum, b) => sum + b.received),
@@ -408,8 +416,7 @@ void main() {
     expect(ink(slot).highlight, 0);
     await tester.tap(find.byTooltip('Resume'));
     await tester.pumpAndSettle();
-    expect(room().attempt.outcome, Outcome.extinguished);
-    expect(room().attempt.step, 744);
-    expect(room().attempt.sources.every((s) => s.supplied == 0), isTrue);
+    expect(room().attempt.outcome, Outcome.escaped);
+    expect(room().attempt.sources.last.supplied, greaterThan(0));
   });
 }

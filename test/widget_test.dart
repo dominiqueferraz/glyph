@@ -48,7 +48,7 @@ Future<void> open(
     await tester.pumpAndSettle();
     for (final label in [
       'Assemble',
-      if (transfer) ...['Transfer heat', 'Hot'] else 'Give heat',
+      if (transfer) ...['Transfer', 'Hot'] else 'Give',
       'Flammable',
       'Ahead',
     ]) {
@@ -113,7 +113,7 @@ void main() {
 
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     await tap(find.text('Assemble'));
-    await tap(find.text('Transfer heat'));
+    await tap(find.text('Transfer'));
     await tap(find.text('Hot'));
     expect(find.text('From Hot'), findsOneWidget);
     await tap(find.text('From Hot'));
@@ -162,8 +162,8 @@ void main() {
     expect(find.text('3 cells'), findsOneWidget);
     expect(find.text('Back'), findsNothing);
     await tap(find.bySemanticsLabel('Down left'));
-    await tap(find.text('Transfer heat'));
-    await tap(find.text('Take heat'));
+    await tap(find.text('Transfer'));
+    await tap(find.text('Take'));
     await tap(find.text('Down left'));
     expect(find.text('1 cell'), findsOneWidget);
     await tap(find.bySemanticsLabel('Up right'));
@@ -196,7 +196,7 @@ void main() {
     for (final label in [
       'Assemble',
       'Action',
-      'Give heat',
+      'Give',
       'Target',
       'Liquid',
       'Reach',
@@ -273,7 +273,7 @@ void main() {
       'Target',
       'Liquid',
       'Action',
-      'Transfer heat',
+      'Transfer',
       'Source',
       'Hot',
       'Reach',
@@ -1139,12 +1139,12 @@ void main() {
       expect((tester.getCenter(pip) - start).distance, lessThan(.01));
       for (final taps in [
         <String>[],
-        ['Assemble', 'Action', 'Give heat'],
+        ['Assemble', 'Action', 'Give'],
         ['Assemble', 'Reach'],
         [
           'Assemble',
           'Action',
-          'Give heat',
+          'Give',
           'Target',
           level == Level.siphon ? 'Liquid' : 'Flammable',
           'Reach',
@@ -1263,7 +1263,7 @@ void main() {
         find.text('Target'),
         find.text('Flammable'),
         find.text('Action'),
-        find.text('Give heat'),
+        find.text('Give'),
         find.byTooltip('Erase glyph'),
       ]) {
         await tester.tap(control);
@@ -1300,7 +1300,7 @@ void main() {
       expect(tester.getRect(find.byType(Chamber)), frame);
       expect(game(tester).outcome, Outcome.extinguished);
       await tester.pumpAndSettle();
-      expect(find.text('One more try?'), findsOneWidget);
+      expect(find.text('Level failed'), findsOneWidget);
       expect(
         find.textContaining('Try transferring heat from lava'),
         findsOneWidget,
@@ -1316,7 +1316,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ahead'));
       await tester.pumpAndSettle();
-      for (final label in ['Give heat', 'Transfer heat', 'Hot']) {
+      for (final label in ['Give', 'Transfer', 'Hot']) {
         await tester.ensureVisible(find.text(label));
         await tester.pumpAndSettle();
         await tester.tap(find.text(label));

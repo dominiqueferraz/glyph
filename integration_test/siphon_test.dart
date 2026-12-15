@@ -50,7 +50,7 @@ void main() {
       );
       if (previous == null) {
         await tap(find.text('Assemble'));
-        await tap(find.text(label == 'Liquid' ? 'Transfer heat' : 'Give heat'));
+        await tap(find.text(label == 'Liquid' ? 'Transfer' : 'Give'));
         if (label == 'Liquid') {
           await tap(find.text('Hot'));
         }
@@ -103,7 +103,7 @@ void main() {
     expect(chamber().showTargets, isFalse);
     final steam = run().mist.firstWhere((p) => p.evaporation != null);
     expect(run().panes.last.solid, isTrue);
-    expect(steam.y, steam.evaporation!.y);
+    expect(steam.y, lessThan(steam.evaporation!.y));
     expect(
       run().mist.where(
         (p) => p.phase == Phase.bead && p.x.floor() == run().panes.last.column,
@@ -131,7 +131,7 @@ void main() {
       isTrue,
     );
     await capture('slag-steam');
-    await until(3001);
+    await until(2900);
     expect(neighbour.received, initial);
     expect(neighbour.softnessAt(1), 0);
     expect(neighbour.solid, isTrue);
@@ -146,7 +146,7 @@ void main() {
     await compose('Meltable', 'Nearby', 'Ahead');
     await tester.tap(find.byTooltip('Release Pip'));
     await finish(Outcome.escaped);
-    expect(run().heat, closeTo(9.47, .01));
+    expect(run().heat, closeTo(9.72, .01));
     await tap(find.text('Retry'));
     settings.setLines(true);
     await compose('Liquid', 'Nearby', 'Ahead');
@@ -161,7 +161,7 @@ void main() {
     for (final label in [
       'Assemble',
       'Action',
-      'Give heat',
+      'Give',
       'Target',
       'Flammable',
       'Reach',
@@ -173,9 +173,9 @@ void main() {
     }
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));
-    await until(725);
-    expect(run().casts.single.transfers.keys, run().fuel);
-    await capture('nearby');
     await finish(Outcome.extinguished);
+    expect(run().step, lessThan(2 * HeatEngine.hz));
+    expect(find.textContaining('would run out of heat'), findsOneWidget);
+    await capture('nearby');
   });
 }

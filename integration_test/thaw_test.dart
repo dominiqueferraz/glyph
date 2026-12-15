@@ -111,7 +111,7 @@ void main() {
       await tap(find.bySemanticsLabel(RegExp('Edit glyph ${index + 1}')));
       for (final label in [
         'Assemble',
-        if (source != null) ...['Transfer heat', source] else 'Give heat',
+        if (source != null) ...['Transfer', source] else 'Give',
         target,
         reach,
       ]) {

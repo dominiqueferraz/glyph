@@ -1,0 +1,176 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/room.dart';
+import 'package:glyph/settings.dart';
+import 'package:glyph/shaft.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<void> open(WidgetTester tester, Attempt run) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData.dark(),
+        home: Room(initial: run, settings: GameSettings(), onAttempt: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> capture(String name) async {
+    if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+    final bytes = await binding.takeScreenshot(name);
+    await File('${Directory.systemTemp.path}/glyph-$name.png')
+        .writeAsBytes(bytes);
+  }
+
+  testWidgets('Each action has a one-word label', (tester) async {
+    await open(tester, Attempt(Level.frozenSill));
+    await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Assemble'));
+    await tester.pumpAndSettle();
+    for (final action in ['Give', 'Take', 'Transfer']) {
+      expect(find.text(action), findsOneWidget);
+    }
+    await capture('actions');
+  });
+
+  testWidgets('One down-right transfer escapes The Frozen Sill', (
+    tester,
+  ) async {
+    final run = Attempt(Level.frozenSill, const [
+      Inscription.assembled((
+        action: HeatAction.transfer,
+        source: Property.hot,
+        target: Property.liquid,
+        reach: Spell.downRight,
+      )),
+    ]);
+    await open(tester, run);
+    await tester.tap(find.byTooltip('Release Pip'));
+    for (var i = 0; i < 90 && run.step < 30 && run.outcome == null; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(run.casts.single.donor, run.sources.first);
+    expect(run.casts.single.transfers.keys.single.column, 2);
+    await capture('sensing');
+    await tester.tap(find.text('1×'));
+    await tester.pump();
+    await tester.tap(find.text('2×'));
+    for (var i = 0; i < 300 && run.outcome == null; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(run.outcome, Outcome.escaped);
+    expect(run.heat, 39);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('An impending stall stops playback and keeps the glyph', (
+    tester,
+  ) async {
+    final run = Attempt(Level.heatThief, const [
+      Inscription.assembled((
+        action: HeatAction.transfer,
+        source: Property.hot,
+        target: Property.meltable,
+        reach: Spell.upLeft,
+      )),
+    ]);
+    await open(tester, run);
+    final watch = Stopwatch()..start();
+    await tester.tap(find.byTooltip('Release Pip'));
+    for (var i = 0; i < 150 && run.outcome == null; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    debugPrint(
+      'Stall forecast in ${watch.elapsedMilliseconds} ms at step ${run.step}',
+    );
+    expect(run.outcome, Outcome.stalled);
+    expect(run.step, lessThan(3 * HeatEngine.hz));
+    await tester.pumpAndSettle();
+    expect(find.text('Path blocked'), findsOneWidget);
+    expect(find.textContaining('arrow to the glass'), findsOneWidget);
+    await capture('forecast');
+    await tester.tap(find.text('Edit glyph'));
+    await tester.pumpAndSettle();
+    expect(find.text('Path blocked'), findsNothing);
+  });
+
+  for (final loop in [true, false]) {
+    testWidgets('Forecast explains ${loop ? 'a loop' : 'heat exhaustion'}', (
+      tester,
+    ) async {
+      final run = Attempt(Level.firstLight, [
+        if (loop)
+          const Inscription.assembled((
+            action: HeatAction.transfer,
+            source: Property.flammable,
+            target: Property.hot,
+            reach: Spell.downRight,
+          )),
+        Inscription.assembled((
+          action: loop ? HeatAction.transfer : HeatAction.give,
+          source: loop ? Property.hot : null,
+          target: Property.flammable,
+          reach: loop ? Spell.upLeft : Spell.ahead,
+        )),
+      ]);
+      await open(tester, run);
+      await tester.tap(find.byTooltip('Release Pip'));
+      for (var i = 0; i < 120 && run.outcome == null; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(run.outcome, loop ? Outcome.loop : Outcome.extinguished);
+      expect(run.step, lessThan(2 * HeatEngine.hz));
+      expect(run.heat, 10);
+      await tester.pumpAndSettle();
+      expect(find.text('Level failed'), findsOneWidget);
+      expect(
+        find.textContaining(loop ? 'in a loop' : 'run out of heat'),
+        findsOneWidget,
+      );
+      await capture(loop ? 'loop' : 'exhaustion');
+    });
+  }
+
+  testWidgets('A paused attempt ignores its forecast until resumed', (
+    tester,
+  ) async {
+    final run = Attempt(Level.firstLight, const [
+      Inscription.assembled((
+        action: HeatAction.give,
+        source: null,
+        target: Property.flammable,
+        reach: Spell.ahead,
+      )),
+    ]);
+    await open(tester, run);
+    final toggle = tester
+        .widget<IconButton>(
+          find.ancestor(
+            of: find.byTooltip('Release Pip'),
+            matching: find.byType(IconButton),
+          ),
+        )
+        .onPressed!;
+    // Pause synchronously before the worker can answer.
+    toggle();
+    toggle();
+    expect((await run.forecast)?.outcome, Outcome.extinguished);
+    await tester.pumpAndSettle();
+    expect(run.outcome, isNull);
+    expect(find.text('Level failed'), findsNothing);
+    toggle();
+    await tester.pumpAndSettle();
+    expect(find.text('Level failed'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Release Pip'), findsOneWidget);
+    expect(find.text('Level failed'), findsNothing);
+  });
+}

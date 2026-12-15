@@ -66,7 +66,7 @@ void main() {
         await capture('assemble');
         await tap(find.text('Action'));
         await capture('choose');
-        await tap(find.text('Give heat'));
+        await tap(find.text('Give'));
         await tap(find.text('Target'));
         await capture('target');
         await tap(find.text('Draw'));
