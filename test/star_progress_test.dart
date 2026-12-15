@@ -108,6 +108,7 @@ void main() {
       );
       await tester.tap(find.byTooltip('Star goals'));
       await tester.pumpAndSettle();
+      expect(find.text('23 · The Counterweight'), findsOneWidget);
       expect(find.textContaining('scoop of sand'), findsOneWidget);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();

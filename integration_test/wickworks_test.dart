@@ -65,7 +65,21 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      var converted = false;
+      Future<void> capture(String name) async {
+        if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+        if (Platform.isAndroid && !converted) {
+          await binding.convertFlutterSurfaceToImage();
+          converted = true;
+          await tester.pump();
+        }
+        final bytes = await binding.takeScreenshot(name);
+        await File('${Directory.systemTemp.path}/glyph-$name.png')
+            .writeAsBytes(bytes, flush: true);
+      }
+
       await tap(find.text(level.title));
+      expect(find.text(levelNumber(level.index)), findsOneWidget);
       if (lesson != null) expect(find.text(lesson), findsOneWidget);
       for (final (i, operation) in operations.indexed) {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
@@ -78,6 +92,7 @@ void main() {
         await tap(find.byTooltip('Confirm spell'));
       }
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+      if (level == Level.conservatory) await capture('dryConservatory');
       await tester.tap(find.byTooltip('Release Pip'));
       for (final (beat, name) in [
         (captureBeat, level.name),
@@ -102,15 +117,7 @@ void main() {
             expect(wick.falling, isTrue);
           }
         }
-        if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
-          if (Platform.isAndroid && name == level.name) {
-            await binding.convertFlutterSurfaceToImage();
-            await tester.pump();
-          }
-          final bytes = await binding.takeScreenshot(name);
-          await File('${Directory.systemTemp.path}/glyph-$name.png')
-              .writeAsBytes(bytes, flush: true);
-        }
+        await capture(name);
         await tester.tap(find.byTooltip('Resume'));
       }
       for (var i = 0; i < 400 && run.outcome == null; i++) {

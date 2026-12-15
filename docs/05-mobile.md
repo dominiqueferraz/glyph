@@ -22,18 +22,20 @@ Offer **Reset levels** in Settings from Home and during play. Ask before clearin
 
 ## Protect the view of the dungeon
 
+Line up the dry pleated rush and lamp wick at both cell edges. The rush keeps its top edge fixed and folds up as it takes in water.
+
 Use the portrait cutaway, cream interior, near-black stone and orange light already established in the [cavern study](../concepts/walls/comparison.png). Preserve the negative space that lets the eye travel up. Keep the complete playable route, including the starting point, outlet and returning water, visible together.
 
 | Area | At rest | In motion | Paused or inspecting |
 |---|---|---|---|
-| Top safe area | Back arrow, room name and Pip’s indicators | Keep the arrow available and update the indicators | Hold the readings at the selected moment |
+| Top safe area | Back arrow, two-digit level number, room name and Pip’s indicators | Keep the arrow available and update the indicators | Hold the readings at the selected moment |
 | Chamber | Pip, destination, materials, first intended bend on request | Motion and physical effects dominate | Selected surfaces, flow direction or past contact |
 | Below chamber | Current sequence and Release | Successful signs, speed and Pause | Resume, editing and a replay strip when available |
 | Temporary detail | Property sheet above controls | No persistent explanatory sheet | Selected object, last change and cause |
 
 Draw the chamber, paper panels and etched lines across the full width. Apply side insets to controls and text inside them. Centre the complete route between the two bars. Measure the outer edges of the playable cells and include the full exit light that Pip reaches. Ignore surrounding rows and columns of solid rock, the hillside and decorative hatching. Match the left and right gaps and the top and bottom gaps independently. Keep the frame fixed as materials move. Keep the same framing when a one-sided cutout changes the control insets. The grid, moving bodies, effects and inspection targets share a transform.
 
-Keep the three indicators in a compact group at the right edge, aligned vertically with the title. Leave a little more space between the lower line and the paper edge. The footer needs extra space for the glyph marker. Reserve space for controls before fitting the chamber. On short screens, collapse descriptive text before shrinking playable objects. Let the glyph editor cover the lower part of the chamber without moving or rescaling it. Keep exit light and HUD symbols visually distinct.
+Use the same amber number as on Home before the room name, including while editing. Include the level number in the accessible title and the star goals sheet. Keep the three indicators in a compact group at the right edge, aligned vertically with the title. Leave a little more space between the lower line and the paper edge. The footer needs extra space for the glyph marker. Reserve space for controls before fitting the chamber. On short screens, collapse descriptive text before shrinking playable objects. Let the glyph editor cover the lower part of the chamber without moving or rescaling it. Keep exit light and HUD symbols visually distinct.
 
 ## Control study · First Light and The Siphon
 

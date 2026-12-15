@@ -29,7 +29,7 @@ class _LevelIndexState extends State<_LevelIndex> {
     return ListTile(
       onTap: () => Navigator.pop(context, index),
       leading: Text(
-        _number(index),
+        levelNumber(index),
         style: const TextStyle(
           color: amber,
           fontSize: 15,
@@ -65,7 +65,7 @@ class _LevelIndexState extends State<_LevelIndex> {
           return ExpansionTile(
             key: PageStorageKey(group),
             title: Text(
-              '${_number(start)}–${_number(end)}',
+              '${levelNumber(start)}–${levelNumber(end)}',
               style: const TextStyle(color: amber, fontWeight: FontWeight.bold),
             ),
             subtitle: Text(

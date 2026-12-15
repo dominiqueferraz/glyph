@@ -11,6 +11,8 @@ export 'inscription.dart';
 part 'forecast.dart';
 part 'stars.dart';
 
+String levelNumber(int index) => (index + 1).toString().padLeft(2, '0');
+
 enum Level {
   kindling('Kindling', 24, [
     '##B##',

@@ -1550,6 +1550,20 @@ void main() {
         Chamber.starBounds(boundsOfRoom.size, level, 0).inflate(3),
       );
       final title = tester.getCenter(find.text(level.title));
+      final back = find.bySemanticsLabel('Back to levels');
+      final number = find.descendant(
+        of: back,
+        matching: find.text((level.index + 1).toString().padLeft(2, '0')),
+      );
+      expect(tester.getCenter(number).dy, closeTo(title.dy, .01));
+      expect(
+        tester.getRect(number).right,
+        lessThan(tester.getRect(find.text(level.title)).left),
+      );
+      expect(
+        tester.getSemantics(back).value,
+        'Level ${level.index + 1}, ${level.title}',
+      );
       for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
         expect(rect.center.dy, closeTo(title.dy, .01));
@@ -1641,7 +1655,9 @@ void main() {
       final meter = tester.getRect(find.bySemanticsLabel('Momentum'));
       final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
       final title = tester.getRect(find.text(Level.firstLight.title));
-      expect(title.left, lessThanOrEqualTo(48));
+      final number = tester.getRect(find.text('03'));
+      expect(number.left, lessThanOrEqualTo(48));
+      expect(number.right, lessThan(title.left));
       expect(title.right, lessThan(heat.left));
       expect(meter.size, const Size(50, 52));
       expect(heat, meter.shift(const Offset(-50, 0)));

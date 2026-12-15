@@ -10,8 +10,6 @@ import 'shaft.dart';
 part 'level_index.dart';
 part 'level_preview.dart';
 
-String _number(int index) => (index + 1).toString().padLeft(2, '0');
-
 class LevelBook extends StatefulWidget {
   const LevelBook({
     super.key,
@@ -45,7 +43,9 @@ class _LevelBookState extends State<LevelBook> {
   String range(int page) {
     final start = page * pageSize;
     final end = math.min(start + pageSize, widget.levels.length) - 1;
-    return start == end ? _number(start) : '${_number(start)}–${_number(end)}';
+    return start == end
+        ? levelNumber(start)
+        : '${levelNumber(start)}–${levelNumber(end)}';
   }
 
   void go(int target) {
@@ -226,7 +226,7 @@ class _LevelBookState extends State<LevelBook> {
               bottom: 0,
               child: Center(
                 child: Text(
-                  _number(index),
+                  levelNumber(index),
                   textScaler: TextScaler.noScaling,
                   style: const TextStyle(
                     color: amber,

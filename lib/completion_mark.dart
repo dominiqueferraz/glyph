@@ -170,7 +170,7 @@ Future<void> showStarGoals(
     backgroundColor: paper,
     surfaceTintColor: Colors.transparent,
     title: Text(
-      run.level.title,
+      '${levelNumber(run.level.index)} · ${run.level.title}',
       textAlign: TextAlign.center,
       style: const TextStyle(
         fontFamily: displayFont,

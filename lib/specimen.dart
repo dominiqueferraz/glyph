@@ -217,7 +217,10 @@ class Specimen extends CustomPainter {
         c.restore();
         return;
       }
+      // Match the wick's top and bottom seams while dry. Keep the
+      // suspension fixed as water folds the rush up from its foot.
       c.scale(1, fill);
+      c.clipRect(const Rect.fromLTRB(1, 2, 99, 98));
       for (int i = 0; i < 7; i++) {
         final x = 3.5 + i * 13.0;
         final dx = (x + 7.5 - 50) * .18;
@@ -225,12 +228,14 @@ class Specimen extends CustomPainter {
           Path()
             ..moveTo(x, 0)
             ..lineTo(x + 15, 0)
-            ..lineTo(x + 14 - dx, 88 + rng.range(0, 10))
-            ..lineTo(x + 4 - dx, 88)
+            ..lineTo(x + 14 - dx, 97.5)
+            ..lineTo(x + 4 - dx, 97.5)
             ..close(),
         );
-        line(x + 7, 4, x + 9 - dx, 80, light, 2);
+        line(x + 7, 4, x + 9 - dx, 90, light, 2);
       }
+      line(15, 95, 85, 95, dark, 8);
+      line(16, 94, 84, 94, base, 3);
       for (final y in [11.0, 18.0, 46.0]) {
         line(7, y, 93, y, dark, 4);
       }

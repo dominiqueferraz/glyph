@@ -35,6 +35,35 @@ Future<ByteData> raster(
 }
 
 void main() {
+  testWidgets('the dry Conservatory rush shares both edges with the wick', (
+    tester,
+  ) async {
+    final a = Attempt(Level.conservatory);
+    final wick = a.bodies.singleWhere((b) => b.capillaryRate > 0);
+    final rush = a.bodies.singleWhere((b) => b.contraction > 0);
+    expect((rush.column, rush.row), (wick.column + 1, wick.row));
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    for (final cell in [wick, rush]) {
+      Specimen.cell(
+        a.grid,
+        cell.column,
+        cell.row,
+        body: cell,
+      ).paint(canvas, const Size.square(100));
+      canvas.translate(100, 0);
+    }
+    final pixels = await raster(tester, recorder, 200, 100);
+    // Compare painted silhouettes. Equal widget bounds can hide short fibres.
+    List<int> rows(int start) => [
+      for (var y = 0; y < 100; y++)
+        if (pixels.getUint8(4 * (200 * y + start + 50) + 3) >= 128) y,
+    ];
+    final gold = rows(0), green = rows(100);
+    expect(gold.length, greaterThan(90));
+    expect((green.first, green.last), (gold.first, gold.last));
+  });
+
   testWidgets('wick stays visually centred for every contact and water level', (
     tester,
   ) async {

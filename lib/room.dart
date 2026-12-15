@@ -510,6 +510,7 @@ class _RoomState extends State<Room>
   Widget header() {
     final complete = widget.settings.isComplete(a.level);
     final title = a.level.title;
+    final description = 'Level ${a.level.index + 1}, $title';
     final speed = a.speed;
     final heat = amount(a.heat);
     final recovery =
@@ -538,7 +539,7 @@ class _RoomState extends State<Room>
               child: Semantics(
                 button: true,
                 label: editing == null ? 'Back to levels' : 'Cancel changes',
-                value: complete ? '$title, complete' : title,
+                value: complete ? '$description, complete' : description,
                 child: ExcludeSemantics(
                   child: Row(
                     children: [
@@ -550,15 +551,29 @@ class _RoomState extends State<Room>
                       Flexible(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            title,
-                            style: const TextStyle(
-                              fontFamily: displayFont,
-                              fontFamilyFallback: ['serif'],
-                              fontSize: 23,
-                              color: paper,
-                              fontWeight: FontWeight.bold,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                levelNumber(a.level.index),
+                                style: const TextStyle(
+                                  color: amber,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(width: 7),
+                              Text(
+                                title,
+                                style: const TextStyle(
+                                  fontFamily: displayFont,
+                                  fontFamilyFallback: ['serif'],
+                                  fontSize: 23,
+                                  color: paper,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
