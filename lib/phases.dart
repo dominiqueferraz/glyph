@@ -310,7 +310,8 @@ extension _Phases on HeatEngine {
         final water = body.boundWater * (drying / body.dryingCost);
         body.boundWater -= water;
         // The drying plume rises with the same buoyant parcels as smoke.
-        particles.add(
+        _emitSmoke(
+          body,
           Parcel(
             ++_burnBatch,
             body.column + .5,

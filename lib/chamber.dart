@@ -658,7 +658,13 @@ class _ChamberState extends State<Chamber> {
                 object(rect.center, rect.width, f.parent, const SizedBox()),
             if (widget.selected != null && !widget.editing) ...[
               for (final p in a.particles)
-                object(_parcel(view, p, widget.blend), 16, p, const SizedBox()),
+                if (!p.confined)
+                  object(
+                    _parcel(view, p, widget.blend),
+                    16,
+                    p,
+                    const SizedBox(),
+                  ),
               for (final rect in focus(view, centre))
                 Positioned.fromRect(
                   rect: rect,
@@ -964,31 +970,49 @@ class _Effects extends CustomPainter {
         canvas.drawCircle(pulse, 1.6 * power, paint..color = paper);
       }
     }
-    for (final p in a.particles) {
-      final point = _parcel(v, p, blend);
-      if (p.buoyant) {
-        canvas.drawCircle(
-          point,
-          v.cell * (.06 - .08 * math.min(0.0, p.y)),
-          paint..color = const Color(0x447b5444),
-        );
-      } else {
-        canvas.save();
-        canvas.translate(point.dx, point.dy);
-        canvas.rotate(p.y * 4);
-        canvas.drawRect(
-          Rect.fromCenter(
-            center: Offset.zero,
-            width: v.cell * .075,
-            height: v.cell * .11,
+    // The etched edges extend slightly beyond their square collision faces.
+    // Clip the smoke to the actual cavern silhouette as it follows a ledge.
+    if (a.particles.any((p) => p.buoyant && !p.confined)) {
+      canvas.save();
+      canvas.clipPath(
+        Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(Offset.zero & size)
+          ..addPath(
+            cave.rock,
+            v.origin,
+            matrix4: Matrix4.diagonal3Values(v.scale, v.scale, 1).storage,
           ),
-          paint
-            ..color = p.touched
-                ? const Color(0xff533931)
-                : const Color(0xffc14a1e),
+      );
+      final smoke = Paint()..color = const Color(0x447b5444);
+      for (final p in a.particles) {
+        if (!p.buoyant || p.confined) continue;
+        canvas.drawCircle(
+          _parcel(v, p, blend),
+          v.cell * (Parcel.smokeRadius - .08 * math.min(0.0, p.y)),
+          smoke,
         );
-        canvas.restore();
       }
+      canvas.restore();
+    }
+    for (final p in a.particles) {
+      if (p.buoyant) continue;
+      canvas.save();
+      final point = _parcel(v, p, blend);
+      canvas.translate(point.dx, point.dy);
+      canvas.rotate(p.y * 4);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: v.cell * .075,
+          height: v.cell * .11,
+        ),
+        paint
+          ..color = p.touched
+              ? const Color(0xff533931)
+              : const Color(0xffc14a1e),
+      );
+      canvas.restore();
     }
   }
 

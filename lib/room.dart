@@ -384,7 +384,12 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget meter(String label, String detail, Widget icon) => Semantics(
+  Widget meter(
+    String label,
+    String detail,
+    Widget icon, {
+    EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 4),
+  }) => Semantics(
     label: label,
     button: widget.settings.debug,
     child: InkWell(
@@ -393,7 +398,7 @@ class _RoomState extends State<Room>
         width: 50,
         height: 52,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: padding,
           child: Center(child: ExcludeSemantics(child: icon)),
         ),
       ),
@@ -509,6 +514,9 @@ class _RoomState extends State<Room>
                 ),
               ],
             ),
+            // Leave the same visible gap beside the wider heat reading as
+            // between the chevrons and the cargo circles.
+            padding: const EdgeInsets.only(left: 1, right: 7),
           ),
           meter(
             'Momentum',
@@ -529,13 +537,10 @@ class _RoomState extends State<Room>
                         : const Duration(milliseconds: 120),
                     tween: Tween(end: i < bars ? 1 : 0),
                     curve: Curves.easeOut,
-                    builder: (context, t, _) => Transform.translate(
-                      offset: Offset(1.5 * t, 0),
-                      child: CustomPaint(
-                        size: const Size(11, 12),
-                        painter: _MomentumChevron(
-                          Color.lerp(const Color(0xff806f65), amber, t)!,
-                        ),
+                    builder: (context, t, _) => CustomPaint(
+                      size: const Size(11, 12),
+                      painter: _MomentumChevron(
+                        Color.lerp(const Color(0xff806f65), amber, t)!,
                       ),
                     ),
                   ),
@@ -917,7 +922,7 @@ class _MomentumChevron extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.3
+        ..strokeWidth = 3.5
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );

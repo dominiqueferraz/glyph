@@ -1485,6 +1485,31 @@ void main() {
     });
   }
 
+  testWidgets('momentum lights up without shifting the chevrons', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    await open(tester, transfer: true);
+    final meter = find.bySemanticsLabel('Momentum');
+    final chevrons = find.descendant(
+      of: meter,
+      matching: find.byType(CustomPaint),
+    );
+    final centre = tester.getCenter(meter);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(chevrons, findsNWidgets(3));
+      for (var j = 0; j < 3; j++) {
+        expect(
+          tester.getCenter(chevrons.at(j)),
+          centre + Offset((j - 1) * 11, 0),
+        );
+      }
+    }
+  }, variant: TargetPlatformVariant.mobile());
+
   for (final size in [const Size(320, 568), const Size(430, 932)]) {
     testWidgets('editor fits each tool with fixed controls on $size', (
       tester,

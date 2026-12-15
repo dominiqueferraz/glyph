@@ -51,7 +51,7 @@ The fine paper grain stays fixed to the rock, clear of Pip, the interactive cell
 
 Tap any sign to see [what its strokes mean](02a-composition.md#two-ways-to-play-the-siphon). Each successful sign turns amber. Debug mode shows the heat change below each sign.
 
-**Momentum** uses three horizontal chevrons. More light up as Pip gains speed. The trail shows direction. Pausing holds the reading and quarter speed leaves it unchanged.
+**Momentum** uses three thick, evenly spaced horizontal chevrons. More light up in place as Pip gains speed. The trail shows direction. Pausing holds the reading and quarter speed leaves it unchanged.
 
 **Cargo** uses three round pips that fill from left to right. Tap them to [compare empty through full](../concepts/controls/cargo.png). Neither example room gives Pip cargo. The flame beside these marks shows available heat.
 

@@ -7,6 +7,7 @@ part 'navigation.dart';
 part 'materials.dart';
 part 'phases.dart';
 part 'properties.dart';
+part 'smoke.dart';
 part 'suspension.dart';
 part 'stall.dart';
 
@@ -311,8 +312,13 @@ class Parcel {
     required this.buoyant,
     required this.mass,
     this.energy = 0,
-  });
+  }) : drift = vx,
+       rise = vy;
 
+  static const smokeRadius = .06;
+  final double drift, rise;
+  Body? _emitter;
+  bool get confined => _emitter != null;
   double x, y, vx, vy;
   late double previousX = x, previousY = y;
   final int id;
@@ -965,7 +971,8 @@ class HeatEngine {
         _spreadFire(body) / quanta;
     final side = i.isEven ? -1.0 : 1.0;
     final centre = body.column + .5;
-    particles.add(
+    _emitSmoke(
+      body,
       Parcel(
         id,
         centre + .15 * math.sin(i * 2.4),
@@ -1028,15 +1035,16 @@ class HeatEngine {
     particles.removeWhere((p) {
       p.previousX = p.x;
       p.previousY = p.y;
-      if (!p.buoyant) p.vy = math.min(2.1, p.vy + 4 / hz);
-      p.x += p.vx / hz;
-      p.y += p.vy / hz;
       if (p.buoyant) {
+        _moveSmoke(p);
         if (p.y > -1) return false;
         exportedMass += p.mass;
         exportedEnergy += p.energy;
         return true;
       }
+      p.vy = math.min(2.1, p.vy + 4 / hz);
+      p.x += p.vx / hz;
+      p.y += p.vy / hz;
       final dx = p.x - x, dy = p.y - y;
       final d = math.sqrt(dx * dx + dy * dy);
       if (outcome == null && d < radius + .03) {

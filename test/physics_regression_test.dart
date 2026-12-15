@@ -28,6 +28,78 @@ Body gate() =>
     Body(1, 0, property: Property.meltable, heatLimit: 32, warmup: 24, mass: 3);
 const idle = [Rule(Property.hot, Spell.ahead)];
 void main() {
+  test('smoke can only leave through a connected outlet', () {
+    final pane = gate();
+    final run = scene([pane], idle)..outcome = Outcome.escaped;
+    // A pocket under stone has an opening to the right, capped by glass.
+    run.walls[1][0] = run.walls[1][2] = true;
+    run.walls[0][0] = run.walls[0][2] = true;
+    final smoke = Parcel(
+      1,
+      .5,
+      2.4,
+      -.12,
+      -1.2,
+      buoyant: true,
+      mass: .4,
+      energy: 3,
+    );
+    run.particles.add(smoke);
+    for (var i = 1; i <= 4 * HeatEngine.hz; i++) {
+      run.advanceFlightTo(i);
+      expect(smoke.y, greaterThanOrEqualTo(1.06 - 1e-9));
+      if (smoke.y < 2.06 - 1e-9) {
+        expect(smoke.x, inInclusiveRange(1.06 - 1e-9, 1.94 + 1e-9));
+      }
+    }
+    expect(smoke.y, closeTo(1.06, .02));
+    expect(run.exportedMass, 0);
+    expect(run.exportedEnergy, 0);
+    pane.received = pane.heatLimit;
+    run.advanceFlightTo(7 * HeatEngine.hz);
+    expect(run.particles, isEmpty);
+    expect(run.exportedMass, .4);
+    expect(run.exportedEnergy, 3);
+  });
+
+  test('smoke cannot drift through a sealed corner or a closed roof', () {
+    final run = scene([], idle)..outcome = Outcome.escaped;
+    run.walls[0][1] = run.walls[1][0] = true;
+    final smoke = Parcel(1, .8, .4, 1, -1, buoyant: true, mass: 1);
+    run.particles.add(smoke);
+    run.advanceFlightTo(3 * HeatEngine.hz);
+    expect(smoke.x, lessThanOrEqualTo(.94 + 1e-9));
+    expect(smoke.y, greaterThanOrEqualTo(.06 - 1e-9));
+    expect(run.exportedMass, 0);
+  });
+
+  test('enclosed fuel holds its smoke until a face opens', () {
+    final fuel = Body(
+      1,
+      1,
+      property: Property.flammable,
+      heatLimit: 4,
+      mass: 2,
+      batches: 4,
+      residue: .1,
+    )..received = 4 * quanta;
+    final pane = gate();
+    final run = scene([pane, fuel], idle)..outcome = Outcome.escaped;
+    run.walls[1][0] = run.walls[1][2] = run.walls[2][1] = true;
+    run.advanceFlightTo(6);
+    final smoke = run.particles.singleWhere((p) => p.buoyant);
+    expect(smoke.confined, isTrue);
+    expect(smoke.vy, 0);
+    expect(run.exportedMass, 0);
+    pane.received = pane.heatLimit;
+    run.advanceFlightTo(7);
+    expect(smoke.confined, isFalse);
+    expect(smoke.y, lessThan(1));
+    expect(smoke.previousY, smoke.y);
+    run.advanceFlightTo(3 * HeatEngine.hz);
+    expect(run.exportedMass, closeTo(1.8, 1e-8));
+  });
+
   test('recovery alone cannot open an unaddressed gate', () {
     final run = Attempt(Level.firstLight)
       ..y = HeatEngine.waitingY

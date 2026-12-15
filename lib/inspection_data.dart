@@ -274,13 +274,14 @@ Inspection inspectItem(Attempt run, Object item) {
         'Heat': amount(item.energy),
       });
     case Parcel():
-      final state = !run.particles.contains(item)
-          ? 'Exported'
-          : item.buoyant
-          ? 'Rising'
-          : item.touched
-          ? 'Hit Pip'
-          : 'Falling';
+      final state = switch (item) {
+        _ when !run.particles.contains(item) => 'Exported',
+        Parcel(buoyant: true, vy: < 0) => 'Rising',
+        Parcel(buoyant: true, vx: 0) => 'Trapped',
+        Parcel(buoyant: true) => 'Drifting',
+        Parcel(touched: true) => 'Hit Pip',
+        _ => 'Falling',
+      };
       return Inspection(state, {
         'Cell': _cell(item.x, item.y),
         'Mass': amount(item.mass),

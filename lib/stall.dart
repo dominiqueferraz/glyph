@@ -6,7 +6,7 @@ enum StallReason { empty, noMatch, noSource, outOfReach, noHeat, noProgress }
 // order, so a delayed or indirect solution is never ruled out.
 extension _Stalls on HeatEngine {
   bool get _movingMaterial =>
-      particles.isNotEmpty ||
+      particles.any((p) => !p.buoyant || p.vx != 0 || p.vy != 0) ||
       _loose.any((b) => _clearance(b) > 1e-9) ||
       bodies.any((b) => b.lit && b.solid) ||
       flows.any((f) => !f.settled || f.rivulets.any((d) => d.vy != 0)) ||
