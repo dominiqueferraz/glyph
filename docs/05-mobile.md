@@ -12,7 +12,7 @@ The iOS launch storyboard and Flutter share the same two images. The hills fill 
 
 ## Choosing a room
 
-Show four rooms per page in reading order. Use two columns and switch to one when the text or screen needs it. Draw each miniature from the starting grid so the entrance, obstacles and exit match the room. Tapping the picture or its title opens the same room. Save completion on the device by room identifier as soon as Pip escapes. Show the same check mark on the result, the Home preview, the **All levels** entry and beside the room title. Keep it through retries, edits, later losses and relaunches. Show **Resume** as well when a replay is paused.
+Keep Home fixed vertically. Fit four rooms per page in reading order below the cover. Use two columns by default. On narrow screens or with large text, place each title beside its preview in a single column. Draw each miniature from the starting grid so the entrance, obstacles and exit match the room. Tapping the picture or its title opens the same room. Save completion on the device by room identifier as soon as Pip escapes. Show the same check mark on the result, the Home preview, the **All levels** entry and beside the room title. Keep it through retries, edits, later losses and relaunches. Show **Resume** as well when a replay is paused.
 
 When there are more than four rooms, show the level numbers for the current page between two arrows. Swipe across the previews or tap an arrow to turn the page. Open **All levels** to search by part of a name or an exact number. For more than 25 rooms, group the index into expandable ranges of 25 and search across them all. Selecting a result opens the room and moves Home to its page. All rooms stay available.
 

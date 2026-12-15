@@ -17,24 +17,26 @@ class HomeScreen extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, box) {
             final large = MediaQuery.textScalerOf(context).scale(25) > 33;
-            return ListView(
-              padding: EdgeInsets.zero,
+            return Column(
               children: [
                 HomeCover(size: box.biggest, compact: large),
-                TweenAnimationBuilder<double>(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 160),
-                  tween: Tween(begin: 0, end: 1),
-                  builder: (_, opacity, child) =>
-                      Opacity(opacity: opacity, child: child),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: SafeArea(
-                        top: false,
-                        minimum: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                        child: child,
+                Expanded(
+                  child: TweenAnimationBuilder<double>(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 160),
+                    tween: Tween(begin: 0, end: 1),
+                    builder: (_, opacity, child) =>
+                        Opacity(opacity: opacity, child: child),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: SafeArea(
+                          top: false,
+                          minimum: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                          child: child,
+                        ),
                       ),
                     ),
                   ),

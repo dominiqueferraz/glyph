@@ -30,7 +30,16 @@ void main() {
     final settings = GameSettings();
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
+    final cover = find.byType(HomeCover);
+    final beforeDrag = tester.getRect(cover);
+    final drag = await tester.startGesture(tester.getCenter(cover));
+    await drag.moveBy(const Offset(0, 40));
+    await drag.moveBy(const Offset(0, 120));
+    await tester.pump();
+    expect(tester.getRect(cover), beforeDrag);
     await capture('home');
+    await drag.up();
+    await tester.pumpAndSettle();
     final theme = Theme.of(tester.element(find.byType(LevelBook)));
     if (Level.values.length > 4) {
       await tap(find.byTooltip('Next levels'));

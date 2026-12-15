@@ -151,40 +151,51 @@ class _LevelBookState extends State<LevelBook> {
             box.maxWidth < 280;
         final width = single ? box.maxWidth : (box.maxWidth - 16) / 2;
         return Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 4),
             header(),
             const SizedBox(height: 6),
-            GestureDetector(
-              excludeFromSemantics: true,
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: pages == 1 ? null : (_) => drag = 0,
-              onHorizontalDragUpdate: pages == 1
-                  ? null
-                  : (details) => drag += details.delta.dx,
-              onHorizontalDragEnd: pages == 1
-                  ? null
-                  : (details) {
-                      final speed = details.primaryVelocity ?? 0;
-                      if (drag.abs() > 48 || speed.abs() > 300) {
-                        go(
-                          page - (drag.abs() > 48 ? drag : speed).sign.toInt(),
-                        );
-                      }
-                    },
-              child: SizedBox(
-                width: box.maxWidth,
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 14,
-                  children: [
-                    for (
-                      int i = first;
-                      i < math.min(first + pageSize, widget.levels.length);
-                      i++
-                    )
-                      SizedBox(width: width, child: tile(i, widget.levels[i])),
-                  ],
+            Flexible(
+              child: GestureDetector(
+                excludeFromSemantics: true,
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: pages == 1 ? null : (_) => drag = 0,
+                onHorizontalDragUpdate: pages == 1
+                    ? null
+                    : (details) => drag += details.delta.dx,
+                onHorizontalDragEnd: pages == 1
+                    ? null
+                    : (details) {
+                        final speed = details.primaryVelocity ?? 0;
+                        if (drag.abs() > 48 || speed.abs() > 300) {
+                          go(
+                            page -
+                                (drag.abs() > 48 ? drag : speed).sign.toInt(),
+                          );
+                        }
+                      },
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    child: Wrap(
+                      spacing: 16,
+                      runSpacing: 14,
+                      children: [
+                        for (
+                          int i = first;
+                          i < math.min(first + pageSize, widget.levels.length);
+                          i++
+                        )
+                          SizedBox(
+                            width: width,
+                            child: tile(i, widget.levels[i], single),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -194,12 +205,71 @@ class _LevelBookState extends State<LevelBook> {
     );
   }
 
-  Widget tile(int index, Level level) {
+  Widget tile(int index, Level level, bool single) {
     final attempt = widget.attempts[level];
     final resume =
         attempt != null && attempt.step > 0 && attempt.outcome == null;
     final complete = widget.completed.contains(level);
     void open() => widget.onOpen(level);
+    final preview = AspectRatio(
+      aspectRatio: 1.55,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _Miniature(level),
+            Positioned(
+              left: 10,
+              top: 20,
+              bottom: 0,
+              child: Center(
+                child: Text(
+                  _number(index),
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(
+                    color: amber,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 7,
+              top: 20,
+              bottom: 0,
+              child: Center(
+                child: complete
+                    ? const CompletionMark()
+                    : Icon(
+                        Icons.play_arrow_rounded,
+                        color: resume ? const Color(0xffb1dcd4) : amber,
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final caption = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          level.title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: displayFont,
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+            height: 1.15,
+            color: paper,
+          ),
+        ),
+        if (resume)
+          const Text('Resume', style: TextStyle(color: Color(0xffb1dcd4))),
+      ],
+    );
     return Semantics(
       container: true,
       button: true,
@@ -211,65 +281,22 @@ class _LevelBookState extends State<LevelBook> {
       child: InkWell(
         onTap: open,
         borderRadius: BorderRadius.circular(12),
-        child: Column(
-          children: [
-            AspectRatio(
-              aspectRatio: 1.55,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _Miniature(level),
-                    Positioned(
-                      left: 10,
-                      top: 20,
-                      bottom: 0,
-                      child: Center(
-                        child: Text(
-                          _number(index),
-                          textScaler: TextScaler.noScaling,
-                          style: const TextStyle(
-                            color: amber,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+        child: single
+            ? Row(
+                children: [
+                  Flexible(flex: 1, child: preview),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: caption,
                     ),
-                    Positioned(
-                      right: 7,
-                      top: 20,
-                      bottom: 0,
-                      child: Center(
-                        child: complete
-                            ? const CompletionMark()
-                            : Icon(
-                                Icons.play_arrow_rounded,
-                                color: resume ? const Color(0xffb1dcd4) : amber,
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              level.title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: displayFont,
-                fontWeight: FontWeight.bold,
-                fontSize: 22,
-                height: 1.15,
-                color: paper,
-              ),
-            ),
-            if (resume)
-              const Text('Resume', style: TextStyle(color: Color(0xffb1dcd4))),
-          ],
-        ),
+                  ),
+                ],
+              )
+            : Column(children: [preview, const SizedBox(height: 3), caption]),
       ),
     );
   }
