@@ -13,7 +13,22 @@ Body pane(int column, {int heat = 2, double mass = 3}) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('ice recedes continuously for a second after the cracks open', () async {
+  test('meltwater fills a dry bed without draining existing water', () {
+    const target = 1 / 3;
+    expect(IcePainter.waterDepth(.05, 0, target), 0);
+    expect(IcePainter.waterDepth(.05, 1, target), 1);
+    var depth = 0.0;
+    for (var frame = 1; frame <= 21; frame++) {
+      final age = (3 + frame) / 60;
+      final next = IcePainter.waterDepth(age, 0, target);
+      expect(next, greaterThan(depth));
+      expect(IcePainter.waterDepth(age, 1, 1), 1);
+      depth = next;
+    }
+    expect(depth, target);
+  });
+
+  test('ice recedes continuously and clears within two beats', () async {
     Future<int> coverage(double age) async {
       final recorder = ui.PictureRecorder();
       IcePainter(
@@ -32,9 +47,10 @@ void main() {
       return alpha;
     }
 
-    var previous = await coverage(.2);
-    for (var frame = 1; frame <= 20; frame++) {
-      final current = await coverage(.2 + frame / 20);
+    expect(IcePainter.duration, .4);
+    var previous = await coverage(.05);
+    for (var frame = 1; frame <= 21; frame++) {
+      final current = await coverage((3 + frame) / 60);
       expect(current, lessThan(previous), reason: 'frame $frame');
       previous = current;
     }

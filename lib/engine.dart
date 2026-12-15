@@ -111,7 +111,7 @@ class Body extends ThermalCell {
   int fusionHeat = 0;
   // The pool takes over the heat counters immediately. Keep the last
   // visible ice pose for the thaw animation, including during exit flight.
-  ({int step, double warmth})? thaw;
+  ({int step, double warmth, Map<Body, double> depths})? thaw;
   int get dryingCost =>
       poreCapacity == 0 ? 0 : (boundWater * 20 * quanta).round();
   @override
@@ -970,7 +970,7 @@ class HeatEngine {
     );
   }
 
-  // An ice face can disappear between two physics steps. Return the
+  // Ice and glass can lose support between physics steps. Return the
   // original grains to motion, keeping their identities, heat and mass.
   void _releaseAsh(ThermalCell support) {
     if (deposits.isEmpty) return;

@@ -61,13 +61,15 @@ class LavaBubbles extends CustomPainter {
       heat != oldDelegate.heat;
 }
 
-/// The same snowflake as the room preview. The cracks become the edges
-/// of four pieces, so each carries its own part of the design into the pool.
+/// The snowflake stays on a single block as its wet edges recede.
 class IcePainter extends CustomPainter {
-  const IcePainter(this.warmth, {this.age = 0, this.depth = 1});
+  const IcePainter(this.warmth, {this.age = 0, this.water});
 
-  final double warmth, age, depth;
-  static const duration = 1.2;
+  final double warmth, age;
+  final PoolPainter? water;
+  // Finish in two beats, with just the first 50 ms for the final cracks.
+  static const duration = 2 * HeatEngine.beat / HeatEngine.hz;
+  static const _crackTime = .05;
   static const _centre = Offset(70, 75);
   static const _cracks = [
     [_centre, Offset(86, 53), Offset(76, 48), Offset(101, 0)],
@@ -75,22 +77,18 @@ class IcePainter extends CustomPainter {
     [_centre, Offset(53, 101), Offset(64, 106), Offset(36, 144)],
     [_centre, Offset(47, 62), Offset(34, 68), Offset(0, 49)],
   ];
-  static const _corners = [
-    Offset(144, 0),
-    Offset(144, 144),
-    Offset(0, 144),
-    Offset.zero,
-  ];
-  static final _pieces = [
-    for (var i = 0; i < 4; i++)
-      Path()..addPolygon([
-        ..._cracks[i],
-        _corners[i],
-        ..._cracks[(i + 1) % 4].reversed,
-      ], true),
-  ];
 
-  void _face(Canvas canvas) {
+  static double _melt(double age) =>
+      ((age - _crackTime) / (duration - _crackTime)).clamp(0.0, 1.0);
+
+  static double waterDepth(double age, double before, double depth) {
+    final t = _melt(age);
+    // The wider base melts first. Finish filling before the last sliver
+    // disappears, so it dissolves into the surface.
+    return ui.lerpDouble(before, depth, 1 - (1 - t) * (1 - t))!;
+  }
+
+  void _face(Canvas canvas, {double melt = 0}) {
     final paint = Paint()..color = const Color(0xff8bc9e7);
     canvas.drawRect(const Rect.fromLTWH(0, 0, 144, 144), paint);
     paint.color = const Color(0xff69aacd);
@@ -106,7 +104,7 @@ class IcePainter extends CustomPainter {
     canvas.save();
     canvas.translate(72, 72);
     paint
-      ..color = const Color(0xffefffff)
+      ..color = const Color(0xffefffff).withValues(alpha: 1 - melt)
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round;
     for (int i = 0; i < 6; i++) {
@@ -125,14 +123,18 @@ class IcePainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.scale(size.width / 144, size.height / 144);
-    const split = .2;
-    final ink = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round
-      ..color = const Color(0xff285874);
-    if (age <= split) {
+    final t = _melt(age);
+    if (t == 0) {
+      final ink = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..color = const Color(0xff285874);
       _face(canvas);
-      final length = ui.lerpDouble(warmth * .8, 1, age / split)!;
+      final length = ui.lerpDouble(
+        warmth * .8,
+        1,
+        (age / _crackTime).clamp(0.0, 1.0),
+      )!;
       for (final (i, points) in _cracks.indexed) {
         final extent = (length * 1.4 - i * .13).clamp(0.0, 1.0);
         if (extent == 0) continue;
@@ -144,30 +146,116 @@ class IcePainter extends CustomPainter {
         );
       }
     } else {
-      for (final (i, piece) in _pieces.indexed) {
-        final t = (age - split) / (duration - split - .08 * i);
-        if (t >= 1) continue;
-        final pivot = Offset.lerp(_centre, _corners[i], .48)!;
-        final side = i.isEven ? 1 : -1;
-        final surface = 144 * (1 - depth);
-        final lift = (surface - pivot.dy) * t + 4 * math.sin(t * 9 + i) * t;
-        canvas.save();
-        canvas.translate(pivot.dx + side * 9 * t, pivot.dy + lift);
-        canvas.rotate(side * t * .72);
-        canvas.scale(1 - t);
-        canvas.translate(-pivot.dx, -pivot.dy);
-        canvas.clipPath(piece);
-        _face(canvas);
-        canvas.drawPath(piece, ink..strokeWidth = 5);
-        canvas.restore();
+      _thaw(canvas, t);
+    }
+    canvas.restore();
+  }
+
+  void _thaw(Canvas canvas, double t) {
+    final depth = water?.depth ?? 1.0;
+    final surface = 144 * (1 - depth);
+    final h = 144 * (1 - t);
+    final inset = 72 * t * t;
+    final top = (surface + 12 * depth) * t;
+    final bottom = top + h;
+    final radius = math.min(48 * t, .48 * h);
+    final left = inset, right = 144 - inset;
+    final dip = 10 * math.sin(math.pi * t);
+    final ice = Path()
+      ..moveTo(left, top + radius)
+      ..quadraticBezierTo(left, top, left + radius, top)
+      ..cubicTo(
+        72 - dip,
+        top + dip,
+        72 + dip,
+        top - dip * .5,
+        right - radius,
+        top,
+      )
+      ..quadraticBezierTo(right, top, right, top + radius)
+      ..lineTo(right, bottom - radius)
+      ..quadraticBezierTo(right, bottom, right - radius, bottom)
+      ..lineTo(left + radius, bottom)
+      ..quadraticBezierTo(left, bottom, left, bottom - radius)
+      ..close();
+    canvas.save();
+    canvas.clipPath(ice);
+    // Erode the design at the edges as the block settles. Keep its
+    // original stroke widths instead of scaling the snowflake to a dot.
+    canvas.translate(0, top - (144 - h) * .5);
+    _face(canvas, melt: t * t);
+    canvas.restore();
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    canvas.save();
+    canvas.clipPath(ice);
+    canvas.drawPath(
+      ice,
+      paint
+        ..strokeWidth = 6
+        ..color = const Color(0xff367a99),
+    );
+    final wet = math.sin(math.pi * t);
+    if (t < .25) {
+      for (final points in _cracks) {
+        canvas.drawPath(
+          Path()..addPolygon(points, false),
+          paint
+            ..strokeWidth = 5
+            ..color = const Color(0xff285874)
+                .withValues(alpha: math.max(0, 1 - 4 * t)),
+        );
       }
+    }
+    for (final (i, u) in const [.13, .65, .86].indexed) {
+      final x = left + (right - left) * u;
+      final fall = ((t - .1 * i) / .8).clamp(0.0, 1.0);
+      final y = top + math.min(h, math.max(0.0, surface - top)) * fall * fall;
+      final opacity = wet * math.min(1.0, 5 * (1 - fall));
+      paint.color = const Color(0xffeaffff).withValues(alpha: opacity);
+      canvas.drawLine(
+        Offset(x, top),
+        Offset(x, y),
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+      canvas.drawCircle(
+        Offset(x, y),
+        4.5 * wet,
+        paint..style = PaintingStyle.fill,
+      );
+    }
+    // The submerged part takes on the colour of the pool. Keep a
+    // narrow highlight where the ice meets the moving waterline.
+    if (water case final pool? when depth > 0) {
+      canvas.scale(144);
+      final edge = pool._wave(.01, 1);
+      canvas.drawPath(
+        edge,
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = .029
+          ..color = const Color(0xffe5fff6).withValues(alpha: wet),
+      );
+      canvas.drawPath(
+        edge
+          ..lineTo(1, 1)
+          ..lineTo(0, 1)
+          ..close(),
+        paint
+          ..style = PaintingStyle.fill
+          ..color = const Color(0xff298795).withValues(alpha: .85 * t),
+      );
     }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(IcePainter old) =>
-      old.warmth != warmth || old.age != age || old.depth != depth;
+      old.warmth != warmth || old.age != age || old.water != water;
 }
 
 /// Draw the actual free surface and clip the bands and bubbles to the bed.
@@ -180,15 +268,9 @@ class PoolPainter extends CustomPainter {
   bool get boiling => intensity > 0;
   final List<SurfaceImpact> hits;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.height);
-    final width = size.width / size.height;
-    canvas.clipRect(Rect.fromLTWH(0, 0, width, 1));
-    final paint = Paint();
+  Path _wave(double offset, double width) {
     final top = 1 - depth;
-    double waveHeight(double x, double offset) {
+    double waveHeight(double x) {
       // Sample one continuous wave across the basin. Only the boiling
       // disturbance is local, tapering to zero at each edge of the tile.
       final worldX = column + x;
@@ -222,15 +304,23 @@ class PoolPainter extends CustomPainter {
           (swell + boil + ripple.clamp(-.1, .1)) * math.min(1, depth * 6);
     }
 
-    Path wave(double offset) {
-      final path = Path()..moveTo(0, waveHeight(0, offset));
-      for (var i = 1; i <= 96; i++) {
-        final x = width * i / 96;
-        path.lineTo(x, waveHeight(x, offset));
-      }
-      return path;
+    final path = Path()..moveTo(0, waveHeight(0));
+    for (var i = 1; i <= 96; i++) {
+      final x = width * i / 96;
+      path.lineTo(x, waveHeight(x));
     }
+    return path;
+  }
 
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.height);
+    final width = size.width / size.height;
+    canvas.clipRect(Rect.fromLTWH(0, 0, width, 1));
+    final paint = Paint();
+    final top = 1 - depth;
+    Path wave(double offset) => _wave(offset, width);
     final pool = wave(0)
       ..lineTo(width, 1)
       ..lineTo(0, 1)

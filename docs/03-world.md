@@ -51,7 +51,7 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 | Needs ceiling | Intact rope | A chain of adjoining rope cells reaches an overhead anchor. A side wall or diagonal contact cannot hold a strand. |
 | Retains liquid | Solid timber, panes, ice and fixed iron | A closed side can form the end of a pool. Rope and low porous moss leave an opening. Stone and the outer boundary also close a side. |
 | Spillable | Lava, water, liquid condensate and mobile molten glass | A reservoir needs a bed and both ends closed up to its surface. Mobile drops and runoff use their own motion checks. |
-| Supports deposits | Intact ice, iron and the top of a lava column | Ash and drained glass land on the first supporting face, including stone. A deposit occupies the open cell immediately above it. |
+| Supports deposits | Intact ice and glass, iron and the top of a lava column | Ash and drained glass land on the first supporting face, including stone. A deposit occupies the open cell immediately above it. |
 
 When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. It acquires Spillable and Liquid while water remains. The old support releases its ash on that step. A dry bed retains no free water. A film can still make a rigid surface Wet.
 
@@ -65,7 +65,7 @@ Every pool needs a bed and two closed ends. The [container layout](../lib/contai
 
 **Hot slag heats water.** A sheet or its drops can give up more heat once they enter the pool, including water that just thawed. The slag loses exactly what the water gains. A cold water cell needs 4 heat before it boils. Each additional unit can turn one sixteenth of a cell into steam. A cooler sheet may only warm the pool. The inspector shows how much heat went to Pip, ice and water.
 
-**Ash rests on intact ice.** Falling grains collect in the square above its top face. If the ice moves or thaws, the same grains drop to the next support with their remaining mass and energy. Low moss has a stone rim on the water side. The fibres still wick water through the base.
+**Ash rests on ice and glass.** Falling grains collect in the square above the intact surface. If the support moves, thaws or detaches, the same grains drop to the next support with their remaining mass and energy. Low moss has a stone rim on the water side. The fibres still wick water through the base.
 
 **Lava flows down without a bed.** Check the square directly underneath each lava cell. A ceiling, side wall or diagonal contact cannot hold it up. In a stack, the lowest cell needs a bed. If the bed burns away or melts and leaves open space, the entire column descends, lowest cell first. A ledge can catch one column while its neighbour continues to fall.
 

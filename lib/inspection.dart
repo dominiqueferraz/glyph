@@ -147,7 +147,18 @@ String properties(Attempt run, Object item) {
       return '$state$support$wet$hot   ·   Heat in ${amount(item.received / quanta)}/${item.heatLimit ~/ quanta}   ·   ${(item.fraction * 100).round()}% fuel\n'
           'Mass ${amount(item.fraction * item.mass)}   ·   Energy ${amount(item.energy)}   ·   ${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
     case Deposit():
-      return 'Settled   ·   ${item.grains} ${item.grains == 1 ? 'grain' : 'grains'}\n'
+      final surface = run.bodies
+          .where(
+            (b) =>
+                b.column == item.column &&
+                b.top == item.row + 1 &&
+                run.hasProperty(b, Property.supportsDeposits),
+          )
+          .firstOrNull;
+      final resting = surface == null
+          ? 'Settled'
+          : 'On ${run.appearance(surface).name}';
+      return '$resting   ·   ${item.grains} ${item.grains == 1 ? 'grain' : 'grains'}\n'
           'Mass ${amount(item.mass)}   ·   Heat ${amount(item.energy)}';
     case Parcel():
       final state = !run.particles.contains(item)

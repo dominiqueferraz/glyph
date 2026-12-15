@@ -306,6 +306,7 @@ class Attempt extends HeatEngine {
                   property: Property.meltable,
                   warmup: 24,
                   heatLimit: 32,
+                  supportsDeposits: true,
                   mass: 3,
                 )] =
                 Appearance.glass;

@@ -355,12 +355,24 @@ extension _Phases on HeatEngine {
     if (body.property == Property.meltable) {
       if (body.full) _releaseAsh(body);
       if (body.full && body.meltsToWater) {
-        body.thaw = (
-          step: sceneStep,
-          warmth: body.receivedAt(0) / body.heatLimit,
-        );
+        // Joining beds redistributes volume immediately. Preserve the
+        // old waterlines so a dry trough fills and a full pool stays full.
+        final warmth = body.receivedAt(0) / body.heatLimit;
+        final depths = {
+          for (final b in bodies)
+            if (b.row == body.row && b.property == Property.liquid)
+              b: 1 - b.gap,
+        };
         body.fusionHeat = body.received;
         _fillBed(body, empty: false);
+        // Behind the shrinking ice, start at the old level of the bed.
+        final width = body.basinWidth - body.width;
+        final volume = body.basin.fold(
+          0.0,
+          (sum, b) => sum + (depths[b] ?? 0) * b.width,
+        );
+        depths[body] = width == 0 ? 0 : volume / width;
+        body.thaw = (step: sceneStep, warmth: warmth, depths: depths);
         _replan();
       } else if (body.full && body.mass > 0) {
         flows.add(Flow(body, releasedAt: step));

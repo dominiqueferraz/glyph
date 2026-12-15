@@ -417,7 +417,7 @@ extension RunLesson on Attempt {
         'Heat dries the moss before it burns.',
       Body() when first.full => 'The glass melts and falls onto the path.',
       Body() when first.warmup > 0 && first.received >= first.warmup =>
-        'The glass softens, then falls at ${first.heatLimit ~/ quanta} heat.',
+        'Glass holds ash until the pane falls at ${first.heatLimit ~/ quanta} heat.',
       Body() =>
         '${amount(first.received / quanta)} of ${first.heatLimit ~/ quanta} heat to ${first.property == Property.flammable ? "ignite" : "melt"}.',
     };

@@ -69,8 +69,8 @@ extension _Conduction on HeatEngine {
         }
         final contact = body.property == Property.liquid
             ? flow.touchesWater(body)
-            : hasProperty(body, Property.supportsDeposits) &&
-                  hasProperty(body, Property.meltable) &&
+            : body.meltsToWater &&
+                  hasProperty(body, Property.supportsDeposits) &&
                   flow.restsOn(body);
         if (contact) yield (flow, body);
       }

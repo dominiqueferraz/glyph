@@ -245,6 +245,13 @@ class _ChamberState extends State<Chamber> {
     );
   }
 
+  double thawAge(int step) =>
+      (motionStep(a, widget.blend) - step) / HeatEngine.hz;
+
+  bool get animatingThaw =>
+      !MediaQuery.disableAnimationsOf(context) &&
+      (a.outcome == null || widget.ending.isAnimating);
+
   PoolPainter poolPainter(Body pool) {
     final time = motionStep(a, widget.blend) / HeatEngine.hz;
     final hits = a.impacts
@@ -256,7 +263,17 @@ class _ChamberState extends State<Chamber> {
       return sum + hit.volume * math.pow((1 - age * 6).clamp(0.0, 1.0), 2);
     });
     final gap = pool.surfaceGap(phase: phase);
-    final depth = (1 - gap - settling / pool.basinWidth).clamp(0.0, 1.0);
+    var depth = (1 - gap - settling / pool.basinWidth).clamp(0.0, 1.0);
+    if (animatingThaw) {
+      for (final cell in pool.basin) {
+        final thaw = cell.thaw;
+        if (thaw == null) continue;
+        final age = thawAge(thaw.step);
+        if (age >= IcePainter.duration) continue;
+        depth = IcePainter.waterDepth(age, thaw.depths[pool] ?? 0, depth);
+        break;
+      }
+    }
     final boiling = phase < 1
         ? math.sqrt((pool.evaporatedThisBeat / (4 * quanta)).clamp(0.0, 1.0))
         : 0.0;
@@ -323,15 +340,12 @@ class _ChamberState extends State<Chamber> {
           children: [
             if (water.depth > 0) CustomPaint(painter: water),
             if (pool.thaw case final thaw?
-                when motion &&
-                    (a.outcome == null || widget.ending.isAnimating) &&
-                    a.sceneStep - thaw.step <
-                        IcePainter.duration * HeatEngine.hz)
+                when animatingThaw && thawAge(thaw.step) < IcePainter.duration)
               CustomPaint(
                 painter: IcePainter(
                   thaw.warmth,
-                  age: (a.sceneStep + widget.frame - thaw.step) / HeatEngine.hz,
-                  depth: water.depth,
+                  age: thawAge(thaw.step),
+                  water: water,
                 ),
               ),
             if (active && widget.showTargets)

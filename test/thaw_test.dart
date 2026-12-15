@@ -88,6 +88,7 @@ void main() {
             expect(ice.property, Property.liquid);
             expect(ice.thaw?.step, lessThanOrEqualTo(run.step));
             expect(ice.thaw?.warmth, greaterThan(0));
+            expect(ice.thaw!.depths.values, [1, 1, 1]);
             return run.step;
           }
         }
@@ -187,6 +188,37 @@ void main() {
       (4, 0, [heatPane, melt, burn]),
     ],
   };
+  test('a pane holds ash until it releases, then the same grain falls', () {
+    final run = Attempt(Level.otherDiamond, [melt, burn]);
+    final glass = run.panes.single;
+    final grain = Parcel(
+      1,
+      4.5,
+      4.9,
+      0,
+      .6,
+      buoyant: false,
+      mass: .175,
+      energy: .15,
+    );
+    run.particles.add(grain);
+    while (run.step < HeatEngine.hz && run.outcome == null) {
+      run.advance();
+    }
+    expect(run.hasProperty(glass, Property.supportsDeposits), isTrue);
+    expect(grain.deposit, isNotNull);
+    expect(grain.deposit, run.deposits[(4, 4)]);
+    while (!glass.full && run.step < 3 * HeatEngine.hz && run.outcome == null) {
+      run.advance();
+    }
+    expect(run.hasProperty(glass, Property.supportsDeposits), isFalse);
+    expect(run.deposits, isEmpty);
+    expect(run.particles, contains(grain));
+    expect(grain.deposit, isNull);
+    expect(grain.mass, .175);
+    expect(grain.energy, .15);
+  });
+
   test('ash settles on the ice, then falls again when the ice thaws', () {
     final run = Attempt(Level.threeChimneys, [split, fromWater, melt, burn]);
     final grains = [
@@ -317,6 +349,11 @@ void main() {
             }
           case Level.otherDiamond:
             expect(run.panes.single.full, index == 0);
+            if (program.first == split) {
+              // The right-hand shower lands on the pane above the lava.
+              expect(run.deposits[(4, 4)]?.grains ?? 0, greaterThan(0));
+              expect(run.deposits.containsKey((4, 6)), isFalse);
+            }
             expect(
               run.waters.any((b) => b.fusionHeat > 0),
               program.first == split,
