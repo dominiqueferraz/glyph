@@ -17,7 +17,7 @@ void main() {
     while (run.step < forecastSteps && run.outcome == null) {
       run.advance();
     }
-    expect(run.step, greaterThan(150 * HeatEngine.hz));
+    expect(run.step, greaterThan(30 * HeatEngine.hz));
     expect(result!.outcome, run.outcome);
     expect(result.reason, run.stallReason);
     expect(run.bodies[result.barrier!], run.blockedBy);
@@ -37,13 +37,13 @@ void main() {
 
   test('a repeating heat exchange forecasts a loop', () async {
     final run = Attempt(Level.firstLight, [
+      give(Property.flammable),
       const Inscription.assembled((
-        action: HeatAction.transfer,
-        source: Property.flammable,
-        target: Property.hot,
-        reach: Spell.downRight,
+        action: HeatAction.take,
+        source: null,
+        target: Property.flammable,
+        reach: Spell.ahead,
       )),
-      transfer(Property.flammable, Spell.upLeft),
     ]);
     final forecast = run.forecast;
     expect(run.forecast, same(forecast));
@@ -53,8 +53,9 @@ void main() {
   test(
     'slow wins keep playing and exhaustion is forecast immediately',
     () async {
-      for (final reach in [Spell.downRight, Spell.nearby]) {
+      for (final reach in [Spell.ahead, Spell.nearby]) {
         final run = Attempt(Level.frozenSill, [
+          give(Property.meltable),
           transfer(Property.liquid, reach),
         ]);
         expect(await run.forecast, isNull);

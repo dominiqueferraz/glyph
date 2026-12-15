@@ -63,7 +63,7 @@ extension on Attempt {
         'No matching source can supply heat to the $material.$advice',
       StallReason.outOfReach
           when program.any((r) => r.aimedTransfer && r.target == property) =>
-        'Check the arrow to the $material. Both ends must be within $transferDistance.',
+        'Check the arrow to the $material. $transferArrowHint',
       StallReason.outOfReach =>
         program.any(
               (r) =>
@@ -147,8 +147,7 @@ class _RoomState extends State<Room>
   int? editing;
   Prompt? lastPulse;
   int lastPulseStep = 0;
-  // Finish each pulse before the next beat, even on a repeated match.
-  // Wall time lets the last pulse fade if playback pauses mid-transfer.
+  // Only use wall time to finish a pulse when the simulation stops.
   late final flash = AnimationController(
     vsync: this,
     animationBehavior: AnimationBehavior.preserve,
@@ -159,18 +158,32 @@ class _RoomState extends State<Room>
     if (a.step % HeatEngine.beat == 0 && a.casts.isNotEmpty) {
       if (a.level.guided) lastPulse = a.pulseLesson;
       lastPulseStep = a.step;
-      final reduced = MediaQuery.disableAnimationsOf(context);
-      flash.duration = Duration(
-        milliseconds: reduced ? 380 : math.min(300, (lastBeatMs * .85).round()),
-      );
-      flash.reverse(from: 1);
+      flash.value = 1;
+      if (!playing) fadeFlash();
     }
   }
 
+  // A frame can land anywhere in a beat. Follow the transfer line's
+  // phase, leaving a short gap even when the same glyph fires again.
+  double get flashLevel {
+    if (flash.value == 0 || a.visibleCasts.isEmpty) return 0;
+    if (MediaQuery.disableAnimationsOf(context)) return flash.value;
+    final phase = (a.step % HeatEngine.beat + frame) / HeatEngine.beat;
+    return (1 - phase / .85).clamp(0.0, flash.value);
+  }
+
+  void fadeFlash() {
+    flash.duration = Duration(milliseconds: math.min(300, lastBeatMs.round()));
+    flash.reverse(from: flashLevel);
+  }
+
   double get highlight {
-    if (editing != null || a.casts.isEmpty || flash.value == 0) return 0;
+    final level = flashLevel;
+    if (editing != null || level == 0 || a.outcome != null && !finishing) {
+      return 0;
+    }
     if (MediaQuery.disableAnimationsOf(context)) return 1;
-    return Curves.easeInOut.transform(flash.value);
+    return Curves.easeInOut.transform(level);
   }
 
   bool get playing => ticker.isActive;
@@ -209,7 +222,10 @@ class _RoomState extends State<Room>
         advance();
         remainder -= stepUnits;
       }
-      if (a.outcome != null) ticker.stop();
+      if (a.outcome != null) {
+        ticker.stop();
+        fadeFlash();
+      }
     });
     if (a.outcome != null) finish(elapsedSteps: frame);
   }
@@ -267,7 +283,11 @@ class _RoomState extends State<Room>
   }
 
   void pause() {
-    if (playing) setState(() => ticker.stop());
+    if (!playing) return;
+    setState(() {
+      ticker.stop();
+      fadeFlash();
+    });
   }
 
   void reset([Inscription? change]) {
@@ -563,6 +583,26 @@ class _RoomState extends State<Room>
     );
   }
 
+  Widget glyphInk(Inscription mark, GlyphCast? cast) {
+    // Water can accept a tiny fraction of a pulse as heat spreads.
+    final glow = cast == null || !a.castInReach(cast)
+        ? 0.0
+        : highlight * math.sqrt(cast.amount / HeatEngine.maxPulse);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          if (glow > 0)
+            BoxShadow(
+              color: amber.withValues(alpha: .20 * glow),
+              blurRadius: 10,
+            ),
+        ],
+      ),
+      child: thumbnail(mark, glow),
+    );
+  }
+
   Widget glyphSlot(int index, Inscription mark, GlyphCast? cast) => Semantics(
     button: true,
     label: 'Edit glyph ${index + 1}. ${mark.label}',
@@ -577,19 +617,7 @@ class _RoomState extends State<Room>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    if (cast != null && highlight > 0)
-                      BoxShadow(
-                        color: amber.withValues(alpha: .20 * highlight),
-                        blurRadius: 10,
-                      ),
-                  ],
-                ),
-                child: thumbnail(mark, cast != null ? highlight : 0),
-              ),
+              glyphInk(mark, cast),
               const SizedBox(height: 3),
               if (cast != null && widget.settings.debug)
                 Flexible(

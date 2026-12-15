@@ -63,9 +63,9 @@ class LavaBubbles extends CustomPainter {
 
 /// The snowflake stays on a single block as its wet edges recede.
 class IcePainter extends CustomPainter {
-  const IcePainter(this.warmth, {this.age = 0, this.water});
+  const IcePainter(this.warmth, {this.time = 0, this.age = 0, this.water});
 
-  final double warmth, age;
+  final double warmth, time, age;
   final PoolPainter? water;
   // Finish in two beats, with just the first 50 ms for the final cracks.
   static const duration = 2 * HeatEngine.beat / HeatEngine.hz;
@@ -145,10 +145,69 @@ class IcePainter extends CustomPainter {
           ink..strokeWidth = 2 + 3 * length,
         );
       }
+      _meltwater(canvas, warmth);
     } else {
       _thaw(canvas, t);
     }
     canvas.restore();
+  }
+
+  // Surface water stays inside the solid square until it joins the pool.
+  // The wet edge tracks stored heat even between casts or with motion off.
+  void _meltwater(Canvas canvas, double heat, {double opacity = 1}) {
+    if (heat <= 0) return;
+    final wet = math.sqrt(heat);
+    final edge = 141 - 32 * wet;
+    final film = Path()
+      ..moveTo(3, edge)
+      ..relativeCubicTo(45, -10, 90, 10, 138, 0);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = PoolPainter.crest.withValues(alpha: opacity * wet);
+    canvas.drawPath(film, paint);
+    canvas.drawPath(
+      film
+        ..lineTo(141, 141)
+        ..lineTo(3, 141)
+        ..close(),
+      paint
+        ..style = PaintingStyle.fill
+        ..color = const Color(0xff337fa5)
+            .withValues(alpha: .85 * wet * opacity),
+    );
+
+    // Beads gather near the rim and slide into the wet edge.
+    for (final (x, start, offset) in const [
+      (22.0, 28.0, .24),
+      (119.0, 40.0, .72),
+      (91.0, 27.0, .05),
+    ]) {
+      final t = (time * .72 + offset) % 1;
+      final fall = math.max(0.0, (t - .3) / .7);
+      final y = start + (edge - start) * fall * fall;
+      final size = math.sqrt(wet) * math.min(1.0, math.min(t * 4, (1 - t) * 9));
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.scale(size);
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, -22)
+          ..cubicTo(28, 23, -28, 23, 0, -22),
+        paint..color = const Color(0xff15597f).withValues(alpha: opacity),
+      );
+      canvas.drawCircle(
+        Offset.zero,
+        7,
+        paint..color = const Color(0xff5fd2fa).withValues(alpha: opacity),
+      );
+      canvas.drawCircle(
+        const Offset(-2, -3),
+        3.5,
+        paint..color = PoolPainter.crest.withValues(alpha: opacity),
+      );
+      canvas.restore();
+    }
   }
 
   void _thaw(Canvas canvas, double t) {
@@ -199,6 +258,7 @@ class IcePainter extends CustomPainter {
     );
     final wet = math.sin(math.pi * t);
     if (t < .25) {
+      _meltwater(canvas, warmth, opacity: 1 - 4 * t);
       for (final points in _cracks) {
         canvas.drawPath(
           Path()..addPolygon(points, false),
@@ -255,7 +315,10 @@ class IcePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(IcePainter old) =>
-      old.warmth != warmth || old.age != age || old.water != water;
+      old.warmth != warmth ||
+      warmth > 0 && old.time != time ||
+      old.age != age ||
+      old.water != water;
 }
 
 /// Draw the actual free surface and clip the bands and bubbles to the bed.

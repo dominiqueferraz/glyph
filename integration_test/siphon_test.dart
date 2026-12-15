@@ -89,31 +89,21 @@ void main() {
     await capture('boil');
     expect(run().waters.last.received, greaterThan(0));
     expect(run().waters.last.received, run().waters.last.conducted);
-    expect(run().waters.map((b) => b.gap), everyElement(closeTo(.594, .001)));
+    expect(run().waters.map((b) => b.gap), everyElement(closeTo(.577, .001)));
     await until(1170);
     await capture('bend');
     await until(1600);
     expect(run().waters.first.gap, lessThan(.6));
     expect(run().waters.last.gap, run().waters.first.gap);
     await capture('rain');
-    await until(1944);
-    expect(run().mist.any((p) => p.evaporation != null), isTrue);
-    await capture('evaporation');
+    // Ahead now heats the entrance cell continuously. Its steam
+    // returns down the entry shaft. Nearby exercises the wet glass.
     await until(2030);
     expect(chamber().showTargets, isFalse);
-    final steam = run().mist.firstWhere((p) => p.evaporation != null);
     expect(run().panes.last.solid, isTrue);
-    expect(steam.y, lessThan(steam.evaporation!.y));
-    expect(
-      run().mist.where(
-        (p) => p.phase == Phase.bead && p.x.floor() == run().panes.last.column,
-      ),
-      isEmpty,
-    );
     await capture('glass');
     await until(2238);
     expect(run().panes.last.solid, isFalse);
-    expect(steam.y, lessThan(run().panes.last.bottom));
     await capture('vent');
     await until(2290);
     await capture('coating');
@@ -153,7 +143,7 @@ void main() {
     await tester.tap(find.byTooltip('Release Pip'));
     await finish(Outcome.escaped);
     expect(run().sources.first.supplied, 0);
-    expect(run().sources.last.supplied / quanta, closeTo(43, .01));
+    expect(run().sources.last.supplied / quanta, closeTo(55.87, .01));
     expect(run().panes.every((pane) => pane.full), isTrue);
     await tap(find.text('Levels'));
     await tap(find.text(Level.firstLight.title));

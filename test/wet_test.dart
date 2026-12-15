@@ -79,7 +79,7 @@ void main() {
               : HeatAction.give,
           source: target == Property.liquid ? Property.hot : null,
           target: target,
-          reach: Spell.ahead,
+          reach: target == Property.liquid ? Spell.nearby : Spell.ahead,
         )),
     ]);
     final pane = run.panes.last;
@@ -118,10 +118,16 @@ void main() {
       ),
       isTrue,
     );
-    expect(run.wetAir.values.reduce((a, b) => a + b), closeTo(1, 1e-8));
+    final plume = run.wetAir.values.reduce((a, b) => a + b);
+    expect(plume, greaterThan(1));
+    final initialSteam = run.waters.last.vaporised;
     final exported = run.exportedMass;
-    run.advanceFlightTo(8 * HeatEngine.hz);
-    expect(run.exportedMass - exported, closeTo(1, 1e-8));
+    run.advanceFlightTo(30 * HeatEngine.hz);
+    final extraSteam = run.waters.last.vaporised - initialSteam;
+    expect(
+      run.exportedMass - exported,
+      closeTo(plume + run.waters.last.volumeFor(extraSteam), 1e-8),
+    );
     expect(run.wetAir, isEmpty);
   });
 }

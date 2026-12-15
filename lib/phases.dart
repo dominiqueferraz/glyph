@@ -339,6 +339,9 @@ extension _Phases on HeatEngine {
         if (portions[i] > 0) _releaseWater(p, portions[i], 0);
       }
     }
+    for (final entry in released.entries) {
+      if (entry.value > 0) _levelPool(entry.key);
+    }
     // Once the entire connected bed dries there is no water to own
     // sensible heat. Keep that energy in the rock, outside glyph reach.
     bodies.forEach(_storeBedHeat);
@@ -641,6 +644,7 @@ extension _Phases on HeatEngine {
     if (returns.isNotEmpty) {
       final open = returns.keys.where((b) => b.passable).toList();
       returns.forEach((body, heat) => body.returned += heat);
+      returns.keys.forEach(_levelPool);
       _restoreBedHeat(bodies);
       if (pipPresent && open.any((b) => !b.passable)) _replan();
     }

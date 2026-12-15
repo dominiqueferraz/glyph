@@ -17,6 +17,11 @@ Offset _parcel(ChamberView v, Parcel p, double t) => v.position(
 
 typedef _Afterglow = ({int beat, double x, double y, double power});
 
+extension on Attempt {
+  int visibleActivity(ThermalCell cell) =>
+      visibleCasts.fold(0, (sum, cast) => sum + cast.delta(cell).abs());
+}
+
 class Chamber extends StatefulWidget {
   const Chamber({
     super.key,
@@ -72,11 +77,17 @@ class _ChamberState extends State<Chamber> {
 
   final _glows = <_Afterglow>[];
   int? _lastCast;
+  (int, int)? _glowOrigin;
 
   // Only retain the light, never the selection or a reference to a live
   // cell. At 4× a new cast arrives after just 50 ms of screen time.
   void recordCast() {
     final step = a.step - a.step % HeatEngine.beat;
+    final origin = (a.x.floor(), a.y.floor());
+    if (_glowOrigin != origin) {
+      _glows.clear();
+      _glowOrigin = origin;
+    }
     _glows.removeWhere((g) => step - g.beat >= 3 * HeatEngine.beat);
     if (!widget.showLines || widget.editing || a.outcome != null) {
       _glows.clear();
@@ -84,20 +95,26 @@ class _ChamberState extends State<Chamber> {
     }
     if (a.casts.isEmpty || _lastCast == step) return;
     _lastCast = step;
-    for (final entry in a.casts.expand((cast) => cast.transfers.entries)) {
-      final cell = entry.key;
-      final toPip = entry.value < 0;
-      final surface = cell is Body && cell.property == Property.liquid
-          ? cell.gap
-          : cell is HeatSource
-          ? 0.0
-          : .85;
-      _glows.add((
-        beat: step,
-        x: toPip ? a.x : cell.column + cell.width / 2,
-        y: toPip ? a.y : cell.top + surface,
-        power: _power(entry.value),
-      ));
+    for (final cast in a.visibleCasts) {
+      for (final entry in cast.transfers.entries) {
+        final cell = entry.key;
+        final toPip = entry.value < 0;
+        final surface = cell is Body && cell.property == Property.liquid
+            ? cell.gap
+            : cell is HeatSource
+            ? 0.0
+            : .85;
+        _glows.add((
+          beat: step,
+          x: toPip ? a.x : cell.column + cell.width / 2,
+          y: toPip
+              ? a.y
+              : cast.rule.aimedTransfer
+              ? cell.row + .5
+              : cell.top + surface,
+          power: _power(entry.value),
+        ));
+      }
     }
   }
 
@@ -150,15 +167,18 @@ class _ChamberState extends State<Chamber> {
       );
 
   String? heatRole(ThermalCell cell) {
-    final activity = a.glyphActivity(cell);
+    final activity = a.visibleActivity(cell);
     if (activity == 0) return null;
-    final delta = a.glyphDelta(cell);
+    final delta = a.visibleCasts.fold<int>(
+      0,
+      (sum, cast) => sum + cast.delta(cell),
+    );
     if (delta.abs() < activity) return 'Receiving and supplying heat';
     return delta < 0 ? 'Supplying heat' : 'Receiving heat';
   }
 
   BoxDecoration matchGlow(ThermalCell cell) {
-    final strength = widget.highlight * _power(a.glyphActivity(cell));
+    final strength = widget.highlight * _power(a.visibleActivity(cell));
     return BoxDecoration(
       color: amber.withValues(alpha: .08 * strength),
       borderRadius: BorderRadius.circular(5),
@@ -183,7 +203,7 @@ class _ChamberState extends State<Chamber> {
       b.initialRow,
     );
     final sprite = material == Appearance.timber ? 'wood' : material.name;
-    final active = !widget.editing && a.glyphActivity(b) != 0 && phase < 1;
+    final active = !widget.editing && a.visibleActivity(b) != 0 && phase < 1;
     Widget draw(Widget sprite) => material == Appearance.rope
         ? ropeCell(
             a.grid,
@@ -208,7 +228,14 @@ class _ChamberState extends State<Chamber> {
         fit: StackFit.expand,
         children: [
           if (material == Appearance.ice)
-            CustomPaint(painter: IcePainter(warmth))
+            CustomPaint(
+              painter: IcePainter(
+                warmth,
+                time: animatingThaw
+                    ? motionStep(a, widget.blend) / HeatEngine.hz
+                    : 0,
+              ),
+            )
           else if (!b.lit || active)
             draw(
               Image.asset(
@@ -291,8 +318,11 @@ class _ChamberState extends State<Chamber> {
         source.column,
         source.initialRow,
       );
-      final active = a.glyphActivity(source) != 0 && phase < 1;
-      final cooled = 1 - source.remainingAt(phase) / source.supply;
+      final active = a.visibleActivity(source) != 0 && phase < 1;
+      // Keep the warm seams legible down to the last quantum. A fully
+      // cooled cell can still supply a cast via conduction on this beat.
+      final reserve = source.remainingAt(phase) / source.supply;
+      final warmth = reserve > 0 || active ? .25 + .75 * reserve : 0.0;
       yield object(
         v.position(source.column + .5, source.top + .5),
         size,
@@ -303,19 +333,17 @@ class _ChamberState extends State<Chamber> {
             if (a.isIron(source)) ...[
               Image.asset('$art/png/iron.png'),
               Opacity(
-                opacity: (1 - cooled).clamp(0.0, 1.0),
+                opacity: warmth,
                 child: Image.asset('$art/states/png/iron-heated.png'),
               ),
             ] else ...[
               Image.asset('$art/png/lava.png'),
               Opacity(
-                opacity: cooled.clamp(0.0, 1.0),
+                opacity: 1 - warmth,
                 child: Image.asset('$art/states/png/lava-cooled.png'),
               ),
-              if (cooled < 1)
-                CustomPaint(
-                  painter: LavaBubbles(time, source.column, 1 - cooled),
-                ),
+              if (warmth > 0)
+                CustomPaint(painter: LavaBubbles(time, source.column, warmth)),
             ],
             if (active && widget.showTargets)
               DecoratedBox(decoration: matchGlow(source)),
@@ -324,7 +352,7 @@ class _ChamberState extends State<Chamber> {
       );
     }
     for (final MapEntry(key: pool, value: water) in waters.entries) {
-      final active = a.glyphActivity(pool) != 0 && phase < 1;
+      final active = a.visibleActivity(pool) != 0 && phase < 1;
       yield object(
         v.position(pool.column + .5, pool.row + .5),
         size,
@@ -338,6 +366,7 @@ class _ChamberState extends State<Chamber> {
               CustomPaint(
                 painter: IcePainter(
                   thaw.warmth,
+                  time: time,
                   age: thawAge(thaw.step),
                   water: water,
                 ),
@@ -356,7 +385,7 @@ class _ChamberState extends State<Chamber> {
       );
     }
     for (final pane in room.panes) {
-      final active = a.glyphActivity(pane) != 0 && phase < 1;
+      final active = a.visibleActivity(pane) != 0 && phase < 1;
       final softness = pane.softnessAt(phase);
       if (softness >= 1) continue;
       final warmth = (pane.receivedAt(phase) / math.max(1, pane.warmup)).clamp(
@@ -779,7 +808,7 @@ class _Effects extends CustomPainter {
       );
     }
     for (final b
-        in a.casts
+        in a.visibleCasts
             .where((cast) => cast.rule.reach == Spell.nearby)
             .expand((cast) => cast.transfers.keys)
             .toSet()) {
@@ -850,7 +879,10 @@ class _Effects extends CustomPainter {
         );
       }
     }
-    if (showLines && phase < 1 && a.nearbyCentre != null) {
+    if (showLines &&
+        phase < 1 &&
+        a.nearbyCentre != null &&
+        a.visibleCasts.any((c) => c.rule.reach == Spell.nearby)) {
       final (column, row) = a.nearbyCentre!;
       _nearby(canvas, v, column, row);
     }
@@ -858,7 +890,7 @@ class _Effects extends CustomPainter {
       cell.column + cell.width / 2,
       cell.bottom - (waters[cell]?.depth ?? (cell is HeatSource ? 1.0 : .15)),
     );
-    for (final cast in a.casts) {
+    for (final cast in a.visibleCasts) {
       if (!showLines || phase >= 1) break;
       for (final b in cast.transfers.keys) {
         final power = _power(cast.transfers[b]!);

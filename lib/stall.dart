@@ -69,7 +69,7 @@ extension _Stalls on HeatEngine {
     return options;
   }
 
-  // The two endpoints can lie on opposite sides of Pip.
+  // Only un-aimed transfers can straddle Pip.
   bool _canShareReach(ThermalCell target, ThermalCell source, Rule rule) {
     if (rule.aimedTransfer) return rule._arrowDistance(source, target) != null;
     final span = 2 * rule.range;
@@ -314,7 +314,9 @@ extension _Stalls on HeatEngine {
         }
         hasSource = true;
         if (_canShareReach(barrier, cell, rule) &&
-            (step == 0 || _sourcesInReach(rule).contains(cell))) {
+            (rule.aimedTransfer
+                ? _inReach(rule, cell) && _inReach(rule, barrier)
+                : step == 0 || _inReach(rule, cell))) {
           return StallReason.noHeat;
         }
       }

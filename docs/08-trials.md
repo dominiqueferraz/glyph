@@ -18,9 +18,9 @@ Card 1 and The Thaw cover the playable rooms. Cards 2–8 are for proposed build
 - Can you tell where the energy went and what happened to the remains?
 - Would you try The Siphon again after the first escape?
 
-Now swap who pays. Give to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Pip sense a source inside the 3×3 or within three steps? Try a diagonal arrow and count the empty cells from Pip.
+Now swap who pays. Give to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Pip sense a source inside the 3×3 or within three steps? Try Transfer from Hot to Liquid with ↘ in The Siphon. Count the three steps from Pip, including empty cells. Which step supplies heat? Which receives it?
 
-On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air beside it and follow **Wet** until the vapour escapes. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
+Use Nearby for the water. On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air below it and follow **Wet** until the vapour escapes. If Pip covers the square, tap the selected object’s name and choose the cell under **Wet air**. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
 
 On the way out, follow a drop of slag into the rightmost water cell. Watch it slow down and spread on the bed. Does the second plume appear only after the water heats up? Step through the transfer and compare the heat lost by the glass with the heat credited to water and steam.
 
@@ -34,7 +34,7 @@ To review a contact, tap the **Settings** gear at the left of the bottom bar and
 
 Try the rooms in pairs. Predict the first recipient and the route before releasing Pip. On a retry, change one part of the glyph and watch the same square.
 
-- **05–06** Can a single ↘ or Nearby transfer melt ice by heating water beyond a wall? When does the diamond stop matching ice? What else was in reach?
+- **05–06** Which side of Pip holds the lava? Compare ↘ with Nearby in The Frozen Sill. Give heat to the ice and watch for droplets. Which cell keeps receiving heat as the pool levels out?
 - **07–08** Which piece of iron supplied the heat? Was it already hot at release?
 - **09–10** Where did the glyph act, and how far did the fire travel on its own?
 - **11–12** Where did the water go? What happened to the first heat the moss received?

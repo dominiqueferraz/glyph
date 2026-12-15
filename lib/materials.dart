@@ -11,28 +11,48 @@ extension _Materials on HeatEngine {
     cell._previousReceived = 0;
     cell.missing = empty ? Body.waterLatent : 0;
     _linkBasins();
+    _restoreBedHeat(cell.basin);
+  }
+
+  // Level the actual liquid, not just the drawn surface. Steam and
+  // returning drops keep their original cell for mass and energy audits.
+  void _levelPool(Body cell) {
     final bed = cell._basin;
-    // Steam is already charged to its own tile. Divide only the unfilled
-    // volume, capping each share at what is left after evaporation.
-    // Only equal volumes can trade one quantum of deficit. Other cells
-    // still share the surface but keep their own volume accounting.
-    final order =
-        bed
-            .where((b) => b.heatLimit - b.warmup == Body.waterLatent * b.width)
-            .toList()
-          ..sort((a, b) {
-            final byCapacity = a.latentCapacity.compareTo(b.latentCapacity);
-            return byCapacity != 0 ? byCapacity : a.column.compareTo(b.column);
-          });
-    var deficit = order.fold<int>(0, (sum, b) => sum + b.missing);
-    for (final (i, b) in order.indexed) {
-      final count = order.length - i;
-      b.missing = math.min(b.latentCapacity, (deficit + count - 1) ~/ count);
-      deficit -= b.missing;
-      assert(b.missing >= 0);
+    if (bed.length < 2) return;
+    // A quantum must represent the same volume across the bed.
+    final unit = (cell.heatLimit - cell.warmup) ~/ cell.width;
+    if (bed.any((b) => b.heatLimit - b.warmup != unit * b.width)) return;
+    var liquid = bed.fold<int>(0, (n, b) => n + b.latentCapacity - b.missing);
+    var width = cell.basinWidth;
+    var flow = 0;
+    for (final (i, b) in bed.indexed) {
+      final share = liquid * b.width ~/ width;
+      flow += b.latentCapacity - b.missing - share;
+      b.missing = b.latentCapacity - share;
+      liquid -= share;
+      width -= b.width;
+      if (flow == 0) continue;
+      // The net volume crossing this seam mixes the two temperatures.
+      // Move only sensible heat, never heat already spent on steam.
+      final next = bed[i + 1];
+      final diff = b.heat * next.width - next.heat * b.width;
+      if (diff == 0) continue;
+      final hot = diff > 0 ? b : next;
+      final cold = diff > 0 ? next : b;
+      final balance = diff.abs() ~/ (hot.width + cold.width);
+      final exchange =
+          diff.abs() * flow.abs() ~/ (unit * hot.width * cold.width);
+      final amount = math.min(
+        math.min(balance, exchange),
+        cold.warmup - cold.received + cold.vaporised,
+      );
+      if (amount <= 0) continue;
+      hot.received -= amount;
+      cold.received += amount;
+      hot.conducted -= amount;
+      cold.conducted += amount;
     }
-    assert(deficit == 0);
-    _restoreBedHeat(bed);
+    assert(flow == 0);
   }
 
   void _storeBedHeat(Body b) {
@@ -118,6 +138,7 @@ extension _Materials on HeatEngine {
       );
       moss.boundWater += pool.volumeFor(draw);
       pool.missing += draw;
+      _levelPool(pool);
       if (pool.gap == 1) pool.basin.forEach(_storeBedHeat);
       if (!open && pool.passable) _replan();
     }

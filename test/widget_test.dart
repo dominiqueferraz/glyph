@@ -1,18 +1,20 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glyph/cavern.dart' show ChamberView, pipArt;
+import 'package:glyph/cavern.dart' show ChamberView, amber, paper, pipArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
+import 'package:glyph/room.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/tutorial_bubble.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
-import 'package:glyph/phase_painter.dart' show PoolPainter, motionStep;
+import 'package:glyph/phase_painter.dart'
+    show IcePainter, PoolPainter, motionStep;
 import 'package:material_ui/material_ui.dart'
-    show IconButton, Icons, TextButton;
+    show IconButton, Icons, MaterialApp, TextButton;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _LevelStore extends Fake implements SharedPreferencesAsync {
@@ -847,7 +849,7 @@ void main() {
             .widgetList<CustomPaint>(find.byType(CustomPaint))
             .map((paint) => paint.painter)
             .whereType<PoolPainter>();
-        expect(surfaces, hasLength(3));
+        expect(surfaces, hasLength(gap == 1 ? 0 : 3));
         expect(surfaces.map((p) => p.depth), everyElement(1 - gap));
         final middle =
             bounds.topLeft + view.position(run.x, run.waters[1].row + gap / 2);
@@ -917,42 +919,47 @@ void main() {
           : level == Level.firstLight
           ? [run.fuel[1]]
           : [run.waters[1], run.panes.last];
+      // Place Pip in reach of each synthetic flash. The panes and
+      // the pool are too far apart to be highlighted by the same cast.
       for (final target in targets) {
+        run.x = target.column + .5;
+        run.y = target.row + 1.5;
+        run.casts.clear();
         run.casts.add(
           GlyphCast(Rule(target.property, Spell.ahead), null, {target: quanta}),
         );
         target.received = quanta;
-      }
-      for (final (lines, debug) in [
-        (false, false),
-        (false, true),
-        (true, false),
-        (false, false),
-      ]) {
-        settings.setDebug(debug);
-        settings.setLines(lines);
-        await tester.pumpWidget(
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Chamber(
-              attempt: run,
-              highlight: 1,
-              frame: 0,
-              blend: 1,
-              finishing: false,
-              showLines: settings.showLines,
-              onSelect: (_) {},
+        for (final (lines, debug) in [
+          (false, false),
+          (false, true),
+          (true, false),
+          (false, false),
+        ]) {
+          settings.setDebug(debug);
+          settings.setLines(lines);
+          await tester.pumpWidget(
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Chamber(
+                attempt: run,
+                highlight: 1,
+                frame: 0,
+                blend: 1,
+                finishing: false,
+                showLines: settings.showLines,
+                onSelect: (_) {},
+              ),
             ),
-          ),
-        );
-        final outlines = tester
-            .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-            .where(
-              (box) =>
-                  box.decoration is BoxDecoration &&
-                  (box.decoration as BoxDecoration).border != null,
-            );
-        expect(outlines.length, lines || debug ? targets.length : 0);
+          );
+          final outlines = tester
+              .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+              .where(
+                (box) =>
+                    box.decoration is BoxDecoration &&
+                    (box.decoration as BoxDecoration).border != null,
+              );
+          expect(outlines.length, lines || debug ? 1 : 0);
+        }
       }
     }
   });
@@ -1041,6 +1048,106 @@ void main() {
     expect(find.byTooltip('Resume'), findsOneWidget);
     expect(find.text('2×'), findsOneWidget);
     expect(game(tester).step, paused);
+  });
+
+  testWidgets(
+    'a late frame and moving off the diagonal leave the glyph unlit',
+    (tester) async {
+      screen(tester, const Size(390, 844));
+      final run = Attempt(Level.siphon, [
+        const Inscription.assembled((
+          action: HeatAction.transfer,
+          source: Property.hot,
+          target: Property.liquid,
+          reach: Spell.downRight,
+        )),
+        const Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.meltable,
+          reach: Spell.ahead,
+        )),
+      ]);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(initial: run, settings: GameSettings(), onAttempt: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Color ink() => tester
+          .widget<Mark>(
+            find.byWidgetPredicate(
+              (widget) => widget is Mark && widget.spell == Spell.downRight,
+            ),
+          )
+          .ink!;
+      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.pump();
+
+      // The first frame arrives near the end of the cast.
+      await tester.pump(const Duration(milliseconds: 380));
+      expect(run.pulseCost, HeatEngine.maxPulse);
+      expect(ink(), paper);
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(ink(), amber);
+
+      final cast = run.casts.single;
+      expect(run.visibleCasts, [cast]);
+      run.x += 1;
+      await tester.pump();
+      expect(run.casts, [cast]);
+      expect(run.visibleCasts, isEmpty);
+      expect(ink(), paper);
+      await tester.tap(find.byTooltip('Pause'));
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets('the Frozen Sill shows indirect heat on the ice', (tester) async {
+    screen(tester, const Size(390, 844));
+    final run = Attempt(Level.frozenSill, [
+      const Inscription.assembled((
+        action: HeatAction.transfer,
+        source: Property.hot,
+        target: Property.liquid,
+        reach: Spell.nearby,
+      )),
+    ]);
+    IcePainter ice() => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<IcePainter>()
+        .single;
+    Future<void> showIce() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(initial: run, settings: GameSettings(), onAttempt: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    while (run.step < 264 && run.outcome == null) {
+      run.advance();
+    }
+    await showIce();
+    final start = ice();
+    expect(start.warmth, greaterThan(0));
+    for (var i = 0; i < 120; i++) {
+      run.advance();
+    }
+    await showIce();
+    expect(ice().warmth, greaterThan(start.warmth));
+    expect(ice().time, greaterThan(start.time));
+
+    // Reduce Motion keeps the wet edge and stops the beads.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump(const Duration(seconds: 1));
+    expect(ice().time, 0);
+    expect(ice().warmth, greaterThan(start.warmth));
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
   });
 
   for (final speed in Speed.values) {

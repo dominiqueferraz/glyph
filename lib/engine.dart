@@ -107,8 +107,8 @@ class Body extends ThermalCell {
   Property property;
   final double flameShare, poreCapacity;
   final bool meltsToWater, supportsDeposits;
-  // Missing liquid volume in latent-heat units. Unlike vaporised, this
-  // includes empty troughs and water drawn into neighbouring pores.
+  // Net volume deficit apart from steam, in latent-heat units. Inflow
+  // can make this negative when a square boils more than its initial fill.
   int missing;
   int fusionHeat = 0;
   // The pool takes over the heat counters immediately. Keep the last
@@ -261,11 +261,11 @@ class Rule {
   bool get aimedTransfer =>
       action == HeatAction.transfer && reach.direction != null;
 
-  // Both ends must be within range of Pip, so the entire line can span
-  // twice that distance. Only positive steps follow the arrow.
+  // Step one is the earliest possible donor, leaving at most two
+  // further steps to the target. Both must also lie on Pip's ray.
   int? _arrowDistance(ThermalCell from, ThermalCell to) {
     final (dx, dy) = reach.direction!;
-    for (var n = 1; n <= 2 * range; n++) {
+    for (var n = 1; n < range; n++) {
       final col = from.column + n * dx;
       if (from.row + n * dy == to.row &&
           col < to.column + to.width &&
@@ -386,6 +386,9 @@ class HeatEngine {
       }
       previous = cell;
     }
+    for (final cell in water) {
+      if (cell._basin.first == cell) _levelPool(cell);
+    }
   }
 
   static const radius = .25, radiantReach = 1.5, acceleration = 2.25;
@@ -431,6 +434,20 @@ class HeatEngine {
   (int, int)? nearbyCentre;
   int glyphDelta(ThermalCell cell) =>
       casts.fold(0, (sum, cast) => sum + cast.delta(cell));
+  // A committed exchange remains in the inspector for the entire beat.
+  // Its thread and glow end as soon as Pip moves out of reach.
+  bool castInReach(GlyphCast cast) {
+    final rule = cast.rule;
+    final donor = cast.donor;
+    if (donor != null && !_inReach(rule, donor)) return false;
+    return cast.transfers.keys.every(
+      (cell) =>
+          _inReach(rule, cell) &&
+          (!rule.aimedTransfer || rule._arrowDistance(donor!, cell) != null),
+    );
+  }
+
+  Iterable<GlyphCast> get visibleCasts => casts.where(castInReach);
   int glyphActivity(ThermalCell cell) =>
       casts.fold(0, (sum, cast) => sum + cast.delta(cell).abs());
   final particles = <Parcel>[];
@@ -536,8 +553,7 @@ class HeatEngine {
         : y.clamp(cell.top, cell.bottom).toDouble(),
   );
 
-  // Glyphs sense through walls. Count from Pip’s cell to each endpoint
-  // independently, including empty cells and the first neighbour.
+  // Glyphs sense through walls. Nearby and Ahead use square ranges.
   bool _inNeighbourhood(ThermalCell cell, int col, int row, int range) =>
       cell.column <= col + range &&
       cell.column + cell.width > col - range &&
@@ -546,8 +562,24 @@ class HeatEngine {
   bool _inRange(ThermalCell cell, int range) =>
       _inNeighbourhood(cell, x.floor(), y.floor(), range);
 
+  // Apply the same geometry to each endpoint and its visible pulse.
+  bool _inReach(Rule rule, ThermalCell cell) {
+    final direction = rule.reach.direction;
+    if (direction == null) return _inRange(cell, rule.range);
+    final (dx, dy) = direction;
+    for (var step = 1; step <= rule.range; step++) {
+      final col = x.floor() + step * dx;
+      if (cell.row == y.floor() + step * dy &&
+          cell.column <= col &&
+          col < cell.column + cell.width) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   Iterable<ThermalCell> _sourcesInReach(Rule rule) =>
-      _cells.where((cell) => _inRange(cell, rule.range));
+      _cells.where((cell) => _inReach(rule, cell));
 
   ({ThermalCell donor, ThermalCell? aimed})? _nearestSource(
     Rule rule,
@@ -563,7 +595,7 @@ class HeatEngine {
       if (targets.length == 1 && targets.first == cell) continue;
       ThermalCell? aimed;
       if (rule.aimedTransfer) {
-        var nearest = 2 * rule.range + 1;
+        var nearest = rule.range;
         for (final target in targets) {
           if (cell == target) continue;
           final steps = rule._arrowDistance(cell, target);
@@ -593,23 +625,8 @@ class HeatEngine {
   // A flooded passage is one obstruction made of independent squares.
   Iterable<ThermalCell> _within(Rule rule) sync* {
     if (rule.reach == Spell.empty) return;
-    if (rule.reach == Spell.nearby || rule.aimedTransfer) {
-      yield* _cells.where((cell) => _inRange(cell, rule.range));
-      return;
-    }
-    final direction = rule.reach.direction;
-    if (direction != null) {
-      final (dx, dy) = direction;
-      for (var step = 1; step <= rule.range; step++) {
-        final col = x.floor() + step * dx, row = y.floor() + step * dy;
-        for (final cell in _cells) {
-          if (cell.row == row &&
-              cell.column <= col &&
-              col < cell.column + cell.width) {
-            yield cell;
-          }
-        }
-      }
+    if (rule.reach == Spell.nearby || rule.reach.direction != null) {
+      yield* _cells.where((cell) => _inReach(rule, cell));
       return;
     }
     final first = obstacle;

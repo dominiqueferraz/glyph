@@ -66,7 +66,7 @@ void main() {
       () async {
         const level = Level.siphon;
         final run = Attempt(level, [
-          glyph(Property.liquid, Spell.ahead),
+          glyph(Property.liquid, Spell.nearby),
           glyph(Property.meltable, Spell.ahead),
         ]);
         while (run.panes.last.received == 0 && run.outcome == null) {
@@ -397,10 +397,11 @@ void main() {
           expect((reserves.first - reserves.last).abs(), lessThanOrEqualTo(1));
           expect(reserves.reduce((a, b) => a + b) + supplied(), 60 * quanta);
           final split = water == Spell.nearby;
-          expect(supplied() / quanta, closeTo(split ? 43 : 38.01, .01));
+          expect(supplied() / quanta, closeTo(split ? 55.87 : 36, .01));
           expect(run.flows.last.toWater, greaterThan(0));
           final right = run.waters.last;
-          expect(right.received > right.conducted, split);
+          // On the crossing, Nearby can draw heat back out of the right cell.
+          expect(right.received - right.conducted, split ? isNegative : 0);
           expect(run.outcome, Outcome.escaped);
           expect(path, isNot(contains((2, 7))));
           expect(phases, containsAll(Phase.values));
@@ -411,7 +412,7 @@ void main() {
             run.mist.every((p) => p.phase == Phase.vapour && p.parent == right),
             isTrue,
           );
-          expect(run.exportedMass, greaterThan(0));
+          expect(run.exportedMass, split ? greaterThan(0) : 0);
           expect(returned, greaterThan(0));
           expect(returned, run.waters.fold<int>(0, (n, b) => n + b.returned));
           expect(splashes, 4);
@@ -424,8 +425,8 @@ void main() {
             run.heat,
             closeTo(
               glass == Spell.nearby
-                  ? (split ? 8.75 : 9.72)
-                  : (split ? 22.20 : 23.17),
+                  ? (split ? 9.08 : 9.72)
+                  : (split ? 22.53 : 23.17),
               .01,
             ),
           );

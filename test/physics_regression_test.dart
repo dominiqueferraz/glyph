@@ -116,7 +116,7 @@ void main() {
   test('distinguish a missing donor from a distant one', () {
     for (final source in [Property.flammable, Property.liquid]) {
       final run = play([
-        give,
+        mark(HeatAction.give, Property.liquid, reach: Spell.ahead),
         mark(
           HeatAction.transfer,
           Property.meltable,

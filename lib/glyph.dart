@@ -513,7 +513,7 @@ class _EditorState extends State<Editor> {
           'Aim ${draft.reach!.reachLabel.toLowerCase()}',
           detail: switch (draft.action) {
             HeatAction.transfer =>
-              'Aim from source to target, even through walls.',
+              'From Pip, find the source first, then the target.',
             null => 'The arrow stays fixed when Pip turns.',
             _ => 'Only the neighbouring cell counts.',
           },
@@ -836,9 +836,7 @@ class _EditorState extends State<Editor> {
         Center(child: preview(136)),
         if (draft.reach?.direction != null)
           Text(
-            draft.action == HeatAction.transfer
-                ? 'Point from source to target. Keep both within $transferDistance of Pip.'
-                : 'Draw an arrow in one stroke. Return to the tip between wings.',
+            draft.action == HeatAction.transfer ? transferArrowHint : 'Draw an arrow in one stroke. Return to the tip between wings.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 13, color: basalt),
           ),

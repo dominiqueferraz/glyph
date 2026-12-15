@@ -40,35 +40,43 @@ void main() {
     await capture('actions');
   });
 
-  testWidgets('One down-right transfer escapes The Frozen Sill', (
-    tester,
-  ) async {
-    final run = Attempt(Level.frozenSill, const [
-      Inscription.assembled((
-        action: HeatAction.transfer,
-        source: Property.hot,
-        target: Property.liquid,
-        reach: Spell.downRight,
-      )),
-    ]);
-    await open(tester, run);
-    await tester.tap(find.byTooltip('Release Pip'));
-    for (var i = 0; i < 90 && run.step < 30 && run.outcome == null; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
-    }
-    expect(run.casts.single.donor, run.sources.first);
-    expect(run.casts.single.transfers.keys.single.column, 2);
-    await capture('sensing');
-    await tester.tap(find.text('1×'));
-    await tester.pump();
-    await tester.tap(find.text('2×'));
-    for (var i = 0; i < 300 && run.outcome == null; i++) {
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(run.outcome, Outcome.escaped);
-    expect(run.heat, 39);
-    await tester.pumpAndSettle();
-  });
+  testWidgets(
+    'Down-right transfers along the first three cells from Pip in The Siphon',
+    (tester) async {
+      final run = Attempt(Level.siphon, const [
+        Inscription.assembled((
+          action: HeatAction.transfer,
+          source: Property.hot,
+          target: Property.liquid,
+          reach: Spell.downRight,
+        )),
+        Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.meltable,
+          reach: Spell.ahead,
+        )),
+      ]);
+      await open(tester, run);
+      await tester.tap(find.byTooltip('Release Pip'));
+      for (var i = 0; i < 90 && run.step < 30 && run.outcome == null; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect((run.x.floor(), run.y.floor()), (0, 4));
+      expect(run.casts.single.donor, run.sources.last);
+      expect(run.casts.single.transfers.keys.single, run.waters.first);
+      await capture('sensing');
+      await tester.tap(find.text('1×'));
+      await tester.pump();
+      await tester.tap(find.text('2×'));
+      for (var i = 0; i < 300 && run.outcome == null; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(run.outcome, Outcome.escaped);
+      expect(run.heat, closeTo(23.17, .01));
+      await tester.pumpAndSettle();
+    },
+  );
 
   testWidgets('An impending stall stops playback and keeps the glyph', (
     tester,
@@ -106,19 +114,19 @@ void main() {
       tester,
     ) async {
       final run = Attempt(Level.firstLight, [
+        const Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.flammable,
+          reach: Spell.ahead,
+        )),
         if (loop)
           const Inscription.assembled((
-            action: HeatAction.transfer,
-            source: Property.flammable,
-            target: Property.hot,
-            reach: Spell.downRight,
+            action: HeatAction.take,
+            source: null,
+            target: Property.flammable,
+            reach: Spell.ahead,
           )),
-        Inscription.assembled((
-          action: loop ? HeatAction.transfer : HeatAction.give,
-          source: loop ? Property.hot : null,
-          target: Property.flammable,
-          reach: loop ? Spell.upLeft : Spell.ahead,
-        )),
       ]);
       await open(tester, run);
       await tester.tap(find.byTooltip('Release Pip'));

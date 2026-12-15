@@ -185,7 +185,7 @@ extension GlyphLesson on Rule {
           'Ahead checks the adjacent barrier.',
         Spell.ahead => 'Ahead · Both ends within $transferDistance of Pip.',
         _ when action == HeatAction.transfer =>
-          'From source to target · ${reach.reachLabel.toLowerCase()}.',
+          'From Pip · ${reach.reachLabel} · Source then target · $transferDistance.',
         _ => '${reach.reachLabel} checks the adjacent cell.',
       },
     );
@@ -307,8 +307,8 @@ extension RunLesson on Attempt {
     final rule = program.firstOrNull;
     if (rule != null && rule.aimedTransfer) {
       return (
-        title: 'Aim from source to target',
-        detail: 'Within $transferDistance, even through walls.',
+        title: 'Aim from Pip',
+        detail: 'Source then target in the next $transferDistance.',
       );
     }
     if (rule?.action == HeatAction.transfer) {

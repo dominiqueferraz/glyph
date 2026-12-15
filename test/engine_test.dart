@@ -105,8 +105,11 @@ void main() {
     expect(ice.property, Property.liquid);
     expect(ice.basinWidth, 3);
     expect(ice.gap, closeTo(2 / 3, 1e-9));
-    expect(boiled.missing, 0);
-    expect(ice.missing + empty.missing, 16 * quanta);
+    expect(
+      ice.basin.map((b) => b.latentCapacity - b.missing),
+      everyElement(Body.waterLatent ~/ 3),
+    );
+    expect(ice.missing + empty.missing + boiled.missing, 16 * quanta);
     expect(ice.basin.map((b) => b.headroom), everyElement(isNonNegative));
   });
 

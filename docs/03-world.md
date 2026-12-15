@@ -21,7 +21,7 @@ The quantities below are proposed game units for the first trials. They preserve
 | Propulsion limit | 3 force units | Empty Pip can change velocity by up to 3 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
-| Casting reach | Ahead follows the route. Transfer arrows point from donor to target. Give and Take arrows point from Pip to a neighbour. A neighbour counts as 1, including diagonals. Nearby covers Pip’s 3×3. | Pip senses through walls. Check each endpoint independently. Give and Take reach one cell. Transfer reaches three for Ahead and arrows. Nearby keeps both ends in the square. |
+| Casting reach | Ahead follows the route. Every arrow starts at Pip. Give and Take reach the first neighbour. Transfer needs a source followed by a target in the next three cells along the arrow. | Empty cells and walls count. Pip senses through walls. Ahead checks each end independently within one step for Give and Take or three for Transfer. Nearby keeps all endpoints in Pip’s 3×3. |
 | Transfer rate | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
 
 Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.

@@ -102,18 +102,18 @@ P.###.
 
 Pip travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
-**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The wells replenish one another by conduction. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead heats the left cell and then the middle one until the passage opens. Nearby splits heat between matching cells in range. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Pip reaches the glass, both the pool and the lava are out of range.
+**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The wells replenish one another by conduction. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Pip reaches the glass, both the pool and the lava are out of range.
 
 **Give · Meltable.** Pip gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Pip. It pulls Pip down about 2.4 cells before Pip recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Pip as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
 | Transfer to Liquid | Give to Meltable | Lava heat left | Panes released | Pip heat left |
 |---|---|---:|---:|---:|
-| Ahead | Ahead | 21.99 | 1 | 23.17 |
-| Ahead | Nearby | 21.99 | 2 | 9.72 |
-| Nearby | Ahead | 17.00 | 1 | 22.20 |
-| Nearby | Nearby | 17.00 | 2 | 8.75 |
+| Ahead | Ahead | 24.00 | 1 | 23.17 |
+| Ahead | Nearby | 24.00 | 2 | 9.72 |
+| Nearby | Ahead | 4.13 | 1 | 22.53 |
+| Nearby | Nearby | 4.13 | 2 | 9.08 |
 
-As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. With Ahead on both glyphs, the slag supplies about 18 heat to the water by the time Pip escapes. This comes from the pane’s original 32 heat.
+As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
 
 Measurements use the water glyph first and 120 physics steps per second. Reversing the slot order also works. Reversing which obstacle Pip pays for still strands Pip at the glass. Ahead can transfer 20 heat from the right well on the way up. Pip moves out of range before the pane can melt.
 
@@ -134,13 +134,13 @@ The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 | 11 The Thirsty Banks | 28 | Transfer to Liquid, give to Flammable. The damp bank can absorb less water than the dry one. | Transfer to Liquid, give to Liquid, give to Flammable. Pip shares the cost of boiling and has less heat at the timber. |
 | 12 The Firebreak | 15 | Transfer to Flammable Nearby, give to Flammable. Dry the link, then light the upper timber. | Transfer to Meltable, give to Flammable. Leave the moss wet. |
 | 13 The Heat Thief | 55 | Transfer to Meltable, give to Meltable. Drawing from the 22 heat in the iron under Pip prevents the thaw even as warm water reaches the side of the ice. | Give to Meltable, give to Liquid. Let the flood spread across six cells and pay to get through it. |
-| 14 Three Chimneys | 32 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Pip doubles back to the left shaft after the rope catches. |
+| 14 Three Chimneys | 37 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Pip doubles back to the left shaft after the rope catches. |
 
-**Frozen Sill with ↘.** Transfer from Hot to Liquid down-right. Pip senses the water through rock. Heat from the upper well warms the pool and the water melts the adjacent ice. Nearby alone also works. For a faster escape, give to Meltable Ahead before the transfer. Once the ice melts, the lower well can heat the new water one diagonal step away. The upper well can heat the middle cell two diagonal steps away. Both ends must be in range of Pip. When returning drops raise the pool behind Pip, the climb still clears the last ledge before the turn.
+**The Frozen Sill.** Both lava cells lie to the left of Pip. A ↘ arrow misses them. Nearby alone boils away the water that would help melt the ice. Give to Meltable Ahead first, then transfer from Hot to Liquid Nearby. Watch the pool refill the heated cell. When returning drops raise the pool behind Pip, the climb still clears the last ledge before the turn.
 
 **Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Pip climbs while the ice is still solid. At 2.4 seconds the slag starts warming it. At 2.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Pip out of heat at the timber.
 
-**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 240 heat instructions in every room of The Thaw. Only Hot → Liquid with ↘ or Nearby escapes in 05. No single glyph escapes in 06–14. The earlier pair sweep predates arrows and the revised ranges. The playthroughs check all three exits with both three and four glyphs. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
+**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 240 heat instructions in every room of The Thaw. No single glyph escapes in 05–14. The earlier pair sweep predates arrows and the revised ranges. The playthroughs check all three exits with both three and four glyphs. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
 
 ## Earlier proposals
 

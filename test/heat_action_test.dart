@@ -31,7 +31,7 @@ void main() {
     HeatEngine cast(
       HeatAction action,
       int distance, {
-      int sourceDistance = 3,
+      int sourceDistance = 1,
       bool sharedCorner = false,
       bool wall = false,
       bool second = false,
@@ -61,8 +61,8 @@ void main() {
         sources: [
           if (transfer)
             HeatSource(
-              4 - dx * sourceDistance,
-              4 - dy * sourceDistance,
+              4 + dx * sourceDistance,
+              4 + dy * sourceDistance,
               supply: 12,
             ),
         ],
@@ -80,7 +80,7 @@ void main() {
     }
 
     test(
-      '${direction.name} runs from donor to target even when Pip is off the line',
+      '${direction.name} rejects an aligned pair when Pip is off the line',
       () {
         final source = HeatSource(4 - dy, 4 + dx, supply: 12);
         final nearer = HeatSource(4, 4, supply: 12);
@@ -109,8 +109,8 @@ void main() {
           program: [rule],
         );
         beat(run);
-        expect(run.casts.single.donor, same(source));
-        expect(run.casts.single.transfers, {target: 4 * quanta});
+        expect(run.casts, isEmpty);
+        expect(source.supplied, 0);
         expect(nearer.supplied, 0);
       },
     );
@@ -118,7 +118,7 @@ void main() {
     test(
       '${direction.name} rejects a target ahead of Pip when heat would flow backwards',
       () {
-        expect(cast(HeatAction.transfer, 1, sourceDistance: -2).casts, isEmpty);
+        expect(cast(HeatAction.transfer, 1, sourceDistance: 2).casts, isEmpty);
       },
     );
 
@@ -137,7 +137,7 @@ void main() {
     );
 
     test(
-      '${direction.name} counts empty cells and checks each end of Transfer from Pip',
+      '${direction.name} keeps both ends in the first three cells from Pip',
       () {
         const move = HeatAction.transfer;
         final run = cast(move, 3);
@@ -145,12 +145,17 @@ void main() {
         expect(run.casts.single.donor, same(run.sources.single));
         expect(cast(move, 4).casts, isEmpty);
         expect(cast(move, 1, sourceDistance: 4).casts, isEmpty);
-        expect(cast(move, 3, wall: true).casts, hasLength(1));
-        final two = cast(move, 1, second: true);
+        expect(cast(move, 3, sourceDistance: -1).casts, isEmpty);
+        expect(cast(move, 3, sourceDistance: 0).casts, isEmpty);
+        expect(
+          cast(move, 3, sourceDistance: 2, wall: true).casts,
+          hasLength(1),
+        );
+        final two = cast(move, 2, second: true);
         expect(two.casts.single.transfers.keys.single, same(two.bodies.last));
         if (dx != 0 && dy != 0) {
           expect(cast(move, 3, sharedCorner: true).casts, hasLength(1));
-          for (final action in HeatAction.values) {
+          for (final action in [HeatAction.give, HeatAction.take]) {
             expect(cast(action, 1, sharedCorner: true).casts, hasLength(1));
           }
         }

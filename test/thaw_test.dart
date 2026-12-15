@@ -121,24 +121,40 @@ void main() {
     expect(run.outcome, Outcome.escaped);
   });
 
-  test('down-right draws from both aligned lava cells in the Frozen Sill', () {
+  test('the Frozen Sill lava is left of Pip, outside the down-right ray', () {
     final run = Attempt(Level.frozenSill, [
-      melt,
+      give(Property.meltable),
       transfer(Property.liquid, Spell.downRight),
     ]);
-    final paths = <(int, int)>{};
-    while (run.outcome == null && run.step < 20 * HeatEngine.hz) {
+    while (run.outcome == null && run.step < forecastSteps) {
+      run.advance();
+      expect(run.casts.any((cast) => cast.rule.aimedTransfer), isFalse);
+    }
+    expect(run.sources.every((s) => s.supplied == 0), isTrue);
+    expect(run.outcome, Outcome.stalled);
+  });
+
+  test('the same water cell accepts inflow after boiling its first fill', () {
+    final run = Attempt(Level.frozenSill, [
+      transfer(Property.liquid, Spell.nearby),
+    ]);
+    final heated = run.waters.first;
+    final (energy, mass) = totals(run);
+    while (run.outcome == null && run.step < 4 * HeatEngine.hz) {
       run.advance();
       if (run.step % HeatEngine.beat != 0) continue;
-      for (final cast in run.casts.where((c) => c.rule.aimedTransfer)) {
-        final from = cast.donor!, to = cast.transfers.keys.single;
-        expect(to.column - from.column, greaterThan(0));
-        expect(to.row - from.row, to.column - from.column);
-        paths.add((from.row, to.column));
+      final (e, m) = totals(run);
+      expect(e, closeTo(energy, 1e-7));
+      expect(m, closeTo(mass, 1e-7));
+      if (run.step >= 216) {
+        expect(run.casts.single.transfers.keys, [heated]);
+        expect(run.waters.first.gap, run.waters.last.gap);
       }
     }
-    expect(paths, {(5, 1), (4, 2)});
-    expect(run.outcome, Outcome.escaped);
+    expect(run.step, 4 * HeatEngine.hz);
+    expect(heated.returned, 0);
+    expect(heated.vaporised, greaterThan(Body.waterLatent));
+    expect(heated.gap, lessThan(1));
   });
 
   // Each entry records a required waypoint and an independent program.

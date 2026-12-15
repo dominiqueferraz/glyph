@@ -321,9 +321,7 @@ void main() {
     expect(run.fuel.every((b) => b.passable), isTrue);
   });
 
-  testWidgets('Choose Up and transfer vertically from a visible lava cell', (
-    tester,
-  ) async {
+  testWidgets('Up ignores both off-axis lava cells', (tester) async {
     await tester.pumpWidget(const glyph.GlyphApp());
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
@@ -399,14 +397,11 @@ void main() {
     for (var i = 0; i < 400 && run.casts.isEmpty && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 25));
     }
-    final target = run.casts.single.transfers.keys.single;
-    expect(run.y.floor() - target.row, 3);
-    expect(target, same(run.fuel.first));
-    expect(target.column, run.casts.single.donor!.column);
-    expect(run.casts.single.donor, same(run.sources.first));
-    await tester.pump(const Duration(milliseconds: 55));
-    await capture('up-cast');
+    // The wells flank the shaft. Neither is on the upward ray.
     await tester.pumpAndSettle();
-    expect(run.outcome, Outcome.escaped);
+    expect(run.outcome, Outcome.stalled);
+    expect(run.sources.every((s) => s.supplied == 0), isTrue);
+    expect(find.textContaining('From Pip'), findsOneWidget);
+    await capture('up-blocked');
   });
 }

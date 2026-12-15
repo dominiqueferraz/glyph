@@ -20,7 +20,7 @@ void main() {
               : HeatAction.give,
           source: target == Property.liquid ? Property.hot : null,
           target: target,
-          reach: Spell.ahead,
+          reach: target == Property.liquid ? Spell.nearby : Spell.ahead,
         )),
     ]);
     final pane = run.panes.last;
@@ -76,7 +76,16 @@ void main() {
       await tick();
     }
     expect(pane.solid, isTrue);
-    await tapCell(air.column, air.row);
+    // Pip crosses the centre of this square as the film evaporates.
+    // Select the air by name so the tap cannot land on Pip.
+    expect(run.hasProperty(air, Property.wet), isTrue);
+    final name = 'Air (${air.column}, ${air.row})';
+    await tester.tap(find.text('Right glass'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), name);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(name).last);
+    await tester.pumpAndSettle();
     expect(find.text('Wet'), findsOneWidget);
     expect(find.text('Vapour'), findsOneWidget);
     await capture('air');

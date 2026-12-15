@@ -28,14 +28,9 @@ void main() {
                 }
               }
               expect(a.outcome, isNotNull, reason: a.marks.first.label);
-              final throughWater =
-                  level == Level.frozenSill &&
-                  source == Property.hot &&
-                  target == Property.liquid &&
-                  (reach == Spell.downRight || reach == Spell.nearby);
               expect(
                 a.outcome,
-                throughWater ? Outcome.escaped : isNot(Outcome.escaped),
+                isNot(Outcome.escaped),
                 reason: a.marks.first.label,
               );
             }

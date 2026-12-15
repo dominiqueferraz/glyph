@@ -141,7 +141,7 @@ enum Level {
     seed: 83,
     ironHeat: 22,
   ),
-  threeChimneys('Three Chimneys', 32, [
+  threeChimneys('Three Chimneys', 37, [
     '.#.#B#',
     '.#B#B#',
     'G#.#.#',
@@ -207,6 +207,9 @@ extension InscriptionLabel on Inscription {
 }
 
 const transferDistance = '${Rule.transferRange} cells';
+
+const transferArrowHint =
+    'From Pip, follow the arrow up to $transferDistance. Source first, then target.';
 
 extension SpellLabel on Spell {
   String get reachLabel => switch (this) {
