@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/recognizer.dart';
 import 'package:glyph/shaft.dart';
+import 'package:glyph/tutorial.dart';
 
 List<Offset> trace(GlyphStroke symbol) {
   final path = strokePath(symbol).computeMetrics().single;
@@ -14,6 +15,34 @@ void main() {
   const heat = GlyphStroke.give;
   const peaks = GlyphStroke.flammable;
   const ring = GlyphStroke.nearby;
+  test(
+    'two material signs before the action suggest Transfer even in Thin Glass',
+    () {
+      final lines = [
+        InkStroke([
+          for (final point in trace(GlyphStroke.hot))
+            point - const Offset(200, 0),
+        ]),
+        InkStroke(trace(GlyphStroke.meltable)),
+        InkStroke(trace(GlyphStroke.ahead)),
+      ];
+      final attempt = Attempt(Level.thinGlass, [
+        Inscription.fromStrokes(lines),
+      ]);
+      expect(attempt.correctionFor(0), 'Add a horizontal wave for Transfer.');
+      for (final action in [GlyphStroke.give, GlyphStroke.take]) {
+        expect(
+          [...lines, InkStroke(trace(action))].nextStep,
+          DrawingStep.conflict,
+        );
+      }
+      lines.add(InkStroke(trace(GlyphStroke.transfer)));
+      final rule = Inscription.fromStrokes(lines).compile()!;
+      expect(rule.source, Property.hot);
+      expect(rule.target, Property.meltable);
+    },
+  );
+
   test('all targets and reaches compose independently of stroke order', () {
     for (final action in [HeatAction.give, HeatAction.take]) {
       for (final target in Property.heatTargets) {

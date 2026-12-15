@@ -423,7 +423,11 @@ class _EditorState extends State<Editor> {
       lines.last.symbol != null && lines.any((line) => line.symbol == null);
 
   // Follow the player's action, even when it differs from the example.
-  HeatAction get suggested => lesson?.action ?? HeatAction.give;
+  HeatAction get suggested {
+    final action = lesson?.action ?? HeatAction.give;
+    return drawing ? lines.missingAction(action) : action;
+  }
+
   Property get lessonTarget => lesson?.target ?? Property.flammable;
 
   _Cue get cue {
@@ -437,7 +441,7 @@ class _EditorState extends State<Editor> {
       };
     }
 
-    return switch (lines.nextStep(suggested)) {
+    return switch (lines.nextStep) {
       DrawingStep.action => _Cue.action,
       DrawingStep.source => _Cue.source,
       DrawingStep.target => _Cue.target,
@@ -580,7 +584,7 @@ class _EditorState extends State<Editor> {
         'Draw an arch above',
         'Ahead',
         transfer
-            ? 'Ahead · Both ends within 3 cells of Pip.'
+            ? 'Ahead · Both ends within $transferDistance of Pip.'
             : 'Ahead · Aim at the adjacent barrier.',
         const Mark(Spell.ahead, layer: 2, size: 33, ink: amber),
       ),
@@ -716,7 +720,7 @@ class _EditorState extends State<Editor> {
                     draft.action == null
                         ? 'Pip'
                         : draft.action == HeatAction.transfer
-                        ? '3 cells'
+                        ? transferDistance
                         : '1 cell',
                     style: const TextStyle(
                       color: basalt,
@@ -810,7 +814,7 @@ class _EditorState extends State<Editor> {
             Mark(reach, layer: 2, size: 30),
             detail: switch ((reach, draft.action)) {
               (Spell.nearby, _) => 'Share · Pip’s 3 × 3',
-              (_, HeatAction.transfer) => 'Next barrier · 3 cells',
+              (_, HeatAction.transfer) => 'Next barrier · $transferDistance',
               (_, null) => 'Next barrier',
               _ => 'Next barrier · adjacent',
             },
@@ -833,7 +837,7 @@ class _EditorState extends State<Editor> {
         if (draft.reach?.direction != null)
           Text(
             draft.action == HeatAction.transfer
-                ? 'Point from source to target. Keep both within 3 cells of Pip.'
+                ? 'Point from source to target. Keep both within $transferDistance of Pip.'
                 : 'Draw an arrow in one stroke. Return to the tip between wings.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 13, color: basalt),

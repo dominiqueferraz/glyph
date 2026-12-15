@@ -14,8 +14,47 @@ import 'package:integration_test/integration_test.dart';
 
 import '../test/freehand.dart';
 
+Future<void> drawStroke(WidgetTester tester, List<Offset> path) async {
+  final centre = tester.getCenter(find.byType(DrawingPad));
+  final pen = await tester.startGesture(centre + path.first);
+  for (final point in path.skip(1)) {
+    await pen.moveTo(centre + point);
+    await tester.pump(const Duration(milliseconds: 12));
+  }
+  await pen.up();
+  await tester.pumpAndSettle();
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('two endpoints override the Give prompt in Thin Glass', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const GlyphApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Level.thinGlass.title));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Draw a vertical wave'), findsOneWidget);
+    for (final stroke in [
+      GlyphStroke.hot,
+      GlyphStroke.liquid,
+      GlyphStroke.ahead,
+      GlyphStroke.transfer,
+    ]) {
+      await drawStroke(tester, transferAhead[stroke]!);
+      if (stroke == GlyphStroke.liquid || stroke == GlyphStroke.ahead) {
+        expect(find.text('Draw a horizontal wave'), findsOneWidget);
+      }
+    }
+    expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
+    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.pumpAndSettle();
+    final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+    expect(run.program.single.action, HeatAction.transfer);
+  });
+
   for (final level in [Level.firstLight, Level.siphon]) {
     testWidgets('draw and escape ${level.title} with a wide arch', (
       tester,
@@ -35,33 +74,22 @@ void main() {
             .writeAsBytes(bytes);
       }
 
-      Future<void> draw(List<Offset> path) async {
-        final centre = tester.getCenter(find.byType(DrawingPad));
-        final pen = await tester.startGesture(centre + path.first);
-        for (final point in path.skip(1)) {
-          await pen.moveTo(centre + point);
-          await tester.pump(const Duration(milliseconds: 12));
-        }
-        await pen.up();
-        await tester.pumpAndSettle();
-      }
-
       final water = level == Level.siphon;
       await tap(find.text(level.title));
       await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
-      await draw(transferAhead[GlyphStroke.transfer]!);
+      await drawStroke(tester, transferAhead[GlyphStroke.transfer]!);
       if (water) {
         // Draw the triangle first but place it to the right of the drop.
-        await draw([
+        await drawStroke(tester, [
           for (final p in transferAhead[GlyphStroke.hot]!)
             p + const Offset(138, 0),
         ]);
-        await draw([
+        await drawStroke(tester, [
           for (final p in transferAhead[GlyphStroke.liquid]!)
             p - const Offset(55, 0),
         ]);
         expect(find.text('Liquid → Hot is reversed'), findsOneWidget);
-        await draw(transferAhead[GlyphStroke.ahead]!);
+        await drawStroke(tester, transferAhead[GlyphStroke.ahead]!);
         await tap(find.byTooltip('Confirm spell'));
         expect(find.text('Glyph 2 · Liquid → Hot'), findsOneWidget);
         await tap(find.byTooltip('Release Pip'));
@@ -80,14 +108,14 @@ void main() {
           saved.first,
           ...saved.skip(2),
         ]);
-        await draw([
+        await drawStroke(tester, [
           for (final p in transferAhead[GlyphStroke.hot]!)
             p - const Offset(26, 0),
         ]);
       } else {
-        await draw(transferAhead[GlyphStroke.hot]!);
-        await draw(transferAhead[GlyphStroke.flammable]!);
-        await draw(transferAhead[GlyphStroke.ahead]!);
+        await drawStroke(tester, transferAhead[GlyphStroke.hot]!);
+        await drawStroke(tester, transferAhead[GlyphStroke.flammable]!);
+        await drawStroke(tester, transferAhead[GlyphStroke.ahead]!);
       }
       expect(find.text('Save'), findsOneWidget);
       await capture('drawing');
@@ -95,16 +123,16 @@ void main() {
       if (water) {
         expect(find.text('Add a second glyph'), findsOneWidget);
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 3')));
-        await draw(liquidAhead[GlyphStroke.give]!);
+        await drawStroke(tester, liquidAhead[GlyphStroke.give]!);
         expect(find.text('Draw a diamond'), findsOneWidget);
-        await draw(const [
+        await drawStroke(tester, const [
           Offset(0, -63),
           Offset(66, 3),
           Offset(0, 70),
           Offset(-66, 3),
           Offset(0, -63),
         ]);
-        await draw(liquidAhead[GlyphStroke.ahead]!);
+        await drawStroke(tester, liquidAhead[GlyphStroke.ahead]!);
         await tap(find.byTooltip('Confirm spell'));
         expect(
           find.text('Pip tries glyphs from left to right'),
@@ -207,17 +235,34 @@ void main() {
         }
       }
       await tap(find.byTooltip('Confirm spell'));
-      final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
-      expect(run.program.single.action, HeatAction.transfer);
-      expect(run.program.single.source, Property.hot);
-      expect(run.program.single.target, Property.liquid);
-      expect(run.program.single.reach, Spell.ahead);
+      Attempt room() => tester.widget<Chamber>(find.byType(Chamber)).attempt;
+      final rule = room().program.single;
+      expect(rule.action, HeatAction.transfer);
+      expect(rule.source, Property.hot);
+      expect(rule.target, Property.liquid);
+      expect(rule.reach, Spell.ahead);
+      // Without a way to open the glass the forecast stops playback
+      // before the first water transfer. Keep the handwritten slot intact.
+      await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
+      for (final label in ['Assemble', 'Give', 'Meltable', 'Ahead']) {
+        await tap(find.text(label));
+      }
+      await tap(find.byTooltip('Confirm spell'));
+      final run = room();
+      expect(run.marks.first.ink, isNotNull);
       await tester.tap(find.byTooltip('Release Pip'));
-      for (var i = 0; i < 400 && run.waters.first.received == 0; i++) {
+      for (
+        var i = 0;
+        i < 400 && run.outcome == null && run.waters.first.received == 0;
+        i++
+      ) {
         await tester.pump(const Duration(milliseconds: 30));
       }
       expect(run.waters.first.received, greaterThan(0));
-      expect(run.waters.first.received, run.sources.last.supplied);
+      // Ahead can reach the pool from the start. The left well is closer.
+      expect(run.casts.single.donor, same(run.sources.first));
+      expect(run.waters.first.received, run.sources.first.supplied);
+      expect(run.sources.last.supplied, 0);
       await tap(find.byTooltip('Pause'));
     },
   );

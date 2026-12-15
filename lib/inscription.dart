@@ -131,11 +131,12 @@ class InkStroke {
 typedef InkLines = List<InkStroke>;
 
 extension TransferPlacement on InkLines {
+  Iterable<InkStroke> get materialSigns =>
+      where((line) => Property.heatTargets.any((p) => p.stroke == line.symbol));
+
   // The editor can read the direction before the reach is drawn.
   InkLines? get transferSigns {
-    final materials = where(
-      (line) => Property.heatTargets.any((p) => p.stroke == line.symbol),
-    ).toList();
+    final materials = materialSigns.toList();
     if (materials.length != 2) return null;
     Rect bounds(InkStroke line) =>
         (Path()..addPolygon(line.points, false)).getBounds();

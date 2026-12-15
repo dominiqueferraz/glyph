@@ -63,7 +63,7 @@ extension on Attempt {
         'No matching source can supply heat to the $material.$advice',
       StallReason.outOfReach
           when program.any((r) => r.aimedTransfer && r.target == property) =>
-        'Check the arrow to the $material. Both ends must be within 3 cells.',
+        'Check the arrow to the $material. Both ends must be within $transferDistance.',
       StallReason.outOfReach =>
         program.any(
               (r) =>
@@ -71,7 +71,7 @@ extension on Attempt {
                   r.reach != Spell.nearby &&
                   r.target == property,
             )
-            ? 'Both ends must be within 3 cells of Pip.'
+            ? 'Both ends must be within $transferDistance of Pip.'
             : 'Pip needs a heat source in the surrounding 3 × 3.',
       StallReason.noHeat =>
         'The selected sources can’t supply enough heat for the $material.',

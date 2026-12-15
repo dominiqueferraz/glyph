@@ -85,21 +85,21 @@ extension LessonChoice on List<Rule> {
 }
 
 extension DrawingLesson on InkLines {
-  DrawingStep nextStep(HeatAction suggested) {
+  // Two endpoints require Transfer even in a room that teaches Give.
+  HeatAction missingAction(HeatAction suggested) =>
+      materialSigns.length == 2 ? HeatAction.transfer : suggested;
+
+  DrawingStep get nextStep {
     final symbols = map((line) => line.symbol).toList();
     if (symbols.contains(null)) return DrawingStep.unknown;
     final actions = symbols.where(
       (s) => HeatAction.values.any((a) => a.stroke == s),
     );
-    final materials = symbols.where(
-      (s) => Property.heatTargets.any((p) => p.stroke == s),
-    );
+    final materials = materialSigns.map((line) => line.symbol).toList();
     final reaches = symbols.length - actions.length - materials.length;
-    final transfer =
-        actions.firstOrNull == GlyphStroke.transfer ||
-        (actions.isEmpty && suggested == HeatAction.transfer);
+    final transfer = actions.firstOrNull == GlyphStroke.transfer;
     if (actions.length > 1 ||
-        materials.length > (transfer ? 2 : 1) ||
+        materials.length > (actions.isEmpty || transfer ? 2 : 1) ||
         (reaches > 1 &&
             !(reaches == 2 &&
                 symbols.where((s) => s == GlyphStroke.nearby).length == 2))) {
@@ -118,13 +118,13 @@ extension DrawingLesson on InkLines {
         : DrawingStep.complete;
   }
 
-  String correction(HeatAction suggested) => switch (nextStep(suggested)) {
+  String correction(HeatAction suggested) => switch (nextStep) {
     DrawingStep.unknown =>
       'Redraw the plain line (stroke ${indexWhere((line) => line.symbol == null) + 1}).',
     DrawingStep.conflict => 'Use one stroke per sign in this slot.',
     DrawingStep.overlap => 'Separate the left and right signs.',
     DrawingStep.action =>
-      suggested == HeatAction.transfer
+      missingAction(suggested) == HeatAction.transfer
           ? 'Add a horizontal wave for Transfer.'
           : 'Add a vertical wave for Give.',
     DrawingStep.source => 'Add a triangle on the left for Hot.',
@@ -183,7 +183,7 @@ extension GlyphLesson on Rule {
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
           'Ahead checks the adjacent barrier.',
-        Spell.ahead => 'Ahead · Both ends within 3 cells of Pip.',
+        Spell.ahead => 'Ahead · Both ends within $transferDistance of Pip.',
         _ when action == HeatAction.transfer =>
           'From source to target · ${reach.reachLabel.toLowerCase()}.',
         _ => '${reach.reachLabel} checks the adjacent cell.',
@@ -308,7 +308,7 @@ extension RunLesson on Attempt {
     if (rule != null && rule.aimedTransfer) {
       return (
         title: 'Aim from source to target',
-        detail: 'Within 3 cells, even through walls.',
+        detail: 'Within $transferDistance, even through walls.',
       );
     }
     if (rule?.action == HeatAction.transfer) {
@@ -316,7 +316,7 @@ extension RunLesson on Attempt {
         title: 'Waiting for a source and target',
         detail: rule?.reach == Spell.nearby
             ? 'Both must be in Pip’s 3×3.'
-            : 'Within 3 cells, even through walls.',
+            : 'Within $transferDistance, even through walls.',
       );
     }
     if (rule?.reach == Spell.nearby) {
