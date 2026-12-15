@@ -116,7 +116,7 @@ void main() {
       final run = fixture([pool], []);
       const size = ui.Size(470, 770);
       final view = ChamberView(size, 3);
-      final cave = Cavern(Level.siphon.grid, Level.siphon.seed);
+      final cave = Cavern.forLevel(Level.siphon);
       Future<List<int>> render(int count, int units, bool released) async {
         run.mist.clear();
         for (int i = 0; i < count; i++) {

@@ -3,6 +3,8 @@ part of 'level_book.dart';
 /// Draw the starting layout directly from the grid, without running a room.
 class _Miniature extends StatelessWidget {
   const _Miniature(this.level);
+  // The outline and hatching are in room coordinates at every preview size.
+  static final _caves = <Level, Cavern>{};
   static const sprites = {
     'P': 'png/wisp',
     'B': 'png/wood',
@@ -25,7 +27,7 @@ class _Miniature extends StatelessWidget {
       builder: (context, box) {
         final size = Size(box.maxWidth, box.maxHeight * .85);
         final view = ChamberView(size, level.grid.first.length);
-        final cave = Cavern(level.grid, level.seed);
+        final cave = _caves.putIfAbsent(level, () => Cavern.forLevel(level));
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -58,7 +60,7 @@ class _Miniature extends StatelessWidget {
                             fit: row[x] == 's' ? BoxFit.fill : BoxFit.contain,
                           ),
                   ),
-            CustomPaint(painter: RockLips(cave, view, preview: true)),
+            CustomPaint(painter: RockLips(cave, view)),
           ],
         );
       },
@@ -100,7 +102,7 @@ class _Landscape extends CustomPainter {
       if (light == cave.sunlight) continue;
       canvas.drawCircle(light, 42, Paint()..color = amber);
     }
-    canvas.drawPath(cave.rock, Paint()..color = const Color(0xff332926));
+    cave.paintRock(canvas);
     for (final (at, scale) in cave.plants) {
       grass(canvas, at, scale * 1.6);
     }
@@ -108,5 +110,8 @@ class _Landscape extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Landscape old) => old.cave != cave || old.view != view;
+  bool shouldRepaint(_Landscape old) =>
+      old.cave != cave ||
+      old.view.scale != view.scale ||
+      old.view.centre != view.centre;
 }

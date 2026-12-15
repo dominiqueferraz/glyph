@@ -13,7 +13,7 @@ void main() {
   test('Three Chimneys seals every way out and has three separate mouths', () {
     const level = Level.threeChimneys;
     final run = Attempt(level);
-    final cave = Cavern(level.grid, level.seed);
+    final cave = Cavern.forLevel(level);
     final x = run.x.floor(), y = run.y.floor();
     // Verify the physical neighbours before the empty-program check runs.
     for (final (dx, dy) in const [(0, -1), (1, 0), (0, 1), (-1, 0)]) {
@@ -41,7 +41,7 @@ void main() {
     test('${level.title} has one rock mass and supported starting cells', () {
       final run = Attempt(level);
       final grid = level.grid;
-      final cave = Cavern(grid, level.seed);
+      final cave = Cavern.forLevel(level);
       expect(cave.rock.computeMetrics().length, 1);
       for (final b in run.bodies.where((b) => b.solid)) {
         expect(run.attached(b), isTrue, reason: '${b.column}, ${b.row}');

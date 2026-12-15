@@ -3,6 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import 'shaft.dart' show Level;
+
+part 'etched_stone.dart';
+
 const displayFont = 'Alegreya';
 const paper = Color(0xfffdf1df);
 const basalt = Color(0xff1f1a19);
@@ -67,34 +71,44 @@ Widget ropeCell(
 class WallDice {
   WallDice(this.state);
   int state;
-  int next(int count) {
+  int _sample() {
     state = (state + 0x6d2b79f5).toUnsigned(32);
     var z = ((state ^ (state >>> 15)) * (state | 1)).toUnsigned(32);
     z = (z ^ (z + ((z ^ (z >>> 7)) * (z | 61)))).toUnsigned(32);
-    return ((z ^ (z >>> 14)) * count) >>> 32;
+    return z ^ (z >>> 14);
   }
+
+  int next(int count) => (_sample() * count) >>> 32;
+  double range(double min, double max) =>
+      min + (max - min) * (_sample() / 0x100000000);
 }
 
 typedef _Edge = ({int dx, int dy, bool locked});
-typedef _Corner = ({Offset point, double radius, int bevel});
+typedef _Corner = (Offset point, double radius);
 
 /// Seeded cutout in the study's 144-unit cell coordinates. Only decoration
 /// consumes random numbers. Movement and heat use the authored cells.
 class Cavern {
-  Cavern(this.grid, this.seed) {
+  // The Etched stone study used variation 17 and one-based room numbers.
+  // Keep that pattern independent of the paper tile used by each room.
+  Cavern.forLevel(Level level)
+    : this(
+        level.grid,
+        level.seed,
+        stoneSeed: 17 * 3719 + (level.index + 1) * 149,
+      );
+
+  Cavern(this.grid, this.seed, {int? stoneSeed}) {
     // Rooms share paper textures. Mix in the layout so they can have
     // different silhouettes, even when their entrance spans match.
     final shape = grid
         .join('/')
         .codeUnits
         .fold<int>(seed, (hash, unit) => (hash * 31 + unit).toUnsigned(32));
-    final dice = WallDice(shape);
-    final facetsDice = WallDice(shape ^ 0x539);
+    _stoneSeed = stoneSeed ?? shape;
+    final faces = WallDice(_stoneSeed);
     final skyline = WallDice(shape ^ 0x49ac);
     final seams = WallDice(shape ^ 0xbead);
-    final depth = 20 + dice.next(22);
-    final rounding = 16.0 + dice.next(27);
-    final detail = 1 + dice.next(4);
     final basins = grid.last.contains('W');
     final edges = <(int, int), _Edge>{};
     bool open(int x, int y) =>
@@ -154,20 +168,18 @@ class Cavern {
     _Edge? prev;
     while (true) {
       final next = edges.remove((x, y));
-      var px = ox + 144 * x, py = 370.0 + 144 * y;
+      final px = ox + 144 * x, py = 370.0 + 144 * y;
       if (y == 0 && next?.dx == -1) {
         final arch = mouths.singleWhere((span) => span.end == x);
         final left = ox + 144 * arch.start;
         final centre = _lights[x - 1]!.dx;
-        for (final p in [
-          Offset(px, 370),
-          Offset(px - 5, 278),
-          Offset(centre, 234),
-          Offset(left + 5, 278),
-          Offset(left, 370),
-        ]) {
-          corners.add((point: p, radius: 42.0, bevel: 0));
-        }
+        corners.addAll([
+          (Offset(px, 370), 24),
+          (Offset(px - 5, 278), 42),
+          (Offset(centre, 234), 42),
+          (Offset(left + 5, 278), 42),
+          (Offset(left, 370), 24),
+        ]);
         for (var col = arch.start + 1; col < x; col++) {
           edges.remove((col, 0));
         }
@@ -175,60 +187,48 @@ class Cavern {
         prev = null;
         continue;
       }
-      final fixed = prev == null || next == null || prev.locked || next.locked;
-      var bevel = 0;
-      var radius = fixed ? 0.0 : rounding;
-      if (!fixed) {
-        final bend = prev.dx * next.dy - prev.dy * next.dx;
-        final span = bend > 0 ? 17 : depth;
-        final a = 10 + dice.next(span),
-            b = bend == 0 ? 0 : 10 + dice.next(span);
-        if (bend > 0) bevel = 30 + dice.next(35);
-        if (bend == 0) radius += 10;
-        // A rightward edge supports the cell above it. Keep the same random
-        // draws for the rest of the cave, but never lower a landing surface.
-        final floor = prev.dx == 1 || next.dx == 1;
-        // Keep a solid lip above the pool for drops near the cell edge.
-        // A full bevel can leave them suspended in the air beside the rock.
-        final overWater =
-            (prev.dx == -1 && grid.last[x] == 'W') ||
-            (next.dx == -1 && grid.last[x - 1] == 'W');
-        if (bend > 0 && (floor || overWater)) {
-          bevel = 0;
-          radius = floor ? 4 : 16;
-        } else {
-          px = (px - a * prev.dy - b * next.dy).clamp(12, 928);
-          if (floor) {
-            radius = math.min(radius, (px - (ox + 144 * x)).abs());
-          } else {
-            py += a * prev.dx + b * next.dx;
-          }
-        }
-      }
       if (y != 0 || corners.isEmpty || next == null) {
-        corners.add((point: Offset(px, py), radius: radius, bevel: bevel));
+        var radius = 0.0;
+        if (prev != null &&
+            next != null &&
+            !prev.locked &&
+            !next.locked &&
+            prev.dx != next.dx) {
+          // A rightward edge supports ash. Keep its full landing width.
+          radius = prev.dx == 1 || next.dx == 1 ? 4 : 57;
+        }
+        corners.add((Offset(px, py), radius));
       }
       if (next == null) break;
-      // Vary the spacing, depth and rounding of each exposed face.
-      // Leave landings level for ash and keep the raised pool divider.
+      // Shape an entire exposed face at once. A cell boundary in the
+      // middle of a cliff shouldn't force a change of direction.
       final crest = basins && next.dx == 1 && y == grid.length - 1;
-      if (!next.locked && (next.dx != 1 || crest)) {
-        final split = !crest && facetsDice.next(8) < detail;
-        final first = split
-            ? 39.0 + facetsDice.next(15)
-            : 47.0 + facetsDice.next(51);
-        for (final along in [first, if (split) 89.0 + facetsDice.next(17)]) {
-          final cut = crest
-              ? -10 - facetsDice.next(14)
-              : 4 + facetsDice.next(depth * 2 ~/ 3);
+      if (!next.locked && crest) {
+        corners.add((
+          Offset(px + 47 + seams.next(51), py - 10 - seams.next(14)),
+          42,
+        ));
+      } else if (!next.locked && next.dx != 1) {
+        var length = 144.0;
+        while (edges[(x + next.dx, y + next.dy)] == next) {
+          x += next.dx;
+          y += next.dy;
+          edges.remove((x, y));
+          length += 144;
+        }
+        var along = faces.range(39, 74);
+        var raised = faces.range(0, 1) > .28;
+        while (along < length - 28) {
+          final depth = raised ? faces.range(15, 32) : faces.range(-21, -9);
           corners.add((
-            point: Offset(
-              (ox + 144 * x + along * next.dx - cut * next.dy).clamp(12, 928),
-              370 + 144 * y + along * next.dy + cut * next.dx,
+            Offset(
+              px + along * next.dx + depth * next.dy,
+              py + along * next.dy - depth * next.dx,
             ),
-            radius: rounding + facetsDice.next(14),
-            bevel: 0,
+            92,
           ));
+          raised = !raised;
+          along += faces.range(70, 151);
         }
       }
       x += next.dx;
@@ -241,19 +241,6 @@ class Cavern {
       );
     }
 
-    final facets = <(Offset, double)>[];
-    for (final (i, c) in corners.indexed) {
-      if (c.bevel == 0) {
-        facets.add((c.point, c.radius));
-      } else {
-        for (final j in [i - 1, i + 1]) {
-          facets.add((
-            _toward(c.point, corners[j].point, c.bevel.toDouble(), .68),
-            c.radius,
-          ));
-        }
-      }
-    }
     // Keep a continuous lintel above the side openings.
     final roof = mouths.length > 1;
     final a = roof ? 154.0 : 184.0 + skyline.next(124);
@@ -295,13 +282,11 @@ class Cavern {
     hillside(Offset(0, a), Offset.lerp(Offset(0, a), bank, .85)!, 1);
     rock.quadraticBezierTo(bank.dx, bank.dy, shoulder.dx, shoulder.dy);
     rock.quadraticBezierTo(left, 338, left, 370);
-    for (final (i, (p, radius)) in facets.indexed) {
-      final incoming = radius == 0
-          ? p
-          : _toward(p, facets[i - 1].$1, radius, .4);
+    for (final (i, (p, radius)) in corners.indexed) {
+      final incoming = radius == 0 ? p : _toward(p, corners[i - 1].$1, radius);
       rock.lineTo(incoming.dx, incoming.dy);
       if (radius > 0) {
-        final outgoing = _toward(p, facets[i + 1].$1, radius, .4);
+        final outgoing = _toward(p, corners[i + 1].$1, radius);
         rock.quadraticBezierTo(p.dx, p.dy, outgoing.dx, outgoing.dy);
       }
     }
@@ -316,6 +301,11 @@ class Cavern {
     rock.close();
   }
   final int seed;
+  late final int _stoneSeed;
+  late final _EtchedStone _etching = _EtchedStone(
+    rock,
+    WallDice(_stoneSeed ^ 0xe21a),
+  );
   final List<String> grid;
   late final Offset sunlight;
   final _lights = <int, Offset>{};
@@ -323,6 +313,14 @@ class Cavern {
   Offset lightAt(int column) => _lights[column] ?? sunlight;
   final rock = Path();
   final lips = Path();
+
+  void paintRock(Canvas canvas, {ui.Image? grain}) {
+    canvas.drawPath(rock, _rockInk(grain));
+    canvas.save();
+    canvas.clipPath(rock);
+    _etching.paint(canvas);
+    canvas.restore();
+  }
 
   // Cross the sprite boundary by a few pixels. The ends tuck into the
   // original rock so antialiasing cannot expose paper at a join.
@@ -345,12 +343,11 @@ class Cavern {
 
   final plants = <(Offset, double)>[];
 
-  // Condensation clings to the drawn ceiling. The seeded contour may sit
-  // above the cell boundary, so cache its height at each drip location.
+  // Condensation clings to the drawn ceiling on either side of the grid line.
   final _ceilings = <(double, int), double>{};
   double ceilingAt(double x, int row) => _ceilings.putIfAbsent((x, row), () {
     final px = 470 + 144 * (x - grid.first.length / 2);
-    var low = row - .5, high = row.toDouble();
+    var low = row - .5, high = row + .25;
     while (high - low > .001) {
       final y = (low + high) / 2;
       if (rock.contains(Offset(px, 370 + 144 * y))) {
@@ -362,10 +359,8 @@ class Cavern {
     return high;
   });
 
-  static Offset _toward(Offset p, Offset q, double distance, double limit) {
-    final r = Offset.lerp(p, q, math.min(limit, distance / (q - p).distance))!;
-    return Offset(r.dx.roundToDouble(), r.dy.roundToDouble());
-  }
+  static Offset _toward(Offset p, Offset q, double distance) =>
+      Offset.lerp(p, q, math.min(.49, distance / (q - p).distance))!;
 }
 
 /// Home and the corresponding room share a tile in Flutter's image cache.
@@ -429,6 +424,16 @@ Paint stoneInk(ui.Image? grain) {
       TileMode.repeated,
       TileMode.repeated,
       Matrix4.identity().storage,
+    );
+}
+
+// Neutralise the warm paper grain for the cave without tinting the launch art.
+Paint _rockInk(ui.Image? grain) {
+  if (grain == null) return Paint()..color = const Color(0xff0e0e0e);
+  return stoneInk(grain)
+    ..colorFilter = const ColorFilter.mode(
+      Color(0xff748a8f),
+      BlendMode.modulate,
     );
 }
 
@@ -503,7 +508,7 @@ class CavernPainter extends CustomPainter {
         canvas.drawPath(p, line);
       }
     }
-    canvas.drawPath(cave.rock, stoneInk(grain));
+    cave.paintRock(canvas, grain: grain);
     for (final (p, s) in cave.plants) {
       grass(canvas, p, s);
     }
@@ -517,21 +522,17 @@ class CavernPainter extends CustomPainter {
 
 /// The opaque material sprites sit between the wall and its exposed rim.
 class RockLips extends CustomPainter {
-  const RockLips(this.cave, this.view, {this.grain, this.preview = false});
+  const RockLips(this.cave, this.view, {this.grain});
   final Cavern cave;
   final ChamberView view;
   final ui.Image? grain;
-  final bool preview;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.translate(0, size.height - view.centre.dy);
     view.transform(canvas);
-    canvas.drawPath(
-      cave.lips,
-      preview ? (Paint()..color = const Color(0xff332926)) : stoneInk(grain),
-    );
+    canvas.drawPath(cave.lips, _rockInk(grain));
     canvas.restore();
   }
 
@@ -540,6 +541,5 @@ class RockLips extends CustomPainter {
       old.cave != cave ||
       old.grain != grain ||
       old.view.scale != view.scale ||
-      old.view.centre != view.centre ||
-      old.preview != preview;
+      old.view.centre != view.centre;
 }

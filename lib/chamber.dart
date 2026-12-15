@@ -101,7 +101,7 @@ class _ChamberState extends State<Chamber> {
     }
   }
 
-  late Cavern cave = Cavern(a.grid, a.level.seed);
+  late Cavern cave = Cavern.forLevel(a.level);
   Attempt get a => widget.attempt;
   // Use every display frame to animate the last settled transaction.
   // The solver and debug inspector always see the full debit and credit.
@@ -130,7 +130,7 @@ class _ChamberState extends State<Chamber> {
     }
     recordCast();
     if (a.level != oldWidget.attempt.level) {
-      cave = Cavern(a.grid, a.level.seed);
+      cave = Cavern.forLevel(a.level);
       if (needsShaders && shaders == null) loadShaders();
     }
   }

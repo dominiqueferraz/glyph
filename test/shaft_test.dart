@@ -76,7 +76,7 @@ void main() {
         run.mist.retainWhere((p) => p.evaporation != null);
         expect(run.mist, isNotEmpty);
         final pane = run.panes.last;
-        final cave = Cavern(level.grid, level.seed);
+        final cave = Cavern.forLevel(level);
         final view = ChamberView(
           const ui.Size(940, 1540),
           level.grid.first.length,
@@ -131,8 +131,10 @@ void main() {
 
     test('condensation meets the seeded rock above the left shaft', () {
       const room = Level.siphon;
-      for (final seed in [room.seed, 17, 42, 100]) {
-        final cave = Cavern(room.grid, seed);
+      for (final cave in [
+        Cavern.forLevel(room),
+        for (final seed in [room.seed, 17, 42, 100]) Cavern(room.grid, seed),
+      ]) {
         for (final x in [3.14, 3.5, 3.86]) {
           final roof = cave.ceilingAt(x, 5);
           final point = Offset(
@@ -147,7 +149,7 @@ void main() {
 
     test('the sunlight and gate align over the right shaft', () {
       const level = Level.siphon;
-      final cave = Cavern(level.grid, level.seed);
+      final cave = Cavern.forLevel(level);
       expect((level.exitLeft, level.exitRight), (4, 6));
       expect(cave.sunlight, const Offset(758, 180));
       expect(cave.rock.contains(const Offset(686, 1250)), isTrue);
@@ -219,7 +221,7 @@ void main() {
 
     test('lava sits one row above water with no shared edge', () {
       final run = Attempt(Level.siphon);
-      final cave = Cavern(run.grid, run.level.seed);
+      final cave = Cavern.forLevel(run.level);
       expect(run.grid.last, '###WWW');
       expect(run.sources.map((s) => (s.column, s.row)), [(1, 6), (2, 6)]);
       expect(run.waters.map((b) => (b.column, b.row, b.width)), [
@@ -515,8 +517,8 @@ void main() {
     });
   }
 
-  test('seed 17 matches the authored banks and bevels', () {
-    final cave = Cavern(Level.firstLight.grid, 17);
+  test('First Light keeps the grass rooted and the ledges fitted', () {
+    final cave = Cavern.forLevel(Level.firstLight);
     expect(cave.plants, isNotEmpty);
     for (final (root, _) in cave.plants) {
       expect(cave.rock.contains(root.translate(0, 1)), isTrue);
@@ -555,7 +557,13 @@ void main() {
               }
             }
           }
-          final probes = solid ? const [72.0] : const [.5, 72.0, 143.5];
+          // A rounded outcrop can project up to 32 units into air. Timber and lava
+          // still need the whole square right up to the material seam.
+          final probes = switch (row[i]) {
+            '#' => const [22.0, 72.0, 122.0],
+            '.' || 'P' => const [33.0, 72.0, 111.0],
+            _ => const [.5, 72.0, 143.5],
+          };
           for (final dx in probes) {
             for (final dy in probes) {
               if (cave.rock.contains(
