@@ -136,8 +136,10 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   if (points.length < 3) return null;
   final path = Path()..addPolygon(points, false);
   final box = path.getBounds();
-  if (box.width < 4 || box.height < 8) return null;
-  if (box.longestSide >= 16 && points.length >= 5) {
+  // Apply the same noise floor to compact, carefully drawn signs in either
+  // orientation. A shallow arch or a row of peaks can be only a few units high.
+  if (box.longestSide < 14 || box.shortestSide < 4) return null;
+  if (points.length >= 5) {
     final forward = _arrowAxis(points);
     final reverse = _arrowAxis(points.reversed.toList());
     if (forward != null && reverse != null) return null;
@@ -147,9 +149,9 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   final aspect = box.size.aspectRatio;
   final gap = points.last - points.first;
   final separation = Offset(gap.dx / box.width, gap.dy / box.height);
-  if (separation.distance < .40) {
-    if (box.width < 14 || aspect < .35 || aspect > 1.8) return null;
-    final loop = _matchLoop(_sample(path..close()));
+  if (separation.distance < .52) {
+    if (aspect < .35 || aspect > 1.8) return null;
+    final loop = _matchLoop(_sample(path));
     // A drop drawn around a slim wave can be taller than the other loops.
     return aspect >= .55 || loop == GlyphStroke.liquid ? loop : null;
   }
@@ -157,10 +159,10 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   // between Give and Transfer merely by being a pixel taller than wide.
   const maxLean = .8;
   if (separation.dy.abs() > .72 && gap.dx.abs() < gap.dy.abs() * maxLean) {
-    if (box.height < 14 || aspect < .055 || aspect > 1.1) return null;
+    if (aspect < .055 || aspect > 1.1) return null;
     return _heatWave(points, box.width) ? GlyphStroke.give : null;
   }
-  if (box.width < 18 || aspect < .55 || aspect > 8) return null;
+  if (aspect < .55 || aspect > 14) return null;
   final ink = _sample(path);
   final line = gap.dx > 0 ? ink : ink.reversed.toList();
   if (line.first.dx > .2 || line.last.dx < .8) return null;
@@ -308,23 +310,34 @@ bool _threePeaks(List<Offset> points, Rect box) {
   return turns == 6;
 }
 
-// Align closed shapes at every possible starting point, in both directions.
-// Comparing points in sequence rejects retracing or cutting across the loop.
+const _loopTolerance = .09;
+const _loopMargin = .015;
+
+// Compare the ink as drawn. Adding a closing segment turns a small overlap
+// into a backtrack and shifts every corner. Instead, walk a little less or
+// more than one turn of the template, from any start and in either direction.
 double _loopError(List<Offset> ink, GlyphStroke stroke, {int turns = 1}) {
   final template = _templates[stroke]!;
-  var best = double.infinity;
+  // Stop comparing as soon as this alignment cannot win or tie.
+  const limit = _loopTolerance + _loopMargin;
+  var best = limit * limit * ink.length;
   for (var start = 0; start < _steps; start++) {
-    for (final step in [turns, -turns]) {
-      var error = 0.0;
-      for (var i = 0; i < _steps; i++) {
-        final delta = ink[i] - template[(start + step * i) % _steps];
-        error += delta.distanceSquared;
-        if (error >= best) break;
+    for (final direction in [1, -1]) {
+      for (var extra = -5; extra <= 5; extra++) {
+        final span = direction * (_steps * turns + extra);
+        var error = 0.0;
+        for (var i = 0; i <= _steps; i++) {
+          final index = (start + span * i / _steps) % _steps;
+          final j = index.floor();
+          final point = Offset.lerp(template[j], template[j + 1], index - j)!;
+          error += (ink[i] - point).distanceSquared;
+          if (error >= best) break;
+        }
+        best = math.min(best, error);
       }
-      best = math.min(best, error);
     }
   }
-  return math.sqrt(best / _steps);
+  return math.sqrt(best / ink.length);
 }
 
 GlyphStroke? _matchLoop(List<Offset> ink) {
@@ -340,6 +353,8 @@ GlyphStroke? _matchLoop(List<Offset> ink) {
   final ranked = scores.keys.toList()
     ..sort((a, b) => scores[a]!.compareTo(scores[b]!));
   final best = scores[ranked.first]!;
-  if (best > .09 || scores[ranked[1]]! - best < .015) return null;
+  if (best > _loopTolerance || scores[ranked[1]]! - best < _loopMargin) {
+    return null;
+  }
   return ranked.first;
 }

@@ -20,6 +20,59 @@ void expectReading(List<Offset> points, GlyphStroke? expected) {
 }
 
 void main() {
+  test('precise palette outlines work at compact and ordinary sizes', () {
+    for (final symbol in GlyphStroke.values) {
+      final path = strokePath(symbol);
+      final curve = path.computeMetrics().single;
+      for (final size in [16.0, 90.0]) {
+        final scale = size / path.getBounds().longestSide;
+        expectReading([
+          for (var i = 0; i <= 60; i++)
+            curve.getTangentForOffset(curve.length * i / 60)!.position * scale,
+        ], symbol);
+      }
+    }
+  });
+
+  test('outlines can stop just short or trace past their starting point', () {
+    for (final symbol in [
+      GlyphStroke.hot,
+      GlyphStroke.meltable,
+      GlyphStroke.liquid,
+      GlyphStroke.nearby,
+    ]) {
+      final curve = strokePath(symbol).computeMetrics().single;
+      Offset point(int i) {
+        final distance = curve.length * (i % 100) / 100;
+        return curve.getTangentForOffset(distance)!.position * 2;
+      }
+
+      for (final start in [0, 13, 37, 61]) {
+        for (final end in [92, 108]) {
+          expectReading([
+            for (var i = 0; i <= end; i++) point(start + i),
+          ], symbol);
+        }
+      }
+    }
+  });
+
+  test('the ends can cross on opposite sides of a corner', () {
+    expectReading(const [
+      Offset(42, -13),
+      Offset(100, 85),
+      Offset(0, 85),
+      Offset(58, -13),
+    ], GlyphStroke.hot);
+    expectReading(const [
+      Offset(38, -12),
+      Offset(100, 50),
+      Offset(50, 100),
+      Offset(0, 50),
+      Offset(62, -12),
+    ], GlyphStroke.meltable);
+  });
+
   test('each palette stroke keeps its identity with a lean and wobble', () {
     for (final symbol in GlyphStroke.values) {
       final path = strokePath(symbol);

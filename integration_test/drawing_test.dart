@@ -125,13 +125,19 @@ void main() {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 3')));
         await drawStroke(tester, liquidAhead[GlyphStroke.give]!);
         expect(find.text('Draw a diamond'), findsOneWidget);
+        // Cross the first edge a little above the diamond's top corner.
         await drawStroke(tester, const [
-          Offset(0, -63),
+          Offset(-14, -77),
           Offset(66, 3),
           Offset(0, 70),
           Offset(-66, 3),
-          Offset(0, -63),
+          Offset(14, -77),
         ]);
+        expect(
+          tester.widget<DrawingPad>(find.byType(DrawingPad)).lines.last.symbol,
+          GlyphStroke.meltable,
+        );
+        await capture('crossed-diamond');
         await drawStroke(tester, liquidAhead[GlyphStroke.ahead]!);
         await tap(find.byTooltip('Confirm spell'));
         expect(
