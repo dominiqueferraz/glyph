@@ -109,6 +109,9 @@ class Body extends ThermalCell {
   // includes empty troughs and water drawn into neighbouring pores.
   int missing;
   int fusionHeat = 0;
+  // The pool takes over the heat counters immediately. Keep the last
+  // visible ice pose for the thaw animation, including during exit flight.
+  ({int step, double warmth})? thaw;
   int get dryingCost =>
       poreCapacity == 0 ? 0 : (boundWater * 20 * quanta).round();
   @override

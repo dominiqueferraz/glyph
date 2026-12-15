@@ -212,7 +212,9 @@ class _ChamberState extends State<Chamber> {
       Stack(
         fit: StackFit.expand,
         children: [
-          if (!b.lit || active)
+          if (material == Appearance.ice)
+            CustomPaint(painter: IcePainter(warmth))
+          else if (!b.lit || active)
             draw(
               Image.asset(
                 material == Appearance.moss
@@ -230,11 +232,6 @@ class _ChamberState extends State<Chamber> {
             Opacity(
               opacity: math.sqrt(b.boundWater / b.poreCapacity),
               child: Image.asset('$art/png/moss.png'),
-            ),
-          if (material == Appearance.ice && warmth > 0)
-            Opacity(
-              opacity: warmth.clamp(0.0, 1.0),
-              child: Image.asset('$art/states/png/ice-thawing.png'),
             ),
           if (b.lit)
             Opacity(
@@ -325,6 +322,18 @@ class _ChamberState extends State<Chamber> {
           fit: StackFit.expand,
           children: [
             if (water.depth > 0) CustomPaint(painter: water),
+            if (pool.thaw case final thaw?
+                when motion &&
+                    (a.outcome == null || widget.ending.isAnimating) &&
+                    a.sceneStep - thaw.step <
+                        IcePainter.duration * HeatEngine.hz)
+              CustomPaint(
+                painter: IcePainter(
+                  thaw.warmth,
+                  age: (a.sceneStep + widget.frame - thaw.step) / HeatEngine.hz,
+                  depth: water.depth,
+                ),
+              ),
             if (active && widget.showTargets)
               Align(
                 alignment: Alignment.bottomCenter,

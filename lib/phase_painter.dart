@@ -61,6 +61,115 @@ class LavaBubbles extends CustomPainter {
       heat != oldDelegate.heat;
 }
 
+/// The same snowflake as the room preview. The cracks become the edges
+/// of four pieces, so each carries its own part of the design into the pool.
+class IcePainter extends CustomPainter {
+  const IcePainter(this.warmth, {this.age = 0, this.depth = 1});
+
+  final double warmth, age, depth;
+  static const duration = 1.2;
+  static const _centre = Offset(70, 75);
+  static const _cracks = [
+    [_centre, Offset(86, 53), Offset(76, 48), Offset(101, 0)],
+    [_centre, Offset(100, 84), Offset(114, 71), Offset(144, 80)],
+    [_centre, Offset(53, 101), Offset(64, 106), Offset(36, 144)],
+    [_centre, Offset(47, 62), Offset(34, 68), Offset(0, 49)],
+  ];
+  static const _corners = [
+    Offset(144, 0),
+    Offset(144, 144),
+    Offset(0, 144),
+    Offset.zero,
+  ];
+  static final _pieces = [
+    for (var i = 0; i < 4; i++)
+      Path()..addPolygon([
+        ..._cracks[i],
+        _corners[i],
+        ..._cracks[(i + 1) % 4].reversed,
+      ], true),
+  ];
+
+  void _face(Canvas canvas) {
+    final paint = Paint()..color = const Color(0xff8bc9e7);
+    canvas.drawRect(const Rect.fromLTWH(0, 0, 144, 144), paint);
+    paint.color = const Color(0xff69aacd);
+    canvas.drawCircle(const Offset(42, 22), 6, paint);
+    canvas.drawCircle(const Offset(102, 122), 6, paint);
+    canvas.drawRect(
+      const Rect.fromLTWH(1.5, 1.5, 141, 141),
+      paint
+        ..style = PaintingStyle.stroke
+        ..color = const Color(0xff376b8b)
+        ..strokeWidth = 3,
+    );
+    canvas.save();
+    canvas.translate(72, 72);
+    paint
+      ..color = const Color(0xffefffff)
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round;
+    for (int i = 0; i < 6; i++) {
+      canvas.drawLine(Offset.zero, const Offset(0, -53), paint);
+      for (final side in [-13.0, 13.0]) {
+        canvas.drawLine(const Offset(0, -31), Offset(side, -44), paint);
+      }
+      canvas.rotate(math.pi / 3);
+    }
+    canvas.restore();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (age >= duration) return;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.scale(size.width / 144, size.height / 144);
+    const split = .2;
+    final ink = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..color = const Color(0xff285874);
+    if (age <= split) {
+      _face(canvas);
+      final length = ui.lerpDouble(warmth * .8, 1, age / split)!;
+      for (final (i, points) in _cracks.indexed) {
+        final extent = (length * 1.4 - i * .13).clamp(0.0, 1.0);
+        if (extent == 0) continue;
+        final crack = Path()..addPolygon(points, false);
+        final line = crack.computeMetrics().first;
+        canvas.drawPath(
+          line.extractPath(0, extent * line.length),
+          ink..strokeWidth = 2 + 3 * length,
+        );
+      }
+    } else {
+      for (final (i, piece) in _pieces.indexed) {
+        final t = (age - split) / (duration - split - .08 * i);
+        if (t >= 1) continue;
+        final pivot = Offset.lerp(_centre, _corners[i], .48)!;
+        final side = i.isEven ? 1 : -1;
+        final surface = 144 * (1 - depth);
+        final lift = (surface - pivot.dy) * t + 4 * math.sin(t * 9 + i) * t;
+        canvas.save();
+        canvas.translate(pivot.dx + side * 9 * t, pivot.dy + lift);
+        canvas.rotate(side * t * .72);
+        canvas.scale(1 - t);
+        canvas.translate(-pivot.dx, -pivot.dy);
+        canvas.clipPath(piece);
+        _face(canvas);
+        canvas.drawPath(piece, ink..strokeWidth = 5);
+        canvas.restore();
+      }
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(IcePainter old) =>
+      old.warmth != warmth || old.age != age || old.depth != depth;
+}
+
 /// Draw the actual free surface and clip the bands and bubbles to the bed.
 /// All lengths are measured in cells, independent of how much liquid remains.
 class PoolPainter extends CustomPainter {

@@ -112,6 +112,28 @@ extension _Conduction on HeatEngine {
     });
     for (final (_, (a, b)) in edges) {
       if (!a.inPlace || !b.inPlace) continue;
+      // At a water–ice interface the ice stays at its melting point.
+      // Heat already absorbed towards fusion cannot flow back into the pool.
+      if (a is Body && b is Body) {
+        final (water, ice) = a.property == Property.liquid ? (a, b) : (b, a);
+        if (water.property == Property.liquid &&
+            ice.meltsToWater &&
+            ice.solid) {
+          if (water.heat <= 0 || water.row > ice.row && water.gap > 0) continue;
+          final contact = water.row == ice.row ? 1 - water.gap : 1.0;
+          final available = water.heat + (changes[water] ?? 0);
+          final room = ice.headroom - (changes[ice] ?? 0);
+          final amount = math.min(
+            _share((water.heat * contact).round(), width: water.width),
+            math.min(available, room),
+          );
+          if (amount > 0) {
+            changes[water] = (changes[water] ?? 0) - amount;
+            changes[ice] = (changes[ice] ?? 0) + amount;
+          }
+          continue;
+        }
+      }
       // Use the same starting temperatures for every edge, so identical
       // neighbours warm equally. Ordinary edges take 1/8 of the difference.
       final diff = a.heat * b.width - b.heat * a.width;

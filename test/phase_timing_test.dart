@@ -13,6 +13,34 @@ Body pane(int column, {int heat = 2, double mass = 3}) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('ice recedes continuously for a second after the cracks open', () async {
+    Future<int> coverage(double age) async {
+      final recorder = ui.PictureRecorder();
+      IcePainter(
+        .5,
+        age: age,
+      ).paint(ui.Canvas(recorder), const ui.Size.square(96));
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(96, 96);
+      picture.dispose();
+      final pixels = (await image.toByteData())!;
+      image.dispose();
+      var alpha = 0;
+      for (var i = 3; i < pixels.lengthInBytes; i += 4) {
+        alpha += pixels.getUint8(i);
+      }
+      return alpha;
+    }
+
+    var previous = await coverage(.2);
+    for (var frame = 1; frame <= 20; frame++) {
+      final current = await coverage(.2 + frame / 20);
+      expect(current, lessThan(previous), reason: 'frame $frame');
+      previous = current;
+    }
+    expect(previous, 0);
+  });
+
   test('both panes render at their own positions between steps', () async {
     final shaders = await MaterialShaders.load();
     addTearDown(shaders.dispose);

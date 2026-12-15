@@ -121,15 +121,21 @@ enum Level {
     '#RDPL',
     '#####',
   ], seed: 17),
-  heatThief('The Heat Thief', 55, [
-    '####.#',
-    '####..',
-    '#####.',
-    '###.#.',
-    '##PG#.',
-    '##H.#.',
-    'WWIsss',
-  ], seed: 83),
+  heatThief(
+    'The Heat Thief',
+    55,
+    [
+      '####.#',
+      '####..',
+      '#####.',
+      '###.#.',
+      '##PG#.',
+      '##H.#.',
+      'WWIsss',
+    ],
+    seed: 83,
+    ironHeat: 22,
+  ),
   threeChimneys('Three Chimneys', 32, [
     '.#.#B#',
     '.#B#B#',
@@ -141,10 +147,16 @@ enum Level {
     '######',
   ], seed: 17);
 
-  const Level(this.title, this.startingHeat, this.grid, {required this.seed});
+  const Level(
+    this.title,
+    this.startingHeat,
+    this.grid, {
+    required this.seed,
+    this.ironHeat = 28,
+  });
   Map<(int, int), double> get banks => containerWalls(grid);
   final String title;
-  final int startingHeat;
+  final int startingHeat, ironHeat;
   final List<String> grid;
   final int seed;
   int get capacity => startingHeat;
@@ -239,7 +251,7 @@ class Attempt extends HeatEngine {
                 col,
                 row,
                 supply: 28,
-                initial: line[col] == 'H' ? 28 : 0,
+                initial: line[col] == 'H' ? level.ironHeat : 0,
                 conductivity: 2,
               ),
             );

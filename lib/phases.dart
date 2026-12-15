@@ -355,6 +355,10 @@ extension _Phases on HeatEngine {
     if (body.property == Property.meltable) {
       if (body.full) _releaseAsh(body);
       if (body.full && body.meltsToWater) {
+        body.thaw = (
+          step: sceneStep,
+          warmth: body.receivedAt(0) / body.heatLimit,
+        );
         body.fusionHeat = body.received;
         _fillBed(body, empty: false);
         _replan();

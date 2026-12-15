@@ -88,6 +88,68 @@ void main() {
     }
   });
 
+  test(
+    'warm water finishes melting touching ice and pays the exact balance',
+    () {
+      for (final mirror in [false, true]) {
+        final ice = Body(
+          1,
+          3,
+          property: Property.meltable,
+          heatLimit: 8,
+          meltsToWater: true,
+        )..received = 7 * quanta;
+        final water = Body(
+          mirror ? 0 : 2,
+          3,
+          property: Property.liquid,
+          warmup: 4,
+          heatLimit: 20,
+        )..received = 4 * quanta;
+        final run = sealedRoom([water, ice], []);
+        beat(run);
+        expect(ice.received, 7 * quanta + quanta ~/ 2);
+        expect(water.heat, 3 * quanta + quanta ~/ 2);
+        beat(run);
+        expect(ice.solid, isTrue);
+        beat(run);
+        expect(ice.property, Property.liquid);
+        expect(ice.fusionHeat, 8 * quanta);
+        expect(ice.heat, 0);
+        expect(ice.basin, contains(water));
+        expect(water.heat, 3 * quanta);
+        expect(water.conducted, -quanta);
+        expect(ice.conducted, quanta);
+        expect(run.casts, isEmpty);
+      }
+    },
+  );
+
+  test('only submerged ice conducts from the pool', () {
+    final water = Body(
+      1,
+      3,
+      property: Property.liquid,
+      warmup: 4,
+      heatLimit: 20,
+      missing: 8 * quanta,
+    )..received = 4 * quanta;
+    Body ice(int col, int row) => Body(
+      col,
+      row,
+      property: Property.meltable,
+      heatLimit: 8,
+      meltsToWater: true,
+    );
+    final above = ice(1, 2), beside = ice(2, 3), diagonal = ice(0, 2);
+    final run = sealedRoom([above, beside, diagonal, water], []);
+    beat(run);
+    expect(above.received, 0);
+    expect(diagonal.received, 0);
+    expect(beside.received, quanta ~/ 4);
+    expect(water.conducted, -quanta ~/ 4);
+  });
+
   test('contact alone can boil water and lower the shared surface', () {
     final lava = HeatSource(0, 3, supply: 32);
     Body water(int x) =>

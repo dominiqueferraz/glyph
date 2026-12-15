@@ -86,6 +86,8 @@ void main() {
           if (run.casts.any((c) => c.rule.target == Property.liquid)) {
             expect(run.casts.last.transfers, {ice: 4 * quanta});
             expect(ice.property, Property.liquid);
+            expect(ice.thaw?.step, lessThanOrEqualTo(run.step));
+            expect(ice.thaw?.warmth, greaterThan(0));
             return run.step;
           }
         }

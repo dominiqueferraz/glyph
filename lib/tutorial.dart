@@ -355,7 +355,7 @@ extension RunLesson on Attempt {
     if (level == Level.thinGlass && panes.single.full) {
       return (
         title: 'The glass falls at 32 heat',
-        detail: 'The falling glass stays hot enough to melt ice.',
+        detail: 'Hot glass and warm water can melt touching ice.',
       );
     }
     if (level == Level.firstLight && fuel.any((b) => b.lit)) {

@@ -40,7 +40,6 @@ flutter:
     - concepts/sprites/png/moss.png
     - concepts/sprites/png/iron.png
     - concepts/sprites/png/ice.png
-    - concepts/sprites/states/png/ice-thawing.png
     - concepts/sprites/states/png/rope-burning.png
     - concepts/sprites/states/png/moss-dry.png
     - concepts/sprites/states/png/moss-burning.png
