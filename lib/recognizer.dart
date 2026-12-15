@@ -119,18 +119,21 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   }
   if (separation.dy.abs() > .72 && aspect <= 1) {
     if (box.height < 14 || aspect < .055) return null;
-    return _heatWave(points, box) ? GlyphStroke.give : null;
+    return _heatWave(points, box.width) ? GlyphStroke.give : null;
   }
   if (box.width < 18 || aspect < .55 || aspect > 8) return null;
   final ink = _sample(path);
   final line = gap.dx > 0 ? ink : ink.reversed.toList();
   if (line.first.dx > .2 || line.last.dx < .8) return null;
   if (aspect >= 1.25 && _threePeaks(points, box)) return GlyphStroke.flammable;
-  if (aspect > 3.8) return null;
-  if (_error(line, GlyphStroke.take) < .10) return GlyphStroke.take;
-  if (aspect > 1 && _error(line, GlyphStroke.transfer) < .12) {
-    return GlyphStroke.transfer;
+  if (aspect <= 3.8 && _error(line, GlyphStroke.take) < .10) {
+    return GlyphStroke.take;
   }
+  if (aspect > 1) {
+    final transposed = points.map((p) => Offset(p.dy, p.dx));
+    if (_heatWave(transposed, box.height)) return GlyphStroke.transfer;
+  }
+  if (aspect > 3.8) return null;
   final arch = _error(line, GlyphStroke.ahead);
   final bracket = _error(line, GlyphStroke.bracket);
   if ((arch - bracket).abs() < .025 || math.min(arch, bracket) > .13) {
@@ -139,13 +142,13 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   return arch < bracket ? GlyphStroke.ahead : GlyphStroke.bracket;
 }
 
-// Measure the bends relative to the line joining the ends. The wave can
-// lean, start at either end and have unevenly spaced bends. Ignore tremor
-// near the axis and reject retracing or a zigzag across the ends.
-bool _heatWave(List<Offset> points, Rect box) {
+// Read along y (swap axes for Transfer). Counting bends relative to the
+// line joining the ends allows either direction, lean and uneven spacing.
+// Ignore tremor near the axis and reject retracing or a zigzag across the ends.
+bool _heatWave(Iterable<Offset> points, double width) {
   final start = points.first;
   final span = points.last - start;
-  final threshold = math.max(1.5, box.width * .16);
+  final threshold = math.max(1.5, width * .16);
   var progress = 0.0;
   var side = 0;
   var bends = 0;
@@ -155,7 +158,7 @@ bool _heatWave(List<Offset> points, Rect box) {
     progress = math.max(progress, t);
     final dx = p.dx - (start.dx + t * span.dx);
     if (dx.abs() < threshold) continue;
-    if ((t < .06 || t > .94) && dx.abs() > box.width * .55) return false;
+    if ((t < .06 || t > .94) && dx.abs() > width * .55) return false;
     final next = dx > 0 ? 1 : -1;
     if (next != side) {
       side = next;

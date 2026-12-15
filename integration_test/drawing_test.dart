@@ -37,15 +37,19 @@ void main() {
         ),
       );
       final transfer = {
+        // A wide freehand wave starting with a trough.
         GlyphStroke.transfer: const [
-          Offset(-30, 10),
-          Offset(-22, 0),
-          Offset(-15, -4),
-          Offset(-7, 1),
-          Offset(7, 19),
-          Offset(15, 24),
-          Offset(22, 20),
-          Offset(30, 10),
+          Offset(-70, -43),
+          Offset(-58, -33),
+          Offset(-48, -28),
+          Offset(-37, -27),
+          Offset(-24, -31),
+          Offset(9, -54),
+          Offset(24, -61),
+          Offset(36, -63),
+          Offset(47, -61),
+          Offset(59, -55),
+          Offset(70, -46),
         ],
         GlyphStroke.hot: const [
           Offset(-83, 58),
@@ -59,10 +63,6 @@ void main() {
         ],
         GlyphStroke.ahead: liquidAhead[GlyphStroke.ahead]!,
       };
-      transfer[GlyphStroke.transfer] = [
-        for (final p in transfer[GlyphStroke.transfer]!)
-          p - const Offset(0, 50),
-      ];
       for (final entry in transfer.entries) {
         final gesture = await tester.startGesture(centre + entry.value.first);
         for (final p in entry.value.skip(1)) {
@@ -74,6 +74,9 @@ void main() {
         final ink = tester.widget<CustomPaint>(canvas).painter! as Handwriting;
         expect(ink.lines.last.symbol, entry.key);
         expect(ink.strokeColor(ink.lines.first), heatInk);
+        if (entry.key == GlyphStroke.transfer) {
+          expect(find.text('Draw a triangle on the left'), findsOneWidget);
+        }
         if (entry.key == GlyphStroke.liquid) {
           expect(ink.strokeColor(ink.lines.last), teal);
         }

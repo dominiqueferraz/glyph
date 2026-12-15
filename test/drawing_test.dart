@@ -6,6 +6,7 @@ import 'package:glyph/chamber.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
+import 'package:glyph/recognizer.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart' show Material;
@@ -14,6 +15,47 @@ import 'freehand.dart';
 import 'widget_test.dart' show open, screen, game;
 
 void main() {
+  testWidgets('a shallow wave transfers lava heat in First Light', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    await open(tester, compose: false);
+    await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    await tester.pumpAndSettle();
+    final centre = tester.getCenter(find.byType(DrawingPad));
+    Future<void> draw(List<Offset> points) async {
+      final pen = await tester.startGesture(centre + points.first);
+      for (final point in points.skip(1)) {
+        await pen.moveTo(centre + point);
+      }
+      await pen.up();
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('Draw a horizontal wave'), findsOneWidget);
+    await draw([
+      for (var i = 0; i <= 48; i++)
+        Offset(72 - i * 3.0, -42 + 11 * math.sin(4 * math.pi * i / 48)),
+    ]);
+    expect(find.text('Draw a triangle on the left'), findsOneWidget);
+    await draw(const [
+      Offset(-85, 55),
+      Offset(-50, -5),
+      Offset(-15, 55),
+      Offset(-85, 55),
+    ]);
+    await draw([
+      for (var i = 0; i <= 6; i++) Offset(12 + 12.0 * i, i.isEven ? 45 : 20),
+    ]);
+    await draw(liquidAhead[GlyphStroke.ahead]!);
+    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.pumpAndSettle();
+    expect(game(tester).program.single.action, HeatAction.transfer);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pumpAndSettle();
+    expect(game(tester).outcome, Outcome.escaped);
+  }, variant: TargetPlatformVariant.mobile());
+
   testWidgets(
     'Transfer requires an explicit source and saves both ends independently',
     (tester) async {

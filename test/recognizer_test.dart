@@ -128,6 +128,46 @@ void main() {
     }
   });
 
+  test('horizontal waves can start with a trough and lean either way', () {
+    for (final wave in [
+      samples[GlyphStroke.transfer]!,
+      const [
+        Offset(0, 0),
+        Offset(12, 10),
+        Offset(23, 13),
+        Offset(37, 9),
+        Offset(62, -9),
+        Offset(80, -18),
+        Offset(93, -19),
+        Offset(115, -9),
+      ],
+    ]) {
+      for (final sign in [-1, 1]) {
+        final points = [for (final p in wave) Offset(p.dx, p.dy * sign)];
+        expect(
+          recognizeStroke(points),
+          GlyphStroke.transfer,
+          reason: '$points',
+        );
+        expect(recognizeStroke(points.reversed.toList()), GlyphStroke.transfer);
+      }
+    }
+  });
+
+  test('long shallow waves can have an extra bend or a second cycle', () {
+    for (final bends in [2, 3, 4]) {
+      final wave = [
+        for (var i = 0; i <= 48; i++)
+          Offset(i * 3.0, 9 * math.sin(bends * math.pi * i / 48)),
+      ];
+      expect(
+        recognizeStroke(wave),
+        GlyphStroke.transfer,
+        reason: '$bends bends',
+      );
+    }
+  });
+
   test('a single or doubled loop means sharing', () {
     for (final count in [1, 2]) {
       final ink = curve(1.3, 2 * math.pi * count);
@@ -211,6 +251,13 @@ void main() {
         const Offset(0, 65),
       ],
       [for (var i = 0; i <= 10; i++) Offset(i.isEven ? 0 : 13, i * 7.0)],
+      [for (var i = 0; i <= 10; i++) Offset(i * 7.0, i.isEven ? 0 : 13)],
+      [
+        Offset.zero,
+        const Offset(50, -13),
+        const Offset(20, 16),
+        const Offset(90, 0),
+      ],
       [
         Offset.zero,
         const Offset(22, 1),
