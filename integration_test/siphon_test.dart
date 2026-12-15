@@ -92,7 +92,7 @@ void main() {
     await capture('boil');
     expect(run().waters.last.received, greaterThan(0));
     expect(run().waters.last.received, run().waters.last.conducted);
-    expect(run().waters.map((b) => b.gap), everyElement(closeTo(.602, .001)));
+    expect(run().waters.map((b) => b.gap), everyElement(closeTo(.594, .001)));
     await until(1170);
     await capture('bend');
     await until(1600);
@@ -149,7 +149,7 @@ void main() {
     await compose('Meltable', 'Nearby', 'Ahead');
     await tester.tap(find.byTooltip('Release Pip'));
     await finish(Outcome.escaped);
-    expect(run().heat.round(), 10);
+    expect(run().heat, closeTo(9.47, .01));
     await tap(find.text('Retry'));
     settings.setLines(true);
     await compose('Liquid', 'Nearby', 'Ahead');

@@ -60,7 +60,14 @@ extension on Attempt {
       StallReason.noSource =>
         'No matching source can supply heat to the $material.$advice',
       StallReason.outOfReach =>
-        'Pip needs a visible heat source in the surrounding 3 × 3.',
+        program.any(
+              (r) =>
+                  r.action == HeatAction.transfer &&
+                  r.reach != Spell.nearby &&
+                  r.target == barrier?.property,
+            )
+            ? 'Pip must see both ends within 3 cells.'
+            : 'Pip needs a visible heat source in the surrounding 3 × 3.',
       StallReason.noHeat =>
         'The selected sources can’t supply enough heat for the $material.',
       _ => 'The $material still blocks Pip. Try another target or reach.',

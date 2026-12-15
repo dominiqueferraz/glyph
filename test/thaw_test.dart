@@ -92,8 +92,8 @@ void main() {
         fail('No water heated');
       }
 
-      final forward = firstWaterHeat([heatPane, boil]);
-      final reverse = firstWaterHeat([boil, heatPane]);
+      final forward = firstWaterHeat([split, boil]);
+      final reverse = firstWaterHeat([boil, split]);
       expect(reverse, forward + HeatEngine.beat);
     },
   );
@@ -291,7 +291,7 @@ void main() {
           case Level.thirstyBanks:
             expect(run.bodies.any((b) => b.boundWater > 0), isTrue);
             expect(liquidCasts, greaterThan(0));
-            expect(run.heat, index == 0 ? greaterThan(20) : lessThan(15));
+            expect(run.heat, index == 0 ? greaterThan(20) : lessThan(19));
           case Level.cistern || Level.heatThief:
             expect(run.waters.length, index == 0 ? 5 : 6);
             expect(liquidCasts > 0, index == 1);

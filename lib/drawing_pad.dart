@@ -187,7 +187,17 @@ class Handwriting extends CustomPainter {
       GlyphStroke.hot ||
       GlyphStroke.meltable ||
       GlyphStroke.liquid => small ? const Color(0xff7fe6d3) : teal,
-      GlyphStroke.nearby || GlyphStroke.ahead || GlyphStroke.bracket =>
+      GlyphStroke.upLeft ||
+      GlyphStroke.upRight ||
+      GlyphStroke.downLeft ||
+      GlyphStroke.downRight ||
+      GlyphStroke.up ||
+      GlyphStroke.down ||
+      GlyphStroke.left ||
+      GlyphStroke.right ||
+      GlyphStroke.nearby ||
+      GlyphStroke.ahead ||
+      GlyphStroke.bracket =>
         small ? const Color(0xffb7bcff) : const Color(0xff5356ac),
       null => color,
     };

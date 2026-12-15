@@ -93,6 +93,33 @@ void main() {
     },
   );
 
+  testWidgets('the compass keeps the selected arrow when the action changes', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    await open(tester, transfer: true);
+    Future<void> tap(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    await tap(find.text('Ahead'));
+    expect(find.text('3 cells'), findsOneWidget);
+    expect(find.text('Back'), findsNothing);
+    await tap(find.bySemanticsLabel('Down left'));
+    await tap(find.text('Transfer heat'));
+    await tap(find.text('Take heat'));
+    await tap(find.text('Down left'));
+    expect(find.text('1 cell'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Up right'));
+    await tap(find.byTooltip('Confirm spell'));
+    expect(game(tester).program.single.action, HeatAction.take);
+    expect(game(tester).spell, Spell.upRight);
+  });
+
   testWidgets('each room keeps its own paused attempt and glyph', (
     tester,
   ) async {
@@ -369,7 +396,7 @@ void main() {
     expect(flameBounds.center.dy, bounds.center.dy + .5);
     expect(countCenter.dy, bounds.center.dy);
     await play(tester, 5);
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 800));
     await tester.pump();
     double scale(String label) => tester
         .renderObject<RenderBox>(find.text(label))
@@ -399,7 +426,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await open(tester, debug: true);
     await play(tester, 5);
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 800));
     for (final label in ['6', '−4']) {
       expect(find.text(label), findsOneWidget);
       expect(
@@ -819,13 +846,13 @@ void main() {
       await cycleTo(tester, speed);
       await tester.tap(find.byTooltip('Release Pip'));
       await tester.pump();
-      var remaining = 21600000 ~/ speed.quarters;
+      var remaining = 15200000 ~/ speed.quarters;
       while (remaining > 0) {
         final dt = remaining.clamp(1, 137000);
         await tester.pump(Duration(microseconds: dt));
         remaining -= dt;
       }
-      expect(game(tester).step, 648);
+      expect(game(tester).step, 456);
       expect(find.text('−4'), findsNothing);
       expect(game(tester).heat, 10);
       expect(game(tester).fuel[1].received, 4 * quanta);
@@ -872,11 +899,11 @@ void main() {
     await tester.tap(find.text('Step'));
     await tester.pump();
     expect(game(tester).step, 1);
-    for (var i = 0; i < 27; i++) {
+    for (var i = 0; i < 19; i++) {
       await tester.tap(find.text('Next tick'));
       await tester.pump();
     }
-    expect(game(tester).step, 648);
+    expect(game(tester).step, 456);
     expect(find.textContaining('Heat in 4/12'), findsOneWidget);
     await cycleTo(tester, Speed.quadruple);
     await tester.tap(find.byTooltip('Resume'));
@@ -884,7 +911,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();
-    expect(game(tester).step, 888);
+    expect(game(tester).step, 696);
     expect(find.textContaining('Spent'), findsOneWidget);
     await tester.tap(find.text('Middle timber'));
     await tester.pumpAndSettle();
@@ -1166,8 +1193,8 @@ void main() {
       }
       await tester.tap(find.byTooltip('Confirm spell'));
       await tester.pumpAndSettle();
-      await play(tester, 13);
-      await tester.pump(const Duration(milliseconds: 100));
+      await play(tester, 11);
+      await tester.pump(const Duration(milliseconds: 500));
       expect(game(tester).outcome, Outcome.escaped);
       expect(tester.getRect(find.byType(Chamber)), frame);
       final step = game(tester).step;

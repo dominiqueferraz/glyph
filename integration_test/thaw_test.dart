@@ -22,7 +22,7 @@ void main() {
           action: HeatAction.transfer,
           source: Property.hot,
           target: Property.meltable,
-          reach: Spell.ahead,
+          reach: Spell.nearby,
         )),
         const Inscription.assembled((
           action: HeatAction.give,

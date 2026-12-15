@@ -17,9 +17,8 @@ void main() {
   test('all targets and reaches compose independently of stroke order', () {
     for (final action in [HeatAction.give, HeatAction.take]) {
       for (final target in Property.heatTargets) {
-        for (final (symbol, reach) in const [
-          (GlyphStroke.ahead, Spell.ahead),
-          (ring, Spell.nearby),
+        for (final (symbol, reach) in [
+          for (final r in Spell.reaches) (r.stroke, r),
           (GlyphStroke.bracket, Spell.nearby),
         ]) {
           final set = [action.stroke, target.stroke, symbol];
@@ -60,16 +59,14 @@ void main() {
     () {
       for (final source in Property.heatTargets) {
         for (final target in Property.heatTargets) {
-          for (final reach in [Spell.ahead, Spell.nearby]) {
+          for (final reach in Spell.reaches) {
             final left = [
               for (final point in trace(source.stroke))
                 point - const Offset(200, 0),
             ];
             final right = trace(target.stroke);
             final wave = trace(GlyphStroke.transfer);
-            final boundary = trace(
-              reach == Spell.ahead ? GlyphStroke.ahead : ring,
-            );
+            final boundary = trace(reach.stroke);
             for (final ink in [
               [left, wave, right, boundary],
               [boundary, right, left, wave],

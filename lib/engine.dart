@@ -25,7 +25,43 @@ enum Property {
   static const heatTargets = [flammable, liquid, meltable, hot];
 }
 
-enum Spell { ahead, nearby, empty }
+enum Spell {
+  ahead,
+  nearby,
+  up,
+  upRight,
+  right,
+  downRight,
+  down,
+  downLeft,
+  left,
+  upLeft,
+  empty;
+
+  static const directions = [
+    up,
+    upRight,
+    right,
+    downRight,
+    down,
+    downLeft,
+    left,
+    upLeft,
+  ];
+  static const reaches = [ahead, nearby, ...directions];
+
+  (int, int)? get direction => switch (this) {
+    up => (0, -1),
+    upLeft => (-1, -1),
+    upRight => (1, -1),
+    downLeft => (-1, 1),
+    downRight => (1, 1),
+    down => (0, 1),
+    left => (-1, 0),
+    right => (1, 0),
+    _ => null,
+  };
+}
 
 enum Outcome { escaped, extinguished, stalled, loop }
 
@@ -218,6 +254,11 @@ class Rule {
   final Property target;
   final Spell reach;
   final HeatAction action;
+
+  static const transferRange = 3;
+  int get range => action == HeatAction.transfer && reach != Spell.nearby
+      ? transferRange
+      : 1;
 }
 
 /// One successful slot, recorded before later slots change the same cells.
@@ -325,7 +366,7 @@ class HeatEngine {
     }
   }
 
-  static const radius = .25, reach = 1.5, acceleration = 2.25;
+  static const radius = .25, radiantReach = 1.5, acceleration = 2.25;
   static const hz = 120, beat = 24, _burnPeriod = 6;
   static const waitingY = 1.5, castingDistance = .82;
   static const crossingDepth = radius + .04;
@@ -432,10 +473,14 @@ class HeatEngine {
         endpoint.column,
         endpoint.column + endpoint.width - 1,
       );
-      if ((col - x.floor()).abs() == 1 &&
-          (endpoint.row - y.floor()).abs() == 1 &&
-          blocked(col, y.floor()) &&
-          blocked(x.floor(), endpoint.row)) {
+      final dx = (col - x.floor()).sign;
+      final dy = (endpoint.row - y.floor()).sign;
+      // A ray ending exactly at a corner has no interval beyond that
+      // corner. Check the last two faces even for distant endpoints.
+      if (dx != 0 &&
+          dy != 0 &&
+          blocked(col, endpoint.row - dy) &&
+          blocked(col - dx, endpoint.row)) {
         return false;
       }
     }
@@ -473,20 +518,28 @@ class HeatEngine {
         : y.clamp(cell.top, cell.bottom).toDouble(),
   );
 
-  // Reach changes the recipient selection. Every donor must be visible
-  // in the square around Pip at the instant of the cast.
-  Iterable<ThermalCell> get _sourcesInReach => _within(Spell.nearby);
+  // The first neighbour is step one, even if it is empty. Sight uses the
+  // exposed face, but moving inside a square never changes the cell count.
+  bool _inNeighbourhood(ThermalCell cell, int col, int row, int range) =>
+      cell.column <= col + range &&
+      cell.column + cell.width > col - range &&
+      (cell.row - row).abs() <= range;
 
-  bool _inNeighbourhood(ThermalCell cell, int col, int row) =>
-      cell.column <= col + 1 &&
-      cell.column + cell.width > col - 1 &&
-      (cell.row - row).abs() <= 1;
+  bool _inSight(ThermalCell cell, int range) {
+    if (!_inNeighbourhood(cell, x.floor(), y.floor(), range)) return false;
+    final (tx, ty) = _face(cell);
+    return _visible(tx, ty, cell);
+  }
+
+  // Only the target is directional. The donor may be on any side of Pip.
+  Iterable<ThermalCell> _sourcesInReach(Rule rule) =>
+      _cells.where((cell) => _inSight(cell, rule.range));
 
   ThermalCell? _nearestSource(Rule rule, List<ThermalCell> targets) {
     ThermalCell? best;
     var distance = double.infinity;
     var overlap = true;
-    for (final cell in _sourcesInReach) {
+    for (final cell in _sourcesInReach(rule)) {
       if (!cell.inPlace || cell.heat <= 0 || !hasProperty(cell, rule.source!)) {
         continue;
       }
@@ -508,20 +561,31 @@ class HeatEngine {
 
   // Reach selects cells before either endpoint is filtered by property.
   // A flooded passage is one obstruction made of independent squares.
-  Iterable<ThermalCell> _within(Spell reachMode) sync* {
-    if (reachMode == Spell.empty) return;
-    if (reachMode == Spell.nearby) {
-      final col = x.floor(), row = y.floor();
-      for (final cell in _cells) {
-        if (!_inNeighbourhood(cell, col, row)) continue;
-        final (tx, ty) = _face(cell);
-        if (_visible(tx, ty, cell)) yield cell;
+  Iterable<ThermalCell> _within(Rule rule) sync* {
+    if (rule.reach == Spell.empty) return;
+    if (rule.reach == Spell.nearby) {
+      yield* _cells.where((cell) => _inSight(cell, rule.range));
+      return;
+    }
+    final direction = rule.reach.direction;
+    if (direction != null) {
+      final (dx, dy) = direction;
+      for (var step = 1; step <= rule.range; step++) {
+        final col = x.floor() + step * dx, row = y.floor() + step * dy;
+        for (final cell in _cells) {
+          if (cell.row == row &&
+              cell.column <= col &&
+              col < cell.column + cell.width &&
+              _inSight(cell, rule.range)) {
+            yield cell;
+          }
+        }
       }
       return;
     }
     final first = obstacle;
     if (first == null) return;
-    yield first;
+    if (_inSight(first, rule.range)) yield first;
     if (!first.boiled) return;
     final rest = first.basin.where((cell) => cell != first).toList()
       ..sort((a, b) {
@@ -530,32 +594,20 @@ class HeatEngine {
         );
         return d != 0 ? d : a.column.compareTo(b.column);
       });
-    yield* rest;
+    yield* rest.where((cell) => _inSight(cell, rule.range));
   }
 
   List<ThermalCell> _matches(Rule rule) {
     final matches = <ThermalCell>[];
-    for (final cell in _within(rule.reach)) {
+    for (final cell in _within(rule)) {
       if (!cell.inPlace || !hasProperty(cell, rule.target)) continue;
-      if (rule.reach == Spell.ahead) {
-        // For Take, the selected obstruction is itself the heat source.
-        if (rule.action == HeatAction.take &&
-            !_inNeighbourhood(cell, x.floor(), y.floor())) {
-          continue;
-        }
-        final (tx, ty) = _face(cell);
-        if (_distanceSquared(tx, ty) > reach * reach ||
-            !_visible(tx, ty, cell)) {
-          continue;
-        }
-      }
       if (rule.action == HeatAction.take
           ? cell.heat <= 0
           : cell.headroom <= 0 || cell is Body && cell.boiled) {
         continue;
       }
       matches.add(cell);
-      if (rule.reach == Spell.ahead) break;
+      if (rule.reach != Spell.nearby) break;
     }
     return matches;
   }

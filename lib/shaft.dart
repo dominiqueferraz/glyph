@@ -192,6 +192,14 @@ extension InscriptionLabel on Inscription {
 extension SpellLabel on Spell {
   String get reachLabel => switch (this) {
     Spell.ahead => 'Ahead',
+    Spell.up => 'Up',
+    Spell.upRight => 'Up right',
+    Spell.upLeft => 'Up left',
+    Spell.downRight => 'Down right',
+    Spell.downLeft => 'Down left',
+    Spell.down => 'Down',
+    Spell.left => 'Left',
+    Spell.right => 'Right',
     Spell.nearby => 'Nearby',
     Spell.empty => 'Reach',
   };

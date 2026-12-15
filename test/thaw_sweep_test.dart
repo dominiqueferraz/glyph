@@ -8,7 +8,7 @@ void main() {
         for (final source
             in action == HeatAction.transfer ? Property.heatTargets : [null]) {
           for (final target in Property.heatTargets) {
-            for (final reach in [Spell.ahead, Spell.nearby]) {
+            for (final reach in Spell.reaches) {
               final a = Attempt(level, [
                 Inscription.assembled((
                   action: action,

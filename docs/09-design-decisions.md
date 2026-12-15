@@ -31,7 +31,7 @@ Selecting Liquid used to change Give into Transfer. That made the same action st
 
 A transfer needs two properties. Keep **From** and **To** visible after selection, especially when both signs are identical. A missing source leaves the mark incomplete. When a source runs cold, look for another cell with the same property. If none qualifies, try the next glyph on that beat. Never substitute a different property or spend Pip’s heat.
 
-**A recipient can become a source.** In The Siphon, a warmed water cell qualifies as Hot. As Pip crosses the pool and leaves the lava behind, a Nearby transfer can use warm water to heat another cell in the same 3×3. At the glass, the water is out of reach. Heat from a distant cell can travel through a chain of touching materials by conduction. A glyph can only draw directly from a visible local source.
+**A recipient can become a source.** In The Siphon, a warmed water cell qualifies as Hot. As Pip crosses the pool and leaves the lava behind, a Nearby transfer can use warm water to heat another cell in the same 3×3. At the glass, the water is out of reach. Heat from a distant cell can travel through a chain of touching materials by conduction. Count the neighbouring square as one even on a diagonal. Give and Take reach one cell. A directional Transfer can draw directly from a visible source within three cells of Pip, independently of the target. An arrow stays fixed when Pip turns. Ahead follows the route.
 
 ## Make the physics visible
 

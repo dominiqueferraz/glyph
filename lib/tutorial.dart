@@ -132,7 +132,7 @@ extension DrawingLesson on InkLines {
       any((line) => line.symbol == GlyphStroke.transfer)
           ? 'Add the target on the right.'
           : 'Add a target sign.',
-    DrawingStep.reach => 'Add an arch or circle for reach.',
+    DrawingStep.reach => 'Add an arch, circle or arrow.',
     DrawingStep.complete => throw StateError('Complete drawing'),
   };
 }
@@ -178,9 +178,14 @@ extension GlyphLesson on Rule {
     };
     return (
       title: title,
-      detail: reach == Spell.ahead
-          ? 'Ahead checks the next barrier.'
-          : 'Nearby shares a pulse across matches.',
+      detail: switch (reach) {
+        Spell.nearby => 'Nearby shares a pulse across matches.',
+        Spell.ahead when action != HeatAction.transfer =>
+          'Ahead checks the adjacent barrier.',
+        _ when action == HeatAction.transfer =>
+          '${reach.reachLabel} · Both ends within 3 cells of Pip.',
+        _ => '${reach.reachLabel} checks the adjacent cell.',
+      },
     );
   }
 }
@@ -188,7 +193,7 @@ extension GlyphLesson on Rule {
 extension RunLesson on Attempt {
   int get unreadable => marks.indexWhere((m) => !m.isEmpty && m.parts == null);
 
-  // Either reach works in the opening rooms. A Take from water or a
+  // Reach is independent of the suggested action. A Take from water or a
   // transfer from cold glass does not cover the lava-to-water lesson.
   Iterable<Rule> missingExamples([int? editing]) sync* {
     Rule? deferred;
@@ -301,7 +306,9 @@ extension RunLesson on Attempt {
     if (rule?.action == HeatAction.transfer) {
       return (
         title: 'Waiting for a source and target',
-        detail: 'The source must be visible in Pip’s 3×3.',
+        detail: rule?.reach == Spell.nearby
+            ? 'Both must be visible in Pip’s 3×3.'
+            : 'Pip must see both within 3 cells.',
       );
     }
     if (rule?.reach == Spell.nearby) {
@@ -310,9 +317,10 @@ extension RunLesson on Attempt {
         detail: 'Only visible matches share a pulse.',
       );
     }
+    if (rule != null && rule.reach.direction != null) return rule.meaning;
     return (
       title: 'Ahead checks the next barrier',
-      detail: 'The glyph waits until it’s in reach.',
+      detail: 'The glyph waits until it’s adjacent.',
     );
   }
 

@@ -226,7 +226,7 @@ extension _Phases on HeatEngine {
     final ty = face?.bottom ?? water.y;
     final dx = tx - x, dy = ty - y;
     final distance = dx * dx + dy * dy;
-    const reach2 = HeatEngine.reach * HeatEngine.reach;
+    const reach2 = HeatEngine.radiantReach * HeatEngine.radiantReach;
     if (distance >= reach2 || !_visible(tx, ty, face)) return 0;
     return (1 - distance / reach2) * heat / capacity;
   }

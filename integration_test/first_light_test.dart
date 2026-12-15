@@ -4,11 +4,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/glyph.dart';
+import 'package:glyph/drawing_pad.dart';
+import 'package:glyph/recognizer.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/main.dart' as glyph;
 import 'package:integration_test/integration_test.dart';
+
+import '../test/freehand.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -165,11 +169,11 @@ void main() {
     }
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));
-    await until(656);
+    await until(464);
     expect(room().casts.single.donor, same(room().sources.first));
     expect(room().heat, 10);
     await capture('heat');
-    await until(750);
+    await until(558);
     expect(tester.getSize(flame), fullSize);
     expect(
       tester.getTopLeft(flame).dy,
@@ -177,9 +181,9 @@ void main() {
         tester.getBottomLeft(find.bySemanticsLabel('Middle timber')).dy,
       ),
     );
-    await until(853);
+    await until(661);
     await capture('shower');
-    await until(992);
+    await until(800);
     expect(room().velocity, greaterThan(0));
     await capture('drag');
     await until(14 * HeatEngine.hz);
@@ -246,7 +250,7 @@ void main() {
     await tap(find.byTooltip('Back'));
     expect(tester.widget<Chamber>(find.byType(Chamber)).showLines, isTrue);
     await tap(find.bySemanticsLabel('Middle timber'));
-    for (int i = 0; i < 28; i++) {
+    for (int i = 0; i < 20; i++) {
       await tester.tap(find.text('Next tick'));
       await tester.pump(const Duration(milliseconds: 60));
     }
@@ -259,7 +263,7 @@ void main() {
     await capture('debug-heat');
     await tap(find.byTooltip('Close'));
     await tap(find.text('Step'));
-    expect(room().step, 673);
+    expect(room().step, 481);
     await tap(find.text('2×'));
     expect(find.text('4×'), findsOneWidget);
     await tester.tap(find.byTooltip('Resume'));
@@ -329,5 +333,94 @@ void main() {
     expect(run.heat, 10);
     expect(run.sources.map((s) => s.supplied / quanta), [30, 6]);
     expect(run.fuel.every((b) => b.passable), isTrue);
+  });
+
+  testWidgets('Choose a compass arrow and cast three cells up', (tester) async {
+    await tester.pumpWidget(const glyph.GlyphApp());
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> capture(String name) async {
+      if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+      final bytes = await binding.takeScreenshot(name);
+      await File('${Directory.systemTemp.path}/glyph-$name.png')
+          .writeAsBytes(bytes);
+    }
+
+    await tap(find.text(Level.firstLight.title));
+    await tester.pump(const Duration(milliseconds: 400));
+    final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
+    await tap(slot);
+    final centre = tester.getCenter(find.byType(DrawingPad));
+    for (final path in [
+      transferAhead[GlyphStroke.transfer]!,
+      transferAhead[GlyphStroke.hot]!,
+      transferAhead[GlyphStroke.flammable]!,
+      const [
+        Offset(68, -48),
+        Offset(120, -99),
+        Offset(90, -99),
+        Offset(119, -98),
+        Offset(119, -68),
+      ],
+    ]) {
+      final pen = await tester.startGesture(centre + path.first);
+      for (final p in path.skip(1)) {
+        await pen.moveTo(centre + p);
+        await tester.pump(const Duration(milliseconds: 12));
+      }
+      await pen.up();
+      await tester.pumpAndSettle();
+    }
+    await capture('draw-arrow');
+    await tap(find.byTooltip('Confirm spell'));
+    expect(
+      tester.widget<Chamber>(find.byType(Chamber)).attempt.program.single.reach,
+      Spell.upRight,
+    );
+    await tap(slot);
+    for (final label in [
+      'Assemble',
+      'Action',
+      'Transfer heat',
+      'Source',
+      'Hot',
+      'Target',
+      'Flammable',
+      'Reach',
+    ]) {
+      await tap(find.text(label));
+    }
+
+    for (final reach in Spell.directions) {
+      expect(find.bySemanticsLabel(reach.reachLabel), findsOneWidget);
+    }
+    await tap(find.bySemanticsLabel('Up right'));
+    await tap(find.text('Up right'));
+    expect(find.text('Back'), findsNothing);
+    await capture('arrows');
+    await tap(find.bySemanticsLabel('Down right'));
+    await tap(find.text('Down right'));
+    await tap(find.bySemanticsLabel('Up'));
+    await capture('up');
+    await tap(find.byTooltip('Confirm spell'));
+    final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+    expect(run.program.single.reach, Spell.up);
+    await tester.tap(find.byTooltip('Release Pip'));
+    for (var i = 0; i < 400 && run.casts.isEmpty && run.outcome == null; i++) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(run.y.floor() - run.fuel[1].row, 3);
+    expect(run.casts.single.transfers.keys.single, same(run.fuel[1]));
+    expect(run.casts.single.donor, same(run.sources.first));
+    await tester.pump(const Duration(milliseconds: 55));
+    await capture('up-cast');
+    await tester.pumpAndSettle();
+    expect(run.outcome, Outcome.escaped);
   });
 }

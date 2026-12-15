@@ -11,7 +11,7 @@ HeatEngine scene(
   y: 1.82,
   startingHeat: start,
   capacity: 24,
-  walls: List.generate(5, (_) => List.filled(4, false)),
+  walls: List.generate(6, (_) => List.filled(6, false)),
   exitLeft: 1,
   exitRight: 2,
   bodies: bodies,
@@ -26,6 +26,93 @@ void beat(HeatEngine run) {
 }
 
 void main() {
+  for (final direction in Spell.directions) {
+    final (dx, dy) = direction.direction!;
+    HeatEngine cast(
+      HeatAction action,
+      int distance, {
+      int sourceDistance = 3,
+      bool sealedCorner = false,
+      bool wall = false,
+      bool second = false,
+    }) {
+      Body pane(int step) => Body(
+        4 + dx * step,
+        4 + dy * step,
+        property: Property.meltable,
+        heatLimit: 16,
+      )..received = 6 * quanta;
+      final walls = List.generate(9, (_) => List.filled(9, false));
+      if (wall) walls[4 + dy][4 + dx] = true;
+      if (sealedCorner) {
+        walls[4 + distance * dy][4 + (distance - 1) * dx] = true;
+        walls[4 + (distance - 1) * dy][4 + distance * dx] = true;
+      }
+      final transfer = action == HeatAction.transfer;
+      final run = HeatEngine(
+        x: 4.5,
+        y: 4.5,
+        startingHeat: 12,
+        capacity: 24,
+        walls: walls,
+        exitLeft: 4,
+        exitRight: 5,
+        bodies: [if (second) pane(3), pane(distance)],
+        sources: [
+          if (transfer)
+            HeatSource(
+              4 - dx * sourceDistance,
+              4 - dy * sourceDistance,
+              supply: 12,
+            ),
+        ],
+        program: [
+          Rule(
+            Property.meltable,
+            direction,
+            action: action,
+            source: transfer ? Property.hot : null,
+          ),
+        ],
+      );
+      beat(run);
+      return run;
+    }
+
+    test(
+      '${direction.name} counts the first neighbour as one for Give and Take',
+      () {
+        for (final action in [HeatAction.give, HeatAction.take]) {
+          final run = cast(action, 1);
+          expect(
+            run.casts.single.delta(run.bodies.single),
+            (action == HeatAction.give ? 4 : -4) * quanta,
+          );
+          expect(cast(action, 2).casts, isEmpty);
+        }
+      },
+    );
+
+    test(
+      '${direction.name} counts empty cells and checks each end of Transfer from Pip',
+      () {
+        const move = HeatAction.transfer;
+        final run = cast(move, 3);
+        expect(run.casts.single.delta(run.bodies.single), 4 * quanta);
+        expect(run.casts.single.donor, same(run.sources.single));
+        expect(cast(move, 4).casts, isEmpty);
+        expect(cast(move, 1, sourceDistance: 4).casts, isEmpty);
+        expect(cast(move, 3, wall: true).casts, isEmpty);
+        final two = cast(move, 1, second: true);
+        expect(two.casts.single.transfers.keys.single, same(two.bodies.last));
+        if (dx != 0 && dy != 0) {
+          expect(cast(move, 1, sealedCorner: true).casts, isEmpty);
+          expect(cast(move, 3, sealedCorner: true).casts, isEmpty);
+        }
+      },
+    );
+  }
+
   const takeHot = Rule(Property.hot, Spell.nearby, action: HeatAction.take);
   const moveHot = Rule(
     Property.hot,
@@ -217,7 +304,11 @@ void main() {
           source: Property.hot,
         );
         const give = Rule(Property.meltable, Spell.ahead);
-        for (final (x, y) in [(3, 1), (1, 3), (0, 2)]) {
+        for (final (x, y) in [
+          (2 + move.range, 1),
+          (1, 2 + move.range),
+          (0, 2),
+        ]) {
           final lava = HeatSource(x, y, supply: 8);
           final glass = Body(1, 0, property: Property.meltable, heatLimit: 16);
           final run = scene([move, give], bodies: [glass], lava: [lava]);

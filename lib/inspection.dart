@@ -174,7 +174,12 @@ String properties(Attempt run, Object item) {
         return '$glyphs\n${amount(run.pulseCost / quanta)} transferred this tick';
       }
       if (item == Spell.empty) return '$glyphs\nNo instruction';
-      return '$glyphs   ·   Reach ${item == Spell.nearby ? '3 × 3' : '1½ cells'}\n'
+      final range = item == Spell.nearby
+          ? '3 × 3'
+          : run.program.single.range == 1
+          ? 'adjacent'
+          : '3 cells';
+      return '$glyphs   ·   Reach $range\n'
           '${run.casts.isEmpty ? 'No transfer' : run.casts.single.transfers.entries.map((e) => '${nameOf(run, e.key).split(' ').first} ${_gain(e.value)}').join('   ')}';
     default:
       throw ArgumentError.value(item);

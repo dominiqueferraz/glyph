@@ -57,6 +57,11 @@ class _Strokes extends CustomPainter {
       ),
       1 when slot == Property.hot => const Rect.fromLTWH(8, 4, 48, 48),
       1 => const Rect.fromLTWH(6, 10, 52, 52),
+      2 when spell.direction != null => Rect.fromCenter(
+        center: strokePath(spell.stroke).getBounds().center,
+        width: 64,
+        height: 64,
+      ),
       2 when spell == Spell.ahead => const Rect.fromLTWH(-2, -14, 68, 68),
       _ => const Rect.fromLTWH(-2, -2, 68, 68),
     };
@@ -73,6 +78,12 @@ class _Strokes extends CustomPainter {
         2 => 4.5,
         _ => size.width > 72 ? 3.0 : 3.8,
       };
+    canvas.save();
+    if (layer == null && spell.direction != null) {
+      canvas.translate(25, 39);
+      canvas.scale(.80);
+      canvas.translate(-32, -32);
+    }
     final transfer = layer == null && parts?.action == HeatAction.transfer;
     if (layer == 0 ||
         (layer == null && (parts == null || parts!.action != null))) {
@@ -120,16 +131,17 @@ class _Strokes extends CustomPainter {
       line.color = ink ?? color;
       canvas.drawPath(strokePath(slot.stroke), line);
     }
+    canvas.restore();
     if (layer == 2 ||
         (layer == null && (parts == null || parts!.reach != null))) {
       line.color = ink ?? basalt;
-      canvas.drawPath(
-        strokePath(switch (spell) {
-          Spell.ahead => GlyphStroke.ahead,
-          _ => GlyphStroke.nearby,
-        }),
-        line,
-      );
+      if (layer == null && spell.direction != null) {
+        canvas.translate(50, 14);
+        canvas.scale(.51);
+        canvas.translate(-32, -32);
+        line.strokeWidth *= 1.8;
+      }
+      canvas.drawPath(strokePath(spell.stroke), line);
     }
   }
 
@@ -288,7 +300,10 @@ class _EditorState extends State<Editor> {
     final screen = MediaQuery.sizeOf(context);
     final body = ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: (screen.height * .064).clamp(48, 56),
+        minHeight: (screen.height * .064).clamp(
+          48,
+          menu == _Menu.reaches ? 55 : 56,
+        ),
       ),
       child: Row(
         children: [
@@ -356,7 +371,7 @@ class _EditorState extends State<Editor> {
       return switch (menu) {
         _Menu.actions => draft.action == suggested ? _Cue.back : _Cue.action,
         _Menu.targets => draft.target == lessonTarget ? _Cue.back : _Cue.target,
-        _Menu.reaches => draft.reach == Spell.ahead ? _Cue.back : _Cue.ahead,
+        _Menu.reaches => draft.reach != null ? _Cue.back : _Cue.ahead,
         _Menu.sources => draft.source == Property.hot ? _Cue.back : _Cue.source,
         _Menu.strokes when draft.action == null => _Cue.action,
         _Menu.strokes
@@ -435,6 +450,17 @@ class _EditorState extends State<Editor> {
       );
     }
     if (step == _Cue.back) {
+      if (menu == _Menu.reaches && draft.reach?.direction != null) {
+        return TutorialBubble(
+          'Aim ${draft.reach!.reachLabel.toLowerCase()}',
+          detail: switch (draft.action) {
+            HeatAction.transfer =>
+              'First visible match. Both ends within 3 cells.',
+            null => 'The arrow stays fixed when Pip turns.',
+            _ => 'Only the neighbouring cell counts.',
+          },
+        );
+      }
       return const TutorialBubble(
         'This part is set',
         detail: 'Go back or choose a replacement.',
@@ -499,7 +525,9 @@ class _EditorState extends State<Editor> {
       _ => (
         'Draw an arch above',
         'Ahead',
-        'Reach · Ahead aims at the next barrier.',
+        transfer
+            ? 'Ahead · Both ends within 3 cells of Pip.'
+            : 'Ahead · Aim at the adjacent barrier.',
         const Mark(Spell.ahead, layer: 2, size: 33, ink: amber),
       ),
     };
@@ -534,6 +562,62 @@ class _EditorState extends State<Editor> {
     );
   }
 
+  void chooseReach(Spell reach) => change((
+    action: draft.action,
+    source: draft.source,
+    target: draft.target,
+    reach: reach == draft.reach ? null : reach,
+  ));
+
+  Widget compassCell(Spell? reach) {
+    final selected = reach != null && reach == draft.reach;
+    return Expanded(
+      child: SizedBox(
+        height: 48,
+        child: reach == null
+            ? Center(
+                child: FittedBox(
+                  child: Text(
+                    draft.action == null
+                        ? 'Pip'
+                        : draft.action == HeatAction.transfer
+                        ? '3 cells'
+                        : '1 cell',
+                    style: const TextStyle(
+                      color: basalt,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              )
+            : Semantics(
+                label: reach.reachLabel,
+                button: true,
+                selected: selected,
+                child: InkWell(
+                  onTap: () => chooseReach(reach),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      color: selected ? const Color(0xffffe4b8) : null,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Mark(
+                        reach,
+                        layer: 2,
+                        size: 32,
+                        ink: selected ? rust : basalt,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+
   Widget get strokes {
     final nextCue = cue;
     final choosingSource = menu == _Menu.sources;
@@ -547,10 +631,9 @@ class _EditorState extends State<Editor> {
             actionIcon(action),
             hint: switch (action) {
               HeatAction.give => 'Send heat from Pip to the target',
-              HeatAction.take =>
-                'Draw heat into Pip from a visible cell in the 3 × 3',
+              HeatAction.take => 'Draw heat into Pip from an adjacent cell',
               HeatAction.transfer =>
-                'Move heat from a visible source in the 3 × 3 to the target',
+                'Move heat between two cells visible to Pip',
             },
             guide: nextCue == _Cue.action && action == suggested,
             selected: draft.action == action,
@@ -591,23 +674,25 @@ class _EditorState extends State<Editor> {
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
             detail: switch ((reach, draft.action)) {
-              (Spell.ahead, HeatAction.transfer) =>
-                '3 × 3 source · next barrier',
-              (Spell.ahead, HeatAction.take) => 'Next barrier · visible 3 × 3',
-              (Spell.nearby, HeatAction.transfer) =>
-                'Both ends · visible 3 × 3',
-              (Spell.ahead, _) => 'Next barrier · 1½ cells',
-              _ => 'Visible cells · 3 × 3',
+              (Spell.nearby, _) => 'Share · visible 3 × 3',
+              (_, HeatAction.transfer) => 'Next barrier · 3 cells',
+              (_, null) => 'Next barrier',
+              _ => 'Next barrier · adjacent',
             },
             guide: nextCue == _Cue.ahead && reach == Spell.ahead,
             selected: draft.reach == reach,
-            tap: () => change((
-              action: draft.action,
-              source: draft.source,
-              target: draft.target,
-              reach: reach == draft.reach ? null : reach,
-            )),
+            tap: () => chooseReach(reach),
           ),
+        Column(
+          children: [
+            for (final line in const [
+              [Spell.upLeft, Spell.up, Spell.upRight],
+              [Spell.left, null, Spell.right],
+              [Spell.downLeft, Spell.down, Spell.downRight],
+            ])
+              Row(children: line.map(compassCell).toList()),
+          ],
+        ),
       ],
       _Menu.strokes => [
         row(
@@ -683,8 +768,8 @@ class _EditorState extends State<Editor> {
     child: Padding(
       padding: const EdgeInsets.only(top: 12, bottom: 9),
       child: SizedBox(
-        // Let the palette fit its rows. Only the canvas needs a fixed height.
-        height: drawing ? height : null,
+        // Keep the compass and canvas within the same footprint.
+        height: drawing || menu == _Menu.reaches ? height : null,
         width: double.infinity,
         child: drawing
             ? DecoratedBox(
@@ -711,7 +796,21 @@ class _EditorState extends State<Editor> {
                       heightFactor: 1,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: preview(136),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            preview(136),
+                            if (menu == _Menu.reaches)
+                              const SizedBox(
+                                width: 136,
+                                child: Text(
+                                  'Draw an arrow in one stroke. Return to the tip between wings.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 13, color: basalt),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -739,7 +838,10 @@ class _EditorState extends State<Editor> {
     alignment: Alignment.center,
     children: [
       button,
-      if (lesson != null && cue == step && !(step == _Cue.undo && earlierMiss))
+      if (lesson != null &&
+          menu != _Menu.reaches &&
+          cue == step &&
+          !(step == _Cue.undo && earlierMiss))
         Positioned(
           bottom: 59,
           right: step == _Cue.back ? 0 : null,

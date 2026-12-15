@@ -12,6 +12,14 @@ enum GlyphStroke {
   flammable,
   ahead,
   nearby,
+  up,
+  upRight,
+  right,
+  downRight,
+  down,
+  downLeft,
+  left,
+  upLeft,
   bracket,
   liquid,
   meltable,
@@ -71,10 +79,31 @@ Path strokePath(GlyphStroke stroke) => switch (stroke) {
       ..lineTo(32, 56)
       ..lineTo(11, 35)
       ..close(),
+  GlyphStroke.up => _arrow(0),
+  GlyphStroke.upRight => _arrow(1),
+  GlyphStroke.right => _arrow(2),
+  GlyphStroke.downRight => _arrow(3),
+  GlyphStroke.down => _arrow(4),
+  GlyphStroke.downLeft => _arrow(5),
+  GlyphStroke.left => _arrow(6),
+  GlyphStroke.upLeft => _arrow(7),
   GlyphStroke.ahead =>
     Path()..addArc(const Rect.fromLTWH(3, 5, 58, 58), math.pi, math.pi),
   GlyphStroke.nearby => Path()..addOval(const Rect.fromLTWH(2, 2, 60, 60)),
 };
+
+// One continuous arrow. Trace the shaft, then both wings via the tip.
+Path _arrow(int eighths) {
+  final path = Path()
+    ..moveTo(0, 23)
+    ..lineTo(0, -23)
+    ..lineTo(-16, -7)
+    ..lineTo(0, -23)
+    ..lineTo(16, -7);
+  return path
+      .transform(Matrix4.rotationZ(eighths * math.pi / 4).storage)
+      .shift(const Offset(32, 32));
+}
 
 const _steps = 32;
 
@@ -108,6 +137,10 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   final path = Path()..addPolygon(points, false);
   final box = path.getBounds();
   if (box.width < 4 || box.height < 8) return null;
+  if (box.longestSide >= 16 && points.length >= 5) {
+    final arrow = _readArrow(points) ?? _readArrow(points.reversed.toList());
+    if (arrow != null) return arrow;
+  }
   final aspect = box.size.aspectRatio;
   final gap = points.last - points.first;
   final separation = Offset(gap.dx / box.width, gap.dy / box.height);
@@ -141,6 +174,61 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
     return null;
   }
   return arch < bracket ? GlyphStroke.ahead : GlyphStroke.bracket;
+}
+
+// Project the stroke onto its shaft. Two wings must turn back from the
+// same tip on opposite sides. Either wing can be drawn first.
+GlyphStroke? _readArrow(List<Offset> points) {
+  final tail = points.first;
+  var tip = 0;
+  for (var i = 1; i < points.length; i++) {
+    if ((points[i] - tail).distanceSquared >
+        (points[tip] - tail).distanceSquared) {
+      tip = i;
+    }
+  }
+  // The return to the tip can overshoot the initial turn.
+  final farthest = points[tip] - tail;
+  for (var i = 1; i < tip; i++) {
+    if ((points[i] - points[tip]).distanceSquared <
+        .012 * farthest.distanceSquared) {
+      tip = i;
+      break;
+    }
+  }
+  if (tip == 0 || tip > points.length - 4) return null;
+  final axis = points[tip] - tail;
+  final length = axis.distanceSquared;
+  var wing = 0;
+  var returned = false;
+  for (final (i, point) in points.indexed) {
+    final v = point - tail;
+    final along = (axis.dx * v.dx + axis.dy * v.dy) / length;
+    final across = (axis.dx * v.dy - axis.dy * v.dx) / length;
+    if (i < tip) {
+      if (across.abs() > .13) return null;
+    } else {
+      if (along < .32 || across.abs() > .75) return null;
+      if (wing != 0 && along > .82 && across.abs() < .17) returned = true;
+      if (across.abs() > .18 && along < .88) {
+        if (wing == 0) wing = across.sign.toInt();
+        if (returned && across.sign == -wing && i == points.length - 1) {
+          const compass = [
+            GlyphStroke.right,
+            GlyphStroke.downRight,
+            GlyphStroke.down,
+            GlyphStroke.downLeft,
+            GlyphStroke.left,
+            GlyphStroke.upLeft,
+            GlyphStroke.up,
+            GlyphStroke.upRight,
+          ];
+          return compass[(axis.direction * 4 / math.pi).round() % 8];
+        }
+      }
+    }
+  }
+  return null;
 }
 
 // Read along y (swap axes for Transfer). Counting bends relative to the

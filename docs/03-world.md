@@ -21,7 +21,7 @@ The quantities below are proposed game units for the first trials. They preserve
 | Propulsion limit | 3 force units | Empty Pip can change velocity by up to 3 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
-| Casting reach | Ahead uses 1.5 cells to the exposed face. Nearby covers a 3×3 square centred on Pip’s cell. | Targets require sight. Every source for Take and Transfer must be visible in Pip’s 3×3 on that beat, including with Ahead. |
+| Casting reach | Ahead follows the route. Arrows follow a fixed line. A neighbour counts as 1, including diagonals. Nearby covers Pip’s 3×3. | Require sight from Pip to each endpoint. Give and Take reach one cell. Transfer reaches three for Ahead and arrows. Nearby keeps both ends in the square. |
 | Transfer rate | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
 
 Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
@@ -67,7 +67,7 @@ Every pool needs a bed and two closed ends. The [container layout](../lib/contai
 
 **Lava flows down without a bed.** Check the square directly underneath each lava cell. A ceiling, side wall or diagonal contact cannot hold it up. In a stack, the lowest cell needs a bed. If the bed burns away or melts and leaves open space, the entire column descends, lowest cell first. A ledge can catch one column while its neighbour continues to fall.
 
-Each cell keeps its heat and identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is visible inside Pip’s 3×3. Iron remains fixed. The current model moves lava vertically in whole cell volumes and keeps separate columns independent.
+Each cell keeps its heat and identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is visible within the glyph’s range. Iron remains fixed. The current model moves lava vertically in whole cell volumes and keeps separate columns independent.
 
 Rock must connect to the surrounding cave. A socket in the ceiling grips the top of each anchored rope. Smaller stone tabs overlap the supported edges of panes and other rigid cells. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, it falls until something catches it. Pip can move out from underneath it. The piece keeps its mass and heat as it falls. At its new position it can block a path and exchange heat with new neighbours.
 

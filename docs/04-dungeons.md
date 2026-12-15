@@ -8,7 +8,7 @@
 
 The grids show the [authored cavern layouts](../concepts/walls/walls.mjs) and their variants from top to bottom. Each character is one cell. Rock is #, air is a dot, P is Pip, B is timber, V is an exposed vent, L is lava, W is water and G is glass. The exit spans the open part of the top edge. The other room descriptions specify changes to these foundations or new layouts to author later.
 
-**Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that Pip can see each intended source inside the 3×3 when the glyph fires.
+**Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that Pip can see each intended source in range when the glyph fires.
 
 Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting). The starting charge is a room parameter. The source figures are the available heat above the qualifying temperature at release. These budgets exclude passive exchanges unless itemised. Tune source exposure by distance, facing surfaces and corridor length. Avoid invisible waiting points.
 
@@ -57,7 +57,7 @@ A single timber blocks a straight climb. Start from blank paper. Combine Give he
 
 Build a new mark with Give heat and Ahead. Draw a diamond for Meltable in place of the peaks. The bend gives Pip room to approach the pane and recover after the falling glass makes contact. There is no lava to pay for the transfer.
 
-Both tutorials accept either reach because each has just one recipient. The [drawing playthrough](../integration_test/tutorial_test.dart) finishes them in order. First Light asks the player to find an external heat source.
+Both tutorials accept Ahead and Nearby because each has just one recipient. The [drawing playthrough](../integration_test/tutorial_test.dart) finishes them in order. First Light asks the player to find an external heat source.
 
 ## 03 · First Light
 
@@ -76,9 +76,9 @@ Both tutorials accept either reach because each has just one recipient. The [dra
 
 The [playable shaft](../lib/shaft.dart) uses seed 17. All four slots start empty. Pip has 10 heat and each ordinary timber needs 12 to ignite. Only Flammable matches the cold timber. A warmed timber also qualifies as Hot until ignition.
 
-**Transfer heat · Hot → Flammable · Ahead.** Two wells rest on stone ledges beside Pip’s approach. The left well wins the distance tie. Starting at 5.4 seconds, five pulses supply 18.9 heat. The side timbers conduct away 3.45 each. The centre ignites at 6.2 seconds and sheds 24 batches of smoke and ash over 1.2 seconds. Two grains settle on the right ledge and 22 reach the shaft floor. Pip escapes with 10 heat. The wells retain 11.1 and 30.
+**Transfer heat · Hot → Flammable · Ahead.** Two wells rest on stone ledges beside Pip’s approach. The left well wins the distance tie. Starting at 3.8 seconds, five pulses supply 18.9 heat. The side timbers conduct away 3.45 each. The centre ignites at 4.6 seconds and sheds 24 batches of smoke and ash over 1.2 seconds. Two grains settle on the right ledge and 22 reach the shaft floor. Pip escapes with 10 heat. The wells retain 11.1 and 30.
 
-**Give heat · Flammable.** Reusing the Kindling glyph extinguishes Pip at 5.8 seconds. Switching to Nearby splits the pulse three ways and extinguishes Pip at 6.2 seconds. In both cases Pip spends the initial 10 plus 0.24 recovered between pulses. No timber ignites.
+**Give heat · Flammable.** Reusing the Kindling glyph sends the first pulse at 5.8 seconds and extinguishes Pip at 6.2 seconds. Nearby splits each pulse three ways with the same timing. In both cases Pip spends the initial 10 plus 0.24 recovered between pulses. No timber ignites.
 
 **Transfer heat · Hot → Flammable · Nearby.** One row below the gate Pip can see all three timbers and both wells in the same 3×3. The left well supplies 30 heat. The right supplies the final 6. The whole gate burns, leaving 72 grains of ash. Pip keeps all 10 heat.
 
@@ -102,18 +102,18 @@ P.###.
 
 Pip travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
-**Transfer heat · Hot → Liquid.** The right well enters Pip’s 3×3 at the turn. The left well replenishes it by conduction. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead heats the left cell and then the middle one until the passage opens. Nearby splits heat between the visible cells. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. Neither the pool nor the lava is in reach at the glass.
+**Transfer heat · Hot → Liquid.** Pip sees the right well on the approach. The left well replenishes it by conduction. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead heats the left cell and then the middle one until the passage opens. Nearby splits heat between the visible cells. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. Neither the pool nor the lava is in reach at the glass.
 
 **Give heat · Meltable.** Pip gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Pip. It pulls Pip down about 2.4 cells before Pip recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Pip as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
 | Transfer to Liquid | Give to Meltable | Lava heat left | Panes released | Pip heat left |
 |---|---|---:|---:|---:|
-| Ahead | Ahead | 21.33 | 1 | 23.13 |
-| Ahead | Nearby | 21.33 | 2 | 9.50 |
-| Nearby | Ahead | 17.00 | 1 | 23.09 |
+| Ahead | Ahead | 21.99 | 1 | 22.92 |
+| Ahead | Nearby | 21.99 | 2 | 9.47 |
+| Nearby | Ahead | 17.00 | 1 | 22.20 |
 | Nearby | Nearby | 17.00 | 2 | 8.75 |
 
-As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. With Ahead on both glyphs, the slag supplies about 17.75 heat to the water by the time Pip escapes. This comes from the pane’s original 32 heat.
+As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. With Ahead on both glyphs, the slag supplies about 18 heat to the water by the time Pip escapes. This comes from the pane’s original 32 heat.
 
 Measurements use the water glyph first and 120 physics steps per second. Reversing the slot order also works. Reversing which obstacle Pip pays for strands Pip at the glass because all the stored heat is too far away.
 
@@ -125,7 +125,7 @@ The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
-| 05 The Frozen Sill | 39 | Transfer to Meltable, give to Liquid. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid. Save heat for the climb. |
+| 05 The Frozen Sill | 39 | Transfer to Meltable with Nearby, give to Liquid with Ahead. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid. Save heat for the climb. |
 | 06 The Other Diamond | 39 | Give to Meltable, give to Flammable. Climb through the pane. | Transfer to Meltable Nearby, give to Flammable. Cross the thawed ice beneath the intact glass. |
 | 07 The Foundry | 34 | Give to Flammable, transfer to Meltable. The iron at the turn supplies the pane. | Transfer to Flammable, give to Meltable. Watch the two hot ends warm the cold iron between them. |
 | 08 Cold Shoulder | 38 | Transfer to Flammable, give to Meltable. Cross the upper gate beside the cold iron. | Change the first reach to Nearby. The left timber opens a shorter way around the iron. |
@@ -138,7 +138,7 @@ The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 
 **Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Pip climbs while the ice is still solid. At 2.4 seconds the slag starts warming it. At 2.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Pip out of heat at the timber.
 
-**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 48 heat instructions in every room of The Thaw. In Three Chimneys, a sweep of all 2,304 ordered pairs including repeats found no escape in 90 simulated seconds. There were 2,176 blocked runs, 87 extinctions and five loops. The remaining 36 were still running at that point. The playthroughs check all three exits with both three and four glyphs. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
+**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 240 heat instructions in every room of The Thaw. No single glyph escapes. The earlier pair sweep predates arrows and the revised ranges. The playthroughs check all three exits with both three and four glyphs. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
 
 ## Earlier proposals
 

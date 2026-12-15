@@ -282,7 +282,7 @@ void main() {
           isTrue,
         );
         expect(run.outcome, Outcome.escaped);
-        expect(run.heat, closeTo(23.13, .01));
+        expect(run.heat, closeTo(22.92, .01));
       },
     );
 
@@ -397,7 +397,7 @@ void main() {
           expect((reserves.first - reserves.last).abs(), lessThanOrEqualTo(1));
           expect(reserves.reduce((a, b) => a + b) + supplied(), 60 * quanta);
           final split = water == Spell.nearby;
-          expect(supplied() / quanta, closeTo(split ? 43 : 38.67, .01));
+          expect(supplied() / quanta, closeTo(split ? 43 : 38.01, .01));
           expect(run.flows.last.toWater, greaterThan(0));
           final right = run.waters.last;
           expect(right.received > right.conducted, split);
@@ -424,8 +424,8 @@ void main() {
             run.heat,
             closeTo(
               glass == Spell.nearby
-                  ? (split ? 8.75 : 9.50)
-                  : (split ? 23.09 : 23.13),
+                  ? (split ? 8.75 : 9.47)
+                  : (split ? 22.20 : 22.92),
               .01,
             ),
           );
@@ -471,7 +471,7 @@ void main() {
     final a = Attempt(Level.firstLight, [
       glyph(Property.flammable, Spell.ahead),
     ]);
-    while (a.step < 647 && a.outcome == null) {
+    while (a.step < 695 && a.outcome == null) {
       a.advance();
     }
     expect(a.heat, 10);
@@ -521,7 +521,7 @@ void main() {
         }
       }
       expect(closest, greaterThanOrEqualTo(HeatEngine.castingDistance - 1e-9));
-      expect(closest, lessThan(HeatEngine.reach));
+      expect(closest, lessThan(1));
     });
   }
 
@@ -686,23 +686,23 @@ void main() {
         for (int i = 0; i < 14 * HeatEngine.hz && run.outcome == null; i++) {
           run.advance();
           checkBalance(run, initialEnergy: 142, initialMass: 126);
-          if (run.step == (spell == Spell.nearby ? 708 : 660) &&
-              spell != Spell.empty) {
+          if (run.step == 708 && spell == Spell.nearby ||
+              run.step == 468 && spell == Spell.ahead) {
             expect(run.heat, spell == Spell.ahead ? 10 : 6.06);
           }
-          if (run.step == 744 && spell == Spell.ahead) {
+          if (run.step == 552 && spell == Spell.ahead) {
             expect(run.fuel[1].lit, isTrue);
           }
-          if (run.step == 887 && spell == Spell.ahead) {
+          if (run.step == 695 && spell == Spell.ahead) {
             expect(run.obstacle, isNotNull);
           }
-          if (run.step == 888 && spell == Spell.ahead) {
+          if (run.step == 696 && spell == Spell.ahead) {
             // Check the split during the shower, before side-wall rebounds.
             final ash = run.particles.where((p) => p.touched);
             expect(ash.any((p) => p.x < run.x - HeatEngine.radius), isTrue);
             expect(ash.any((p) => p.x > run.x + HeatEngine.radius), isTrue);
           }
-          if (run.step == 888 && spell == Spell.ahead) {
+          if (run.step == 696 && spell == Spell.ahead) {
             expect(run.obstacle, isNull);
           }
         }
@@ -719,6 +719,22 @@ void main() {
             expect(run.heat, 0);
             expect(run.spentHeat, 10.24);
             expect(run.fuel.map((b) => b.received), everyElement(6144));
+          case Spell.up:
+            expect(run.outcome, Outcome.extinguished);
+            expect(run.fuel[1].received, greaterThan(0));
+          case Spell.upLeft || Spell.upRight:
+            expect(run.outcome, Outcome.extinguished);
+            expect(
+              run.fuel[spell == Spell.upLeft ? 0 : 2].received,
+              greaterThan(0),
+            );
+          case Spell.down ||
+              Spell.left ||
+              Spell.right ||
+              Spell.downLeft ||
+              Spell.downRight:
+            expect(run.outcome, Outcome.stalled);
+            expect(run.spentHeat, 0);
           case Spell.empty:
             expect(run.outcome, Outcome.stalled);
             expect(run.y, 7.5);

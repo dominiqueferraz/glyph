@@ -37,6 +37,22 @@ extension ActionStroke on HeatAction {
   };
 }
 
+extension ReachStroke on Spell {
+  GlyphStroke get stroke => switch (this) {
+    Spell.ahead => GlyphStroke.ahead,
+    Spell.nearby => GlyphStroke.nearby,
+    Spell.up => GlyphStroke.up,
+    Spell.upRight => GlyphStroke.upRight,
+    Spell.upLeft => GlyphStroke.upLeft,
+    Spell.downRight => GlyphStroke.downRight,
+    Spell.downLeft => GlyphStroke.downLeft,
+    Spell.down => GlyphStroke.down,
+    Spell.left => GlyphStroke.left,
+    Spell.right => GlyphStroke.right,
+    Spell.empty => throw StateError('No sign for an empty slot'),
+  };
+}
+
 extension GlyphProperty on Property {
   GlyphStroke get stroke => switch (this) {
     Property.flammable => GlyphStroke.flammable,
@@ -73,9 +89,20 @@ Composition? parseGlyph(Iterable<GlyphStroke?> symbols) {
         if (rings == 0 && reach != null) return null;
         if (++rings > 2) return null;
         reach = Spell.nearby;
-      case GlyphStroke.ahead || GlyphStroke.bracket:
+      case GlyphStroke.upLeft ||
+          GlyphStroke.upRight ||
+          GlyphStroke.downLeft ||
+          GlyphStroke.downRight ||
+          GlyphStroke.up ||
+          GlyphStroke.down ||
+          GlyphStroke.left ||
+          GlyphStroke.right ||
+          GlyphStroke.ahead ||
+          GlyphStroke.bracket:
         if (reach != null) return null;
-        reach = symbol == GlyphStroke.ahead ? Spell.ahead : Spell.nearby;
+        reach = symbol == GlyphStroke.bracket
+            ? Spell.nearby
+            : Spell.reaches.singleWhere((r) => r.stroke == symbol);
     }
   }
   if (action == null || target == null || reach == null) return null;

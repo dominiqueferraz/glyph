@@ -14,7 +14,7 @@ The sentence “Transfer heat from something hot to a nearby liquid” should wo
 | Quantity | Heat, later water mass or directed momentum | What is moved? |
 | Source | Pip, cargo or an object matching properties | Who pays? |
 | Recipient | Pip, cargo, one matching object or a group | Who receives? |
-| Scope | Nearby, ahead, touching | Which relationships qualify? |
+| Scope | Nearby, Ahead or one of eight arrows | Which relationships qualify? |
 | Distribution | Focus or share | Where does the available amount go? |
 
 Absorb and release are readable names for transfers into and out of Pip. Retaining a payload is the default until a transfer or physical process changes it. Hold off on a separate retain command. Use the same available parts in all playable rooms.
@@ -26,7 +26,7 @@ Absorb and release are readable names for transfers into and out of Pip. Retaini
 | Heat flammable material ahead | Pip gives heat to the first flammable obstruction on the intended route within reach, up to ignition. |
 | Heat nearby flammable material | Split one pulse across all visible flammable cells in the 3×3 square centred on Pip’s cell. |
 | Take heat · Hot · Ahead | The next obstruction gives stored heat to Pip if it is Hot and in reach, up to capacity. |
-| Transfer heat · Hot → Liquid · Ahead | Draw from a visible Hot cell in Pip’s 3×3 and heat the flooded obstruction ahead. |
+| Transfer heat · Hot → Liquid · Ahead | Heat the flooded obstruction ahead. Pip must see both it and a Hot cell within three cells each. |
 | Transfer heat · Liquid → Meltable | Draw only from liquid with available heat. If the pool is cold, skip even when a hot seam is present. |
 | Heat the brittle barrier | Pip gives heat to the first solid brittle obstruction ahead. Remains valid while it softens and still qualifies. |
 | Take moisture | Water leaves a wet porous body and occupies free carrying capacity. |
@@ -45,14 +45,14 @@ Use the world at the start of each slot, including all changes from earlier slot
 
 1. Treat each cell as an independent candidate. Even adjacent cells of the same material have their own heat, phase and capacity.
 2. Match Flammable, Liquid, Meltable or Hot. Give and Transfer need room in the selected cell. Take needs stored heat in an intact cell and room in Pip. Ignited fuel, released glass, dry basins, chemical energy and heat carried off in vapour are unavailable.
-3. **Ahead** selects the next obstruction on Pip’s route if its exposed surface is within 1.5 cells. This applies to every property, including **Hot**. When the aligned square has boiled its share, continue along that same flooded obstruction, nearest square first. Check reach and sight for each face. When the way opens, Ahead stops acting on that obstruction. **Nearby** checks Pip’s current cell and all eight neighbours, including diagonals. Use the cell containing Pip’s centre at the start of the pulse.
+3. Count from the cell containing Pip’s centre. A neighbouring cell is step 1, including diagonally. Empty cells count. **Give** and **Take** reach one step. **Transfer** reaches up to three steps from Pip to each endpoint independently. An **arrow** selects the first eligible visible cell along its fixed row, column or diagonal. **Ahead** selects the next obstruction on Pip’s route within range. This applies to every property, including **Hot**. When the aligned square has boiled its share, continue along that same flooded obstruction, nearest square first. Check reach and sight for each face. When the way opens, Ahead stops acting on that obstruction. **Nearby** checks Pip’s current cell and all eight neighbours, including diagonals. Use the cell containing Pip’s centre at the start of the pulse.
 4. Require a clear line from Pip to the target. For Take, this is the cell supplying Pip. Two solid sides close a diagonal corner.
-5. **Give heat** spends Pip’s heat. **Take heat** moves heat from the selection into Pip. **Transfer heat** bypasses Pip’s reserve. Find a cell with the chosen source property and usable heat. For both Take and Transfer the source must be visible in the 3×3 centred on Pip on this beat. With Nearby every recipient must also be inside that square. Prefer cells that do not also match the target property. This keeps the first warm drop from diverting heat from its neighbours while another supply is available. Within each group choose the nearest face to Pip, breaking ties in simulation order. Remove the donor from the recipients. If no distinct pair exists, skip without changing either store.
+5. **Give heat** spends Pip’s heat. **Take heat** moves heat from the selection into Pip. **Transfer heat** bypasses Pip’s reserve. Find a cell with the chosen source property and usable heat. The Transfer source can be on any side of Pip. Require sight and count the larger of the horizontal and vertical offsets. With Nearby, both endpoints must be visible inside Pip’s 3×3. Prefer cells that do not also match the target property. This keeps the first warm drop from diverting heat from its neighbours while another supply is available. Within each group choose the nearest face to Pip, breaking ties in simulation order. Remove the donor from the recipients. If no distinct pair exists, skip without changing either store.
 6. Split the pulse equally across eligible selected cells. Give and Transfer divide up to 4 available heat and cap each share by the recipient’s spare capacity. Take divides up to 4 units of free space in Pip and caps each share by the selected cell’s available heat. Distribute indivisible remainders in cell order so shares differ by at most one quantum before capacity limits. Only delivered heat leaves a source. Recheck candidates before each glyph.
 
 **Hot is a state.** Check for positive sensible heat in a material still in place after passive exchange. A warmed pane is both Meltable and Hot. A cooled reservoir loses Hot. A boiling pool can give up its remaining warmth, while energy carried away by vapour remains unavailable. Two different cells can match the same property. Pip participates through Give and Take.
 
-**First Light.** Pip has 10 heat. Give exhausts the core with either reach. Transfer from Hot with Ahead draws from the left well and lights the middle timber. Nearby draws from both wells in turn and lights all three timbers. The wells sit on solid ledges one square to each side of Pip.
+**First Light.** Pip has 10 heat. Give exhausts the core with Ahead or Nearby. Transfer from Hot with Ahead draws from the left well and lights the middle timber. Nearby draws from both wells in turn and lights all three timbers. The wells sit on solid ledges one square to each side of Pip.
 
 **The Siphon.** Each lava cell has 30 heat. Water needs 4 heat per cell to warm up and 16 more to evaporate. The hotter lava cell replenishes its cooler neighbour. The water stays level across all three cells as it boils away or refills. Ahead heats one cell at a time. If the first evaporates its share of the water while the way is still flooded, Ahead continues at the closest visible cell in the same pool within reach. With Nearby a warm water cell can supply its neighbours after lava leaves reach. With Glyph lines enabled, show the square as it was on that beat, highlight the actual donor and outline each recipient.
 
@@ -78,7 +78,7 @@ A pass is quiet only if no glyph moved heat. A pair of opposite transfers still 
 
 ### The Frozen Sill
 
-Put **Transfer heat · Hot → Meltable · Ahead** before **Give heat · Liquid · Ahead**. At first, only the ice matches. On the pass that melts it, the second glyph finds water in that very square and heats it immediately. Reverse the marks and the water has to wait until the next pass.
+Put **Transfer heat · Hot → Meltable · Nearby** before **Give heat · Liquid · Ahead**. At first, only the ice matches. On the pass that melts it, the second glyph finds water in that very square and heats it immediately. Reverse the marks and the water has to wait until the next pass.
 
 ### Drawing and giving
 

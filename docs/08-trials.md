@@ -18,7 +18,7 @@ Card 1 and The Thaw cover the playable rooms. Cards 2–8 are for proposed build
 - Can you tell where the energy went and what happened to the remains?
 - Would you try The Siphon again after the first escape?
 
-Now swap who pays. Give heat to Liquid and transfer from Hot to Meltable. At the glass, can Pip still see a source inside the 3×3? Change only the reach. Does the same limit apply?
+Now swap who pays. Give heat to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Pip see a source inside the 3×3 or within three steps? Try a diagonal arrow and count the empty cells from Pip.
 
 On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air beside it and follow **Wet** until the vapour escapes. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
 

@@ -408,7 +408,7 @@ void main() {
     await tester.tap(find.byTooltip('Resume'));
     await tester.pumpAndSettle();
     expect(room().attempt.outcome, Outcome.extinguished);
-    expect(room().attempt.step, 696);
+    expect(room().attempt.step, 744);
     expect(room().attempt.sources.every((s) => s.supplied == 0), isTrue);
   });
 }

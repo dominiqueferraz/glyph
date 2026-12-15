@@ -47,12 +47,13 @@ extension _Stalls on HeatEngine {
         (col, row + 1),
       ]);
     }
-    // Nearby reaches exactly one square around each possible position.
-    // Ahead can fire sooner, but the next route obstruction must still
-    // border that reachable region. Include its entire shared surface.
+    // Overestimate which cells could enter range during an approach.
+    final range = program.any((r) => r.range == Rule.transferRange)
+        ? Rule.transferRange
+        : 1;
     final options = <ThermalCell>{};
     for (final c in _cells) {
-      if (!visited.any((p) => _inNeighbourhood(c, p.$1, p.$2))) {
+      if (!visited.any((p) => _inNeighbourhood(c, p.$1, p.$2, range))) {
         continue;
       }
       options.add(c);
@@ -61,10 +62,9 @@ extension _Stalls on HeatEngine {
     return options;
   }
 
-  // At release Pip can still move. Nearby needs both cells in one 3×3.
-  // Ahead can target a face one row or column beyond that square.
-  bool _canShareReach(ThermalCell target, ThermalCell source, Spell reach) {
-    final span = reach == Spell.ahead ? 3 : 2;
+  // The two endpoints can lie on opposite sides of Pip.
+  bool _canShareReach(ThermalCell target, ThermalCell source, Rule rule) {
+    final span = 2 * rule.range;
     return (target.row - source.row).abs() <= span &&
         target.column <= source.column + source.width - 1 + span &&
         source.column <= target.column + target.width - 1 + span;
@@ -100,7 +100,7 @@ extension _Stalls on HeatEngine {
               warm.any(
                 (other) =>
                     other != cell &&
-                    _canShareReach(cell, other, rule.reach) &&
+                    _canShareReach(cell, other, rule) &&
                     _canMatch(other, rule.source!, warm),
               )) {
             canReceive.add(cell);
@@ -261,18 +261,18 @@ extension _Stalls on HeatEngine {
       }
       for (final rule in program) {
         if (rule.action == HeatAction.take) continue;
-        if (!_within(rule.reach).any(
+        if (!_within(rule).any(
           (cell) =>
               suppliers.contains(cell) && _canMatch(cell, rule.target, warm),
         )) {
           continue;
         }
         if (rule.action == HeatAction.give) return false;
-        suppliers.addAll(
-          _sourcesInReach.where(
-            (c) => warm.contains(c) && _canMatch(c, rule.source!, warm),
-          ),
-        );
+        for (final cell in _sourcesInReach(rule)) {
+          if (warm.contains(cell) && _canMatch(cell, rule.source!, warm)) {
+            suppliers.add(cell);
+          }
+        }
       }
     } while (previous != suppliers.length);
     final available = suppliers.fold<int>(
@@ -305,8 +305,8 @@ extension _Stalls on HeatEngine {
           continue;
         }
         hasSource = true;
-        if (_canShareReach(barrier, cell, rule.reach) &&
-            (step == 0 || _sourcesInReach.contains(cell))) {
+        if (_canShareReach(barrier, cell, rule) &&
+            (step == 0 || _sourcesInReach(rule).contains(cell))) {
           return StallReason.noHeat;
         }
       }

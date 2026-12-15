@@ -18,7 +18,9 @@ Pip climbs toward the middle timber. The glyph and the block flash together. At 
 
 Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer heat** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Pip down before it parts around the flame. Pip climbs through the gap with all 10 heat.
 
-Replace the arch with a circle and play again. Once Pip reaches the row below the gate, both lava wells and all three timbers fit inside the visible 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
+Replace the arch with ↑. The arrow checks the cells directly above Pip, even on a turn. Draw from the tail to the tip and trace both wings, returning to the tip between them. The neighbouring cell counts as 1 in all eight directions. Give and Take reach that cell. Transfer can start earlier, as soon as Pip sees a source and a target within three cells each.
+
+Replace the arrow with a circle and play again. Once Pip reaches the row below the gate, both lava wells and all three timbers fit inside the visible 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
 
 Turn on **Glyph lines** to see which squares qualify. Follow the glowing borders as each pulse lands.
 

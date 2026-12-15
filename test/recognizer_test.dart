@@ -81,6 +81,22 @@ void main() {
       Offset(59, 4),
       Offset(60, 59),
     ],
+    GlyphStroke.upRight: const [
+      Offset(0, 65),
+      Offset(27, 36),
+      Offset(61, 4),
+      Offset(60, 38),
+      Offset(64, 2),
+      Offset(30, 3),
+    ],
+    GlyphStroke.left: const [
+      Offset(80, 40),
+      Offset(44, 41),
+      Offset(0, 40),
+      Offset(21, 60),
+      Offset(2, 39),
+      Offset(26, 19),
+    ],
     GlyphStroke.ahead: curve(math.pi, math.pi),
     GlyphStroke.nearby: curve(.7, 2 * math.pi - .23),
   };
