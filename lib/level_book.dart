@@ -244,7 +244,7 @@ class _LevelBookState extends State<LevelBook> {
                     ? const CompletionMark()
                     : Icon(
                         Icons.play_arrow_rounded,
-                        color: resume ? const Color(0xffb1dcd4) : amber,
+                        color: resume ? silver : amber,
                       ),
               ),
             ),
@@ -266,8 +266,7 @@ class _LevelBookState extends State<LevelBook> {
             color: paper,
           ),
         ),
-        if (resume)
-          const Text('Resume', style: TextStyle(color: Color(0xffb1dcd4))),
+        if (resume) const Text('Resume', style: TextStyle(color: silver)),
       ],
     );
     return Semantics(

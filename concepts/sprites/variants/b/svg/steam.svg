@@ -2,9 +2,9 @@
   <title>steam</title>
   <g transform="translate(72 144) scale(0.94 0.9) translate(-72 -140)">
   <g transform="translate(144 0) scale(-1 1)">
-  <path fill="#85bcb9" d="M4 121Q38 102 72 121T140 121V140H4Z"/>
-  <path d="M4 121Q38 102 72 121T140 121" fill="none" stroke="#296779" stroke-width="4"/>
-  <path fill="#5599a1" d="M39 98C53 66 6 65 42 27C28 58 80 64 39 98ZM77 87C94 54 45 51 83 8C65 51 119 46 77 87ZM110 105C125 80 92 75 119 45C108 73 142 74 110 105Z"/>
+  <path fill="#a7b4c1" d="M4 121Q38 102 72 121T140 121V140H4Z"/>
+  <path d="M4 121Q38 102 72 121T140 121" fill="none" stroke="#454e5d" stroke-width="4"/>
+  <path fill="#798ba0" d="M39 98C53 66 6 65 42 27C28 58 80 64 39 98ZM77 87C94 54 45 51 83 8C65 51 119 46 77 87ZM110 105C125 80 92 75 119 45C108 73 142 74 110 105Z"/>
   </g>
   </g>
 </svg>

@@ -127,9 +127,9 @@ export function thermal({index, pick, path, dot, group, change, tile, grain, ban
       [0,90,180,270].map(a=>twig(72,72,a,.37)).join('')+dot(indigo,72,72,7))
   // Freezing splits the wave bands into jagged floes, with air pockets
   // caught under the front. Thawing opens channels through the ice.
-  function freezing(murky){
-    const deep=murky?'46564d':'255568', mid=murky?'6a8876':'297e8e'
-    return tile(murky?'murky':'water',()=>pick(
+  const freezing=murky=>tile(murky?'murky':'water',(dark,glint,base,edge)=>{
+    const deep=murky?'46564d':edge, mid=murky?'6a8876':dark
+    return pick(
       path(mid,'M0 61Q33 39 72 61T144 61V144H0Z')+
       path(sky,'M0 0H144V21L116 44L75 38L37 95L18 63L0 79Z')+
       path(white,'M0 35L32 9L84 26L116 20L144 6L119 33L81 35L36 21ZM15 29L36 76L41 47L69 36L37 95Z'),
@@ -141,13 +141,13 @@ export function thermal({index, pick, path, dot, group, change, tile, grain, ban
       path(white,'M0 29L28 9L89 28L111 19L144 30L111 33L85 42L24 21ZM17 34L52 48L85 53L50 64ZM87 55L110 70L134 50L110 88Z')
     )+path(deep,'M0 112Q36 92 72 112T144 112V144H0Z')+
     pick(twig(121,8,-149,.83),twig(20,9,147,.86),twig(65,6,167,.9))+
-    dot(murky?'dbc484':white,pick(90,46,74),84,6)+dot(murky?'dbc484':white,pick(67,64,45),99,4))
-  }
-  const thawing=tile('water',()=>path('297e8e','M0 92Q36 64 72 92T144 92V144H0Z')+
+    dot(murky?'dbc484':white,pick(90,46,74),84,6)+dot(murky?'dbc484':white,pick(67,64,45),99,4)
+  })
+  const thawing=tile('water',(dark,glint,base,edge)=>path(dark,'M0 92Q36 64 72 92T144 92V144H0Z')+
     pick(path(sky,'M0 0H144V32L94 73L84 45L42 99L0 60ZM92 112L140 71L144 118Z')+twig(10,10,133,1.19),
       path(sky,'M0 0H144V75L96 96L74 40L40 63L0 40ZM0 69L58 105L0 113Z')+twig(129,10,-140,1.17),
       path(sky,'M0 0H144V45L121 35L83 72L36 48L0 76ZM26 70L84 96L27 115Z')+twig(62,8,161,.91))+
-    path('235569','M0 119Q36 102 72 119T144 119V144H0Z')+
+    path(edge,'M0 119Q36 102 72 119T144 119V144H0Z')+
     dot(white,pick(66,71,106),91,6)+dot(white,pick(77,58,95),106,4))
   return {burning,frozen,freezing,thawing}
 }

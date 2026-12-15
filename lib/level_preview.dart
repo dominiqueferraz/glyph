@@ -50,7 +50,7 @@ class _Miniature extends StatelessWidget {
                             Image.asset('concepts/sprites/$sprite.png'),
                           )
                         : Image.asset(
-                            'concepts/sprites/$sprite.png',
+                            '${spriteRoot(row[x], x, y)}/$sprite.png',
                             fit: row[x] == 's' ? BoxFit.fill : BoxFit.contain,
                           ),
                   ),

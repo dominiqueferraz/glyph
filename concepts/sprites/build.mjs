@@ -31,17 +31,17 @@ const turn=body=>group('rotate(90 72 72)',body)
 const change=body=>pick(body,mirror(body),turn(body))
 const palette={
   wood: '713912 ffaf36 ba6716 ffd879',
-  glass:'356e71 b1dcd4 75b9b3 fffbed',
+  glass:'706879 d9d5e1 aaa3bb fffdf7',
   chalk:'907655 e9d7ae cab180 fff9de',
   stone:'484744 99988b 66665e cdcbb8',
-  iron:'353e49 8e9fa9 536272 d2e0dc',
+  iron:'3d3a40 99989c 595860 e4dfd9',
   rust:'713722 cb7043 883d25 f1a564',
-  ice:'376b8b 8bc9e7 69aacd efffff',
-  water:'235569 59acb5 28788a d1f7ed',
+  ice:'466685 94b8dd 7098c0 f8fbff',
+  water:'454e5d a7b4c1 798ba0 fff9ea',
   murky:'434e40 85987c 526b5c e9dfa0',
   lava:'792a18 e4531d a93013 ffcc44',
   mglass:'ad5520 f7ae42 df7c25 fff0bc',
-  cooled:'363339 625c60 393539 9f9189',
+  cooled:'383435 726863 494345 b4a393',
   cooling:'733527 ae5c3b 67392b ffa323',
   charcoal:'302c2c 5e514e 392e2c e59751',
   hot:'95351e f58231 bd4822 ffef9d',
@@ -79,7 +79,7 @@ const waves=(d,g,base,edge)=>{
   return path(d,wave(61)+'V144H0Z')+path(edge,wave(111)+'V144H0Z')+
     path(g,wave(20.5)+'v7'+reverse+'Z')
 }
-const rings=pts=>pts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#d8fff2" stroke-width="4"/>`).join('')
+const rings=pts=>pts.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#f8f8fc" stroke-width="4"/>`).join('')
 const bubbles=rings(pick([[44,82,10],[64,59,5]],[[86,89,9],[103,69,5]],[[76,84,11],[53,69,6]]))
 const fissures=(d,g)=>change(path(d,'M0 0H56L35 54L0 40ZM103 0H144V13L104 45L77 37ZM0 117L30 103L43 144H0ZM88 104L111 80L144 87V144H100Z')+
   path(g,'M0 64L46 70L73 0H88L65 58L100 67L144 42V59L104 75L60 92L78 144H56L45 92L0 106Z'))
@@ -110,21 +110,29 @@ art.rubble=path('66665e',pick(
   'M10 144L16 86L53 55L84 78L70 144ZM79 144L90 101L116 94L137 144Z',
   'M6 144L21 120L41 117L48 144ZM54 144L38 95L79 71L102 111L96 144ZM103 144L110 120L135 132V144Z'))+
   path('cdcbb8',pick('M71 87L92 71L104 80L93 78ZM19 119L39 104L31 117Z','M24 87L53 64L69 75L54 74ZM98 108L113 101L118 111Z','M49 99L78 80L87 96L76 91Z'))
-art.shards=path('457f7e',pick(
+art.shards=path('706879',pick(
   'M8 144L19 82L46 144ZM52 144L73 47L94 144ZM101 144L129 94L135 144Z',
   'M9 144L18 99L62 144ZM69 144L37 55L94 144ZM100 144L110 86L134 144Z',
   'M10 144L35 99L57 144ZM62 144L98 62L96 144ZM102 144L132 114L125 144Z'))+
-  path('b1dcd4',pick('M16 138L21 106L35 138ZM60 138L73 76L78 138ZM112 138L125 112L128 138Z','M17 138L22 111L47 138ZM73 138L57 99L84 138ZM107 138L112 110L123 138Z','M23 138L35 114L42 138ZM73 138L91 94L85 138ZM115 138L123 130L120 138Z'))+
-  star(pick(109,94,49),pick(59,48,64),.78,'50988f')
-art.frost=path('69aacd',pick('M34 144L8 85L54 110L73 41L89 104L136 71L107 144Z','M24 144L15 60L56 97L86 38L94 112L129 94L115 144Z','M32 144L6 94L50 111L44 57L86 97L118 48L109 144Z'))+
+  path('d9d5e1',pick('M16 138L21 106L35 138ZM60 138L73 76L78 138ZM112 138L125 112L128 138Z','M17 138L22 111L47 138ZM73 138L57 99L84 138ZM107 138L112 110L123 138Z','M23 138L35 114L42 138ZM73 138L91 94L85 138ZM115 138L123 130L120 138Z'))+
+  star(pick(109,94,49),pick(59,48,64),.78,'9388ac')
+art.frost=path('7098c0',pick('M34 144L8 85L54 110L73 41L89 104L136 71L107 144Z','M24 144L15 60L56 97L86 38L94 112L129 94L115 144Z','M32 144L6 94L50 111L44 57L86 97L118 48L109 144Z'))+
   path('efffff',pick('M60 144L73 73L84 144ZM97 129L119 96L108 129Z','M74 144L82 69L86 144ZM45 126L26 81L44 100Z','M90 144L110 76L101 144ZM67 120L56 82L71 101Z'))+
-  star(pick(35,114,22),pick(51,65,51),.68,'4382a1')
+  star(pick(35,114,22),pick(51,65,51),.68,'52779e')
 art.fern+=path('406149','M50 144Q68 129 91 144Z')
 art.flowers+=path('406149','M55 144Q72 131 90 144Z')
-art.ash=path('665d59',pick('M5 144L42 120L60 118L84 85L136 144Z','M7 144L27 129L53 93L79 119L104 112L139 144Z','M7 144L38 124L48 105L84 110L113 132L137 144Z'))+
-  path('3b3433',pick('M53 144L84 112L94 127L113 144Z','M14 144L51 118L75 144Z','M21 144L76 120L116 144Z'))+
-  pick(dot('94837b',39,87,6)+dot('94837b',68,65,4),dot('94837b',99,74,5)+dot('94837b',80,92,3),dot('94837b',59,79,5)+dot('94837b',34,96,4))+
-  dot('eb6a17',pick(41,96,59),134,4)
+// Spread ash along the ledge. Leave small breaks in the powder so the
+// charcoal and pale flakes stay distinct at the scale of a single cell.
+art.ash=lean(stand(
+  path('545458','M3 144L10 137L19 139L24 144ZM25 144L33 132L47 132L56 119L76 125L94 115L116 131L128 144ZM131 144L135 137L142 144Z')+
+  path('a4a5a6','M12 139L30 126L43 128L60 115L77 123L99 112L108 123L129 135L104 133L89 139L62 132L46 139Z')+
+  path('34343a','M32 122L36 107L62 116L57 130ZM80 127L87 109L105 106L112 116L101 128Z')+
+  path('f27836','M34 116L47 121L52 117L59 126L47 124L34 123Z')+
+  path('dcdcd6','M17 135L34 123L51 129L71 118L89 125L68 126L53 135L35 131ZM79 120L88 108L106 105L97 111L91 111ZM95 131L111 119L121 129L110 126Z')+
+  pick(path('797a7e','M18 114L26 107L31 113L22 118ZM66 95L78 90L74 99L68 100ZM112 97L119 95L118 101Z'),
+       path('797a7e','M33 91L46 94L37 99ZM70 110L78 101L83 107L75 112ZM121 109L131 106L129 113Z'),
+       path('797a7e','M14 114L22 106L27 109L24 116ZM51 88L62 92L55 97ZM103 99L109 92L114 99Z')),
+  144,pick(1,.94,.97),pick(1,.92,1.06),pick(0,3,-2)))
 art.fire=stand(lean(art.fire),135,pick(1,.92,1.05),pick(1,.9,.79))
 art.rope=art.rope.replaceAll('stroke-linecap="round"','stroke-linecap="butt"').replace(/<path fill="#7a401b"[\s\S]+/,s=>group('translate(0 '+pick(0,24,-24)+')',s))
 art.rod+=pick('',line('343944',8,'M54 67H90M54 78H90'),line('343944',7,'M56 48H88M56 96H88'))
@@ -160,10 +168,14 @@ function row(name,states){
   }
 }
 const coals=path('ff7120','M16 89L42 79L66 93L34 87ZM71 128L79 95L84 116L92 110L83 128ZM90 36L100 57L128 63L99 65Z')+dot('ffd55a',79,113,4)
+// Preserve the orientation of the hot seams as they recede into basalt.
+const basalt=tile('cooled',(d,g,base,edge)=>fissures(d,edge)+change(
+  path(g,'M3 46L36 60L53 24L42 66L3 57ZM71 51L92 6L81 49L103 52ZM68 96L105 79L138 69L111 82L77 99L88 135Z')+
+  path('95867b','M4 5H44L22 12L9 31ZM104 47L138 18V34ZM5 124L25 115L34 139L19 129ZM98 107L117 92L138 96L119 100Z')))
 const fracture=change(path('322e35','M97 4L62 57L77 66L42 107L50 109L27 140L65 104L56 102L92 64L73 55L103 4ZM70 54L116 44L140 54L118 37L75 46ZM60 94L33 84L4 93L32 76L67 86Z'))
 const boiling=tile('water',waves)+
   pick([[37,73,10],[85,93,15],[108,56,7],[62,49,5],[53,112,6]],[[42,98,14],[56,65,8],[118,80,6],[98,49,5],[88,88,9]],[[75,52,7],[46,79,14],[26,107,5],[84,111,5],[108,87,11]]).map(([x,y,r])=>
-  `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#d8fff2" stroke-width="4"/>`).join('')+
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#f8f8fc" stroke-width="4"/>`).join('')+
   path('ffb448','M3 132Q34 107 72 124T141 113V141H3Z')
 const drips=group(pick('translate(0 0)','translate(128 8) scale(-.86 .9)','translate(26 15) scale(.78 .92)'),path('d96b1a','M72 36C72 57 43 78 43 99A29 29 0 0 0 101 99C101 75 72 57 72 36Z')+
   path('ffd26d','M72 64Q64 79 53 94A20 20 0 1 0 92 99Q90 89 72 64Z')+
@@ -183,7 +195,7 @@ row('glass',{
 row('water',{full:'water',freezing:freezing(false),frozen:'ice',boiling,steam:'steam',empty:'air'})
 row('lava',{
   molten:'lava',cooling:tile('cooling',fissures)+path('67392b','M3 3H110L89 39L50 42L38 60L3 44Z'),
-  cooled:tile('cooled',fissures),cracked:tile('cooled',fissures)+fracture.replace('322e35','ebe4cf'),rubble:'rubble'
+  cooled:basalt,cracked:basalt+fracture.replace('322e35','ebe4cf'),rubble:'rubble'
 })
 row('iron',{intact:'iron',frozen:frozen.iron,heated:tile('hot',boss)+coals.replace('ff7120','ffe06c'),
   rusted:'rust',scrap:'scrap',flakes:'flakes'})

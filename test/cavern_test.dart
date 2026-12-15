@@ -8,6 +8,42 @@ import 'package:glyph/shaft.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('neighbouring sprites vary across rows and columns', () {
+    for (final tile in ['B', 'G', 'L', 'W', 's', 'ash']) {
+      for (var i = 0; i < 6; i++) {
+        final root = spriteRoot(tile, i, 0);
+        expect(spriteRoot(tile, i + 1, 0), isNot(root), reason: tile);
+        expect(spriteRoot(tile, i, 1), isNot(root), reason: tile);
+      }
+    }
+  });
+
+  test('stone tabs and rope sockets vary but repeat for a room', () {
+    // Sample beyond the thin seam, 15 units into the glass and rope.
+    (String, String) fixings(int seed) {
+      final cave = Cavern(const ['.#', 'GR', '..', 'G.'], seed);
+      String profile(Offset start, Offset along) => [
+        for (var i = 0; i < 144; i++)
+          cave.lips.contains(start + along * i.toDouble()) ? '#' : '.',
+      ].join();
+      final side = profile(const Offset(341, 514), const Offset(0, 1));
+      final corner = profile(const Offset(341, 802), const Offset(0, 1));
+      final ceiling = profile(const Offset(470, 529), const Offset(1, 0));
+      expect(RegExp('#+').allMatches(side), hasLength(2));
+      // The bottom edge of this glass also meets rock. Ignore its seam.
+      expect(RegExp('#+').allMatches(corner.substring(0, 119)), hasLength(1));
+      expect(side[72], '.');
+      expect(RegExp('#+').allMatches(ceiling), hasLength(1));
+      expect(ceiling[72], '#');
+      return (side, ceiling);
+    }
+
+    final profiles = List.generate(24, fixings);
+    expect(List.generate(24, fixings), profiles);
+    expect(profiles.map((p) => p.$1).toSet().length, greaterThan(12));
+    expect(profiles.map((p) => p.$2).toSet().length, greaterThan(12));
+  });
+
   test('straight shafts vary the positions of outcrops and depressions', () {
     final shaft = List.filled(7, '.');
     final profiles = <String>{};

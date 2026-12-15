@@ -39,5 +39,5 @@ void main() {
   float right = wisp(p, 1., spread.z, .064);
   float fade = smoothstep(0., .14, surface - p.y) * density;
   float alpha = (.49 * (left + right) + .64 * middle) * fade;
-  fragColor = vec4(vec3(.23, .56, .61) * alpha, alpha);
+  fragColor = vec4(vec3(.38, .43, .52) * alpha, alpha);
 }

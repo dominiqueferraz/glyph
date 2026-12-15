@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
   <title>ice</title>
-  <rect width="144" height="144" fill="#8bc9e7"/>
+  <rect width="144" height="144" fill="#94b8dd"/>
   <g transform="rotate(30 72 72)">
-  <path fill="none" stroke="#efffff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M72 19V125M26 46L118 98M26 98L118 46M59 28L72 41L85 28M59 116L72 103L85 116M29 62L45 56L42 40M102 104L99 88L115 82M29 82L45 88L42 104M102 40L99 56L115 62"/>
-  <circle fill="#69aacd" cx="42" cy="22" r="6"/>
-  <circle fill="#69aacd" cx="102" cy="122" r="6"/>
+  <path fill="none" stroke="#f8fbff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" d="M72 19V125M26 46L118 98M26 98L118 46M59 28L72 41L85 28M59 116L72 103L85 116M29 62L45 56L42 40M102 104L99 88L115 82M29 82L45 88L42 104M102 40L99 56L115 62"/>
+  <circle fill="#7098c0" cx="42" cy="22" r="6"/>
+  <circle fill="#7098c0" cx="102" cy="122" r="6"/>
   </g>
-  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#376b8b" stroke-width="3"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#466685" stroke-width="3"/>
 </svg>

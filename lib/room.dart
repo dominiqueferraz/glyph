@@ -551,10 +551,7 @@ class _RoomState extends State<Room>
                     margin: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0xffb1dcd4),
-                        width: 1.5,
-                      ),
+                      border: Border.all(color: silver, width: 1.5),
                     ),
                   ),
               ],

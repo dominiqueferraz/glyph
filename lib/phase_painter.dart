@@ -89,22 +89,22 @@ class IcePainter extends CustomPainter {
   }
 
   void _face(Canvas canvas, {double melt = 0}) {
-    final paint = Paint()..color = const Color(0xff8bc9e7);
+    final paint = Paint()..color = const Color(0xff94b8dd);
     canvas.drawRect(const Rect.fromLTWH(0, 0, 144, 144), paint);
-    paint.color = const Color(0xff69aacd);
+    paint.color = const Color(0xff7098c0);
     canvas.drawCircle(const Offset(42, 22), 6, paint);
     canvas.drawCircle(const Offset(102, 122), 6, paint);
     canvas.drawRect(
       const Rect.fromLTWH(1.5, 1.5, 141, 141),
       paint
         ..style = PaintingStyle.stroke
-        ..color = const Color(0xff376b8b)
+        ..color = const Color(0xff466685)
         ..strokeWidth = 3,
     );
     canvas.save();
     canvas.translate(72, 72);
     paint
-      ..color = const Color(0xffefffff).withValues(alpha: 1 - melt)
+      ..color = const Color(0xfff8fbff).withValues(alpha: 1 - melt)
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round;
     for (int i = 0; i < 6; i++) {
@@ -128,7 +128,7 @@ class IcePainter extends CustomPainter {
       final ink = Paint()
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xff285874);
+        ..color = const Color(0xff354e6c);
       _face(canvas);
       final length = ui.lerpDouble(
         warmth * .8,
@@ -195,7 +195,7 @@ class IcePainter extends CustomPainter {
       ice,
       paint
         ..strokeWidth = 6
-        ..color = const Color(0xff367a99),
+        ..color = const Color(0xff466685),
     );
     final wet = math.sin(math.pi * t);
     if (t < .25) {
@@ -204,7 +204,7 @@ class IcePainter extends CustomPainter {
           Path()..addPolygon(points, false),
           paint
             ..strokeWidth = 5
-            ..color = const Color(0xff285874)
+            ..color = const Color(0xff354e6c)
                 .withValues(alpha: math.max(0, 1 - 4 * t)),
         );
       }
@@ -214,7 +214,7 @@ class IcePainter extends CustomPainter {
       final fall = ((t - .1 * i) / .8).clamp(0.0, 1.0);
       final y = top + math.min(h, math.max(0.0, surface - top)) * fall * fall;
       final opacity = wet * math.min(1.0, 5 * (1 - fall));
-      paint.color = const Color(0xffeaffff).withValues(alpha: opacity);
+      paint.color = const Color(0xfff8fbff).withValues(alpha: opacity);
       canvas.drawLine(
         Offset(x, top),
         Offset(x, y),
@@ -238,7 +238,7 @@ class IcePainter extends CustomPainter {
         paint
           ..style = PaintingStyle.stroke
           ..strokeWidth = .029
-          ..color = const Color(0xffe5fff6).withValues(alpha: wet),
+          ..color = PoolPainter.crest.withValues(alpha: wet),
       );
       canvas.drawPath(
         edge
@@ -247,7 +247,7 @@ class IcePainter extends CustomPainter {
           ..close(),
         paint
           ..style = PaintingStyle.fill
-          ..color = const Color(0xff298795).withValues(alpha: .85 * t),
+          ..color = PoolPainter.midwater.withValues(alpha: .85 * t),
       );
     }
     canvas.restore();
@@ -261,6 +261,11 @@ class IcePainter extends CustomPainter {
 /// Draw the actual free surface and clip the bands and bubbles to the bed.
 /// All lengths are measured in cells, independent of how much liquid remains.
 class PoolPainter extends CustomPainter {
+  static const crest = Color(0xfffff9ea);
+  static const shallows = Color(0xffa7b4c1);
+  static const midwater = Color(0xff798ba0);
+  static const drop = Color(0xff52657c);
+
   PoolPainter(this.depth, this.time, this.intensity, this.hits, this.column);
   final double depth, time;
   final int column;
@@ -326,30 +331,21 @@ class PoolPainter extends CustomPainter {
       ..lineTo(0, 1)
       ..close();
     canvas.clipPath(pool);
-    canvas.drawPath(
-      pool,
-      paint
-        ..shader = ui.Gradient.linear(
-          Offset(0, top),
-          Offset(0, top + .95),
-          const [
-            Color(0xff97e0d4),
-            Color(0xff50acb0),
-            Color(0xff287789),
-            Color(0xff1c4b63),
-          ],
-          const [0, .12, .42, 1],
-        ),
-    );
-    for (final offset in [.18, .41, .69]) {
+    // Flat bands echo the glass and timber beside the pool. Keep a lighter
+    // edge at the surface even when only a shallow strip of water remains.
+    canvas.drawColor(const Color(0xffc8cdd2), BlendMode.srcOver);
+    for (final (offset, ink) in const [
+      (.12, shallows),
+      (.41, midwater),
+      (.73, Color(0xff535f70)),
+    ]) {
+      if (offset > depth + .05) break;
       canvas.drawPath(
         wave(offset)
           ..lineTo(width, 1)
           ..lineTo(0, 1)
           ..close(),
-        paint
-          ..shader = null
-          ..color = const Color(0x24113f57),
+        paint..color = ink,
       );
     }
     if (boiling) {
@@ -365,7 +361,7 @@ class PoolPainter extends CustomPainter {
     paint
       ..shader = null
       ..style = PaintingStyle.stroke;
-    for (int i = 0; i < (10 + (28 * intensity).round()); i++) {
+    for (int i = 0; i < (5 + (28 * intensity).round()); i++) {
       final progress =
           (column * .237 +
               i * .367 +
@@ -383,7 +379,7 @@ class PoolPainter extends CustomPainter {
         radius,
         paint
           ..strokeWidth = .009
-          ..color = const Color(0xaae7fff7),
+          ..color = const Color(0x99f8f8fc),
       );
       canvas.drawArc(
         Rect.fromCircle(center: point, radius: radius * .76),
@@ -391,7 +387,7 @@ class PoolPainter extends CustomPainter {
         1.36,
         false,
         paint
-          ..color = const Color(0xffedffff)
+          ..color = crest
           ..strokeWidth = .012,
       );
     }
@@ -400,26 +396,26 @@ class PoolPainter extends CustomPainter {
       Offset(0, top),
       const Offset(0, 1),
       paint
-        ..color = const Color(0x99325361)
+        ..color = const Color(0x99323745)
         ..strokeWidth = .04,
     );
     canvas.drawLine(
       Offset(width, top),
       Offset(width, 1),
       paint
-        ..color = const Color(0x77cdf9eb)
+        ..color = const Color(0x77e8e8ed)
         ..strokeWidth = .035,
     );
     canvas.drawPath(
       wave(.01),
       paint
-        ..color = const Color(0xffe5fff6)
+        ..color = crest
         ..strokeWidth = .029,
     );
     canvas.drawPath(
       wave(.043),
       paint
-        ..color = const Color(0x8484e4df)
+        ..color = const Color(0x84e8e8ed)
         ..strokeWidth = .009,
     );
     canvas.restore();
@@ -442,12 +438,12 @@ class PoolPainter extends CustomPainter {
           r,
           paint
             ..style = PaintingStyle.fill
-            ..color = const Color(0xff51b9bc),
+            ..color = midwater,
         );
         canvas.drawCircle(
           at - Offset(.18, .25) * r,
           r * .62,
-          paint..color = const Color(0xffdffff6),
+          paint..color = crest,
         );
       }
     }
@@ -561,7 +557,7 @@ void drawMist(
         width: radius * 2,
         height: radius * (2.1 + .52 * p.vy),
       ),
-      paint..color = const Color(0xff41939e),
+      paint..color = PoolPainter.drop,
     );
   }
   if (shaders != null) {
@@ -673,14 +669,14 @@ void _film(
     final x = i / 64;
     skin.lineTo(x, rock ? cave.ceilingAt(col + x, row) - row : 0);
   }
-  canvas.drawPath(skin, paint..color = const Color(0xff78c9c6));
+  canvas.drawPath(skin, paint..color = PoolPainter.shallows);
   canvas.clipPath(skin);
   canvas.drawPath(
     lip,
     paint
       ..style = PaintingStyle.stroke
       ..strokeWidth = .048
-      ..color = const Color(0xff328491),
+      ..color = PoolPainter.drop,
   );
   paint.style = PaintingStyle.fill;
   canvas.restore();

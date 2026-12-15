@@ -12,8 +12,21 @@ const displayFont = 'Alegreya';
 const paper = Color(0xfffdf1df);
 const basalt = Color(0xff1f1a19);
 const amber = Color(0xffffa11b);
+const silver = Color(0xffd7d6df);
 const teal = Color(0xff147276);
 const pipArt = 'concepts/sprites/png/wisp.png';
+
+// Keep the same drawing from the miniature through to the spent material.
+String spriteRoot(String tile, int column, int row) {
+  const base = 'concepts/sprites';
+  const variants = ['$base/variants/b', base, '$base/variants/c'];
+  return switch (tile) {
+    'B' => variants[(column + row - 1) % variants.length],
+    'G' || 'L' when (column + row).isOdd => '$base/variants/b',
+    'W' || 's' || 'ash' => variants[(column + row) % variants.length],
+    _ => base,
+  };
+}
 
 // Follow the adjoining fibres, retaining a separate knot in each cell.
 // Cut the two arms of a bend from the same full-sized sprite.
@@ -115,6 +128,7 @@ class Cavern {
     final faces = WallDice(_stoneSeed);
     final skyline = WallDice(shape ^ 0x49ac);
     final seams = WallDice(shape ^ 0xbead);
+    final sockets = WallDice(shape ^ 0x5e47);
     final basins = grid.last.contains('W');
     final edges = <(int, int), _Edge>{};
     bool open(int x, int y) =>
@@ -141,6 +155,9 @@ class Cavern {
     for (final (y, row) in grid.indexed) {
       for (var x = 0; x < row.length; x++) {
         if (!open(x, y)) continue;
+        final corner =
+            (!open(x - 1, y) || !open(x + 1, y)) &&
+            ((y > 0 && !open(x, y - 1)) || !open(x, y + 1));
         for (final (a, b, dx, dy) in const [
           (0, 0, 0, 1),
           (0, 1, 1, 0),
@@ -163,7 +180,9 @@ class Cavern {
               Offset(ox + 144 * key.$1, 370.0 + 144 * key.$2),
               Offset(dx.toDouble(), dy.toDouble()),
               seams,
+              sockets,
               row[x],
+              corner: corner,
             );
           }
           edges[key] = (dx: dx, dy: dy, locked: locked);
@@ -361,7 +380,14 @@ class Cavern {
 
   // Cross the sprite boundary by a few pixels. The ends tuck into the
   // original rock so antialiasing cannot expose paper at a join.
-  void _lip(Offset origin, Offset along, WallDice dice, String material) {
+  void _lip(
+    Offset origin,
+    Offset along,
+    WallDice dice,
+    WallDice sockets,
+    String material, {
+    required bool corner,
+  }) {
     final inward = Offset(along.dy, -along.dx);
     Offset at(double t, double depth) => origin + along * t + inward * depth;
     final start = at(0, -3);
@@ -376,24 +402,34 @@ class Cavern {
       lips.quadraticBezierTo(control.dx, control.dy, point.dx, point.dy);
     }
     lips.close();
-    // A rope disappears into a single ceiling socket. Rigid pieces
-    // sit under a pair of smaller, uneven stone tabs along each join.
+    // Cut each fixing independently of the seam and the cavern silhouette.
     void socket(double t, double extent, double depth) {
+      final tilt = sockets.range(-.32, .32);
       final points = [
         at(t - extent, -4),
-        at(t - extent * .68, depth * .65),
-        at(t - extent * .2, depth),
-        at(t + extent * .6, depth * .82),
+        at(t - extent * sockets.range(.52, .85), depth * (.71 - tilt / 2)),
+        at(t + extent * tilt, depth),
+        at(t + extent * sockets.range(.52, .85), depth * (.71 + tilt / 2)),
         at(t + extent, -4),
       ];
       lips.addPolygon(points, true);
     }
 
     if (material == 'R') {
-      socket(72, 33, 24);
+      // Keep the full width of the strand inside the fixing.
+      socket(
+        sockets.range(66, 78),
+        sockets.range(32, 44),
+        sockets.range(24, 32),
+      );
     } else if ('GBIHF'.contains(material)) {
-      socket(28, 21, 18);
-      socket(112, 24, 21);
+      // A corner already grips two edges. Use just one tab per face there.
+      final first = sockets.next(2);
+      for (var i = 0; i < (corner ? 1 : 2); i++) {
+        final radius = sockets.range(14, 23);
+        final inset = sockets.range(radius + (corner ? 12 : 5), 68 - radius);
+        socket(i == first ? inset : 144 - inset, radius, sockets.range(16, 25));
+      }
     }
   }
 

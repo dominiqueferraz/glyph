@@ -2,10 +2,10 @@
   <title>wet</title>
   <g transform="translate(144 0) scale(-1 1)">
   <g transform="translate(53 88)">
-  <path fill="#30798e" d="M0 -66C-8 -38 -34 -22 -34 0A34 34 0 0 0 34 0C34 -22 8 -38 0 -66Z"/>
-  <path fill="#63b8c7" d="M-5 -48Q-38 33 15 20A26 26 0 0 1 -27 0Q-26 -17 -5 -48Z"/>
-  <path fill="none" stroke="#daffef" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-14 -10Q-21 2 -11 10"/>
+  <path fill="#52657c" d="M0 -66C-8 -38 -34 -22 -34 0A34 34 0 0 0 34 0C34 -22 8 -38 0 -66Z"/>
+  <path fill="#a7b4c1" d="M-5 -48Q-38 33 15 20A26 26 0 0 1 -27 0Q-26 -17 -5 -48Z"/>
+  <path fill="none" stroke="#f8f8fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-14 -10Q-21 2 -11 10"/>
   </g>
-  <path fill="#56a2ac" d="M106 17Q74 60 106 65Q138 60 106 17ZM112 84Q87 116 112 119Q136 116 112 84Z"/>
+  <path fill="#798ba0" d="M106 17Q74 60 106 65Q138 60 106 17ZM112 84Q87 116 112 119Q136 116 112 84Z"/>
   </g>
 </svg>

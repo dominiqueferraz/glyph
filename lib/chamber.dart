@@ -114,13 +114,6 @@ class _ChamberState extends State<Chamber> {
   double get y => lerpDouble(a.previousY, a.y, widget.blend)!;
   double get shownHeat => a.heat + a.tickCost * (1 - phase) / quanta;
 
-  // First Light uses variants B, A, C in both material states.
-  static const timberArt = [
-    'concepts/sprites/variants/b',
-    'concepts/sprites',
-    'concepts/sprites/variants/c',
-  ];
-
   @override
   void didUpdateWidget(Chamber oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -184,9 +177,11 @@ class _ChamberState extends State<Chamber> {
 
   Widget block(ChamberView view, Body b) {
     final material = a.appearance(b);
-    final art = material == Appearance.timber
-        ? timberArt[(b.column - 1) % timberArt.length]
-        : 'concepts/sprites';
+    final art = spriteRoot(
+      a.grid[b.initialRow][b.column],
+      b.column,
+      b.initialRow,
+    );
     final sprite = material == Appearance.timber ? 'wood' : material.name;
     final active = !widget.editing && a.glyphActivity(b) != 0 && phase < 1;
     Widget draw(Widget sprite) => material == Appearance.rope
@@ -288,7 +283,12 @@ class _ChamberState extends State<Chamber> {
   ) sync* {
     final size = v.cell;
     final time = motion ? motionStep(a, widget.blend) / HeatEngine.hz : 0.0;
-    for (final (index, source) in room.sources.indexed) {
+    for (final source in room.sources) {
+      final art = spriteRoot(
+        room.grid[source.initialRow][source.column],
+        source.column,
+        source.initialRow,
+      );
       final active = a.glyphActivity(source) != 0 && phase < 1;
       final cooled = 1 - source.remainingAt(phase) / source.supply;
       yield object(
@@ -299,24 +299,16 @@ class _ChamberState extends State<Chamber> {
           fit: StackFit.expand,
           children: [
             if (a.isIron(source)) ...[
-              Image.asset('concepts/sprites/png/iron.png'),
+              Image.asset('$art/png/iron.png'),
               Opacity(
                 opacity: (1 - cooled).clamp(0.0, 1.0),
-                child: Image.asset(
-                  'concepts/sprites/states/png/iron-heated.png',
-                ),
+                child: Image.asset('$art/states/png/iron-heated.png'),
               ),
             ] else ...[
-              Image.asset(
-                index.isEven
-                    ? 'concepts/sprites/png/lava.png'
-                    : 'concepts/sprites/variants/b/png/lava.png',
-              ),
+              Image.asset('$art/png/lava.png'),
               Opacity(
                 opacity: cooled.clamp(0.0, 1.0),
-                child: Image.asset(
-                  'concepts/sprites/states/png/lava-cooled.png',
-                ),
+                child: Image.asset('$art/states/png/lava-cooled.png'),
               ),
               if (cooled < 1)
                 CustomPaint(
@@ -379,7 +371,7 @@ class _ChamberState extends State<Chamber> {
             Opacity(
               opacity: shaders == null ? 1 : 1 - softness,
               child: Image.asset(
-                'concepts/sprites/png/glass.png',
+                '${spriteRoot('G', pane.column, pane.initialRow)}/png/glass.png',
                 color: amber.withValues(alpha: .32 * warmth),
                 colorBlendMode: BlendMode.srcATop,
               ),
@@ -582,7 +574,9 @@ class _ChamberState extends State<Chamber> {
                   scale: math
                       .sqrt(pile.mass / (timberMass * .05))
                       .clamp(.32, 1.0),
-                  child: Image.asset('concepts/sprites/png/ash.png'),
+                  child: Image.asset(
+                    '${spriteRoot('ash', pile.column, pile.row)}/png/ash.png',
+                  ),
                 ),
               ),
             if (!widget.editing)

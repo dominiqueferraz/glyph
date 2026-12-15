@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
   <title>shards</title>
-  <path fill="#457f7e" d="M10 144L35 99L57 144ZM62 144L98 62L96 144ZM102 144L132 114L125 144Z"/>
-  <path fill="#b1dcd4" d="M23 138L35 114L42 138ZM73 138L91 94L85 138ZM115 138L123 130L120 138Z"/>
+  <path fill="#706879" d="M10 144L35 99L57 144ZM62 144L98 62L96 144ZM102 144L132 114L125 144Z"/>
+  <path fill="#d9d5e1" d="M23 138L35 114L42 138ZM73 138L91 94L85 138ZM115 138L123 130L120 138Z"/>
   <g transform="translate(49 64) scale(0.78)">
-  <path fill="#50988f" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20Z"/>
+  <path fill="#9388ac" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20Z"/>
   </g>
 </svg>

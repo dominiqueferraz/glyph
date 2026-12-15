@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
   <title>water-boiling</title>
-  <rect width="144" height="144" fill="#59acb5"/>
-  <path fill="#28788a" d="M0 61c60 -43 86 33 144 0V144H0Z"/>
-  <path fill="#235569" d="M0 111c60 -43 86 33 144 0V144H0Z"/>
-  <path fill="#d1f7ed" d="M0 20.5c60 -43 86 33 144 0v7c-58 33 -84 -43 -144 0Z"/>
-  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#235569" stroke-width="3"/>
-  <circle cx="75" cy="52" r="7" fill="none" stroke="#d8fff2" stroke-width="4"/>
-  <circle cx="46" cy="79" r="14" fill="none" stroke="#d8fff2" stroke-width="4"/>
-  <circle cx="26" cy="107" r="5" fill="none" stroke="#d8fff2" stroke-width="4"/>
-  <circle cx="84" cy="111" r="5" fill="none" stroke="#d8fff2" stroke-width="4"/>
-  <circle cx="108" cy="87" r="11" fill="none" stroke="#d8fff2" stroke-width="4"/>
+  <rect width="144" height="144" fill="#a7b4c1"/>
+  <path fill="#798ba0" d="M0 61c60 -43 86 33 144 0V144H0Z"/>
+  <path fill="#454e5d" d="M0 111c60 -43 86 33 144 0V144H0Z"/>
+  <path fill="#fff9ea" d="M0 20.5c60 -43 86 33 144 0v7c-58 33 -84 -43 -144 0Z"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#454e5d" stroke-width="3"/>
+  <circle cx="75" cy="52" r="7" fill="none" stroke="#f8f8fc" stroke-width="4"/>
+  <circle cx="46" cy="79" r="14" fill="none" stroke="#f8f8fc" stroke-width="4"/>
+  <circle cx="26" cy="107" r="5" fill="none" stroke="#f8f8fc" stroke-width="4"/>
+  <circle cx="84" cy="111" r="5" fill="none" stroke="#f8f8fc" stroke-width="4"/>
+  <circle cx="108" cy="87" r="11" fill="none" stroke="#f8f8fc" stroke-width="4"/>
   <path fill="#ffb448" d="M3 132Q34 107 72 124T141 113V141H3Z"/>
 </svg>

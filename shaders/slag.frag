@@ -120,12 +120,14 @@ void main() {
     c = mix(c, glass, 1. - smoothstep(1.6, 2., length(q)));
   }
   // The rim darkens first. Keep an amber core until the glass has
-  // actually given up its heat, then leave two blue-grey facets.
+  // actually given up its heat. Leave a still reflection in the cold glass.
   float rim = smoothstep(-.078, -.006, d);
   float chill = 1. - smoothstep(.12, .71, warmth - .21 * rim);
-  vec3 crust = mix(vec3(.31,.46,.50),vec3(.12,.25,.31),rim);
+  float glint = settled * smoothstep(.72, .85, sin(16. * (p.x + .65 * p.y)));
+  vec3 slate = mix(vec3(.42,.40,.47),vec3(.75,.72,.78),glint);
+  vec3 crust = mix(slate,vec3(.22,.21,.26),rim);
   c = mix(c, crust, chill);
-  c = mix(c, vec3(.17,.45,.52), .16 * soak);
+  c = mix(c, vec3(.47,.55,.63), .16 * soak);
   float aa = .52 / cell;
   float alpha = (1. - smoothstep(-aa, aa, d)) * soften * (1. - .12 * soak);
   fragColor = vec4(c * alpha, alpha);

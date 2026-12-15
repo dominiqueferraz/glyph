@@ -12,10 +12,7 @@ class CompletionMark extends StatelessWidget {
     width: size,
     height: size,
     alignment: Alignment.center,
-    decoration: const BoxDecoration(
-      shape: BoxShape.circle,
-      color: Color(0xffa3dfcf),
-    ),
+    decoration: const BoxDecoration(shape: BoxShape.circle, color: silver),
     child: Icon(
       Icons.check_rounded,
       semanticLabel: 'Complete',

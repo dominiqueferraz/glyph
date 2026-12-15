@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
   <title>frost</title>
-  <path fill="#69aacd" d="M34 144L8 85L54 110L73 41L89 104L136 71L107 144Z"/>
+  <path fill="#7098c0" d="M34 144L8 85L54 110L73 41L89 104L136 71L107 144Z"/>
   <path fill="#efffff" d="M60 144L73 73L84 144ZM97 129L119 96L108 129Z"/>
   <g transform="translate(35 51) scale(0.68)">
-  <path fill="#4382a1" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20Z"/>
+  <path fill="#52779e" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20Z"/>
   </g>
 </svg>

@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
   <title>iron</title>
-  <rect width="144" height="144" fill="#8e9fa9"/>
-  <path fill="#536272" d="M72 20L124 72L72 124L20 72Z"/>
-  <path fill="#d2e0dc" d="M72 36L108 72L72 108L36 72Z"/>
-  <circle fill="#536272" cx="72" cy="72" r="15"/>
+  <rect width="144" height="144" fill="#99989c"/>
+  <path fill="#595860" d="M72 20L124 72L72 124L20 72Z"/>
+  <path fill="#e4dfd9" d="M72 36L108 72L72 108L36 72Z"/>
+  <circle fill="#595860" cx="72" cy="72" r="15"/>
   <g transform="rotate(90 72 72)">
-  <circle fill="#536272" cx="18" cy="18" r="7"/>
-  <circle fill="#536272" cx="126" cy="126" r="7"/>
-  <path fill="#536272" d="M0 110L34 144H18L0 126Z"/>
+  <circle fill="#595860" cx="18" cy="18" r="7"/>
+  <circle fill="#595860" cx="126" cy="126" r="7"/>
+  <path fill="#595860" d="M0 110L34 144H18L0 126Z"/>
   </g>
-  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#353e49" stroke-width="3"/>
+  <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#3d3a40" stroke-width="3"/>
 </svg>
