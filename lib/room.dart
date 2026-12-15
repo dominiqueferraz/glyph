@@ -772,7 +772,11 @@ class _RoomState extends State<Room>
     return PopScope(
       canPop: editing == null,
       onPopInvokedWithResult: (popped, result) {
-        if (!popped) close(null);
+        if (popped) {
+          pause();
+        } else if (editing != null) {
+          close(null);
+        }
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,

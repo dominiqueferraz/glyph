@@ -19,7 +19,7 @@ Future<void> main() async {
 Future<GameSettings> loadSettings(Future<GameSettings> Function() read) async {
   try {
     return await read();
-  } on Exception catch (error) {
+  } catch (error) {
     debugPrint('Could not load settings. Using session defaults. $error');
     return GameSettings();
   }

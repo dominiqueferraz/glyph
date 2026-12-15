@@ -23,6 +23,30 @@ class _LevelStore extends Fake implements SharedPreferencesAsync {
   Future<void> clear({Set<String>? allowList}) => onClear(allowList);
 }
 
+class _DamagedStore extends Fake implements SharedPreferencesAsync {
+  @override
+  Future<Map<String, Object?>> getAll({Set<String>? allowList}) async => {
+    'lastLevel': 42,
+    'debug': true,
+    'glyphLines': false,
+  };
+
+  @override
+  Future<List<String>?> getStringList(String key) async => throw TypeError();
+
+  @override
+  Future<void> setString(String key, String value) async =>
+      throw Exception('write');
+
+  @override
+  Future<void> setBool(String key, bool value) async =>
+      throw Exception('write');
+
+  @override
+  Future<void> setStringList(String key, List<String> value) async =>
+      throw Exception('write');
+}
+
 void screen(WidgetTester tester, Size size) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -100,6 +124,43 @@ void main() {
       expect(settings.showLines, isFalse);
     },
   );
+
+  test(
+    'malformed progress and failed writes keep valid session settings',
+    () async {
+      final settings = await GameSettings.load(store: _DamagedStore());
+      expect(settings.debug, isTrue);
+      expect(settings.lines, isFalse);
+      expect(settings.lastLevel, isNull);
+      expect(settings.completed, isEmpty);
+      settings.setDebug(false);
+      settings.setLines(true);
+      settings.rememberLevel(Level.thinGlass.name);
+      await settings.markComplete(Level.kindling);
+      expect(settings.debug, isFalse);
+      expect(settings.lines, isTrue);
+      expect(settings.lastLevel, Level.thinGlass.name);
+      expect(settings.completed, {Level.kindling});
+    },
+  );
+
+  testWidgets('system back pauses the climb before the route fades', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    await open(tester, transfer: true);
+    await play(tester, 1);
+    final run = game(tester);
+    final step = run.step;
+    expect(step, greaterThan(0));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(run.step, step);
+    await tester.tap(find.text(Level.firstLight.title));
+    await tester.pumpAndSettle();
+    expect(game(tester), same(run));
+    expect(run.step, step);
+  });
 
   testWidgets('Assemble follows missing parts through revisions and undo', (
     tester,

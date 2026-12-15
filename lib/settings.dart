@@ -27,38 +27,56 @@ class GameSettings {
   bool lines;
   bool get showLines => debug || lines;
 
-  static Future<GameSettings> load() async {
-    final store = SharedPreferencesAsync();
+  static Future<GameSettings> load({SharedPreferencesAsync? store}) async {
+    store ??= SharedPreferencesAsync();
     final values = await store.getAll(
       allowList: {'debug', 'glyphLines', 'lastLevel'},
     );
     final names = Level.values.asNameMap();
-    final completed = await store.getStringList('completedLevels') ?? const [];
+    final last = values['lastLevel'];
+    final completed = <Level>{};
+    try {
+      final saved = await store.getStringList('completedLevels') ?? const [];
+      completed.addAll(saved.map((name) => names[name]).whereType<Level>());
+    } on TypeError catch (error) {
+      debugPrint('Could not read completed levels. $error');
+    }
     return GameSettings(
-      completed: completed.map((name) => names[name]).whereType<Level>(),
+      completed: completed,
       debug: values['debug'] == true,
       lines: values['glyphLines'] != false,
-      lastLevel: values['lastLevel'] as String?,
+      lastLevel: last is String ? last : null,
       store: store,
     );
   }
 
-  // A win belongs to the room, independently of the current attempt.
+  // Session changes survive a failed write. Reset is different and must
+  // report a failed clear before removing progress from the session.
+  Future<void> _save(
+    Future<void> Function(SharedPreferencesAsync) write,
+  ) async {
+    final store = _store;
+    if (store == null) return;
+    try {
+      await write(store);
+    } on Exception catch (error) {
+      debugPrint('Could not save settings. $error');
+    }
+  }
+
   Future<void> markComplete(Level level) async {
     if (!_completed.add(level)) return;
-    try {
-      await _store?.setStringList('completedLevels', [
+    await _save(
+      (store) => store.setStringList('completedLevels', [
         for (final room in _completed) room.name,
-      ]);
-    } on Exception catch (error) {
-      debugPrint('Could not save completed levels. $error');
-    }
+      ]),
+    );
   }
 
   void rememberLevel(String name) {
     if (lastLevel == name) return;
     lastLevel = name;
-    _store?.setString('lastLevel', name);
+    _save((store) => store.setString('lastLevel', name));
   }
 
   Future<void> resetLevels() async {
@@ -69,12 +87,12 @@ class GameSettings {
 
   void setDebug(bool value) {
     debug = value;
-    _store?.setBool('debug', value);
+    _save((store) => store.setBool('debug', value));
   }
 
   void setLines(bool value) {
     lines = value;
-    _store?.setBool('glyphLines', value);
+    _save((store) => store.setBool('glyphLines', value));
   }
 
   Future<SettingsResult?> open(BuildContext context) =>
