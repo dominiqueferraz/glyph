@@ -98,6 +98,26 @@ void main() {
     },
   );
 
+  test('Pip clears the Frozen Sill ledge when the pool rises mid-climb', () {
+    final run = Attempt(Level.frozenSill, [
+      melt,
+      transfer(Property.liquid, Spell.nearby),
+    ]);
+    var closedAtTurn = false;
+    while (run.outcome == null && run.step < 20 * HeatEngine.hz) {
+      final open = run.waters.first.passable;
+      run.advance();
+      if (open && !run.waters.first.passable && run.y.floor() == 1) {
+        closedAtTurn = true;
+      }
+      if (run.y < 2 && run.x > 3.5) {
+        expect(run.y + HeatEngine.radius, lessThanOrEqualTo(2));
+      }
+    }
+    expect(closedAtTurn, isTrue);
+    expect(run.outcome, Outcome.escaped);
+  });
+
   // Each entry records a required waypoint and an independent program.
   final routes = <Level, List<(int, int, List<Inscription>)>>{
     Level.frozenSill: [

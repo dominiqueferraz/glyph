@@ -81,15 +81,21 @@ extension _Steering on HeatEngine {
 
   void _replan() {
     _legs = _plan(this);
-    // A new opening can turn Pip into a shaft half way through a
-    // sideways step. Clear the corner before starting the climb.
-    if (_legs.isNotEmpty &&
-        _legs.first.dx == 0 &&
-        (x % 1 - .5).abs() > .5 - HeatEngine.radius) {
-      _legs.insert(
-        0,
-        _Leg(x % 1 < .5 ? 1 : -1, 0, (x.floor(), y.floor()), null),
-      );
+    // A change anywhere in the room can replan a turn mid-step. Finish
+    // lining up on the perpendicular axis if the core still spans two cells.
+    if (_legs.isNotEmpty) {
+      final horizontal = _legs.first.dx != 0;
+      final offset = (horizontal ? y : x) % 1 - .5;
+      if (offset.abs() > .5 - HeatEngine.radius) {
+        final direction = offset < 0 ? 1 : -1;
+        final cell = (x.floor(), y.floor());
+        _legs.insert(
+          0,
+          horizontal
+              ? _Leg(0, direction, cell, null)
+              : _Leg(direction, 0, cell, null),
+        );
+      }
     }
     _leg = 0;
   }
