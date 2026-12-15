@@ -7,15 +7,14 @@ import 'package:glyph/main.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
+import 'package:glyph/tutorial.dart';
 import 'package:glyph/tutorial_bubble.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('choose the third chimney with a single nearby transfer', (
-    tester,
-  ) async {
+  testWidgets('use four slots to enter the middle chimney', (tester) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
     Future<void> tap(Finder f) async {
@@ -41,21 +40,27 @@ void main() {
     }
     await tap(find.text('Three Chimneys'));
     await capture('start');
-    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
-    for (final label in [
-      'Assemble',
-      'Action',
-      'Transfer heat',
-      'Source',
-      'Hot',
-      'Target',
-      'Meltable',
-      'Reach',
-      'Nearby',
-    ]) {
-      await tap(find.text(label));
+    for (final (index, (transfer, target, reach)) in [
+      (true, 'Meltable', 'Nearby'),
+      (true, 'Meltable', 'Ahead'),
+      (false, 'Meltable', 'Ahead'),
+      (false, 'Flammable', 'Ahead'),
+    ].indexed) {
+      await tap(find.bySemanticsLabel(RegExp('Edit glyph ${index + 1}')));
+      for (final label in [
+        'Assemble',
+        'Action',
+        if (transfer) ...['Transfer heat', 'Source', 'Hot'] else 'Give heat',
+        'Target',
+        target,
+        'Reach',
+        reach,
+      ]) {
+        await tap(find.text(label));
+      }
+      expect(find.byType(TutorialBubble), findsNothing);
+      await tap(find.byTooltip('Confirm spell'));
     }
-    await tap(find.byTooltip('Confirm spell'));
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     await capture('ready');
     await tester.tap(find.byTooltip('Release Pip'));
@@ -66,34 +71,46 @@ void main() {
     for (int i = 0; i < 18; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    expect(find.byType(TutorialBubble), findsNothing);
     await capture('thaw');
     for (int frame = 0; frame < 400 && run.outcome == null; frame++) {
       await tester.pump(const Duration(milliseconds: 75));
     }
     expect(run.outcome, Outcome.escaped);
-    expect(run.x.floor(), 4);
-    expect(run.panes.single.full, isFalse);
-    expect(run.fuel.single.solid, isTrue);
+    expect(run.x.floor(), 2);
+    expect(run.panes.where((p) => p.full).single.column, 2);
+    expect(run.bodies.singleWhere((b) => b.hangs).solid, isTrue);
     expect(run.waters, hasLength(3));
   });
 
-  for (final (name, target, reach, column) in [
-    ('blocked', null, Spell.empty, null),
-    ('left', Property.flammable, Spell.nearby, 0),
-    ('middle', Property.meltable, Spell.ahead, 2),
+  Inscription mark(
+    Property target, {
+    bool transfer = false,
+    bool nearby = false,
+  }) => Inscription.assembled((
+    action: transfer ? HeatAction.transfer : HeatAction.give,
+    source: transfer ? Property.hot : null,
+    target: target,
+    reach: nearby ? Spell.nearby : Spell.ahead,
+  ));
+  final heatPane = mark(Property.meltable, transfer: true);
+  final melt = mark(Property.meltable);
+  for (final (name, marks, column) in [
+    ('blocked', <Inscription>[], null),
+    (
+      'left',
+      [
+        mark(Property.meltable, transfer: true, nearby: true),
+        heatPane,
+        melt,
+        mark(Property.flammable, nearby: true),
+      ],
+      0,
+    ),
+    ('right', [heatPane, heatPane, melt, mark(Property.flammable)], 4),
   ]) {
     testWidgets('Three Chimneys · $name', (tester) async {
-      final run = Attempt(Level.threeChimneys, [
-        if (target == null)
-          const Inscription.empty()
-        else
-          Inscription.assembled((
-            action: HeatAction.give,
-            source: null,
-            target: target,
-            reach: reach,
-          )),
-      ]);
+      final run = Attempt(Level.threeChimneys, marks);
       await tester.pumpWidget(
         MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -109,8 +126,46 @@ void main() {
         expect(run.outcome, Outcome.stalled);
         expect(run.step, 0);
       } else {
-        for (int i = 0; i < 250 && run.y > 3.5 && run.outcome == null; i++) {
+        var seenHotSlag = false, seenThaw = false, seenSteam = false;
+        for (int i = 0; i < 370 && run.y > 2.5 && run.outcome == null; i++) {
           await tester.pump(const Duration(milliseconds: 75));
+          if (column != 4 || run.flows.isEmpty) continue;
+          final flow = run.flows.single;
+          final contact =
+              !seenHotSlag && flow.conducted > 0 && run.waters.length == 2;
+          final thaw =
+              !seenThaw &&
+              run.waters.length == 3 &&
+              flow.rivulets.any((d) => d.submergedAt != null);
+          final steam =
+              !seenSteam &&
+              flow.toWater > 0 &&
+              run.mist.any(
+                (p) =>
+                    p.parent.meltsToWater &&
+                    p.phase == Phase.vapour &&
+                    p.y < 5.8,
+              );
+          if (contact || thaw || steam) {
+            seenHotSlag |= contact;
+            seenThaw |= thaw;
+            seenSteam |= steam;
+            if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+              final moment = contact
+                  ? 'slag-contact'
+                  : thaw
+                  ? 'slag-thaw'
+                  : 'slag-steam';
+              final bytes = await binding.takeScreenshot(moment);
+              await File('${Directory.systemTemp.path}/glyph-thaw-$moment.png')
+                  .writeAsBytes(bytes);
+            }
+          }
+        }
+        if (column == 4) {
+          expect(seenHotSlag, isTrue);
+          expect(seenThaw, isTrue);
+          expect(seenSteam, isTrue);
         }
         expect(run.x.floor(), column);
       }
@@ -125,8 +180,24 @@ void main() {
       }
       expect(run.outcome, Outcome.escaped);
       expect(run.x.floor(), column);
-      expect(run.panes.single.solid, column != 2);
-      expect(run.fuel.single.solid, column != 0);
+      expect(run.panes.where((p) => p.full).single.column, column);
+      expect(run.bodies.singleWhere((b) => b.hangs).solid, column != 0);
+      if (column == 4) {
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel('Ice (4, 6)'), findsNothing);
+        expect(find.bySemanticsLabel('Water (4, 6)'), findsOneWidget);
+        expect(find.bySemanticsLabel('Ash pile (4, 6)'), findsOneWidget);
+        expect(run.flows.single.toIce, 8 * quanta);
+        expect(run.flows.single.toWater, greaterThan(0));
+        expect(run.deposits[(4, 6)]!.grains, greaterThan(1));
+        if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+          final bytes = await binding.takeScreenshot('ash');
+          await File('${Directory.systemTemp.path}/glyph-thaw-ash.png')
+              .writeAsBytes(bytes);
+        }
+      }
     });
   }
 
@@ -151,15 +222,19 @@ void main() {
       expect(tester.widget<Chamber>(find.byType(Chamber)).attempt, same(run));
       expect(run.bodies.where((b) => b.solid).every(run.attached), isTrue);
       final board = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(board.size, level.grid.first.length);
+      final view = ChamberView(board.size, level.grid);
       final floor = view.position(0, level.grid.length.toDouble());
-      final prompt = tester.getRect(find.byType(TutorialBubble));
-      expect(
-        prompt.bottom <= board.top + view.position(0, 0).dy ||
-            prompt.top >= board.top + floor.dy,
-        isTrue,
-        reason: level.title,
-      );
+      if (level.example(null) == null) {
+        expect(find.byType(TutorialBubble), findsNothing);
+      } else {
+        final prompt = tester.getRect(find.byType(TutorialBubble));
+        expect(
+          prompt.bottom <= board.top + view.position(0, 0).dy ||
+              prompt.top >= board.top + floor.dy,
+          isTrue,
+          reason: level.title,
+        );
+      }
       if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
         await tester.pump(const Duration(milliseconds: 250));
         final name = 'room-${level.index + 1}';

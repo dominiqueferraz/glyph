@@ -75,6 +75,9 @@ String properties(Attempt run, Object item) {
   final hot = item is Body && run.hasProperty(item, Property.hot)
       ? '   ·   Hot'
       : '';
+  final spillable = run.hasProperty(item, Property.spillable)
+      ? '   ·   Spillable'
+      : '';
   final wet = item is Body && run.hasProperty(item, Property.wet)
       ? '   ·   Wet'
       : '';
@@ -93,9 +96,11 @@ String properties(Attempt run, Object item) {
           'Mass 1   ·   ${run.carriedMass > 0 ? "Slag load ${amount(run.carriedMass)}" : "Radius ${(HeatEngine.radius * 100).round()}% of a cell"}'
           '${run.evaporationHeat > 0 ? "   ·   Evaporation ${amount(run.evaporationHeat / quanta)}" : ""}';
     case HeatSource source:
-      return '${source.falling ? 'Flowing   ·   ' : ''}${source.remaining > 0 ? 'Hot' : 'Cooled'}   ·   ${amount(source.remaining / quanta)} heat left\n${amount(source.supplied.abs() / quanta)} ${source.supplied < 0 ? 'received' : 'sent'} by glyph  ·  ${_exchange(source)}';
+      return '${source.falling ? 'Flowing   ·   ' : ''}${source.remaining > 0 ? 'Hot' : 'Cooled'}$spillable   ·   ${amount(source.remaining / quanta)} heat left\n${amount(source.supplied.abs() / quanta)} ${source.supplied < 0 ? 'received' : 'sent'} by glyph  ·  ${_exchange(source)}';
     case Body(property: Property.liquid):
-      final state = item.inPlace ? '${item.property.label}$wet$hot' : 'Dry bed';
+      final state = item.inPlace
+          ? '${item.property.label}$wet$hot$spillable'
+          : 'Dry bed';
       final stored = item.bedHeat > 0
           ? ' · Bed ${amount(item.bedHeat / quanta)}'
           : '';
@@ -110,7 +115,19 @@ String properties(Attempt run, Object item) {
             : flow.coating
             ? 'Coating Pip'
             : 'Falling';
-        return '$state   ·   ${(flow.liquid * 100).round()}% molten\nHeat ${amount(flow.heat / quanta)}   ·   ${amount(flow.returned / quanta)} returned to Pip';
+        final qualifier = run.hasProperty(flow, Property.spillable)
+            ? '   ·   Spillable'
+            : '';
+        final hot = run.hasProperty(flow, Property.hot) ? '   ·   Hot' : '';
+        final transfers = [
+          if (flow.returned > 0) '${amount(flow.returned / quanta)} to Pip',
+          if (flow.toIce > 0) '${amount(flow.toIce / quanta)} to ice',
+          if (flow.toWater > 0) '${amount(flow.toWater / quanta)} to water',
+        ];
+        final detail = transfers.isEmpty
+            ? '${(flow.liquid * 100).round()}% molten'
+            : transfers.join(' · ');
+        return '$state$hot$qualifier   ·   ${amount(flow.heat / quanta)} heat left\n$detail';
       }
       return '${item.property.label}$wet$hot   ·   ${item.full ? "Melted" : "Solid"}   ·   Heat in ${amount(item.received / quanta)}/${item.heatLimit ~/ quanta}\n${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
     case Body() when item.poreCapacity > 0 && item.boundWater > 0:
@@ -122,7 +139,7 @@ String properties(Attempt run, Object item) {
           : item.lit
           ? 'Burning'
           : 'Unlit';
-      final support = !item.hangs || !item.solid
+      final support = !run.hasProperty(item, Property.needsCeiling)
           ? ''
           : run.attached(item)
           ? ' · Hanging'

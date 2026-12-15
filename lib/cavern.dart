@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+import 'containment.dart';
 import 'shaft.dart' show Level;
 
 part 'etched_stone.dart';
@@ -99,6 +100,7 @@ class Cavern {
       );
 
   Cavern(this.grid, this.seed, {int? stoneSeed}) {
+    final banks = containerWalls(grid);
     // Rooms share paper textures. Mix in the layout so they can have
     // different silhouettes, even when their entrance spans match.
     final shape = grid
@@ -157,11 +159,41 @@ class Cavern {
               Offset(ox + 144 * key.$1, 370.0 + 144 * key.$2),
               Offset(dx.toDouble(), dy.toDouble()),
               seams,
+              row[x],
             );
           }
           edges[key] = (dx: dx, dy: dy, locked: locked);
         }
       }
+    }
+    // Build the banks from the same faces checked by the simulation.
+    // Each upright grows out of its bed. A stack shares one continuous wall.
+    for (final entry in banks.entries) {
+      final (x, y) = entry.key;
+      if (entry.value == 1 && banks.containsKey((x, y - 1))) continue;
+      var floor = y;
+      while (banks[(x, floor + 1)] == 1) {
+        floor++;
+      }
+      final cx = ox + 144 * x;
+      final base = 370.0 + 144 * (floor + 1);
+      final crown = base - (floor - y + entry.value) * 144;
+      final foot = entry.value < 1 ? 19.0 : 23.0;
+      final offset = grid[y][x - 1] == 'L'
+          ? -6.0
+          : grid[y][x] == 'L'
+          ? 6.0
+          : 0.0;
+      final mid = cx + offset;
+      retainingRock
+        ..moveTo(mid - foot, base + 6)
+        ..lineTo(mid - 14, base - (base - crown) * .5)
+        ..lineTo(mid - 12, crown + 5)
+        ..quadraticBezierTo(mid - 9, crown - 9, mid + 6, crown - 4)
+        ..lineTo(mid + 11, crown + 4)
+        ..lineTo(mid + 13, base - (base - crown) * .38)
+        ..lineTo(mid + foot, base + 6)
+        ..close();
     }
     final corners = <_Corner>[];
     var x = mouth, y = 0;
@@ -296,8 +328,8 @@ class Cavern {
     rock.quadraticBezierTo(rim.dx, rim.dy, rise.dx, rise.dy);
     hillside(rise, Offset(940, b), .72);
     rock.lineTo(2740, b - 85);
-    rock.lineTo(2740, 1672);
-    rock.lineTo(-1800, 1672);
+    rock.lineTo(2740, 3600);
+    rock.lineTo(-1800, 3600);
     rock.close();
   }
   final int seed;
@@ -313,6 +345,7 @@ class Cavern {
   Offset lightAt(int column) => _lights[column] ?? sunlight;
   final rock = Path();
   final lips = Path();
+  final retainingRock = Path();
 
   void paintRock(Canvas canvas, {ui.Image? grain}) {
     canvas.drawPath(rock, _rockInk(grain));
@@ -324,7 +357,7 @@ class Cavern {
 
   // Cross the sprite boundary by a few pixels. The ends tuck into the
   // original rock so antialiasing cannot expose paper at a join.
-  void _lip(Offset origin, Offset along, WallDice dice) {
+  void _lip(Offset origin, Offset along, WallDice dice, String material) {
     final inward = Offset(along.dy, -along.dx);
     Offset at(double t, double depth) => origin + along * t + inward * depth;
     final start = at(0, -3);
@@ -339,6 +372,25 @@ class Cavern {
       lips.quadraticBezierTo(control.dx, control.dy, point.dx, point.dy);
     }
     lips.close();
+    // A rope disappears into a single ceiling socket. Rigid pieces
+    // sit under a pair of smaller, uneven stone tabs along each join.
+    void socket(double t, double extent, double depth) {
+      final points = [
+        at(t - extent, -4),
+        at(t - extent * .68, depth * .65),
+        at(t - extent * .2, depth),
+        at(t + extent * .6, depth * .82),
+        at(t + extent, -4),
+      ];
+      lips.addPolygon(points, true);
+    }
+
+    if (material == 'R') {
+      socket(72, 33, 24);
+    } else if ('GBIHF'.contains(material)) {
+      socket(28, 21, 18);
+      socket(112, 24, 21);
+    }
   }
 
   final plants = <(Offset, double)>[];
@@ -457,32 +509,69 @@ void grass(Canvas canvas, Offset at, double scale) {
 }
 
 class ChamberView {
-  ChamberView(Size size, this.columns)
-    : scale = math.min(size.width / 940, size.height / 1540),
-      centre = size.bottomCenter(Offset.zero);
+  // Ignore solid margins and keep the framing fixed as materials move.
+  factory ChamberView(Size size, List<String> grid) {
+    final columns = grid.first.length;
+    int left = columns, right = 0, bottom = 0;
+    for (final (y, row) in grid.indexed) {
+      for (int x = 0; x < columns; x++) {
+        if (row[x] == '#') continue;
+        left = math.min(left, x);
+        right = math.max(right, x + 1);
+        bottom = y + 1;
+      }
+    }
+    // The first row contains the exits. Allow 300 art units for the
+    // skyline above them and the same amount of rock below the floor.
+    final scale = math.min(
+      size.width / 940,
+      size.height / (144 * bottom + 600),
+    );
+    final middle = Offset(
+      470 + 72.0 * (left + right - columns),
+      370 + 72.0 * bottom,
+    );
+    return ChamberView._(
+      columns,
+      scale,
+      size.center(Offset.zero) - middle * scale,
+    );
+  }
+
+  // Level cards have their own landscape and a bottom-aligned vignette.
+  factory ChamberView.preview(Size size, int columns) {
+    final scale = math.min(size.width / 940, size.height * .85 / 1540);
+    return ChamberView._(
+      columns,
+      scale,
+      size.bottomCenter(Offset.zero) - const Offset(470, 1604) * scale,
+    );
+  }
+
+  const ChamberView._(this.columns, this.scale, this.origin);
   final int columns;
   final double scale;
-  final Offset centre;
+  final Offset origin;
   double get cell => 144 * scale;
-  Offset at(double x, double y) => centre + Offset(x - 470, y - 1604) * scale;
+  Offset at(double x, double y) => origin + Offset(x, y) * scale;
   Offset position(double x, double y) =>
       at(470 + 144 * (x - columns / 2), 370 + 144 * y);
   void transform(Canvas canvas) {
-    final origin = at(0, 0);
     canvas.translate(origin.dx, origin.dy);
     canvas.scale(scale);
   }
 }
 
 class CavernPainter extends CustomPainter {
-  const CavernPainter(this.cave, this.grain);
+  const CavernPainter(this.cave, this.view, this.grain);
+  final ChamberView view;
   final Cavern cave;
   final ui.Image? grain;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawColor(paper, BlendMode.src);
     canvas.save();
-    ChamberView(size, cave.grid.first.length).transform(canvas);
+    view.transform(canvas);
     for (final light in cave.lights) {
       canvas.drawCircle(light, 40, Paint()..color = amber);
     }
@@ -530,9 +619,10 @@ class RockLips extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.translate(0, size.height - view.centre.dy);
     view.transform(canvas);
-    canvas.drawPath(cave.lips, _rockInk(grain));
+    final ink = _rockInk(grain);
+    canvas.drawPath(cave.lips, ink);
+    canvas.drawPath(cave.retainingRock, ink);
     canvas.restore();
   }
 
@@ -541,5 +631,5 @@ class RockLips extends CustomPainter {
       old.cave != cave ||
       old.grain != grain ||
       old.view.scale != view.scale ||
-      old.view.centre != view.centre;
+      old.view.origin != view.origin;
 }

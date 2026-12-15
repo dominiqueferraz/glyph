@@ -54,6 +54,52 @@ List<_Contact> _thermalContacts(List<ThermalCell> cells) {
 }
 
 extension _Conduction on HeatEngine {
+  int _share(int difference, {int rate = 1, int width = 1}) =>
+      math.max(1, (difference * rate) ~/ (8 * width));
+
+  // The pane's original cell stays empty. Only the displaced glass at
+  // its actual landing site exchanges heat with ice or liquid.
+  Iterable<(Flow, Body)> get _slagContacts sync* {
+    for (final flow in flows) {
+      if (!hasProperty(flow, Property.hot)) continue;
+      for (final body in bodies) {
+        if (body.headroom <= 0 ||
+            flow.heat * body.width - body.heat <= body.width) {
+          continue;
+        }
+        final contact = body.property == Property.liquid
+            ? flow.touchesWater(body)
+            : hasProperty(body, Property.supportsDeposits) &&
+                  hasProperty(body, Property.meltable) &&
+                  flow.restsOn(body);
+        if (contact) yield (flow, body);
+      }
+    }
+  }
+
+  void _conductSlag() {
+    if (flows.isEmpty) return;
+    final changes = <Body, int>{};
+    for (final (flow, body) in _slagContacts) {
+      final pending = changes[body] ?? 0;
+      final difference = flow.heat * body.width - body.heat - pending;
+      final balance = difference ~/ (body.width + 1);
+      final share = math.min(
+        body.headroom - pending,
+        math.min(balance, _share(difference, width: body.width)),
+      );
+      if (share <= 0) continue;
+      if (body.property == Property.liquid) {
+        flow.toWater += share;
+      } else {
+        flow.toIce += share;
+      }
+      body.conducted += share;
+      changes[body] = pending + share;
+    }
+    if (changes.isNotEmpty) _applyHeat(changes);
+  }
+
   void _conduct() {
     final changes = <ThermalCell, int>{};
     // Account for simultaneous heat leaving a nearly full cell before
@@ -75,7 +121,7 @@ extension _Conduction on HeatEngine {
         a is HeatSource ? a.conductivity : 1,
         b is HeatSource ? b.conductivity : 1,
       );
-      final share = math.max(1, (diff.abs() * rate) ~/ (8 * a.width * b.width));
+      final share = _share(diff.abs(), rate: rate, width: a.width * b.width);
       // Include other pending transfers in the cap. Never cross the
       // balance point, even when rounding down to the last heat quantum.
       final outgoing = hot.heat + (changes[hot] ?? 0);

@@ -61,12 +61,6 @@ extension Humidity on HeatEngine {
               .fold<double>(0, (sum, p) => sum + p.mass),
     _ => 0,
   };
-
-  bool hasProperty(Object item, Property property) => property == Property.wet
-      ? moistureOf(item) > 0
-      : property == Property.hot
-      ? item is ThermalCell && item.inPlace && item.heat > 0
-      : item is Body && item.inPlace && item.property == property;
 }
 
 /// Recent contacts with a free surface. Only condensate restores volume.
@@ -143,15 +137,38 @@ class Flow {
   double y, speed = 0, liquid = .4, drain = 0;
   late double previousY = y;
   final int releasedAt;
-  int? caughtAt, settledAt;
+  int? caughtAt, settledAt, submergedAt;
   double impactOffset = 0, previousDrain = 0;
   final rivulets = <Runoff>[];
   bool get caught => caughtAt != null;
   bool get settled => settledAt != null;
-  int returned = 0;
+  int returned = 0, toIce = 0, toWater = 0;
+  int get conducted => toIce + toWater;
+  int _previousConducted = 0;
+  double warmthAt(double phase) =>
+      (heat + (conducted - _previousConducted) * (1 - phase)) /
+      parent.heatLimit;
+  double get halfHeight => .5 - .35 * liquid;
   bool get coating => caught && drain < 1;
   double get carriedMass => coating ? parent.mass * (1 - drain) : 0.0;
-  int get heat => parent.received - returned;
+  int get heat => parent.received - returned - conducted;
+
+  // Recheck the actual surface each beat. The splash timestamp alone
+  // cannot tell whether there is still water around the glass.
+  bool touchesWater(Body pool) =>
+      !caught && pool._immerses(x, y, halfHeight) ||
+      rivulets.any((d) => pool._immerses(d.x, d.y, d.radius));
+
+  // Drops sample the same pane. Count one thermal contact per face even
+  // when several rivulets touch it, and ignore the drained coating.
+  bool restsOn(Body support) {
+    bool touches(double x, double base) =>
+        x >= support.column &&
+        x < support.column + support.width &&
+        (base - support.top).abs() < 1e-9;
+    return !caught && settled && touches(x, y + halfHeight) ||
+        rivulets.any((d) => touches(d.x, d.y + d.radius));
+  }
 }
 
 /// Samples of the draining surface. The original body owns the total mass
@@ -162,14 +179,41 @@ class Runoff {
   final double x, radius;
   double y, vy;
   late double previousY = y;
-  int? submergedAt;
+  int? submergedAt, landedAt;
+}
+
+extension on Body {
+  bool _immerses(double x, double y, double radius) =>
+      property == Property.liquid &&
+      x >= column &&
+      x < column + width &&
+      y - radius < bottom &&
+      gap < 1 &&
+      y + radius >= top + gap;
 }
 
 extension _Phases on HeatEngine {
+  int? _splash(double x, double y, double radius, double speed) {
+    for (final pool in bodies) {
+      if (!pool._immerses(x, y, radius)) continue;
+      final hit = SurfaceImpact(
+        pool,
+        x,
+        sceneStep + 1,
+        0,
+        speed: speed,
+        radius: radius,
+      );
+      impacts.add(hit);
+      return hit.step;
+    }
+    return null;
+  }
+
   double _aboveFloor(double x, double y, double radius) {
     final row = (y + radius).floor();
     if (row >= walls.length) return walls.length - radius;
-    if (row >= 0 && walls[row][x.floor()]) return row - radius;
+    if (_supportsDeposits(x.floor(), row)) return row - radius;
     return y;
   }
 
@@ -257,8 +301,10 @@ extension _Phases on HeatEngine {
       final before = body.vaporised;
       final drying = math.min(math.max(0, change), body.dryingCost);
       if (drying > 0) {
-        final water = drying / (20 * quanta);
-        body.boundWater = (body.dryingCost - drying) / (20 * quanta);
+        // Wicking and drying use different energy scales. Only the heat
+        // bill is rounded. Split the actual retained mass by the share paid.
+        final water = body.boundWater * (drying / body.dryingCost);
+        body.boundWater -= water;
         // The drying plume rises with the same buoyant parcels as smoke.
         particles.add(
           Parcel(
@@ -307,6 +353,7 @@ extension _Phases on HeatEngine {
 
   void _phaseChange(Body body, int latent) {
     if (body.property == Property.meltable) {
+      if (body.full) _releaseAsh(body);
       if (body.full && body.meltsToWater) {
         body.fusionHeat = body.received;
         _fillBed(body, empty: false);
@@ -472,35 +519,23 @@ extension _Phases on HeatEngine {
       f.previousDrain = f.drain;
       for (final drop in f.rivulets) {
         drop.previousY = drop.y;
-        drop.vy = math.min(3.6, drop.vy + 5 * dt);
+        final wet = drop.submergedAt != null;
+        drop.vy = math.min(wet ? 1.65 : 3.6, drop.vy + 5 * dt);
         final next = drop.y + drop.vy * dt;
-        if (drop.submergedAt == null) {
-          for (final pool in bodies) {
-            if (pool.property == Property.liquid &&
-                pool.gap < 1 &&
-                drop.x >= pool.column &&
-                drop.x < pool.column + pool.width &&
-                next + drop.radius >= pool.row + pool.gap &&
-                drop.y < pool.bottom) {
-              drop.submergedAt = nextStep;
-              impacts.add(
-                SurfaceImpact(
-                  pool,
-                  drop.x,
-                  nextStep,
-                  0,
-                  speed: drop.vy,
-                  radius: drop.radius,
-                ),
-              );
-              break;
-            }
-          }
-        }
         drop.y = _aboveFloor(drop.x, next, drop.radius);
-        if (drop.y < next) drop.vy = 0;
+        drop.submergedAt ??= _splash(drop.x, drop.y, drop.radius, drop.vy);
+        if (drop.y < next) {
+          drop.vy = 0;
+          drop.landedAt ??= nextStep;
+        } else {
+          drop.landedAt = null;
+        }
       }
-      if (f.settled) continue;
+      if (f.settled) {
+        final base = (f.y + f.halfHeight).round();
+        if (_supportsDeposits(f.x.floor(), base)) continue;
+        f.settledAt = null;
+      }
       // Retained heat diffuses inward. More fluid material drains faster.
       if (f.heat >= f.parent.warmup) {
         f.liquid = math.min(1, f.liquid + .38 * dt);
@@ -537,9 +572,10 @@ extension _Phases on HeatEngine {
         f.speed = velocity + .6;
         continue;
       }
-      f.speed = math.min(Flow.terminalSpeed, f.speed + Flow.gravity * dt);
+      final limit = f.submergedAt == null ? Flow.terminalSpeed : 1.45;
+      f.speed = math.min(limit, f.speed + Flow.gravity * dt);
       f.y += f.speed * dt;
-      final base = f.y + .5 - .35 * f.liquid;
+      final base = f.y + f.halfHeight;
       if (pipPresent &&
           !f.caught &&
           (x - f.x).abs() < .56 &&
@@ -551,8 +587,11 @@ extension _Phases on HeatEngine {
         f.caughtAt = nextStep;
         continue;
       }
+      if (!f.caught) {
+        f.submergedAt ??= _splash(f.x, f.y, f.halfHeight, f.speed);
+      }
       final floor = base.floor();
-      if (floor >= walls.length || walls[floor][f.x.floor()]) {
+      if (_supportsDeposits(f.x.floor(), floor)) {
         // Stop the leading edge at the support. The renderer flattens
         // the rest of the mass over time from this exact contact pose.
         f.y = floor - .5 + .35 * f.liquid;

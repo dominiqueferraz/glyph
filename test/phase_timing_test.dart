@@ -30,9 +30,9 @@ void main() {
     expect(right.coating, isTrue);
     expect(left.caught || left.settled, isFalse);
     const size = ui.Size(470, 770);
-    final view = ChamberView(size, 3);
+    final view = ChamberView(size, List.filled(8, '...'));
     final recorder = ui.PictureRecorder();
-    final painter = FlowPainter(run, 3, .5, 1, shaders);
+    final painter = FlowPainter(run, view, .5, 1, shaders);
     painter.paint(ui.Canvas(recorder), size);
     final picture = recorder.endRecording();
     final image = await picture.toImage(470, 770);

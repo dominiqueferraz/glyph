@@ -89,7 +89,7 @@ void main() {
       matching: find.image(const AssetImage(pipArt)),
     );
     final fullSize = tester.getSize(flame);
-    final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+    final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
     await tester.tap(find.byTooltip('Release Pip'));
     expect(room().step, 0);
     await tester.pumpAndSettle();
@@ -101,7 +101,8 @@ void main() {
     expect(room().y, 7.5);
     expect(tester.getRect(find.byType(Chamber)), frame);
     await capture('stopped');
-    await tap(find.byTooltip('Retry'));
+    await tester.longPress(find.byTooltip('Play again'));
+    await tester.pumpAndSettle();
     final toggle = tester.getCenter(slot);
     await tap(slot);
     await tester.tapAt(toggle);
@@ -145,7 +146,8 @@ void main() {
     await capture('loss');
     await tap(find.byTooltip('Close'));
     await capture('spent');
-    await tap(find.byTooltip('Retry'));
+    await tester.longPress(find.byTooltip('Play again'));
+    await tester.pumpAndSettle();
     await tap(slot);
     await tap(find.text('Nearby'));
     await tap(find.text('Ahead'));
@@ -199,7 +201,7 @@ void main() {
     expect(ash, findsNWidgets(2));
     void checkAshCells() {
       final bounds = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(bounds.size, room().grid.first.length);
+      final view = ChamberView(bounds.size, room().grid);
       for (final (column, row) in room().deposits.keys) {
         final tile = tester.getRect(
           find.descendant(
@@ -222,7 +224,8 @@ void main() {
     await tester.tapAt(tester.getCenter(ash.first));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Close'), findsNothing);
-    await tap(find.byTooltip('Retry'));
+    await tester.longPress(find.byTooltip('Play again'));
+    await tester.pumpAndSettle();
     await tap(find.text('1×'));
     expect(find.text('2×'), findsOneWidget);
     await capture('speeds');

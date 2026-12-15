@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md#the-thaw) · [Material and property library](03c-library.md)
 
-**Design review · 14 December 2026.** The playable levels are unchanged. This is a proposed replacement sequence for 05–14. The studies use the current cave renderer. Only the Three Chimneys study has measured escapes. The other rooms describe intentions to test. New behaviour needs approval before implementation.
+**Design review · 14 December 2026.** This is the original proposal for 05–14. See the [current layouts and solutions](04-dungeons.md#the-thaw) for the playable revision. Four slots and the starting pocket in Three Chimneys are in play. The current room uses nearby iron in place of the lava shown here. The figures below describe the earlier simulation before the change in donor reach. The studies use the current cave renderer. Only the Three Chimneys study has measured escapes. The other rooms describe intentions to test. New behaviour needs approval before implementation.
 
 ![Three proposed rooms. A wet crossing beneath a long rock tongue, a gallery under a stone on sludge and three chimneys with Pip in the right shaft.](../concepts/pip/thaw-study.png)
 

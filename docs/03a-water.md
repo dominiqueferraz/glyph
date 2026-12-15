@@ -16,6 +16,12 @@ Released water mixes over half a second with the open cells beside and below it.
 
 In The Siphon each water cell receives glyph heat separately and exchanges warmth with its neighbours. Only the heat used to change phase removes water from the pool. The remaining volume spreads evenly along the connected, flat bed. A drop landing at one end raises all three cells by a third of its volume. Rock separates pools. Vapour under a low roof can condense there or rise through an open shaft beside it. At contact, the fraction of the support’s release heat delays condensation by up to a second. At 1/16 or more, heating balances cooling. For recently evaporated water, include the local radiant contribution from Pip. A dry bed retains sensible heat separately from vapour. Returning water reclaims a share of the bed heat in proportion to its volume. Beads cling for about 4.5 to 5 seconds before falling back unless they evaporate or lose their support.
 
+### When glass enters the pool
+
+The first splash sends a ripple across the pool. The glass adds no water. On each beat, check the sheet and drops against the current waterline. For each water cell in contact with the pane, transfer one eighth of the positive temperature difference, up to equilibrium or the remaining heat the cell can absorb. Several drops from one pane in one cell still draw one share. Dry beds and airborne drops exchange no heat.
+
+For example, a sheet carrying 32 heat lands in a full, cold cell. On the first beat it gives up 4 heat. The pool reaches boiling and its surface stays level. On the next beat the difference is 24, so the sheet gives up 3 more. Three sixteenths of the water rise as steam, leaving 25 heat in the glass and 4 in the pool. That steam follows the usual rules for cooling, condensing, returning and escaping.
+
 ## Follow one drop
 
 The rest of this chapter describes the wider water model for later trials. Use the section above for the playable rooms.

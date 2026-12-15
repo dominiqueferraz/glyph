@@ -6,6 +6,7 @@ part 'conduction.dart';
 part 'navigation.dart';
 part 'materials.dart';
 part 'phases.dart';
+part 'properties.dart';
 part 'suspension.dart';
 part 'stall.dart';
 
@@ -14,7 +15,12 @@ enum Property {
   liquid,
   meltable,
   hot,
-  wet;
+  wet,
+  spillable,
+  needsAttachment,
+  needsCeiling,
+  retainsLiquid,
+  supportsDeposits;
 
   static const heatTargets = [flammable, liquid, meltable, hot];
 }
@@ -45,12 +51,16 @@ class Body extends ThermalCell {
     this.hangs = false,
     this.poreCapacity = 0,
     this.meltsToWater = false,
+    this.supportsDeposits = false,
     this.missing = 0,
   }) : assert(heatLimit > warmup && warmup >= 0),
        assert(
          boundWater >= 0 &&
-             property != Property.wet &&
-             property != Property.hot,
+             const [
+               Property.flammable,
+               Property.liquid,
+               Property.meltable,
+             ].contains(property),
        ),
        assert(property != Property.flammable || batches > 0 && mass > 0),
        heatLimit = heatLimit * quanta,
@@ -58,7 +68,7 @@ class Body extends ThermalCell {
 
   Property property;
   final double flameShare, poreCapacity;
-  final bool meltsToWater;
+  final bool meltsToWater, supportsDeposits;
   // Missing liquid volume in latent-heat units. Unlike vaporised, this
   // includes empty troughs and water drawn into neighbouring pores.
   int missing;
@@ -115,7 +125,7 @@ class Body extends ThermalCell {
   bool get solid => switch (property) {
     Property.flammable => reacted < batches,
     Property.meltable => !full,
-    Property.liquid || Property.hot || Property.wet => false,
+    _ => false,
   };
   double get fraction => batches == 0 ? 1 : 1 - reacted / batches;
   double get energy => fraction * (chemicalHeat + received / quanta);
@@ -191,7 +201,19 @@ class Rule {
     this.action = HeatAction.give,
     this.source,
   }) : assert((action == HeatAction.transfer) == (source != null)),
-       assert(source != Property.wet);
+       assert(
+         source == null ||
+             source == Property.flammable ||
+             source == Property.liquid ||
+             source == Property.meltable ||
+             source == Property.hot,
+       ),
+       assert(
+         target == Property.flammable ||
+             target == Property.liquid ||
+             target == Property.meltable ||
+             target == Property.hot,
+       );
   final Property? source;
   final Property target;
   final Spell reach;
@@ -224,11 +246,13 @@ class Parcel {
 class Deposit {
   Deposit(this.column, this.row);
   final int column, row;
-  int grains = 0;
+  final _grains = <Parcel>[];
+  int get grains => _grains.length;
+  Parcel get firstGrain => _grains.first;
   double mass = 0, energy = 0;
 
   void absorb(Parcel grain) {
-    grains++;
+    _grains.add(grain);
     mass += grain.mass;
     energy += grain.energy;
     grain.deposit = this;
@@ -248,6 +272,7 @@ class HeatEngine {
     required this.program,
     this.sources = const [],
     this.checkSupports = false,
+    this.banks = const {},
   }) : walls = sources.any((s) => s.isLava)
            ? [
                for (final row in walls) [...row],
@@ -309,8 +334,10 @@ class HeatEngine {
   late final _cells = <ThermalCell>[...bodies, ...sources];
   late List<_Contact> _contacts = _thermalContacts(_cells);
   final bool checkSupports;
+  // Vertical rock faces between (x - 1, y) and (x, y).
+  final Map<(int, int), double> banks;
   late final _movable = bodies
-      .where((b) => b.hangs || checkSupports && b.property != Property.liquid)
+      .where((b) => checkSupports || hasProperty(b, Property.needsCeiling))
       .toList();
   late List<ThermalCell> _loose = _unsupported();
   late List<_Leg> _legs = _plan(this);
@@ -678,7 +705,9 @@ class HeatEngine {
             f.drain,
             f.caught,
             f.settled,
+            f.submergedAt != null,
             f.returned,
+            f.conducted,
           ),
         for (final f in flows)
           for (final d in f.rivulets)
@@ -711,6 +740,20 @@ class HeatEngine {
       _moveFluids();
       _flightSteps++;
       _burnFuel();
+      if (sceneStep % beat == 0) {
+        _snapshotBodies();
+        _conductSlag();
+      }
+    }
+  }
+
+  void _snapshotBodies() {
+    for (final flow in flows) {
+      flow._previousConducted = flow.conducted;
+    }
+    for (final body in bodies) {
+      body._previousReceived = body.received;
+      body._previousVaporised = body.vaporised;
     }
   }
 
@@ -722,6 +765,7 @@ class HeatEngine {
         _burn(b);
         opened |= b.passable;
         if (b.passable) {
+          _releaseAsh(b);
           _openBed(b);
         }
       }
@@ -749,16 +793,14 @@ class HeatEngine {
     if (step % beat == 0) {
       // A surface can lose heat by conduction and receive a glyph on
       // the same tick. Interpolate their net effect from one snapshot.
-      for (final body in bodies) {
-        body._previousReceived = body.received;
-        body._previousVaporised = body.vaporised;
-      }
+      _snapshotBodies();
       for (final source in sources) {
         source._previousRemaining = source.remaining;
       }
       final before = remaining;
       _wick();
       _conduct();
+      _conductSlag();
       _warmCondensate();
       _cast();
       tickCost = before - remaining;
@@ -826,6 +868,39 @@ class HeatEngine {
     );
   }
 
+  // An ice face can disappear between two physics steps. Return the
+  // original grains to motion, keeping their identities, heat and mass.
+  void _releaseAsh(ThermalCell support) {
+    if (deposits.isEmpty) return;
+    for (int x = support.column; x < support.column + support.width; x++) {
+      final pile = deposits.remove((x, support.row - 1));
+      if (pile == null) continue;
+      for (final p in pile._grains) {
+        p.deposit = null;
+        p.previousX = p.x = p.x.clamp(x + .03, x + .97);
+        p.previousY = p.y = support.top - .03;
+        p.vx = p.vy = 0;
+        particles.add(p);
+      }
+    }
+  }
+
+  bool _supportsDeposits(int column, int row) =>
+      row >= walls.length ||
+      row >= 0 &&
+          (walls[row][column] ||
+              bodies.any(
+                (b) =>
+                    hasProperty(b, Property.supportsDeposits) &&
+                    b.top == row &&
+                    column >= b.column &&
+                    column < b.column + b.width,
+              ));
+
+  bool depositSupported(Deposit pile) =>
+      !_supportsDeposits(pile.column, pile.row) &&
+      _supportsDeposits(pile.column, pile.row + 1);
+
   void _moveParcels() {
     particles.removeWhere((p) {
       p.previousX = p.x;
@@ -867,18 +942,24 @@ class HeatEngine {
           if (vx != 0) vx -= impulse * nx * p.mass;
         }
       }
-      // Fall onto the first ledge under the grain. Never move a grain
-      // sideways through a step in the wall when it enters the next row.
-      final row = walls[p.y.floor().clamp(1, walls.length - 1)];
-      final left = p.y < 1 ? x.floor() : row.indexOf(false);
-      final right = p.y < 1 ? x.ceil() : row.lastIndexOf(false) + 1;
-      if (left >= 0 && (p.x < left + .03 || p.x > right - .03)) {
+      // Resolve sideways contact in the grain's own corridor before
+      // testing the ledge below. Separate shafts can share a row.
+      final y0 = p.previousY.floor().clamp(0, walls.length - 1);
+      var left = p.previousX.floor().clamp(0, walls[y0].length - 1);
+      var right = left + 1;
+      while (left > 0 && !_supportsDeposits(left - 1, y0)) {
+        left--;
+      }
+      while (right < walls[y0].length && !_supportsDeposits(right, y0)) {
+        right++;
+      }
+      if (p.x < left + .03 || p.x > right - .03) {
         p.x = p.x.clamp(left + .03, right - .03);
         p.vx *= -.35;
       }
       final below = (p.y + .03).floor();
-      if (below >= walls.length || (below >= 1 && walls[below][p.x.floor()])) {
-        final column = p.x.floor();
+      final column = p.x.floor();
+      if (below >= 1 && _supportsDeposits(column, below)) {
         deposits
             .putIfAbsent((column, below - 1), () => Deposit(column, below - 1))
             .absorb(p);

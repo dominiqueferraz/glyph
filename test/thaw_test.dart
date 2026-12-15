@@ -26,6 +26,11 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
       a.exportedEnergy -
       a.contactHeat / quanta +
       a.wallHeat / quanta;
+  // The original pane records all the heat it absorbed. Remove the
+  // energy now counted in ice, water or steam, just as we remove the return to Pip.
+  for (final flow in a.flows) {
+    energy -= flow.conducted / quanta;
+  }
   var mass = a.exportedMass;
   for (final source in a.sources) {
     energy += source.remaining / quanta;
@@ -70,43 +75,88 @@ void main() {
       (2, 6, [melt, transfer(Property.liquid)]),
     ],
     Level.otherDiamond: [
-      (4, 5, [melt]),
-      (3, 5, [split]),
+      (4, 5, [melt, burn]),
+      (3, 5, [split, burn]),
     ],
     Level.foundry: [
       (3, 2, [burn, heatPane]),
       (3, 2, [heatFuel, melt]),
     ],
     Level.coldShoulder: [
-      (2, 5, [burn, heatFuel]),
-      (2, 5, [spread]),
+      (2, 5, [heatFuel, melt]),
+      (1, 6, [transfer(Property.flammable, Spell.nearby), melt]),
     ],
     Level.longFuse: [
-      (2, 5, [spread]),
-      (3, 5, [melt]),
+      (2, 5, [spread, heatPane, melt]),
+      (3, 4, [heatPane, melt]),
     ],
     Level.cistern: [
-      (4, 6, [burn]),
-      (4, 6, [spread, boil]),
+      (4, 6, [burn, melt]),
+      (4, 6, [spread, boil, melt]),
     ],
     Level.thirstyBanks: [
-      (2, 6, [burn]),
-      (2, 6, [boil, burn]),
+      (2, 6, [transfer(Property.liquid), burn]),
+      (2, 6, [boil, transfer(Property.liquid), burn]),
     ],
     Level.firebreak: [
-      (2, 5, [transfer(Property.flammable, Spell.nearby)]),
-      (3, 5, [heatPane]),
+      (2, 5, [transfer(Property.flammable, Spell.nearby), burn]),
+      (3, 5, [heatPane, burn]),
     ],
     Level.heatThief: [
-      (4, 6, [heatFuel]),
-      (4, 6, [burn, boil]),
+      (4, 6, [heatPane, melt]),
+      (4, 6, [melt, boil]),
     ],
     Level.threeChimneys: [
-      (2, 0, [melt]),
-      (0, 0, [spread]),
-      (4, 0, [split]),
+      (2, 0, [split, heatPane, melt, burn]),
+      (0, 0, [split, heatPane, melt, spread]),
+      (4, 0, [heatPane, heatPane, melt, burn]),
     ],
   };
+  test('ash settles on the ice, then falls again when the ice thaws', () {
+    final run = Attempt(Level.threeChimneys, [split, heatPane, melt, burn]);
+    final grains = [
+      for (var i = 0; i < 3; i++)
+        Parcel(
+          i,
+          4.25 + i * .12,
+          5.94,
+          0,
+          .6,
+          buoyant: false,
+          mass: .175,
+          energy: .15,
+        ),
+    ];
+    run.particles.addAll(grains);
+    for (var i = 0; i < 12; i++) {
+      run.advance();
+    }
+    final pile = run.deposits[(4, 5)]!;
+    final ice = run.bodies.singleWhere((b) => b.meltsToWater);
+    expect(run.hasProperty(ice, Property.supportsDeposits), isTrue);
+    expect(run.hasProperty(ice, Property.spillable), isFalse);
+    expect(pile.grains, 3);
+    expect(pile.energy, closeTo(.45, 1e-9));
+    expect(pile.mass, closeTo(.525, 1e-9));
+    expect(grains.every((p) => p.deposit == pile), isTrue);
+    while (run.step < 6 * HeatEngine.hz &&
+        run.outcome == null &&
+        run.deposits.containsKey((4, 5))) {
+      run.advance();
+    }
+    expect(run.waters.any((b) => b.meltsToWater), isTrue);
+    expect(run.hasProperty(ice, Property.supportsDeposits), isFalse);
+    expect(run.hasProperty(ice, Property.spillable), isTrue);
+    expect(run.hasProperty(ice, Property.needsAttachment), isFalse);
+    expect(run.particles, containsAll(grains));
+    expect(grains.every((p) => p.deposit == null), isTrue);
+    for (var i = 0; i < HeatEngine.hz; i++) {
+      run.advance();
+    }
+    expect(run.deposits[(4, 6)]!.mass, closeTo(pile.mass, 1e-9));
+    expect(run.deposits[(4, 6)]!.energy, closeTo(pile.energy, 1e-9));
+  });
+
   for (final level in routes.keys) {
     test('${level.title} has no automatic escape', () {
       final run = Attempt(level);
@@ -118,22 +168,26 @@ void main() {
     });
     for (final (index, (x, y, program)) in routes[level]!.indexed) {
       test('${level.title} via ${program.map((g) => g.label).join(", ")}', () {
-        final run = Attempt(level, [
-          ...program,
-          if (program.length < level.slotCount) const Inscription.empty(),
-        ]);
+        final run = Attempt(level, program);
         final (energy, mass) = totals(run);
         final path = <(int, int)>{};
         final donors = <ThermalCell>{};
         final used = <Rule>{};
         var liquidCasts = 0;
-        while (run.outcome == null && run.step < 25 * HeatEngine.hz) {
+        while (run.outcome == null && run.step < 30 * HeatEngine.hz) {
           run.advance();
-          if (level == Level.threeChimneys && run.step <= HeatEngine.beat * 3) {
-            expect((run.x, run.y), (2.5, 6.5));
-          }
           path.add((run.x.floor(), run.y.floor()));
           if (run.step % HeatEngine.beat != 0) continue;
+          expect(
+            run.spillRisks,
+            isEmpty,
+            reason: 'uncontained liquid at step ${run.step}',
+          );
+          expect(
+            run.deposits.values.every(run.depositSupported),
+            isTrue,
+            reason: 'ash at ${run.deposits.keys} on step ${run.step}',
+          );
           if (run.donor case final source?) donors.add(source);
           if (run.active case final rule?) used.add(rule);
           if (run.active?.target == Property.liquid) liquidCasts++;
@@ -155,33 +209,54 @@ void main() {
         switch (level) {
           case Level.frozenSill:
             expect(run.waters, hasLength(3));
-            expect(run.heat, index == 0 ? lessThan(30) : greaterThan(45));
+            expect(run.heat, index == 0 ? lessThan(30) : greaterThan(34));
           case Level.coldShoulder:
             if (index == 0) expect(donors.any(run.sources.contains), isTrue);
-          case Level.otherDiamond || Level.threeChimneys:
-            final pane = run.panes.single;
-            expect(pane.full, index == 0);
-            if (level == Level.threeChimneys) {
-              expect(run.x.floor(), x);
-              expect(run.fuel.single.solid, index != 1);
-              expect(run.bodies.singleWhere((b) => b.hangs).solid, index != 1);
-              for (var row = 0; row < 6; row++) {
-                expect(path, contains((x, row)));
+          case Level.threeChimneys:
+            expect(run.x.floor(), x);
+            if (x == 4) {
+              run.advanceFlightTo(HeatEngine.hz);
+              expect(run.deposits[(4, 6)]?.grains, greaterThan(1));
+              expect(run.deposits.containsKey((4, 5)), isFalse);
+              expect(run.deposits.values.every(run.depositSupported), isTrue);
+              final slag = run.flows.single;
+              expect(slag.toIce, 8 * quanta);
+              expect(slag.toWater, greaterThan(0));
+              expect(slag.heat + slag.conducted + slag.returned, 32 * quanta);
+              expect(slag.rivulets, hasLength(4));
+              for (final d in slag.rivulets) {
+                expect(d.submergedAt, isNotNull);
+                expect(d.y + d.radius, closeTo(7, 1e-8));
               }
             }
+            expect(run.panes.where((p) => p.full).single.column, x);
+            expect(run.bodies.singleWhere((b) => b.hangs).solid, x != 0);
+            expect(
+              run.waters.singleWhere((b) => b.meltsToWater).fusionHeat,
+              8 * quanta,
+            );
+            for (var row = 0; row < 6; row++) {
+              expect(path, contains((x, row)));
+            }
+          case Level.otherDiamond:
+            expect(run.panes.single.full, index == 0);
             expect(
               run.waters.any((b) => b.fusionHeat > 0),
-              program.single == split,
+              program.first == split,
             );
           case Level.longFuse || Level.firebreak:
-            expect(run.fuel.single.passable, index == 0);
+            expect(
+              run.fuel.singleWhere((b) => b.initialRow == 5).passable,
+              index == 0,
+            );
             if (level == Level.firebreak) {
               final link = run.bodies.singleWhere((b) => b.poreCapacity > 0);
               expect(link.boundWater, index == 0 ? 0 : .4);
             }
           case Level.thirstyBanks:
             expect(run.bodies.any((b) => b.boundWater > 0), isTrue);
-            expect(liquidCasts > 0, index == 1);
+            expect(liquidCasts, greaterThan(0));
+            expect(run.heat, index == 0 ? greaterThan(20) : lessThan(15));
           case Level.cistern || Level.heatThief:
             expect(run.waters.length, index == 0 ? 5 : 6);
             expect(liquidCasts > 0, index == 1);

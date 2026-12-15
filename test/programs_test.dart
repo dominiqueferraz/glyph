@@ -26,11 +26,12 @@ void main() {
     Level.firstLight,
     Level.siphon,
   ]) {
-    test('all programs in ${level.title} preserve the escape routes', () {
+    test('opening programs in ${level.title} preserve the escape routes', () {
       int escapes = 0, extinguished = 0;
       for (final first in choices) {
-        for (final second in level.slotCount == 1 ? choices.take(1) : choices) {
-          final marks = [first, if (level.slotCount == 2) second];
+        for (final second
+            in level == Level.siphon ? choices : choices.take(1)) {
+          final marks = [first, if (level == Level.siphon) second];
           final run = Attempt(level, marks);
           final description = marks.map((m) => m.label).join(' / ');
           var everCast = false;

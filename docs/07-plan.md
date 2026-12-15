@@ -41,7 +41,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 **Trial entry** — [05 Last Spark](04-dungeons.md#05--last-spark). Keep rooms 01–04 available.
 
 1. Add a finite geothermal reservoir with an exposed hot face. Use the existing Take action and Hot property to test local reach and core capacity.
-2. Reuse the two slots and cyclic scan from The Siphon. Make the next cursor visible. Permit swapping, removing and restoring a rule. Surface the most recent skip reason.
+2. Reuse the four slots and cyclic scan from The Siphon. Make the next cursor visible. Permit swapping, removing and restoring a rule. Surface the most recent skip reason.
 3. Extend pause-to-edit and debug stepping to support replay from the beginning with timed edits. Show when a change is pending and when it takes effect.
 4. Set up the simultaneous-match encounter. Show Pip trying to advance during both successful and failed scans.
 

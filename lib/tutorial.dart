@@ -4,6 +4,8 @@ import 'shaft.dart';
 typedef Prompt = ({String title, String detail});
 
 extension Lesson on Level {
+  bool get guided => example(null) != null;
+
   // Suggestions only. No part of the example goes into either editor.
   Rule? example(Property? otherTarget) => switch (this) {
     Level.kindling => const Rule(Property.flammable, Spell.ahead),
@@ -33,25 +35,14 @@ extension Lesson on Level {
       Level.thinGlass => 'Melt the glass to clear Pip’s path.',
       Level.firstLight => 'Pip has 10 heat. Timber needs 12.',
       Level.siphon => 'Lower the water, then melt the glass.',
-      Level.frozenSill => 'Switch from Meltable to Liquid.',
-      Level.otherDiamond => 'Change reach to choose a path.',
-      Level.foundry => 'Use Hot to draw from nearby iron.',
-      Level.coldShoulder => 'Touching cells share their heat.',
-      Level.longFuse => 'Heat the rope to light the timber.',
-      Level.cistern => 'Burning its support can flood the path.',
-      Level.thirstyBanks => 'As moss fills, the water level falls.',
-      Level.firebreak => 'Heat dries the moss before it lights.',
-      Level.heatThief => 'Drawing heat from iron slows the thaw.',
-      Level.threeChimneys => 'Reach decides which cells get heat.',
+      _ => throw StateError('No introduction for $title'),
     };
     return (
-      title:
-          hint ??
-          switch (this) {
-            Level.firstLight => 'Use the heat in lava',
-            Level.siphon => 'Combine two glyphs',
-            _ => 'Add a glyph',
-          },
+      title: switch (this) {
+        Level.firstLight => 'Use the heat in lava',
+        Level.siphon => 'Combine two glyphs',
+        _ => 'Add a glyph',
+      },
       detail: detail,
     );
   }
@@ -64,7 +55,7 @@ extension GlyphLesson on Rule {
       Property.liquid => 'liquid',
       Property.meltable => 'meltable material',
       Property.hot => 'hot material',
-      Property.wet => throw StateError('Wet is not a target'),
+      _ => throw StateError('Invalid heat target'),
     };
     final title = switch (action) {
       HeatAction.give => 'Pip gives heat to $material',
@@ -84,7 +75,7 @@ extension GlyphLesson on Rule {
 extension RunLesson on Attempt {
   Prompt get ready {
     if (marks.every((m) => m.isEmpty)) return level.introduction;
-    if (marks.any((m) => m.parts == null)) {
+    if (marks.any((m) => !m.isEmpty && m.parts == null)) {
       return (
         title: 'Check the drawing',
         detail: 'Use one action, a target and a reach.',
@@ -93,7 +84,7 @@ extension RunLesson on Attempt {
     if (program.length > 1) {
       return (
         title: 'One glyph acts per beat',
-        detail: 'The next beat starts with the other glyph.',
+        detail: 'The next beat starts at the next glyph.',
       );
     }
     if (level == Level.siphon) {
@@ -152,6 +143,12 @@ extension RunLesson on Attempt {
         detail: 'Pip rises again as the glass drains.',
       );
     }
+    if (level == Level.siphon && flows.any((f) => f.toWater > 0)) {
+      return (
+        title: 'Hot slag warms the water',
+        detail: 'As the glass cools, water can turn to steam.',
+      );
+    }
     if (level == Level.kindling && fuel.single.lit) {
       return (
         title: 'Three pulses lit the timber',
@@ -161,7 +158,7 @@ extension RunLesson on Attempt {
     if (level == Level.thinGlass && panes.single.full) {
       return (
         title: 'The glass falls at 32 heat',
-        detail: 'Pip stops giving heat as the path opens.',
+        detail: 'The falling glass stays hot enough to melt ice.',
       );
     }
     if (level == Level.firstLight && fuel.any((b) => b.lit)) {
@@ -183,7 +180,7 @@ extension RunLesson on Attempt {
   Prompt get pulseLesson {
     final rule = active!;
     final slot = instructions.indexOf(rule) + 1;
-    final prefix = marks.length > 1 ? 'Glyph $slot · ' : '';
+    final prefix = program.length > 1 ? 'Glyph $slot · ' : '';
     final first = transfers.keys.first;
     final split = transfers.length > 1;
     final cells = split

@@ -126,7 +126,7 @@ class _RoomState extends State<Room>
   void advance() {
     a.advance();
     if (a.step % HeatEngine.beat == 0 && a.active != null) {
-      lastPulse = a.pulseLesson;
+      if (a.level.guided) lastPulse = a.pulseLesson;
       lastPulseStep = a.step;
       final reduced = MediaQuery.disableAnimationsOf(context);
       flash.duration = Duration(
@@ -338,9 +338,12 @@ class _RoomState extends State<Room>
     child: InkWell(
       onTap: widget.settings.debug ? () => inspectMeter(label, detail) : null,
       child: SizedBox(
-        width: 50,
+        width: 44,
         height: 52,
-        child: Center(child: ExcludeSemantics(child: icon)),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: ExcludeSemantics(child: icon),
+        ),
       ),
     ),
   );
@@ -426,11 +429,12 @@ class _RoomState extends State<Room>
             pulse(
               heat,
               FittedBox(
+                fit: BoxFit.scaleDown,
                 child: Row(
                   children: [
                     const Icon(
                       Icons.local_fire_department_rounded,
-                      size: 22,
+                      size: 20,
                       color: amber,
                     ),
                     Text(
@@ -460,9 +464,9 @@ class _RoomState extends State<Room>
               children: [
                 for (var i = 0; i < 3; i++)
                   SizedBox(
-                    width: 11,
+                    width: 10,
                     child: OverflowBox(
-                      maxWidth: 24,
+                      maxWidth: 22,
                       child: TweenAnimationBuilder<double>(
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
@@ -473,7 +477,7 @@ class _RoomState extends State<Room>
                           offset: Offset(1.5 * t, 0),
                           child: Icon(
                             Icons.chevron_right_rounded,
-                            size: 24,
+                            size: 22,
                             color: Color.lerp(
                               const Color(0xff806f65),
                               amber,
@@ -495,8 +499,8 @@ class _RoomState extends State<Room>
               children: [
                 for (var i = 0; i < 3; i++)
                   Container(
-                    width: 10,
-                    height: 10,
+                    width: 9,
+                    height: 9,
                     margin: const EdgeInsets.all(1.5),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -520,7 +524,9 @@ class _RoomState extends State<Room>
     child: InkWell(
       onTap: () => edit(index),
       child: SizedBox(
-        width: a.marks.length == 1 ? ControlBand.slotWidth(context) : 52,
+        width: a.marks.length == 1
+            ? ControlBand.slotWidth(context)
+            : ControlBand.cellWidth(context),
         height: 66,
         child: ExcludeSemantics(
           child: Column(
@@ -577,6 +583,7 @@ class _RoomState extends State<Room>
   );
 
   Prompt? get guidance {
+    if (!a.level.guided) return null;
     if (editing != null || selected != null || a.outcome != null) return null;
     if (a.step == 0 && !playing) return a.ready;
     if (a.active != null) return lastPulse ?? a.pulseLesson;
@@ -589,6 +596,9 @@ class _RoomState extends State<Room>
   }
 
   Widget footer() {
+    final width = a.marks.length == 1 ? 48.0 : ControlBand.cellWidth(context);
+    Widget control(Widget child) =>
+        SizedBox.square(dimension: width, child: child);
     final active = a.transfers.isNotEmpty && (a.outcome == null || finishing);
     final status = a.outcome == Outcome.escaped
         ? 'Pip escaped.'
@@ -612,25 +622,18 @@ class _RoomState extends State<Room>
           ),
           Align(
             alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ActionButton('Retry', Icons.replay_rounded, reset),
-                ActionButton('Settings', Icons.settings_outlined, openSettings),
-              ],
+            child: control(
+              ActionButton('Settings', Icons.settings_outlined, openSettings),
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (index, mark) in a.marks.indexed)
-                glyphSlot(
-                  index,
-                  mark,
-                  active && a.active == a.instructions[index],
-                ),
-            ],
-          ),
+          ControlBand.glyphStrip(context, a.marks.length, [
+            for (final (index, mark) in a.marks.indexed)
+              glyphSlot(
+                index,
+                mark,
+                active && a.active == a.instructions[index],
+              ),
+          ]),
           Align(
             alignment: Alignment.centerRight,
             child: Row(
@@ -643,7 +646,7 @@ class _RoomState extends State<Room>
                   child: InkWell(
                     onTap: () => setState(() => speed = speed.next),
                     child: SizedBox.square(
-                      dimension: 48,
+                      dimension: width,
                       child: Center(
                         child: ExcludeSemantics(
                           child: FittedBox(
@@ -661,11 +664,17 @@ class _RoomState extends State<Room>
                     ),
                   ),
                 ),
-                ActionButton(
-                  action,
-                  playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                  toggle,
-                  primary: true,
+                control(
+                  Semantics(
+                    onLongPressHint: 'Restart with the same glyphs',
+                    child: ActionButton(
+                      action,
+                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      toggle,
+                      onLongPress: reset,
+                      primary: true,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -677,9 +686,7 @@ class _RoomState extends State<Room>
 
   Widget board(Widget chamber) {
     final prompt = guidance;
-    // Float over the rock below the board, or the sky in taller rooms.
-    // The chamber always receives the full space between the two bands.
-    final above = a.grid.length == 8 && a.y >= .5;
+    // The centred chamber leaves a strip of rock below the playable cells.
     final inset = ControlBand.inset(context);
     return Stack(
       fit: StackFit.expand,
@@ -687,8 +694,7 @@ class _RoomState extends State<Room>
         chamber,
         if (prompt != null)
           Positioned(
-            top: above ? 6 : null,
-            bottom: above ? null : 10,
+            bottom: 10,
             left: inset,
             right: inset,
             child: Center(
@@ -706,6 +712,7 @@ class _RoomState extends State<Room>
   Widget build(BuildContext context) {
     final inspected = switch (selected) {
       Parcel(:final deposit?) => deposit,
+      Deposit pile => pile.firstGrain.deposit ?? pile.firstGrain,
       _ => selected,
     };
     return PopScope(
@@ -809,9 +816,11 @@ class _RoomState extends State<Room>
                           child: Editor(
                             original: a.marks[editing!],
                             level: a.level,
-                            otherTarget: a.marks.length == 2
-                                ? a.marks[1 - editing!].parts?.target
-                                : null,
+                            otherTarget: a.marks.indexed
+                                .where((entry) => entry.$1 != editing)
+                                .map((entry) => entry.$2.parts?.target)
+                                .nonNulls
+                                .firstOrNull,
                             index: editing!,
                             count: a.marks.length,
                             restarting: a.step > 0,

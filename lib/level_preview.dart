@@ -25,8 +25,7 @@ class _Miniature extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        final size = Size(box.maxWidth, box.maxHeight * .85);
-        final view = ChamberView(size, level.grid.first.length);
+        final view = ChamberView.preview(box.biggest, level.grid.first.length);
         final cave = _caves.putIfAbsent(level, () => Cavern.forLevel(level));
         return Stack(
           fit: StackFit.expand,
@@ -39,12 +38,7 @@ class _Miniature extends StatelessWidget {
                     rect: Rect.fromCenter(
                       center: view
                           .position(x + .5, y + .5)
-                          .translate(
-                            0,
-                            box.maxHeight -
-                                size.height +
-                                (row[x] == 's' ? view.cell / 3 : 0),
-                          ),
+                          .translate(0, row[x] == 's' ? view.cell / 3 : 0),
                       width: view.cell,
                       height: row[x] == 's' ? view.cell / 3 : view.cell,
                     ),
@@ -77,7 +71,6 @@ class _Landscape extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = paper);
     canvas.save();
-    canvas.translate(0, size.height - view.centre.dy);
     view.transform(canvas);
     // Leave room for the hills above the chamber's mouth.
     final sun = cave.sunlight.translate(0, -172);
@@ -113,5 +106,5 @@ class _Landscape extends CustomPainter {
   bool shouldRepaint(_Landscape old) =>
       old.cave != cave ||
       old.view.scale != view.scale ||
-      old.view.centre != view.centre;
+      old.view.origin != view.origin;
 }

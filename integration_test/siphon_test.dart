@@ -125,6 +125,15 @@ void main() {
     final neighbour = run().panes.first;
     final initial = neighbour.received;
     expect(initial, lessThan(neighbour.warmup));
+    await until(2630);
+    expect(run().flows.single.toWater, greaterThan(0));
+    expect(
+      run().mist.any(
+        (p) => p.parent == run().waters.last && p.phase == Phase.vapour,
+      ),
+      isTrue,
+    );
+    await capture('slag-steam');
     await until(3001);
     expect(neighbour.received, initial);
     expect(neighbour.softnessAt(1), 0);
@@ -151,7 +160,7 @@ void main() {
     expect(run().panes.every((pane) => pane.full), isTrue);
     await tap(find.text('Levels'));
     await tap(find.text(Level.firstLight.title));
-    await tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     for (final label in [
       'Assemble',
       'Action',

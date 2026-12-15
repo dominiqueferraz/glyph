@@ -16,12 +16,23 @@ void main() {
                   target: target,
                   reach: reach,
                 )),
-                if (level.slotCount == 2) const Inscription.empty(),
               ]);
               while (a.outcome == null && a.step < HeatEngine.hz * 90) {
                 a.advance();
+                if (a.step % HeatEngine.beat == 0) {
+                  expect(
+                    a.spillRisks,
+                    isEmpty,
+                    reason: '${a.marks.first.label} at ${a.step}',
+                  );
+                }
               }
               expect(a.outcome, isNotNull, reason: a.marks.first.label);
+              expect(
+                a.outcome,
+                isNot(Outcome.escaped),
+                reason: a.marks.first.label,
+              );
             }
           }
         }

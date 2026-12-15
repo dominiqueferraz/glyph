@@ -219,7 +219,7 @@ void main() {
       final first = level.example(null)!;
       final second = level.example(first.target)!;
       final run = Attempt(level, [
-        if (level.slotCount == 2)
+        if (level == Level.siphon)
           Inscription.assembled((
             action: second.action,
             source: null,

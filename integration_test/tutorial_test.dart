@@ -148,7 +148,9 @@ void main() {
         await tap(find.text(level.title));
         expect(find.byType(CompletionMark), findsOneWidget);
         await capture('completed-room');
-        await tap(find.byTooltip('Retry'));
+        expect(find.byTooltip('Retry'), findsNothing);
+        await tester.longPress(find.byTooltip('Release Pip'));
+        await tester.pumpAndSettle();
         expect(find.byType(CompletionMark), findsOneWidget);
         await tap(find.text(level.title));
       }

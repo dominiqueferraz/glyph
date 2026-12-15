@@ -320,6 +320,238 @@ void main() {
     expect(vapour.first.latent, greaterThan(vapour.last.latent));
   });
 
+  group('slag in water', () {
+    late Body pool;
+    late Flow slag;
+    late HeatEngine run;
+    setUp(() {
+      final pane = Body(
+        0,
+        0,
+        property: Property.meltable,
+        heatLimit: 32,
+        warmup: 24,
+        mass: 3,
+      )..received = 32 * quanta;
+      pool = Body(0, 3, property: Property.liquid, heatLimit: 20, warmup: 4);
+      run = scene([pane, pool], []);
+      slag = Flow(pane)..liquid = 1;
+      run.flows.add(slag);
+    });
+
+    test('a falling sheet splashes once, warms the pool, then boils it', () {
+      beat(run);
+      expect(pool.heat, 0);
+      expect(run.impacts, isEmpty);
+      while (slag.submergedAt == null &&
+          run.step < 2 * HeatEngine.hz &&
+          run.outcome == null) {
+        run.advance();
+      }
+      expect(run.impacts.single.step, slag.submergedAt);
+      expect(run.impacts.single.volume, 0);
+      if (slag.toWater == 0) beat(run);
+      expect(slag.toWater, 4 * quanta);
+      expect(pool.heat, slag.toWater);
+      expect(pool.gap, 0);
+      expect(slag.warmthAt(0), 1);
+      expect(slag.warmthAt(1), 28 / 32);
+      expect(run.mist, isEmpty);
+      beat(run);
+      expect(run.impacts, hasLength(1));
+      expect(slag.heat, 25 * quanta);
+      expect(pool.vaporised, 3 * quanta);
+      expect(pool.gap, 3 / 16);
+      expect(run.mist.every((p) => p.phase == Phase.vapour), isTrue);
+      expect(run.mist.fold<double>(0, (n, p) => n + p.mass), pool.gap);
+      expect(slag.heat + pool.heat + pool.vaporised, 32 * quanta);
+      expect(run.remaining, 24 * quanta);
+    });
+
+    test('two drops only pay once and cannot overdraw a shallow pool', () {
+      pool
+        ..missing = 15 * quanta
+        ..received = 4 * quanta;
+      slag
+        ..caughtAt = 0
+        ..drain = 1
+        ..settledAt = 0
+        ..y = 3.85;
+      for (final x in [.25, .75]) {
+        slag.rivulets.add(Runoff(x, 3.9, 0, .1));
+      }
+      beat(run);
+      expect(run.impacts, hasLength(2));
+      expect(slag.toWater, quanta);
+      expect(pool.bedHeat, 4 * quanta);
+      expect(pool.gap, 1);
+      expect(run.mist.single.mass, 1 / 16);
+      beat(run);
+      expect(slag.toWater, quanta);
+      expect(slag.touchesWater(pool), isFalse);
+    });
+
+    test('cool slag only warms the pool, even during the exit flight', () {
+      slag
+        ..returned = 26 * quanta
+        ..settledAt = 0
+        ..y = 3.85;
+      run.outcome = Outcome.escaped;
+      run.advanceFlightTo(120 * HeatEngine.beat);
+      expect((pool.heat - slag.heat).abs(), lessThanOrEqualTo(1));
+      expect(pool.heat + slag.heat, 6 * quanta);
+      expect(pool.heat, slag.toWater);
+      expect(pool.vaporised, 0);
+      expect(run.mist, isEmpty);
+      expect(run.remaining, 24 * quanta);
+    });
+
+    test('a splash is not evidence of current contact', () {
+      pool.missing = 12 * quanta;
+      slag
+        ..caughtAt = 0
+        ..drain = 1
+        ..settledAt = 0
+        ..y = 3.85;
+      slag.rivulets.add(Runoff(.5, 3.1, 0, .1)..submergedAt = 0);
+      beat(run);
+      expect(pool.heat, 0);
+      expect(slag.toWater, 0);
+      expect(slag.touchesWater(pool), isFalse);
+    });
+  });
+
+  for (final level in [Level.heatThief, Level.threeChimneys]) {
+    test('cooling slag cannot defer an impossible gate in ${level.title}', () {
+      final run = Attempt(level, [
+        mark(HeatAction.give, Property.meltable, reach: Spell.ahead),
+      ]);
+      while (run.step < 15 * HeatEngine.hz && run.outcome == null) {
+        run.advance();
+      }
+      expect(run.outcome, Outcome.stalled);
+      expect(run.flows.single.toWater, greaterThan(0));
+    });
+  }
+
+  test(
+    'a transfer with no remaining target cannot keep a cooling pool active',
+    () {
+      final run = Attempt(Level.heatThief, [
+        mark(HeatAction.give, Property.meltable, reach: Spell.ahead),
+        mark(HeatAction.transfer, Property.flammable, source: Property.hot),
+      ]);
+      while (run.step < 15 * HeatEngine.hz && run.outcome == null) {
+        run.advance();
+      }
+      expect(run.outcome, Outcome.stalled);
+      expect(run.flows.single.toWater, greaterThan(0));
+    },
+  );
+
+  group('hot slag on ice', () {
+    late Body pane, ice;
+    late Flow slag;
+    late HeatEngine run;
+    setUp(() {
+      pane = Body(
+        0,
+        0,
+        property: Property.meltable,
+        heatLimit: 32,
+        warmup: 24,
+        mass: 3,
+      )..received = 32 * quanta;
+      ice = Body(
+        0,
+        3,
+        property: Property.meltable,
+        heatLimit: 8,
+        meltsToWater: true,
+        supportsDeposits: true,
+      );
+      run = scene([pane, ice], []);
+      slag = Flow(pane)..liquid = 1;
+      run.flows.add(slag);
+    });
+
+    test('a detached pane conducts at the landing face and releases ash', () {
+      final grain = Parcel(1, .3, 2.94, 0, .6, buoyant: false, mass: .1);
+      run.particles.add(grain);
+      beat(run);
+      expect(ice.heat, 0);
+      expect(slag.conducted, 0);
+      expect(grain.deposit, same(run.deposits[(0, 2)]));
+      while (!slag.settled &&
+          run.step < 2 * HeatEngine.hz &&
+          run.outcome == null) {
+        run.advance();
+      }
+      expect(slag.restsOn(ice), isTrue);
+      for (var i = 0; i < 3 && ice.solid; i++) {
+        beat(run);
+      }
+      expect(ice.property, Property.liquid);
+      expect(slag.conducted, 8 * quanta);
+      expect(ice.fusionHeat, slag.conducted);
+      expect(slag.heat, 24 * quanta);
+      expect(grain.deposit, isNull);
+      expect(run.particles, contains(grain));
+      run.advance();
+      expect(slag.settled, isFalse);
+    });
+
+    test('several drops on one face share one transfer and heat reserve', () {
+      slag
+        ..caughtAt = 0
+        ..drain = 1
+        ..returned = 4 * quanta;
+      for (final x in [.3, .7]) {
+        slag.rivulets.add(Runoff(x, 2.9, 0, .1));
+      }
+      expect(run.hasProperty(slag, Property.hot), isTrue);
+      expect(run.hasProperty(slag.rivulets.first, Property.hot), isTrue);
+      beat(run);
+      expect(ice.received, 28 * quanta ~/ 8);
+      expect(slag.conducted, ice.received);
+      expect(slag.returned + slag.heat + ice.received, pane.received);
+      expect(run.heat, 24);
+    });
+
+    test('cold glass and drops in a different column cannot thaw ice', () {
+      slag
+        ..caughtAt = 0
+        ..drain = 1
+        ..settledAt = 0
+        ..y = 2.85;
+      slag.rivulets.add(Runoff(1.5, 2.9, 0, .1));
+      beat(run);
+      expect(ice.heat, 0);
+      slag
+        ..returned = pane.received
+        ..rivulets.add(Runoff(.5, 2.9, 0, .1));
+      expect(run.hasProperty(slag, Property.hot), isFalse);
+      beat(run);
+      expect(ice.heat, 0);
+      expect(slag.conducted, 0);
+    });
+
+    test(
+      'ice can finish thawing during the exit flight without charging Pip',
+      () {
+        slag
+          ..settledAt = 0
+          ..y = 2.85;
+        run.outcome = Outcome.escaped;
+        run.advanceFlightTo(3 * HeatEngine.beat);
+        expect(ice.property, Property.liquid);
+        expect(slag.conducted, 8 * quanta);
+        expect(run.remaining, 24 * quanta);
+        expect(run.step, 0);
+      },
+    );
+  });
+
   test('runoff should finish before the scene freezes', () {
     final pane = Body(2, 0, property: Property.meltable, heatLimit: 32, mass: 3)
       ..received = 32 * quanta;

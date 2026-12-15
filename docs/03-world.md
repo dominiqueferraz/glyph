@@ -41,13 +41,37 @@ Pip’s sprite and inspection target share a centre. When crossing a pool the fl
 
 ## Support and falling
 
+### Physical properties
+
+The engine [queries physical properties](../lib/properties.dart) from the current state. Only Flammable, Liquid, Meltable and Hot are available as glyph targets. Wet and the physical properties below can coexist with them. A cell can lose one property and gain another during the same beat.
+
+| Property | Where it applies | What the engine checks |
+|---|---|---|
+| Needs attachment | Intact rigid material, rope, moss and fixed iron | A solid joint leads to rock or the boundary. Rigid neighbours can share a support. Fixed iron needs a direct rock face. |
+| Needs ceiling | Intact rope | A chain of adjoining rope cells reaches an overhead anchor. A side wall or diagonal contact cannot hold a strand. |
+| Retains liquid | Solid timber, panes, ice and fixed iron | A closed side can form the end of a pool. Rope and low porous moss leave an opening. Stone and the outer boundary also close a side. |
+| Spillable | Lava, water, liquid condensate and mobile molten glass | A reservoir needs a bed and both ends closed up to its surface. Mobile drops and runoff use their own motion checks. |
+| Supports deposits | Intact ice, iron and the top of a lava column | Ash and drained glass land on the first supporting face, including stone. A deposit occupies the open cell immediately above it. |
+
+When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. It acquires Spillable and Liquid while water remains. The old support releases its ash on that step. A dry bed retains no free water. A film can still make a rigid surface Wet.
+
+**Spillable** describes lava, free water including thawed ice, liquid condensate and mobile molten glass. It is a physical property in the inspector. It adds no heat target. Dry beds, frozen ice, water held inside fibres and vapour have no free liquid to spill.
+
+Every pool needs a bed and two closed ends. The [container layout](../lib/containment.dart) uses the cave boundary, solid banks and adjacent cells of the same reservoir. It builds stone only at exposed ends, rooted in the floor or in the wall below. A shallow trough has a lower rim sized for the water that can reach it after thawing. The simulation and artwork share those faces. The engine reports the row, column and open side of an uncontained liquid. The room rejects an unsafe starting layout. A burned bank can open the next supported square to the pool.
+
+**Hot slag melts ice on contact.** The falling pane and its runoff share one heat reserve. Once a sheet or a drop rests on an ice face, the slag transfers one eighth of the heat difference per beat, capped at the remaining cost of fusion. Several drops on the same face count as one contact. Heat returned to Pip and heat given to ice both reduce the reserve. A cold drop or glass passing above the ice contributes nothing.
+
+**Hot slag heats water.** A sheet or its drops can give up more heat once they enter the pool, including water that just thawed. The slag loses exactly what the water gains. A cold water cell needs 4 heat before it boils. Each additional unit can turn one sixteenth of a cell into steam. A cooler sheet may only warm the pool. The inspector shows how much heat went to Pip, ice and water.
+
+**Ash rests on intact ice.** Falling grains collect in the square above its top face. If the ice moves or thaws, the same grains drop to the next support with their remaining mass and energy. Low moss has a stone rim on the water side. The fibres still wick water through the base.
+
 **Lava flows down without a bed.** Check the square directly underneath each lava cell. A ceiling, side wall or diagonal contact cannot hold it up. In a stack, the lowest cell needs a bed. If the bed burns away or melts and leaves open space, the entire column descends, lowest cell first. A ledge can catch one column while its neighbour continues to fall.
 
 Each cell keeps its heat and identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is visible inside Pip’s 3×3. Iron remains fixed. The current model moves lava vertically in whole cell volumes and keeps separate columns independent.
 
-Rock must connect to the surrounding cave. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, it falls until something catches it. Pip can move out from underneath it. The piece keeps its mass and heat as it falls. At its new position it can block a path and exchange heat with new neighbours.
+Rock must connect to the surrounding cave. A socket in the ceiling grips the top of each anchored rope. Smaller stone tabs overlap the supported edges of panes and other rigid cells. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, it falls until something catches it. Pip can move out from underneath it. The piece keeps its mass and heat as it falls. At its new position it can block a path and exchange heat with new neighbours.
 
-In Three Chimneys two ribs of rock descend from the roof. The left rib anchors the rope and both ribs hold the glass. Each shaft leads to its own opening at the top. Fire can travel from the rope to the timber without releasing the glass. The three entrances share a starting chamber, so a Nearby cast can reach both ice and glass.
+In Three Chimneys two ribs of rock descend from the roof. The left rib anchors the rope and both ribs hold the glass. Each shaft leads to its own opening at the top. Fire can travel from the rope to the timber without releasing the glass. Pip starts in the right chimney. The iron at the lower end of the right rib is within reach on the approach to the ice. Thawing the ice connects the three chimneys across a shallow bed. The left fuse only comes within reach after Pip crosses that bed.
 
 ## Finding the exit
 
@@ -86,7 +110,7 @@ Store quantities on each instance. A material definition supplies the initial co
 | Air and vapour | Mass, temperature, velocity, available space | A rising plume can carry energy and momentum out of a passage. |
 | Pip and cargo | Core energy, payload mass, payload energy, velocity | A chilled Pip can still carry a warm drop. Those are separate stores. |
 
-Free water is wet and liquid. Bound moisture makes its host wet without turning it into a liquid target. A hot liquid might be molten glass. A brittle pane can be transparent and still block transfers. In the playable rooms, Hot means an in-place material cell with positive usable heat. A warmed pane can therefore be Hot, Wet and Meltable together. Inspectors and glyphs must use the same test.
+Free water is wet and liquid. Bound moisture makes its host wet without turning it into a liquid target. A hot liquid might be molten glass. A brittle pane can be transparent and still block transfers. A warmed pane can be Hot, Wet and Meltable together. Released slag remains Hot while it carries heat. Only material cells still in place can supply a glyph.
 
 Use the [existing state artwork](../concepts/sprites/states.json) as a visual vocabulary. The presence of a rusted iron sprite, for example, does not introduce corrosion into the planned rooms.
 

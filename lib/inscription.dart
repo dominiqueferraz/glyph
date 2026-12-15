@@ -43,7 +43,7 @@ extension GlyphProperty on Property {
     Property.liquid => GlyphStroke.liquid,
     Property.meltable => GlyphStroke.meltable,
     Property.hot => GlyphStroke.hot,
-    Property.wet => throw StateError('Wet is a qualifier, not a heat target'),
+    _ => throw StateError('No heat sign for $name'),
   };
 }
 

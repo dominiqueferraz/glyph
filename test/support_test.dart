@@ -1,3 +1,5 @@
+import 'dart:ui' show Size, Rect;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/shaft.dart';
@@ -14,11 +16,10 @@ void main() {
     const level = Level.threeChimneys;
     final run = Attempt(level);
     final cave = Cavern.forLevel(level);
-    final x = run.x.floor(), y = run.y.floor();
-    // Verify the physical neighbours before the empty-program check runs.
-    for (final (dx, dy) in const [(0, -1), (1, 0), (0, 1), (-1, 0)]) {
-      expect(run.openAir(x + dx, y + dy), isFalse);
-    }
+    expect((run.x, run.y), (5.5, 5.5));
+    expect(run.openAir(4, 5), isTrue);
+    expect(run.openAir(4, 6), isFalse);
+    expect(run.openAir(4, 3), isFalse);
     expect(run.clear, isFalse);
     expect(cave.lights, hasLength(3));
     for (var c = 0; c < level.grid.first.length; c++) {
@@ -31,18 +32,69 @@ void main() {
       }
     }
     for (final c in [1, 3]) {
-      for (var row = 0; row < y; row++) {
+      for (var row = 0; row < 6; row++) {
         expect(run.walls[row][c], isTrue);
       }
     }
   });
 
   for (final level in Level.values) {
+    test('${level.title} centres the playable cells between the bars', () {
+      for (final size in const [
+        Size(320, 399),
+        Size(390, 606),
+        Size(430, 760),
+      ]) {
+        final view = ChamberView(size, level.grid);
+        Rect? bounds;
+        for (final (y, row) in level.grid.indexed) {
+          for (var x = 0; x < row.length; x++) {
+            if (row[x] == '#') continue;
+            final cell = Rect.fromCenter(
+              center: view.position(x + .5, y + .5),
+              width: view.cell,
+              height: view.cell,
+            );
+            bounds = bounds?.expandToInclude(cell) ?? cell;
+          }
+        }
+        expect(
+          (bounds!.center - size.center(Offset.zero)).distance,
+          lessThan(.01),
+        );
+        expect(bounds.left, greaterThan(0));
+        expect(view.at(470, 140).dy, greaterThan(0));
+      }
+    });
     test('${level.title} has one rock mass and supported starting cells', () {
       final run = Attempt(level);
       final grid = level.grid;
       final cave = Cavern.forLevel(level);
       expect(cave.rock.computeMetrics().length, 1);
+      expect(run.spillRisks, isEmpty);
+      for (final entry in run.banks.entries) {
+        final (x, y) = entry.key;
+        final base = Offset(
+          470 + (x - grid.first.length / 2) * 144,
+          370 + (y + 1) * 144.0,
+        );
+        for (final h in [0.0, .5, .95]) {
+          expect(
+            cave.retainingRock.contains(
+              base.translate(0, -h * entry.value * 144),
+            ),
+            isTrue,
+            reason:
+                'The wall at ($x,$y) must reach from the bed to the liquid surface',
+          );
+        }
+        expect(
+          cave.rock.contains(base.translate(-4, 4)) ||
+              cave.rock.contains(base.translate(4, 4)) ||
+              run.banks[(x, y + 1)] == 1,
+          isTrue,
+        );
+      }
       for (final b in run.bodies.where((b) => b.solid)) {
         expect(run.attached(b), isTrue, reason: '${b.column}, ${b.row}');
       }
@@ -83,7 +135,10 @@ void main() {
               rock(x + dx, y + dy),
               reason: '$cell ($x,$y) side ($dx,$dy)',
             );
-            expect(cave.lips.contains(centre + direction * 57), isFalse);
+            expect(
+              cave.lips.contains(centre + direction * 57),
+              cell == 'R' && dy == -1 && rock(x, y - 1),
+            );
           }
         }
       }

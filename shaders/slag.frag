@@ -13,7 +13,10 @@ uniform vec3 bead0;
 uniform vec3 bead1;
 uniform vec3 bead2;
 uniform vec3 bead3;
-uniform vec4 cooling;
+uniform vec4 immersion;
+uniform vec4 resting;
+uniform float sheetWet;
+uniform float warmth;
 out vec4 fragColor;
 
 float joinFluid(float a,float b,float k) {
@@ -27,12 +30,15 @@ float boxDist(vec2 p,vec2 b,float r) {
 float ellipse(vec2 p, vec2 size) {
   return (length(p/size)-1.)*min(size.x,size.y);
 }
-float drop(vec2 p,vec3 b,float chill){
+float drop(vec2 p,vec3 b,float wet,float rest){
   if (b.z<=0.) return 10.;
-  vec2 q=p-b.xy-vec2(0.,.48*chill*b.z);
+  float spread=smoothstep(0.,1.,rest);
+  vec2 q=p-b.xy-vec2(0.,.50*spread*b.z);
   float radius=max(.0001,b.z);
   float neck=smoothstep(0.,1.6,-q.y/radius);
-  vec2 shape=mix(vec2(.72-.41*neck,1.54),vec2(1.34,.45),chill);
+  // Round off under water, then spread only on reaching a solid face.
+  vec2 shape=mix(vec2(.72-.41*neck,1.54),vec2(.95,1.),wet);
+  shape=mix(shape,vec2(1.42,.50),spread);
   return ellipse(q,shape*radius);
 }
 float field(vec2 p) {
@@ -74,10 +80,10 @@ float field(vec2 p) {
     stream+=.075*smoothstep(.88,1.,drain);
     float skin=joinFluid(cap,stream,.086);
     d=mix(d,skin,coating);
-    d=joinFluid(d,drop(p,bead0,cooling.x),min(.078,bead0.z+.001));
-    d=joinFluid(d,drop(p,bead1,cooling.y),min(.063,bead1.z+.001));
-    d=joinFluid(d,drop(p,bead2,cooling.z),min(.057,bead2.z+.001));
-    d=joinFluid(d,drop(p,bead3,cooling.w),min(.068,bead3.z+.001));
+    d=joinFluid(d,drop(p,bead0,immersion.x,resting.x),min(.078,bead0.z+.001));
+    d=joinFluid(d,drop(p,bead1,immersion.y,resting.y),min(.063,bead1.z+.001));
+    d=joinFluid(d,drop(p,bead2,immersion.z,resting.z),min(.057,bead2.z+.001));
+    d=joinFluid(d,drop(p,bead3,immersion.w,resting.w),min(.068,bead3.z+.001));
   }
   if(settled>0.) {
     float puddle=ellipse(p-vec2(0.,.04),vec2(.47,.115));
@@ -91,8 +97,8 @@ void main() {
   if(d>.02) { fragColor=vec4(0.); return; }
   vec4 distanceToDrop=vec4(length(p-bead0.xy),length(p-bead1.xy),
                            length(p-bead2.xy),length(p-bead3.xy));
-  vec4 wet=cooling*(1.-smoothstep(vec4(.2),vec4(.32),distanceToDrop));
-  float chill=max(max(wet.x,wet.y),max(wet.z,wet.w));
+  vec4 wet=immersion*(1.-smoothstep(vec4(.2),vec4(.32),distanceToDrop));
+  float soak=max(sheetWet,max(max(wet.x,wet.y),max(wet.z,wet.w)));
   // Carry the pane's diagonal bands through the soft edge and runoff.
   // Use broad, flat facets so the smaller drops stay legible at phone size.
   float band = sin(13. * (p.x + p.y + .085 * sin(p.y * 5. - time * 2.)));
@@ -113,9 +119,14 @@ void main() {
     vec3 glass = mix(amber, copper, face);
     c = mix(c, glass, 1. - smoothstep(1.6, 2., length(q)));
   }
-  c = mix(c, vec3(.48, .28, .18), settled);
-  c = mix(c, vec3(.12, .27, .32), chill);
+  // The rim darkens first. Keep an amber core until the glass has
+  // actually given up its heat, then leave two blue-grey facets.
+  float rim = smoothstep(-.078, -.006, d);
+  float chill = 1. - smoothstep(.12, .71, warmth - .21 * rim);
+  vec3 crust = mix(vec3(.31,.46,.50),vec3(.12,.25,.31),rim);
+  c = mix(c, crust, chill);
+  c = mix(c, vec3(.17,.45,.52), .16 * soak);
   float aa = .52 / cell;
-  float alpha = (1. - smoothstep(-aa, aa, d)) * soften * (1. - .34 * chill);
+  float alpha = (1. - smoothstep(-aa, aa, d)) * soften * (1. - .12 * soak);
   fragColor = vec4(c * alpha, alpha);
 }

@@ -99,6 +99,19 @@ void main() {
     }
     expect(run.outcome, Outcome.escaped);
     expect(properties(run, air), startsWith('Dry'));
+    // The original film has cleared. The slag boiled the right cell
+    // after Pip passed, leaving a second plume farther down the shaft.
+    expect(run.flows.single.toWater, greaterThan(0));
+    expect(
+      run.wetAir.keys.every(
+        (cell) => cell.column == pane.column && cell.row > air.row,
+      ),
+      isTrue,
+    );
+    expect(run.wetAir.values.reduce((a, b) => a + b), closeTo(1, 1e-8));
+    final exported = run.exportedMass;
+    run.advanceFlightTo(8 * HeatEngine.hz);
+    expect(run.exportedMass - exported, closeTo(1, 1e-8));
     expect(run.wetAir, isEmpty);
   });
 }

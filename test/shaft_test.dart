@@ -77,10 +77,7 @@ void main() {
         expect(run.mist, isNotEmpty);
         final pane = run.panes.last;
         final cave = Cavern.forLevel(level);
-        final view = ChamberView(
-          const ui.Size(940, 1540),
-          level.grid.first.length,
-        );
+        final view = ChamberView(const ui.Size(940, 1540), level.grid);
         final face = view.position(pane.column + .5, pane.bottom);
         final shaders = await MaterialShaders.load();
         addTearDown(shaders.dispose);
@@ -347,8 +344,10 @@ void main() {
                   run.velocity > .3 && flow.returned > 0 && flow.liquid < 1;
               continued |= dragged && flow.liquid == 1;
             }
+            final fromSlag = run.flows.fold<int>(0, (n, f) => n + f.toWater);
             final absorbed =
-                waterHeat() +
+                waterHeat() -
+                fromSlag +
                 run.evaporationHeat +
                 run.panes.first.received +
                 run.panes.last.received;
@@ -357,7 +356,7 @@ void main() {
               64 * quanta + run.recovered + supplied(),
             );
             expect(run.remaining, lessThanOrEqualTo(64 * quanta));
-            expect(supplied(), waterHeat());
+            expect(supplied() + fromSlag, waterHeat());
             for (final s in run.sources) {
               expect(s.remaining, inInclusiveRange(0, 30 * quanta));
             }
@@ -395,14 +394,20 @@ void main() {
           expect((reserves.first - reserves.last).abs(), lessThanOrEqualTo(1));
           expect(reserves.reduce((a, b) => a + b) + supplied(), 60 * quanta);
           final split = water == Spell.nearby;
-          expect(waterHeat() / quanta, closeTo(split ? 43 : 38.67, .01));
+          expect(supplied() / quanta, closeTo(split ? 43 : 38.67, .01));
+          expect(run.flows.last.toWater, greaterThan(0));
           final right = run.waters.last;
           expect(right.received > right.conducted, split);
           expect(run.outcome, Outcome.escaped);
           expect(path, isNot(contains((2, 7))));
           expect(phases, containsAll(Phase.values));
           expect(run.waters.last.returned, 0);
-          expect(run.mist, isEmpty);
+          // The late steam comes from the slag in the open shaft.
+          expect(run.mist, isNotEmpty);
+          expect(
+            run.mist.every((p) => p.phase == Phase.vapour && p.parent == right),
+            isTrue,
+          );
           expect(run.exportedMass, greaterThan(0));
           expect(returned, greaterThan(0));
           expect(returned, run.waters.fold<int>(0, (n, b) => n + b.returned));

@@ -174,7 +174,7 @@ void main() {
       run.advance();
       if (run.active case final rule?) used.add(rule);
     }
-    expect(used, containsAll(run.instructions));
+    expect(used, containsAll(run.program));
     expect(run.outcome, Outcome.escaped);
   });
 

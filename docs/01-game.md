@@ -12,7 +12,7 @@ In **Thin Glass**, draw all three parts again. Keep Give heat and Ahead, but rep
 
 Choose **First Light** from Home. The room opens on a cream shaft cut through dark stone. A small flame floats near the bottom. Its eyes follow the light above three heavy pieces of timber.
 
-To see why the Kindling glyph fails here, tap the empty slot. Draw a vertical wave for **Give heat**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give heat**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
+To see why the Kindling glyph fails here, tap any of the four empty slots. Unused slots are skipped. Draw a vertical wave for **Give heat**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give heat**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
 
 Pip climbs toward the middle timber. The glyph and the block flash together. At the third pulse, Pip goes out. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
 

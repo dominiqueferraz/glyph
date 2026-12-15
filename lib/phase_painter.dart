@@ -224,6 +224,34 @@ class PoolPainter extends CustomPainter {
         ..strokeWidth = .009,
     );
     canvas.restore();
+
+    // Two small flecks leave the crest and return to the moving surface.
+    // Paint them once, in the cell where the glass entered.
+    for (final hit in hits) {
+      if (hit.returned != 0 || hit.x.floor() != column) continue;
+      final age = time - hit.step / HeatEngine.hz;
+      final progress = age / .34;
+      if (progress < 0 || progress >= 1) continue;
+      final lift = hit.amplitude * math.min(1, depth * 6);
+      for (final side in [-1, 1]) {
+        final x = hit.x - column + side * (.06 + .19 * progress);
+        final y = top - lift * (9 + side) * progress * (1 - progress);
+        final r = size.height * lift * (.44 - .16 * progress);
+        final at = Offset(x, y) * size.height;
+        canvas.drawCircle(
+          at,
+          r,
+          paint
+            ..style = PaintingStyle.fill
+            ..color = const Color(0xff51b9bc),
+        );
+        canvas.drawCircle(
+          at - Offset(.18, .25) * r,
+          r * .62,
+          paint..color = const Color(0xffdffff6),
+        );
+      }
+    }
   }
 
   @override
@@ -481,14 +509,14 @@ extension RunoffPose on Runoff {
 /// Evaluate one smooth surface per softening body. Each droplet begins in
 /// contact with the sheet before the connecting neck pinches off.
 class FlowPainter extends CustomPainter {
-  FlowPainter(this.run, this.width, this.blend, this.phase, this.shaders);
+  FlowPainter(this.run, this.view, this.blend, this.phase, this.shaders);
   final HeatEngine run;
-  final int width;
+  final ChamberView view;
   final double blend, phase;
   final MaterialShaders shaders;
   @override
   void paint(Canvas canvas, Size size) {
-    final v = ChamberView(size, width);
+    final v = view;
     final sample = motionStep(run, blend);
     final t = sample / HeatEngine.hz;
     var slot = 0;
@@ -531,16 +559,19 @@ class FlowPainter extends CustomPainter {
       final c = v.position(px, y);
       final coords = <double>[];
       var bottom = 1.65;
-      final cooling = List<double>.filled(4, 0);
+      double since(int? start, double seconds) => start == null
+          ? 0
+          : ((sample - start) / (HeatEngine.hz * seconds)).clamp(0.0, 1.0);
+      final immersion = List<double>.filled(4, 0);
+      final resting = List<double>.filled(4, 0);
       for (int i = 0; i < 4; i++) {
         if (f == null || i >= f.rivulets.length) {
           coords.addAll(const [9.0, 9.0, 0.0]);
           continue;
         }
         final drop = f.rivulets[i];
-        if (drop.submergedAt case final start?) {
-          cooling[i] = ((t - start / HeatEngine.hz) * 3.5).clamp(0.0, 1.0);
-        }
+        immersion[i] = since(drop.submergedAt, .16);
+        resting[i] = since(drop.landedAt, .19);
         final dy = drop.heightAt(blend) - y;
         bottom = math.max(bottom, dy + .4);
         coords.addAll([drop.x - px, dy, drop.radiusAt(sample)]);
@@ -567,7 +598,10 @@ class FlowPainter extends CustomPainter {
           drain,
           settled,
           ...coords,
-          ...cooling,
+          ...immersion,
+          ...resting,
+          since(f?.submergedAt, .24),
+          f?.warmthAt(phase) ?? 1.0,
         ],
       );
     }

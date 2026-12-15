@@ -9,7 +9,8 @@ extension _Stalls on HeatEngine {
       particles.isNotEmpty ||
       _loose.any((b) => _clearance(b) > 1e-9) ||
       bodies.any((b) => b.lit && b.solid) ||
-      flows.any((f) => !f.settled || f.rivulets.any((d) => d.vy != 0));
+      flows.any((f) => !f.settled || f.rivulets.any((d) => d.vy != 0)) ||
+      flows.isNotEmpty && _slagContacts.any((pair) => pair.$2.solid);
 
   bool _canMatch(ThermalCell cell, Property property, Set<ThermalCell> warm) =>
       property == Property.hot
@@ -74,7 +75,12 @@ extension _Stalls on HeatEngine {
       for (final c in _cells)
         if (c.heat > 0 || c is Body && c.bedHeat > 0) c,
     };
-    final canReceive = <ThermalCell>{};
+    // Settled slag can still lower a pool, but must not keep the player
+    // waiting at an unrelated locked gate until the entire basin cools.
+    final canReceive = <ThermalCell>{
+      for (final (_, pool) in _slagContacts) pool,
+    };
+    warm.addAll(canReceive);
     bool changed;
     do {
       changed = false;
@@ -115,6 +121,34 @@ extension _Stalls on HeatEngine {
             !b.basin.any(canReceive.contains))
           b,
     };
+    // A pool can warm adjacent fuel but cannot raise it to its own
+    // boiling temperature by passive exchange. Until the first ignition
+    // there is no flame to jump from one fuel to the next.
+    if (flows.isNotEmpty &&
+        !program.any(
+          (r) =>
+              r.action != HeatAction.take &&
+              (r.target == Property.flammable || r.target == Property.hot),
+        )) {
+      final fuel = bodies
+          .where((b) => b.solid && b.property == Property.flammable)
+          .toSet();
+      if (fuel.isNotEmpty) {
+        final ignition = fuel.map((b) => b.heatLimit).reduce(math.min);
+        bool boundedByWater(ThermalCell c) =>
+            c is Body &&
+            (fuel.contains(c) ||
+                c.property == Property.liquid && c.warmup <= ignition);
+        if (fuel.every((b) => b.width == 1 && b.heat < ignition) &&
+            !_contacts.any((pair) {
+              final (a, b) = pair;
+              return fuel.contains(a) && !boundedByWater(b) ||
+                  fuel.contains(b) && !boundedByWater(a);
+            })) {
+          locked.addAll(fuel);
+        }
+      }
+    }
     // An untouched pool can open by capillary action alone.
     for (final (a, b) in _contacts) {
       if (a is! Body || b is! Body) continue;
@@ -144,14 +178,35 @@ extension _Stalls on HeatEngine {
               r.action == HeatAction.give &&
               (r.target == Property.liquid || r.target == Property.hot),
         )) {
+      // With no way to concentrate heat, passive conduction only moves
+      // energy down a temperature gradient. Count the excess above
+      // boiling, including the part still held by submerged glass.
+      // With every solid gone, only Hot and Liquid can still match.
+      bool available(Property? p) => p == Property.liquid || p == Property.hot;
+      final passive =
+          flows.isNotEmpty &&
+          !program.any(
+            (r) =>
+                r.action == HeatAction.transfer &&
+                available(r.source) &&
+                available(r.target),
+          ) &&
+          bodies
+              .where((b) => b.property == Property.liquid)
+              .every((b) => b.width == 1 && b.warmup == pool.warmup);
+      int usable(int heat) => passive ? math.max(0, heat - pool.warmup) : heat;
       final reserve = _cells
           .where(
             (c) =>
                 c is HeatSource || c is Body && c.property == Property.liquid,
           )
-          .fold<int>(0, (sum, c) => sum + c.heat + (c is Body ? c.bedHeat : 0));
+          .fold<int>(
+            0,
+            (sum, c) => sum + usable(c.heat + (c is Body ? c.bedHeat : 0)),
+          );
       final clearance = 2 * (HeatEngine.radius + .03) - pool.gap;
-      if (reserve <
+      final slag = flows.fold<int>(0, (sum, f) => sum + usable(f.heat));
+      if (reserve + slag <
           clearance *
               pool.basinWidth *
               (pool.heatLimit - pool.warmup) /
@@ -221,7 +276,10 @@ extension _Stalls on HeatEngine {
       0,
       (sum, c) => sum + c.heat + (c is Body ? c.bedHeat : 0),
     );
-    return available < target.heatLimit;
+    final slag = flows
+        .where((f) => suppliers.whereType<Body>().any(f.touchesWater))
+        .fold<int>(0, (sum, f) => sum + f.heat);
+    return available + slag < target.heatLimit;
   }
 
   StallReason _reason(Body? barrier) {

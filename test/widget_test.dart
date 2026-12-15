@@ -33,7 +33,7 @@ Future<void> open(
   await tester.pumpAndSettle();
   expect(game(tester).spell, Spell.empty);
   if (compose) {
-    await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+    await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     await tester.pumpAndSettle();
     for (final label in [
       'Assemble',
@@ -140,7 +140,11 @@ void main() {
     await tap(find.text(Level.siphon.title));
     expect(game(tester), same(second));
     expect(second.step, HeatEngine.hz);
-    await tap(find.byTooltip('Retry'));
+    await tester.longPress(find.byTooltip('Resume'));
+    await tester.pumpAndSettle();
+    expect(game(tester).step, 0);
+    expect(game(tester).marks, second.marks);
+    expect(find.byTooltip('Release Pip'), findsOneWidget);
     expect(game(tester).heat, 64);
     expect(game(tester).level, Level.siphon);
   });
@@ -214,6 +218,42 @@ void main() {
     expect(game(tester).heat, 64);
   });
 
+  for (final width in [320.0, 375.0, 390.0, 430.0]) {
+    testWidgets('four slots keep one row and a stable editor at $width', (
+      tester,
+    ) async {
+      screen(tester, Size(width, 700));
+      await open(tester, compose: false);
+      expect(find.byTooltip('Retry'), findsNothing);
+      expect(find.byTooltip('Undo'), findsNothing);
+      final cells = [
+        find.byTooltip('Settings'),
+        for (int i = 1; i <= 4; i++)
+          find.bySemanticsLabel(RegExp('Edit glyph $i')),
+        find.bySemanticsLabel(RegExp('Playback speed')),
+        find.byTooltip('Release Pip'),
+      ];
+      final centre = tester.getCenter(cells.first).dy;
+      double right = 0;
+      for (final finder in cells) {
+        expect(finder.hitTestable(), findsOneWidget);
+        final rect = tester.getRect(finder);
+        expect(rect.center.dy, closeTo(centre, .01));
+        expect(rect.left, greaterThanOrEqualTo(right - .01));
+        right = rect.right;
+      }
+      expect(right, lessThanOrEqualTo(width));
+      final fourth = tester.getRect(cells[4]);
+      await tester.tap(cells[4]);
+      await tester.pumpAndSettle();
+      final close = find.bySemanticsLabel('Close glyph editor');
+      expect(tester.getRect(close), fourth);
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(find.byType(Editor), findsNothing);
+    });
+  }
+
   for (final right in [true, false]) {
     testWidgets('art spans a screen with a ${right ? 'right' : 'left'} inset', (
       tester,
@@ -242,11 +282,23 @@ void main() {
       await open(tester, compose: false);
       fillsWidth(find.byType(Chamber));
       fillsWidth(find.byType(ControlBand).last);
-      expect(tester.getCenter(find.bySemanticsLabel('Pip')).dx, size.width / 2);
-      final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
-      expect(tester.getCenter(slot).dx, size.width / 2);
+      final view = ChamberView(
+        tester.getSize(find.byType(Chamber)),
+        Level.firstLight.grid,
+      );
+      // First Light has an extra open column on the right of Pip.
+      expect(
+        tester.getCenter(find.bySemanticsLabel('Pip')).dx,
+        closeTo(size.width / 2 - view.cell / 2, .01),
+      );
+      final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
+      final last = find.bySemanticsLabel(RegExp('Edit glyph 4'));
+      expect(
+        tester.getCenter(slot).dx + tester.getCenter(last).dx,
+        closeTo(size.width - tester.getSize(slot).width, .01),
+      );
       reachable(find.byTooltip('Release Pip'));
-      reachable(find.byTooltip('Retry'));
+      reachable(find.byTooltip('Settings'));
       reachable(find.bySemanticsLabel('Cargo'));
       await tester.tap(slot);
       await tester.pumpAndSettle();
@@ -495,7 +547,7 @@ void main() {
       ),
     );
     final bounds = tester.getRect(find.byType(Chamber));
-    final view = ChamberView(bounds.size, run.grid.first.length);
+    final view = ChamberView(bounds.size, run.grid);
     await tester.tapAt(bounds.topLeft + view.position(flow.x, flow.y));
     expect(selected, isNot(flow.parent));
     for (final drop in flow.rivulets) {
@@ -543,7 +595,7 @@ void main() {
           ),
         );
         final bounds = tester.getRect(find.byType(Chamber));
-        final view = ChamberView(bounds.size, run.grid.first.length);
+        final view = ChamberView(bounds.size, run.grid);
         // The last pulse can still be animating as Pip crosses. Every tile
         // must follow the same interpolated level, including cells outside glyph reach.
         final phase = run.step % HeatEngine.beat / HeatEngine.beat;
@@ -884,12 +936,31 @@ void main() {
       await tester.ensureVisible(find.text(level.title));
       await tester.tap(find.text(level.title));
       await tester.pumpAndSettle();
-      final slot = find.bySemanticsLabel(RegExp('Edit glyph')).first;
-      final bounds = tester.getRect(slot);
+      final guided = level.index < 4;
+      expect(
+        find.byType(TutorialBubble),
+        guided ? findsOneWidget : findsNothing,
+      );
+      final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-4]'));
+      expect(slots, findsNWidgets(level.index < 2 ? 1 : 4));
+      final bounds = tester.getRect(slots.first);
       final attempt = game(tester);
       final chamber = find.byType(Chamber);
       final boundsOfRoom = tester.getRect(chamber);
-      final view = ChamberView(boundsOfRoom.size, level.grid.first.length);
+      final view = ChamberView(boundsOfRoom.size, level.grid);
+      final title = tester.getCenter(find.text(level.title));
+      for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
+        final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
+        expect(rect.center.dy, closeTo(title.dy, .01));
+        expect(rect.width, 44);
+      }
+      if (guided) {
+        final floor = view.position(0, level.grid.length.toDouble()).dy;
+        expect(
+          tester.getTopLeft(find.byType(TutorialBubble)).dy,
+          greaterThanOrEqualTo(boundsOfRoom.top + floor),
+        );
+      }
       final pip = find.descendant(
         of: chamber,
         matching: find.image(const AssetImage(pipArt)),
@@ -912,6 +983,7 @@ void main() {
       ]) {
         await tester.tapAt(bounds.center);
         await tester.pumpAndSettle();
+        if (!guided) expect(find.byType(TutorialBubble), findsNothing);
         for (final text in taps) {
           await tester.tap(
             find.descendant(of: find.byType(Editor), matching: find.text(text)),
@@ -948,7 +1020,7 @@ void main() {
       expect(chamber.top, header.bottom);
       expect(chamber.bottom, controls.top);
       expect(meter.height, 52);
-      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       await tester.pumpAndSettle();
       final editor = tester.getRect(find.byType(Editor));
       Rect modeBounds(String name) => tester.getRect(
@@ -1021,14 +1093,14 @@ void main() {
     ) async {
       screen(tester, size);
       await open(tester);
-      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Erase glyph'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Cancel changes'));
       await tester.pumpAndSettle();
       expect(game(tester).spell, Spell.ahead);
-      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ahead'));
       await tester.pumpAndSettle();
@@ -1051,7 +1123,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(game(tester).spell, Spell.nearby);
       expect(game(tester).heat, 10);
-      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nearby'));
       await tester.pumpAndSettle();
@@ -1101,10 +1173,7 @@ void main() {
         of: find.byType(Chamber),
         matching: find.image(const AssetImage(pipArt)),
       );
-      final view = ChamberView(
-        tester.getSize(find.byType(Chamber)),
-        run.grid.first.length,
-      );
+      final view = ChamberView(tester.getSize(find.byType(Chamber)), run.grid);
       const frame = Duration(microseconds: 8333);
       final rise = view.cell * speed.quarters / 4 * frame.inMicroseconds / 1e6;
       var last = tester.getCenter(flame).dy;
@@ -1179,7 +1248,7 @@ void main() {
       expect(find.textContaining('Heat in 0/12'), findsOneWidget);
       await tester.tap(find.byTooltip('Close debug mode'));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Cancel changes'));
       await tester.pumpAndSettle();

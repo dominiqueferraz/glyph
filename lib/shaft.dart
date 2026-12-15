@@ -1,3 +1,4 @@
+import 'containment.dart';
 import 'engine.dart';
 import 'inscription.dart';
 
@@ -33,132 +34,121 @@ enum Level {
     '#....',
     '#.P##',
   ], seed: 17),
-  siphon(
-    'The Siphon',
-    64,
-    [
-      '####GG',
-      '####..',
-      '#..##.',
-      '#...#.',
-      'P.###.',
-      '....#.',
-      '.LL.#.',
-      '###WWW',
-    ],
-    seed: 83,
-    slotCount: 2,
-  ),
-  frozenSill(
-    'The Frozen Sill',
-    52,
-    [
-      '####.#',
-      '###..#',
-      '###.##',
-      '#.#.##',
-      'L.#.##',
-      'LP#.##',
-      '#IWW##',
-      '######',
-    ],
-    seed: 83,
-    slotCount: 2,
-    hint: 'Ice melts into water',
-  ),
-  otherDiamond(
-    'The Other Diamond',
-    42,
-    ['###.#', '##..#', '#...#', '#....', '#....', '#...G', '#__IP', '####L'],
-    seed: 17,
-    hint: 'Ice and glass both melt',
-  ),
-  foundry(
-    'The Foundry',
-    34,
-    ['####.', '###..', '###.#', '###G#', '#...#', '#B.H#', '#PHF#'],
-    seed: 83,
-    slotCount: 2,
-    hint: 'Hot iron can give heat',
-  ),
-  coldShoulder(
-    'Cold Shoulder',
-    52,
-    ['#.###', '#...#', '#..##', '#...#', '#.F##', '#.BF#', '#BP.#', '#####'],
-    seed: 17,
-    slotCount: 2,
-    hint: 'Cold iron draws heat',
-  ),
-  longFuse(
-    'The Long Fuse',
-    35,
-    ['###.#', '#...#', '#..##', '#...#', '##.G#', '##B.#', '#RR.#', '##RP#'],
-    seed: 83,
-    hint: 'Fire climbs rope. Loose ends fall.',
-  ),
-  cistern(
-    'The Cistern',
-    56,
-    ['#####.', '#####.', '##RP#.', '##RB#.', '##R.#.', '##R.#.', 'WWBsss'],
-    seed: 17,
-    slotCount: 2,
-    hint: 'Timber holds back water',
-  ),
-  thirstyBanks(
-    'The Thirsty Banks',
-    50,
-    ['####.', '####.', '###..', '###B#', '#.#.#', '#P#.#', 'MWWWM'],
-    seed: 83,
-    slotCount: 2,
-    hint: 'Dry moss drinks from the pool',
-  ),
-  firebreak(
-    'The Firebreak',
-    12,
-    ['###.#', '##..#', '#...#', '#..##', '#..G#', '##B.L', '#RDPL', '#####'],
-    seed: 17,
-    hint: 'Wet moss must dry to burn',
-  ),
-  heatThief(
-    'The Heat Thief',
-    50,
-    ['#####.', '#####.', '#####.', '###.#.', '##PB#.', '##H.#.', 'WWIsss'],
-    seed: 83,
-    slotCount: 2,
-    hint: 'Warm iron can melt ice',
-  ),
-  threeChimneys(
-    'Three Chimneys',
-    38,
-    [
-      '.#.#.#',
-      '.#.#.#',
-      '.#.#..',
-      '.#.#..',
-      '.#.#.#',
-      '.#G#.#',
-      'BRPI__',
-      '##L###',
-    ],
-    seed: 17,
-    hint: 'Which chimney will open first?',
-  );
+  siphon('The Siphon', 64, [
+    '####GG',
+    '####..',
+    '#..##.',
+    '#...#.',
+    'P.###.',
+    '....#.',
+    '#LL.#.',
+    '###WWW',
+  ], seed: 83),
+  frozenSill('The Frozen Sill', 39, [
+    '####.#',
+    '###..#',
+    '###.##',
+    '#P#.##',
+    'L.#.##',
+    'L.#.##',
+    '#IWW##',
+    '######',
+  ], seed: 83),
+  otherDiamond('The Other Diamond', 39, [
+    '###.#',
+    '###B#',
+    '#...#',
+    '#....',
+    '#....',
+    '#...G',
+    '#__IP',
+    '####L',
+  ], seed: 17),
+  foundry('The Foundry', 34, [
+    '####.',
+    '###..',
+    '###.#',
+    '###G#',
+    '#...#',
+    '#B.H#',
+    '#PHF#',
+  ], seed: 83),
+  coldShoulder('Cold Shoulder', 38, [
+    '#.###',
+    '#G..#',
+    '#..##',
+    '#...#',
+    '#.F##',
+    '#.BF#',
+    '#BPH#',
+    '#####',
+  ], seed: 17),
+  longFuse('The Long Fuse', 44, [
+    '###G#',
+    '#...#',
+    '#..##',
+    '#...#',
+    '##.G#',
+    '##B.H',
+    '#RR.#',
+    '##RP#',
+  ], seed: 83),
+  cistern('The Cistern', 55, [
+    '#####.',
+    '#####G',
+    '##RP#.',
+    '##RB#.',
+    '##R.#.',
+    '##R.#.',
+    'WWBsss',
+  ], seed: 17),
+  thirstyBanks('The Thirsty Banks', 28, [
+    '####.',
+    '####.',
+    '###..',
+    '###B#',
+    'LP#.#',
+    '#.#.#',
+    'MWWWD',
+  ], seed: 83),
+  firebreak('The Firebreak', 15, [
+    '###.#',
+    '##.B#',
+    '#...#',
+    '#..##',
+    '#..G#',
+    '##B.L',
+    '#RDPL',
+    '#####',
+  ], seed: 17),
+  heatThief('The Heat Thief', 55, [
+    '####.#',
+    '####..',
+    '#####.',
+    '###.#.',
+    '##PG#.',
+    '##H.#.',
+    'WWIsss',
+  ], seed: 83),
+  threeChimneys('Three Chimneys', 32, [
+    '.#.#B#',
+    '.#B#B#',
+    'G#.#.#',
+    '.#G#G#',
+    '.#.#.#',
+    '.#.H.P',
+    'BR__I#',
+    '######',
+  ], seed: 17);
 
-  const Level(
-    this.title,
-    this.startingHeat,
-    this.grid, {
-    required this.seed,
-    this.slotCount = 1,
-    this.hint,
-  });
+  const Level(this.title, this.startingHeat, this.grid, {required this.seed});
+  Map<(int, int), double> get banks => containerWalls(grid);
   final String title;
   final int startingHeat;
   final List<String> grid;
   final int seed;
   int get capacity => startingHeat;
-  final int slotCount;
-  final String? hint;
+  int get slotCount => this == kindling || this == thinGlass ? 1 : 4;
   int get exitLeft => grid.first.indexOf(RegExp('[BG.]'));
   int get exitRight => grid.first.lastIndexOf(RegExp('[BG.]')) + 1;
 }
@@ -170,6 +160,11 @@ extension PropertyLabel on Property {
     Property.meltable => 'Meltable',
     Property.hot => 'Hot',
     Property.wet => 'Wet',
+    Property.spillable => 'Spillable',
+    Property.needsAttachment => 'Needs attachment',
+    Property.needsCeiling => 'Needs ceiling',
+    Property.retainsLiquid => 'Retains liquid',
+    Property.supportsDeposits => 'Supports deposits',
   };
 }
 
@@ -210,12 +205,15 @@ const timberMass = 42.0;
 /// to the simulation. Names and artwork remain on the room side.
 class Attempt extends HeatEngine {
   factory Attempt(Level level, [List<Inscription>? glyphs]) {
-    final marks = List<Inscription>.unmodifiable(
-      glyphs ?? List.filled(level.slotCount, const Inscription.empty()),
-    );
-    if (marks.length != level.slotCount) {
-      throw ArgumentError('Expected ${level.slotCount} glyphs');
+    final supplied = glyphs ?? const <Inscription>[];
+    if (supplied.length > level.slotCount) {
+      throw ArgumentError('At most ${level.slotCount} glyphs fit');
     }
+    final marks = List<Inscription>.unmodifiable([
+      ...supplied,
+      for (int i = supplied.length; i < level.slotCount; i++)
+        const Inscription.empty(),
+    ]);
     final art = <Body, Appearance>{};
     final sources = <HeatSource>[];
     late double x, y;
@@ -262,6 +260,7 @@ class Attempt extends HeatEngine {
                   property: Property.meltable,
                   heatLimit: 8,
                   meltsToWater: true,
+                  supportsDeposits: true,
                 )] =
                 Appearance.ice;
           case 'B':
@@ -331,7 +330,10 @@ class Attempt extends HeatEngine {
         ],
         bodies: art.keys.toList(),
         checkSupports: true,
-      );
+        banks: level.banks,
+      ) {
+    validateLayout(level.title);
+  }
 
   @override
   void advance() {

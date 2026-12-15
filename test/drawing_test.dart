@@ -26,7 +26,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      final edit = find.bySemanticsLabel(RegExp('Edit glyph'));
+      final edit = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       await tap(edit);
       for (final text in [
         'Assemble',
@@ -56,7 +56,7 @@ void main() {
       await tap(find.text('From Hot'));
       await tap(find.text('Liquid'));
       await tap(confirm);
-      final mark = game(tester).marks.single;
+      final mark = game(tester).marks.first;
       expect(mark.parts, (
         action: HeatAction.transfer,
         source: Property.liquid,
@@ -64,7 +64,14 @@ void main() {
         reach: Spell.nearby,
       ));
       expect(mark.label, contains('Liquid → Meltable'));
-      expect(tester.widget<Mark>(find.byType(Mark)).parts, mark.parts);
+      expect(
+        tester
+            .widget<Mark>(
+              find.descendant(of: edit, matching: find.byType(Mark)),
+            )
+            .parts,
+        mark.parts,
+      );
       await tap(edit);
       for (final text in [
         'To Meltable',
@@ -76,7 +83,7 @@ void main() {
       }
       expect(find.text('From Liquid'), findsNothing);
       await tap(confirm);
-      expect(game(tester).marks.single.parts, (
+      expect(game(tester).marks.first.parts, (
         action: HeatAction.give,
         source: null,
         target: Property.flammable,
@@ -90,7 +97,7 @@ void main() {
     (tester) async {
       screen(tester, const Size(390, 844));
       await open(tester, compose: false);
-      final edit = find.bySemanticsLabel(RegExp('Edit glyph'));
+      final edit = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       Future<void> tap(Finder finder) async {
         await tester.ensureVisible(finder);
         await tester.pumpAndSettle();
@@ -125,14 +132,21 @@ void main() {
         await tap(find.text(text));
       }
       await tap(find.byTooltip('Confirm spell'));
-      final mark = game(tester).marks.single;
+      final mark = game(tester).marks.first;
       expect(mark.parts, (
         action: HeatAction.take,
         source: null,
         target: Property.hot,
         reach: Spell.nearby,
       ));
-      expect(tester.widget<Mark>(find.byType(Mark)).parts, mark.parts);
+      expect(
+        tester
+            .widget<Mark>(
+              find.descendant(of: edit, matching: find.byType(Mark)),
+            )
+            .parts,
+        mark.parts,
+      );
       await tap(edit);
       for (final text in ['Take heat', 'Hot', 'Nearby']) {
         expect(find.text(text), findsOneWidget);
@@ -145,7 +159,7 @@ void main() {
     (tester) async {
       screen(tester, const Size(430, 932));
       await open(tester, compose: false);
-      final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+      final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       await tester.tap(slot);
       await tester.pumpAndSettle();
       final pad = find.byType(DrawingPad);
@@ -180,7 +194,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+      final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       await tap(slot);
       final pad = find.byType(DrawingPad);
       InkLines lines() => tester.widget<DrawingPad>(pad).lines;
@@ -226,7 +240,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(lines(), [original.first]);
       await tap(find.byTooltip('Cancel changes'));
-      expect(game(tester).marks.single.ink, original);
+      expect(game(tester).marks.first.ink, original);
     },
   );
 
@@ -235,7 +249,7 @@ void main() {
   ) async {
     screen(tester, const Size(390, 844));
     await open(tester, compose: false);
-    final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+    final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
     final strokes = [
       const [
         Offset(0, 4),
@@ -294,7 +308,7 @@ void main() {
       }
       await tester.pump();
       await tap(find.byTooltip('Confirm spell'));
-      final glyph = game(tester).marks.single;
+      final glyph = game(tester).marks.first;
       expect(glyph.parts, (
         action: HeatAction.give,
         source: null,
@@ -309,7 +323,7 @@ void main() {
     (tester) async {
       screen(tester, const Size(390, 844));
       await open(tester, compose: false);
-      final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+      final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       await tester.tap(slot);
       await tester.pumpAndSettle();
       final centre = tester.getCenter(find.byType(DrawingPad));
@@ -385,7 +399,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+      final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       await tap(slot);
       final pad = find.byType(DrawingPad);
       final centre = tester.getCenter(pad);
@@ -467,7 +481,7 @@ void main() {
       await tap(find.byTooltip('Confirm spell'));
       final invalid = game(tester);
       expect(invalid.program, isEmpty);
-      expect(invalid.marks.single.ink, all);
+      expect(invalid.marks.first.ink, all);
       while (invalid.outcome == null && invalid.step < 1000) {
         invalid.advance();
         expect(invalid.active, isNull);
@@ -486,7 +500,7 @@ void main() {
       await tap(slot);
       await tap(pad);
       await tap(find.byTooltip('Cancel changes'));
-      expect(game(tester).marks.single.ink, hasLength(3));
+      expect(game(tester).marks.first.ink, hasLength(3));
     });
   }
 
@@ -563,7 +577,7 @@ void main() {
       Property.flammable,
       Property.flammable,
     ]);
-    expect(run.instructions.first, isNot(same(run.instructions.last)));
+    expect(run.instructions.first, isNot(same(run.instructions[1])));
   });
 
   testWidgets('only a real transfer flashes, then fades while paused', (

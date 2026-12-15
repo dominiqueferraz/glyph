@@ -23,7 +23,11 @@ extension _Materials on HeatEngine {
       (b) =>
           b.row == fuel.row && b.column == x && b.property == Property.liquid,
     );
-    if (water(fuel.column - 1) && water(fuel.column + 1)) {
+    final x = fuel.column, y = fuel.row;
+    final onBed = y + 1 == walls.length || _fixedWall(x, y + 1);
+    if (onBed &&
+        (water(x - 1) && !banks.containsKey((x, y)) ||
+            water(x + 1) && !banks.containsKey((x + 1, y)))) {
       _fillBed(fuel, empty: true);
     }
   }

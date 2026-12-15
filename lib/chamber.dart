@@ -455,7 +455,7 @@ class _ChamberState extends State<Chamber> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final view = ChamberView(box.biggest, a.grid.first.length);
+      final view = ChamberView(box.biggest, a.grid);
       final waters = {for (final b in a.waters) b: poolPainter(b)};
       final below = waters.keys
           .where((b) => b.column == a.x.floor())
@@ -511,7 +511,7 @@ class _ChamberState extends State<Chamber> {
               child: Grain(
                 seed: cave.seed,
                 builder: (grain) =>
-                    CustomPaint(painter: CavernPainter(cave, grain)),
+                    CustomPaint(painter: CavernPainter(cave, view, grain)),
               ),
             ),
             if (widget.selected != null)
@@ -560,6 +560,7 @@ class _ChamberState extends State<Chamber> {
               IgnorePointer(
                 child: CustomPaint(
                   painter: _Effects(
+                    view,
                     a,
                     cave,
                     waters,
@@ -578,13 +579,7 @@ class _ChamberState extends State<Chamber> {
             if (shaders != null && a.panes.any((b) => b.received > 0))
               IgnorePointer(
                 child: CustomPaint(
-                  painter: FlowPainter(
-                    a,
-                    a.grid.first.length,
-                    widget.blend,
-                    phase,
-                    shaders!,
-                  ),
+                  painter: FlowPainter(a, view, widget.blend, phase, shaders!),
                 ),
               ),
             IgnorePointer(
@@ -694,6 +689,7 @@ double _power(int amount) =>
 
 class _Effects extends CustomPainter {
   const _Effects(
+    this.v,
     this.a,
     this.cave,
     this.waters,
@@ -706,6 +702,7 @@ class _Effects extends CustomPainter {
     this.glows,
     this.shaders,
   );
+  final ChamberView v;
   final MaterialShaders? shaders;
   final Cavern cave;
   final Map<Body, PoolPainter> waters;
@@ -780,7 +777,6 @@ class _Effects extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final v = ChamberView(size, a.grid.first.length);
     final paint = Paint()..color = amber;
     drawMist(
       canvas,

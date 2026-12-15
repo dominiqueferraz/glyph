@@ -159,15 +159,17 @@ class ActionButton extends StatelessWidget {
     this.onTap, {
     super.key,
     this.primary = false,
+    this.onLongPress,
     this.onPaper = false,
   });
   final String label;
   final IconData icon;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap, onLongPress;
   final bool primary, onPaper;
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: onTap,
+    onLongPress: onLongPress,
     tooltip: label,
     style: IconButton.styleFrom(
       foregroundColor: primary || onPaper ? basalt : paper,
@@ -418,35 +420,6 @@ class _EditorState extends State<Editor> {
     final transfer = drawing
         ? lines.any((line) => line.symbol == GlyphStroke.transfer)
         : draft.action == HeatAction.transfer;
-    if (lesson == null) {
-      final (title, detail) = switch (step) {
-        _Cue.action => (
-          'Choose how heat moves',
-          drawing
-              ? 'Upright wave to give, V to take.'
-              : 'Give, take or transfer between cells.',
-        ),
-        _Cue.source => (
-          'Choose a heat source',
-          drawing
-              ? 'Draw its sign on the left.'
-              : 'The source supplies the heat.',
-        ),
-        _Cue.target => (
-          'Choose a material',
-          transfer && drawing
-              ? 'Draw the receiving sign on the right.'
-              : 'The target decides what can match.',
-        ),
-        _ => (
-          'Set the reach',
-          drawing
-              ? 'Arch for Ahead. Circle for Nearby.'
-              : 'Focus ahead or share heat nearby.',
-        ),
-      };
-      return TutorialBubble(title, detail: detail);
-    }
     final (shape, choice, detail, mark) = switch (step) {
       _Cue.action => (
         suggested == HeatAction.give
@@ -736,7 +709,7 @@ class _EditorState extends State<Editor> {
     alignment: Alignment.center,
     children: [
       button,
-      if (cue == step)
+      if (lesson != null && cue == step)
         Positioned(
           bottom: 59,
           right: step == _Cue.back ? 0 : null,
@@ -849,73 +822,88 @@ class _EditorState extends State<Editor> {
             ),
             ControlBand(
               paperAbove: true,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Stack(
+                alignment: Alignment.center,
                 children: [
-                  ActionButton(
-                    'Cancel changes',
-                    Icons.close,
-                    () => widget.close(null),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: ControlBand.cellWidth(context),
+                      child: ActionButton(
+                        'Cancel changes',
+                        Icons.close,
+                        () => widget.close(null),
+                      ),
+                    ),
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(width: 52.0 * widget.index),
-                      Semantics(
-                        button: true,
-                        label: 'Close glyph editor',
-                        child: InkWell(
-                          onTap: () => widget.close(null),
-                          child: SizedBox(
-                            width: widget.count == 1
-                                ? ControlBand.slotWidth(context)
-                                : 52,
-                            height: 66,
-                            child: Center(
-                              child: drawing
-                                  ? SizedBox.square(
-                                      dimension: 40,
-                                      child: CustomPaint(
-                                        painter: Handwriting.editor(lines),
-                                      ),
-                                    )
-                                  : preview(40, amber),
-                            ),
+                  ControlBand.glyphStrip(context, widget.count, [
+                    SizedBox(
+                      width: ControlBand.cellWidth(context) * widget.index,
+                    ),
+                    Semantics(
+                      button: true,
+                      label: 'Close glyph editor',
+                      child: InkWell(
+                        onTap: () => widget.close(null),
+                        child: SizedBox(
+                          width: widget.count == 1
+                              ? ControlBand.slotWidth(context)
+                              : ControlBand.cellWidth(context),
+                          height: 66,
+                          child: Center(
+                            child: drawing
+                                ? SizedBox.square(
+                                    dimension: 40,
+                                    child: CustomPaint(
+                                      painter: Handwriting.editor(lines),
+                                    ),
+                                  )
+                                : preview(40, amber),
                           ),
                         ),
                       ),
-                      SizedBox(width: 52.0 * (widget.count - widget.index - 1)),
-                    ],
-                  ),
-                  Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      ActionButton(
-                        widget.restarting && !unchanged
-                            ? 'Apply and restart'
-                            : 'Confirm spell',
-                        Icons.check_rounded,
-                        canConfirm ? confirm : null,
-                        primary: true,
-                      ),
-                      if (lesson != null && cue == _Cue.save)
-                        Positioned(
-                          right: 62,
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: math.max(
-                                48,
-                                screen.width / 2 - inset - 80,
+                    ),
+                    SizedBox(
+                      width:
+                          ControlBand.cellWidth(context) *
+                          (widget.count - widget.index - 1),
+                    ),
+                  ]),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      width: ControlBand.cellWidth(context),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          ActionButton(
+                            widget.restarting && !unchanged
+                                ? 'Apply and restart'
+                                : 'Confirm spell',
+                            Icons.check_rounded,
+                            canConfirm ? confirm : null,
+                            primary: true,
+                          ),
+                          if (lesson != null && cue == _Cue.save)
+                            Positioned(
+                              right: 62,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: math.max(
+                                    48,
+                                    screen.width / 2 - inset - 80,
+                                  ),
+                                ),
+                                child: const TutorialBubble(
+                                  'Save',
+                                  direction: AxisDirection.right,
+                                ),
                               ),
                             ),
-                            child: const TutorialBubble(
-                              'Save',
-                              direction: AxisDirection.right,
-                            ),
-                          ),
-                        ),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -924,6 +912,7 @@ class _EditorState extends State<Editor> {
         ),
       ),
     );
+    if (lesson == null) return panel;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -970,6 +959,19 @@ class ControlBand extends StatelessWidget {
     this.paperAbove = false,
   });
   final bool top, paperAbove;
+  static double cellWidth(BuildContext context) =>
+      math.min(48, (MediaQuery.sizeOf(context).width - 2 * inset(context)) / 7);
+
+  // Settings sits on the left and two playback buttons on the right.
+  // Reserve the extra cell on the right in both the room and editor.
+  static Widget glyphStrip(
+    BuildContext context,
+    int count,
+    List<Widget> slots,
+  ) => Padding(
+    padding: EdgeInsets.only(right: count == 1 ? 0 : cellWidth(context)),
+    child: Row(mainAxisSize: MainAxisSize.min, children: slots),
+  );
   final Widget child;
 
   // Keep the glyph on the chamber axis even with a one-sided cutout.

@@ -86,7 +86,7 @@ void main() {
         final recorder = ui.PictureRecorder();
         FlowPainter(
           scene,
-          6,
+          ChamberView(const ui.Size(470, 770), Level.siphon.grid),
           1,
           1,
           shaders,
@@ -115,7 +115,7 @@ void main() {
       final pool = Body(1, 3, property: Property.liquid, heatLimit: 16);
       final run = fixture([pool], []);
       const size = ui.Size(470, 770);
-      final view = ChamberView(size, 3);
+      final view = ChamberView(size, List.filled(8, '...'));
       final cave = Cavern.forLevel(Level.siphon);
       Future<List<int>> render(int count, int units, bool released) async {
         run.mist.clear();

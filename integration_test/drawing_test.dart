@@ -129,7 +129,7 @@ void main() {
       expect(timber.top, closeTo(timbers.first.top, .01));
       expect(timber.bottom, closeTo(timbers.first.bottom, .01));
     }
-    await tap(find.bySemanticsLabel(RegExp('Edit glyph')));
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     final pad = tester.getRect(find.byType(DrawingPad));
     final centre = pad.center;
     Future<void> draw(List<Offset> path) async {
@@ -143,7 +143,7 @@ void main() {
     }
 
     Chamber room() => tester.widget<Chamber>(find.byType(Chamber));
-    final slot = find.bySemanticsLabel(RegExp('Edit glyph'));
+    final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
     Handwriting ink(Finder parent) {
       final canvas = find.descendant(
         of: parent,

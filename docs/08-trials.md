@@ -12,7 +12,7 @@ Card 1 and The Thaw cover the playable rooms. Cards 2–8 are for proposed build
 
 **First pass, about two minutes.** In First Light, release Pip without a rule. Check that the result explains what is missing immediately. Choose **Edit glyph**. Try the Kindling glyph. Can you open a gap while keeping Pip at full heat? Watch which well cools. Change only the reach and compare. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
 
-**Second pass with the inspector.** Choose **Give heat** and then **Liquid**. Check that the action stays selected. Switch to **Transfer heat** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give heat · Meltable** in the other slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Pip see a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give heat to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
+**Second pass with the inspector.** Choose **Give heat** and then **Liquid**. Check that the action stays selected. Switch to **Transfer heat** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give heat · Meltable** in another slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Pip see a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give heat to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
 
 - Before release, which piece do you think will change first?
 - Can you tell where the energy went and what happened to the remains?
@@ -22,7 +22,9 @@ Now swap who pays. Give heat to Liquid and transfer from Hot to Meltable. At the
 
 On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air beside it and follow **Wet** until the vapour escapes. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
 
-To review a contact, tap the **Settings** gear beside **Retry** and turn on **Debug mode**. Select Pip and step with **Next tick**. Watch the vertical velocity change as ash lands. Select a grain by name and use **Step** to follow it past Pip.
+On the way out, follow a drop of slag into the rightmost water cell. Watch it slow down and spread on the bed. Does the second plume appear only after the water heats up? Step through the transfer and compare the heat lost by the glass with the heat credited to water and steam.
+
+To review a contact, tap the **Settings** gear at the left of the bottom bar and turn on **Debug mode**. Select Pip and step with **Next tick**. Watch the vertical velocity change as ash lands. Select a grain by name and use **Step** to follow it past Pip.
 
 **Check the editor.** Draw a mark. Add an unfamiliar line and save. Does the original ink survive? Can you correct just that line and get the same result using Assemble? For Transfer, keep the two material signs in place while changing their drawing order, then swap their positions and predict which end pays.
 
@@ -36,7 +38,7 @@ Try the rooms in pairs. Predict the first recipient and the route before releasi
 - **07–08** Which piece of iron supplied the heat? Was it already hot at release?
 - **09–10** Where did the glyph act, and how far did the fire travel on its own?
 - **11–12** Where did the water go? What happened to the first heat the moss received?
-- **13–14** Can the same transfer open one passage and keep another sealed? Can you get Pip to use all three openings on separate attempts? Can you open the left shaft while keeping both ice and glass intact?
+- **13–14** Can the same transfer open one passage and keep another sealed? Can you get Pip to use all three openings on separate attempts? Can you make the slag melt the ice after Pip starts climbing? Check which material supplied those 8 heat. Can changing the reach of just one glyph turn Pip around after the crossing?
 
 ## 2 · Last Spark
 

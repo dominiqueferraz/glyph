@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/containment.dart';
 import 'package:glyph/inspection.dart';
 import 'package:glyph/shaft.dart';
 
@@ -20,6 +21,62 @@ HeatEngine shaft(List<HeatSource> lava, {List<Body> bodies = const []}) =>
     );
 
 void main() {
+  test('a sound floor does not close an exposed side', () {
+    final lava = HeatSource.lava(1, 5, supply: 30);
+    final run = shaft([lava]);
+    expect(run.hasProperty(lava, Property.spillable), isTrue);
+    expect(
+      run.hasProperty(HeatSource(1, 5, supply: 30), Property.spillable),
+      isFalse,
+    );
+    expect(Property.heatTargets, isNot(contains(Property.spillable)));
+    expect(run.spillRisks, [(column: 1, row: 5, face: 'right')]);
+    run.walls[5][2] = true;
+    expect(run.spillRisks, isEmpty);
+    run.walls[5][0] = false;
+    expect(run.spillRisks, [(column: 1, row: 5, face: 'left')]);
+    run.walls[6][1] = false;
+    expect(run.spillRisks.map((risk) => risk.face), ['left', 'bottom']);
+  });
+
+  test('containers use the terrain and never divide adjacent lava', () {
+    expect(containerWalls(['#LL#', '####']), isEmpty);
+    expect(containerWalls(['.LL.', '####']), {(1, 0): 1.0, (3, 0): 1.0});
+    expect(containerWalls(['#L.', '#L.', '###']), {(2, 0): 1.0, (2, 1): 1.0});
+    expect(containerWalls(['.L.', '...']), isEmpty);
+    expect(
+      containerWalls(['#I__P', '#####'])[(4, 0)],
+      inInclusiveRange(1 / 3, .4),
+    );
+    expect(containerWalls(['#W.R', '####']), {(2, 0): 1.0});
+    expect(containerWalls(['MWWD']), {(1, 0): 1.0, (3, 0): 1.0});
+  });
+
+  test('water is spillable only while present, even below a passable gap', () {
+    final pool = Body(
+      1,
+      5,
+      property: Property.liquid,
+      heatLimit: 16,
+      missing: 12 * quanta,
+    );
+    final run = shaft([], bodies: [pool]);
+    expect(pool.passable, isTrue);
+    expect(run.spillRisks.single.face, 'right');
+    expect(run.hasProperty(pool, Property.spillable), isTrue);
+    pool.missing = 16 * quanta;
+    expect(run.hasProperty(pool, Property.spillable), isFalse);
+    expect(run.spillRisks, isEmpty);
+  });
+
+  test('the inspector names the qualifier on liquid cells', () {
+    final run = Attempt(Level.siphon);
+    for (final cell in [...run.sources, ...run.waters]) {
+      expect(properties(run, cell), contains('Spillable'));
+    }
+    expect(properties(run, run.panes.first), isNot(contains('Spillable')));
+  });
+
   test('inspection distinguishes the two cells of a vertical stack', () {
     final run = Attempt(Level.frozenSill);
     expect(run.sources.map((s) => nameOf(run, s)), [

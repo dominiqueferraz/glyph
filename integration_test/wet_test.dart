@@ -49,7 +49,7 @@ void main() {
 
     Future<void> tapCell(int x, int y) async {
       final board = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(board.size, run.grid.first.length);
+      final view = ChamberView(board.size, run.grid);
       await tester.tapAt(board.topLeft + view.position(x + .5, y + .5));
       await tester.pumpAndSettle();
     }

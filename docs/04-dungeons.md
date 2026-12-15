@@ -8,7 +8,7 @@
 
 The grids show the [authored cavern layouts](../concepts/walls/walls.mjs) and their variants from top to bottom. Each character is one cell. Rock is #, air is a dot, P is Pip, B is timber, V is an exposed vent, L is lava, W is water and G is glass. The exit spans the open part of the top edge. The other room descriptions specify changes to these foundations or new layouts to author later.
 
-**Check the bed under every L before playtesting.** Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that Pip can see each intended source inside the 3×3 when the glyph fires.
+**Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that Pip can see each intended source inside the 3×3 when the glyph fires.
 
 Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting). The starting charge is a room parameter. The source figures are the available heat above the qualifying temperature at release. These budgets exclude passive exchanges unless itemised. Tune source exposure by distance, facing surfaces and corridor length. Avoid invisible waiting points.
 
@@ -61,7 +61,7 @@ Both tutorials accept either reach because each has just one recipient. The [dra
 
 ## 03 · First Light
 
-**Build 1 · One slot · 10 starting heat · 60 heat split between two wells**
+**Build 1 · Four slots · 10 starting heat · 60 heat split between two wells**
 
 ~~~text
 #BBB#
@@ -74,7 +74,7 @@ Both tutorials accept either reach because each has just one recipient. The [dra
 #.P##
 ~~~
 
-The [playable shaft](../lib/shaft.dart) uses seed 17. The slot starts empty. Pip has 10 heat and each ordinary timber needs 12 to ignite. Only Flammable matches the cold timber. A warmed timber also qualifies as Hot until ignition.
+The [playable shaft](../lib/shaft.dart) uses seed 17. All four slots start empty. Pip has 10 heat and each ordinary timber needs 12 to ignite. Only Flammable matches the cold timber. A warmed timber also qualifies as Hot until ignition.
 
 **Transfer heat · Hot → Flammable · Ahead.** Two wells rest on stone ledges beside Pip’s approach. The left well wins the distance tie. Starting at 5.4 seconds, five pulses supply 18.9 heat. The side timbers conduct away 3.45 each. The centre ignites at 6.2 seconds and sheds 24 batches of smoke and ash over 1.2 seconds. Two grains settle on the right ledge and 22 reach the shaft floor. Pip escapes with 10 heat. The wells retain 11.1 and 30.
 
@@ -87,7 +87,7 @@ The [playable shaft](../lib/shaft.dart) uses seed 17. The slot starts empty. Pip
 
 ## 04 · The Siphon
 
-**Build 1 · Two slots · 64 starting heat · 60 heat available in the lava**
+**Build 1 · Four slots · 64 starting heat · 60 heat available in the lava**
 
 ~~~text
 ####GG
@@ -96,11 +96,11 @@ The [playable shaft](../lib/shaft.dart) uses seed 17. The slot starts empty. Pip
 #...#.
 P.###.
 ....#.
-.LL.#.
+#LL.#.
 ###WWW
 ~~~
 
-Pip travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
+Pip travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
 **Transfer heat · Hot → Liquid.** The right well enters Pip’s 3×3 at the turn. The left well replenishes it by conduction. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead heats the left cell and then the middle one until the passage opens. Nearby splits heat between the visible cells. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. Neither the pool nor the lava is in reach at the glass.
 
@@ -113,26 +113,32 @@ Pip travels under the ledge to the water. Both lava cells rest on stone one row 
 | Nearby | Ahead | 17.00 | 1 | 23.09 |
 | Nearby | Nearby | 17.00 | 2 | 8.75 |
 
+As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. With Ahead on both glyphs, the slag supplies about 17.75 heat to the water by the time Pip escapes. This comes from the pane’s original 32 heat.
+
 Measurements use the water glyph first and 120 physics steps per second. Reversing the slot order also works. Reversing which obstacle Pip pays for strands Pip at the glass because all the stored heat is too far away.
 
 ## The Thaw
 
-Rooms 05–14 follow The Siphon. All use the existing editor. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
+Rooms 05–14 follow The Siphon. All have four slots. Tutorial bubbles stop here in both the chamber and the editor. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
 
 The [21 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Pip. **Transfer** always uses Hot as the source here. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
 
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
-| 05 The Frozen Sill | 52 | Transfer to Meltable, give to Liquid. The same cell changes target. | Give to Meltable, transfer to Liquid. Pip keeps more heat for the climb. |
-| 06 The Other Diamond | 42 | Give to Meltable for the direct glass route. | Transfer to Meltable Nearby. Ice thaws and spreads across three squares while the glass stays intact. |
+| 05 The Frozen Sill | 39 | Transfer to Meltable, give to Liquid. Descend to the lava first. | Give to Meltable, transfer to Liquid. Save heat for the climb. |
+| 06 The Other Diamond | 39 | Give to Meltable, give to Flammable. Climb through the pane. | Transfer to Meltable Nearby, give to Flammable. Cross the thawed ice beneath the intact glass. |
 | 07 The Foundry | 34 | Give to Flammable, transfer to Meltable. The iron at the turn supplies the pane. | Transfer to Flammable, give to Meltable. Watch the two hot ends warm the cold iron between them. |
-| 08 Cold Shoulder | 52 | Give to Flammable, transfer to Flammable. The cold iron around the upper gate warms and gives heat back. | Give to Flammable Nearby. The timber on the left ignites first. |
-| 09 The Long Fuse | 35 | Give to Flammable Nearby. Watch the fire climb the rope to the timber. | Give to Meltable. Climb through the pane with the rope intact. |
-| 10 The Cistern | 56 | Give to Flammable. Leave the timber between the pools intact. | Give to Flammable Nearby, give to Liquid. Burning rope opens the side reservoir and floods the low passage. |
-| 11 The Thirsty Banks | 50 | Give to Flammable. Moss lowers the pool while Pip waits. | Give to Liquid, give to Flammable. Cross earlier with less heat. |
-| 12 The Firebreak | 12 | Transfer to Flammable Nearby. The damp link dries, ignites and lights the rope. | Transfer to Meltable. Leave the moss wet. |
-| 13 The Heat Thief | 50 | Transfer to Flammable. Drawing from the iron directly under Pip prevents the thaw. | Give to Flammable, give to Liquid. The ice melts and the six cells share the flood. |
-| 14 Three Chimneys | 38 | Give to Meltable to open the middle shaft through the glass. | Give to Flammable Nearby to light the rope and burn the left timber. Transfer to Meltable Nearby to thaw the ice and enter the right shaft. |
+| 08 Cold Shoulder | 38 | Transfer to Flammable, give to Meltable. Cross the upper gate beside the cold iron. | Change the first reach to Nearby. The left timber opens a shorter way around the iron. |
+| 09 The Long Fuse | 44 | Give to Flammable Nearby, transfer to Meltable, give to Meltable. Follow the fire past the lower pane. | Omit the first glyph. Pay for both panes and leave the rope intact. |
+| 10 The Cistern | 55 | Give to Flammable, give to Meltable. Leave the timber between the pools intact. | Give to Flammable Nearby, give to Liquid, give to Meltable. Burning the rope floods the crossing. |
+| 11 The Thirsty Banks | 28 | Transfer to Liquid, give to Flammable. The damp bank can absorb less water than the dry one. | Give to Liquid, transfer to Liquid, give to Flammable. Pip shares the cost of boiling and has less heat at the timber. |
+| 12 The Firebreak | 15 | Transfer to Flammable Nearby, give to Flammable. Dry the link, then light the upper timber. | Transfer to Meltable, give to Flammable. Leave the moss wet. |
+| 13 The Heat Thief | 55 | Transfer to Meltable, give to Meltable. Drawing from the iron under Pip prevents the thaw. | Give to Meltable, give to Liquid. Let the flood spread across six cells and pay to get through it. |
+| 14 Three Chimneys | 32 | Transfer to Meltable Nearby, transfer to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Change only the final reach to Nearby. Pip doubles back to the left shaft after the rope catches. |
+
+**Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Pip climbs while the ice is still solid. At 3.4 seconds the slag starts warming it. At 3.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Pip out of heat at the timber.
+
+**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 48 heat instructions in every room of The Thaw. In Three Chimneys a further sweep of all 2,304 ordered pairs, including repeated instructions, gave 2,215 blocked runs, 87 extinctions and two loops. All three exits can be reached with three glyphs. On the middle and left routes, try dropping the second instruction from the four-glyph examples. Pip survives with less than one heat at the lowest point.
 
 ## Earlier proposals
 
