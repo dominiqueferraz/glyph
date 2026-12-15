@@ -111,7 +111,16 @@ void main() {
     await tap(slot);
     final designer = tester.getRect(find.byType(Editor));
     expect(designer.width, closeTo(width, .01));
-    expect(tester.getRect(find.byType(ControlBand).last), band);
+    void checkEditor() {
+      // Assemble can use less paper than Draw. The controls stay anchored.
+      final panel = tester.getRect(find.byType(Editor));
+      expect(panel.width, designer.width);
+      expect(panel.bottom, designer.bottom);
+      expect(panel.height, lessThanOrEqualTo(designer.height));
+      expect(tester.getRect(find.byType(ControlBand).last), band);
+    }
+
+    checkEditor();
     expect(room().spell, Spell.empty);
     await capture('empty');
     await tap(find.text('Assemble'));
@@ -121,10 +130,10 @@ void main() {
     await tap(find.text('Flammable'));
     await capture('strokes');
     await tap(find.text('Reach'));
-    expect(tester.getRect(find.byType(Editor)), designer);
+    checkEditor();
     await capture('choice');
     await tap(find.text('Nearby'));
-    expect(tester.getRect(find.byType(Editor)), designer);
+    checkEditor();
     await capture('shared');
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));

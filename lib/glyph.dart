@@ -160,12 +160,13 @@ class ActionButton extends StatelessWidget {
     super.key,
     this.primary = false,
     this.onLongPress,
+    this.compact = false,
     this.onPaper = false,
   });
   final String label;
   final IconData icon;
   final VoidCallback? onTap, onLongPress;
-  final bool primary, onPaper;
+  final bool primary, compact, onPaper;
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: onTap,
@@ -174,10 +175,11 @@ class ActionButton extends StatelessWidget {
     style: IconButton.styleFrom(
       foregroundColor: primary || onPaper ? basalt : paper,
       disabledForegroundColor: onPaper ? basalt.withValues(alpha: .36) : null,
-      minimumSize: const Size.square(48),
+      minimumSize: Size.square(compact ? 42 : 48),
+      tapTargetSize: MaterialTapTargetSize.padded,
       backgroundColor: primary ? amber : null,
     ),
-    icon: Icon(icon, size: primary ? 27 : 24),
+    icon: Icon(icon, size: primary && !compact ? 27 : 24),
   );
 }
 
@@ -967,10 +969,14 @@ class ControlBand extends StatelessWidget {
   static Widget glyphStrip(
     BuildContext context,
     int count,
-    List<Widget> slots,
-  ) => Padding(
+    List<Widget> slots, {
+    CustomPainter? frame,
+  }) => Padding(
     padding: EdgeInsets.only(right: count == 1 ? 0 : cellWidth(context)),
-    child: Row(mainAxisSize: MainAxisSize.min, children: slots),
+    child: CustomPaint(
+      painter: frame,
+      child: Row(mainAxisSize: MainAxisSize.min, children: slots),
+    ),
   );
   final Widget child;
 
@@ -995,10 +1001,11 @@ class ControlBand extends StatelessWidget {
   Widget build(BuildContext context) => CustomPaint(
     painter: Etching(top: top, paperAbove: paperAbove),
     child: Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: inset(context),
-        vertical: 9,
-      ).copyWith(bottom: 9 + (top ? Etching.paperEdge : 0)),
+      padding: EdgeInsets.symmetric(horizontal: inset(context), vertical: 9)
+          .copyWith(
+            left: top ? MediaQuery.paddingOf(context).left : null,
+            bottom: 9 + (top ? Etching.paperEdge : 0),
+          ),
       child: SizedBox(height: top ? 52 : 66, child: child),
     ),
   );

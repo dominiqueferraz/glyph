@@ -360,6 +360,14 @@ void main() {
     await open(tester, debug: true);
     final meter = find.bySemanticsLabel(RegExp('^Heat ·'));
     final bounds = tester.getRect(meter);
+    expect(bounds.size, const Size(50, 52));
+    final flame = find.descendant(of: meter, matching: find.byType(Icon));
+    final flameBounds = tester.getRect(flame);
+    final countCenter = tester.getCenter(
+      find.descendant(of: meter, matching: find.text('10')),
+    );
+    expect(flameBounds.center.dy, bounds.center.dy + .5);
+    expect(countCenter.dy, bounds.center.dy);
     await play(tester, 5);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
@@ -372,6 +380,8 @@ void main() {
     expect(scale('6') / before, closeTo(1.04, .001));
     expect(scale('−4') / cost, closeTo(1.04, .001));
     expect(tester.getRect(meter), bounds);
+    expect(tester.getRect(flame), flameBounds);
+    expect(tester.getCenter(find.text('6')), countCenter);
     await tester.pump(const Duration(milliseconds: 90));
     expect(scale('6'), closeTo(before, .001));
     expect(scale('−4'), closeTo(cost, .001));
@@ -905,7 +915,9 @@ void main() {
 
   testWidgets('a stall keeps Pip lit and offers a fresh edit', (tester) async {
     await open(tester, compose: false);
-    await tester.tap(find.byTooltip('Release Pip'));
+    // The outer padding of the smaller play circle still accepts a tap.
+    final playCenter = tester.getCenter(find.byTooltip('Release Pip'));
+    await tester.tapAt(playCenter + const Offset(23, 0));
     expect(game(tester).step, 0);
     expect(game(tester).outcome, Outcome.stalled);
     await tester.pumpAndSettle();
@@ -952,7 +964,7 @@ void main() {
       for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
         expect(rect.center.dy, closeTo(title.dy, .01));
-        expect(rect.width, 44);
+        expect(rect.size, const Size(50, 52));
       }
       if (guided) {
         final floor = view.position(0, level.grid.length.toDouble()).dy;
@@ -1011,7 +1023,22 @@ void main() {
       await open(tester, compose: false);
       final controls = tester.getRect(find.byType(ControlBand).last);
       final header = tester.getRect(find.byType(ControlBand).first);
+      final heat = tester.getRect(find.bySemanticsLabel('Heat · 10'));
       final meter = tester.getRect(find.bySemanticsLabel('Momentum'));
+      final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
+      final title = tester.getRect(find.text(Level.firstLight.title));
+      expect(title.left, lessThanOrEqualTo(48));
+      expect(title.right, lessThan(heat.left));
+      expect(meter.size, const Size(50, 52));
+      expect(heat, meter.shift(const Offset(-50, 0)));
+      expect(cargo, meter.shift(const Offset(50, 0)));
+      final play = find.byTooltip('Release Pip');
+      final target = find.ancestor(of: play, matching: find.byType(IconButton));
+      expect(tester.getSize(play), const Size.square(42));
+      expect(
+        tester.getSize(target),
+        tester.getSize(find.byTooltip('Settings')),
+      );
       expect(meter.top - header.top, 9);
       expect(header.bottom - Etching.paperEdge - meter.bottom, 9);
       expect(header.height, 85);

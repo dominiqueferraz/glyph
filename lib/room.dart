@@ -338,11 +338,11 @@ class _RoomState extends State<Room>
     child: InkWell(
       onTap: widget.settings.debug ? () => inspectMeter(label, detail) : null,
       child: SizedBox(
-        width: 44,
+        width: 50,
         height: 52,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: ExcludeSemantics(child: icon),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Center(child: ExcludeSemantics(child: icon)),
         ),
       ),
     ),
@@ -391,8 +391,9 @@ class _RoomState extends State<Room>
                 child: ExcludeSemantics(
                   child: Row(
                     children: [
-                      const SizedBox.square(
-                        dimension: 48,
+                      const SizedBox(
+                        width: 42,
+                        height: 52,
                         child: Icon(Icons.arrow_back_rounded, color: paper),
                       ),
                       Flexible(
@@ -426,28 +427,35 @@ class _RoomState extends State<Room>
             '$recovery\n${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
                 '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
                 '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
-            pulse(
-              heat,
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.local_fire_department_rounded,
-                      size: 20,
-                      color: amber,
-                    ),
-                    Text(
-                      heat,
-                      style: const TextStyle(
-                        color: paper,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+            Row(
+              children: [
+                // The flame's ink sits slightly above the numeral center.
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 14,
+                    color: amber,
+                  ),
+                ),
+                Expanded(
+                  child: pulse(
+                    heat,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        heat,
+                        style: const TextStyle(
+                          color: paper,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           meter(
@@ -463,27 +471,18 @@ class _RoomState extends State<Room>
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < 3; i++)
-                  SizedBox(
-                    width: 10,
-                    child: OverflowBox(
-                      maxWidth: 22,
-                      child: TweenAnimationBuilder<double>(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : const Duration(milliseconds: 120),
-                        tween: Tween(end: i < bars ? 1 : 0),
-                        curve: Curves.easeOut,
-                        builder: (context, t, _) => Transform.translate(
-                          offset: Offset(1.5 * t, 0),
-                          child: Icon(
-                            Icons.chevron_right_rounded,
-                            size: 22,
-                            color: Color.lerp(
-                              const Color(0xff806f65),
-                              amber,
-                              t,
-                            ),
-                          ),
+                  TweenAnimationBuilder<double>(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 120),
+                    tween: Tween(end: i < bars ? 1 : 0),
+                    curve: Curves.easeOut,
+                    builder: (context, t, _) => Transform.translate(
+                      offset: Offset(1.5 * t, 0),
+                      child: CustomPaint(
+                        size: const Size(11, 12),
+                        painter: _MomentumChevron(
+                          Color.lerp(const Color(0xff806f65), amber, t)!,
                         ),
                       ),
                     ),
@@ -501,7 +500,7 @@ class _RoomState extends State<Room>
                   Container(
                     width: 9,
                     height: 9,
-                    margin: const EdgeInsets.all(1.5),
+                    margin: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
@@ -633,7 +632,7 @@ class _RoomState extends State<Room>
                 mark,
                 active && a.active == a.instructions[index],
               ),
-          ]),
+          ], frame: _GlyphBrackets(a.marks.length)),
           Align(
             alignment: Alignment.centerRight,
             child: Row(
@@ -665,14 +664,19 @@ class _RoomState extends State<Room>
                   ),
                 ),
                 control(
-                  Semantics(
-                    onLongPressHint: 'Restart with the same glyphs',
-                    child: ActionButton(
-                      action,
-                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                      toggle,
-                      onLongPress: reset,
-                      primary: true,
+                  Center(
+                    child: Semantics(
+                      onLongPressHint: 'Restart with the same glyphs',
+                      child: ActionButton(
+                        action,
+                        playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        toggle,
+                        onLongPress: reset,
+                        primary: true,
+                        compact: true,
+                      ),
                     ),
                   ),
                 ),
@@ -838,6 +842,64 @@ class _RoomState extends State<Room>
       ),
     );
   }
+}
+
+class _MomentumChevron extends CustomPainter {
+  const _MomentumChevron(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    canvas.drawPath(
+      Path()
+        ..moveTo(center.dx - 2, center.dy - 4)
+        ..relativeLineTo(4, 4)
+        ..relativeLineTo(-4, 4),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.3
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_MomentumChevron old) => old.color != color;
+}
+
+class _GlyphBrackets extends CustomPainter {
+  const _GlyphBrackets(this.count);
+  final int count;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A lone glyph has a wide tap target. Frame just the mark inside it.
+    final inset = count == 1 ? math.max(0.0, (size.width - 64) / 2) : 0.0;
+    final right = size.width - inset;
+    final bottom = size.height - 8;
+    canvas.drawPath(
+      Path()
+        ..moveTo(inset + 8, 8)
+        ..lineTo(inset, 8)
+        ..lineTo(inset, bottom)
+        ..lineTo(inset + 8, bottom)
+        ..moveTo(right - 8, 8)
+        ..lineTo(right, 8)
+        ..lineTo(right, bottom)
+        ..lineTo(right - 8, bottom),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = 2
+        ..color = paper.withValues(alpha: .68),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlyphBrackets old) => old.count != count;
 }
 
 class _ResultDialog extends StatelessWidget {
