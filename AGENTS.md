@@ -17,7 +17,8 @@
 
 ## Git
 
-- Work on a `codex/*` branch unless the user authorizes work on `main`. Get explicit authorization for promotion to `main`, pushing, and opening a pull request as separate actions.
+- Use a separate Git worktree and a dedicated `codex/*` branch for each independent task. Continue follow-up work in that task’s worktree. Only share a checkout or reuse another task’s branch with explicit user authorization.
+- Get explicit authorization for working on `main`, promoting to `main`, pushing, and opening a pull request as separate actions.
 - After every successful promotion, verify that `main` contains the branch tip and preserve any uncommitted work. Remove the feature worktree, then delete its local branch.
 - Preserve unrelated work. When asked to commit, stage only the intended files and group related source, tests, and documentation in one commit per cohesive change.
 - Keep the commit subject and each body line within 80 characters. When the reason for the change needs explanation, add a blank line and a body of up to three sentences. Check the exact message before committing and omit attribution trailers.
