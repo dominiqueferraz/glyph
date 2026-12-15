@@ -49,13 +49,45 @@ void main() {
       final water = level == Level.siphon;
       await tap(find.text(level.title));
       await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
-      for (final sign in [
-        GlyphStroke.transfer,
-        GlyphStroke.hot,
-        water ? GlyphStroke.liquid : GlyphStroke.flammable,
-        GlyphStroke.ahead,
-      ]) {
-        await draw(transferAhead[sign]!);
+      await draw(transferAhead[GlyphStroke.transfer]!);
+      if (water) {
+        // Draw the triangle first but place it to the right of the drop.
+        await draw([
+          for (final p in transferAhead[GlyphStroke.hot]!)
+            p + const Offset(138, 0),
+        ]);
+        await draw([
+          for (final p in transferAhead[GlyphStroke.liquid]!)
+            p - const Offset(55, 0),
+        ]);
+        expect(find.text('Liquid → Hot is reversed'), findsOneWidget);
+        await draw(transferAhead[GlyphStroke.ahead]!);
+        await tap(find.byTooltip('Confirm spell'));
+        expect(find.text('Glyph 2 · Liquid → Hot'), findsOneWidget);
+        await tap(find.byTooltip('Release Pip'));
+        expect(
+          find.textContaining('Glyph 2 reads Liquid → Hot'),
+          findsOneWidget,
+        );
+        await tap(find.text('Edit glyph'));
+        expect(find.text('Liquid → Hot is reversed'), findsOneWidget);
+        await capture('reversed');
+        final pad = find.byType(DrawingPad);
+        final saved = tester.widget<DrawingPad>(pad).lines;
+        await tester.longPressAt(tester.getCenter(pad) + const Offset(79, 75));
+        await tester.pumpAndSettle();
+        expect(tester.widget<DrawingPad>(pad).lines, [
+          saved.first,
+          ...saved.skip(2),
+        ]);
+        await draw([
+          for (final p in transferAhead[GlyphStroke.hot]!)
+            p - const Offset(26, 0),
+        ]);
+      } else {
+        await draw(transferAhead[GlyphStroke.hot]!);
+        await draw(transferAhead[GlyphStroke.flammable]!);
+        await draw(transferAhead[GlyphStroke.ahead]!);
       }
       expect(find.text('Save'), findsOneWidget);
       await capture('drawing');

@@ -103,6 +103,23 @@ class InkStroke {
 
 typedef InkLines = List<InkStroke>;
 
+extension TransferPlacement on InkLines {
+  // The editor can read the direction before the reach is drawn.
+  InkLines? get transferSigns {
+    final materials = where(
+      (line) => Property.heatTargets.any((p) => p.stroke == line.symbol),
+    ).toList();
+    if (materials.length != 2) return null;
+    Rect bounds(InkStroke line) =>
+        (Path()..addPolygon(line.points, false)).getBounds();
+    final a = bounds(materials.first), b = bounds(materials.last);
+    if ((a.center.dx - b.center.dx).abs() < (a.width + b.width) / 4) {
+      return null;
+    }
+    return a.center.dx < b.center.dx ? materials : materials.reversed.toList();
+  }
+}
+
 class Inscription {
   const Inscription.empty() : parts = emptySlot, ink = null;
   const Inscription.assembled(Composition composition)
@@ -119,25 +136,13 @@ class Inscription {
     if (!ink.any((line) => line.symbol == GlyphStroke.transfer)) {
       return Inscription._(parseGlyph(ink.map((line) => line.symbol)), ink);
     }
-    final materials = ink
-        .where(
-          (line) => Property.heatTargets.any((p) => p.stroke == line.symbol),
-        )
-        .toList();
-    if (materials.length != 2) return Inscription._(null, ink);
-    Rect bounds(InkStroke line) =>
-        (Path()..addPolygon(line.points, false)).getBounds();
-    final a = bounds(materials.first), b = bounds(materials.last);
-    if ((a.center.dx - b.center.dx).abs() < (a.width + b.width) / 4) {
-      return Inscription._(null, ink);
-    }
+    final materials = ink.transferSigns;
+    if (materials == null) return Inscription._(null, ink);
     return Inscription._(
       parseGlyph([
         for (final line in ink)
           if (!materials.contains(line)) line.symbol,
-        for (final line
-            in a.center.dx < b.center.dx ? materials : materials.reversed)
-          line.symbol,
+        for (final line in materials) line.symbol,
       ]),
       ink,
     );

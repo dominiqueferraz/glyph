@@ -380,6 +380,46 @@ class _EditorState extends State<Editor> {
 
   Widget instruction() {
     final step = cue;
+    final example = lesson!;
+    if (example.action == HeatAction.transfer &&
+        (step == _Cue.ahead || step == _Cue.save)) {
+      final signs = drawing ? lines.transferSigns : null;
+      final reversed = drawing
+          ? lines.any((line) => line.symbol == GlyphStroke.transfer) &&
+                signs?.first.symbol == example.target.stroke &&
+                signs?.last.symbol == example.source!.stroke
+          : draft.action == HeatAction.transfer &&
+                draft.source == example.target &&
+                draft.target == example.source;
+      if (reversed) {
+        return TutorialBubble(
+          '${example.backwards} is reversed',
+          detail: drawing
+              ? 'Hold the triangle. Redraw it left of the ${example.targetSign}.'
+              : example.repairDirection(false),
+          example: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Mark(
+                Spell.ahead,
+                layer: 1,
+                slot: Property.hot,
+                size: 28,
+                ink: amber,
+              ),
+              const Icon(Icons.arrow_forward_rounded, color: amber, size: 16),
+              Mark(
+                Spell.ahead,
+                layer: 1,
+                slot: example.target,
+                size: 28,
+                ink: amber,
+              ),
+            ],
+          ),
+        );
+      }
+    }
     if (step == _Cue.save) {
       final rule = completedRule;
       final matches = rule.matchesExample(lesson!);
@@ -449,6 +489,8 @@ class _EditorState extends State<Editor> {
         lessonTarget.label,
         switch (lessonTarget) {
           Property.meltable => 'Target · Meltable selects glass or ice.',
+          _ when drawing && transfer =>
+            'Place the ${example.targetSign} to the right of the triangle.',
           Property.liquid => 'Target · Liquid selects the water.',
           _ => 'Target · Flammable selects timber.',
         },

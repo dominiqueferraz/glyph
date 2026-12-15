@@ -40,6 +40,13 @@ extension on Attempt {
     if (invalid >= 0) {
       return 'Pip couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
+    if (reversedTransfer case final repair?
+        when repair.lesson.target == barrier?.property) {
+      final fix = repair.lesson.repairDirection(
+        marks[repair.index].ink != null,
+      );
+      return 'Glyph ${repair.index + 1} reads ${repair.lesson.backwards}. $fix';
+    }
     final hint = missingExamples()
         .where((rule) => rule.target == barrier?.property)
         .firstOrNull

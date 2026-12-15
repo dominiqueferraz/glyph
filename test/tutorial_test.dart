@@ -193,6 +193,50 @@ void main() {
     expect(find.text('Pip tries glyphs from left to right'), findsOneWidget);
   });
 
+  testWidgets('The Siphon points back to the reversed slot', (tester) async {
+    screen(tester, const Size(390, 844));
+    await tester.pumpWidget(const GlyphApp());
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder target) async {
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.text(Level.siphon.title));
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    for (final label in [
+      'Assemble',
+      'Action',
+      'Transfer heat',
+      'Source',
+      'Liquid',
+      'Target',
+      'Hot',
+      'Reach',
+      'Ahead',
+    ]) {
+      await tap(find.text(label));
+    }
+    expect(find.text('Set From to Hot and To to Liquid.'), findsOneWidget);
+    await tap(find.byTooltip('Confirm spell'));
+    expect(find.text('Glyph 1 · Liquid → Hot'), findsOneWidget);
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
+    expect(find.text('Draw a vertical wave'), findsOneWidget);
+    await tap(find.byTooltip('Cancel changes'));
+    await tap(find.byTooltip('Release Pip'));
+    expect(game(tester).step, 0);
+    expect(find.textContaining('Glyph 1 reads Liquid → Hot'), findsOneWidget);
+    await tap(find.text('Edit glyph'));
+    expect(find.text('From Liquid'), findsOneWidget);
+    expect(find.text('To Hot'), findsOneWidget);
+    for (final label in ['From Liquid', 'Hot', 'To Hot', 'Liquid']) {
+      await tap(find.text(label));
+    }
+    await tap(find.byTooltip('Confirm spell'));
+    expect(find.text('Add a second glyph'), findsOneWidget);
+    expect(find.text('Give heat · Meltable'), findsOneWidget);
+  }, variant: TargetPlatformVariant.mobile());
+
   test('a reversed transfer or taking water cannot satisfy the lesson', () {
     for (final level in [Level.firstLight, Level.siphon]) {
       final target = level.examples.first.target;
@@ -212,9 +256,13 @@ void main() {
           reach: Spell.ahead,
         )),
       ]);
-      expect(run.ready.title, contains('Hot → ${target.label}'));
+      expect(run.ready.title, 'Glyph 2 · ${target.label} → Hot');
+      expect(run.ready.detail, 'Set From to Hot and To to ${target.label}.');
       expect(run.repairSlot, 1);
       expect(run.missingExamples(1).first.action, HeatAction.transfer);
+      if (level == Level.siphon) {
+        expect(run.missingExamples(0).first.target, Property.meltable);
+      }
       expect(run.checkRelease(), isTrue);
     }
   });

@@ -143,6 +143,20 @@ extension GlyphLesson on Rule {
       source == example.source &&
       target == example.target;
 
+  bool reversedBy(Rule? rule) =>
+      action == HeatAction.transfer &&
+      rule?.action == HeatAction.transfer &&
+      rule?.source == target &&
+      rule?.target == source;
+
+  String get backwards => '${target.label} → ${source!.label}';
+
+  String get targetSign => target == Property.liquid ? 'drop' : 'peaks';
+
+  String repairDirection(bool drawing) => drawing
+      ? 'Redraw the triangle left of the $targetSign.'
+      : 'Set From to Hot and To to ${target.label}.';
+
   String get suggestion => switch (action) {
     HeatAction.transfer => 'Transfer heat · ${source!.label} → ${target.label}',
     _ => '${action.label} · ${target.label}',
@@ -177,14 +191,24 @@ extension RunLesson on Attempt {
   // Either reach works in the opening rooms. A Take from water or a
   // transfer from cold glass does not cover the lava-to-water lesson.
   Iterable<Rule> missingExamples([int? editing]) sync* {
+    Rule? deferred;
     for (final example in level.examples) {
-      if (!instructions.indexed.any(
-        (entry) =>
-            entry.$1 != editing && entry.$2?.matchesExample(example) == true,
-      )) {
+      final others = instructions.indexed
+          .where((entry) => entry.$1 != editing)
+          .map((entry) => entry.$2)
+          .whereType<Rule>();
+      if (others.any(example.matchesExample)) continue;
+      // Suggest the other Siphon glyph in a fresh slot, but still follow
+      // a horizontal wave if the player chooses to draw it here instead.
+      if (editing != null &&
+          marks[editing].isEmpty &&
+          others.any(example.reversedBy)) {
+        deferred = example;
+      } else {
         yield example;
       }
     }
+    if (deferred != null) yield deferred;
   }
 
   String correctionFor(int index) {
@@ -193,8 +217,19 @@ extension RunLesson on Attempt {
     return ink.correction(lesson?.action ?? HeatAction.give);
   }
 
+  // A reversed transfer is readable. Keep its actual meaning and point
+  // back to that slot only while the suggested transfer is still missing.
+  ({int index, Rule lesson})? get reversedTransfer {
+    for (final lesson in missingExamples()) {
+      final index = instructions.indexWhere(lesson.reversedBy);
+      if (index >= 0) return (index: index, lesson: lesson);
+    }
+    return null;
+  }
+
   int get repairSlot {
     if (unreadable >= 0) return unreadable;
+    if (reversedTransfer case final repair?) return repair.index;
     if (level.guided) {
       final wrong = instructions.indexWhere(
         (rule) => rule != null && !level.examples.any(rule.matchesExample),
@@ -214,6 +249,12 @@ extension RunLesson on Attempt {
         detail: correctionFor(invalid),
       );
     }
+    if (reversedTransfer case final repair?) {
+      return (
+        title: 'Glyph ${repair.index + 1} · ${repair.lesson.backwards}',
+        detail: repair.lesson.repairDirection(marks[repair.index].ink != null),
+      );
+    }
     if (missingExamples().firstOrNull case final next?) {
       final second =
           level == Level.siphon &&
@@ -225,7 +266,7 @@ extension RunLesson on Attempt {
             ? next.suggestion
             : switch (next.action) {
                 HeatAction.transfer =>
-                  'Triangle left, ${next.target == Property.liquid ? "drop" : "peaks"} right.',
+                  'Triangle left, ${next.targetSign} right.',
                 _ => 'Use a vertical wave to give heat.',
               },
       );
