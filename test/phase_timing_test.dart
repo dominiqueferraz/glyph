@@ -10,6 +10,26 @@ import 'engine_test.dart' show beat, fixture;
 Body pane(int column, {int heat = 2, double mass = 3}) =>
     Body(column, 0, property: Property.meltable, heatLimit: heat, mass: mass);
 
+const flowSize = ui.Size(470, 770);
+
+Future<int Function(double, double)> sampleFlow(FlowPainter painter) async {
+  const size = flowSize;
+  final recorder = ui.PictureRecorder();
+  painter.paint(ui.Canvas(recorder), size);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(size.width.toInt(), size.height.toInt());
+  picture.dispose();
+  final bytes = (await image.toByteData())!;
+  image.dispose();
+
+  return (x, y) {
+    final point = painter.view.position(x, y);
+    return bytes.getUint8(
+      4 * (point.dy.floor() * size.width.toInt() + point.dx.floor()) + 3,
+    );
+  };
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -73,29 +93,48 @@ void main() {
     beat(run);
     expect(right.coating, isTrue);
     expect(left.caught || left.settled, isFalse);
-    const size = ui.Size(470, 770);
-    final view = ChamberView(size, List.filled(8, '...'));
-    final recorder = ui.PictureRecorder();
-    final painter = FlowPainter(run, view, .5, 1, shaders);
-    painter.paint(ui.Canvas(recorder), size);
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(470, 770);
-    picture.dispose();
-    final bytes = (await image.toByteData())!;
-    image.dispose();
-
-    int alpha(double x, double y) {
-      final point = view.position(x, y);
-      return bytes.getUint8(
-        4 * (point.dy.floor() * size.width.toInt() + point.dx.floor()) + 3,
-      );
-    }
+    final view = ChamberView(flowSize, List.filled(8, '...'));
+    final alpha = await sampleFlow(FlowPainter(run, view, .5, 1, shaders));
 
     expect(alpha(left.x, (left.previousY + left.y) / 2), greaterThan(200));
     expect(alpha(right.x, (run.y + run.previousY) / 2 - .39), greaterThan(200));
     expect(alpha(left.x, .5), 0);
     expect(alpha(right.x, .5), 0);
     expect(motionStep(run, .5), run.step - .5);
+  });
+
+  test('only the film follows Pip when the flame moves and tucks', () async {
+    final shaders = await MaterialShaders.load();
+    addTearDown(shaders.dispose);
+    final run = fixture(
+      [pane(1)],
+      [const Rule(Property.meltable, Spell.nearby)],
+    );
+    beat(run);
+    final flow = run.flows.single;
+    while (flow.drain < .36 && run.step < 200 && run.outcome == null) {
+      run.advance();
+    }
+    final bead = flow.rivulets.single;
+    final view = ChamberView(flowSize, List.filled(8, '...'));
+    final x = flow.x + .49, y = run.y + .06;
+    const scale = .8;
+    final alpha = await sampleFlow(
+      FlowPainter(
+        run,
+        view,
+        1,
+        1,
+        shaders,
+        flameCentre: view.position(x, y),
+        flameScale: scale,
+      ),
+    );
+
+    // The right cheek has travelled past the original pane's bounds.
+    expect(alpha(x + .31 * scale, y + .10 * scale), greaterThan(200));
+    expect(alpha(x, y + .16 * scale), 0);
+    expect(alpha(bead.x, bead.y), greaterThan(200));
   });
 
   test('one pulse can dry two films and release two panes together', () {

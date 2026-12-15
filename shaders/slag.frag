@@ -6,7 +6,7 @@ uniform float time;
 uniform float soften;
 uniform float fall;
 uniform float coating;
-uniform float impactOffset;
+uniform vec3 flame; // Rendered centre relative to the pane, and size in cells.
 uniform float drain;
 uniform float settled;
 uniform vec3 bead0;
@@ -41,6 +41,45 @@ float drop(vec2 p,vec3 b,float wet,float rest){
   shape=mix(shape,vec2(1.42,.50),spread);
   return ellipse(q,shape*radius);
 }
+// Follow the curved edge of the flame. The leading pool rounds the cheek
+// before the thinner film behind it slips off the crown.
+float film(vec2 p, float side) {
+  vec2 q = (p - flame.xy) / flame.z - vec2(0., .10);
+  q.x *= side;
+  float delay = side > 0. ? 0. : .16;
+  float age = drain - delay;
+  float front = .22 + 1.79 * smoothstep(-.06, .26, age)
+                      + .51 * smoothstep(.25, .76, age);
+  float back = front * smoothstep(.10, .70, age);
+  float angle = clamp(atan(max(q.x, .0001), -q.y), back, front);
+  vec2 axis = vec2(sin(angle), -cos(angle));
+  float crown = 1. - smoothstep(.0, 1.46, angle);
+  float raise = .15 * (1. - smoothstep(.0, .29, drain));
+  // Stay against the narrow flame tip and flare out over the wider core.
+  float radius = .316 - .071 * smoothstep(.0, .94, angle) *
+                                  (1. - smoothstep(.94, 1.54, angle));
+  vec2 curve = (radius + crown * raise) * axis;
+
+  float pool = 1. - smoothstep(0., .69, front - angle);
+  float thickness = mix(.05, side > 0. ? .13 : .095, pool);
+  thickness += .096 * crown * (1. - smoothstep(.03, .27, drain));
+  thickness *= 1. - .46 * smoothstep(.05, .54, drain);
+  thickness -= .09 * smoothstep(.62, .83, age);
+  float d = length(q - curve) - thickness;
+
+  // A pendant builds up underneath each pool before the falling bead
+  // stretches free. The second pair leaves closer to the centre.
+  vec2 tip = .316 * vec2(sin(front), -cos(front));
+  float stretch = smoothstep(.12, .32, age);
+  float reach = stretch * (.11 + (side > 0. ? .09 : .17) * smoothstep(.39, .73, age));
+  vec2 r = q - tip;
+  float along = clamp(r.y, 0., reach);
+  float width = (.069 - .034 * smoothstep(.0, .14, along)) * stretch;
+  float strand = length(r - vec2(0., along)) - width;
+  strand += .10 * smoothstep(.67, .84, age) + .10 * (1. - stretch);
+  return flame.z * joinFluid(d, strand, .042);
+}
+
 float field(vec2 p) {
   float t=time;
   float r=soften;
@@ -57,28 +96,7 @@ float field(vec2 p) {
   d=joinFluid(d,pendant,.09*r+.01);
 
   if (coating>0.) {
-    // Local origin stays on the point of impact. Squash the crown over
-    // the flame, then extend each shoulder down to its own draining tip.
-    vec2 a=p+vec2(0.,impactOffset);
-    float wrap=smoothstep(0.,.24,drain);
-    float thin=smoothstep(.24,.84,drain);
-    float lean=.019*sin(6.*t+4.*a.y);
-    float x=a.x+lean;
-    float arch=.39-.17*min(1.,x*x*8.);
-    float thick=mix(.15,.055,thin);
-    float cap=ellipse(vec2(x,a.y+arch-.08*thin),vec2(.42,thick));
-    cap+=.18*smoothstep(.42,.76,drain);
-    float side=sign(a.x);
-    float reach=mix(-.22,.23+.45*drain,wrap);
-    float tip=reach-.06*(1.-side)*sin(3.14159*wrap);
-    float shoulder=-.24+.79*smoothstep(.36,.99,drain);
-    float along=clamp((a.y-shoulder)/max(.02,tip-shoulder),0.,1.);
-    float axis=.32-.108*thin*along+.023*sin(a.y*6.-t*4.+side);
-    float radius=(.103+.023*side+.016*sin(6.*t+side))*
-                 (1.-smoothstep(.62,1.,drain));
-    float stream=length(vec2(abs(x)-axis,a.y-clamp(a.y,shoulder,max(shoulder,tip))))-radius;
-    stream+=.075*smoothstep(.88,1.,drain);
-    float skin=joinFluid(cap,stream,.086);
+    float skin = drain < 1. ? joinFluid(film(p, 1.), film(p, -1.), .044) : 1.;
     d=mix(d,skin,coating);
     d=joinFluid(d,drop(p,bead0,immersion.x,resting.x),min(.078,bead0.z+.001));
     d=joinFluid(d,drop(p,bead1,immersion.y,resting.y),min(.063,bead1.z+.001));

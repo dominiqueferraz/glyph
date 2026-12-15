@@ -708,7 +708,17 @@ extension RunoffPose on Runoff {
 /// Evaluate one smooth surface per softening body. Each droplet begins in
 /// contact with the sheet before the connecting neck pinches off.
 class FlowPainter extends CustomPainter {
-  FlowPainter(this.run, this.view, this.blend, this.phase, this.shaders);
+  FlowPainter(
+    this.run,
+    this.view,
+    this.blend,
+    this.phase,
+    this.shaders, {
+    this.flameCentre,
+    this.flameScale = 1,
+  });
+  final Offset? flameCentre;
+  final double flameScale;
   final HeatEngine run;
   final ChamberView view;
   final double blend, phase;
@@ -756,6 +766,15 @@ class FlowPainter extends CustomPainter {
           : ui.lerpDouble(f.previousY, f.y, blend)! +
                 .35 * (1 - f.liquid) * settled;
       final c = v.position(px, y);
+      // Only the clinging film moves with the visible flame. Released
+      // drops retain their world positions, even when Pip turns or tucks.
+      var offset = Offset.zero;
+      if (contact && drain < 1) {
+        final flame =
+            flameCentre ??
+            v.position(ui.lerpDouble(run.previousX, run.x, blend)!, pipY);
+        offset = (flame - c) / v.cell;
+      }
       final coords = <double>[];
       var bottom = 1.65;
       double since(int? start, double seconds) => start == null
@@ -780,9 +799,9 @@ class FlowPainter extends CustomPainter {
         canvas,
         shaders._slag[slot++],
         Rect.fromLTRB(
-          c.dx - .65 * v.cell,
+          c.dx + math.min(-.65, offset.dx - .55) * v.cell,
           c.dy - .81 * v.cell,
-          c.dx + .65 * v.cell,
+          c.dx + math.max(.65, offset.dx + .55) * v.cell,
           c.dy + bottom * v.cell,
         ),
         [
@@ -793,7 +812,9 @@ class FlowPainter extends CustomPainter {
           amount,
           fall,
           spread,
-          contact ? f!.impactOffset : 0,
+          offset.dx,
+          offset.dy,
+          flameScale,
           drain,
           settled,
           ...coords,

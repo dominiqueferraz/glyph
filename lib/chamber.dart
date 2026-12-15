@@ -604,7 +604,15 @@ class _ChamberState extends State<Chamber> {
             if (shaders != null && a.panes.any((b) => b.received > 0))
               IgnorePointer(
                 child: CustomPaint(
-                  painter: FlowPainter(a, view, widget.blend, phase, shaders!),
+                  painter: FlowPainter(
+                    a,
+                    view,
+                    widget.blend,
+                    phase,
+                    shaders!,
+                    flameCentre: centre,
+                    flameScale: flameSize / size,
+                  ),
                 ),
               ),
             IgnorePointer(
