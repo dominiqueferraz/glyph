@@ -2,21 +2,23 @@
 
 [Design index](README.md) · [Implementation plan with designer notes](07-plan.md)
 
-Card 1 is for the playable rooms. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
+Card 1 and The Thaw cover the playable rooms. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
 
 **Always available** — Release Pip, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
 
-## 1 · First Light and The Siphon
+## 1 · From Kindling to The Siphon
 
-**First pass, about two minutes.** Release Pip without a rule. Check that the result explains what is missing immediately. Choose **Edit glyph**. Compose a sign, then change its reach. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
+**Tutorials.** Start with Kindling. What does each stroke do? Predict how many pulses the timber will need. In Thin Glass, which part did you change and why? Try the other editor tool. In First Light and The Siphon, follow the heat from its source to the barrier. Which glyph acted first?
 
-**Second pass with the inspector.** Choose **Give heat** and then **Liquid**. Check that the action stays selected. Switch to **Transfer heat** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give heat · Meltable** in the other slot. Enable **Debug mode** in Settings. Try **Nearby** and count the highlighted squares in the 3×3 area. Inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the two reserves as they settle. Switch to **Ahead** and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give heat to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
+**First pass, about two minutes.** In First Light, release Pip without a rule. Check that the result explains what is missing immediately. Choose **Edit glyph**. Try the Kindling glyph. Can you open a gap while keeping Pip at full heat? Watch which well cools. Change only the reach and compare. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
+
+**Second pass with the inspector.** Choose **Give heat** and then **Liquid**. Check that the action stays selected. Switch to **Transfer heat** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give heat · Meltable** in the other slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Pip see a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give heat to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
 
 - Before release, which piece do you think will change first?
 - Can you tell where the energy went and what happened to the remains?
-- Would you try the second room again after the first escape?
+- Would you try The Siphon again after the first escape?
 
-Now swap who pays. Give heat to Liquid and transfer from Hot to Meltable. Watch the source marker as the warmed pool cools. Try Liquid as the source instead. Can you predict when this glyph will skip? Compare the heat remaining in Pip at the exit.
+Now swap who pays. Give heat to Liquid and transfer from Hot to Meltable. At the glass, can Pip still see a source inside the 3×3? Change only the reach. Does the same limit apply?
 
 On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air beside it and follow **Wet** until the vapour escapes. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
 
@@ -25,6 +27,16 @@ To review a contact, tap the **Settings** gear beside **Retry** and turn on **De
 **Check the editor.** Draw a mark. Add an unfamiliar line and save. Does the original ink survive? Can you correct just that line and get the same result using Assemble? For Transfer, keep the two material signs in place while changing their drawing order, then swap their positions and predict which end pays.
 
 **Check the presentation.** Return to Home and reopen each level. Look for movement behind Settings, a jump in the cover, a clipped heading or a change in the board’s size while editing. Compare the same contact at ¼× and 1×. Use the [review examples](09-design-decisions.md#make-the-physics-visible) after the first pass.
+
+## The Thaw
+
+Try the rooms in pairs. Predict the first recipient and the route before releasing Pip. On a retry, change one part of the glyph and watch the same square.
+
+- **05–06** When does the diamond stop matching ice? What else was in reach?
+- **07–08** Which piece of iron supplied the heat? Was it already hot at release?
+- **09–10** Where did the glyph act, and how far did the fire travel on its own?
+- **11–12** Where did the water go? What happened to the first heat the moss received?
+- **13–14** Can the same transfer open one passage and keep another sealed? Can you get Pip to use all three openings on separate attempts? Can you open the left shaft while keeping both ice and glass intact?
 
 ## 2 · Last Spark
 

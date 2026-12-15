@@ -6,9 +6,11 @@
 
 Give and Take use three signs. Transfer adds a fourth sign for the source. Keep the same strokes visible when a spell is edited, previewed or running. A player who recognises a glyph should be able to reuse it, change one part and predict the difference.
 
-### Drawing in either room
+### Drawing in each room
 
-**Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide, suggested next stroke or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
+Every new slot opens with blank paper and an empty assembly. Kindling and Thin Glass explain each stroke beside an example above the pad. First Light adds a source on the left. The Siphon suggests a second glyph based on the other slot. A completed mark gets a plain-language reading of its action, materials and reach. Players can use another combination or draw the signs in a different order.
+
+**Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
 
 The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give heat**. It can be narrow, lean to either side or have an extra bend. A V means **Take heat**. A horizontal wave means **Transfer heat**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer place two distinct signs side by side, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
 
@@ -120,11 +122,11 @@ The one-second comparison assumes uninterrupted full pulses, a sufficiently larg
 
 Cells run in displayed order, left to right, then wrap. In the [compact phone controls](05-mobile.md#control-study--first-light-and-the-siphon), a small diamond under a mark shows where the next check begins. A filled mark shows the instruction that actually did work. A joined pair lights at both ends together. Do not draw a wiring puzzle on top of the reading order.
 
-### Two ways to play The Siphon
+### Choosing reach in The Siphon
 
 Draw a horizontal wave above a triangle on the left and a drop on the right for **Transfer heat · Hot → Liquid**. Draw a vertical wave inside a diamond for **Give heat · Meltable**. Pip pays for the glass.
 
-Alternatively, give Pip’s heat to the water. Put the triangle on the left and a diamond on the right under the horizontal wave for **Transfer heat · Hot → Meltable**. The warmed pool can now supply the glass. Both marks need a reach. Draw it at any point. Either slot can hold either mark. Ahead heats the next obstruction. Nearby splits the pulse among visible matches in Pip’s 3×3 square. The active glyph turns amber.
+Give each mark an arch or a circle. The arch selects the next obstruction. The circle shares the pulse across matching neighbours. Transfer always needs a visible source in Pip’s 3×3. The lava is in range at the pool. At the glass it is too far away, so Pip supplies the heat.
 
 ### Later study · The Siphon as three marks
 
@@ -161,7 +163,7 @@ A single quantity should have the same visual root on both sides of a join. If w
 ## Authoring on glass
 
 1. Tap a slot to pause and edit it. Keep the chamber at its playing scale.
-2. Draw on the blank sheet or switch to separate assembly controls. Preserve both drafts during editing.
+2. Draw on the sheet or switch to separate assembly controls. Preserve both drafts during editing.
 3. Confirm the active draft or cancel. Preserve the original strokes on the strip and on reopening.
 4. Enable **Glyph lines** to watch the glyph and the recipients light together during a transfer. An invalid combination can show individual stroke matches without moving heat. Use the debug stepper to check a single beat.
 

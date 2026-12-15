@@ -36,6 +36,15 @@ flutter:
     - concepts/walls/grain/
     - concepts/sprites/png/wisp.png
     - concepts/sprites/png/ash.png
+    - concepts/sprites/png/rope.png
+    - concepts/sprites/png/moss.png
+    - concepts/sprites/png/iron.png
+    - concepts/sprites/png/ice.png
+    - concepts/sprites/states/png/ice-thawing.png
+    - concepts/sprites/states/png/rope-burning.png
+    - concepts/sprites/states/png/moss-dry.png
+    - concepts/sprites/states/png/moss-burning.png
+    - concepts/sprites/states/png/iron-heated.png
     - concepts/sprites/png/wood.png
     - concepts/sprites/variants/b/png/wood.png
     - concepts/sprites/variants/c/png/wood.png

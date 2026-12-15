@@ -17,12 +17,22 @@ Inscription glyph(Property target, Spell reach) => reach == Spell.empty
         reach: reach,
       ));
 
+const transferTimber = Inscription.assembled((
+  action: HeatAction.transfer,
+  source: Property.hot,
+  target: Property.flammable,
+  reach: Spell.ahead,
+));
+
 void checkBalance(
   Attempt run, {
   required double initialEnergy,
   required double initialMass,
 }) {
   var energy = run.heat + run.exportedEnergy, mass = run.exportedMass;
+  for (final source in run.sources) {
+    energy += source.remaining / quanta;
+  }
   for (final body in run.fuel) {
     energy += body.energy;
     mass += body.mass * body.fraction;
@@ -35,7 +45,7 @@ void checkBalance(
     energy += p.energy;
     mass += p.mass;
     if (p.y >= 0) {
-      expect(run.grid[p.y.floor()][p.x.floor()], isNot('#'));
+      expect(run.walls[p.y.floor()][p.x.floor()], isFalse);
     }
     if (!p.buoyant) {
       final dx = p.x - run.x, dy = p.y - run.y;
@@ -146,10 +156,15 @@ void main() {
 
     test('Nearby hits local cells and their neighbours warm by contact', () {
       final run = Attempt(Level.siphon, [
-        glyph(Property.liquid, Spell.nearby),
+        const Inscription.assembled((
+          action: HeatAction.give,
+          source: null,
+          target: Property.liquid,
+          reach: Spell.nearby,
+        )),
         const Inscription.empty(),
       ]);
-      while (run.step < 1200 && run.active == null) {
+      while (run.outcome == null && run.step < 1200 && run.active == null) {
         run.advance();
       }
       expect(run.nearbyCentre, (3, 6));
@@ -158,23 +173,26 @@ void main() {
         run.waters[1]: 2 * quanta,
       });
       expect(run.waters.last.received, 0);
-      expect(run.sources.map((s) => s.remaining / quanta), [30, 26]);
-      expect(run.donor, same(run.sources.last));
+      expect(run.sources.map((s) => s.remaining / quanta), [30, 30]);
+      expect(run.donor, isNull);
+      expect(run.spentHeat, 4);
       for (var i = 0; i < HeatEngine.beat; i++) {
         run.advance();
       }
       expect(run.sources.first.supplied, 0);
-      expect(run.sources.first.conducted, -quanta ~/ 2);
-      expect(run.sources.last.conducted, quanta ~/ 2);
+      expect(run.sources.first.conducted, 0);
+      expect(run.sources.last.conducted, 0);
       expect(run.waters.last.received, greaterThan(0));
       expect(run.waters.last.received, run.waters.last.conducted);
       expect(run.transfers, isNot(contains(run.waters.last)));
-      while (run.step < 1200 && run.waters.last.gap == 0) {
+      while (run.outcome == null &&
+          run.step < 1200 &&
+          run.waters.last.gap == 0) {
         run.advance();
       }
       expect(run.waters.last.gap, greaterThan(0));
       expect(run.waters.last.gap, run.waters.first.gap);
-      expect(run.heat, 64);
+      expect(run.heat, lessThan(64));
     });
 
     test('lava bubbles rise independently and stop when their cell cools', () {
@@ -199,25 +217,22 @@ void main() {
       expect(bubbles(.1, 1, 0), isEmpty);
     });
 
-    test('rock encloses both basins and fills the cell between them', () {
+    test('lava sits one row above water with no shared edge', () {
       final run = Attempt(Level.siphon);
       final cave = Cavern(run.grid, run.level.seed);
-      expect(run.grid.last, 'LL#WWW');
-      expect(run.sources.map((s) => (s.column, s.row)), [(0, 7), (1, 7)]);
+      expect(run.grid.last, '###WWW');
+      expect(run.sources.map((s) => (s.column, s.row)), [(1, 6), (2, 6)]);
       expect(run.waters.map((b) => (b.column, b.row, b.width)), [
         (3, 7, 1),
         (4, 7, 1),
         (5, 7, 1),
       ]);
-      // Probe the floor, both outer banks and the full dividing cell.
-      // The divider has a raised crest and meets both liquid corners.
-      expect(cave.rock.contains(const Offset(398, 1374)), isTrue);
-      expect(cave.rock.contains(const Offset(327, 1374)), isFalse);
-      expect(cave.rock.contains(const Offset(469, 1374)), isFalse);
-      for (final x in [20.0, 350.0, 436.0, 920.0]) {
-        expect(cave.rock.contains(Offset(x, 1450)), isTrue);
-      }
-      for (final x in [110.0, 254.0, 542.0, 686.0, 830.0]) {
+      // The right well touches the pool only at the corner. No heat
+      // can cross the stone under it without a glyph.
+      expect(cave.rock.contains(const Offset(398, 1306)), isFalse);
+      expect(cave.rock.contains(const Offset(398, 1450)), isTrue);
+      expect(cave.rock.contains(const Offset(542, 1450)), isFalse);
+      for (final x in [110.0, 254.0, 398.0, 542.0, 686.0, 830.0]) {
         expect(cave.rock.contains(Offset(x, 1523)), isTrue);
       }
       for (final (y, row) in run.grid.indexed) {
@@ -374,11 +389,11 @@ void main() {
               (5, 0),
             ]),
           );
-          final split = water == Spell.nearby;
           final reserves = run.sources.map((s) => s.remaining).toList();
           expect((reserves.first - reserves.last).abs(), lessThanOrEqualTo(1));
           expect(reserves.reduce((a, b) => a + b) + supplied(), 60 * quanta);
-          expect(waterHeat() / quanta, closeTo(split ? 58.71 : 38.67, .01));
+          final split = water == Spell.nearby;
+          expect(waterHeat() / quanta, closeTo(split ? 43 : 38.67, .01));
           final right = run.waters.last;
           expect(right.received > right.conducted, split);
           expect(run.outcome, Outcome.escaped);
@@ -399,7 +414,7 @@ void main() {
             run.heat,
             closeTo(
               glass == Spell.nearby
-                  ? (split ? 8.49 : 9.50)
+                  ? (split ? 8.75 : 9.50)
                   : (split ? 23.09 : 23.13),
               .01,
             ),
@@ -428,12 +443,12 @@ void main() {
     for (var i = 0; i < HeatEngine.hz; i++) {
       run.advance();
     }
-    expect(run.heat, 23.6);
+    expect(run.heat, 9.6);
     expect(run.outcome, isNull);
     for (var i = 0; i < HeatEngine.hz; i++) {
       run.advance();
     }
-    expect(run.heat, 24);
+    expect(run.heat, 10);
     expect(run.outcome, isNull);
     while (run.outcome == null && run.step < HeatEngine.hz * 6) {
       run.advance();
@@ -446,22 +461,22 @@ void main() {
     final a = Attempt(Level.firstLight, [
       glyph(Property.flammable, Spell.ahead),
     ]);
-    while (a.step < 647) {
+    while (a.step < 647 && a.outcome == null) {
       a.advance();
     }
-    expect(a.heat, 24);
+    expect(a.heat, 10);
     a.advance();
-    expect(a.heat, 20);
+    expect(a.heat, 6);
     expect(a.transfers, {a.fuel[1]: 4 * quanta});
     final start = a.y;
     for (int i = 1; i < HeatEngine.beat; i++) {
       a.advance();
-      expect(a.heat, closeTo(20 + i * .6 / HeatEngine.hz, 1e-10));
+      expect(a.heat, closeTo(6 + i * .6 / HeatEngine.hz, 1e-10));
       expect(a.fuel[1].received, 4 * quanta);
     }
     expect(a.y, lessThan(start));
     a.advance();
-    expect(a.heat, 16.12);
+    expect(a.heat, 2.12);
   });
 
   test('recovery stops at capacity and cannot revive an extinguished Pip', () {
@@ -470,9 +485,9 @@ void main() {
     ])..remaining -= quanta;
     for (int i = 0; i < 3 * HeatEngine.hz; i++) {
       run.advance();
-      if (i == HeatEngine.hz - 1) expect(run.heat, 23.6);
+      if (i == HeatEngine.hz - 1) expect(run.heat, 9.6);
     }
-    expect(run.heat, 24);
+    expect(run.heat, 10);
     expect(run.recoveredHeat, 1);
     final lost = Attempt(Level.firstLight, [
       glyph(Property.flammable, Spell.nearby),
@@ -480,9 +495,9 @@ void main() {
     for (int i = 0; i < 10 * HeatEngine.hz; i++) {
       lost.advance();
     }
-    expect(lost.step, 840);
+    expect(lost.step, 744);
     expect(lost.heat, 0);
-    expect(lost.recoveredHeat, .72);
+    expect(lost.recoveredHeat, .24);
   });
   for (final spell in [Spell.ahead, Spell.nearby]) {
     test('${spell.name} keeps the entire flame clear of affected timber', () {
@@ -502,12 +517,16 @@ void main() {
 
   test('seed 17 matches the authored banks and bevels', () {
     final cave = Cavern(Level.firstLight.grid, 17);
-    expect(
-      (cave.plants.first.$1 - const Offset(54.45, 279.05)).distance,
-      lessThan(1e-9),
-    );
-    expect(cave.rock.contains(const Offset(63, 810)), isTrue);
-    expect(cave.rock.contains(const Offset(67, 810)), isFalse);
+    expect(cave.plants, isNotEmpty);
+    for (final (root, _) in cave.plants) {
+      expect(cave.rock.contains(root.translate(0, 1)), isTrue);
+      expect(cave.rock.contains(root.translate(0, -1)), isFalse);
+    }
+    for (final x in [326.0, 614.0]) {
+      // A fitted stone ledge directly beneath each lava cell.
+      expect(cave.rock.contains(Offset(x, 801)), isFalse);
+      expect(cave.rock.contains(Offset(x, 803)), isTrue);
+    }
     expect(cave.rock.contains(const Offset(470, 1521)), isFalse);
     expect(cave.rock.contains(const Offset(470, 1523)), isTrue);
   });
@@ -555,9 +574,9 @@ void main() {
     expect(lengths.length, greaterThan(100));
   });
 
-  test('each column deposits ash in the open cell above its first support', () {
+  test('ash lands above the first support, including a lava surface', () {
     final run = Attempt(Level.firstLight)..y = HeatEngine.waitingY;
-    for (final (column, row) in [(0, 2), (1, 2), (2, 2), (3, 5), (4, 6)]) {
+    for (final (column, row) in [(1, 1), (2, 2), (3, 5), (4, 6)]) {
       run.particles.add(
         Parcel(column, column + .5, row + .5, 0, 0, buoyant: false, mass: .175),
       );
@@ -568,7 +587,7 @@ void main() {
     expect(run.particles, isEmpty);
     expect(
       run.deposits.keys,
-      unorderedEquals([(0, 4), (1, 6), (2, 7), (3, 7), (4, 6)]),
+      unorderedEquals([(1, 1), (2, 7), (3, 6), (4, 6)]),
     );
     for (final pile in run.deposits.values) {
       expect(pile.grains, 1);
@@ -577,9 +596,7 @@ void main() {
   });
 
   test('ash pushes Pip down before parting and resting on the rock', () {
-    final run = Attempt(Level.firstLight, [
-      glyph(Property.flammable, Spell.ahead),
-    ]);
+    final run = Attempt(Level.firstLight, [transferTimber]);
     var highest = 7.5, drop = 0.0, falling = 0;
     while (run.step < 14 * HeatEngine.hz && run.outcome == null) {
       run.advance();
@@ -590,27 +607,72 @@ void main() {
     expect(drop, greaterThan(.7));
     expect(falling, greaterThan(HeatEngine.hz));
     expect(run.particles, isEmpty);
-    expect(run.deposits.keys, unorderedEquals([(1, 6), (2, 7)]));
+    expect(run.deposits.map((cell, pile) => MapEntry(cell, pile.grains)), {
+      (3, 6): 2,
+      (2, 7): 22,
+    });
     for (final pile in run.deposits.values) {
-      expect(pile.grains, 12);
-      expect(pile.mass, closeTo(2.1, 1e-8));
-      expect(pile.energy, closeTo(1.8, 1e-8));
+      expect(pile.mass, closeTo(pile.grains * .175, 1e-8));
+      expect(pile.energy, closeTo(pile.grains * .15, 1e-8));
     }
   });
+
+  for (final reach in [Spell.ahead, Spell.nearby]) {
+    test('First Light checks ${reach.name} reach before drawing from lava', () {
+      final run = Attempt(Level.firstLight, [
+        Inscription.assembled((
+          action: HeatAction.transfer,
+          source: Property.hot,
+          target: Property.flammable,
+          reach: reach,
+        )),
+      ]);
+      final donors = <ThermalCell>{};
+      expect(run.sources.map((s) => (s.column, s.row)), [(1, 2), (3, 2)]);
+      while (run.outcome == null && run.step < 16 * HeatEngine.hz) {
+        run.advance();
+        if (run.donor case final donor?) donors.add(donor);
+        if (run.step % HeatEngine.beat == 0) {
+          checkBalance(run, initialEnergy: 142, initialMass: 126);
+          // Each burning timber releases its own inspectable smoke and ash.
+          expect(
+            run.particles.map((p) => (p.buoyant, p.id)).toSet(),
+            hasLength(run.particles.length),
+          );
+        }
+      }
+      final split = reach == Spell.nearby;
+      expect(run.outcome, Outcome.escaped);
+      expect(run.spentHeat, 0);
+      expect(run.heat, 10);
+      expect(donors, [run.sources.first, if (split) run.sources.last]);
+      expect(
+        run.sources.map((s) => s.remaining / quanta),
+        split ? [0, 24] : [11.1, 30],
+      );
+      expect(run.fuel.map((b) => b.passable), [split, true, split]);
+      expect(
+        run.deposits.values.fold<int>(0, (n, pile) => n + pile.grains),
+        split ? 72 : 24,
+      );
+    });
+  }
 
   for (final spell in Spell.values) {
     test(
       '${spell.name} conserves mass and heat through the entire attempt',
       () {
         final run = Attempt(Level.firstLight, [
-          glyph(Property.flammable, spell),
+          spell == Spell.ahead
+              ? transferTimber
+              : glyph(Property.flammable, spell),
         ]);
         for (int i = 0; i < 14 * HeatEngine.hz && run.outcome == null; i++) {
           run.advance();
-          checkBalance(run, initialEnergy: 96, initialMass: 126);
+          checkBalance(run, initialEnergy: 142, initialMass: 126);
           if (run.step == (spell == Spell.nearby ? 708 : 660) &&
               spell != Spell.empty) {
-            expect(run.heat, 20.06);
+            expect(run.heat, spell == Spell.ahead ? 10 : 6.06);
           }
           if (run.step == 744 && spell == Spell.ahead) {
             expect(run.fuel[1].lit, isTrue);
@@ -632,23 +694,20 @@ void main() {
           case Spell.ahead:
             expect(run.outcome, Outcome.escaped);
             expect(run.y + HeatEngine.radius, lessThanOrEqualTo(0));
-            expect(run.heat, 9.705);
+            expect(run.heat, 10);
             expect(run.fuel.map((b) => b.received), [6210, 12 * quanta, 6210]);
             expect(run.exportedMass, closeTo(timberMass * .9, 1e-8));
-            expect(run.spentHeat, 18.9);
+            expect(run.sources.first.supplied / quanta, 18.9);
           case Spell.nearby:
             expect(run.outcome, Outcome.extinguished);
             expect(run.heat, 0);
-            expect(run.fuel.map((b) => b.received / quanta), [
-              8.24,
-              8.24,
-              8.24,
-            ]);
+            expect(run.spentHeat, 10.24);
+            expect(run.fuel.map((b) => b.received), everyElement(6144));
           case Spell.empty:
             expect(run.outcome, Outcome.stalled);
             expect(run.y, 7.5);
             expect(run.velocity, 0);
-            expect(run.heat, 24);
+            expect(run.heat, 10);
         }
         if (run.outcome != null) {
           final step = run.step;

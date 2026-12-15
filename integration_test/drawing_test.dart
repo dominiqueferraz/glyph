@@ -254,7 +254,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(ink(slot).highlight, 0);
     // Observe the fade between consecutive hits on the very same block.
-    for (var hit = 1; hit <= 3; hit++) {
+    for (var hit = 1; hit <= 2; hit++) {
       for (var i = 0; i < 600 && room().highlight == 0; i++) {
         await tester.pump(const Duration(milliseconds: 24));
       }
@@ -270,7 +270,7 @@ void main() {
         run.fuel.fold<int>(0, (sum, b) => sum + b.received),
         hit * 4 * quanta,
       );
-      if (hit == 3) {
+      if (hit == 2) {
         await tester.pump(const Duration(milliseconds: 48));
         await capture('match');
       } else {
@@ -286,6 +286,8 @@ void main() {
     expect(ink(slot).highlight, 0);
     await tester.tap(find.byTooltip('Resume'));
     await tester.pumpAndSettle();
-    expect(room().attempt.outcome, Outcome.escaped);
+    expect(room().attempt.outcome, Outcome.extinguished);
+    expect(room().attempt.step, 696);
+    expect(room().attempt.sources.every((s) => s.supplied == 0), isTrue);
   });
 }

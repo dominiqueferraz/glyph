@@ -6,7 +6,7 @@
 
 ## Wet in the playable rooms
 
-**Wet** describes the presence of water. It can coexist with a material property such as **Meltable** or **Flammable**. The same check reads water in a surface film, water held inside a material, or vapour in an air cell. For example, future moss could hold water inside its fibres. Drying removes only Wet. Wet is visible in inspection. The editor offers Flammable, Liquid, Meltable and Hot as heat properties. Water can lose Hot while remaining Wet and Liquid. A shared surface spreads volume across the connected bed while heat stays local until a transfer or conduction moves it.
+**Wet** describes the presence of water. It can coexist with a material property such as **Meltable** or **Flammable**. The same check reads water in a surface film, water held inside a material, or vapour in an air cell. In The Thaw, moss holds water inside its fibres. Drying sends it out in a buoyant plume. This first version tracks that plume separately from the returning pool droplets. Drying removes only Wet. Wet is visible in inspection. The editor offers Flammable, Liquid, Meltable and Hot as heat properties. Water can lose Hot while remaining Wet and Liquid. A shared surface spreads volume across the connected bed while heat stays local until a transfer or conduction moves it.
 
 In The Siphon, a thin film collects under cool glass and rock. At each tick the engine first exchanges heat between touching materials, then evaluates all exposed beads and falling drops against the same starting heat in Pip’s core. Within 1.5 cells the evaporated share increases with the fraction of heat remaining and decreases with squared distance. A blocked line of sight stops the transfer. A partially evaporated drop keeps the remaining mass and continues falling.
 
@@ -18,7 +18,7 @@ In The Siphon each water cell receives glyph heat separately and exchanges warmt
 
 ## Follow one drop
 
-The rest of this chapter describes the wider water model for later trials. Use the section above for the current two rooms.
+The rest of this chapter describes the wider water model for later trials. Use the section above for the playable rooms.
 
 1. A glyph supplies energy to a pool. Its temperature rises. Evaporation consumes energy and moves mass into the air. At boiling, further energy can convert a substantial part of the liquid into vapour.
 2. Warm, humid air rises and moves around the ceiling. The space above the pool opens. Vapour travels with the air. The visible white plume is suspended liquid mist in cooler parts of that flow.

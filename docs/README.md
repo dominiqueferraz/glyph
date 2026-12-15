@@ -1,16 +1,16 @@
 # Pip of the Flame
 
-**Game design and playtest plan · Playable rooms 01–02 · 14 December 2026**
+**Game design and playtest plan · Playable rooms 01–14 · 14 December 2026**
 
 Pip wants to get out. You decide what Pip should do whenever the right things come within reach. The dungeon decides what follows.
 
 ![Pip passes a vent, heats water, melts glass and avoids a falling drop in The Siphon](../concepts/pip/sequence.png)
 
-*Early concept sequence for The Siphon. In the playable room, rock covers the vent. Try Transfer heat from Hot to Liquid, then Give heat to Meltable. Reversing which material Pip warms offers a second solution. Returning drops refill the pool as the molten pane drags Pip down and drains away.*
+*Early concept sequence for The Siphon. In the playable room, rock covers the vent. Try Transfer heat from Hot to Liquid, then Give heat to Meltable. Change the reach on either glyph to compare where the heat goes. Returning drops refill the pool as the molten pane drags Pip down and drains away.*
 
 ## Where to start
 
-For a summary of what changed through play, start with [Lessons from the playable rooms](09-design-decisions.md). For the first trial, read [The first minute](01-game.md#the-first-minute), [the first two rooms](04-dungeons.md#01--first-light) and [Build 1](07-plan.md#build-1--first-light). For the whole arc, read down the table. Use the [trial cards](08-trials.md) during trials to avoid seeing intended solutions first.
+For a summary of what changed through play, start with [Lessons from the playable rooms](09-design-decisions.md). For the first trial, read [The first minute](01-game.md#the-first-minute), [the two tutorials](04-dungeons.md#01--kindling) and [Build 1](07-plan.md#build-1--first-light). For the whole arc, read down the table. Use the [trial cards](08-trials.md) during trials to avoid seeing intended solutions first.
 
 | Document | Decision it supports |
 |---|---|
@@ -20,7 +20,9 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [03 · Pip and the physical world](03-world.md) | How navigation, collisions, energy, matter and different clocks interact |
 | [03A · The water cycle](03a-water.md) | Where the vapour goes, how it comes back, and how much heat Pip can lose on the way |
 | [03B · Material behaviour](03b-materials.md) | How ash, smoke, wet films and molten glass emerge from shared processes |
-| [04 · Dungeon book](04-dungeons.md) | Ten proposed rooms, their layouts, budgets, alternative approaches and failure cases |
+| [03C · Material and property library](03c-library.md) | 48 ideas for future rooms, the properties they vary and three candidates for the next trials |
+| [04 · Dungeon book](04-dungeons.md) | Fourteen playable rooms and eight proposals, with layouts, budgets, alternative approaches and failure cases |
+| [04A · Rethinking The Thaw](04a-thaw-study.md) | Proposed rooms 05–14, momentum and cargo tutorials, traps and a measured Three Chimneys sketch |
 | [05 · Playing on a phone](05-mobile.md) | Inspecting, composing, observing, rewinding, and reading the effects through art and sound |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | Eight independently playable deliveries, work order, checks and decisions |
@@ -41,11 +43,11 @@ Use **Pip of the Flame** on the cover and in the accessible title. Use **Pip** b
 
 ## What works today
 
-First Light and The Siphon are playable. Their [layouts and measured outcomes](04-dungeons.md) describe the current game. Read later builds, notation studies and physical models as proposals unless a section explicitly describes a playable room. Automated playthroughs check both heat budgets, ash contact and the effect of changing reach. The other rooms remain proposals. The first design bet is that changing **one rule** and seeing a different physical outcome will be rewarding even in a single shaft.
+Kindling and Thin Glass introduce the strokes before First Light and The Siphon. Their [layouts and measured outcomes](04-dungeons.md) describe the current game. Read later builds, notation studies and physical models as proposals unless a section explicitly describes a playable room. Automated playthroughs check the heat budgets, ash contact and the effect of changing reach. [The Thaw](04-dungeons.md#the-thaw) adds ten playable rooms after The Siphon. Ice, iron, rope and moss share the existing property vocabulary. The original later build proposals are still separate experiments. The first design bet is that changing **one rule** and seeing a different physical outcome will be rewarding even in a single shaft.
 
-Each playable slot starts empty. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. Only a successful transfer makes the slot glow and lights the objects it reached.
+Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. Only a successful transfer makes the slot glow and lights the objects it reached.
 
-The [Flutter app](../README.md) targets iOS and Android. Both rooms in Build 1 use the same glyph editor and simulation. The artwork and layouts come from the existing [Pip sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
+The [Flutter app](../README.md) targets iOS and Android. All four rooms in Build 1 use the same glyph editor and simulation. The artwork and layouts come from the existing [Pip sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
 
 ## Decisions to make through play
 

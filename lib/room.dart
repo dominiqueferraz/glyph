@@ -6,10 +6,13 @@ import 'package:flutter/services.dart';
 
 import 'cavern.dart';
 import 'chamber.dart';
+import 'completion_mark.dart';
 import 'shaft.dart';
 import 'glyph.dart';
 import 'inspection.dart';
 import 'settings.dart';
+import 'tutorial.dart';
+import 'tutorial_bubble.dart';
 
 extension on Outcome {
   bool get needsEdit => this == Outcome.stalled || this == Outcome.loop;
@@ -27,14 +30,12 @@ extension on Attempt {
     if (outcome == Outcome.loop) {
       return 'Pip is going in circles. Try a different glyph.';
     }
+    if (outcome == Outcome.extinguished && level == Level.firstLight) {
+      return 'Pip ran out of heat. Try transferring heat from lava.';
+    }
     if (outcome != Outcome.stalled) return outcome?.failure;
     final barrier = blockedBy;
-    final material = switch (barrier == null ? null : art[barrier]) {
-      Appearance.glass => 'glass',
-      Appearance.timber => 'timber',
-      Appearance.water => 'water',
-      null => 'obstacle',
-    };
+    final material = barrier == null ? 'obstacle' : appearance(barrier).name;
     return switch (stallReason) {
       StallReason.empty when marks.any((m) => !m.isEmpty) =>
         'Pip couldn’t read the glyph. Check the action, target and reach.',
@@ -44,6 +45,8 @@ extension on Attempt {
         'No glyph can heat the $material. Check the action and target.',
       StallReason.noSource =>
         'No matching source can supply heat to the $material.',
+      StallReason.outOfReach =>
+        'Pip needs a visible heat source in the surrounding 3 × 3.',
       StallReason.noHeat =>
         'The selected sources can’t supply enough heat for the $material.',
       _ => 'The $material still blocks Pip. Try another target or reach.',
@@ -111,6 +114,8 @@ class _RoomState extends State<Room>
   }
 
   int? editing;
+  Prompt? lastPulse;
+  int lastPulseStep = 0;
   // Finish each pulse before the next beat, even on a repeated match.
   // Wall time lets the last pulse fade if playback pauses mid-transfer.
   late final flash = AnimationController(
@@ -121,6 +126,8 @@ class _RoomState extends State<Room>
   void advance() {
     a.advance();
     if (a.step % HeatEngine.beat == 0 && a.active != null) {
+      lastPulse = a.pulseLesson;
+      lastPulseStep = a.step;
       final reduced = MediaQuery.disableAnimationsOf(context);
       flash.duration = Duration(
         milliseconds: reduced ? 380 : math.min(300, (lastBeatMs * .85).round()),
@@ -191,6 +198,7 @@ class _RoomState extends State<Room>
 
   Future<void> finish({double elapsedSteps = 0}) async {
     final outcome = a.outcome!;
+    if (outcome == Outcome.escaped) widget.settings.markComplete(a.level);
     ending.duration = switch (outcome) {
       Outcome.escaped => Duration(
         microseconds: (Chamber.flightSeconds * stepUnits / speed.quarters)
@@ -235,6 +243,7 @@ class _RoomState extends State<Room>
     setState(() {
       remainder = 0;
       flash.reset();
+      lastPulse = null;
       final marks = [...a.marks];
       if (change != null) marks[editing!] = change;
       a = Attempt(a.level, marks);
@@ -353,6 +362,7 @@ class _RoomState extends State<Room>
   }
 
   Widget header() {
+    final complete = widget.settings.isComplete(a.level);
     final speed = a.speed;
     final heat = amount(a.heat);
     final recovery =
@@ -374,6 +384,7 @@ class _RoomState extends State<Room>
               child: Semantics(
                 button: true,
                 label: editing == null ? 'Back to levels' : 'Cancel changes',
+                value: complete ? '${a.level.title}, complete' : a.level.title,
                 child: ExcludeSemantics(
                   child: Row(
                     children: [
@@ -396,6 +407,10 @@ class _RoomState extends State<Room>
                           ),
                         ),
                       ),
+                      if (complete) ...[
+                        const SizedBox(width: 6),
+                        const CompletionMark(size: 18),
+                      ],
                     ],
                   ),
                 ),
@@ -501,8 +516,7 @@ class _RoomState extends State<Room>
 
   Widget glyphSlot(int index, Inscription mark, bool active) => Semantics(
     button: true,
-    label:
-        'Edit glyph ${index + 1}. ${mark.ink == null ? mark.label : 'Drawing'}',
+    label: 'Edit glyph ${index + 1}. ${mark.label}',
     child: InkWell(
       onTap: () => edit(index),
       child: SizedBox(
@@ -562,6 +576,18 @@ class _RoomState extends State<Room>
     ),
   );
 
+  Prompt? get guidance {
+    if (editing != null || selected != null || a.outcome != null) return null;
+    if (a.step == 0 && !playing) return a.ready;
+    if (a.active != null) return lastPulse ?? a.pulseLesson;
+    // Hold short casts long enough to read, then follow the next obstacle.
+    if (a.reaction case final effect?) return effect;
+    if (lastPulse != null && a.step - lastPulseStep < HeatEngine.hz * 2) {
+      return lastPulse;
+    }
+    return a.waiting;
+  }
+
   Widget footer() {
     final active = a.transfers.isNotEmpty && (a.outcome == null || finishing);
     final status = a.outcome == Outcome.escaped
@@ -576,6 +602,7 @@ class _RoomState extends State<Room>
         : 'Resume';
     return ControlBand(
       child: Stack(
+        clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           Semantics(
@@ -648,6 +675,33 @@ class _RoomState extends State<Room>
     );
   }
 
+  Widget board(Widget chamber) {
+    final prompt = guidance;
+    // Float over the rock below the board, or the sky in taller rooms.
+    // The chamber always receives the full space between the two bands.
+    final above = a.grid.length == 8 && a.y >= .5;
+    final inset = ControlBand.inset(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        chamber,
+        if (prompt != null)
+          Positioned(
+            top: above ? 6 : null,
+            bottom: above ? null : 10,
+            left: inset,
+            right: inset,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 56),
+                child: TutorialBubble(prompt.title, detail: prompt.detail),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final inspected = switch (selected) {
@@ -680,27 +734,29 @@ class _RoomState extends State<Room>
                         Expanded(
                           child: IgnorePointer(
                             ignoring: editing != null,
-                            child: AnimatedBuilder(
-                              animation: ending,
-                              builder: (context, _) => Chamber(
-                                attempt: a,
-                                highlight: highlight,
-                                editing: editing != null,
-                                showLines: widget.settings.showLines,
-                                selected: inspected,
-                                onSelect: select,
-                                frame: finishing
-                                    ? finalBeat * HeatEngine.beat
-                                    : playing
-                                    ? frame
-                                    : 0,
-                                ending: ending.view,
-                                blend: a.outcome == Outcome.escaped
-                                    ? flightBlend
-                                    : playing
-                                    ? frame
-                                    : 1,
-                                finishing: finishing,
+                            child: board(
+                              AnimatedBuilder(
+                                animation: ending,
+                                builder: (context, _) => Chamber(
+                                  attempt: a,
+                                  highlight: highlight,
+                                  editing: editing != null,
+                                  showLines: widget.settings.showLines,
+                                  selected: inspected,
+                                  onSelect: select,
+                                  frame: finishing
+                                      ? finalBeat * HeatEngine.beat
+                                      : playing
+                                      ? frame
+                                      : 0,
+                                  ending: ending.view,
+                                  blend: a.outcome == Outcome.escaped
+                                      ? flightBlend
+                                      : playing
+                                      ? frame
+                                      : 1,
+                                  finishing: finishing,
+                                ),
                               ),
                             ),
                           ),
@@ -752,6 +808,10 @@ class _RoomState extends State<Room>
                           alignment: Alignment.bottomCenter,
                           child: Editor(
                             original: a.marks[editing!],
+                            level: a.level,
+                            otherTarget: a.marks.length == 2
+                                ? a.marks[1 - editing!].parts?.target
+                                : null,
                             index: editing!,
                             count: a.marks.length,
                             restarting: a.step > 0,
@@ -828,7 +888,23 @@ class _ResultDialog extends StatelessWidget {
                       child: SizedBox.square(
                         dimension: 66,
                         child: outcome != Outcome.extinguished
-                            ? Image.asset(pipArt, excludeFromSemantics: true)
+                            ? Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image.asset(
+                                    pipArt,
+                                    excludeFromSemantics: true,
+                                  ),
+                                  if (won)
+                                    const Positioned(
+                                      bottom: 2,
+                                      right: 0,
+                                      child: ExcludeSemantics(
+                                        child: CompletionMark(),
+                                      ),
+                                    ),
+                                ],
+                              )
                             : const SpentPip(),
                       ),
                     ),

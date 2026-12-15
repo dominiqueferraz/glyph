@@ -16,23 +16,44 @@ The quantities below are proposed game units for the first trials. They preserve
 | Planning clearance | 0.03 cell on each side | Seek gaps at least 0.56 cell wide. Physical contact still uses the actual core. |
 | Empty mass | 1 mass unit | Added cargo increases inertia. |
 | Cargo limit | 0.5 mass unit | Partial loads are possible. Full cargo stops further pickup. |
-| Core capacity | 24 heat units in First Light, 64 in The Siphon | A full core cannot draw more. |
+| Core capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
 | Passive recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
 | Propulsion limit | 3 force units | Empty Pip can change velocity by up to 3 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
-| Casting reach | Ahead uses 1.5 cells to the exposed face. Nearby covers a 3×3 square centred on Pip’s cell. | Targets require sight. Transfer can draw from a matching source anywhere in the room. |
+| Casting reach | Ahead uses 1.5 cells to the exposed face. Nearby covers a 3×3 square centred on Pip’s cell. | Targets require sight. Every source for Take and Transfer must be visible in Pip’s 3×3 on that beat, including with Ahead. |
 | Transfer rate | 20 heat units per second | Five ticks move up to 20 units. Both teaching rooms commit up to 4 per tick. |
 
 Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
 
 Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends the attempt before the next step can restore heat. There is no automatic drain in still air. A stall or loop ends play only when the physical state and schedule repeat. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Pip. Record losses separately from intentional transfers. Giving away the last unit is possible.
 
+## The Thaw
+
+A cell keeps its identity when its contents change. The [material simulation](../lib/materials.dart) works from edge contacts and physical coefficients. Diagonal neighbours can share a Nearby pulse but do not conduct, wick or spread fire.
+
+- **Ice** absorbs 8 heat to become one cell of cold water. The energy of fusion stays in the ledger. The new liquid shares a surface with adjoining beds. When a timber divider burns through between two pools, its empty square adds space to the joined bed.
+- **Iron** starts with 0 or 28 heat. Its capacity is 28. An iron edge exchanges one quarter of the temperature difference per beat, twice the ordinary rate. Price outgoing exchanges at cooler edges first so a nearly full recipient can accept heat as it loses some to its neighbours.
+- **Rope** ignites at 4 heat and burns in eight batches. **Moss** ignites at 8 after drying and burns in twelve batches. Each sends up to 70% of its 24 chemical heat to intact fuel on shared edges, split between recipients. Smoke and ash carry the balance. Ordinary timber keeps its original burn behaviour.
+- A moss cell holds one measure of water. Each touching water cell can supply up to one sixteenth of a measure per beat. Drying costs 20 heat per measure. The Firebreak starts with 0.4 in its moss, so the first 8 heat dry it.
+
+Pip’s sprite and inspection target share a centre. When crossing a pool the flame tucks into the visible gap. An opening beside Pip can require lining up with a different shaft before turning.
+
+## Support and falling
+
+**Lava flows down without a bed.** Check the square directly underneath each lava cell. A ceiling, side wall or diagonal contact cannot hold it up. In a stack, the lowest cell needs a bed. If the bed burns away or melts and leaves open space, the entire column descends, lowest cell first. A ledge can catch one column while its neighbour continues to fall.
+
+Each cell keeps its heat and identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is visible inside Pip’s 3×3. Iron remains fixed. The current model moves lava vertically in whole cell volumes and keeps separate columns independent.
+
+Rock must connect to the surrounding cave. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, it falls until something catches it. Pip can move out from underneath it. The piece keeps its mass and heat as it falls. At its new position it can block a path and exchange heat with new neighbours.
+
+In Three Chimneys two ribs of rock descend from the roof. The left rib anchors the rope and both ribs hold the glass. Each shaft leads to its own opening at the top. Fire can travel from the rope to the timber without releasing the glass. The three entrances share a starting chamber, so a Nearby cast can reach both ice and glass.
+
 ## Finding the exit
 
 The [navigator](../lib/navigation.dart) searches for a route to the exit using the geometry and current clearance. Each newly passable obstruction triggers a new search, including openings off the previous path. The navigation model has to solve the U-shaped Siphon. A straight attraction to the exit would pin Pip against the ceiling of the starting chamber.
 
-1. Trace the reachable corridors using the authored collision shapes expanded by Pip's clearance. Permanent rock and buried lava cannot be crossed. Mark the exit as a span rather than one point.
+1. Trace the reachable corridors using the authored collision shapes expanded by Pip's clearance. Rock, iron and the current positions of lava block passage. Mark the exit as a span rather than one point.
 2. Prefer a currently open route. Among open routes choose the shortest travel distance. If none exists, consider a second map where a removable obstruction can be approached as a potential passage. Rank those paths by fewest obstructed sections, then distance. Never assume Pip understands the program or can pay the cost.
 3. Aim for the next visible bend along that route. With a blocked route, seek the near face of the first obstruction. Re-evaluate when a passage opens, closes or Pip is displaced into another corridor. Equal routes favour the previous heading, then stable map order.
 4. If no potential route exists, continue seeking the closest reachable approach to the exit. Treat this situation at room start as an authoring error.
@@ -67,7 +88,7 @@ Store quantities on each instance. A material definition supplies the initial co
 
 Free water is wet and liquid. Bound moisture makes its host wet without turning it into a liquid target. A hot liquid might be molten glass. A brittle pane can be transparent and still block transfers. In the playable rooms, Hot means an in-place material cell with positive usable heat. A warmed pane can therefore be Hot, Wet and Meltable together. Inspectors and glyphs must use the same test.
 
-Use the [existing state artwork](../concepts/sprites/states.json) as a visual vocabulary. The presence of a rusted iron sprite, for example, does not introduce corrosion into the first ten rooms.
+Use the [existing state artwork](../concepts/sprites/states.json) as a visual vocabulary. The presence of a rusted iron sprite, for example, does not introduce corrosion into the planned rooms.
 
 ## Heat accounting
 

@@ -88,7 +88,7 @@ void main() {
           mass: 1,
           batches: 2,
         )..received = 4 * quanta;
-        final lava = HeatSource(3, 4, supply: 12);
+        final lava = HeatSource(0, 2, supply: 12);
         final rule = Rule(
           material,
           Spell.nearby,
@@ -116,10 +116,10 @@ void main() {
     });
   }
 
-  test('Liquid transfers only available heat from remote water and never falls back', () {
+  test('Liquid transfers only available heat from local water and never falls back', () {
     final water = Body(
-      3,
-      4,
+      2,
+      2,
       property: Property.liquid,
       heatLimit: 20,
       warmup: 3,
@@ -169,49 +169,73 @@ void main() {
     expect(cold.received, 0);
   });
 
-  test(
-    'The Siphon can heat glass from the warmed pool and other Hot cells',
-    () {
-      for (final water in [Spell.ahead, Spell.nearby]) {
-        for (final glass in [Spell.ahead, Spell.nearby]) {
-          final marks = [
-            Inscription.assembled((
-              action: HeatAction.give,
-              source: null,
-              target: Property.liquid,
-              reach: water,
-            )),
-            Inscription.assembled((
-              action: HeatAction.transfer,
-              source: Property.hot,
-              target: Property.meltable,
-              reach: glass,
-            )),
-          ];
-          for (final slots in [marks, marks.reversed.toList()]) {
-            final run = Attempt(Level.siphon, slots);
-            final donors = <ThermalCell>{};
-            while (run.outcome == null && run.step < 70 * HeatEngine.hz) {
-              run.advance();
-              final donor = run.donor;
-              if (run.step % HeatEngine.beat == 0 && donor != null) {
-                donors.add(donor);
-                expect(run.coreCost, 0);
-                expect(run.transfers.containsKey(donor), isFalse);
-              }
+  test('Neither reach can draw from the pool or lava at the glass', () {
+    for (final water in [Spell.ahead, Spell.nearby]) {
+      for (final glass in [Spell.ahead, Spell.nearby]) {
+        final marks = [
+          Inscription.assembled((
+            action: HeatAction.give,
+            source: null,
+            target: Property.liquid,
+            reach: water,
+          )),
+          Inscription.assembled((
+            action: HeatAction.transfer,
+            source: Property.hot,
+            target: Property.meltable,
+            reach: glass,
+          )),
+        ];
+        for (final slots in [marks, marks.reversed.toList()]) {
+          final run = Attempt(Level.siphon, slots);
+          final donors = <ThermalCell>{};
+          while (run.outcome == null && run.step < 70 * HeatEngine.hz) {
+            run.advance();
+            final donor = run.donor;
+            if (run.step % HeatEngine.beat == 0 && donor != null) {
+              donors.add(donor);
+              expect(run.coreCost, 0);
+              expect(run.transfers.containsKey(donor), isFalse);
             }
-            expect(run.outcome, Outcome.escaped);
-            expect(donors.any(run.waters.contains), isTrue);
-            expect(donors.any(run.sources.contains), isTrue);
-            expect(
-              run.panes.where((p) => p.full).length,
-              glass == Spell.nearby ? 2 : 1,
-            );
           }
+          expect(run.outcome, Outcome.stalled);
+          expect(run.stallReason, StallReason.outOfReach);
+          expect(donors, isEmpty);
+          expect(run.sources.every((s) => s.supplied == 0), isTrue);
+          expect(run.panes.every((p) => p.received == 0), isTrue);
         }
       }
-    },
-  );
+    }
+  });
+
+  for (final reach in [Spell.ahead, Spell.nearby]) {
+    test(
+      '${reach.name} skips a distant or hidden donor and lets the next glyph fire',
+      () {
+        final move = Rule(
+          Property.meltable,
+          reach,
+          action: HeatAction.transfer,
+          source: Property.hot,
+        );
+        const give = Rule(Property.meltable, Spell.ahead);
+        for (final (x, y) in [(3, 1), (1, 3), (0, 2)]) {
+          final lava = HeatSource(x, y, supply: 8);
+          final glass = Body(1, 0, property: Property.meltable, heatLimit: 16);
+          final run = scene([move, give], bodies: [glass], lava: [lava]);
+          if (x == 0) {
+            run.walls[1][0] = true;
+            run.walls[2][1] = true;
+          }
+          beat(run);
+          expect(run.active, same(give));
+          expect(run.donor, isNull);
+          expect(lava.supplied, 0);
+          expect(run.spentHeat, 4);
+        }
+      },
+    );
+  }
 
   test('a split Give cannot keep Pip alive on a rounding remainder', () {
     final cells = [
@@ -261,6 +285,23 @@ void main() {
     expect(run.active, isNull);
   });
 
+  test('Take waits for the next barrier to enter the visible 3 × 3', () {
+    final glass = Body(1, 0, property: Property.meltable, heatLimit: 16)
+      ..received = 5 * quanta;
+    final run = scene(
+      [const Rule(Property.hot, Spell.ahead, action: HeatAction.take)],
+      bodies: [glass],
+    )..y = 2.08;
+    beat(run);
+    expect(run.y, inExclusiveRange(2, 2.5));
+    expect(run.taken, 0);
+    for (var i = 0; i < 5 && run.taken == 0; i++) {
+      beat(run);
+    }
+    expect(run.y.floor(), 1);
+    expect(run.taken, 4 * quanta);
+  });
+
   test('Ahead takes heat only from a Hot obstruction', () {
     final blocked = HeatSource(0, 2, supply: 30);
     final right = HeatSource(2, 1, supply: 30);
@@ -297,12 +338,18 @@ void main() {
     expect(run.active, isNull);
     local.supplied = 3 * quanta;
     final remote = HeatSource(3, 4, supply: 8);
-    final transfer = scene([moveHot], lava: [local, remote]);
+    final blocked = scene([moveHot], lava: [local, remote]);
+    beat(blocked);
+    expect(blocked.active, isNull);
+    expect(remote.supplied, 0);
+    final near = HeatSource(2, 2, supply: 8);
+    final transfer = scene([moveHot], lava: [local, remote, near]);
     beat(transfer);
-    expect(transfer.donor, remote);
+    expect(transfer.donor, near);
     expect(transfer.transfers, {local: 3 * quanta});
     expect(local.remaining, local.supply);
-    expect(remote.remaining, 5 * quanta);
+    expect(near.remaining, 5 * quanta);
+    expect(remote.supplied, 0);
     expect(transfer.coreCost, 0);
   });
 }

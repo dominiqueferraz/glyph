@@ -14,8 +14,8 @@ void main() {
   ) async {
     final run = Attempt(Level.siphon, [
       const Inscription.assembled((
-        action: HeatAction.transfer,
-        source: Property.hot,
+        action: HeatAction.give,
+        source: null,
         target: Property.liquid,
         reach: Spell.nearby,
       )),
@@ -26,11 +26,13 @@ void main() {
         reach: Spell.ahead,
       )),
     ]);
-    while (run.waters.first.gap < .25 && run.step < 1200) {
+    while (run.outcome == null &&
+        run.waters.first.gap < .25 &&
+        run.step < 1200) {
       run.advance();
     }
     expect(run.transfers.keys, run.waters.take(2));
-    expect(run.donor, same(run.sources.last));
+    expect(run.donor, isNull);
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -53,8 +55,8 @@ void main() {
     }
 
     for (final (name, detail) in [
-      ('Left lava', '25 heat left'),
-      ('Right lava', '11 heat left'),
+      ('Left lava', '30 heat left'),
+      ('Right lava', '30 heat left'),
       ('Right water', 'Heat in 2/20'),
       ('Left water', 'Heat in 12/20'),
       ('Middle water', 'Heat in 10/20'),
@@ -68,13 +70,13 @@ void main() {
       }
     }
     await capture('inspection');
-    await tester.tap(find.bySemanticsLabel('Right lava'));
+    await tester.tap(find.bySemanticsLabel('Right water'));
     await tester.pumpAndSettle();
-    final before = run.sources.last.conducted;
+    final before = run.waters.last.conducted;
     await tester.tap(find.text('Next tick'));
     await tester.pumpAndSettle();
-    expect(run.sources.last.conducted, greaterThan(before));
-    expect(run.sources.first.conducted, -run.sources.last.conducted);
+    expect(run.waters.last.conducted, greaterThan(before));
+    expect(run.sources.every((s) => s.supplied == 0), isTrue);
     expect(run.waters.last.received, run.waters.last.conducted);
     expect(find.textContaining('from neighbours'), findsOneWidget);
     await capture('conduction');

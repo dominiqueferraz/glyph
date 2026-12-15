@@ -4,17 +4,25 @@
 
 ## The first minute
 
+Open **Kindling** from Home. One timber blocks the light. Tap **+** to open a blank sheet. Draw a vertical wave to send heat from Pip. Lift your finger, draw three connected peaks for flammable material, then add an arch to aim ahead. Read the combined instruction, save with the check mark and release Pip. Watch each pulse add 4 heat until the timber catches at 12.
+
+In **Thin Glass**, draw all three parts again. Keep Give heat and Ahead, but replace the peaks with a diamond to select meltable material. Watch the pane soften and pull Pip down as it falls. Both **Draw** and **Assemble** start empty.
+
+## Drawing heat from another cell
+
 Choose **First Light** from Home. The room opens on a cream shaft cut through dark stone. A small flame floats near the bottom. Its eyes follow the light above three heavy pieces of timber.
 
-Tap the empty slot. Draw a vertical wave for **Give heat**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give heat**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
+To see why the Kindling glyph fails here, tap the empty slot. Draw a vertical wave for **Give heat**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give heat**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
 
-Pip climbs toward the middle of the gate. The handwritten glyph and the middle block flash together each time heat flows. Pip slows down to leave a gap below the wood. Each pulse dims the flame without changing its size. The grain glows, catches, then breaks into ash. The falling ash pushes Pip down before it parts around the flame. Pip recovers and climbs through the opening. The other two blocks can remain intact.
+Pip climbs toward the middle timber. The glyph and the block flash together. At the third pulse, Pip goes out. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
 
-Replace the arch with a circle and play again. **Nearby** splits the same heat across the three timbers in Pip’s 3×3 area. This time the wood darkens everywhere and catches nowhere before Pip goes out. Hold the final moment. Three warm pieces of wood and Pip’s closed eyes tell the story. One tap returns to the beginning with the same instruction selected.
+Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer heat** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Pip down before it parts around the flame. Pip climbs through the gap with all 10 heat.
+
+Replace the arch with a circle and play again. Once Pip reaches the row below the gate, both lava wells and all three timbers fit inside the visible 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
 
 Turn on **Glyph lines** to see which squares qualify. Follow the glowing borders as each pulse lands.
 
-**The first discovery should be that the same amount of heat can do different things depending on where it goes.** The second should be that Pip only needs a way through.
+**The first discovery is where the heat comes from.** The second is how reach determines which materials can exchange heat.
 
 ## The player's job
 
@@ -40,7 +48,7 @@ A glyph describes a transfer between matching properties. A cell address, a mate
 
 ### What counts as an escape
 
-Pip must cross the marked exit plane alive with its entire collision shape inside the clear width of the opening. Crossing happens when the trailing edge clears the plane. Reaching a square below the exit is insufficient. Pausing or changing speed leaves the escape conditions unchanged.
+Pip must cross the marked exit plane alive with its entire collision shape inside the clear width of one opening. In Three Chimneys each shaft has its own light. Crossing happens when the trailing edge clears the plane. Reaching a square below the exit is insufficient. Pausing or changing speed leaves the escape conditions unchanged.
 
 If a damaging contact happens at the crossing, resolve it before awarding the escape. After an escape, freeze the result while Pip flies into the light and fades away. Show a compact dialog after each outcome. Dismiss it to see the frozen room, retry with the current glyph or return to Levels.
 
@@ -69,7 +77,7 @@ Let players compare **how** Pip escaped. A first run might spend almost all its 
 
 Today the result shows the remaining heat. For a later comparison view, show the program and one room-specific fact, such as “Two pieces of timber left standing.” Save successful programs locally. Offer another try alongside the next room. Avoid making shortest time, smallest program and most remaining heat mandatory simultaneous goals. They reward different discoveries.
 
-The design goal is at least two distinct escapes per level. First Light still has one verified escape. A shared loss teaches the trade-off but leaves that goal open. Aim for three in complex rooms. A distinct solution changes a cause somewhere in the escape. Swapping two instructions that never contend, waiting longer or grazing a different pixel on the same wall does not establish a second solution.
+First Light teaches a single transfer with two possible reaches. From The Siphon onward, aim for at least two distinct escapes per level. Aim for three in complex rooms. A distinct solution changes a cause somewhere in the escape. Swapping two instructions that never contend, waiting longer or grazing a different pixel on the same wall does not establish a second solution.
 
 ## Structure and pacing
 

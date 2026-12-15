@@ -1,12 +1,13 @@
 part of 'engine.dart';
 
-enum StallReason { empty, noMatch, noSource, noHeat, noProgress }
+enum StallReason { empty, noMatch, noSource, outOfReach, noHeat, noProgress }
 
-// Overestimate possible progress. Ignore distances, available quantities
+// Overestimate possible progress. Ignore sight lines, available quantities
 // and slot order, so a delayed or indirect solution is never ruled out.
 extension _Stalls on HeatEngine {
   bool get _movingMaterial =>
       particles.isNotEmpty ||
+      _loose.any((b) => _clearance(b) > 1e-9) ||
       bodies.any((b) => b.lit && b.solid) ||
       flows.any((f) => !f.settled || f.rivulets.any((d) => d.vy != 0));
 
@@ -17,8 +18,7 @@ extension _Stalls on HeatEngine {
 
   // A glyph cannot create a new donor on the far side of the very
   // barrier that donor must open. Flood all possible approaches, allowing
-  // any barrier that could be heated to disappear. A Transfer donor that
-  // already holds heat still works from anywhere.
+  // any barrier that could be heated to disappear.
   Set<ThermalCell> _approachable(Set<ThermalCell> canReceive) {
     final closed = <_Cell>{
       for (final b in bodies)
@@ -51,18 +51,22 @@ extension _Stalls on HeatEngine {
     // border that reachable region. Include its entire shared surface.
     final options = <ThermalCell>{};
     for (final c in _cells) {
-      if (!visited.any(
-        (p) =>
-            p.$1 >= c.column - 1 &&
-            p.$1 <= c.column + c.width &&
-            (c.row - p.$2).abs() <= 1,
-      )) {
+      if (!visited.any((p) => _inNeighbourhood(c, p.$1, p.$2))) {
         continue;
       }
       options.add(c);
       if (c is Body) options.addAll(c.basin);
     }
     return options;
+  }
+
+  // At release Pip can still move. Nearby needs both cells in one 3×3.
+  // Ahead can target a face one row or column beyond that square.
+  bool _canShareReach(ThermalCell target, ThermalCell source, Spell reach) {
+    final span = reach == Spell.ahead ? 3 : 2;
+    return (target.row - source.row).abs() <= span &&
+        target.column <= source.column + source.width - 1 + span &&
+        source.column <= target.column + target.width - 1 + span;
   }
 
   Body? _lockedBarrier() {
@@ -89,7 +93,9 @@ extension _Stalls on HeatEngine {
           if (rule.source == null ||
               warm.any(
                 (other) =>
-                    other != cell && _canMatch(other, rule.source!, warm),
+                    other != cell &&
+                    _canShareReach(cell, other, rule.reach) &&
+                    _canMatch(other, rule.source!, warm),
               )) {
             canReceive.add(cell);
           }
@@ -109,6 +115,12 @@ extension _Stalls on HeatEngine {
             !b.basin.any(canReceive.contains))
           b,
     };
+    // An untouched pool can open by capillary action alone.
+    for (final (a, b) in _contacts) {
+      if (a is! Body || b is! Body) continue;
+      if (_canWick(a, b)) locked.removeAll(b.basin);
+      if (_canWick(b, a)) locked.removeAll(a.basin);
+    }
     // At rest, a closed solid gate cannot open if even pooling every
     // reachable reserve into one square falls short. Include the bed
     // and all conductive neighbours, even if they would give up less.
@@ -119,6 +131,33 @@ extension _Stalls on HeatEngine {
         _fixedApproach(solids) &&
         solids.every((b) => _insufficient(b, warm))) {
       locked.addAll(solids);
+    }
+    // With only liquid left, a program unable to add heat cannot
+    // evaporate more than the entire sensible reserve would buy. Returning
+    // drops can only raise the surface. Count every remaining store, even
+    // those out of reach, so a viable transfer cannot be ruled out.
+    final pool = obstacle!;
+    if (pool.property == Property.liquid &&
+        solids.isEmpty &&
+        !program.any(
+          (r) =>
+              r.action == HeatAction.give &&
+              (r.target == Property.liquid || r.target == Property.hot),
+        )) {
+      final reserve = _cells
+          .where(
+            (c) =>
+                c is HeatSource || c is Body && c.property == Property.liquid,
+          )
+          .fold<int>(0, (sum, c) => sum + c.heat + (c is Body ? c.bedHeat : 0));
+      final clearance = 2 * (HeatEngine.radius + .03) - pool.gap;
+      if (reserve <
+          clearance *
+              pool.basinWidth *
+              (pool.heatLimit - pool.warmup) /
+              pool.width) {
+        locked.addAll(pool.basin);
+      }
     }
     if (locked.isEmpty || _plan(this, impassable: locked).isNotEmpty) {
       return null;
@@ -147,8 +186,7 @@ extension _Stalls on HeatEngine {
   bool _fixedApproach(List<Body> solids) {
     final atExit =
         y.floor() == 1 &&
-        x >= exitLeft &&
-        x < exitRight &&
+        isOutlet(x.floor()) &&
         obstacle!.row == 0 &&
         obstacle!.spans(x);
     return atExit && _plan(this, impassable: solids.toSet()).isEmpty;
@@ -172,7 +210,11 @@ extension _Stalls on HeatEngine {
           continue;
         }
         if (rule.action == HeatAction.give) return false;
-        suppliers.addAll(warm.where((c) => _canMatch(c, rule.source!, warm)));
+        suppliers.addAll(
+          _sourcesInReach.where(
+            (c) => warm.contains(c) && _canMatch(c, rule.source!, warm),
+          ),
+        );
       }
     } while (previous != suppliers.length);
     final available = suppliers.fold<int>(
@@ -189,22 +231,25 @@ extension _Stalls on HeatEngine {
       (r) => r.action != HeatAction.take && hasProperty(barrier, r.target),
     );
     if (matching.isEmpty) return StallReason.noMatch;
-    if (matching.every(
-      (r) =>
-          r.source != null &&
-          !_cells.any(
-            (c) =>
-                c != barrier &&
-                c.inPlace &&
-                c.heat > 0 &&
-                hasProperty(c, r.source!),
-          ),
-    )) {
-      return StallReason.noSource;
+    if (matching.any((r) => r.action == HeatAction.give)) {
+      return StallReason.noProgress;
     }
-    if (matching.every((r) => r.action == HeatAction.transfer)) {
-      return StallReason.noHeat;
+    var hasSource = false;
+    for (final rule in matching) {
+      for (final cell in _cells) {
+        if (cell == barrier ||
+            !cell.inPlace ||
+            cell.heat <= 0 ||
+            !hasProperty(cell, rule.source!)) {
+          continue;
+        }
+        hasSource = true;
+        if (_canShareReach(barrier, cell, rule.reach) &&
+            (step == 0 || _sourcesInReach.contains(cell))) {
+          return StallReason.noHeat;
+        }
+      }
     }
-    return StallReason.noProgress;
+    return hasSource ? StallReason.outOfReach : StallReason.noSource;
   }
 }

@@ -11,7 +11,7 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Four Siphon escapes and First Light split', (tester) async {
+  testWidgets('Siphon local transfers and First Light split', (tester) async {
     final settings = GameSettings(lines: false);
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
@@ -145,40 +145,10 @@ void main() {
     settings.setLines(true);
     await compose('Liquid', 'Nearby', 'Ahead');
     await tester.tap(find.byTooltip('Release Pip'));
-    await until(1290);
-    await capture('wide-bend');
     await finish(Outcome.escaped);
-    // An odd reserve leaves one indivisible quantum on one side.
-    final reserves = run().sources.map((s) => s.remaining);
-    expect((reserves.first - reserves.last).abs(), lessThanOrEqualTo(1));
-    expect(
-      reserves.first +
-          reserves.last +
-          run().sources.fold<int>(0, (sum, s) => sum + s.supplied),
-      60 * quanta,
-    );
-    expect(run().sources.first.remaining, lessThan(quanta));
-    expect(run().panes.every((b) => b.full), isTrue);
-    await tap(find.text('Retry'));
-    await compose('Meltable', 'Ahead', 'Nearby');
-    await tester.tap(find.byTooltip('Release Pip'));
-    await until(630);
-    await tester.tap(find.text('4×'));
-    await tester.pump();
-    await until(798);
-    expect(run().donor, run().sources.last);
-    expect(run().transfers.keys, run().waters.take(2));
-    await capture('nearby-split');
-    await until(918);
-    expect(run().sources.first.conducted, lessThan(0));
-    expect(run().sources.last.conducted, -run().sources.first.conducted);
-    await capture('nearby-exchange');
-    for (final speed in ['¼×', '½×', '1×', '2×']) {
-      await tester.tap(find.text(speed));
-      await tester.pump();
-    }
-    await finish(Outcome.escaped);
-    expect(run().heat.round(), 23);
+    expect(run().sources.first.supplied, 0);
+    expect(run().sources.last.supplied / quanta, closeTo(43, .01));
+    expect(run().panes.every((pane) => pane.full), isTrue);
     await tap(find.text('Levels'));
     await tap(find.text(Level.firstLight.title));
     await tap(find.bySemanticsLabel(RegExp('Edit glyph')));

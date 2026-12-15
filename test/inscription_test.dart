@@ -193,7 +193,7 @@ void main() {
     }
     expect(run.outcome, Outcome.stalled);
     expect(run.step, 0);
-    expect(run.heat, 24);
+    expect(run.heat, 10);
   });
 
   test(
@@ -203,8 +203,8 @@ void main() {
         [Offset.zero],
       ]);
       const liquid = Inscription.assembled((
-        action: HeatAction.transfer,
-        source: Property.hot,
+        action: HeatAction.give,
+        source: null,
         target: Property.liquid,
         reach: Spell.nearby,
       ));
@@ -213,7 +213,7 @@ void main() {
         [liquid, invalid],
       ]) {
         final run = Attempt(Level.siphon, marks);
-        while (run.step < 900 && run.active == null) {
+        while (run.outcome == null && run.step < 900 && run.active == null) {
           run.advance();
         }
         expect(

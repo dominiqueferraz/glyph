@@ -12,10 +12,10 @@ void main() {
                 ? [Property.flammable]
                 : [Property.liquid, Property.meltable])
           Inscription.assembled((
-            action: target == Property.liquid
+            action: target != Property.meltable
                 ? HeatAction.transfer
                 : HeatAction.give,
-            source: target == Property.liquid ? Property.hot : null,
+            source: target != Property.meltable ? Property.hot : null,
             target: target,
             reach: Spell.ahead,
           )),

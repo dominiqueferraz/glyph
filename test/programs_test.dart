@@ -4,7 +4,7 @@ import 'package:glyph/shaft.dart';
 void main() {
   // Exercise the real inscription compiler, including blank slots, equal
   // slots and both cursor orders. Durations are regression bounds for the
-  // two authored rooms, never a timeout in the game.
+  // authored rooms, never a timeout in the game.
   final choices = [
     const Inscription.empty(),
     for (final action in HeatAction.values)
@@ -20,7 +20,12 @@ void main() {
             )),
   ];
 
-  for (final level in Level.values) {
+  for (final level in [
+    Level.kindling,
+    Level.thinGlass,
+    Level.firstLight,
+    Level.siphon,
+  ]) {
     test('all programs in ${level.title} preserve the escape routes', () {
       int escapes = 0, extinguished = 0;
       for (final first in choices) {
@@ -39,13 +44,18 @@ void main() {
           final move = run.program
               .where((r) => r.action == HeatAction.transfer)
               .firstOrNull;
-          final expected = level == Level.firstLight
-              ? give?.target == Property.flammable && give?.reach == Spell.ahead
-              : move?.source == Property.hot &&
-                    {
-                      give?.target,
-                      move?.target,
-                    }.containsAll([Property.liquid, Property.meltable]);
+          final expected = switch (level) {
+            Level.kindling => give?.target == Property.flammable,
+            Level.thinGlass => give?.target == Property.meltable,
+            Level.firstLight =>
+              move?.source == Property.hot &&
+                  move?.target == Property.flammable,
+            Level.siphon =>
+              move?.source == Property.hot &&
+                  move?.target == Property.liquid &&
+                  give?.target == Property.meltable,
+            _ => throw StateError(level.name),
+          };
           expect(run.outcome == Outcome.escaped, expected, reason: description);
           switch (run.outcome) {
             case Outcome.escaped:
@@ -53,7 +63,7 @@ void main() {
             case Outcome.extinguished:
               extinguished++;
             case Outcome.stalled:
-              if (!everCast) {
+              if (!everCast && run.stallReason != StallReason.outOfReach) {
                 expect(run.step, 0, reason: description);
               }
               expect(
@@ -67,10 +77,15 @@ void main() {
           }
         }
       }
-      expect((
-        escapes,
-        extinguished,
-      ), level == Level.firstLight ? (1, 1) : (16, 8));
+      expect(
+        (escapes, extinguished),
+        switch (level) {
+          Level.kindling || Level.thinGlass => (2, 0),
+          Level.firstLight => (2, 2),
+          Level.siphon => (8, 8),
+          _ => throw StateError(level.name),
+        },
+      );
     }, timeout: const Timeout(Duration(minutes: 2)));
   }
 }

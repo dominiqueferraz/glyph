@@ -6,6 +6,7 @@ import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/settings.dart';
+import 'package:glyph/tutorial_bubble.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
 import 'package:glyph/phase_painter.dart' show PoolPainter, motionStep;
@@ -20,11 +21,14 @@ void screen(WidgetTester tester, Size size) {
 Future<void> open(
   WidgetTester tester, {
   bool compose = true,
+  bool transfer = false,
   bool debug = false,
 }) async {
   await tester.pumpWidget(GlyphApp(settings: GameSettings(debug: debug)));
   await tester.pumpAndSettle();
   expect(find.bySemanticsLabel('Pip of the Flame'), findsOneWidget);
+  await tester.ensureVisible(find.text(Level.firstLight.title));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(Level.firstLight.title));
   await tester.pumpAndSettle();
   expect(game(tester).spell, Spell.empty);
@@ -34,7 +38,7 @@ Future<void> open(
     for (final label in [
       'Assemble',
       'Action',
-      'Give heat',
+      if (transfer) ...['Transfer heat', 'Source', 'Hot'] else 'Give heat',
       'Target',
       'Flammable',
       'Reach',
@@ -102,7 +106,7 @@ void main() {
     await play(tester, 2);
     final first = game(tester);
     await tap(find.text(Level.firstLight.title));
-    expect(find.bySemanticsLabel('Level 2, The Siphon'), findsOneWidget);
+    expect(find.bySemanticsLabel('Level 4, The Siphon'), findsOneWidget);
     await tap(find.text(Level.siphon.title));
     expect(game(tester).spell, Spell.empty);
     expect(
@@ -268,8 +272,8 @@ void main() {
   test('inspection uses whole numbers without rounding the simulation', () {
     final run = Attempt(Level.firstLight, [
       const Inscription.assembled((
-        action: HeatAction.give,
-        source: null,
+        action: HeatAction.transfer,
+        source: Property.hot,
         target: Property.flammable,
         reach: Spell.ahead,
       )),
@@ -292,7 +296,8 @@ void main() {
     for (final item in items) {
       expect(properties(run, item), isNot(matches(RegExp(r'\d+\.\d+'))));
     }
-    expect(raw, 7.66);
+    expect(raw, 10);
+    expect(run.sources.first.remaining / quanta, 11.1);
     expect(run.heat, raw);
   });
 
@@ -310,13 +315,13 @@ void main() {
         .renderObject<RenderBox>(find.text(label))
         .getTransformTo(null)
         .entry(0, 0);
-    final before = scale('20'), cost = scale('−4');
+    final before = scale('6'), cost = scale('−4');
     await tester.pump(const Duration(milliseconds: 75));
-    expect(scale('20') / before, closeTo(1.04, .001));
+    expect(scale('6') / before, closeTo(1.04, .001));
     expect(scale('−4') / cost, closeTo(1.04, .001));
     expect(tester.getRect(meter), bounds);
     await tester.pump(const Duration(milliseconds: 90));
-    expect(scale('20'), closeTo(before, .001));
+    expect(scale('6'), closeTo(before, .001));
     expect(scale('−4'), closeTo(cost, .001));
     await tester.tap(meter);
     await tester.pumpAndSettle();
@@ -333,7 +338,7 @@ void main() {
     await open(tester, debug: true);
     await play(tester, 5);
     await tester.pump(const Duration(milliseconds: 400));
-    for (final label in ['20', '−4']) {
+    for (final label in ['6', '−4']) {
       expect(find.text(label), findsOneWidget);
       expect(
         find.ancestor(
@@ -353,7 +358,7 @@ void main() {
     await open(tester);
     await play(tester, 3);
     for (final label in [
-      'Heat · 24',
+      'Heat · 10',
       'Momentum',
       'Cargo',
       'Pip',
@@ -505,8 +510,8 @@ void main() {
     for (final reach in [Spell.ahead, Spell.nearby]) {
       final run = Attempt(Level.siphon, [
         Inscription.assembled((
-          action: HeatAction.transfer,
-          source: Property.hot,
+          action: reach == Spell.ahead ? HeatAction.transfer : HeatAction.give,
+          source: reach == Spell.ahead ? Property.hot : null,
           target: Property.liquid,
           reach: reach,
         )),
@@ -562,19 +567,19 @@ void main() {
     }
   });
 
-  testWidgets('Nearby identifies the donor and the two current water targets', (
+  testWidgets('Nearby highlights only the two local water targets', (
     tester,
   ) async {
     final run = Attempt(Level.siphon, [
       const Inscription.assembled((
-        action: HeatAction.transfer,
-        source: Property.hot,
+        action: HeatAction.give,
+        source: null,
         target: Property.liquid,
         reach: Spell.nearby,
       )),
       const Inscription.empty(),
     ]);
-    while (run.active == null && run.step < 1000) {
+    while (run.outcome == null && run.active == null && run.step < 1000) {
       run.advance();
     }
     for (final lines in [true, false]) {
@@ -594,7 +599,7 @@ void main() {
       String state(String name) =>
           tester.getSemantics(find.bySemanticsLabel(name)).value;
       expect(state('Left lava'), isEmpty);
-      expect(state('Right lava'), lines ? 'Supplying heat' : '');
+      expect(state('Right lava'), isEmpty);
       expect(state('Left water'), lines ? 'Receiving heat' : '');
       expect(state('Middle water'), lines ? 'Receiving heat' : '');
       expect(state('Right water'), isEmpty);
@@ -605,9 +610,16 @@ void main() {
     tester,
   ) async {
     final settings = GameSettings(lines: false);
-    for (final level in Level.values) {
+    for (final level in [
+      Level.kindling,
+      Level.thinGlass,
+      Level.firstLight,
+      Level.siphon,
+    ]) {
       final run = Attempt(level);
-      final targets = level == Level.firstLight
+      final targets = run.bodies.length == 1
+          ? [run.bodies.single]
+          : level == Level.firstLight
           ? [run.fuel[1]]
           : [run.waters[1], run.panes.last];
       for (final target in targets) {
@@ -739,7 +751,7 @@ void main() {
       tester,
     ) async {
       screen(tester, const Size(390, 844));
-      await open(tester);
+      await open(tester, transfer: true);
       await cycleTo(tester, speed);
       await tester.tap(find.byTooltip('Release Pip'));
       await tester.pump();
@@ -751,12 +763,17 @@ void main() {
       }
       expect(game(tester).step, 648);
       expect(find.text('−4'), findsNothing);
-      expect(game(tester).heat, 20);
+      expect(game(tester).heat, 10);
       expect(game(tester).fuel[1].received, 4 * quanta);
       double glow() => tester.widget<Chamber>(find.byType(Chamber)).highlight;
       for (var hit = 1; hit <= 5; hit++) {
         expect(glow(), greaterThan(.95));
         final run = game(tester);
+        expect(run.donor, same(run.sources.first));
+        expect(
+          run.sources.first.supplied,
+          run.fuel[1].received - run.fuel[1].conducted,
+        );
         expect(
           run.fuel[1].received - run.fuel[1].conducted,
           hit < 5 ? hit * 4 * quanta : 189 * quanta ~/ 10,
@@ -767,10 +784,10 @@ void main() {
       }
       expect(glow(), 0);
       expect(game(tester).active, isNull);
-      expect(game(tester).heat, 5.7);
+      expect(game(tester).heat, 10);
       await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
-      expect(game(tester).heat, 5.7);
+      expect(game(tester).heat, 10);
     });
   }
 
@@ -778,7 +795,7 @@ void main() {
     tester,
   ) async {
     screen(tester, const Size(390, 844));
-    await open(tester);
+    await open(tester, transfer: true);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Debug mode'));
@@ -807,19 +824,31 @@ void main() {
     expect(find.textContaining('Spent'), findsOneWidget);
     await tester.tap(find.text('Middle timber'));
     await tester.pumpAndSettle();
+    // The two lava wells also have entries before the individual grains.
+    await tester.scrollUntilVisible(
+      find.text('Ash 1'),
+      100,
+      scrollable: find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ash 1'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next tick'));
     await tester.pumpAndSettle();
     expect(find.text('Ash 1'), findsOneWidget);
     expect(find.textContaining('Hit Pip'), findsOneWidget);
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 16; i++) {
       await tester.tap(find.text('Next tick'));
       await tester.pump();
     }
-    expect(find.text('Ash pile (1, 6)'), findsOneWidget);
+    expect(find.text('Ash pile (2, 7)'), findsOneWidget);
     expect(find.textContaining('Settled'), findsOneWidget);
-    expect(find.textContaining('3 grains'), findsOneWidget);
+    final pile = game(tester).deposits[(2, 7)]!;
+    expect(pile.grains, greaterThan(1));
+    expect(find.textContaining('${pile.grains} grains'), findsOneWidget);
   });
 
   testWidgets('a stall keeps Pip lit and offers a fresh edit', (tester) async {
@@ -848,11 +877,25 @@ void main() {
       screen(tester, const Size(390, 844));
       await tester.pumpWidget(const GlyphApp());
       await tester.pumpAndSettle();
+      for (int i = 0; i < level.index ~/ 4; i++) {
+        await tester.tap(find.byTooltip('Next levels'));
+        await tester.pumpAndSettle();
+      }
+      await tester.ensureVisible(find.text(level.title));
       await tester.tap(find.text(level.title));
       await tester.pumpAndSettle();
       final slot = find.bySemanticsLabel(RegExp('Edit glyph')).first;
       final bounds = tester.getRect(slot);
       final attempt = game(tester);
+      final chamber = find.byType(Chamber);
+      final boundsOfRoom = tester.getRect(chamber);
+      final view = ChamberView(boundsOfRoom.size, level.grid.first.length);
+      final pip = find.descendant(
+        of: chamber,
+        matching: find.image(const AssetImage(pipArt)),
+      );
+      final start = boundsOfRoom.topLeft + view.position(attempt.x, attempt.y);
+      expect((tester.getCenter(pip) - start).distance, lessThan(.01));
       for (final taps in [
         <String>[],
         ['Assemble', 'Action', 'Give heat'],
@@ -889,7 +932,7 @@ void main() {
   }
 
   for (final size in [const Size(320, 568), const Size(430, 932)]) {
-    testWidgets('editor and controls keep fixed bounds on $size', (
+    testWidgets('editor fits each tool with fixed controls on $size', (
       tester,
     ) async {
       screen(tester, size);
@@ -901,6 +944,9 @@ void main() {
       expect(header.bottom - Etching.paperEdge - meter.bottom, 9);
       expect(header.height, 85);
       expect(controls.height, 84);
+      final chamber = tester.getRect(find.byType(Chamber));
+      expect(chamber.top, header.bottom);
+      expect(chamber.bottom, controls.top);
       expect(meter.height, 52);
       await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
       await tester.pumpAndSettle();
@@ -919,9 +965,10 @@ void main() {
       expect(pad.left, closeTo(draw.left, .01));
       expect(pad.right, closeTo(erase.right, .01));
       expect(pad.center.dx, closeTo(editor.center.dx, .01));
-      // The dark rim is 5 points deep and the paper edge varies by 10.
-      final paperTop = editor.top + 5 + 10 / 2;
-      expect(pad.top - paperTop, closeTo(draw.top - pad.bottom, .01));
+      final hint = tester.getRect(find.byType(TutorialBubble));
+      expect(hint.bottom, lessThanOrEqualTo(editor.top));
+      expect(hint.bottom, lessThan(pad.top));
+      expect(pad.bottom, lessThan(draw.top));
       expect(draw.height, greaterThanOrEqualTo(48));
       expect(assemble.height, draw.height);
       expect(draw.right, lessThan(assemble.left));
@@ -931,7 +978,20 @@ void main() {
         expect(modeBounds('Assemble'), assemble);
         expect(tester.getRect(find.byType(ControlBand).first), header);
         expect(tester.getRect(find.byType(ControlBand).last), controls);
-        expect(tester.getRect(find.byType(Editor)), editor);
+        final panel = tester.getRect(find.byType(Editor));
+        expect(panel.bottom, editor.bottom);
+        if (find.byType(DrawingPad).evaluate().isEmpty) {
+          expect(panel.height, lessThanOrEqualTo(editor.height));
+          final rows = tester.getRect(
+            find.descendant(
+              of: find.byType(Editor),
+              matching: find.byType(SingleChildScrollView),
+            ),
+          );
+          expect(draw.top - rows.bottom, lessThan(30));
+        } else {
+          expect(panel, editor);
+        }
       }
 
       checkBounds();
@@ -982,18 +1042,27 @@ void main() {
       expect(game(tester).outcome, Outcome.extinguished);
       await tester.pumpAndSettle();
       expect(find.text('One more try?'), findsOneWidget);
-      expect(find.text('Pip ran out of heat.'), findsOneWidget);
+      expect(
+        find.textContaining('Try transferring heat from lava'),
+        findsOneWidget,
+      );
       expect(find.textContaining('heat left'), findsNothing);
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(game(tester).spell, Spell.nearby);
-      expect(game(tester).heat, 24);
+      expect(game(tester).heat, 10);
       await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nearby'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ahead'));
       await tester.pumpAndSettle();
+      for (final label in ['Give heat', 'Transfer heat', 'Source', 'Hot']) {
+        await tester.ensureVisible(find.text(label));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byTooltip('Confirm spell'));
       await tester.pumpAndSettle();
       await play(tester, 13);
@@ -1019,7 +1088,7 @@ void main() {
     testWidgets('Pip keeps rising through the exit at ${speed.label}', (
       tester,
     ) async {
-      await open(tester);
+      await open(tester, transfer: true);
       await cycleTo(tester, speed);
       await tester.tap(find.byTooltip('Release Pip'));
       await tester.pump();
@@ -1104,7 +1173,7 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       screen(tester, const Size(320, 568));
-      await open(tester, debug: true);
+      await open(tester, transfer: true, debug: true);
       await tester.tap(find.bySemanticsLabel('Middle timber'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Heat in 0/12'), findsOneWidget);
@@ -1118,7 +1187,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
-      expect(game(tester).heat, 20.06);
+      expect(game(tester).heat, 10);
       await tester.tap(find.byTooltip('Resume'));
       await tester.pumpAndSettle();
       expect(find.text('Level complete!'), findsOneWidget);

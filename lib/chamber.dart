@@ -50,8 +50,10 @@ class _ChamberState extends State<Chamber> {
   @override
   void initState() {
     super.initState();
-    if (a.sources.isNotEmpty) loadShaders();
+    if (needsShaders) loadShaders();
   }
+
+  bool get needsShaders => a.panes.isNotEmpty || a.waters.isNotEmpty;
 
   Future<void> loadShaders() async {
     final loaded = await MaterialShaders.load();
@@ -93,7 +95,7 @@ class _ChamberState extends State<Chamber> {
       _glows.add((
         beat: step,
         x: toPip ? a.x : cell.column + cell.width / 2,
-        y: toPip ? a.y : cell.row + surface,
+        y: toPip ? a.y : cell.top + surface,
         power: _power(entry.value),
       ));
     }
@@ -129,7 +131,7 @@ class _ChamberState extends State<Chamber> {
     recordCast();
     if (a.level != oldWidget.attempt.level) {
       cave = Cavern(a.grid, a.level.seed);
-      if (a.sources.isNotEmpty && shaders == null) loadShaders();
+      if (needsShaders && shaders == null) loadShaders();
     }
   }
 
@@ -175,8 +177,27 @@ class _ChamberState extends State<Chamber> {
   }
 
   Widget block(ChamberView view, Body b) {
-    final art = timberArt[b.column - 1];
+    final material = a.appearance(b);
+    final art = material == Appearance.timber
+        ? timberArt[(b.column - 1) % timberArt.length]
+        : 'concepts/sprites';
+    final sprite = material == Appearance.timber ? 'wood' : material.name;
     final active = !widget.editing && a.glyphDelta(b) != 0 && phase < 1;
+    Widget draw(Widget sprite) => material == Appearance.rope
+        ? ropeCell(
+            a.grid,
+            b.column,
+            b.initialRow,
+            sprite,
+            connected: (x, y) => a.bodies.any(
+              (other) =>
+                  other.solid &&
+                  other.column == x &&
+                  other.initialRow == y &&
+                  (other.top - b.top - (y - b.initialRow)).abs() < 1e-8,
+            ),
+          )
+        : sprite;
     final warmth = b.receivedAt(phase) / b.heatLimit;
     return object(
       view.position(b.column + .5, b.bottom - .5),
@@ -186,19 +207,33 @@ class _ChamberState extends State<Chamber> {
         fit: StackFit.expand,
         children: [
           if (!b.lit || active)
-            Image.asset(
-              '$art/png/wood.png',
-              color: Color.lerp(
-                Colors.transparent,
-                const Color(0xff97300a),
-                warmth,
+            draw(
+              Image.asset(
+                material == Appearance.moss
+                    ? '$art/states/png/moss-dry.png'
+                    : '$art/png/$sprite.png',
+                color: Color.lerp(
+                  Colors.transparent,
+                  const Color(0xff97300a),
+                  warmth,
+                ),
+                colorBlendMode: BlendMode.srcATop,
               ),
-              colorBlendMode: BlendMode.srcATop,
+            ),
+          if (material == Appearance.moss && b.boundWater > 0)
+            Opacity(
+              opacity: math.sqrt(b.boundWater / b.poreCapacity),
+              child: Image.asset('$art/png/moss.png'),
+            ),
+          if (material == Appearance.ice && warmth > 0)
+            Opacity(
+              opacity: warmth.clamp(0.0, 1.0),
+              child: Image.asset('$art/states/png/ice-thawing.png'),
             ),
           if (b.lit)
             Opacity(
               opacity: math.sqrt(b.fraction) * (active ? phase : 1.0),
-              child: Image.asset('$art/states/png/wood-burning.png'),
+              child: draw(Image.asset('$art/states/png/$sprite-burning.png')),
             ),
           if (active && widget.showTargets)
             DecoratedBox(decoration: matchGlow(b)),
@@ -237,25 +272,37 @@ class _ChamberState extends State<Chamber> {
       final active = a.glyphDelta(source) != 0 && phase < 1;
       final cooled = 1 - source.remainingAt(phase) / source.supply;
       yield object(
-        v.position(source.column + .5, source.row + .5),
+        v.position(source.column + .5, source.top + .5),
         size,
         source,
         Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              index.isEven
-                  ? 'concepts/sprites/png/lava.png'
-                  : 'concepts/sprites/variants/b/png/lava.png',
-            ),
-            Opacity(
-              opacity: cooled.clamp(0.0, 1.0),
-              child: Image.asset('concepts/sprites/states/png/lava-cooled.png'),
-            ),
-            if (cooled < 1)
-              CustomPaint(
-                painter: LavaBubbles(time, source.column, 1 - cooled),
+            if (a.isIron(source)) ...[
+              Image.asset('concepts/sprites/png/iron.png'),
+              Opacity(
+                opacity: (1 - cooled).clamp(0.0, 1.0),
+                child: Image.asset(
+                  'concepts/sprites/states/png/iron-heated.png',
+                ),
               ),
+            ] else ...[
+              Image.asset(
+                index.isEven
+                    ? 'concepts/sprites/png/lava.png'
+                    : 'concepts/sprites/variants/b/png/lava.png',
+              ),
+              Opacity(
+                opacity: cooled.clamp(0.0, 1.0),
+                child: Image.asset(
+                  'concepts/sprites/states/png/lava-cooled.png',
+                ),
+              ),
+              if (cooled < 1)
+                CustomPaint(
+                  painter: LavaBubbles(time, source.column, 1 - cooled),
+                ),
+            ],
             if (active && widget.showTargets)
               DecoratedBox(decoration: matchGlow(source)),
           ],
@@ -294,7 +341,7 @@ class _ChamberState extends State<Chamber> {
         1.0,
       );
       yield object(
-        v.position(pane.column + .5, .5),
+        v.position(pane.column + .5, pane.top + .5),
         size + .25,
         pane,
         Stack(
@@ -329,7 +376,8 @@ class _ChamberState extends State<Chamber> {
     final t = widget.ending.value;
     if (t == 1) return const SizedBox.shrink();
     final from = v.position(a.previousX, a.previousY);
-    final travel = v.at(cave.sunlight.dx, cave.sunlight.dy) - from;
+    final light = cave.lightAt(a.x.floor());
+    final travel = v.at(light.dx, light.dy) - from;
     final tangent = Offset(a.vx, a.velocity) * v.cell * Chamber.flightSeconds;
     // Cubic Hermite path. Keep the incoming velocity at the sill,
     // turn towards the light and come to rest at its centre.
@@ -377,6 +425,16 @@ class _ChamberState extends State<Chamber> {
         return;
       }
     }
+    if (widget.selected == Landmark.exit) {
+      for (final light in cave.lights) {
+        yield Rect.fromCenter(
+          center: v.at(light.dx, light.dy),
+          width: v.cell * .75,
+          height: v.cell * .75,
+        );
+      }
+      return;
+    }
     final pair = switch (widget.selected) {
       AirCell cell => (v.position(cell.column + .5, cell.row + .5), v.cell),
       Attempt() when a.outcome != Outcome.escaped => (centre, v.cell),
@@ -387,7 +445,6 @@ class _ChamberState extends State<Chamber> {
         _parcel(v, p, widget.blend),
         18.0,
       ),
-      Landmark.exit => (v.at(cave.sunlight.dx, cave.sunlight.dy), v.cell * .75),
       _ => null,
     };
     if (pair != null) {
@@ -400,7 +457,9 @@ class _ChamberState extends State<Chamber> {
     builder: (context, box) {
       final view = ChamberView(box.biggest, a.grid.first.length);
       final waters = {for (final b in a.waters) b: poolPainter(b)};
-      final below = a.waters.where((b) => b.column == a.x.floor()).firstOrNull;
+      final below = waters.keys
+          .where((b) => b.column == a.x.floor())
+          .firstOrNull;
       final spent = shownHeat == 0;
       final size = view.cell;
       // Ease into the middle of the visible gap as the flame tucks in.
@@ -411,7 +470,7 @@ class _ChamberState extends State<Chamber> {
         final water = waters[below]!;
         final remaining = below.row + HeatEngine.crossingDepth - y;
         tuck = Curves.easeInOut.transform(
-          (1 - remaining / .94).clamp(0.0, 1.0),
+          (1 - remaining / (.5 + HeatEngine.crossingDepth)).clamp(0.0, 1.0),
         );
         shownY += tuck * ((1 - water.depth) / 2 - HeatEngine.crossingDepth);
       }
@@ -420,14 +479,6 @@ class _ChamberState extends State<Chamber> {
           ? view.position(a.previousX, a.previousY)
           : view.position(lerpDouble(a.previousX, a.x, widget.blend)!, shownY);
       final flameSize = size * (1 - .33 * tuck);
-      final lift = a.sources.isNotEmpty
-          ? .1 * (1 - tuck)
-          : a.obstacle == null
-          ? .14
-          : .14 *
-                ((y - HeatEngine.waitingY) /
-                        (1 + HeatEngine.castingDistance - HeatEngine.waitingY))
-                    .clamp(0.0, 1.0);
       final strength = (shownHeat / a.level.startingHeat).clamp(0.0, 1.0);
       final motion = !MediaQuery.disableAnimationsOf(context);
       final pip = object(
@@ -439,20 +490,17 @@ class _ChamberState extends State<Chamber> {
           maxHeight: flameSize,
           minWidth: flameSize,
           minHeight: flameSize,
-          child: Transform.translate(
-            offset: Offset(0, -size * lift),
-            child: spent
-                ? const SpentPip()
-                : Image.asset(
-                    pipArt,
-                    color: Color.lerp(
-                      const Color(0xffa16c4a),
-                      Colors.white,
-                      strength,
-                    ),
-                    colorBlendMode: BlendMode.modulate,
+          child: spent
+              ? const SpentPip()
+              : Image.asset(
+                  pipArt,
+                  color: Color.lerp(
+                    const Color(0xffa16c4a),
+                    Colors.white,
+                    strength,
                   ),
-          ),
+                  colorBlendMode: BlendMode.modulate,
+                ),
         ),
       );
       return ClipRect(
@@ -484,14 +532,16 @@ class _ChamberState extends State<Chamber> {
                   }
                 },
               ),
-            object(
-              view.at(cave.sunlight.dx, cave.sunlight.dy),
-              math.max(view.cell, 48),
-              Landmark.exit,
-              const SizedBox(),
-            ),
-            for (final b in a.fuel)
-              if (b.solid) block(view, b),
+            for (final light in cave.lights)
+              object(
+                view.at(light.dx, light.dy),
+                math.max(view.cell, 48),
+                Landmark.exit,
+                const SizedBox(),
+              ),
+            for (final b in a.bodies)
+              if (b.solid && a.appearance(b) != Appearance.glass)
+                block(view, b),
             ...siphonObjects(view, a, waters, motion),
             for (final pile in a.deposits.values)
               object(
@@ -537,6 +587,15 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
               ),
+            IgnorePointer(
+              child: RepaintBoundary(
+                child: Grain(
+                  seed: cave.seed,
+                  builder: (grain) =>
+                      CustomPaint(painter: RockLips(cave, view, grain: grain)),
+                ),
+              ),
+            ),
             for (final f in a.flows)
               for (final rect in flowTargets(view, f))
                 object(rect.center, rect.width, f.parent, const SizedBox()),
@@ -691,7 +750,7 @@ class _Effects extends CustomPainter {
     }
     for (final b in a.transfers.keys) {
       final rect = Rect.fromCenter(
-        center: view.position(b.column + .5, b.row + .5),
+        center: view.position(b.column + .5, b.top + .5),
         width: cell,
         height: cell,
       ).deflate(2);
@@ -764,7 +823,7 @@ class _Effects extends CustomPainter {
     }
     Offset contact(ThermalCell cell) => v.position(
       cell.column + cell.width / 2,
-      cell.row + 1 - (waters[cell]?.depth ?? (cell is HeatSource ? 1.0 : .15)),
+      cell.bottom - (waters[cell]?.depth ?? (cell is HeatSource ? 1.0 : .15)),
     );
     for (final b in a.transfers.keys) {
       if (!showLines || phase >= 1) break;
@@ -786,7 +845,7 @@ class _Effects extends CustomPainter {
         );
         canvas.drawCircle(origin, 2, paint..color = paper);
       }
-      if (donor is HeatSource && water != null) {
+      if (donor is HeatSource && water != null && a.level == Level.siphon) {
         // Cross the rim above the entry cell, then follow the open gap
         // beneath the pillar to each actual recipient.
         final entry = v.position(a.waters.first.column + .5, b.row.toDouble());

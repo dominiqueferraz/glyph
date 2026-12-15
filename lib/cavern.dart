@@ -10,6 +10,59 @@ const amber = Color(0xffffa11b);
 const teal = Color(0xff147276);
 const pipArt = 'concepts/sprites/png/wisp.png';
 
+// Follow the adjoining fibres, retaining a separate knot in each cell.
+// Cut the two arms of a bend from the same full-sized sprite.
+Widget ropeCell(
+  List<String> grid,
+  int x,
+  int y,
+  Widget sprite, {
+  bool Function(int, int)? connected,
+}) {
+  bool fibre(int x, int y) =>
+      y >= 0 &&
+      y < grid.length &&
+      x >= 0 &&
+      x < grid[y].length &&
+      'RMDB'.contains(grid[y][x]) &&
+      (connected?.call(x, y) ?? true);
+  final left = fibre(x - 1, y), right = fibre(x + 1, y);
+  if (!left && !right) return sprite;
+  final horizontal = RotatedBox(quarterTurns: 1, child: sprite);
+  final up = fibre(x, y - 1) || (y > 0 && grid[y - 1][x] == '#'),
+      down = fibre(x, y + 1);
+  if (!up && !down) return horizontal;
+  Widget arm(Widget image, Alignment alignment, double width, double height) =>
+      Align(
+        alignment: alignment,
+        child: ClipRect(
+          child: Align(
+            alignment: alignment,
+            widthFactor: width,
+            heightFactor: height,
+            child: image,
+          ),
+        ),
+      );
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      arm(
+        horizontal,
+        left ? Alignment.centerLeft : Alignment.centerRight,
+        left && right ? 1 : .5,
+        1,
+      ),
+      arm(
+        sprite,
+        up ? Alignment.topCenter : Alignment.bottomCenter,
+        1,
+        up && down ? 1 : .7,
+      ),
+    ],
+  );
+}
+
 // Match the unsigned 32-bit generator in concepts/walls/walls.mjs.
 class WallDice {
   WallDice(this.state);
@@ -29,9 +82,19 @@ typedef _Corner = ({Offset point, double radius, int bevel});
 /// consumes random numbers. Movement and heat use the authored cells.
 class Cavern {
   Cavern(this.grid, this.seed) {
-    final dice = WallDice(seed);
-    // Use a separate sequence so small facets don't move the larger bends.
-    final facetsDice = WallDice(seed ^ 0x539);
+    // Rooms share paper textures. Mix in the layout so they can have
+    // different silhouettes, even when their entrance spans match.
+    final shape = grid
+        .join('/')
+        .codeUnits
+        .fold<int>(seed, (hash, unit) => (hash * 31 + unit).toUnsigned(32));
+    final dice = WallDice(shape);
+    final facetsDice = WallDice(shape ^ 0x539);
+    final skyline = WallDice(shape ^ 0x49ac);
+    final seams = WallDice(shape ^ 0xbead);
+    final depth = 20 + dice.next(22);
+    final rounding = 16.0 + dice.next(27);
+    final detail = 1 + dice.next(4);
     final basins = grid.last.contains('W');
     final edges = <(int, int), _Edge>{};
     bool open(int x, int y) =>
@@ -41,46 +104,87 @@ class Cavern {
         x < grid[y].length &&
         grid[y][x] != '#';
     final ox = 470.0 - 72 * grid.first.length;
-    int? mouth;
-    int end = 0;
+    // The middle shaft opens onto the skyline. Additional shafts end
+    // in daylight arches cut into the hillside, keeping every divider
+    // connected to the surrounding rock above the playable cells.
+    final mouths = RegExp(r'[^#]+').allMatches(grid.first).toList();
+    final sky = mouths[mouths.length ~/ 2];
+    final mouth = sky.start, end = sky.end;
+    for (final span in mouths) {
+      final centre = ox + 72 * (span.start + span.end);
+      final light = Offset(centre, span == sky ? 180 : 308);
+      for (var col = span.start; col < span.end; col++) {
+        _lights[col] = light;
+      }
+    }
+    sunlight = _lights[mouth]!;
     for (final (y, row) in grid.indexed) {
       for (var x = 0; x < row.length; x++) {
         if (!open(x, y)) continue;
-        if (y == 0) {
-          mouth ??= x;
-          end = x + 1;
-        }
         for (final (a, b, dx, dy) in const [
           (0, 0, 0, 1),
           (0, 1, 1, 0),
           (1, 1, 0, -1),
           (1, 0, -1, 0),
         ]) {
-          if (open(x - dy, y + dx) || (y == 0 && dx == -1)) continue;
+          final outlet = y == 0 && dx == -1;
+          if (open(x - dy, y + dx) || (outlet && x >= mouth && x < end)) {
+            continue;
+          }
           final key = (x + a, y + b);
           if (edges.containsKey(key)) {
             throw ArgumentError('Diagonal join at $key');
           }
-          final locked = !'.P'.contains(row[x]);
+          // A slender rope has air along its sides. Only its fixing
+          // needs a flush face against the ceiling.
+          final locked = !'.PR'.contains(row[x]) || (row[x] == 'R' && dx == -1);
+          if (locked && !outlet) {
+            _lip(
+              Offset(ox + 144 * key.$1, 370.0 + 144 * key.$2),
+              Offset(dx.toDouble(), dy.toDouble()),
+              seams,
+            );
+          }
           edges[key] = (dx: dx, dy: dy, locked: locked);
         }
       }
     }
-    var x = mouth!, y = 0;
     final corners = <_Corner>[];
+    var x = mouth, y = 0;
     _Edge? prev;
     while (true) {
       final next = edges.remove((x, y));
       var px = ox + 144 * x, py = 370.0 + 144 * y;
+      if (y == 0 && next?.dx == -1) {
+        final arch = mouths.singleWhere((span) => span.end == x);
+        final left = ox + 144 * arch.start;
+        final centre = _lights[x - 1]!.dx;
+        for (final p in [
+          Offset(px, 370),
+          Offset(px - 5, 278),
+          Offset(centre, 234),
+          Offset(left + 5, 278),
+          Offset(left, 370),
+        ]) {
+          corners.add((point: p, radius: 42.0, bevel: 0));
+        }
+        for (var col = arch.start + 1; col < x; col++) {
+          edges.remove((col, 0));
+        }
+        x = arch.start;
+        prev = null;
+        continue;
+      }
       final fixed = prev == null || next == null || prev.locked || next.locked;
       var bevel = 0;
-      var radius = fixed ? 0.0 : 21.0;
+      var radius = fixed ? 0.0 : rounding;
       if (!fixed) {
         final bend = prev.dx * next.dy - prev.dy * next.dx;
-        final span = bend > 0 ? 17 : (basins ? 29 : 51);
+        final span = bend > 0 ? 17 : depth;
         final a = 10 + dice.next(span),
             b = bend == 0 ? 0 : 10 + dice.next(span);
-        if (bend > 0) bevel = 35 + dice.next(45);
+        if (bend > 0) bevel = 30 + dice.next(35);
+        if (bend == 0) radius += 10;
         // A rightward edge supports the cell above it. Keep the same random
         // draws for the rest of the cave, but never lower a landing surface.
         final floor = prev.dx == 1 || next.dx == 1;
@@ -101,30 +205,42 @@ class Cavern {
           }
         }
       }
-      corners.add((point: Offset(px, py), radius: radius, bevel: bevel));
+      if (y != 0 || corners.isEmpty || next == null) {
+        corners.add((point: Offset(px, py), radius: radius, bevel: bevel));
+      }
       if (next == null) break;
-      // Break up even a single exposed rock face. Leave the straight seams
-      // against the glass and liquids intact, including both divider banks.
-      if (basins && !next.locked) {
-        final along = 46.0 + facetsDice.next(53);
-        final crown = next.dx == 1 && y == grid.length - 1;
-        final cut = crown ? -10 - facetsDice.next(14) : 3 + facetsDice.next(21);
-        corners.add((
-          point: Offset(
-            (ox + 144 * x + along * next.dx - cut * next.dy).clamp(12, 928),
-            370 + 144 * y + along * next.dy + cut * next.dx,
-          ),
-          radius: 12.0 + facetsDice.next(18),
-          bevel: 0,
-        ));
+      // Vary the spacing, depth and rounding of each exposed face.
+      // Leave landings level for ash and keep the raised pool divider.
+      final crest = basins && next.dx == 1 && y == grid.length - 1;
+      if (!next.locked && (next.dx != 1 || crest)) {
+        final split = !crest && facetsDice.next(8) < detail;
+        final first = split
+            ? 39.0 + facetsDice.next(15)
+            : 47.0 + facetsDice.next(51);
+        for (final along in [first, if (split) 89.0 + facetsDice.next(17)]) {
+          final cut = crest
+              ? -10 - facetsDice.next(14)
+              : 4 + facetsDice.next(depth * 2 ~/ 3);
+          corners.add((
+            point: Offset(
+              (ox + 144 * x + along * next.dx - cut * next.dy).clamp(12, 928),
+              370 + 144 * y + along * next.dy + cut * next.dx,
+            ),
+            radius: rounding + facetsDice.next(14),
+            bevel: 0,
+          ));
+        }
       }
       x += next.dx;
       y += next.dy;
       prev = next;
     }
-    if (edges.isNotEmpty || x != end || y != 0) {
-      throw ArgumentError('Expected one connected cavern with one mouth');
+    if (x != end || y != 0 || edges.isNotEmpty) {
+      throw ArgumentError(
+        'Caverns cannot contain isolated rock or air pockets',
+      );
     }
+
     final facets = <(Offset, double)>[];
     for (final (i, c) in corners.indexed) {
       if (c.bevel == 0) {
@@ -132,48 +248,101 @@ class Cavern {
       } else {
         for (final j in [i - 1, i + 1]) {
           facets.add((
-            _toward(c.point, corners[j].point, c.bevel.toDouble(), .73),
+            _toward(c.point, corners[j].point, c.bevel.toDouble(), .68),
             c.radius,
           ));
         }
       }
     }
-    final a = 184.0 + dice.next(124), b = 176.0 + dice.next(134);
+    // Keep a continuous lintel above the side openings.
+    final roof = mouths.length > 1;
+    final a = roof ? 154.0 : 184.0 + skyline.next(124);
+    final b = roof ? 168.0 : 176.0 + skyline.next(134);
     final left = ox + 144 * mouth, right = ox + 144 * end;
-    sunlight = Offset((left + right) / 2, 180);
-    final bank = Offset((left * .65).roundToDouble(), a - 39 + dice.next(69));
-    final rim = Offset(
-      (right + (940 - right) * .4).roundToDouble(),
-      b + dice.next(53),
+    final bank = Offset(
+      (left * (roof ? .75 : .46 + skyline.next(33) / 100)).roundToDouble(),
+      a - 39 + skyline.next(69),
     );
-    rock.moveTo(-1800, a - 85);
-    rock.lineTo(0, a);
-    rock.lineTo(bank.dx, bank.dy);
-    for (final (i, (p, radius)) in facets.indexed) {
-      if (radius == 0) {
-        rock.lineTo(p.dx, p.dy);
-      } else {
-        final u = _toward(p, facets[i - 1].$1, radius, .32);
-        final v = _toward(p, facets[i + 1].$1, radius, .32);
-        rock.lineTo(u.dx, u.dy);
-        rock.quadraticBezierTo(p.dx, p.dy, v.dx, v.dy);
+    final rim = Offset(
+      (right + (940 - right) * (roof ? .18 : .28 + skyline.next(29) / 100))
+          .roundToDouble(),
+      b - 24 + skyline.next(60),
+    );
+    // Let the hillside roll into the opening. Sample the same curves
+    // for the grass roots so they stay planted on narrow banks too.
+    void hillside(Offset from, Offset to, double scale) {
+      final span = (to.dx - from.dx).abs();
+      final mid = Offset.lerp(from, to, .52)!;
+      final control = mid.translate(
+        0,
+        -math.min(18.0 + skyline.next(30), span * .14),
+      );
+      rock.quadraticBezierTo(control.dx, control.dy, to.dx, to.dy);
+      if (span < 66) return;
+      for (final t in [if (span > 160) .28, .69]) {
+        final root = Offset.lerp(
+          Offset.lerp(from, control, t),
+          Offset.lerp(control, to, t),
+          t,
+        )!;
+        plants.add((root, t == .28 ? .65 : scale));
       }
     }
-    rock.lineTo(rim.dx, rim.dy);
-    rock.lineTo(940, b);
+
+    rock.moveTo(-1800, a - 85);
+    rock.lineTo(0, a);
+    final shoulder = Offset.lerp(bank, Offset(left, 370), .22)!;
+    hillside(Offset(0, a), Offset.lerp(Offset(0, a), bank, .85)!, 1);
+    rock.quadraticBezierTo(bank.dx, bank.dy, shoulder.dx, shoulder.dy);
+    rock.quadraticBezierTo(left, 338, left, 370);
+    for (final (i, (p, radius)) in facets.indexed) {
+      final incoming = radius == 0
+          ? p
+          : _toward(p, facets[i - 1].$1, radius, .4);
+      rock.lineTo(incoming.dx, incoming.dy);
+      if (radius > 0) {
+        final outgoing = _toward(p, facets[i + 1].$1, radius, .4);
+        rock.quadraticBezierTo(p.dx, p.dy, outgoing.dx, outgoing.dy);
+      }
+    }
+    final lip = Offset.lerp(rim, Offset(right, 370), .25)!;
+    rock.quadraticBezierTo(right, 332, lip.dx, lip.dy);
+    final rise = Offset.lerp(Offset(940, b), rim, .85)!;
+    rock.quadraticBezierTo(rim.dx, rim.dy, rise.dx, rise.dy);
+    hillside(rise, Offset(940, b), .72);
     rock.lineTo(2740, b - 85);
     rock.lineTo(2740, 1672);
     rock.lineTo(-1800, 1672);
     rock.close();
-    for (final t in [.33, .78]) {
-      plants.add((Offset.lerp(Offset(0, a), bank, t)!, t == .33 ? .65 : 1));
-      plants.add((Offset.lerp(Offset(940, b), rim, t)!, t == .33 ? 1 : .7));
-    }
   }
   final int seed;
   final List<String> grid;
   late final Offset sunlight;
+  final _lights = <int, Offset>{};
+  Iterable<Offset> get lights => _lights.values.toSet();
+  Offset lightAt(int column) => _lights[column] ?? sunlight;
   final rock = Path();
+  final lips = Path();
+
+  // Cross the sprite boundary by a few pixels. The ends tuck into the
+  // original rock so antialiasing cannot expose paper at a join.
+  void _lip(Offset origin, Offset along, WallDice dice) {
+    final inward = Offset(along.dy, -along.dx);
+    Offset at(double t, double depth) => origin + along * t + inward * depth;
+    final start = at(0, -3);
+    lips.moveTo(start.dx, start.dy);
+    final peak = 26.0 + dice.next(23);
+    final end = 96.0 + dice.next(21);
+    for (final (control, point) in [
+      (at(5, 5), at(peak, 7.0 + dice.next(7))),
+      (at(69, 3.0 + dice.next(9)), at(end, 5.0 + dice.next(8))),
+      (at(138, 7), at(144, -3)),
+    ]) {
+      lips.quadraticBezierTo(control.dx, control.dy, point.dx, point.dy);
+    }
+    lips.close();
+  }
+
   final plants = <(Offset, double)>[];
 
   // Condensation clings to the drawn ceiling. The seeded contour may sit
@@ -309,7 +478,9 @@ class CavernPainter extends CustomPainter {
     canvas.drawColor(paper, BlendMode.src);
     canvas.save();
     ChamberView(size, cave.grid.first.length).transform(canvas);
-    canvas.drawCircle(cave.sunlight, 40, Paint()..color = amber);
+    for (final light in cave.lights) {
+      canvas.drawCircle(light, 40, Paint()..color = amber);
+    }
     final line = Paint()
       ..color = const Color(0xffefdec7)
       ..style = PaintingStyle.stroke
@@ -342,4 +513,33 @@ class CavernPainter extends CustomPainter {
   @override
   bool shouldRepaint(CavernPainter old) =>
       cave != old.cave || grain != old.grain;
+}
+
+/// The opaque material sprites sit between the wall and its exposed rim.
+class RockLips extends CustomPainter {
+  const RockLips(this.cave, this.view, {this.grain, this.preview = false});
+  final Cavern cave;
+  final ChamberView view;
+  final ui.Image? grain;
+  final bool preview;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(0, size.height - view.centre.dy);
+    view.transform(canvas);
+    canvas.drawPath(
+      cave.lips,
+      preview ? (Paint()..color = const Color(0xff332926)) : stoneInk(grain),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(RockLips old) =>
+      old.cave != cave ||
+      old.grain != grain ||
+      old.view.scale != view.scale ||
+      old.view.centre != view.centre ||
+      old.preview != preview;
 }

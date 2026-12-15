@@ -31,23 +31,27 @@ void main() {
   test('recovery alone cannot open an unaddressed gate', () {
     final run = Attempt(Level.firstLight)
       ..y = HeatEngine.waitingY
-      ..remaining -= 12 * quanta;
+      ..remaining -= 6 * quanta;
     for (var i = 0; i <= HeatEngine.beat; i++) {
       run.advance();
     }
     expect(run.outcome, Outcome.stalled);
     expect(run.stallReason, StallReason.empty);
-    expect(run.heat, lessThan(13));
+    expect(run.heat, lessThan(5));
     expect(run.blockedBy, run.fuel[1]);
   });
 
-  Inscription mark(HeatAction action, Property target, {Property? source}) =>
-      Inscription.assembled((
-        action: action,
-        source: source,
-        target: target,
-        reach: Spell.nearby,
-      ));
+  Inscription mark(
+    HeatAction action,
+    Property target, {
+    Property? source,
+    Spell reach = Spell.nearby,
+  }) => Inscription.assembled((
+    action: action,
+    source: source,
+    target: target,
+    reach: reach,
+  ));
 
   final give = mark(HeatAction.give, Property.liquid);
   Attempt play(List<Inscription> marks, int seconds) {
@@ -71,7 +75,12 @@ void main() {
   test('two quiet beats on the way to a viable target do not end play', () {
     final run = Attempt(Level.siphon, [
       give,
-      mark(HeatAction.transfer, Property.meltable, source: Property.hot),
+      mark(
+        HeatAction.transfer,
+        Property.meltable,
+        source: Property.hot,
+        reach: Spell.ahead,
+      ),
     ]);
     for (var i = 0; i < 2 * HeatEngine.beat; i++) {
       run.advance();
@@ -104,18 +113,23 @@ void main() {
     }
   }
 
-  test('distinguish a missing donor from an insufficient one', () {
+  test('distinguish a missing donor from a distant one', () {
     for (final source in [Property.flammable, Property.liquid]) {
       final run = play([
         give,
-        mark(HeatAction.transfer, Property.meltable, source: source),
+        mark(
+          HeatAction.transfer,
+          Property.meltable,
+          source: source,
+          reach: Spell.ahead,
+        ),
       ], 20);
       expect(run.outcome, Outcome.stalled);
       expect(
         run.stallReason,
         source == Property.flammable
             ? StallReason.noSource
-            : StallReason.noHeat,
+            : StallReason.outOfReach,
       );
     }
   });

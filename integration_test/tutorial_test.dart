@@ -1,0 +1,157 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/chamber.dart';
+import 'package:glyph/completion_mark.dart';
+import 'package:glyph/drawing_pad.dart';
+import 'package:glyph/main.dart';
+import 'package:glyph/recognizer.dart';
+import 'package:glyph/shaft.dart';
+import 'package:glyph/tutorial_bubble.dart';
+import 'package:integration_test/integration_test.dart';
+
+import '../test/freehand.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('build two glyphs from scratch and watch them fire', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const GlyphApp());
+    await tester.pumpAndSettle();
+
+    Future<void> capture(String name) async {
+      if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+      await tester.pump(const Duration(milliseconds: 350));
+      final bytes = await binding.takeScreenshot(name);
+      await File('${Directory.systemTemp.path}/glyph-$name.png')
+          .writeAsBytes(bytes);
+    }
+
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    final pad = find.byType(DrawingPad);
+    Future<void> draw(List<Offset> points) async {
+      final centre = tester.getCenter(pad);
+      final gesture = await tester.startGesture(centre + points.first);
+      for (final point in points.skip(1)) {
+        await gesture.moveTo(centre + point);
+        await tester.pump();
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+
+    await capture('levels');
+    for (final level in [Level.kindling, Level.thinGlass, Level.firstLight]) {
+      await tap(find.text(level.title));
+      if (level != Level.firstLight) {
+        expect(find.text('Add a glyph'), findsOneWidget);
+      }
+      await capture(level.name);
+      await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+      final lines = tester.widget<DrawingPad>(pad).lines;
+      expect(lines, isEmpty);
+      if (level == Level.firstLight) {
+        expect(find.text('Draw a horizontal wave'), findsOneWidget);
+        break;
+      }
+      if (level == Level.thinGlass) {
+        await tap(find.text('Assemble'));
+        await capture('assemble');
+        await tap(find.text('Action'));
+        await capture('choose');
+        await tap(find.text('Give heat'));
+        await tap(find.text('Target'));
+        await capture('target');
+        await tap(find.text('Draw'));
+      }
+      expect(find.text('Draw a vertical wave'), findsOneWidget);
+      await capture('${level.name}-editor');
+      await draw([
+        for (final point in liquidAhead[GlyphStroke.give]!)
+          point * .8 + Offset(0, level == Level.kindling ? -14 : 20),
+      ]);
+      if (level == Level.thinGlass) {
+        expect(find.textContaining('diamond'), findsOneWidget);
+        await capture('diamond');
+        await draw(const [
+          Offset(0, -43),
+          Offset(66, 22),
+          Offset(0, 87),
+          Offset(-66, 22),
+          Offset(0, -43),
+        ]);
+      } else {
+        expect(find.textContaining('peaks'), findsOneWidget);
+        await capture('peaks');
+        await draw(const [
+          Offset(-72, 60),
+          Offset(-48, 26),
+          Offset(-24, 60),
+          Offset(0, 26),
+          Offset(24, 60),
+          Offset(48, 26),
+          Offset(72, 60),
+        ]);
+      }
+      expect(find.text('Draw an arch above'), findsOneWidget);
+      await capture('${level.name}-arch');
+      await draw(liquidAhead[GlyphStroke.ahead]!);
+      expect(find.text('Save'), findsOneWidget);
+      await capture('${level.name}-complete');
+      await tap(find.byTooltip('Confirm spell'));
+      final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+      expect(run.spell, Spell.ahead);
+      expect(find.byType(TutorialBubble), findsOneWidget);
+      await capture('${level.name}-ready');
+      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byType(TutorialBubble), findsOneWidget);
+      await capture('${level.name}-climb');
+      for (int i = 0; i < 300 && run.active == null; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+      }
+      expect(run.active, isNotNull);
+      expect(find.textContaining('Pip →'), findsOneWidget);
+      if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+        await tester.pump(const Duration(milliseconds: 80));
+        final name = '${level.name}-pulse';
+        final bytes = await binding.takeScreenshot(name);
+        await File('${Directory.systemTemp.path}/glyph-$name.png')
+            .writeAsBytes(bytes);
+      }
+      while (run.active != null && run.outcome == null) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await capture('${level.name}-reaction');
+      await tester.pumpAndSettle(const Duration(milliseconds: 50));
+      expect(run.outcome, Outcome.escaped);
+      await capture('won-${level.name}');
+      await tap(find.text('Levels'));
+      expect(
+        find.bySemanticsLabel(
+          'Level ${level.index + 1}, ${level.title}, complete',
+        ),
+        findsOneWidget,
+      );
+      if (level == Level.thinGlass) {
+        await capture('completed-home');
+        await tap(find.text('All levels'));
+        expect(find.byType(CompletionMark), findsNWidgets(2));
+        await capture('completed-index');
+        await tap(find.text(level.title));
+        expect(find.byType(CompletionMark), findsOneWidget);
+        await capture('completed-room');
+        await tap(find.byTooltip('Retry'));
+        expect(find.byType(CompletionMark), findsOneWidget);
+        await tap(find.text(level.title));
+      }
+    }
+  });
+}

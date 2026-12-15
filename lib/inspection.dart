@@ -22,13 +22,26 @@ enum Landmark { stone, exit }
 String nameOf(Attempt run, Object item) => switch (item) {
   Attempt() => 'Pip',
   AirCell cell => 'Air (${cell.column}, ${cell.row})',
+  HeatSource() when run.isIron(item) => 'Iron (${item.column}, ${item.row})',
+  HeatSource() when run.sources.length == 1 => 'Lava',
+  HeatSource() when run.sources.length != 2 =>
+    'Lava (${item.column}, ${item.row})',
+  HeatSource() when run.sources.first.column == run.sources.last.column =>
+    item == run.sources.first ? 'Upper lava' : 'Lower lava',
   HeatSource() => item == run.sources.first ? 'Left lava' : 'Right lava',
-  Body(:final column) => switch (run.art[item]!) {
-    Appearance.water =>
+  Body(:final column, :final row) => switch (run.appearance(item)) {
+    Appearance.water when run.level == Level.siphon =>
       '${const ['Left', 'Middle', 'Right'][run.waters.indexOf(item)]} water',
+    Appearance.water => 'Water ($column, $row)',
+    Appearance.ice => 'Ice ($column, $row)',
+    Appearance.rope => 'Rope ($column, $row)',
+    Appearance.moss => 'Moss ($column, $row)',
+    Appearance.glass when run.panes.length == 1 => 'Glass',
     Appearance.glass => column == run.exitLeft ? 'Left glass' : 'Right glass',
-    Appearance.timber =>
+    Appearance.timber when run.fuel.length == 1 => 'Timber',
+    Appearance.timber when run.level == Level.firstLight =>
       '${const ['Left', 'Middle', 'Right'][column - 1]} timber',
+    Appearance.timber => 'Timber ($column, $row)',
   },
   Parcel(:final buoyant, :final id) => '${buoyant ? 'Smoke' : 'Ash'} $id',
   Deposit(:final column, :final row) => 'Ash pile ($column, $row)',
@@ -80,13 +93,15 @@ String properties(Attempt run, Object item) {
           'Mass 1   ·   ${run.carriedMass > 0 ? "Slag load ${amount(run.carriedMass)}" : "Radius ${(HeatEngine.radius * 100).round()}% of a cell"}'
           '${run.evaporationHeat > 0 ? "   ·   Evaporation ${amount(run.evaporationHeat / quanta)}" : ""}';
     case HeatSource source:
-      return '${source.remaining > 0 ? 'Hot' : 'Cooled'}   ·   ${amount(source.remaining / quanta)} heat left\n${amount(source.supplied.abs() / quanta)} ${source.supplied < 0 ? 'received' : 'sent'} by glyph  ·  ${_exchange(source)}';
+      return '${source.falling ? 'Flowing   ·   ' : ''}${source.remaining > 0 ? 'Hot' : 'Cooled'}   ·   ${amount(source.remaining / quanta)} heat left\n${amount(source.supplied.abs() / quanta)} ${source.supplied < 0 ? 'received' : 'sent'} by glyph  ·  ${_exchange(source)}';
     case Body(property: Property.liquid):
       final state = item.inPlace ? '${item.property.label}$wet$hot' : 'Dry bed';
       final stored = item.bedHeat > 0
           ? ' · Bed ${amount(item.bedHeat / quanta)}'
           : '';
-      return '$state   ·   ${item.passable ? "Passable" : "Blocked"}   ·   Pool ${((1 - item.gap) * 100).round()}% full · Usable ${amount(item.heat / quanta)}$stored\nHeat in ${amount((item.received - item.returned) / quanta)}/${item.heatLimit ~/ quanta}   ·   ${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
+      return '$state   ·   ${item.passable ? "Passable" : "Blocked"}   ·   Pool ${((1 - item.gap) * 100).round()}% full · Usable ${amount(item.heat / quanta)}$stored\nHeat in ${amount((item.received - item.returned) / quanta)}/${amount((item.heatLimit - item.missing) / quanta)}   ·   ${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
+    case Body(falling: true):
+      return 'Falling   ·   ${item.property.label}$hot\nHeat ${amount(item.heat / quanta)}';
     case Body(property: Property.meltable):
       final flow = run.flows.where((f) => f.parent == item).firstOrNull;
       if (flow != null) {
@@ -98,13 +113,21 @@ String properties(Attempt run, Object item) {
         return '$state   ·   ${(flow.liquid * 100).round()}% molten\nHeat ${amount(flow.heat / quanta)}   ·   ${amount(flow.returned / quanta)} returned to Pip';
       }
       return '${item.property.label}$wet$hot   ·   ${item.full ? "Melted" : "Solid"}   ·   Heat in ${amount(item.received / quanta)}/${item.heatLimit ~/ quanta}\n${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
+    case Body() when item.poreCapacity > 0 && item.boundWater > 0:
+      return 'Flammable$wet$hot   ·   Pores ${amount(100 * item.boundWater / item.poreCapacity)}% full\n'
+          'Drying needs ${amount(item.dryingCost / quanta)} heat   ·   ${_gain(run.glyphDelta(item))} glyph';
     case Body():
       final state = !item.solid
           ? 'Spent'
           : item.lit
           ? 'Burning'
           : 'Unlit';
-      return '$state$wet$hot   ·   Heat in ${amount(item.received / quanta)}/${item.heatLimit ~/ quanta}   ·   ${(item.fraction * 100).round()}% fuel\n'
+      final support = !item.hangs || !item.solid
+          ? ''
+          : run.attached(item)
+          ? ' · Hanging'
+          : ' · Loose';
+      return '$state$support$wet$hot   ·   Heat in ${amount(item.received / quanta)}/${item.heatLimit ~/ quanta}   ·   ${(item.fraction * 100).round()}% fuel\n'
           'Mass ${amount(item.fraction * item.mass)}   ·   Energy ${amount(item.energy)}   ·   ${_gain(run.glyphDelta(item))} glyph  ·  ${_exchange(item)}';
     case Deposit():
       return 'Settled   ·   ${item.grains} ${item.grains == 1 ? 'grain' : 'grains'}\n'
@@ -122,7 +145,11 @@ String properties(Attempt run, Object item) {
     case Landmark.stone:
       return 'Solid   ·   Fixed   ·   Seed ${run.level.seed}\n${run.grid.first.length} × ${run.grid.length} cells   ·   Restitution 65%';
     case Landmark.exit:
-      return 'x ${run.level.exitLeft}–${run.level.exitRight}   ·   y 0   ·   ${run.clear ? 'Clear' : 'Blocked'}\n'
+      final openings = RegExp(r'[^#]+').allMatches(run.grid.first);
+      final columns = openings.length == 1
+          ? '${run.exitLeft}–${run.exitRight}'
+          : openings.map((span) => span.start).join(', ');
+      return 'x $columns   ·   y 0   ·   ${run.clear ? 'Clear' : 'Blocked'}\n'
           'Exported   ·   Mass ${amount(run.exportedMass)}   ·   Heat ${amount(run.exportedEnergy)}';
     case Spell():
       final glyphs = run.marks.map((m) => m.label).join('   /   ');

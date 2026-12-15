@@ -136,7 +136,7 @@ class Condensate {
 class Flow {
   Flow(this.parent, {this.releasedAt = 0})
     : x = parent.column + .5,
-      y = parent.row + .5;
+      y = parent.top + .5;
   static const gravity = 4.0, terminalSpeed = 3.0;
   final Body parent;
   final double x;
@@ -255,7 +255,25 @@ extension _Phases on HeatEngine {
     final released = <Body, int>{};
     changes.forEach((body, change) {
       final before = body.vaporised;
-      body.received += change;
+      final drying = math.min(math.max(0, change), body.dryingCost);
+      if (drying > 0) {
+        final water = drying / (20 * quanta);
+        body.boundWater = (body.dryingCost - drying) / (20 * quanta);
+        // The drying plume rises with the same buoyant parcels as smoke.
+        particles.add(
+          Parcel(
+            ++_burnBatch,
+            body.column + .5,
+            body.top,
+            0,
+            -1.2,
+            buoyant: true,
+            mass: water,
+            energy: drying / quanta,
+          ),
+        );
+      }
+      body.received += change - drying;
       if (change > 0) released[body] = body.vaporised - before;
     });
     // Resolve the film on the newly heated face before support is lost.
@@ -279,12 +297,23 @@ extension _Phases on HeatEngine {
       }
     }
     released.forEach(_phaseChange);
-    if (blocked.any((b) => b.passable)) _replan();
+    if (blocked.any((b) => b.passable)) {
+      if (blocked.any((b) => b.property != Property.liquid || b.meltsToWater)) {
+        _loose = _unsupported();
+      }
+      _replan();
+    }
   }
 
   void _phaseChange(Body body, int latent) {
     if (body.property == Property.meltable) {
-      if (body.full && body.mass > 0) flows.add(Flow(body, releasedAt: step));
+      if (body.full && body.meltsToWater) {
+        body.fusionHeat = body.received;
+        _fillBed(body, empty: false);
+        _replan();
+      } else if (body.full && body.mass > 0) {
+        flows.add(Flow(body, releasedAt: step));
+      }
       return;
     }
     if (body.property != Property.liquid) return;
@@ -326,9 +355,7 @@ extension _Phases on HeatEngine {
 
   _Surface _overhead(double y, int col) {
     if (y <= 0) {
-      return col >= exitLeft && col < exitRight
-          ? _Surface.outlet
-          : _Surface.solid;
+      return isOutlet(col) ? _Surface.outlet : _Surface.solid;
     }
     final row = y.floor();
     if (walls[row][col] ||

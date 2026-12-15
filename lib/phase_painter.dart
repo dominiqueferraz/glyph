@@ -493,7 +493,11 @@ class FlowPainter extends CustomPainter {
     final t = sample / HeatEngine.hz;
     var slot = 0;
     for (final body in run.bodies) {
-      if (body.property != Property.meltable || body.received == 0) continue;
+      if (body.property != Property.meltable ||
+          body.meltsToWater ||
+          body.received == 0) {
+        continue;
+      }
       final amount = body.softnessAt(phase);
       if (amount == 0) continue;
       final f = run.flows.where((f) => f.parent == body).firstOrNull;
@@ -519,7 +523,7 @@ class FlowPainter extends CustomPainter {
           ? 0.0
           : Curves.easeOut.transform(((sample - landed) / 36).clamp(0.0, 1.0));
       final y = f == null
-          ? body.row + .5
+          ? body.top + .5
           : contact
           ? pipY + f.impactOffset
           : ui.lerpDouble(f.previousY, f.y, blend)! +

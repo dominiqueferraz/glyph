@@ -4,7 +4,9 @@ import 'progress.dart';
 
 part 'conduction.dart';
 part 'navigation.dart';
+part 'materials.dart';
 part 'phases.dart';
+part 'suspension.dart';
 part 'stall.dart';
 
 enum Property {
@@ -29,7 +31,7 @@ const quanta = 1800;
 class Body extends ThermalCell {
   Body(
     this.column,
-    this.row, {
+    this.initialRow, {
     required this.property,
     required int heatLimit,
     int warmup = 0,
@@ -39,6 +41,11 @@ class Body extends ThermalCell {
     this.chemicalHeat = 0,
     this.batches = 0,
     this.residue = 0,
+    this.flameShare = 0,
+    this.hangs = false,
+    this.poreCapacity = 0,
+    this.meltsToWater = false,
+    this.missing = 0,
   }) : assert(heatLimit > warmup && warmup >= 0),
        assert(
          boundWater >= 0 &&
@@ -49,10 +56,24 @@ class Body extends ThermalCell {
        heatLimit = heatLimit * quanta,
        warmup = warmup * quanta;
 
-  final Property property;
+  Property property;
+  final double flameShare, poreCapacity;
+  final bool meltsToWater;
+  // Missing liquid volume in latent-heat units. Unlike vaporised, this
+  // includes empty troughs and water drawn into neighbouring pores.
+  int missing;
+  int fusionHeat = 0;
+  int get dryingCost =>
+      poreCapacity == 0 ? 0 : (boundWater * 20 * quanta).round();
   @override
-  final int column, row, width;
-  final int heatLimit, warmup, batches;
+  final int column, width;
+  @override
+  final int initialRow;
+  final bool hangs;
+  @override
+  bool get falling => super.falling && solid;
+  int heatLimit, warmup;
+  final int batches;
   final double mass, chemicalHeat, residue;
   // Water retained in the material itself, separate from a surface film.
   double boundWater;
@@ -82,14 +103,14 @@ class Body extends ThermalCell {
   @override
   int get heat => received - vaporised - bedHeat;
   @override
-  int get headroom => heatLimit + returned - received;
+  int get headroom => heatLimit + returned - received - missing + dryingCost;
   @override
   bool get inPlace => property == Property.liquid ? gap < 1 : solid && !lit;
   bool get boiled =>
-      property == Property.liquid && vaporised - returned >= heatLimit - warmup;
+      property == Property.liquid &&
+      vaporised - returned + missing >= heatLimit - warmup;
 
-  double get bottom => row + 1.0;
-  bool get full => received == heatLimit + returned;
+  bool get full => headroom == 0;
   bool get lit => property == Property.flammable && full;
   bool get solid => switch (property) {
     Property.flammable => reacted < batches,
@@ -112,7 +133,7 @@ class Body extends ThermalCell {
     for (final cell in _basin) {
       final before = cell._previousVaporised ?? cell.vaporised;
       final latent = before + (cell.vaporised - before) * phase;
-      volume += cell.volumeFor(latent - cell.returned);
+      volume += cell.volumeFor(latent - cell.returned + cell.missing);
     }
     return (volume / basinWidth).clamp(0.0, 1.0);
   }
@@ -122,19 +143,32 @@ class Body extends ThermalCell {
   bool get passable => property == Property.liquid
       ? gap >= 2 * (HeatEngine.radius + .03)
       : !solid;
-  bool spans(double x) =>
-      column < x + HeatEngine.radius && column + width > x - HeatEngine.radius;
 }
 
-/// One solid source cell with an independent heat reserve.
+/// A fixed heat store or a mobile cell of lava with its own reserve.
 class HeatSource extends ThermalCell {
-  HeatSource(this.column, this.row, {required int supply})
-    : supply = supply * quanta;
+  HeatSource(
+    this.column,
+    this.initialRow, {
+    required int supply,
+    int? initial,
+    this.conductivity = 1,
+  }) : isLava = false,
+       supply = supply * quanta,
+       initialHeat = (initial ?? supply) * quanta;
+  HeatSource.lava(this.column, this.initialRow, {required int supply})
+    : isLava = true,
+      conductivity = 1,
+      supply = supply * quanta,
+      initialHeat = supply * quanta;
+
+  final bool isLava;
+  final int initialHeat, conductivity;
   @override
-  final int column, row;
+  final int column, initialRow;
   final int supply;
   int supplied = 0;
-  int get remaining => supply - supplied + conducted;
+  int get remaining => initialHeat - supplied + conducted;
   int? _previousRemaining;
   double remainingAt(double phase) =>
       remaining - (remaining - (_previousRemaining ?? remaining)) * (1 - phase);
@@ -207,13 +241,27 @@ class HeatEngine {
     required this.y,
     required this.startingHeat,
     required this.capacity,
-    required this.walls,
+    required List<List<bool>> walls,
     required this.exitLeft,
     required this.exitRight,
     required this.bodies,
     required this.program,
     this.sources = const [],
-  }) {
+    this.checkSupports = false,
+  }) : walls = sources.any((s) => s.isLava)
+           ? [
+               for (final row in walls) [...row],
+             ]
+           : walls {
+    // Mark the current occupied cells for routing, air and particles.
+    // Lava moves independently of the permanent rock underneath it.
+    for (final cell in _lava) {
+      this.walls[cell.row][cell.column] = true;
+    }
+    _linkBasins();
+  }
+
+  void _linkBasins() {
     final water = bodies.where((b) => b.property == Property.liquid).toList()
       ..sort(
         (a, b) => a.row == b.row
@@ -242,11 +290,29 @@ class HeatEngine {
 
   final int startingHeat, capacity, exitLeft, exitRight;
   final List<List<bool>> walls;
+
+  // The outer bounds can include solid ribs between separate openings.
+  bool isOutlet(int column) =>
+      column >= exitLeft && column < exitRight && !walls.first[column];
+
+  bool get _fitsOutlet {
+    for (var col = (x - radius).floor(); col < (x + radius).ceil(); col++) {
+      if (!isOutlet(col)) return false;
+    }
+    return true;
+  }
+
   final List<Body> bodies;
   final List<Rule> program;
   final List<HeatSource> sources;
+  late final _lava = sources.where((s) => s.isLava).toList();
   late final _cells = <ThermalCell>[...bodies, ...sources];
-  late final _contacts = _thermalContacts(_cells);
+  late List<_Contact> _contacts = _thermalContacts(_cells);
+  final bool checkSupports;
+  late final _movable = bodies
+      .where((b) => b.hangs || checkSupports && b.property != Property.liquid)
+      .toList();
+  late List<ThermalCell> _loose = _unsupported();
   late List<_Leg> _legs = _plan(this);
   int _leg = 0;
   int cursor = 0;
@@ -265,7 +331,7 @@ class HeatEngine {
   int evaporationHeat = 0;
   int get contactHeat => flows.fold(0, (sum, f) => sum + f.returned);
   final deposits = <(int, int), Deposit>{};
-  // Signed from the selected cell’s perspective. The remote donor is separate.
+  // Signed from the selected cell’s perspective. The donor is separate.
   final transfers = <ThermalCell, int>{};
   int taken = 0;
   final _progress = ProgressMonitor();
@@ -306,7 +372,13 @@ class HeatEngine {
         row < walls.length &&
         col >= 0 &&
         col < walls[row].length &&
-        (walls[row][col] ||
+        // The occupied grid row can begin above the actual surface of
+        // falling lava. Its own occupancy must not hide that surface.
+        (walls[row][col] &&
+                !(endpoint is HeatSource &&
+                    endpoint.isLava &&
+                    endpoint.column == col &&
+                    endpoint.row == row) ||
             bodies.any(
               (b) =>
                   b != endpoint &&
@@ -356,16 +428,25 @@ class HeatEngine {
 
   (double, double) _face(ThermalCell cell) => (
     x.clamp(cell.column, cell.column + cell.width).toDouble(),
-    y
-        .clamp(cell.row + (cell is Body ? cell.gap : 0.0), cell.row + 1)
-        .toDouble(),
+    cell is Body
+        ? y.clamp(cell.top + cell.gap, cell.bottom).toDouble()
+        : y.clamp(cell.top, cell.bottom).toDouble(),
   );
+
+  // Reach changes the recipient selection. Every donor must be visible
+  // in the square around Pip at the instant of the cast.
+  Iterable<ThermalCell> get _sourcesInReach => _within(Spell.nearby);
+
+  bool _inNeighbourhood(ThermalCell cell, int col, int row) =>
+      cell.column <= col + 1 &&
+      cell.column + cell.width > col - 1 &&
+      (cell.row - row).abs() <= 1;
 
   ThermalCell? _nearestSource(Rule rule, List<ThermalCell> targets) {
     ThermalCell? best;
     var distance = double.infinity;
     var overlap = true;
-    for (final cell in _cells) {
+    for (final cell in _sourcesInReach) {
       if (!cell.inPlace || cell.heat <= 0 || !hasProperty(cell, rule.source!)) {
         continue;
       }
@@ -392,11 +473,9 @@ class HeatEngine {
     if (reachMode == Spell.nearby) {
       final col = x.floor(), row = y.floor();
       for (final cell in _cells) {
-        if (cell.column <= col + 1 &&
-            cell.column + cell.width > col - 1 &&
-            (cell.row - row).abs() <= 1) {
-          yield cell;
-        }
+        if (!_inNeighbourhood(cell, col, row)) continue;
+        final (tx, ty) = _face(cell);
+        if (_visible(tx, ty, cell)) yield cell;
       }
       return;
     }
@@ -417,15 +496,18 @@ class HeatEngine {
   List<ThermalCell> _matches(Rule rule) {
     final matches = <ThermalCell>[];
     for (final cell in _within(rule.reach)) {
-      final (tx, ty) = _face(cell);
-      if (rule.reach == Spell.ahead &&
-          _distanceSquared(tx, ty) > reach * reach) {
-        continue;
-      }
-      if (!cell.inPlace ||
-          !hasProperty(cell, rule.target) ||
-          !_visible(tx, ty, cell)) {
-        continue;
+      if (!cell.inPlace || !hasProperty(cell, rule.target)) continue;
+      if (rule.reach == Spell.ahead) {
+        // For Take, the selected obstruction is itself the heat source.
+        if (rule.action == HeatAction.take &&
+            !_inNeighbourhood(cell, x.floor(), y.floor())) {
+          continue;
+        }
+        final (tx, ty) = _face(cell);
+        if (_distanceSquared(tx, ty) > reach * reach ||
+            !_visible(tx, ty, cell)) {
+          continue;
+        }
       }
       if (rule.action == HeatAction.take
           ? cell.heat <= 0
@@ -553,9 +635,13 @@ class HeatEngine {
       state: [
         (x, y, vx, velocity, remaining, _leg),
         for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
-        for (final source in sources) source.remaining,
+        for (final source in sources)
+          (source.remaining, source._drop, source._fallSpeed),
+        for (final b in _movable) (b._drop, b._fallSpeed),
         for (final b in bodies)
           (
+            b.property,
+            b.missing,
             b.received,
             b.vaporised,
             b.reacted,
@@ -620,6 +706,7 @@ class HeatEngine {
   void advanceFlightTo(int elapsedSteps) {
     if (outcome != Outcome.escaped) return;
     while (_flightSteps < elapsedSteps) {
+      _moveLooseBodies();
       _moveParcels();
       _moveFluids();
       _flightSteps++;
@@ -634,9 +721,15 @@ class HeatEngine {
       if (b.lit && b.solid) {
         _burn(b);
         opened |= b.passable;
+        if (b.passable) {
+          _openBed(b);
+        }
       }
     }
-    if (opened && outcome == null) _replan();
+    if (opened) {
+      _loose = _unsupported();
+      if (outcome == null) _replan();
+    }
   }
 
   void advance() {
@@ -645,6 +738,7 @@ class HeatEngine {
     previousY = y;
     _move();
     _resolveMotion();
+    _moveLooseBodies();
     _moveParcels();
     _moveFluids();
     step++;
@@ -663,6 +757,7 @@ class HeatEngine {
         source._previousRemaining = source.remaining;
       }
       final before = remaining;
+      _wick();
       _conduct();
       _warmCondensate();
       _cast();
@@ -670,10 +765,7 @@ class HeatEngine {
     }
     if (remaining == 0) {
       outcome = Outcome.extinguished;
-    } else if (y + radius <= 0 &&
-        clear &&
-        x - radius >= exitLeft &&
-        x + radius <= exitRight) {
+    } else if (y + radius <= 0 && clear && _fitsOutlet) {
       outcome = Outcome.escaped;
     } else {
       outcome = _checkProgress();
@@ -694,20 +786,25 @@ class HeatEngine {
     return distance.sign * math.min(distance.abs() * hz, next);
   }
 
+  // Each smoke/ash pair stays identifiable when several timbers burn together.
+  int _burnBatch = 0;
+
   // Each 50 ms of combustion converts a fraction of stored and chemical
   // energy into a buoyant plume and loose residue with the same specific heat.
   void _burn(Body body) {
     final i = body.reacted++;
-    final id = i + 1;
+    final id = ++_burnBatch;
     final mass = body.mass / body.batches;
-    final energy = (body.chemicalHeat + body.received / quanta) / body.batches;
+    final energy =
+        (body.chemicalHeat + body.received / quanta) / body.batches -
+        _spreadFire(body) / quanta;
     final side = i.isEven ? -1.0 : 1.0;
     final centre = body.column + .5;
     particles.add(
       Parcel(
         id,
         centre + .15 * math.sin(i * 2.4),
-        body.row.toDouble(),
+        body.top,
         side * .12,
         -1.2 - .22 * math.cos(i * .76),
         buoyant: true,
@@ -775,7 +872,7 @@ class HeatEngine {
       final row = walls[p.y.floor().clamp(1, walls.length - 1)];
       final left = p.y < 1 ? x.floor() : row.indexOf(false);
       final right = p.y < 1 ? x.ceil() : row.lastIndexOf(false) + 1;
-      if (p.x < left + .03 || p.x > right - .03) {
+      if (left >= 0 && (p.x < left + .03 || p.x > right - .03)) {
         p.x = p.x.clamp(left + .03, right - .03);
         p.vx *= -.35;
       }

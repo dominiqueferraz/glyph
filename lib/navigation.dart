@@ -29,7 +29,7 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
     );
     frontier.remove(cell);
     final (x, y) = cell;
-    if (y == 0 && x >= world.exitLeft && x < world.exitRight) {
+    if (y == 0 && world.isOutlet(x)) {
       final path = [cell];
       while (path.last != start) {
         path.add(previous[path.last]!);
@@ -81,6 +81,16 @@ extension _Steering on HeatEngine {
 
   void _replan() {
     _legs = _plan(this);
+    // A new opening can turn Pip into a shaft half way through a
+    // sideways step. Clear the corner before starting the climb.
+    if (_legs.isNotEmpty &&
+        _legs.first.dx == 0 &&
+        (x % 1 - .5).abs() > .5 - HeatEngine.radius) {
+      _legs.insert(
+        0,
+        _Leg(x % 1 < .5 ? 1 : -1, 0, (x.floor(), y.floor()), null),
+      );
+    }
     _leg = 0;
   }
 
@@ -126,16 +136,19 @@ extension _Steering on HeatEngine {
         col <= math.min(width - 1, (math.max(x, previousX) + r).floor());
         col++
       ) {
-        if (walls[row][col]) {
+        if (_fixedWall(col, row)) {
           face(col.toDouble(), row.toDouble(), col + 1.0, row + 1.0);
         }
       }
+    }
+    for (final cell in _lava) {
+      face(cell.column.toDouble(), cell.top, cell.column + 1.0, cell.bottom);
     }
     for (final b in bodies) {
       if (b.solid || (b.property == Property.liquid && b.inPlace)) {
         face(
           b.column.toDouble(),
-          b.row + b.gap,
+          b.top + b.gap,
           b.column + b.width.toDouble(),
           b.bottom,
         );
@@ -156,10 +169,19 @@ extension _Steering on HeatEngine {
             ? (sign > 0
                   ? barrier.column.toDouble()
                   : barrier.column + barrier.width.toDouble())
-            : (sign > 0 ? barrier.row.toDouble() : barrier.bottom);
-        // Stop in the last open cell when crossing a flooded row.
+            : (sign > 0 ? barrier.top : barrier.bottom);
+        // A full casting gap can push the flame into the backing wall
+        // of a one-cell pocket. Hover in the middle of that pocket.
+        final backX = horizontal ? barrier.column - 2 * leg.dx : column;
+        final backY = horizontal ? row : barrier.row - 2 * leg.dy;
+        final backed =
+            backY >= walls.length ||
+            backX < 0 ||
+            backX >= walls.first.length ||
+            backY >= 0 && walls[backY][backX];
         final standOff =
-            horizontal && barrier.property == Property.liquid ||
+            backed ||
+                horizontal && barrier.property == Property.liquid ||
                 program.every((r) => r.reach == Spell.empty)
             ? .5
             : HeatEngine.castingDistance;
@@ -179,6 +201,25 @@ extension _Steering on HeatEngine {
         );
         goal = row + (surface ? HeatEngine.crossingDepth : .5);
       }
+      // A side passage can open while Pip is hovering below a different
+      // gate. Line up with the new corridor before crossing its corner.
+      if (horizontal && barrier == null) {
+        final water = bodies.any(
+          (b) =>
+              b.row == row &&
+              b.property == Property.liquid &&
+              b.inPlace &&
+              b.column >= math.min(x.floor(), column) &&
+              b.column <= math.max(x.floor(), column),
+        );
+        final centre = row + (water ? HeatEngine.crossingDepth : .5);
+        if (water && y > centre + 1e-8) {
+          vx = 0;
+          velocity = _climb(_approach(centre - y, velocity));
+          y += velocity / HeatEngine.hz;
+          return;
+        }
+      }
       final delta = goal - (horizontal ? x : y);
       if (barrier == null && delta.abs() < 1e-9) {
         _leg++;
@@ -187,7 +228,10 @@ extension _Steering on HeatEngine {
       // Brake before contact. An impulse pointing away from a face is
       // opposed by thrust, even if it arrives exactly at the stopping point.
       final speed = horizontal ? vx : velocity;
-      final next = barrier != null && sign * speed < 0
+      final next =
+          barrier != null &&
+              sign * speed < -HeatEngine.acceleration / HeatEngine.hz &&
+              sign * delta >= 0
           ? speed + sign * HeatEngine.acceleration / HeatEngine.hz
           : _approach(delta, speed);
       vx = horizontal ? next : 0;
@@ -196,9 +240,7 @@ extension _Steering on HeatEngine {
       y += velocity / HeatEngine.hz;
       return;
     }
-    if (x - HeatEngine.radius >= exitLeft &&
-        x + HeatEngine.radius <= exitRight &&
-        y < 1) {
+    if (_fitsOutlet && y < 1) {
       velocity = _climb(_approach(-1 - y, velocity));
       y += velocity / HeatEngine.hz;
     } else {

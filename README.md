@@ -4,9 +4,17 @@ Pip of the Flame is a portrait puzzle game for iOS and Android. Pip, a small fla
 
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Choose **01 First Light** or **02 The Siphon** from Home. Tap **+** to open a blank slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
+Home shows four rooms at a time. Swipe across the previews or tap the arrows to turn the page. Open **All levels** to find a room by name or number. The next launch shows the page of the last room you opened. A check beside a room means Pip has escaped it at least once. Your device remembers completed rooms across launches. Paused climbs and glyphs last for the session.
 
-Choose **Action**, **Target** and **Reach** in any order. Changing the target keeps the action and reach. **Give heat** (vertical wave) spends Pip’s heat. **Take heat** (V) draws available heat from the selected material until Pip is full. **Transfer heat** (horizontal wave) adds a **Source** row. Choose both properties. A matching source anywhere in the room pays for the heat delivered to a different cell within reach. Pip keeps its own heat.
+Start with **01 Kindling**. Tap **+** to open a blank sheet. Draw a vertical wave to give Pip’s heat, three connected peaks to select flammable material and an arch to aim at the next barrier. Lift between strokes. **Assemble** lets you choose the same parts by tapping. Save with the check mark and press play. Watch each pulse add heat until the timber ignites. In **02 Thin Glass**, build another glyph from scratch. Swap the peaks for a diamond to melt glass.
+
+**03 First Light** starts with one blank slot and two lava wells. Pip has 10 heat. One timber needs 12 to ignite, and its neighbours draw some of the heat away. Try **Transfer heat · Hot → Flammable · Ahead**. **04 The Siphon** gives you two slots. Every room is available from Home.
+
+**05–14 The Thaw** introduces ice, iron, rope and moss. Use the same glyphs. Look for a material that changes property between casts, or a chain of touching cells that can carry heat beyond Pip’s reach. Ropes hang from the ceiling. Burn through a support and watch what falls into contact below. Each room has at least two tested escapes. See the [trial questions](docs/08-trials.md#the-thaw) or the [solution notes](docs/04-dungeons.md#the-thaw).
+
+Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
+
+Choose **Action**, **Target** and **Reach** in any order. Changing the target keeps the action and reach. **Give heat** (vertical wave) spends Pip’s heat. **Take heat** (V) draws available heat from the selected material until Pip is full. **Transfer heat** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell. Every source for **Take** and **Transfer** must be visible within the 3×3 square centred on Pip. **Ahead** selects the next obstruction within 1½ cells. **Nearby** shares the pulse among visible matches in the same square.
 
 In Draw, put the source sign on the left and the target sign on the right. A triangle means **Hot**. Any intact material with usable heat qualifies, including warm timber, glass or water. A cold cell loses Hot. Each endpoint can also select **Flammable**, **Liquid** or **Meltable** directly.
 
@@ -18,13 +26,13 @@ The home-screen icon is labelled **Pip** on iOS and Android. The app uses the lo
 
 Tap the speed button to cycle through **1× → 2× → 4× → ¼× → ½× → 1×** without pausing. Open **Settings** from Home or the gear beside **Retry** to toggle **Glyph lines** or **Debug mode**. **Glyph lines** shows transfer lines and target outlines. A Nearby pulse marks the 3×3 area and highlights each recipient. Turn it off to keep only the pulse on the glyph. Debug mode always shows both overlays and preserves your preference. Entering Settings pauses play. In debug mode, tap an object or choose it by name above the controls. Tapping the chamber or meters during normal play has no effect. Step with **Next tick** (the next 200 ms boundary) or **Step** (one physics step). The panel follows the same object during playback. It shows committed values while the scene animates each transfer.
 
-Materials that share an edge exchange heat, even across different materials. Hotter cells warm cooler neighbours until their temperatures balance. In **First Light**, watch the side timbers warm when the middle one receives a pulse. In **The Siphon**, inspect the two lava cells as their heat levels converge. The inspector separates exchanges with neighbours from glyph transfers.
+Materials that share an edge exchange heat, even across different materials. Hotter cells warm cooler neighbours until their temperatures balance. Lava flows down when it loses support. In **First Light**, each well rests on a rock ledge. Watch the side timbers warm when the middle one receives a pulse. In **The Siphon**, inspect the two lava cells as their heat levels converge. The inspector separates exchanges with neighbours from glyph transfers.
 
 Pip seeks the exit automatically. Every beat, the glyphs look for nearby matches starting at the cursor. A skipped glyph costs nothing and the next glyph can act immediately. Release checks whether the program can affect the first barrier before Pip moves. After two quiet beats the game checks again. Pip can still travel into reach, wait for heat to spread or let a reaction finish. A blocked path explains what is missing, even if Pip is still recovering heat. A repeating cycle also ends the attempt. Choose **Edit glyph** to try a different program.
 
-In **The Siphon**, try **Transfer heat · Hot → Liquid** (triangle on the left, drop on the right) and **Give heat · Meltable** (vertical wave inside a diamond). Each lava cell starts with 30 heat. Each water cell receives heat separately. Watch the whole pool drop as water boils away, then rise as the drops return. Tap any of the five cells in debug mode to inspect it. Try **Ahead** and **Nearby** for each property. Pip’s warmth evaporates nearby beads and falling drops. Water that stays cold falls back into the pool. **Ahead** stops heating when the way opens. The other pane warms only by contact. Use **Nearby** to heat both panes. In debug mode, tap the glass and then the air beside it to follow **Wet** as the vapour disperses and escapes. The heavy coating pulls Pip down and returns heat. Pip regains lift as the glass drains.
+In **The Siphon**, try **Transfer heat · Hot → Liquid · Ahead** (triangle on the left, drop on the right) and **Give heat · Meltable** (vertical wave inside a diamond). Each lava cell starts with 30 heat. Each water cell receives heat separately. Watch the whole pool drop as water boils away, then rise as the drops return. Tap any of the five cells in debug mode to inspect it. Try both reaches on each glyph. The lava is out of reach when Pip arrives at the glass. Pip’s warmth evaporates nearby beads and falling drops. Water that stays cold falls back into the pool. **Ahead** stops heating when the way opens. The other pane warms only by contact. Use **Nearby** to heat both panes. In debug mode, tap the glass and then the air beside it to follow **Wet** as the vapour disperses and escapes. The heavy coating pulls Pip down and returns heat. Pip regains lift as the glass drains.
 
-Pip recovers 3 heat every 5 seconds of play, up to 24 in First Light and 64 in The Siphon. In debug mode, tap the heat meter for recovery rate, capacity and totals. The cost of each cast appears below the glyph only in debug mode. Fallen grains collect into ash on each ledge or floor. Close a result dialog to see the final board. **Levels** returns to Home.
+Pip recovers 3 heat every 5 seconds of play, up to 24 in Kindling, 48 in Thin Glass, 10 in First Light and 64 in The Siphon. In debug mode, tap the heat meter for recovery rate, capacity and totals. The cost of each cast appears below the glyph only in debug mode. Fallen grains collect into ash on each ledge or floor. Close a result dialog to see the final board. **Levels** returns to Home.
 
 The title, level names and headings use [Alegreya](assets/fonts/Alegreya.ttf), bundled with its [SIL Open Font License](assets/fonts/OFL.txt). The iOS launch screen and Flutter Home use the same [pre-rendered artwork](tool/render_launch.dart). After changing the title, font, Pip, the landscape or First Light’s grain, run `bin/flutter test tool/render_launch.dart` on macOS. Include the updated LaunchImage and LaunchMark PNGs in `ios/Glyph/Assets.xcassets/`.
 
@@ -46,10 +54,19 @@ The launcher finds Flutter on PATH or in `FLUTTER_ROOT`. Use it for Flutter comm
 # iOS
 bin/flutter run --flavor 'Glyph' -d <ios-device-id>
 
+# Browse the rooms and test search in a 500-room catalog
+bin/flutter test integration_test/home_test.dart --flavor Glyph -d <ios-device-id>
+
+# Draw both opening glyphs from scratch and check the live explanations
+bin/flutter test integration_test/tutorial_test.dart --flavor Glyph -d <ios-device-id>
+
+# Check all three chimneys, a blocked release and the starting chambers
+bin/flutter test integration_test/thaw_test.dart --flavor Glyph -d <ios-device-id>
+
 # Draw and revise a mark on a test simulator
 bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-device-id>
 
-# Replay the blocked, extinguished and successful attempts on a test simulator
+# Replay the blocked, extinguished and successful attempts, including the lava wells
 bin/flutter test integration_test/first_light_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/stall_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/siphon_test.dart --flavor Glyph -d <ios-device-id>

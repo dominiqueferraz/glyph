@@ -6,6 +6,8 @@
 
 Each numbered build ends with a **complete, repeatable game on a phone**. Give the player the new room, a way to win, a legible way to fail, pause, retry and access to previous rooms. Keep the last working version available while the next one is being developed. Do not spend a delivery on an engine demo, a disconnected editor or a collection of effects.
 
+[The Thaw](04-dungeons.md#the-thaw) is playable after Build 1. The earlier room numbers in Builds 2–8 refer to design proposals and are independent of the current level picker.
+
 The eight builds below are a proposed order of work, with no release dates assumed. The next build starts with what was learned in the last trial. If a feature needs longer, continue delivering improvements to the last playable room, with a named experiment the player can try. Internal test fixtures and unfinished tools stay outside the trial menu.
 
 | Build | Playable change | Main dependency | What the player can decide |
@@ -17,26 +19,26 @@ The eight builds below are a proposed order of work, with no release dates assum
 | 5 | Rebound, steam impulse and falling glass | Siphon recording and contact accounting | Can I influence movement without steering? |
 | 6 | Carrying water, drying moss and changing inertia | Working phases, contacts and momentum | Is transporting matter worth the burden? |
 | 7 | A spell editor tested in a real room | Stable meanings and reference programs | Can I invent and correct a spell? |
-| 8 | A two-route finale and a ten-room collection | Proven earlier rooms | Which strategies are worth building a campaign around? |
+| 8 | A two-route finale and a twelve-room collection | Proven earlier rooms | Which strategies are worth building a campaign around? |
 
 ## Build 1 · First Light
 
-**Trial entry** — [01 First Light and 02 The Siphon](04-dungeons.md#01--first-light). Target a two-minute first session.
+**Trial entry** — [01 Kindling through 04 The Siphon](04-dungeons.md#01--kindling). Target a two-minute first session.
 
-**Playable now.** Both rooms use the same editor, heat budget rules and cyclic scan. First Light allows one slot. The Siphon allows two. Drawing, assembly, recovery, debug stepping, the returning water, wet films and falling glass arrived in the first playable build. Later milestones below describe experiments with that foundation. Read them as proposals. Changes to the rules still need approval.
+**Playable now.** All four rooms use the same editor, heat budget rules and cyclic scan. Kindling and Thin Glass teach three strokes on blank paper. First Light adds a source. The Siphon combines two glyphs. Drawing, assembly, recovery, debug stepping, the returning water, wet films and falling glass arrived in the first playable build. Later milestones below describe experiments with that foundation. Read them as proposals. Changes to the rules still need approval.
 
 1. Release Pip with no mark in First Light. Check that the game explains the blocked timber and offers an edit before Pip moves.
-2. Compare the same Give heat mark with Ahead and Nearby. Follow one grain from the burning timber to its impact and resting place. A focused pulse opens the centre. The shared pulse costs Pip the last of its heat.
-3. In The Siphon, compare all four reach combinations for Hot → Liquid and Give heat to Meltable. Repeat with Give heat to Liquid and Hot → Meltable. Record the waterline, actual donors, remaining reserves, panes left standing and heat at escape.
+2. Try the Kindling glyph with both reaches. Check that Pip runs out of heat each time. Transfer from Hot with Ahead and follow one grain from the burning timber to its resting place. Change only the reach and check that Nearby draws from both wells in turn.
+3. In The Siphon, compare all four reach combinations for Hot → Liquid and Give heat to Meltable. Check that reversing the payments stalls when the glass is out of range of every heat source. Record the waterline, actual donors, remaining reserves, panes left standing and heat at escape.
 4. Check the two input methods with the same intended rule. Retry it, change one part and reopen the other room. Confirm each room keeps its own attempt for the session.
 
-**Evidence.** The [First Light playthrough](../integration_test/first_light_test.dart) covers a stall, extinction, a focused escape and ash contact. The [Siphon playthrough](../integration_test/siphon_test.dart) compares the four reach combinations. The [heat action tests](../test/heat_action_test.dart) also cover warming the pool with Pip and transferring from Hot to Meltable in either slot order. The [room tests](../test/shaft_test.dart) check geometry and outcomes. The general goal of a second physically different escape is still open in First Light.
+**Evidence.** The [First Light playthrough](../integration_test/first_light_test.dart) covers a stall, extinction, a focused escape, ash contact and a full gate burn. The [Siphon playthrough](../integration_test/siphon_test.dart) compares both reaches on the water and glass. The [heat action tests](../test/heat_action_test.dart) check that neither reach can use distant water or lava to heat the glass. The [room tests](../test/shaft_test.dart) check geometry and outcomes.
 
 **Trial decision.** Ask what caused the side blocks to warm when only the middle one received a pulse. In The Siphon, ask which change affected the water and which affected the glass. Use the [observations from earlier trials](09-design-decisions.md) to decide whether to adjust the feedback or the room.
 
 ## Build 2 · Last Spark
 
-**Trial entry** — [03 Last Spark](04-dungeons.md#03--last-spark). Keep rooms 01–02 available.
+**Trial entry** — [05 Last Spark](04-dungeons.md#05--last-spark). Keep rooms 01–04 available.
 
 1. Add a finite geothermal reservoir with an exposed hot face. Use the existing Take action and Hot property to test local reach and core capacity.
 2. Reuse the two slots and cyclic scan from The Siphon. Make the next cursor visible. Permit swapping, removing and restoring a rule. Surface the most recent skip reason.
@@ -49,7 +51,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 ## Build 3 · The returning water
 
-**Trial entry** — [04 The Returning Pool and 05 Rain Shadow](04-dungeons.md#04--the-returning-pool). This is the largest modelling risk. Deliver the two rooms as separate playable updates if useful.
+**Trial entry** — [06 The Returning Pool and 07 Rain Shadow](04-dungeons.md#06--the-returning-pool). This is the largest modelling risk. Deliver the two rooms as separate playable updates if useful.
 
 1. **First playable update, 3A.** Reuse the two heat signs in a one-cell sill. Allow joining and separating them. Isolate the existing water cycle on one cold collecting surface so that the effect of each returning drop is measurable. Keep the geometry small enough to follow one drop. Give the player an actual exit up the far well and time to see the refill.
 2. Show current clearance, donor and receiver in inspection. Provide the cold and warm ceiling variants as replayable room choices. Check the cycle in the absence of Pip by replaying the same supplied heat in a test fixture.
@@ -64,7 +66,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 ## Build 4 · The Siphon revisited
 
-**Trial entry** — [06 The Siphon revisited](04-dungeons.md#06--the-siphon-revisited). Use the existing U-bend with a protected exit.
+**Trial entry** — [08 The Siphon revisited](04-dungeons.md#08--the-siphon-revisited). Use the existing U-bend with a protected exit.
 
 1. Reuse the connected three-cell basin. Make navigation seek a continuous path under the pillar, then up the right-hand shaft. Test natural turning and avoiding corner cuts while the level changes.
 2. Add three ordered slots and brittle-solid selection. Use the common support model and a temperature-dependent glass mixture. Route the first softened mass into a real catch pocket.
@@ -79,7 +81,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 ## Build 5 · The Falling Pane
 
-**Trial entry** — [07 The Falling Pane](04-dungeons.md#07--the-falling-pane), alongside the original protected Siphon.
+**Trial entry** — [09 The Falling Pane](04-dungeons.md#09--the-falling-pane), alongside the original protected Siphon.
 
 1. Couple the existing plume to motion. Add a fourth slot and an inward momentum sign. Limit the transfer to available directed impulse. Make the donor's change visible.
 2. Author the angled shoulder and lateral space. Remove the catch lip in this variant. Use the same glass, now able to meet the moving core.
@@ -92,7 +94,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 ## Build 6 · The Hanging Garden
 
-**Trial entry** — [08 The Hanging Garden](04-dungeons.md#08--the-hanging-garden).
+**Trial entry** — [10 The Hanging Garden](04-dungeons.md#10--the-hanging-garden).
 
 1. Add pore capacity, retained water, voluntary cargo and pickup or deposit strokes. Reuse the water, combustion and contact processes. Distinguish a carried droplet from surface wetting.
 2. Update mass, momentum and thermal contact during pickup, transport, evaporation and deposit. Add a clear cargo readout and a separate surface-film indicator.
@@ -105,7 +107,7 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 ## Build 7 · Composing a spell
 
-**Trial entry** — [09 Two Kinds of Liquid](04-dungeons.md#09--two-kinds-of-liquid), with the same editor available in earlier rooms.
+**Trial entry** — [11 Two Kinds of Liquid](04-dungeons.md#11--two-kinds-of-liquid), with the same editor available in earlier rooms.
 
 1. Start from a saved prepared program. Expose the centre, outline, boundary and property signs as separately editable pieces. Keep joining, splitting and slot order visible.
 2. Provide a nested composition pad, an exact sentence reading, target preview and an easy way to remove one mistaken part. Save favourite programs locally.
@@ -118,11 +120,11 @@ The eight builds below are a proposed order of work, with no release dates assum
 
 ## Build 8 · The Long Way Home
 
-**Trial entry** — [10 The Long Way Home](04-dungeons.md#10--the-long-way-home), plus the entire ten-room set.
+**Trial entry** — [12 The Long Way Home](04-dungeons.md#12--the-long-way-home), plus the entire twelve-room set.
 
-1. Build the fork with two potential paths and a common glass exit. Use authored island geometry. Preserve the same route preference and glyph semantics used in the earlier rooms.
+1. Build the fork with two potential paths and a common glass exit. Anchor both ledges to the surrounding rock. Preserve the same route preference and glyph semantics used in the earlier rooms.
 2. Reproduce both escapes using different physical causes. Display the surviving heat, selected route and program at the result. Keep both saved attempts.
-3. Arrange the ten rooms into a small collection with local progress, room selection, one-tap replay and an optional second-solution invitation. Keep every trial room accessible.
+3. Arrange the twelve rooms into a small collection with local progress, room selection, one-tap replay and an optional second-solution invitation. Keep every trial room accessible.
 4. Conduct the full replay, phone layout, accessibility, interruption and performance review. Rebalance only with the cause of each failure recorded. Recheck all rooms touched by a shared change.
 
 **Prove it.** Finish all ten from a fresh start without special tools. Reopen the collection offline. Replay the alternate route on each supported phone platform. Confirm no prior save was silently replaced. Show the same result with muted sound and reduced decoration.

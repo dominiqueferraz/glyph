@@ -7,6 +7,8 @@ import 'cavern.dart';
 import 'drawing_pad.dart';
 import 'recognizer.dart';
 import 'shaft.dart';
+import 'tutorial.dart';
+import 'tutorial_bubble.dart';
 
 const rust = Color(0xffbf440b);
 
@@ -193,12 +195,16 @@ class Editor extends StatefulWidget {
   const Editor({
     super.key,
     required this.original,
+    required this.level,
+    this.otherTarget,
     required this.index,
     required this.count,
     required this.restarting,
     required this.close,
   });
   final Inscription original;
+  final Level level;
+  final Property? otherTarget;
   final int index, count;
   final bool restarting;
   final ValueChanged<Inscription?> close;
@@ -208,6 +214,8 @@ class Editor extends StatefulWidget {
 }
 
 enum _Menu { strokes, actions, sources, targets, reaches }
+
+enum _Cue { action, source, target, ahead, undo, save, back }
 
 class _EditorState extends State<Editor> {
   Inscription get original => widget.original;
@@ -271,6 +279,7 @@ class _EditorState extends State<Editor> {
     required VoidCallback tap,
     bool selected = false,
     bool more = false,
+    bool guide = false,
     String? hint,
     String? detail,
   }) {
@@ -305,7 +314,9 @@ class _EditorState extends State<Editor> {
             ),
           ),
           if (selected) const Icon(Icons.check, color: rust, size: 18),
-          if (more)
+          if (guide && lesson != null)
+            const Icon(Icons.arrow_back_rounded, color: rust, size: 20)
+          else if (more)
             const Icon(Icons.chevron_right, color: Color(0xff7e6247), size: 19),
         ],
       ),
@@ -324,6 +335,177 @@ class _EditorState extends State<Editor> {
     size: 30,
     parts: (action: action, source: null, target: null, reach: null),
   );
+
+  late final lesson = widget.level.example(widget.otherTarget);
+
+  // Follow the player's action, even when it differs from the example.
+  HeatAction get suggested => lesson?.action ?? HeatAction.give;
+  Property get lessonTarget => lesson?.target ?? Property.flammable;
+
+  _Cue get cue {
+    if (!drawing) {
+      return switch (menu) {
+        _Menu.actions => draft.action == suggested ? _Cue.back : _Cue.action,
+        _Menu.targets => draft.target == lessonTarget ? _Cue.back : _Cue.target,
+        _Menu.reaches => draft.reach == Spell.ahead ? _Cue.back : _Cue.ahead,
+        _Menu.sources => draft.source == Property.hot ? _Cue.back : _Cue.source,
+        _Menu.strokes when draft.action == null => _Cue.action,
+        _Menu.strokes
+            when draft.action == HeatAction.transfer && draft.source == null =>
+          _Cue.source,
+        _Menu.strokes when draft.target == null => _Cue.target,
+        _Menu.strokes when draft.reach == null => _Cue.ahead,
+        _Menu.strokes => _Cue.save,
+      };
+    }
+
+    final symbols = lines.map((line) => line.symbol).toList();
+    if (symbols.contains(null)) return _Cue.undo;
+    final actions = symbols.where(
+      (s) => HeatAction.values.any((a) => a.stroke == s),
+    );
+    final materials = symbols.where(
+      (s) => Property.heatTargets.any((p) => p.stroke == s),
+    );
+    final reaches = symbols.length - actions.length - materials.length;
+    final transfer =
+        actions.firstOrNull == GlyphStroke.transfer ||
+        (actions.isEmpty && suggested == HeatAction.transfer);
+    if (actions.length > 1 ||
+        materials.length > (transfer ? 2 : 1) ||
+        (reaches > 1 &&
+            !(reaches == 2 &&
+                symbols.where((s) => s == GlyphStroke.nearby).length == 2))) {
+      return _Cue.undo;
+    }
+    if (actions.isEmpty) return _Cue.action;
+    if (transfer &&
+        !materials.contains(GlyphStroke.hot) &&
+        materials.length < 2) {
+      return _Cue.source;
+    }
+    if (materials.length < (transfer ? 2 : 1)) return _Cue.target;
+    if (reaches == 0) return _Cue.ahead;
+    return Inscription.fromStrokes(lines).compile() == null
+        ? _Cue.undo
+        : _Cue.save;
+  }
+
+  Widget instruction() {
+    final step = cue;
+    if (step == _Cue.save) {
+      final rule =
+          (drawing
+                  ? Inscription.fromStrokes(lines)
+                  : Inscription.assembled(draft))
+              .compile()!;
+      return TutorialBubble(rule.meaning.title, detail: rule.meaning.detail);
+    }
+    if (step == _Cue.undo) {
+      return TutorialBubble(
+        'Check the last stroke',
+        detail: lines.any((line) => line.symbol == null)
+            ? 'Undo the plain line and try again.'
+            : 'Use one sign per role. Keep ends apart.',
+      );
+    }
+    if (step == _Cue.back) {
+      return const TutorialBubble(
+        'This part is set',
+        detail: 'Go back or choose a replacement.',
+      );
+    }
+    final transfer = drawing
+        ? lines.any((line) => line.symbol == GlyphStroke.transfer)
+        : draft.action == HeatAction.transfer;
+    if (lesson == null) {
+      final (title, detail) = switch (step) {
+        _Cue.action => (
+          'Choose how heat moves',
+          drawing
+              ? 'Upright wave to give, V to take.'
+              : 'Give, take or transfer between cells.',
+        ),
+        _Cue.source => (
+          'Choose a heat source',
+          drawing
+              ? 'Draw its sign on the left.'
+              : 'The source supplies the heat.',
+        ),
+        _Cue.target => (
+          'Choose a material',
+          transfer && drawing
+              ? 'Draw the receiving sign on the right.'
+              : 'The target decides what can match.',
+        ),
+        _ => (
+          'Set the reach',
+          drawing
+              ? 'Arch for Ahead. Circle for Nearby.'
+              : 'Focus ahead or share heat nearby.',
+        ),
+      };
+      return TutorialBubble(title, detail: detail);
+    }
+    final (shape, choice, detail, mark) = switch (step) {
+      _Cue.action => (
+        suggested == HeatAction.give
+            ? 'Draw a vertical wave'
+            : 'Draw a horizontal wave',
+        suggested.label,
+        suggested == HeatAction.give
+            ? 'Action · Give heat from Pip’s flame.'
+            : 'Action · Transfer heat between cells.',
+        Mark(
+          Spell.ahead,
+          parts: (action: suggested, source: null, target: null, reach: null),
+          layer: 0,
+          size: 33,
+          ink: amber,
+        ),
+      ),
+      _Cue.source => (
+        'Draw a triangle on the left',
+        'Hot',
+        'Source · Hot includes nearby lava.',
+        const Mark(
+          Spell.ahead,
+          layer: 1,
+          slot: Property.hot,
+          size: 33,
+          ink: amber,
+        ),
+      ),
+      _Cue.target => (
+        switch (lessonTarget) {
+          Property.meltable => 'Draw a diamond',
+          Property.liquid => 'Draw a drop on the right',
+          _ =>
+            transfer
+                ? 'Draw three peaks on the right'
+                : 'Draw three joined peaks',
+        },
+        lessonTarget.label,
+        switch (lessonTarget) {
+          Property.meltable => 'Target · Meltable selects glass or ice.',
+          Property.liquid => 'Target · Liquid selects the water.',
+          _ => 'Target · Flammable selects timber.',
+        },
+        Mark(Spell.ahead, layer: 1, size: 33, slot: lessonTarget, ink: amber),
+      ),
+      _ => (
+        'Draw an arch above',
+        'Ahead',
+        'Reach · Ahead aims at the next barrier.',
+        const Mark(Spell.ahead, layer: 2, size: 33, ink: amber),
+      ),
+    };
+    return TutorialBubble(
+      drawing ? shape : 'Choose $choice',
+      detail: detail,
+      example: mark,
+    );
+  }
 
   Widget materialRow({required bool source}) {
     final property = source ? draft.source : draft.target;
@@ -344,11 +526,13 @@ class _EditorState extends State<Editor> {
             )
           : Mark(Spell.ahead, layer: 1, size: 30, slot: property),
       more: true,
+      guide: cue == (source ? _Cue.source : _Cue.target),
       tap: () => setState(() => menu = source ? _Menu.sources : _Menu.targets),
     );
   }
 
   Widget get strokes {
+    final nextCue = cue;
     final choosingSource = menu == _Menu.sources;
     final selected = choosingSource ? draft.source : draft.target;
 
@@ -360,10 +544,12 @@ class _EditorState extends State<Editor> {
             actionIcon(action),
             hint: switch (action) {
               HeatAction.give => 'Send heat from Pip to the target',
-              HeatAction.take => 'Draw heat from the target into Pip',
+              HeatAction.take =>
+                'Draw heat into Pip from a visible cell in the 3 × 3',
               HeatAction.transfer =>
-                'Move heat from the chosen source to the target',
+                'Move heat from a visible source in the 3 × 3 to the target',
             },
+            guide: nextCue == _Cue.action && action == suggested,
             selected: draft.action == action,
             tap: () => change((
               action: action == draft.action ? null : action,
@@ -381,6 +567,9 @@ class _EditorState extends State<Editor> {
             hint: property == Property.hot
                 ? 'Any material with stored heat'
                 : null,
+            guide: choosingSource
+                ? nextCue == _Cue.source && property == Property.hot
+                : nextCue == _Cue.target && property == lessonTarget,
             selected: selected == property,
             tap: () {
               final next = selected == property ? null : property;
@@ -398,9 +587,16 @@ class _EditorState extends State<Editor> {
           row(
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
-            detail: reach == Spell.ahead
-                ? 'Next barrier · 1½ cells'
-                : 'Visible cells · 3 × 3',
+            detail: switch ((reach, draft.action)) {
+              (Spell.ahead, HeatAction.transfer) =>
+                '3 × 3 source · next barrier',
+              (Spell.ahead, HeatAction.take) => 'Next barrier · visible 3 × 3',
+              (Spell.nearby, HeatAction.transfer) =>
+                'Both ends · visible 3 × 3',
+              (Spell.ahead, _) => 'Next barrier · 1½ cells',
+              _ => 'Visible cells · 3 × 3',
+            },
+            guide: nextCue == _Cue.ahead && reach == Spell.ahead,
             selected: draft.reach == reach,
             tap: () => change((
               action: draft.action,
@@ -417,6 +613,7 @@ class _EditorState extends State<Editor> {
               ? const Icon(Icons.bolt_outlined, size: 30, color: basalt)
               : actionIcon(draft.action!),
           more: true,
+          guide: nextCue == _Cue.action,
           tap: () => setState(() => menu = _Menu.actions),
         ),
         if (draft.action == HeatAction.transfer) materialRow(source: true),
@@ -427,6 +624,7 @@ class _EditorState extends State<Editor> {
               ? const Icon(Icons.radar_rounded, size: 30, color: basalt)
               : Mark(draft.reach!, layer: 2, size: 30),
           more: true,
+          guide: nextCue == _Cue.ahead,
           tap: () => setState(() => menu = _Menu.reaches),
         ),
       ],
@@ -480,9 +678,10 @@ class _EditorState extends State<Editor> {
 
   Widget workArea(double height) => Flexible(
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 17),
+      padding: const EdgeInsets.only(top: 12, bottom: 9),
       child: SizedBox(
-        height: height,
+        // Let the palette fit its rows. Only the canvas needs a fixed height.
+        height: drawing ? height : null,
         width: double.infinity,
         child: drawing
             ? DecoratedBox(
@@ -503,13 +702,25 @@ class _EditorState extends State<Editor> {
               )
             : Row(
                 children: [
-                  Expanded(flex: 4, child: FittedBox(child: preview(150))),
+                  Expanded(
+                    flex: 4,
+                    child: Center(
+                      heightFactor: 1,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: preview(136),
+                      ),
+                    ),
+                  ),
                   const SizedBox(width: 16),
                   Expanded(
                     flex: 6,
-                    child: SingleChildScrollView(
-                      key: ValueKey(menu),
-                      child: strokes,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: height),
+                      child: SingleChildScrollView(
+                        key: ValueKey(menu),
+                        child: strokes,
+                      ),
                     ),
                   ),
                 ],
@@ -519,6 +730,23 @@ class _EditorState extends State<Editor> {
   );
 
   bool get canErase => drawing ? lines.isNotEmpty : draft != emptySlot;
+
+  Widget guidedTool(ActionButton button, _Cue step) => Stack(
+    clipBehavior: Clip.none,
+    alignment: Alignment.center,
+    children: [
+      button,
+      if (cue == step)
+        Positioned(
+          bottom: 59,
+          right: step == _Cue.back ? 0 : null,
+          child: TutorialBubble(
+            step == _Cue.undo ? 'Undo' : 'Back',
+            endInset: step == _Cue.back ? 24 : null,
+          ),
+        ),
+    ],
+  );
 
   Widget get tools {
     final canUndo = drawing
@@ -546,18 +774,24 @@ class _EditorState extends State<Editor> {
             ),
           ),
           const SizedBox(width: 8),
-          ActionButton(
-            'Undo',
-            Icons.undo_rounded,
-            canUndo ? undo : null,
-            onPaper: true,
+          guidedTool(
+            ActionButton(
+              'Undo',
+              Icons.undo_rounded,
+              canUndo ? undo : null,
+              onPaper: true,
+            ),
+            _Cue.undo,
           ),
           if (choosing)
-            ActionButton(
-              'Back to strokes',
-              Icons.arrow_back_rounded,
-              () => setState(() => menu = _Menu.strokes),
-              onPaper: true,
+            guidedTool(
+              ActionButton(
+                'Back to strokes',
+                Icons.arrow_back_rounded,
+                () => setState(() => menu = _Menu.strokes),
+                onPaper: true,
+              ),
+              _Cue.back,
             )
           else
             IconButton(
@@ -582,9 +816,9 @@ class _EditorState extends State<Editor> {
         (drawing || draft.program != null) && (!switching || canErase);
     final height = math.min(
       screen.width - 2 * inset,
-      (screen.height * .36).clamp(180.0, 312.0),
+      (screen.height * .30).clamp(200.0, 256.0),
     );
-    return ClipPath(
+    final panel = ClipPath(
       clipper: const _Ridge(),
       child: Material(
         color: basalt,
@@ -598,8 +832,7 @@ class _EditorState extends State<Editor> {
                 child: Material(
                   color: paper,
                   child: Padding(
-                    // Measure from the middle of the uneven paper edge down
-                    // to the toolbar, with equal space on either side.
+                    // Keep the toolbar fixed as the paper grows upwards.
                     padding: EdgeInsets.fromLTRB(
                       inset,
                       _Ridge.depth / 2,
@@ -654,13 +887,35 @@ class _EditorState extends State<Editor> {
                       SizedBox(width: 52.0 * (widget.count - widget.index - 1)),
                     ],
                   ),
-                  ActionButton(
-                    widget.restarting && !unchanged
-                        ? 'Apply and restart'
-                        : 'Confirm spell',
-                    Icons.check_rounded,
-                    canConfirm ? confirm : null,
-                    primary: true,
+                  Stack(
+                    alignment: Alignment.center,
+                    clipBehavior: Clip.none,
+                    children: [
+                      ActionButton(
+                        widget.restarting && !unchanged
+                            ? 'Apply and restart'
+                            : 'Confirm spell',
+                        Icons.check_rounded,
+                        canConfirm ? confirm : null,
+                        primary: true,
+                      ),
+                      if (lesson != null && cue == _Cue.save)
+                        Positioned(
+                          right: 62,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: math.max(
+                                48,
+                                screen.width / 2 - inset - 80,
+                              ),
+                            ),
+                            child: const TutorialBubble(
+                              'Save',
+                              direction: AxisDirection.right,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -668,6 +923,19 @@ class _EditorState extends State<Editor> {
           ],
         ),
       ),
+    );
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        panel,
+        Positioned(
+          top: -66,
+          height: 56,
+          left: inset,
+          right: inset,
+          child: Center(child: instruction()),
+        ),
+      ],
     );
   }
 }

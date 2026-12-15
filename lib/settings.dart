@@ -4,23 +4,59 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cavern.dart';
 import 'glyph.dart';
+import 'shaft.dart';
 
 class GameSettings {
-  GameSettings({this.debug = false, this.lines = true, this._store});
+  GameSettings({
+    this.debug = false,
+    this.lines = true,
+    this.lastLevel,
+    Iterable<Level> completed = const [],
+    this._store,
+  }) : _completed = completed.toSet();
 
   final SharedPreferencesAsync? _store;
+  final Set<Level> _completed;
+  Set<Level> get completed => Set.unmodifiable(_completed);
+  bool isComplete(Level level) => _completed.contains(level);
+
+  String? lastLevel;
   bool debug;
   bool lines;
   bool get showLines => debug || lines;
 
   static Future<GameSettings> load() async {
     final store = SharedPreferencesAsync();
-    final values = await store.getAll(allowList: {'debug', 'glyphLines'});
+    final values = await store.getAll(
+      allowList: {'debug', 'glyphLines', 'lastLevel'},
+    );
+    final names = Level.values.asNameMap();
+    final completed = await store.getStringList('completedLevels') ?? const [];
     return GameSettings(
+      completed: completed.map((name) => names[name]).whereType<Level>(),
       debug: values['debug'] == true,
       lines: values['glyphLines'] != false,
+      lastLevel: values['lastLevel'] as String?,
       store: store,
     );
+  }
+
+  // A win belongs to the room, independently of the current attempt.
+  Future<void> markComplete(Level level) async {
+    if (!_completed.add(level)) return;
+    try {
+      await _store?.setStringList('completedLevels', [
+        for (final room in _completed) room.name,
+      ]);
+    } on Exception catch (error) {
+      debugPrint('Could not save completed levels. $error');
+    }
+  }
+
+  void rememberLevel(String name) {
+    if (lastLevel == name) return;
+    lastLevel = name;
+    _store?.setString('lastLevel', name);
   }
 
   void setDebug(bool value) {

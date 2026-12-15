@@ -8,18 +8,20 @@
 
 In First Light, an empty slot cannot heat the timber. Explain this on release and let the player edit immediately. For a viable program, allow the climb to bring the timber into reach. Two quiet beats prompt another check, since travel and conduction can still change what the next beat will find.
 
-Now compare **Ahead** with **Nearby**. Change just the reach stroke. Watch the centre timber ignite in one run and three timbers warm in the other. A broad cast has one budget to share. Neighbours can also warm by conduction. Switch on **Glyph lines** to distinguish a direct recipient from a neighbour, then check the figures in debug mode.
+Kindling lets Pip pay for an isolated timber. First Light gives Pip 10 heat against the same 12 needed for ignition. Both Give reaches exhaust Pip. The result points to lava so players can discover the source stroke before juggling two glyphs.
 
-The Siphon makes the same choice twice. Hold the glass rule fixed while changing the water rule. Compare the waterline and the heat left in each lava cell. Then hold the water rule fixed and compare the number of panes that fall. Both runs can succeed while leaving visibly different rooms.
+Transfer from Hot with Ahead opens the middle of the gate. The side timbers warm by conduction. Switch on **Glyph lines** to distinguish the direct recipient from its neighbours. Nearby reaches all three timbers and uses both wells. Both wells sit on rock because unsupported lava would flow down and leave reach.
+
+The Siphon asks which obstacle Pip should pay for. The lava only comes within reach at the pool. Compare the waterline and the number of panes that fall as each glyph changes reach.
 
 **For the next room**, change what the player has to reason about. A longer shaft with the same sequence taught little in the prototypes. Consider an earlier action that changes the next visit to a junction, or two useful instructions competing on the same beat. Prove the difference by replaying both programs. These are design tests for proposed rooms.
 
 ## Let the player invent the mark
 
-- Leave the paper blank. A tracing guide can give away the answer. Keep the player’s original line, including a line the recogniser cannot read.
+- Start each new glyph on blank paper. Show each suggested shape above the pad with its purpose. Explain the combined mark before saving, then show where heat actually moves on each pulse. Keep the player’s original line, including a line the recogniser cannot read.
 - Colour each recognised stroke throughout editing. A player can then distinguish a badly read shape from a valid part in an incomplete combination. In play, pulse the mark only when something moves between endpoints.
 - Test the same drawing with the strokes entered in reverse order. For a direct transfer, keep the source on the left and the target on the right. Exchanging their positions changes the meaning.
-- Keep **Draw** and **Assemble** independent. Switching tools should preserve the experiment in each. Overlay the editor on the room so Pip stays in place. Leave enough paper around the complete drawing and avoid instructions that name a solution.
+- Keep **Draw** and **Assemble** independent. Switching tools should preserve the experiment in each. Overlay the editor on the room so Pip stays in place. Leave enough paper around the complete drawing and keep solution cues within the tutorials.
 
 See [composition](02a-composition.md) for the notation and [matching](02-glyphs.md) for the effect of a complete mark.
 
@@ -29,7 +31,7 @@ Selecting Liquid used to change Give into Transfer. That made the same action st
 
 A transfer needs two properties. Keep **From** and **To** visible after selection, especially when both signs are identical. A missing source leaves the mark incomplete. When a source runs cold, look for another cell with the same property. If none qualifies, try the next glyph on that beat. Never substitute a different property or spend Pip’s heat.
 
-**A recipient can become a source.** At release the two reservoirs in The Siphon have heat. Once Pip warms the water, the pool can pay for heating the glass. Try the [alternate route](04-dungeons.md#02--the-siphon) and watch the source marker. Change the source from Hot to Liquid and only water can supply the pulse. With Hot, a warmed pane or timber can also qualify. Check the stored heat again after each exchange. Fuel still locked in wood and energy already carried off in steam are unavailable.
+**A recipient can become a source.** In The Siphon, a warmed water cell qualifies as Hot. As Pip crosses the pool and leaves the lava behind, a Nearby transfer can use warm water to heat another cell in the same 3×3. At the glass, the water is out of reach. Heat from a distant cell can travel through a chain of touching materials by conduction. A glyph can only draw directly from a visible local source.
 
 ## Make the physics visible
 
@@ -49,7 +51,7 @@ A small result should look small. Equal heat produces equal softening whether it
 
 Use faint square tracery inside irregular rock. Every interactive material owns a square, with a fitted boundary and independent state. Check the divider between lava and water at phone size. A wall, a reservoir and a decorative seam must be easy to tell apart. Vary the contour even on a single block. Change the seed to vary the cut edge while preserving the route.
 
-In The Siphon, the low ledge turns left and leaves a route underneath. Judge the whole silhouette at phone size before refining the rock. Break up long straight edges and repeated one-cell outlines without moving a collision face. Use one element per cell. Put a full rock square between the pools and support both from below. An open gap beside liquid is a route for flow, and a seam drawn over a liquid square cannot contain it.
+In The Siphon, the low ledge turns left and leaves a route underneath. Judge the whole silhouette at phone size before refining the rock. Break up long straight edges and repeated one-cell outlines without moving a collision face. Use one element per cell. Seat both lava cells on rock one row above the water. The right well and the pool meet only at a corner so they cannot exchange heat directly. A drawn seam cannot support lava over an empty square.
 
 Keep the warm paper, etched controls and fine grain continuous across the width. Insets protect taps and text. The orange flame in the header should read as the same Pip in the chamber. Reserve the strongest motion for changes the player can act on.
 
@@ -57,4 +59,4 @@ Before a trial, open and close Settings from Home and during a climb. Check for 
 
 ## What remains open
 
-The [room book](04-dungeons.md) records the current two rooms and later proposals. First Light demonstrates a focused escape, a shared loss and a blocked attempt. The shared loss is useful feedback but does not count as a second escape. The Siphon supports two ways to pay for the obstacles, each with four reach combinations and either slot order. The 16 winning programs represent two strategies. Whether players find those alternatives meaningfully different is a question for the [trial](08-trials.md). Rewind, cargo puzzles, joined glyphs and the later rooms remain proposals.
+The [room book](04-dungeons.md) records the fourteen playable rooms and later proposals. First Light has two winning transfers. The Siphon has eight winning programs from the four reach combinations and two slot orders. Whether players find those alternatives meaningfully different is a question for the [trial](08-trials.md). Rewind, cargo puzzles, joined glyphs and the later rooms remain proposals.

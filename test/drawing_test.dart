@@ -409,7 +409,7 @@ void main() {
           Offset.fromDirection(i * math.pi / 16, 48),
       ];
       expect(
-        find.descendant(of: find.byType(Editor), matching: find.byType(Mark)),
+        find.descendant(of: pad, matching: find.byType(Mark)),
         findsNothing,
       );
       expect(find.text('Reach'), findsNothing);
@@ -473,7 +473,7 @@ void main() {
         expect(invalid.active, isNull);
       }
       expect(invalid.outcome, Outcome.stalled);
-      expect(invalid.heat, 24);
+      expect(invalid.heat, 10);
       await tap(slot);
       expect(lines(), all);
       await tap(find.byTooltip('Erase glyph'));

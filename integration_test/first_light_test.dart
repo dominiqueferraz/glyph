@@ -6,6 +6,7 @@ import 'package:glyph/cavern.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/shaft.dart';
+import 'package:glyph/settings.dart';
 import 'package:glyph/main.dart' as glyph;
 import 'package:integration_test/integration_test.dart';
 
@@ -93,7 +94,7 @@ void main() {
     expect(room().step, 0);
     await tester.pumpAndSettle();
     expect(room().outcome, Outcome.stalled);
-    expect(room().heat, 24);
+    expect(room().heat, 10);
     expect(find.text('Edit glyph'), findsOneWidget);
     await capture('stalled');
     await tap(find.byTooltip('Close'));
@@ -126,7 +127,7 @@ void main() {
     await capture('shared');
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));
-    await until(744);
+    await until(710);
     expect(find.text('−4'), findsNothing);
     expect(tester.getSize(flame), fullSize);
     expect(
@@ -148,9 +149,14 @@ void main() {
     await tap(slot);
     await tap(find.text('Nearby'));
     await tap(find.text('Ahead'));
+    for (final label in ['Give heat', 'Transfer heat', 'Source', 'Hot']) {
+      await tap(find.text(label));
+    }
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Pip'));
     await until(656);
+    expect(room().donor, same(room().sources.first));
+    expect(room().heat, 10);
     await capture('heat');
     await until(750);
     expect(tester.getSize(flame), fullSize);
@@ -181,6 +187,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Level complete!'), findsOneWidget);
     expect(flame, findsNothing);
+    // Reload from the platform before any dialog action can reset the attempt.
+    expect((await GameSettings.load()).isComplete(Level.firstLight), isTrue);
     await capture('complete');
     await tap(find.byTooltip('Close'));
     await capture('escape');
@@ -230,12 +238,12 @@ void main() {
       await tester.tap(find.text('Next tick'));
       await tester.pump(const Duration(milliseconds: 60));
     }
-    expect(room().heat, 16.12);
+    expect(room().heat, 10);
     await tester.pumpAndSettle();
-    expect(find.text('−4'), findsOneWidget);
+    expect(find.text('→4'), findsOneWidget);
     await capture('debug');
-    await tap(find.bySemanticsLabel('Heat · 16'));
-    expect(find.textContaining('8 spent · <1 recovered'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Heat · 10'));
+    expect(find.textContaining('0 spent · 0 recovered'), findsOneWidget);
     await capture('debug-heat');
     await tap(find.byTooltip('Close'));
     await tap(find.text('Step'));
@@ -256,5 +264,58 @@ void main() {
     if (lines) await tap(find.text('Glyph lines'));
     if (debug) await tap(find.text('Debug mode'));
     await tap(find.byTooltip('Back'));
+  });
+
+  testWidgets('Nearby draws from both local lava wells in turn', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const glyph.GlyphApp());
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> capture(String name) async {
+      if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+      final bytes = await binding.takeScreenshot(name);
+      await File('${Directory.systemTemp.path}/glyph-$name.png')
+          .writeAsBytes(bytes);
+    }
+
+    await tap(find.text(Level.firstLight.title));
+    await tester.pump(const Duration(milliseconds: 400));
+    await capture('wells');
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    for (final label in [
+      'Assemble',
+      'Action',
+      'Transfer heat',
+      'Source',
+      'Hot',
+      'Target',
+      'Flammable',
+      'Reach',
+      'Nearby',
+    ]) {
+      await tap(find.text(label));
+    }
+    await tap(find.byTooltip('Confirm spell'));
+    final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+    await tester.tap(find.byTooltip('Release Pip'));
+    for (var i = 0; i < 500 && run.step < 750 && run.outcome == null; i++) {
+      await tester.pump(const Duration(milliseconds: 25));
+    }
+    expect(run.nearbyCentre, (2, 1));
+    expect(run.donor, same(run.sources.first));
+    expect(run.transfers.keys, run.fuel);
+    await capture('local-split');
+    await tester.pumpAndSettle();
+    expect(run.outcome, Outcome.escaped);
+    expect(run.heat, 10);
+    expect(run.sources.map((s) => s.supplied / quanta), [30, 6]);
+    expect(run.fuel.every((b) => b.passable), isTrue);
   });
 }
