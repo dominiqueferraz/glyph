@@ -38,8 +38,34 @@ void main() {
     }
   });
 
+  test(
+    'unequal solid margins on all four sides do not move or resize play',
+    () {
+      const size = Size(390, 640);
+      final plain = ChamberView(size, ['..', 'P.', '.I']);
+      final padded = ChamberView(size, [
+        '#####',
+        '#####',
+        '##..#',
+        '##P.#',
+        '##.I#',
+        '#####',
+      ]);
+      expect(padded.cell, closeTo(plain.cell, .001));
+      expect(
+        (padded.position(2, 2) - plain.position(0, 0)).distance,
+        lessThan(.001),
+      );
+      expect(
+        (padded.position(4, 5) - plain.position(2, 3)).distance,
+        lessThan(.001),
+      );
+    },
+  );
+
   for (final level in Level.values) {
-    test('${level.title} centres the playable cells between the bars', () {
+    test('${level.title} centres the complete route between the bars', () {
+      final cave = Cavern.forLevel(level);
       for (final size in const [
         Size(320, 399),
         Size(390, 606),
@@ -58,12 +84,22 @@ void main() {
             bounds = bounds?.expandToInclude(cell) ?? cell;
           }
         }
-        expect(
-          (bounds!.center - size.center(Offset.zero)).distance,
-          lessThan(.01),
-        );
-        expect(bounds.left, greaterThan(0));
-        expect(view.at(470, 140).dy, greaterThan(0));
+        final cells = bounds!;
+        final route = cave.lights.fold<Rect>(cells, (rect, light) {
+          return rect.expandToInclude(
+            Rect.fromCircle(
+              center: view.at(light.dx, light.dy),
+              radius: Cavern.lightRadius * view.scale,
+            ),
+          );
+        });
+        expect(route.left, closeTo(size.width - route.right, .01));
+        expect(route.top, closeTo(size.height - route.bottom, .01));
+        expect(route.left, greaterThan(0));
+        expect(route.top, greaterThan(0));
+        if (level.index < 4) {
+          expect(size.height - route.bottom, greaterThanOrEqualTo(66));
+        }
       }
     });
     test('${level.title} has one rock mass and supported starting cells', () {

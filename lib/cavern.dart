@@ -90,6 +90,10 @@ typedef _Corner = (Offset point, double radius);
 /// Seeded cutout in the study's 144-unit cell coordinates. Only decoration
 /// consumes random numbers. Movement and heat use the authored cells.
 class Cavern {
+  static const gridTop = 370.0;
+  static const sunlightY = 180.0;
+  static const lightRadius = 40.0;
+
   // The Etched stone study used variation 17 and one-based room numbers.
   // Keep that pattern independent of the paper tile used by each room.
   Cavern.forLevel(Level level)
@@ -128,7 +132,7 @@ class Cavern {
     final mouth = sky.start, end = sky.end;
     for (final span in mouths) {
       final centre = ox + 72 * (span.start + span.end);
-      final light = Offset(centre, span == sky ? 180 : 308);
+      final light = Offset(centre, span == sky ? sunlightY : 308);
       for (var col = span.start; col < span.end; col++) {
         _lights[col] = light;
       }
@@ -512,29 +516,36 @@ class ChamberView {
   // Ignore solid margins and keep the framing fixed as materials move.
   factory ChamberView(Size size, List<String> grid) {
     final columns = grid.first.length;
-    int left = columns, right = 0, bottom = 0;
+    int left = columns, top = grid.length, right = 0, bottom = 0;
     for (final (y, row) in grid.indexed) {
       for (int x = 0; x < columns; x++) {
         if (row[x] == '#') continue;
         left = math.min(left, x);
+        top = math.min(top, y);
         right = math.max(right, x + 1);
-        bottom = y + 1;
+        bottom = math.max(bottom, y + 1);
       }
     }
-    // The first row contains the exits. Allow 300 art units for the
-    // skyline above them and the same amount of rock below the floor.
-    final scale = math.min(
-      size.width / 940,
-      size.height / (144 * bottom + 600),
+    // Pip travels all the way to the light. The side exits sit lower
+    // and inside the outer columns, so only the sky exit extends the box.
+    final x0 = 470 - 72.0 * columns;
+    final bounds = Rect.fromLTRB(
+      x0 + 144 * left,
+      Cavern.sunlightY + 144 * top - Cavern.lightRadius,
+      x0 + 144 * right,
+      Cavern.gridTop + 144 * bottom,
     );
-    final middle = Offset(
-      470 + 72.0 * (left + right - columns),
-      370 + 72.0 * bottom,
+    // Keep a stone rim on both sides and room for a 56 px teaching
+    // bubble and its tail below. Leave the same clearance above the light.
+    final inset = math.min(70.0, size.height * .18);
+    final scale = math.min(
+      size.width / (bounds.width + 2 * 38),
+      (size.height - 2 * inset) / bounds.height,
     );
     return ChamberView._(
       columns,
       scale,
-      size.center(Offset.zero) - middle * scale,
+      size.center(Offset.zero) - bounds.center * scale,
     );
   }
 
@@ -555,7 +566,7 @@ class ChamberView {
   double get cell => 144 * scale;
   Offset at(double x, double y) => origin + Offset(x, y) * scale;
   Offset position(double x, double y) =>
-      at(470 + 144 * (x - columns / 2), 370 + 144 * y);
+      at(470 + 144 * (x - columns / 2), Cavern.gridTop + 144 * y);
   void transform(Canvas canvas) {
     canvas.translate(origin.dx, origin.dy);
     canvas.scale(scale);
@@ -573,7 +584,7 @@ class CavernPainter extends CustomPainter {
     canvas.save();
     view.transform(canvas);
     for (final light in cave.lights) {
-      canvas.drawCircle(light, 40, Paint()..color = amber);
+      canvas.drawCircle(light, Cavern.lightRadius, Paint()..color = amber);
     }
     final line = Paint()
       ..color = const Color(0xffefdec7)
