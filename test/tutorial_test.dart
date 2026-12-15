@@ -64,13 +64,7 @@ void main() {
       await tap(find.byTooltip('Undo'));
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(find.text('Assemble'));
-      for (final (role, choice) in [
-        ('Action', 'Give heat'),
-        ('Target', target.label),
-        ('Reach', 'Ahead'),
-      ]) {
-        prompt('Choose $choice');
-        await tap(find.text(role));
+      for (final choice in ['Give heat', target.label, 'Ahead']) {
         prompt('Choose $choice');
         await tap(find.text(choice));
       }
@@ -162,14 +156,8 @@ void main() {
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
     expect(find.text('Draw a horizontal wave'), findsOneWidget);
     await tap(find.text('Assemble'));
-    for (final (part, choice) in [
-      ('Action', 'Transfer heat'),
-      ('Source', 'Hot'),
-      ('Target', 'Liquid'),
-      ('Reach', 'Ahead'),
-    ]) {
+    for (final choice in ['Transfer heat', 'Hot', 'Liquid', 'Ahead']) {
       expect(find.text('Choose $choice'), findsOneWidget);
-      await tap(find.text(part));
       await tap(find.text(choice));
     }
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);

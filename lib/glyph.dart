@@ -46,102 +46,153 @@ class _Strokes extends CustomPainter {
   final Composition? parts;
   @override
   void paint(Canvas canvas, Size size) {
-    // Centre each isolated stroke in the legend.
-    final box = switch (layer) {
-      0 => const Rect.fromLTWH(18, 9, 28, 28),
-      1 when slot == Property.flammable => const Rect.fromLTWH(
-        11,
-        22.5,
-        42,
-        42,
-      ),
-      1 when slot == Property.hot => const Rect.fromLTWH(8, 4, 48, 48),
-      1 => const Rect.fromLTWH(6, 10, 52, 52),
-      2 when spell.direction != null => Rect.fromCenter(
-        center: strokePath(spell.stroke).getBounds().center,
-        width: 64,
-        height: 64,
-      ),
-      2 when spell == Spell.ahead => const Rect.fromLTWH(-2, -14, 68, 68),
-      _ => const Rect.fromLTWH(-2, -2, 68, 68),
-    };
-    canvas.scale(size.width / box.width);
-    canvas.translate(-box.left, -box.top);
-    final line = Paint()
+    // Compose in a shared square. Set weight in output units so nesting a
+    // wave inside a triangle doesn't also shrink the pen.
+    canvas.scale(size.width / 68);
+    canvas.translate(2, 2);
+    final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = switch (layer) {
-        0 => 2.3,
-        1 when slot == Property.flammable => 3.1,
-        1 => 3.8,
-        2 => 4.5,
-        _ => size.width > 72 ? 3.0 : 3.8,
-      };
-    canvas.save();
-    if (layer == null && spell.direction != null) {
-      canvas.translate(25, 39);
-      canvas.scale(.80);
-      canvas.translate(-32, -32);
-    }
-    final transfer = layer == null && parts?.action == HeatAction.transfer;
-    if (layer == 0 ||
-        (layer == null && (parts == null || parts!.action != null))) {
-      line.color = ink ?? heatInk;
+      ..strokeJoin = StrokeJoin.round;
+    final weight = size.width > 72 ? 2.8 : 3.6;
+    void sign(
+      GlyphStroke symbol,
+      Color color,
+      double x,
+      double y,
+      double extent, {
+      double? width,
+    }) {
+      final path = strokePath(symbol);
+      final bounds = path.getBounds();
+      final scale = extent / bounds.longestSide;
+      pen
+        ..color = ink ?? color
+        ..strokeWidth = (width ?? weight) / scale;
       canvas.save();
-      final action = parts?.action ?? HeatAction.give;
-      // Leave clearance for the corners of each enclosing stroke.
-      if (layer == null && !transfer && slot != Property.flammable) {
-        if (slot == Property.hot) {
-          canvas.translate(32, 33);
-          canvas.scale(action == HeatAction.take ? .60 : .69);
-        } else {
-          canvas.translate(32, slot == Property.meltable ? 35 : 38);
-          if (action == HeatAction.take) canvas.scale(.76);
-        }
-        canvas.translate(-32, -23);
-      }
-      canvas.drawPath(strokePath(action.stroke), line);
+      canvas.translate(x, y);
+      canvas.scale(scale);
+      canvas.translate(-bounds.center.dx, -bounds.center.dy);
+      canvas.drawPath(path, pen);
       canvas.restore();
     }
+
+    Color materialInk(Property property) =>
+        property == Property.flammable ? flammableInk : teal;
+    final action = parts?.action ?? HeatAction.give;
+    final direction = spell.direction;
+    final arrow = direction != null;
+    // A diagonal shaft has a shorter bounding box than an upright one.
+    final diagonal =
+        direction != null && direction.$1 != 0 && direction.$2 != 0;
+    // One sign at a time in the chooser and tutorial.
+    switch (layer) {
+      case 0:
+        sign(action.stroke, heatInk, 32, 32, 49, width: 5.8);
+        return;
+      case 1:
+        sign(slot.stroke, materialInk(slot), 32, 32, 53, width: 5);
+        return;
+      case 2:
+        sign(
+          spell.stroke,
+          basalt,
+          32,
+          32,
+          !arrow
+              ? 58
+              : diagonal
+              ? 34
+              : 46,
+          width: 4.8,
+        );
+        return;
+    }
+
+    final ring = spell == Spell.nearby;
+    final transfer = parts?.action == HeatAction.transfer;
+    final target = parts == null ? slot : parts!.target;
+    final showAction = parts == null || parts!.action != null;
+
+    if (parts == null || parts!.reach != null) {
+      if (arrow) {
+        sign(
+          spell.stroke,
+          basalt,
+          32,
+          10,
+          diagonal ? 14 : 18,
+          width: weight * 1.08,
+        );
+      } else {
+        sign(spell.stroke, basalt, 32, ring ? 32 : 19, 60);
+      }
+    }
+
     if (transfer) {
+      // One centred wave bridges the two endpoints. A ring leaves a
+      // narrower chord at the bottom than an open arch.
+      sign(action.stroke, heatInk, 32, arrow ? 31 : 21, arrow ? 24 : 25);
+      final (spread, y, extent) = switch (spell) {
+        Spell.nearby => (11.5, 39.5, 17.5),
+        Spell.ahead => (14.0, 43.0, 21.0),
+        _ => (14.0, 52.0, 20.0),
+      };
       void endpoint(Property? property, double x) {
         if (property == null) return;
-        final path = strokePath(property.stroke);
-        final bounds = path.getBounds();
-        final scale = 18 / bounds.longestSide;
-        canvas.save();
-        canvas.translate(x, 40);
-        canvas.scale(scale);
-        canvas.translate(-bounds.center.dx, -bounds.center.dy);
-        final weight = line.strokeWidth;
-        line.strokeWidth = weight * .84 / scale;
-        line.color =
-            ink ?? (property == Property.flammable ? flammableInk : teal);
-        canvas.drawPath(path, line);
-        line.strokeWidth = weight;
-        canvas.restore();
+        sign(
+          property.stroke,
+          materialInk(property),
+          x,
+          y,
+          property == Property.liquid ? extent + 1 : extent,
+          width: weight * (property == Property.flammable ? .78 : .92),
+        );
       }
 
-      endpoint(parts!.source, 20.5);
-      endpoint(parts!.target, 43.5);
-    } else if (layer == 1 ||
-        (layer == null && (parts == null || parts!.target != null))) {
-      final color = slot == Property.flammable ? flammableInk : teal;
-      line.color = ink ?? color;
-      canvas.drawPath(strokePath(slot.stroke), line);
+      endpoint(parts!.source, 32 - spread);
+      endpoint(target, 32 + spread);
+      return;
     }
-    canvas.restore();
-    if (layer == 2 ||
-        (layer == null && (parts == null || parts!.reach != null))) {
-      line.color = ink ?? basalt;
-      if (layer == null && spell.direction != null) {
-        canvas.translate(50, 14);
-        canvas.scale(.51);
-        canvas.translate(-32, -32);
-        line.strokeWidth *= 1.8;
+
+    if (target == null || target == Property.flammable) {
+      if (showAction) {
+        sign(action.stroke, heatInk, 32, arrow ? 36 : 24, arrow ? 17 : 20);
       }
-      canvas.drawPath(strokePath(spell.stroke), line);
+      if (target != null) {
+        sign(target.stroke, flammableInk, 32, arrow ? 56 : 46, 35);
+      }
+      return;
+    }
+
+    // Optical centres differ from bounding-box centres for the drop
+    // and triangle. Leave a clear margin around each inner sign.
+    final triangle = target == Property.hot;
+    final drop = target == Property.liquid;
+    final y = arrow
+        ? 44.0
+        : ring
+        ? 32.0
+        : 36.0;
+    final extent = arrow ? 36.0 : 40.0;
+    sign(
+      target.stroke,
+      materialInk(target),
+      32,
+      y - (triangle ? 2 : 0),
+      extent,
+    );
+    if (showAction) {
+      final take = action == HeatAction.take;
+      final inset = triangle ? (take ? 11.0 : 14.0) : (take ? 15.0 : 18.0);
+      sign(
+        action.stroke,
+        heatInk,
+        32,
+        y + (drop || triangle ? 3.5 : 0),
+        inset * extent / 40,
+        width: weight * .84,
+      );
     }
   }
 
@@ -227,7 +278,7 @@ class Editor extends StatefulWidget {
   State<Editor> createState() => _EditorState();
 }
 
-enum _Menu { strokes, actions, sources, targets, reaches }
+enum _Menu { preview, actions, sources, targets, reaches }
 
 enum _Cue { action, source, target, ahead, undo, save, back }
 
@@ -239,7 +290,19 @@ class _EditorState extends State<Editor> {
   late Composition draft = original.ink == null ? original.parts! : emptySlot;
   final history = <Composition>[];
   final inkHistory = <InkLines>[];
-  var menu = _Menu.strokes;
+  late _Menu menu = nextPart;
+
+  // Recompute after every pick so editing out of order never overwrites a
+  // choice. Transfer alone adds a required source.
+  _Menu get nextPart {
+    if (draft.action == null) return _Menu.actions;
+    if (draft.action == HeatAction.transfer && draft.source == null) {
+      return _Menu.sources;
+    }
+    if (draft.target == null) return _Menu.targets;
+    if (draft.reach == null) return _Menu.reaches;
+    return _Menu.preview;
+  }
 
   bool get unchanged => drawing
       ? listEquals(lines, original.ink ?? const <InkStroke>[])
@@ -255,7 +318,7 @@ class _EditorState extends State<Editor> {
   void change(Composition value) => setState(() {
     history.add(draft);
     draft = value;
-    menu = _Menu.strokes;
+    menu = nextPart;
   });
 
   void changeInk(InkLines next) => setState(() {
@@ -270,7 +333,7 @@ class _EditorState extends State<Editor> {
           : inkHistory.removeLast();
     } else {
       draft = history.removeLast();
-      menu = _Menu.strokes;
+      menu = nextPart;
     }
   });
 
@@ -292,7 +355,6 @@ class _EditorState extends State<Editor> {
     Widget mark, {
     required VoidCallback tap,
     bool selected = false,
-    bool more = false,
     bool guide = false,
     String? hint,
     String? detail,
@@ -332,9 +394,7 @@ class _EditorState extends State<Editor> {
           ),
           if (selected) const Icon(Icons.check, color: rust, size: 18),
           if (guide && lesson != null)
-            const Icon(Icons.arrow_back_rounded, color: rust, size: 20)
-          else if (more)
-            const Icon(Icons.chevron_right, color: Color(0xff7e6247), size: 19),
+            const Icon(Icons.arrow_back_rounded, color: rust, size: 20),
         ],
       ),
     );
@@ -373,13 +433,7 @@ class _EditorState extends State<Editor> {
         _Menu.targets => draft.target == lessonTarget ? _Cue.back : _Cue.target,
         _Menu.reaches => draft.reach != null ? _Cue.back : _Cue.ahead,
         _Menu.sources => draft.source == Property.hot ? _Cue.back : _Cue.source,
-        _Menu.strokes when draft.action == null => _Cue.action,
-        _Menu.strokes
-            when draft.action == HeatAction.transfer && draft.source == null =>
-          _Cue.source,
-        _Menu.strokes when draft.target == null => _Cue.target,
-        _Menu.strokes when draft.reach == null => _Cue.ahead,
-        _Menu.strokes => _Cue.save,
+        _Menu.preview => _Cue.save,
       };
     }
 
@@ -463,7 +517,7 @@ class _EditorState extends State<Editor> {
       }
       return const TutorialBubble(
         'This part is set',
-        detail: 'Go back or choose a replacement.',
+        detail: 'Choose a replacement or tap another part.',
       );
     }
     final transfer = drawing
@@ -538,27 +592,108 @@ class _EditorState extends State<Editor> {
     );
   }
 
-  Widget materialRow({required bool source}) {
-    final property = source ? draft.source : draft.target;
+  Widget part(_Menu section, String role, String? value, Widget icon) {
+    final active = menu == section;
+    final compact = MediaQuery.sizeOf(context).width < 365;
+    final color = active
+        ? rust
+        : value == null
+        ? const Color(0xff796451)
+        : basalt;
+    void select() => setState(() => menu = section);
+    return Semantics(
+      button: true,
+      selected: active,
+      label: value == null ? role : '$role, $value',
+      excludeSemantics: true,
+      onTap: select,
+      child: Material(
+        color: active ? const Color(0xffffe4b8) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: select,
+          child: Container(
+            constraints: BoxConstraints(minHeight: compact ? 48 : 56),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 3 : 5,
+              vertical: 5,
+            ),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: compact ? 21 : 24,
+                  child: FittedBox(child: icon),
+                ),
+                SizedBox(width: compact ? 4 : 6),
+                Expanded(
+                  child: Text(
+                    active ? role : value ?? role,
+                    style: TextStyle(
+                      color: color,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                      fontSize: compact ? 13 : 14,
+                    ),
+                  ),
+                ),
+                if (active)
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: rust,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget get parts {
     final transfer = draft.action == HeatAction.transfer;
-    final role = source ? 'Source' : 'Target';
-    final prefix = !transfer
-        ? ''
-        : source
-        ? 'From '
-        : 'To ';
-    return row(
-      property == null ? role : '$prefix${property.label}',
-      property == null
-          ? Icon(
-              source ? Icons.call_made_rounded : Icons.category_outlined,
-              size: 30,
-              color: basalt,
-            )
-          : Mark(Spell.ahead, layer: 1, size: 30, slot: property),
-      more: true,
-      guide: cue == (source ? _Cue.source : _Cue.target),
-      tap: () => setState(() => menu = source ? _Menu.sources : _Menu.targets),
+    Widget material(bool source) {
+      final property = source ? draft.source : draft.target;
+      final prefix = !transfer
+          ? ''
+          : source
+          ? 'From '
+          : 'To ';
+      return part(
+        source ? _Menu.sources : _Menu.targets,
+        source ? 'Source' : 'Target',
+        property == null ? null : '$prefix${property.label}',
+        property == null
+            ? Icon(
+                source ? Icons.call_made_rounded : Icons.category_outlined,
+                color: basalt,
+              )
+            : Mark(Spell.ahead, layer: 1, size: 30, slot: property),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        part(
+          _Menu.actions,
+          'Action',
+          draft.action?.label,
+          draft.action == null
+              ? const Icon(Icons.bolt_outlined, color: basalt)
+              : actionIcon(draft.action!),
+        ),
+        if (transfer) material(true),
+        material(false),
+        part(
+          _Menu.reaches,
+          'Reach',
+          draft.reach?.reachLabel,
+          draft.reach == null
+              ? const Icon(Icons.radar_rounded, color: basalt)
+              : Mark(draft.reach!, layer: 2, size: 30),
+        ),
+      ],
     );
   }
 
@@ -618,7 +753,7 @@ class _EditorState extends State<Editor> {
     );
   }
 
-  Widget get strokes {
+  Widget get choices {
     final nextCue = cue;
     final choosingSource = menu == _Menu.sources;
     final selected = choosingSource ? draft.source : draft.target;
@@ -679,7 +814,6 @@ class _EditorState extends State<Editor> {
               (_, null) => 'Next barrier',
               _ => 'Next barrier · adjacent',
             },
-            guide: nextCue == _Cue.ahead && reach == Spell.ahead,
             selected: draft.reach == reach,
             tap: () => chooseReach(reach),
           ),
@@ -694,27 +828,14 @@ class _EditorState extends State<Editor> {
           ],
         ),
       ],
-      _Menu.strokes => [
-        row(
-          draft.action?.label ?? 'Action',
-          draft.action == null
-              ? const Icon(Icons.bolt_outlined, size: 30, color: basalt)
-              : actionIcon(draft.action!),
-          more: true,
-          guide: nextCue == _Cue.action,
-          tap: () => setState(() => menu = _Menu.actions),
-        ),
-        if (draft.action == HeatAction.transfer) materialRow(source: true),
-        materialRow(source: false),
-        row(
-          draft.reach?.reachLabel ?? 'Reach',
-          draft.reach == null
-              ? const Icon(Icons.radar_rounded, size: 30, color: basalt)
-              : Mark(draft.reach!, layer: 2, size: 30),
-          more: true,
-          guide: nextCue == _Cue.ahead,
-          tap: () => setState(() => menu = _Menu.reaches),
-        ),
+      _Menu.preview => [
+        Center(child: preview(136)),
+        if (draft.reach?.direction != null)
+          const Text(
+            'Draw an arrow in one stroke. Return to the tip between wings.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: basalt),
+          ),
       ],
     };
     return Column(
@@ -742,10 +863,7 @@ class _EditorState extends State<Editor> {
         selected: selected,
         child: TextButton(
           style: paperButtonStyle(primary: selected, compact: true),
-          onPressed: () => setState(() {
-            drawing = draw;
-            menu = _Menu.strokes;
-          }),
+          onPressed: () => setState(() => drawing = draw),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -768,8 +886,7 @@ class _EditorState extends State<Editor> {
     child: Padding(
       padding: const EdgeInsets.only(top: 12, bottom: 9),
       child: SizedBox(
-        // Keep the compass and canvas within the same footprint.
-        height: drawing || menu == _Menu.reaches ? height : null,
+        height: height,
         width: double.infinity,
         child: drawing
             ? DecoratedBox(
@@ -789,39 +906,25 @@ class _EditorState extends State<Editor> {
                 ),
               )
             : Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    flex: 4,
-                    child: Center(
-                      heightFactor: 1,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            preview(136),
-                            if (menu == _Menu.reaches)
-                              const SizedBox(
-                                width: 136,
-                                child: Text(
-                                  'Draw an arrow in one stroke. Return to the tip between wings.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: 13, color: basalt),
-                                ),
-                              ),
-                          ],
-                        ),
+                    flex: 44,
+                    child: SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: height),
+                        child: Center(child: parts),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const VerticalDivider(width: 20, color: Color(0xffdfd0bd)),
                   Expanded(
-                    flex: 6,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: height),
-                      child: SingleChildScrollView(
-                        key: ValueKey(menu),
-                        child: strokes,
+                    flex: 56,
+                    child: SingleChildScrollView(
+                      key: ValueKey(menu),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: height),
+                        child: Center(child: choices),
                       ),
                     ),
                   ),
@@ -839,7 +942,7 @@ class _EditorState extends State<Editor> {
     children: [
       button,
       if (lesson != null &&
-          menu != _Menu.reaches &&
+          (drawing || menu != _Menu.reaches) &&
           cue == step &&
           !(step == _Cue.undo && earlierMiss))
         Positioned(
@@ -857,7 +960,8 @@ class _EditorState extends State<Editor> {
     final canUndo = drawing
         ? lines.isNotEmpty || inkHistory.isNotEmpty
         : history.isNotEmpty;
-    final choosing = !drawing && menu != _Menu.strokes;
+    final choosing =
+        !drawing && nextPart == _Menu.preview && menu != _Menu.preview;
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: Row(
@@ -893,7 +997,7 @@ class _EditorState extends State<Editor> {
               ActionButton(
                 'Back to strokes',
                 Icons.arrow_back_rounded,
-                () => setState(() => menu = _Menu.strokes),
+                () => setState(() => menu = _Menu.preview),
                 onPaper: true,
               ),
               _Cue.back,

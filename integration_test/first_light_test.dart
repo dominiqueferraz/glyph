@@ -128,12 +128,9 @@ void main() {
     expect(room().spell, Spell.empty);
     await capture('empty');
     await tap(find.text('Assemble'));
-    await tap(find.text('Action'));
     await tap(find.text('Give heat'));
-    await tap(find.text('Target'));
-    await tap(find.text('Flammable'));
     await capture('strokes');
-    await tap(find.text('Reach'));
+    await tap(find.text('Flammable'));
     checkEditor();
     await capture('choice');
     await tap(find.text('Nearby'));
@@ -164,7 +161,7 @@ void main() {
     await tap(slot);
     await tap(find.text('Nearby'));
     await tap(find.text('Ahead'));
-    for (final label in ['Give heat', 'Transfer heat', 'Source', 'Hot']) {
+    for (final label in ['Give heat', 'Transfer heat', 'Hot']) {
       await tap(find.text(label));
     }
     await tap(find.byTooltip('Confirm spell'));
@@ -307,13 +304,9 @@ void main() {
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     for (final label in [
       'Assemble',
-      'Action',
       'Transfer heat',
-      'Source',
       'Hot',
-      'Target',
       'Flammable',
-      'Reach',
       'Nearby',
     ]) {
       await tap(find.text(label));
@@ -384,18 +377,14 @@ void main() {
       Spell.upRight,
     );
     await tap(slot);
-    for (final label in [
-      'Assemble',
-      'Action',
-      'Transfer heat',
-      'Source',
-      'Hot',
-      'Target',
-      'Flammable',
-      'Reach',
-    ]) {
-      await tap(find.text(label));
-    }
+    await tap(find.text('Assemble'));
+    await capture('assemble-actions');
+    await tap(find.text('Transfer heat'));
+    await capture('assemble-source');
+    await tap(find.text('Hot'));
+    await capture('assemble-target');
+    await tap(find.text('Flammable'));
+    await capture('assemble-reach');
 
     for (final reach in Spell.directions) {
       expect(find.bySemanticsLabel(reach.reachLabel), findsOneWidget);
@@ -407,7 +396,7 @@ void main() {
     await tap(find.bySemanticsLabel('Down right'));
     await tap(find.text('Down right'));
     await tap(find.bySemanticsLabel('Up'));
-    await capture('up');
+    await capture('assemble-ready');
     await tap(find.byTooltip('Confirm spell'));
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     expect(run.program.single.reach, Spell.up);

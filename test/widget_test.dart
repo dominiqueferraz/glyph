@@ -11,7 +11,8 @@ import 'package:glyph/tutorial_bubble.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
 import 'package:glyph/phase_painter.dart' show PoolPainter, motionStep;
-import 'package:material_ui/material_ui.dart' show IconButton, TextButton;
+import 'package:material_ui/material_ui.dart'
+    show IconButton, Icons, TextButton;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _LevelStore extends Fake implements SharedPreferencesAsync {
@@ -47,11 +48,8 @@ Future<void> open(
     await tester.pumpAndSettle();
     for (final label in [
       'Assemble',
-      'Action',
-      if (transfer) ...['Transfer heat', 'Source', 'Hot'] else 'Give heat',
-      'Target',
+      if (transfer) ...['Transfer heat', 'Hot'] else 'Give heat',
       'Flammable',
-      'Reach',
       'Ahead',
     ]) {
       final target = find.text(label);
@@ -102,6 +100,50 @@ void main() {
       expect(settings.showLines, isFalse);
     },
   );
+
+  testWidgets('Assemble follows missing parts through revisions and undo', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    await open(tester, compose: false);
+    Future<void> tap(Finder target) async {
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    await tap(find.text('Assemble'));
+    await tap(find.text('Transfer heat'));
+    await tap(find.text('Hot'));
+    expect(find.text('From Hot'), findsOneWidget);
+    await tap(find.text('From Hot'));
+    await tap(find.text('Liquid'));
+    await tap(find.text('Meltable'));
+    expect(find.text('3 cells'), findsOneWidget);
+    expect(find.text('Choose Ahead'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(Editor),
+        matching: find.byIcon(Icons.arrow_back_rounded),
+      ),
+      findsNothing,
+    );
+    await tap(find.byTooltip('Undo'));
+    expect(find.text('From Liquid'), findsOneWidget);
+    await tap(find.text('Draw'));
+    await tap(find.text('Assemble'));
+    await tap(find.text('Flammable'));
+    await tap(find.text('Ahead'));
+    expect(find.text('To Flammable'), findsOneWidget);
+    expect(game(tester).program, isEmpty);
+    await tap(find.byTooltip('Confirm spell'));
+    expect(game(tester).marks.first.parts, (
+      action: HeatAction.transfer,
+      source: Property.liquid,
+      target: Property.flammable,
+      reach: Spell.ahead,
+    ));
+  });
 
   testWidgets('the compass keeps the selected arrow when the action changes', (
     tester,
@@ -1197,12 +1239,14 @@ void main() {
         if (find.byType(DrawingPad).evaluate().isEmpty) {
           expect(panel.height, lessThanOrEqualTo(editor.height));
           final rows = tester.getRect(
-            find.descendant(
-              of: find.byType(Editor),
-              matching: find.byType(SingleChildScrollView),
-            ),
+            find
+                .descendant(
+                  of: find.byType(Editor),
+                  matching: find.byType(SingleChildScrollView),
+                )
+                .last,
           );
-          expect(draw.top - rows.bottom, lessThan(30));
+          expect(draw.top - rows.bottom, inInclusiveRange(0, 30));
         } else {
           expect(panel, editor);
         }
@@ -1271,7 +1315,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ahead'));
       await tester.pumpAndSettle();
-      for (final label in ['Give heat', 'Transfer heat', 'Source', 'Hot']) {
+      for (final label in ['Give heat', 'Transfer heat', 'Hot']) {
         await tester.ensureVisible(find.text(label));
         await tester.pumpAndSettle();
         await tester.tap(find.text(label));

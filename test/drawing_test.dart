@@ -161,7 +161,10 @@ void main() {
             .onTap,
         isNull,
       );
-      for (final text in ['Source', 'Hot', 'From Hot', 'Liquid']) {
+      // The only missing part is Source, even though Reach was set first.
+      expect(find.text('To Meltable'), findsOneWidget);
+      expect(find.text('Nearby'), findsOneWidget);
+      for (final text in ['Hot', 'From Hot', 'Liquid']) {
         await tap(find.text(text));
       }
       await tap(find.byTooltip('Undo'));

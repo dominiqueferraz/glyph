@@ -50,18 +50,15 @@ void main() {
       );
       if (previous == null) {
         await tap(find.text('Assemble'));
-        await tap(find.text('Action'));
         await tap(find.text(label == 'Liquid' ? 'Transfer heat' : 'Give heat'));
         if (label == 'Liquid') {
-          await tap(find.text('Source'));
           await tap(find.text('Hot'));
         }
-        await tap(find.text('Target'));
         await tap(
           find.descendant(of: find.byType(Editor), matching: find.text(label)),
         );
       }
-      await tap(find.text(previous ?? 'Reach'));
+      if (previous != null) await tap(find.text(previous));
       if (reach == 'Nearby' && label == 'Liquid') await capture('nearby-menu');
       await tap(find.text(reach));
       if (previous == null) await capture(label.toLowerCase());

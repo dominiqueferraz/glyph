@@ -16,7 +16,7 @@ Start with **01 Kindling**. Tap **+** to open a blank sheet. Draw a vertical wav
 
 Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
 
-Choose **Action**, **Target** and **Reach** in any order. Changing the target keeps the action and reach. **Give heat** (vertical wave) spends Pip’s heat. **Take heat** (V) draws available heat from the selected material until Pip is full. **Transfer heat** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell.
+In **Assemble**, pick an action on the right. The highlight moves to the next missing part. Tap any part on the left to change it or fill the glyph in another order. Check the finished preview and tap the check to save. **Give heat** (vertical wave) spends Pip’s heat. **Take heat** (V) draws available heat from the selected material until Pip is full. **Transfer heat** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell.
 
 **Ahead** follows Pip’s route to the next barrier. An **arrow** (↑ ↗ → ↘ ↓ ↙ ← ↖) stays fixed when Pip turns and selects the first visible match on its line. Draw the shaft to the tip, trace one wing, return to the tip and trace the other wing without lifting. You can also tap an arrow in **Assemble**.
 
