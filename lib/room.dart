@@ -36,15 +36,22 @@ extension on Attempt {
     if (outcome != Outcome.stalled) return outcome?.failure;
     final barrier = blockedBy;
     final material = barrier == null ? 'obstacle' : appearance(barrier).name;
+    final invalid = unreadable;
+    if (invalid >= 0) {
+      return 'Pip couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
+    }
+    final hint = missingExamples()
+        .where((rule) => rule.target == barrier?.property)
+        .firstOrNull
+        ?.suggestion;
+    final advice = hint == null ? '' : ' Try $hint.';
     return switch (stallReason) {
-      StallReason.empty when marks.any((m) => !m.isEmpty) =>
-        'Pip couldn’t read the glyph. Check the action, target and reach.',
       StallReason.empty =>
         'The $material blocks Pip. Add a glyph to open a path.',
       StallReason.noMatch =>
-        'No glyph can heat the $material. Check the action and target.',
+        'No glyph can heat the $material.${hint == null ? ' Check the action and target.' : advice}',
       StallReason.noSource =>
-        'No matching source can supply heat to the $material.',
+        'No matching source can supply heat to the $material.$advice',
       StallReason.outOfReach =>
         'Pip needs a visible heat source in the surrounding 3 × 3.',
       StallReason.noHeat =>
@@ -225,12 +232,11 @@ class _RoomState extends State<Room>
           _ResultDialog(outcome: outcome, reason: a.explanation),
     );
     if (!mounted || replay == null) return;
-    final blank = a.instructions.indexOf(null);
     reset();
     if (!replay) {
       back();
     } else if (outcome.needsEdit) {
-      edit(blank < 0 ? 0 : blank);
+      edit(a.repairSlot);
     }
   }
 
@@ -823,12 +829,7 @@ class _RoomState extends State<Room>
                           alignment: Alignment.bottomCenter,
                           child: Editor(
                             original: a.marks[editing!],
-                            level: a.level,
-                            otherTarget: a.marks.indexed
-                                .where((entry) => entry.$1 != editing)
-                                .map((entry) => entry.$2.parts?.target)
-                                .nonNulls
-                                .firstOrNull,
+                            lessons: a.missingExamples(editing!).toList(),
                             index: editing!,
                             count: a.marks.length,
                             restarting: a.step > 0,

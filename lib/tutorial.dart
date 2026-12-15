@@ -1,32 +1,34 @@
 import 'inspection.dart' show amount;
+import 'recognizer.dart';
 import 'shaft.dart';
 
 typedef Prompt = ({String title, String detail});
 
 extension Lesson on Level {
-  bool get guided => example(null) != null;
+  bool get guided => examples.isNotEmpty;
 
-  // Suggestions only. No part of the example goes into either editor.
-  Rule? example(Property? otherTarget) => switch (this) {
-    Level.kindling => const Rule(Property.flammable, Spell.ahead),
-    Level.thinGlass => const Rule(Property.meltable, Spell.ahead),
-    Level.firstLight => const Rule(
-      Property.flammable,
-      Spell.ahead,
-      action: HeatAction.transfer,
-      source: Property.hot,
-    ),
-    Level.siphon when otherTarget == Property.liquid => const Rule(
-      Property.meltable,
-      Spell.ahead,
-    ),
-    Level.siphon => const Rule(
-      Property.liquid,
-      Spell.ahead,
-      action: HeatAction.transfer,
-      source: Property.hot,
-    ),
-    _ => null,
+  // Suggestions only. No part of an example goes into either editor.
+  List<Rule> get examples => switch (this) {
+    Level.kindling => const [Rule(Property.flammable, Spell.ahead)],
+    Level.thinGlass => const [Rule(Property.meltable, Spell.ahead)],
+    Level.firstLight => const [
+      Rule(
+        Property.flammable,
+        Spell.ahead,
+        action: HeatAction.transfer,
+        source: Property.hot,
+      ),
+    ],
+    Level.siphon => const [
+      Rule(
+        Property.liquid,
+        Spell.ahead,
+        action: HeatAction.transfer,
+        source: Property.hot,
+      ),
+      Rule(Property.meltable, Spell.ahead),
+    ],
+    _ => const [],
   };
 
   Prompt get introduction {
@@ -48,7 +50,104 @@ extension Lesson on Level {
   }
 }
 
+// Keep the editor, saved drawing and blocked explanation in sync.
+// The lesson only suggests missing signs. It never supplies them to the parser.
+enum DrawingStep {
+  action,
+  source,
+  target,
+  reach,
+  unknown,
+  conflict,
+  overlap,
+  complete,
+}
+
+// Either Siphon glyph can come first, even when the player draws the
+// material before the wave. The action takes priority when present.
+extension LessonChoice on List<Rule> {
+  Rule? forDraft(InkLines? ink, Composition draft) {
+    if (length < 2) return firstOrNull;
+    for (final rule in this) {
+      if (ink?.any((line) => line.symbol == rule.action.stroke) ??
+          (draft.action == rule.action)) {
+        return rule;
+      }
+    }
+    for (final rule in this) {
+      if (ink?.any((line) => line.symbol == rule.target.stroke) ??
+          (draft.target == rule.target)) {
+        return rule;
+      }
+    }
+    return first;
+  }
+}
+
+extension DrawingLesson on InkLines {
+  DrawingStep nextStep(HeatAction suggested) {
+    final symbols = map((line) => line.symbol).toList();
+    if (symbols.contains(null)) return DrawingStep.unknown;
+    final actions = symbols.where(
+      (s) => HeatAction.values.any((a) => a.stroke == s),
+    );
+    final materials = symbols.where(
+      (s) => Property.heatTargets.any((p) => p.stroke == s),
+    );
+    final reaches = symbols.length - actions.length - materials.length;
+    final transfer =
+        actions.firstOrNull == GlyphStroke.transfer ||
+        (actions.isEmpty && suggested == HeatAction.transfer);
+    if (actions.length > 1 ||
+        materials.length > (transfer ? 2 : 1) ||
+        (reaches > 1 &&
+            !(reaches == 2 &&
+                symbols.where((s) => s == GlyphStroke.nearby).length == 2))) {
+      return DrawingStep.conflict;
+    }
+    if (actions.isEmpty) return DrawingStep.action;
+    if (transfer &&
+        !materials.contains(GlyphStroke.hot) &&
+        materials.length < 2) {
+      return DrawingStep.source;
+    }
+    if (materials.length < (transfer ? 2 : 1)) return DrawingStep.target;
+    if (reaches == 0) return DrawingStep.reach;
+    return Inscription.fromStrokes(this).compile() == null
+        ? DrawingStep.overlap
+        : DrawingStep.complete;
+  }
+
+  String correction(HeatAction suggested) => switch (nextStep(suggested)) {
+    DrawingStep.unknown =>
+      'Redraw the plain line (stroke ${indexWhere((line) => line.symbol == null) + 1}).',
+    DrawingStep.conflict => 'Use one stroke per sign in this slot.',
+    DrawingStep.overlap => 'Separate the left and right signs.',
+    DrawingStep.action =>
+      suggested == HeatAction.transfer
+          ? 'Add a horizontal wave for Transfer.'
+          : 'Add a vertical wave for Give.',
+    DrawingStep.source => 'Add a triangle on the left for Hot.',
+    DrawingStep.target =>
+      any((line) => line.symbol == GlyphStroke.transfer)
+          ? 'Add the target on the right.'
+          : 'Add a target sign.',
+    DrawingStep.reach => 'Add an arch or circle for reach.',
+    DrawingStep.complete => throw StateError('Complete drawing'),
+  };
+}
+
 extension GlyphLesson on Rule {
+  bool matchesExample(Rule example) =>
+      action == example.action &&
+      source == example.source &&
+      target == example.target;
+
+  String get suggestion => switch (action) {
+    HeatAction.transfer => 'Transfer heat · ${source!.label} → ${target.label}',
+    _ => '${action.label} · ${target.label}',
+  };
+
   Prompt get meaning {
     final material = switch (target) {
       Property.flammable => 'flammable material',
@@ -73,26 +172,68 @@ extension GlyphLesson on Rule {
 }
 
 extension RunLesson on Attempt {
+  int get unreadable => marks.indexWhere((m) => !m.isEmpty && m.parts == null);
+
+  // Either reach works in the opening rooms. A Take from water or a
+  // transfer from cold glass does not cover the lava-to-water lesson.
+  Iterable<Rule> missingExamples([int? editing]) sync* {
+    for (final example in level.examples) {
+      if (!instructions.indexed.any(
+        (entry) =>
+            entry.$1 != editing && entry.$2?.matchesExample(example) == true,
+      )) {
+        yield example;
+      }
+    }
+  }
+
+  String correctionFor(int index) {
+    final ink = marks[index].ink!;
+    final lesson = missingExamples(index).toList().forDraft(ink, emptySlot);
+    return ink.correction(lesson?.action ?? HeatAction.give);
+  }
+
+  int get repairSlot {
+    if (unreadable >= 0) return unreadable;
+    if (level.guided) {
+      final wrong = instructions.indexWhere(
+        (rule) => rule != null && !level.examples.any(rule.matchesExample),
+      );
+      if (wrong >= 0) return wrong;
+    }
+    final blank = instructions.indexOf(null);
+    return blank < 0 ? 0 : blank;
+  }
+
   Prompt get ready {
     if (marks.every((m) => m.isEmpty)) return level.introduction;
-    if (marks.any((m) => !m.isEmpty && m.parts == null)) {
+    final invalid = unreadable;
+    if (invalid >= 0) {
       return (
-        title: 'Check the drawing',
-        detail: 'Use one action, a target and a reach.',
+        title: 'Check glyph ${invalid + 1}',
+        detail: correctionFor(invalid),
+      );
+    }
+    if (missingExamples().firstOrNull case final next?) {
+      final second =
+          level == Level.siphon &&
+          program.length == 1 &&
+          level.examples.any(program.single.matchesExample);
+      return (
+        title: second ? 'Add a second glyph' : 'Try ${next.suggestion}',
+        detail: second
+            ? next.suggestion
+            : switch (next.action) {
+                HeatAction.transfer =>
+                  'Triangle left, ${next.target == Property.liquid ? "drop" : "peaks"} right.',
+                _ => 'Use a vertical wave to give heat.',
+              },
       );
     }
     if (program.length > 1) {
       return (
         title: 'Pip tries glyphs from left to right',
-        detail: 'Each glyph sees earlier changes.',
-      );
-    }
-    if (level == Level.siphon) {
-      return (
-        title: 'Add a second glyph',
-        detail: program.single.target == Property.liquid
-            ? 'The glass needs a Meltable target.'
-            : 'Use Liquid to lower the water.',
+        detail: 'Pip checks each slot once per beat.',
       );
     }
     final rule = program.single;

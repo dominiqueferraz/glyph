@@ -16,6 +16,92 @@ import '../test/freehand.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  for (final level in [Level.firstLight, Level.siphon]) {
+    testWidgets('draw and escape ${level.title} with a wide arch', (
+      tester,
+    ) async {
+      await tester.pumpWidget(GlyphApp(settings: GameSettings()));
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder target) async {
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> capture(String stage) async {
+        if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
+        final name = '${level.name}-$stage';
+        final bytes = await binding.takeScreenshot(name);
+        await File('${Directory.systemTemp.path}/glyph-$name.png')
+            .writeAsBytes(bytes);
+      }
+
+      Future<void> draw(List<Offset> path) async {
+        final centre = tester.getCenter(find.byType(DrawingPad));
+        final pen = await tester.startGesture(centre + path.first);
+        for (final point in path.skip(1)) {
+          await pen.moveTo(centre + point);
+          await tester.pump(const Duration(milliseconds: 12));
+        }
+        await pen.up();
+        await tester.pumpAndSettle();
+      }
+
+      final water = level == Level.siphon;
+      await tap(find.text(level.title));
+      await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
+      for (final sign in [
+        GlyphStroke.transfer,
+        GlyphStroke.hot,
+        water ? GlyphStroke.liquid : GlyphStroke.flammable,
+        GlyphStroke.ahead,
+      ]) {
+        await draw(transferAhead[sign]!);
+      }
+      expect(find.text('Save'), findsOneWidget);
+      await capture('drawing');
+      await tap(find.byTooltip('Confirm spell'));
+      if (water) {
+        expect(find.text('Add a second glyph'), findsOneWidget);
+        await tap(find.bySemanticsLabel(RegExp('Edit glyph 3')));
+        await draw(liquidAhead[GlyphStroke.give]!);
+        expect(find.text('Draw a diamond'), findsOneWidget);
+        await draw(const [
+          Offset(0, -63),
+          Offset(66, 3),
+          Offset(0, 70),
+          Offset(-66, 3),
+          Offset(0, -63),
+        ]);
+        await draw(liquidAhead[GlyphStroke.ahead]!);
+        await tap(find.byTooltip('Confirm spell'));
+        expect(
+          find.text('Pip tries glyphs from left to right'),
+          findsOneWidget,
+        );
+        await capture('ready');
+      }
+      final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+      await tester.tap(find.byTooltip('Release Pip'));
+      for (
+        var i = 0;
+        i < 400 && run.casts.isEmpty && run.outcome == null;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      expect(run.casts.single.donor, isIn(run.sources));
+      expect(
+        run.casts.single.rule.target,
+        water ? Property.liquid : Property.flammable,
+      );
+      await tester.pump(const Duration(milliseconds: 55));
+      await capture('pulse');
+      await tester.pumpAndSettle(const Duration(milliseconds: 45));
+      expect(run.outcome, Outcome.escaped);
+      await capture('won');
+    });
+  }
+
   testWidgets(
     'a horizontal wave transfers heat from Hot on the left to Liquid on the right',
     (tester) async {

@@ -14,6 +14,28 @@ List<Offset> curve(double start, double sweep) => [
 ];
 
 void main() {
+  for (final entry in transferAhead.entries) {
+    test('freehand Transfer accepts ${entry.key} on a wide pad', () {
+      for (final line in [entry.value, entry.value.reversed.toList()]) {
+        expect(recognizeStroke(line), entry.key);
+      }
+    });
+  }
+
+  test('a tilted triangle with a flat base still means Hot', () {
+    const triangle = [
+      Offset(0, 70),
+      Offset(16, 30),
+      Offset(28, 0),
+      Offset(54, 30),
+      Offset(82, 69),
+      Offset(55, 70),
+      Offset(5, 69),
+    ];
+    expect(recognizeStroke(triangle), GlyphStroke.hot);
+    expect(recognizeStroke(triangle.reversed.toList()), GlyphStroke.hot);
+  });
+
   final samples = {
     GlyphStroke.give: const [
       Offset(30, 72),

@@ -15,6 +15,77 @@ import 'freehand.dart';
 import 'widget_test.dart' show open, screen, game;
 
 void main() {
+  for (final level in [Level.firstLight, Level.siphon]) {
+    testWidgets(
+      '${level.title} identifies and repairs an incomplete Transfer',
+      (tester) async {
+        screen(tester, const Size(390, 844));
+        await tester.pumpWidget(const GlyphApp());
+        await tester.pumpAndSettle();
+        Future<void> tap(Finder finder) async {
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+        }
+
+        final pad = find.byType(DrawingPad);
+        Future<void> draw(List<Offset> points) async {
+          final centre = tester.getCenter(pad);
+          final pen = await tester.startGesture(centre + points.first);
+          for (final point in points.skip(1)) {
+            await pen.moveTo(centre + point);
+          }
+          await pen.up();
+          await tester.pumpAndSettle();
+        }
+
+        await tap(find.text(level.title));
+        final water = level == Level.siphon;
+        if (water) {
+          await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
+          await draw(const [
+            Offset(0, -63),
+            Offset(66, 3),
+            Offset(0, 70),
+            Offset(-66, 3),
+            Offset(0, -63),
+          ]);
+          expect(find.text('Draw a vertical wave'), findsOneWidget);
+          await draw(liquidAhead[GlyphStroke.give]!);
+          await draw(transferAhead[GlyphStroke.ahead]!);
+          expect(find.text('Save'), findsOneWidget);
+          await tap(find.byTooltip('Confirm spell'));
+          expect(find.text('Transfer heat · Hot → Liquid'), findsOneWidget);
+        }
+
+        await tap(find.bySemanticsLabel(RegExp('Edit glyph 4')));
+        expect(find.textContaining('Four strokes in one slot'), findsOneWidget);
+        await draw(transferAhead[GlyphStroke.transfer]!);
+        await draw(
+          transferAhead[water ? GlyphStroke.liquid : GlyphStroke.flammable]!,
+        );
+        await draw(transferAhead[GlyphStroke.ahead]!);
+        expect(find.text('Draw a triangle on the left'), findsOneWidget);
+        await tap(find.byTooltip('Confirm spell'));
+        expect(find.text('Check glyph 4'), findsOneWidget);
+        expect(find.textContaining('triangle on the left'), findsOneWidget);
+        await tap(find.byTooltip('Release Pip'));
+        expect(game(tester).step, 0);
+        expect(find.textContaining('couldn’t read glyph 4'), findsOneWidget);
+        await tap(find.text('Edit glyph'));
+        expect(tester.widget<DrawingPad>(pad).lines, hasLength(3));
+        await draw(transferAhead[GlyphStroke.hot]!);
+        expect(find.text('Save'), findsOneWidget);
+        await tap(find.byTooltip('Confirm spell'));
+        final run = game(tester);
+        expect(run.instructions.last!.source, Property.hot);
+        expect(run.instructions.last!.reach, Spell.ahead);
+        await tap(find.byTooltip('Release Pip'));
+        expect(run.outcome, Outcome.escaped);
+      },
+      variant: TargetPlatformVariant.mobile(),
+    );
+  }
+
   testWidgets('a shallow wave transfers lava heat in First Light', (
     tester,
   ) async {

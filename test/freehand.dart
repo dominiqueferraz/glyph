@@ -39,3 +39,54 @@ final liquidAhead = {
       Offset.fromDirection(math.pi + math.pi * i / 24, 110),
   ],
 };
+
+// Four separate strokes on the short, wide pad. A low arch leaves room
+// below it for both material signs and the horizontal wave.
+final transferAhead = {
+  GlyphStroke.transfer: const [
+    Offset(-78, -25),
+    Offset(-57, -39),
+    Offset(-40, -42),
+    Offset(-22, -38),
+    Offset(21, -16),
+    Offset(43, -12),
+    Offset(61, -15),
+    Offset(76, -24),
+  ],
+  GlyphStroke.hot: const [
+    Offset(-95, 71),
+    Offset(-82, 43),
+    Offset(-55, 2),
+    Offset(-48, 4),
+    Offset(-30, 38),
+    Offset(-14, 68),
+    Offset(-17, 73),
+    Offset(-59, 75),
+    Offset(-92, 73),
+  ],
+  GlyphStroke.flammable: const [
+    Offset(15, 62),
+    Offset(28, 26),
+    Offset(39, 61),
+    Offset(54, 28),
+    Offset(66, 64),
+    Offset(80, 25),
+    Offset(94, 60),
+  ],
+  GlyphStroke.liquid: [
+    for (final p in liquidAhead[GlyphStroke.liquid]!)
+      p * .6 + const Offset(55, 40),
+  ],
+  GlyphStroke.ahead: const [
+    Offset(-115, -54),
+    Offset(-109, -66),
+    Offset(-91, -77),
+    Offset(-59, -86),
+    Offset(-22, -90),
+    Offset(20, -90),
+    Offset(58, -85),
+    Offset(89, -76),
+    Offset(108, -64),
+    Offset(115, -52),
+  ],
+};

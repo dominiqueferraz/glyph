@@ -133,7 +133,8 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
     final transposed = points.map((p) => Offset(p.dy, p.dx));
     if (_heatWave(transposed, box.height)) return GlyphStroke.transfer;
   }
-  if (aspect > 3.8) return null;
+  // On a Transfer mark, the arch often spans both signs in the
+  // narrow space above the wave. Compare its normalised shape too.
   final arch = _error(line, GlyphStroke.ahead);
   final bracket = _error(line, GlyphStroke.bracket);
   if ((arch - bracket).abs() < .025 || math.min(arch, bracket) > .13) {

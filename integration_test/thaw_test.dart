@@ -291,7 +291,7 @@ void main() {
       final board = tester.getRect(find.byType(Chamber));
       final view = ChamberView(board.size, level.grid);
       final floor = view.position(0, level.grid.length.toDouble());
-      if (level.example(null) == null) {
+      if (!level.guided) {
         expect(find.byType(TutorialBubble), findsNothing);
       } else {
         final prompt = tester.getRect(find.byType(TutorialBubble));

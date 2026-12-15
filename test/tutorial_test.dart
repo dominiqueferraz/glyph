@@ -193,6 +193,32 @@ void main() {
     expect(find.text('Pip tries glyphs from left to right'), findsOneWidget);
   });
 
+  test('a reversed transfer or taking water cannot satisfy the lesson', () {
+    for (final level in [Level.firstLight, Level.siphon]) {
+      final target = level.examples.first.target;
+      final reversed = Inscription.assembled((
+        action: HeatAction.transfer,
+        source: target,
+        target: Property.hot,
+        reach: Spell.ahead,
+      ));
+      final run = Attempt(level, [
+        const Inscription.empty(),
+        reversed,
+        Inscription.assembled((
+          action: HeatAction.take,
+          source: null,
+          target: target,
+          reach: Spell.ahead,
+        )),
+      ]);
+      expect(run.ready.title, contains('Hot → ${target.label}'));
+      expect(run.repairSlot, 1);
+      expect(run.missingExamples(1).first.action, HeatAction.transfer);
+      expect(run.checkRelease(), isTrue);
+    }
+  });
+
   test('four successful slots all appear in pass order', () {
     final run = Attempt(
       Level.siphon,
@@ -237,8 +263,8 @@ void main() {
 
   for (final level in [Level.firstLight, Level.siphon]) {
     test('${level.title} explains the actual giver, recipient and slot', () {
-      final first = level.example(null)!;
-      final second = level.example(first.target)!;
+      final first = level.examples.first;
+      final second = level.examples.last;
       final run = Attempt(level, [
         if (level == Level.siphon)
           Inscription.assembled((

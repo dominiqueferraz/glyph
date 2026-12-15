@@ -199,16 +199,14 @@ class Editor extends StatefulWidget {
   const Editor({
     super.key,
     required this.original,
-    required this.level,
-    this.otherTarget,
+    required this.lessons,
     required this.index,
     required this.count,
     required this.restarting,
     required this.close,
   });
   final Inscription original;
-  final Level level;
-  final Property? otherTarget;
+  final List<Rule> lessons;
   final int index, count;
   final bool restarting;
   final ValueChanged<Inscription?> close;
@@ -340,7 +338,14 @@ class _EditorState extends State<Editor> {
     parts: (action: action, source: null, target: null, reach: null),
   );
 
-  late final lesson = widget.level.example(widget.otherTarget);
+  Rule? get lesson => widget.lessons.forDraft(drawing ? lines : null, draft);
+
+  Rule get completedRule =>
+      (drawing ? Inscription.fromStrokes(lines) : Inscription.assembled(draft))
+          .compile()!;
+
+  bool get earlierMiss =>
+      lines.last.symbol != null && lines.any((line) => line.symbol == null);
 
   // Follow the player's action, even when it differs from the example.
   HeatAction get suggested => lesson?.action ?? HeatAction.give;
@@ -363,54 +368,30 @@ class _EditorState extends State<Editor> {
       };
     }
 
-    final symbols = lines.map((line) => line.symbol).toList();
-    if (symbols.contains(null)) return _Cue.undo;
-    final actions = symbols.where(
-      (s) => HeatAction.values.any((a) => a.stroke == s),
-    );
-    final materials = symbols.where(
-      (s) => Property.heatTargets.any((p) => p.stroke == s),
-    );
-    final reaches = symbols.length - actions.length - materials.length;
-    final transfer =
-        actions.firstOrNull == GlyphStroke.transfer ||
-        (actions.isEmpty && suggested == HeatAction.transfer);
-    if (actions.length > 1 ||
-        materials.length > (transfer ? 2 : 1) ||
-        (reaches > 1 &&
-            !(reaches == 2 &&
-                symbols.where((s) => s == GlyphStroke.nearby).length == 2))) {
-      return _Cue.undo;
-    }
-    if (actions.isEmpty) return _Cue.action;
-    if (transfer &&
-        !materials.contains(GlyphStroke.hot) &&
-        materials.length < 2) {
-      return _Cue.source;
-    }
-    if (materials.length < (transfer ? 2 : 1)) return _Cue.target;
-    if (reaches == 0) return _Cue.ahead;
-    return Inscription.fromStrokes(lines).compile() == null
-        ? _Cue.undo
-        : _Cue.save;
+    return switch (lines.nextStep(suggested)) {
+      DrawingStep.action => _Cue.action,
+      DrawingStep.source => _Cue.source,
+      DrawingStep.target => _Cue.target,
+      DrawingStep.reach => _Cue.ahead,
+      DrawingStep.complete => _Cue.save,
+      _ => _Cue.undo,
+    };
   }
 
   Widget instruction() {
     final step = cue;
     if (step == _Cue.save) {
-      final rule =
-          (drawing
-                  ? Inscription.fromStrokes(lines)
-                  : Inscription.assembled(draft))
-              .compile()!;
-      return TutorialBubble(rule.meaning.title, detail: rule.meaning.detail);
+      final rule = completedRule;
+      final matches = rule.matchesExample(lesson!);
+      return TutorialBubble(
+        rule.meaning.title,
+        detail: matches ? rule.meaning.detail : 'Try ${lesson!.suggestion}.',
+      );
     }
     if (step == _Cue.undo) {
       return TutorialBubble(
-        'Check the last stroke',
-        detail: lines.any((line) => line.symbol == null)
-            ? 'Undo the plain line and try again.'
-            : 'Use one sign per role. Keep ends apart.',
+        earlierMiss ? 'Hold the plain line to erase it' : 'Check the drawing',
+        detail: lines.correction(suggested),
       );
     }
     if (step == _Cue.back) {
@@ -430,6 +411,8 @@ class _EditorState extends State<Editor> {
         suggested.label,
         suggested == HeatAction.give
             ? 'Action · Give heat from Pip’s flame.'
+            : drawing
+            ? 'Four strokes in one slot. Lift after each.'
             : 'Action · Transfer heat between cells.',
         Mark(
           Spell.ahead,
@@ -442,7 +425,9 @@ class _EditorState extends State<Editor> {
       _Cue.source => (
         'Draw a triangle on the left',
         'Hot',
-        'Source · Hot includes nearby lava.',
+        drawing
+            ? 'Source · Close the triangle for Hot.'
+            : 'Source · Hot includes nearby lava.',
         const Mark(
           Spell.ahead,
           layer: 1,
@@ -454,10 +439,11 @@ class _EditorState extends State<Editor> {
       _Cue.target => (
         switch (lessonTarget) {
           Property.meltable => 'Draw a diamond',
-          Property.liquid => 'Draw a drop on the right',
+          Property.liquid =>
+            transfer ? 'Draw a drop on the right' : 'Draw a drop',
           _ =>
             transfer
-                ? 'Draw three peaks on the right'
+                ? 'Draw three joined peaks on the right'
                 : 'Draw three joined peaks',
         },
         lessonTarget.label,
@@ -711,7 +697,7 @@ class _EditorState extends State<Editor> {
     alignment: Alignment.center,
     children: [
       button,
-      if (lesson != null && cue == step)
+      if (lesson != null && cue == step && !(step == _Cue.undo && earlierMiss))
         Positioned(
           bottom: 59,
           right: step == _Cue.back ? 0 : null,
@@ -887,7 +873,9 @@ class _EditorState extends State<Editor> {
                             canConfirm ? confirm : null,
                             primary: true,
                           ),
-                          if (lesson != null && cue == _Cue.save)
+                          if (lesson != null &&
+                              cue == _Cue.save &&
+                              completedRule.matchesExample(lesson!))
                             Positioned(
                               right: 62,
                               child: ConstrainedBox(

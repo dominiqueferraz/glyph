@@ -8,7 +8,7 @@ Give and Take use three signs. Transfer adds a fourth sign for the source. Keep 
 
 ### Drawing in each room
 
-Every new slot opens with blank paper and an empty assembly. Kindling and Thin Glass explain each stroke beside an example above the pad. First Light adds a source on the left. The Siphon suggests a second glyph based on the other slot. A completed mark gets a plain-language reading of its action, materials and reach. Players can use another combination or draw the signs in a different order.
+Every new slot opens with blank paper and an empty assembly. Kindling and Thin Glass explain each stroke beside an example above the pad. First Light adds a source on the left. Draw all four strokes in one slot. The arch can be wide and low to fit above both signs. In The Siphon either glyph can come first. The next suggestion depends on the actions and both endpoints across the other slots. A completed mark gets a plain-language reading of its action, materials and reach. Players can use another combination or draw the signs in a different order.
 
 **Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
 
