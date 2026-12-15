@@ -91,6 +91,45 @@ void main() {
     }
   });
 
+  test('short jolts preserve each symbol in either direction', () {
+    for (final symbol in GlyphStroke.values) {
+      final path = strokePath(symbol);
+      final curve = path.computeMetrics().single;
+      final scale = 60 / path.getBounds().longestSide;
+      final steps = (curve.length * scale / 7).ceil();
+      final ink = bumpy([
+        for (var i = 0; i <= steps; i++)
+          curve.getTangentForOffset(curve.length * i / steps)!.position * scale,
+      ]);
+      expectReading(ink, symbol);
+    }
+    for (final entry in transferAhead.entries) {
+      expectReading(bumpy(entry.value), entry.key);
+    }
+  });
+
+  test('pausing on tiny peaks does not flatten the corners', () {
+    final peaks = [
+      for (var i = 0; i <= 24; i++)
+        Offset(i * 2 / 3, (i % 8 - 4).abs().toDouble()),
+    ];
+    expectReading(peaks, GlyphStroke.flammable);
+    expectReading([
+      for (final p in peaks) ...[p, p],
+    ], GlyphStroke.flammable);
+  });
+
+  test('jolts do not add or erase deliberate peaks', () {
+    for (final count in [2, 3, 4, 6]) {
+      final ink = bumpy([
+        for (var i = 0; i <= 2 * count; i++)
+          Offset(i * 15.0, i.isEven ? 20 : 0),
+      ]);
+      expectReading(ink, count == 3 ? GlyphStroke.flammable : null);
+    }
+    expectReading(bumpy(const [Offset.zero, Offset(90, 0)]), null);
+  });
+
   test('accepts an off-centre V, a small backtrack and uneven peaks', () {
     expectReading(const [
       Offset.zero,

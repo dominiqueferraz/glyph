@@ -113,9 +113,20 @@ void main() {
             p - const Offset(26, 0),
         ]);
       } else {
-        await drawStroke(tester, transferAhead[GlyphStroke.hot]!);
-        await drawStroke(tester, transferAhead[GlyphStroke.flammable]!);
-        await drawStroke(tester, transferAhead[GlyphStroke.ahead]!);
+        for (final symbol in [
+          GlyphStroke.hot,
+          GlyphStroke.flammable,
+          GlyphStroke.ahead,
+        ]) {
+          final points = bumpy(transferAhead[symbol]!);
+          await drawStroke(tester, points);
+          final line = tester
+              .widget<DrawingPad>(find.byType(DrawingPad))
+              .lines
+              .last;
+          expect(line.symbol, symbol);
+          expect(line.points, hasLength(points.length + 1)); // Includes lift.
+        }
       }
       expect(find.text('Save'), findsOneWidget);
       await capture('drawing');

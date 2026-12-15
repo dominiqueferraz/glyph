@@ -90,3 +90,30 @@ final transferAhead = {
     Offset(115, -52),
   ],
 };
+
+// Interpolate between finger positions and add small, uneven jolts.
+List<Offset> bumpy(List<Offset> path) {
+  const jolts = [
+    Offset(2, -2),
+    Offset(-3, 3),
+    Offset(1, -4),
+    Offset(2, 2),
+    Offset(-2, 1),
+    Offset(1, -2),
+    Offset(-1, 5),
+    Offset(0, -5),
+    Offset(2, 2),
+    Offset(-2, -1),
+    Offset(1, 3),
+  ];
+  final points = [path.first];
+  for (var i = 1; i < path.length; i++) {
+    final start = path[i - 1], end = path[i];
+    final steps = ((end - start).distance / 4).ceil();
+    for (var j = 1; j <= steps; j++) {
+      final p = Offset.lerp(start, end, j / steps)!;
+      points.add(p + jolts[points.length % jolts.length]);
+    }
+  }
+  return points;
+}

@@ -131,9 +131,44 @@ final _templates = {
   for (final stroke in GlyphStroke.values) stroke: _sample(strokePath(stroke)),
 };
 
+// A bump adds travel without changing the intended shape. Try a symmetric
+// three-point average on the recognition copy only, keeping both ends fixed.
+List<Offset> _steady(List<Offset> ink) {
+  // Allow more than four segments per slope of a three-peak sign before
+  // smoothing. Ignore stationary samples from pauses and the final lift.
+  const minSamples = 26;
+  if (ink.length < minSamples) return ink;
+  final points = [
+    ink.first,
+    for (var i = 1; i < ink.length; i++)
+      if (ink[i] != ink[i - 1]) ink[i],
+  ];
+  if (points.length < minSamples) return ink;
+
+  const maxShift = 6.0; // 2% of the drawing pad's 300-unit reference square.
+  final filtered = [points.first];
+  var length = 0.0;
+  var filteredLength = 0.0;
+  for (var i = 1; i < points.length; i++) {
+    final p = points[i];
+    var next = p;
+    if (i + 1 < points.length) {
+      final average = (points[i - 1] + p * 2 + points[i + 1]) / 4;
+      if ((average - p).distanceSquared <= maxShift * maxShift) next = average;
+    }
+    length += (p - points[i - 1]).distance;
+    filteredLength += (next - filtered.last).distance;
+    filtered.add(next);
+  }
+  // Leave clean contours alone. Even slight rounding can turn a diamond
+  // into a circle or flatten the peaks of a compact sign.
+  return filteredLength < length * .9 ? filtered : ink;
+}
+
 /// Reject uncertain shapes instead of guessing based on the missing layer.
 GlyphStroke? recognizeStroke(List<Offset> points) {
   if (points.length < 3) return null;
+  points = _steady(points);
   final path = Path()..addPolygon(points, false);
   final box = path.getBounds();
   // Apply the same noise floor to compact, carefully drawn signs in either
@@ -285,7 +320,7 @@ double _error(List<Offset> ink, GlyphStroke stroke) {
 }
 
 // Measure each slope from its own turning point. A shallow valley can sit
-// above the midpoint of the whole stroke. Use the raw corners because even
+// above the midpoint of the whole stroke. Use the stroke's corners because even
 // spacing can skip a narrow peak. Always walk from left to right.
 bool _threePeaks(List<Offset> points, Rect box) {
   if (points.first.dy < box.center.dy || points.last.dy < box.center.dy) {
