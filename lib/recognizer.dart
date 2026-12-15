@@ -138,47 +138,73 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   final box = path.getBounds();
   if (box.width < 4 || box.height < 8) return null;
   if (box.longestSide >= 16 && points.length >= 5) {
-    final arrow = _readArrow(points) ?? _readArrow(points.reversed.toList());
-    if (arrow != null) return arrow;
+    final forward = _arrowAxis(points);
+    final reverse = _arrowAxis(points.reversed.toList());
+    if (forward != null && reverse != null) return null;
+    final axis = forward ?? reverse;
+    if (axis != null) return _arrowDirection(axis);
   }
   final aspect = box.size.aspectRatio;
   final gap = points.last - points.first;
   final separation = Offset(gap.dx / box.width, gap.dy / box.height);
-  if (separation.distance < .32) {
+  if (separation.distance < .40) {
     if (box.width < 14 || aspect < .35 || aspect > 1.8) return null;
     final loop = _matchLoop(_sample(path..close()));
     // A drop drawn around a slim wave can be taller than the other loops.
     return aspect >= .55 || loop == GlyphStroke.liquid ? loop : null;
   }
-  if (separation.dy.abs() > .72 && aspect <= 1) {
-    if (box.height < 14 || aspect < .055) return null;
+  // A leaning wave still needs a clear axis. A diagonal cannot choose
+  // between Give and Transfer merely by being a pixel taller than wide.
+  const maxLean = .8;
+  if (separation.dy.abs() > .72 && gap.dx.abs() < gap.dy.abs() * maxLean) {
+    if (box.height < 14 || aspect < .055 || aspect > 1.1) return null;
     return _heatWave(points, box.width) ? GlyphStroke.give : null;
   }
   if (box.width < 18 || aspect < .55 || aspect > 8) return null;
   final ink = _sample(path);
   final line = gap.dx > 0 ? ink : ink.reversed.toList();
   if (line.first.dx > .2 || line.last.dx < .8) return null;
-  if (aspect >= 1.25 && _threePeaks(points, box)) return GlyphStroke.flammable;
-  if (aspect <= 3.8 && _error(line, GlyphStroke.take) < .10) {
-    return GlyphStroke.take;
-  }
-  if (aspect > 1) {
-    final transposed = points.map((p) => Offset(p.dy, p.dx));
-    if (_heatWave(transposed, box.height)) return GlyphStroke.transfer;
-  }
-  // On a Transfer mark, the arch often spans both signs in the
-  // narrow space above the wave. Compare its normalised shape too.
+
   final arch = _error(line, GlyphStroke.ahead);
   final bracket = _error(line, GlyphStroke.bracket);
-  if ((arch - bracket).abs() < .025 || math.min(arch, bracket) > .13) {
-    return null;
-  }
-  return arch < bracket ? GlyphStroke.ahead : GlyphStroke.bracket;
+  final nearReach = math.min(arch, bracket) <= .13;
+  if (nearReach && (arch - bracket).abs() < .025) return null;
+
+  // Uneven peaks can also trace a wave. Check all candidates before
+  // choosing so that the order of the checks never breaks a tie.
+  final matches = [
+    if (aspect >= 1.25 && _threePeaks(points, box)) GlyphStroke.flammable,
+    if (aspect <= 3.8 && _error(line, GlyphStroke.take) < .125)
+      GlyphStroke.take,
+    if (aspect >= .9 &&
+        gap.dy.abs() < gap.dx.abs() * maxLean &&
+        _heatWave(points.map((p) => Offset(p.dy, p.dx)), box.height))
+      GlyphStroke.transfer,
+    if (nearReach) arch < bracket ? GlyphStroke.ahead : GlyphStroke.bracket,
+  ];
+  return matches.length == 1 ? matches.single : null;
+}
+
+GlyphStroke? _arrowDirection(Offset axis) {
+  // Leave a gap between adjacent compass directions.
+  final heading = axis.direction * 4 / math.pi;
+  if ((heading - heading.round()).abs() > .4) return null;
+  const compass = [
+    GlyphStroke.right,
+    GlyphStroke.downRight,
+    GlyphStroke.down,
+    GlyphStroke.downLeft,
+    GlyphStroke.left,
+    GlyphStroke.upLeft,
+    GlyphStroke.up,
+    GlyphStroke.upRight,
+  ];
+  return compass[heading.round() % 8];
 }
 
 // Project the stroke onto its shaft. Two wings must turn back from the
 // same tip on opposite sides. Either wing can be drawn first.
-GlyphStroke? _readArrow(List<Offset> points) {
+Offset? _arrowAxis(List<Offset> points) {
   final tail = points.first;
   var tip = 0;
   for (var i = 1; i < points.length; i++) {
@@ -206,24 +232,14 @@ GlyphStroke? _readArrow(List<Offset> points) {
     final along = (axis.dx * v.dx + axis.dy * v.dy) / length;
     final across = (axis.dx * v.dy - axis.dy * v.dx) / length;
     if (i < tip) {
-      if (across.abs() > .13) return null;
+      if (across.abs() > .15) return null;
     } else {
       if (along < .32 || across.abs() > .75) return null;
-      if (wing != 0 && along > .82 && across.abs() < .17) returned = true;
+      if (wing != 0 && along > .80 && across.abs() < .18) returned = true;
       if (across.abs() > .18 && along < .88) {
         if (wing == 0) wing = across.sign.toInt();
         if (returned && across.sign == -wing && i == points.length - 1) {
-          const compass = [
-            GlyphStroke.right,
-            GlyphStroke.downRight,
-            GlyphStroke.down,
-            GlyphStroke.downLeft,
-            GlyphStroke.left,
-            GlyphStroke.upLeft,
-            GlyphStroke.up,
-            GlyphStroke.upRight,
-          ];
-          return compass[(axis.direction * 4 / math.pi).round() % 8];
+          return farthest;
         }
       }
     }
@@ -243,7 +259,7 @@ bool _heatWave(Iterable<Offset> points, double width) {
   var bends = 0;
   for (final p in points) {
     final t = (p.dy - start.dy) / span.dy;
-    if (t < progress - .12) return false;
+    if (t < progress - .15) return false;
     progress = math.max(progress, t);
     final dx = p.dx - (start.dx + t * span.dx);
     if (dx.abs() < threshold) continue;
@@ -279,7 +295,7 @@ bool _threePeaks(List<Offset> points, Rect box) {
   var extreme = line.first.dy;
   var right = line.first.dx;
   for (final p in line) {
-    if (p.dx < right - box.width * .08) return false;
+    if (p.dx < right - box.width * .10) return false;
     right = math.max(right, p.dx);
     final rising = turns.isEven;
     if (rising ? p.dy > extreme : p.dy < extreme) {

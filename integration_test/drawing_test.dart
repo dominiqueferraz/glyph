@@ -173,7 +173,8 @@ void main() {
           Offset(-83, 58),
           Offset(-46, -8),
           Offset(-9, 58),
-          Offset(-83, 58),
+          // Lift a little early along the base of the triangle.
+          Offset(-57, 58),
         ],
         GlyphStroke.liquid: [
           for (final p in liquidAhead[GlyphStroke.liquid]!)

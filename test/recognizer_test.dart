@@ -13,7 +13,134 @@ List<Offset> curve(double start, double sweep) => [
     ),
 ];
 
+void expectReading(List<Offset> points, GlyphStroke? expected) {
+  for (final line in [points, points.reversed.toList()]) {
+    expect(recognizeStroke(line), expected, reason: '$line');
+  }
+}
+
 void main() {
+  test('each palette stroke keeps its identity with a lean and wobble', () {
+    for (final symbol in GlyphStroke.values) {
+      final path = strokePath(symbol);
+      final metric = path.computeMetrics().single;
+      final scale = 100 / path.getBounds().longestSide;
+      for (final lean in [-.08, .08]) {
+        final ink = <Offset>[];
+        for (var i = 0; i <= 48; i++) {
+          final p =
+              metric.getTangentForOffset(metric.length * i / 48)!.position *
+              scale;
+          ink.add(p + Offset(p.dy * lean + math.sin(i), math.cos(i)));
+        }
+        expectReading(ink, symbol);
+      }
+    }
+  });
+
+  test('accepts an off-centre V, a small backtrack and uneven peaks', () {
+    expectReading(const [
+      Offset.zero,
+      Offset(57, 60),
+      Offset(80, 0),
+    ], GlyphStroke.take);
+    const wave = [
+      Offset.zero,
+      Offset(20, -14),
+      Offset(7, -15),
+      Offset(70, 15),
+      Offset(100, 0),
+    ];
+    expectReading(wave, GlyphStroke.transfer);
+    expectReading([for (final p in wave) Offset(p.dy, p.dx)], GlyphStroke.give);
+    expectReading(const [
+      Offset(0, 40),
+      Offset(15, 2),
+      Offset(30, 40),
+      Offset(45, 1),
+      Offset(37, 5),
+      Offset(60, 32),
+      Offset(75, 1),
+      Offset(90, 40),
+    ], GlyphStroke.flammable);
+  });
+
+  test('a small closing gap still requires a distinct outline', () {
+    expectReading(const [
+      Offset(0, 70),
+      Offset(45, 0),
+      Offset(90, 70),
+      Offset(32, 70),
+    ], GlyphStroke.hot);
+    expectReading(const [
+      Offset(0, -50),
+      Offset(50, 0),
+      Offset(0, 50),
+      Offset(-50, 0),
+      Offset(-25, -25),
+    ], GlyphStroke.meltable);
+    expectReading(curve(0, 1.77 * math.pi), GlyphStroke.nearby);
+
+    // Place each sample midway between a circle and a diamond.
+    final rounded = <Offset>[];
+    for (var i = 0; i <= 32; i++) {
+      final p = Offset.fromDirection(i * math.pi / 16, 50);
+      final corner = p * (50 / (p.dx.abs() + p.dy.abs()));
+      rounded.add((p + corner) / 2);
+    }
+    expectReading(rounded, null);
+  });
+
+  test('rejects marks with competing readings', () {
+    // A diagonal wave could be either Give or Transfer.
+    expectReading(const [
+      Offset.zero,
+      Offset(9, 32),
+      Offset(51, 48),
+      Offset(90, 62),
+      Offset(100, 100),
+    ], null);
+    // Three peaks with a deep valley also trace a horizontal wave.
+    expectReading(const [
+      Offset(0, 22),
+      Offset(15, 2),
+      Offset(30, 40),
+      Offset(45, 1),
+      Offset(60, 22),
+      Offset(75, 1),
+      Offset(90, 22),
+    ], null);
+    // A rounded bracket could also be an arch.
+    expectReading(const [
+      Offset(0, 100),
+      Offset(2, 32),
+      Offset(16, 7),
+      Offset(50, 0),
+      Offset(84, 7),
+      Offset(98, 32),
+      Offset(100, 100),
+    ], null);
+  });
+
+  test('arrows can wobble but cannot point between compass directions', () {
+    const right = [
+      Offset.zero,
+      Offset(45, 14),
+      Offset(100, 0),
+      Offset(65, -35),
+      Offset(81, 0),
+      Offset(65, 35),
+    ];
+    expectReading(right, GlyphStroke.right);
+    for (var i = 0; i < 8; i++) {
+      final angle = (i + .5) * math.pi / 4;
+      expectReading([
+        for (final p in right)
+          Offset.fromDirection(p.direction + angle, p.distance),
+      ], null);
+    }
+  });
+
   for (final entry in transferAhead.entries) {
     test('freehand Transfer accepts ${entry.key} on a wide pad', () {
       for (final line in [entry.value, entry.value.reversed.toList()]) {
