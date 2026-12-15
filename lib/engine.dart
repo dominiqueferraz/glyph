@@ -255,6 +255,24 @@ class Rule {
   final Spell reach;
   final HeatAction action;
 
+  bool get aimedTransfer =>
+      action == HeatAction.transfer && reach.direction != null;
+
+  // Both ends must be within range of Pip, so the entire line can span
+  // twice that distance. Only positive steps follow the arrow.
+  int? _arrowDistance(ThermalCell from, ThermalCell to) {
+    final (dx, dy) = reach.direction!;
+    for (var n = 1; n <= 2 * range; n++) {
+      final col = from.column + n * dx;
+      if (from.row + n * dy == to.row &&
+          col < to.column + to.width &&
+          col + from.width > to.column) {
+        return n;
+      }
+    }
+    return null;
+  }
+
   static const transferRange = 3;
   int get range => action == HeatAction.transfer && reach != Spell.nearby
       ? transferRange
@@ -531,12 +549,16 @@ class HeatEngine {
     return _visible(tx, ty, cell);
   }
 
-  // Only the target is directional. The donor may be on any side of Pip.
+  // Sight and range are always measured from Pip, even for a transfer
+  // whose arrow runs between two cells on the same side of Pip.
   Iterable<ThermalCell> _sourcesInReach(Rule rule) =>
       _cells.where((cell) => _inSight(cell, rule.range));
 
-  ThermalCell? _nearestSource(Rule rule, List<ThermalCell> targets) {
-    ThermalCell? best;
+  ({ThermalCell donor, ThermalCell? aimed})? _nearestSource(
+    Rule rule,
+    List<ThermalCell> targets,
+  ) {
+    ({ThermalCell donor, ThermalCell? aimed})? best;
     var distance = double.infinity;
     var overlap = true;
     for (final cell in _sourcesInReach(rule)) {
@@ -544,6 +566,19 @@ class HeatEngine {
         continue;
       }
       if (targets.length == 1 && targets.first == cell) continue;
+      ThermalCell? aimed;
+      if (rule.aimedTransfer) {
+        var nearest = 2 * rule.range + 1;
+        for (final target in targets) {
+          if (cell == target) continue;
+          final steps = rule._arrowDistance(cell, target);
+          if (steps != null && steps < nearest) {
+            nearest = steps;
+            aimed = target;
+          }
+        }
+        if (aimed == null) continue;
+      }
       // Prefer a separate supply so a warming pool doesn't immediately
       // displace its own donor. Matching both roles is still legal.
       final alsoTarget = hasProperty(cell, rule.target);
@@ -551,7 +586,7 @@ class HeatEngine {
       final (tx, ty) = _face(cell);
       final d = _distanceSquared(tx, ty);
       if (alsoTarget != overlap || d < distance) {
-        best = cell;
+        best = (donor: cell, aimed: aimed);
         overlap = alsoTarget;
         distance = d;
       }
@@ -563,7 +598,7 @@ class HeatEngine {
   // A flooded passage is one obstruction made of independent squares.
   Iterable<ThermalCell> _within(Rule rule) sync* {
     if (rule.reach == Spell.empty) return;
-    if (rule.reach == Spell.nearby) {
+    if (rule.reach == Spell.nearby || rule.aimedTransfer) {
       yield* _cells.where((cell) => _inSight(cell, rule.range));
       return;
     }
@@ -607,7 +642,7 @@ class HeatEngine {
         continue;
       }
       matches.add(cell);
-      if (rule.reach != Spell.nearby) break;
+      if (rule.reach != Spell.nearby && !rule.aimedTransfer) break;
     }
     return matches;
   }
@@ -622,12 +657,19 @@ class HeatEngine {
     // changes to heat, material properties and the route ahead.
     for (final rule in program) {
       if (remaining == 0) break;
-      final targets = _matches(rule);
+      var targets = _matches(rule);
       if (targets.isEmpty) continue;
-      final source = rule.action == HeatAction.transfer
-          ? _nearestSource(rule, targets)
-          : null;
-      if (source != null) targets.remove(source);
+      ThermalCell? source;
+      if (rule.action == HeatAction.transfer) {
+        final pair = _nearestSource(rule, targets);
+        if (pair == null) continue;
+        source = pair.donor;
+        if (pair.aimed case final target?) {
+          targets = [target];
+        } else {
+          targets.remove(source);
+        }
+      }
       final budget = switch (rule.action) {
         HeatAction.give => remaining,
         HeatAction.take => capacity * quanta - remaining,

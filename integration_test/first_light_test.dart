@@ -328,7 +328,9 @@ void main() {
     expect(run.fuel.every((b) => b.passable), isTrue);
   });
 
-  testWidgets('Choose a compass arrow and cast three cells up', (tester) async {
+  testWidgets('Choose Up and transfer vertically from a visible lava cell', (
+    tester,
+  ) async {
     await tester.pumpWidget(const glyph.GlyphApp());
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
@@ -404,8 +406,10 @@ void main() {
     for (var i = 0; i < 400 && run.casts.isEmpty && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 25));
     }
-    expect(run.y.floor() - run.fuel[1].row, 3);
-    expect(run.casts.single.transfers.keys.single, same(run.fuel[1]));
+    final target = run.casts.single.transfers.keys.single;
+    expect(run.y.floor() - target.row, 3);
+    expect(target, same(run.fuel.first));
+    expect(target.column, run.casts.single.donor!.column);
     expect(run.casts.single.donor, same(run.sources.first));
     await tester.pump(const Duration(milliseconds: 55));
     await capture('up-cast');

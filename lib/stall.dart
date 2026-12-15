@@ -64,6 +64,7 @@ extension _Stalls on HeatEngine {
 
   // The two endpoints can lie on opposite sides of Pip.
   bool _canShareReach(ThermalCell target, ThermalCell source, Rule rule) {
+    if (rule.aimedTransfer) return rule._arrowDistance(source, target) != null;
     final span = 2 * rule.range;
     return (target.row - source.row).abs() <= span &&
         target.column <= source.column + source.width - 1 + span &&

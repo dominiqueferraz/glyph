@@ -18,7 +18,7 @@ Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between s
 
 In **Assemble**, pick an action on the right. The highlight moves to the next missing part. Tap any part on the left to change it or fill the glyph in another order. Check the finished preview and tap the check to save. **Give heat** (vertical wave) spends Pip’s heat. **Take heat** (V) draws available heat from the selected material until Pip is full. **Transfer heat** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell.
 
-**Ahead** follows Pip’s route to the next barrier. An **arrow** (↑ ↗ → ↘ ↓ ↙ ← ↖) stays fixed when Pip turns and selects the first visible match on its line. Draw the shaft to the tip, trace one wing, return to the tip and trace the other wing without lifting. You can also tap an arrow in **Assemble**.
+**Ahead** follows Pip’s route to the next barrier. An **arrow** (↑ ↗ → ↘ ↓ ↙ ← ↖) stays fixed when Pip turns. With **Give** and **Take**, it points from Pip to a neighbour. With **Transfer**, it points from the source to the target. For ↘, go down one cell for every cell to the right. Pip can stand off that line. Draw the shaft to the tip, trace one wing, return to the tip and trace the other wing without lifting. You can also tap an arrow in **Assemble**.
 
 Count the neighbouring cell as 1, even diagonally. Empty cells count. **Give** and **Take** reach that first cell. **Transfer** reaches up to 3 cells from Pip to the target and independently up to 3 cells from Pip to a visible source on any side. **Nearby** shares across visible matches in Pip’s 3×3 square for every action. Its source must also be in that square.
 

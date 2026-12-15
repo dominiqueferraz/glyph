@@ -118,6 +118,26 @@ void main() {
     expect(run.outcome, Outcome.escaped);
   });
 
+  test('down-right draws from both aligned lava cells in the Frozen Sill', () {
+    final run = Attempt(Level.frozenSill, [
+      melt,
+      transfer(Property.liquid, Spell.downRight),
+    ]);
+    final paths = <(int, int)>{};
+    while (run.outcome == null && run.step < 20 * HeatEngine.hz) {
+      run.advance();
+      if (run.step % HeatEngine.beat != 0) continue;
+      for (final cast in run.casts.where((c) => c.rule.aimedTransfer)) {
+        final from = cast.donor!, to = cast.transfers.keys.single;
+        expect(to.column - from.column, greaterThan(0));
+        expect(to.row - from.row, to.column - from.column);
+        paths.add((from.row, to.column));
+      }
+    }
+    expect(paths, {(5, 1), (4, 2)});
+    expect(run.outcome, Outcome.escaped);
+  });
+
   // Each entry records a required waypoint and an independent program.
   final routes = <Level, List<(int, int, List<Inscription>)>>{
     Level.frozenSill: [

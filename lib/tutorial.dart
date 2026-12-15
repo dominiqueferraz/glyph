@@ -182,8 +182,9 @@ extension GlyphLesson on Rule {
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
           'Ahead checks the adjacent barrier.',
+        Spell.ahead => 'Ahead · Both ends within 3 cells of Pip.',
         _ when action == HeatAction.transfer =>
-          '${reach.reachLabel} · Both ends within 3 cells of Pip.',
+          'From source to target · ${reach.reachLabel.toLowerCase()}.',
         _ => '${reach.reachLabel} checks the adjacent cell.',
       },
     );
@@ -303,6 +304,12 @@ extension RunLesson on Attempt {
       );
     }
     final rule = program.firstOrNull;
+    if (rule != null && rule.aimedTransfer) {
+      return (
+        title: 'Aim from source to target',
+        detail: 'Pip must see both within 3 cells.',
+      );
+    }
     if (rule?.action == HeatAction.transfer) {
       return (
         title: 'Waiting for a source and target',

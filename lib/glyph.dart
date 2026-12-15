@@ -509,7 +509,7 @@ class _EditorState extends State<Editor> {
           'Aim ${draft.reach!.reachLabel.toLowerCase()}',
           detail: switch (draft.action) {
             HeatAction.transfer =>
-              'First visible match. Both ends within 3 cells.',
+              'Point from source to target. Pip must see both.',
             null => 'The arrow stays fixed when Pip turns.',
             _ => 'Only the neighbouring cell counts.',
           },
@@ -831,10 +831,12 @@ class _EditorState extends State<Editor> {
       _Menu.preview => [
         Center(child: preview(136)),
         if (draft.reach?.direction != null)
-          const Text(
-            'Draw an arrow in one stroke. Return to the tip between wings.',
+          Text(
+            draft.action == HeatAction.transfer
+                ? 'Point from source to target. Keep both within 3 cells of Pip.'
+                : 'Draw an arrow in one stroke. Return to the tip between wings.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: basalt),
+            style: const TextStyle(fontSize: 13, color: basalt),
           ),
       ],
     };

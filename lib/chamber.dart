@@ -836,10 +836,15 @@ class _Effects extends CustomPainter {
       for (final b in cast.transfers.keys) {
         final power = _power(cast.transfers[b]!);
         final water = waters[b];
-        final end = contact(b);
+        // Arrow transfers join cell centres so a falling waterline cannot
+        // tilt the pulse away from the selected grid direction.
+        Offset endpoint(ThermalCell cell) => cast.rule.aimedTransfer
+            ? v.position(cell.column + cell.width / 2, cell.row + .5)
+            : contact(cell);
+        final end = endpoint(b);
         final progress = Curves.easeInOut.transform(phase);
         final donor = cast.donor;
-        final origin = donor == null ? pip : contact(donor);
+        final origin = donor == null ? pip : endpoint(donor);
         final line = Path()..moveTo(origin.dx, origin.dy);
         final Offset pulse;
         if (donor != null) {
@@ -852,7 +857,10 @@ class _Effects extends CustomPainter {
           );
           canvas.drawCircle(origin, 2, paint..color = paper);
         }
-        if (donor is HeatSource && water != null && a.level == Level.siphon) {
+        if (!cast.rule.aimedTransfer &&
+            donor is HeatSource &&
+            water != null &&
+            a.level == Level.siphon) {
           // Cross the rim above the entry cell, then follow the open gap
           // beneath the pillar to each actual recipient.
           final entry = v.position(

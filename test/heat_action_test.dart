@@ -80,6 +80,49 @@ void main() {
     }
 
     test(
+      '${direction.name} runs from donor to target even when Pip is off the line',
+      () {
+        final source = HeatSource(4 - dy, 4 + dx, supply: 12);
+        final nearer = HeatSource(4, 4, supply: 12);
+        final target = Body(
+          source.column + 2 * dx,
+          source.row + 2 * dy,
+          property: Property.meltable,
+          heatLimit: 16,
+        );
+        final rule = Rule(
+          Property.meltable,
+          direction,
+          action: HeatAction.transfer,
+          source: Property.hot,
+        );
+        final run = HeatEngine(
+          x: 4.5,
+          y: 4.5,
+          startingHeat: 12,
+          capacity: 24,
+          walls: List.generate(9, (_) => List.filled(9, false)),
+          exitLeft: 4,
+          exitRight: 5,
+          bodies: [target],
+          sources: [nearer, source],
+          program: [rule],
+        );
+        beat(run);
+        expect(run.casts.single.donor, same(source));
+        expect(run.casts.single.transfers, {target: 4 * quanta});
+        expect(nearer.supplied, 0);
+      },
+    );
+
+    test(
+      '${direction.name} rejects a target ahead of Pip when heat would flow backwards',
+      () {
+        expect(cast(HeatAction.transfer, 1, sourceDistance: -2).casts, isEmpty);
+      },
+    );
+
+    test(
       '${direction.name} counts the first neighbour as one for Give and Take',
       () {
         for (final action in [HeatAction.give, HeatAction.take]) {
