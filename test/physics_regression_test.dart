@@ -15,6 +15,10 @@ HeatEngine scene(
   walls: List.generate(4, (_) => List.filled(3, false)),
   exitLeft: 1,
   exitRight: 2,
+  sockets: {
+    for (final b in bodies)
+      if (b.initialRow == 0) (b.column, 0),
+  },
   bodies: bodies,
   program: rules,
 );
@@ -271,6 +275,7 @@ void main() {
       const [Rule(Property.liquid, Spell.nearby)],
       y: 1.5,
     );
+    run.walls[3][1] = true;
     beat(run);
     expect(pool.bedHeat, 4 * quanta);
     expect(pool.heat, 0);

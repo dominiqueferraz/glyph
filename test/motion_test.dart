@@ -1,0 +1,364 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/cavern.dart'
+    show CargoBead, ChamberView, Specimen, pipArt;
+import 'package:glyph/chamber.dart';
+import 'package:glyph/drawing_pad.dart';
+import 'package:glyph/glyph.dart';
+import 'package:glyph/inspection.dart';
+import 'package:glyph/room.dart';
+import 'package:glyph/settings.dart';
+import 'package:glyph/shaft.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp;
+
+import 'deepworks_test.dart' show advance, marks, run;
+import 'widget_test.dart' show cycleTo, screen;
+
+Future<ByteData> raster(
+  WidgetTester tester,
+  ui.PictureRecorder recorder,
+  int width,
+  int height,
+) async {
+  final picture = recorder.endRecording();
+  final data = await tester.runAsync(() async {
+    final image = await picture.toImage(width, height);
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes;
+  });
+  picture.dispose();
+  return data!;
+}
+
+void main() {
+  testWidgets('wick stays visually centred for every contact and water level', (
+    tester,
+  ) async {
+    const side = 80, width = 16 * side;
+    const moisture = [0.0, .25, 1.0];
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    for (final (row, wet) in moisture.indexed) {
+      for (var mask = 0; mask < 16; mask++) {
+        canvas.save();
+        canvas.translate(mask * side.toDouble(), row * side.toDouble());
+        Specimen(
+          'J',
+          fibres: mask,
+          moisture: wet,
+        ).paint(canvas, const Size.square(side * 1.0));
+        canvas.restore();
+      }
+    }
+    final data = await raster(tester, recorder, width, side * moisture.length);
+    for (final (row, wet) in moisture.indexed) {
+      for (var mask = 0; mask < 16; mask++) {
+        int pixel(int x, int y) =>
+            4 * ((row * side + y) * width + mask * side + x);
+        // The round centre must match its half-turn. Include the asymmetric
+        // fibres in the brightness balance of the whole tile.
+        double xSum = 0, ySum = 0, light = 0;
+        int difference = 0, samples = 0;
+        for (var y = 0; y < side; y++) {
+          for (var x = 0; x < side; x++) {
+            final dx = x + .5 - side / 2, dy = y + .5 - side / 2;
+            final p = pixel(x, y);
+            final opposite = pixel(side - 1 - x, side - 1 - y);
+            for (var i = 0; i < 3; i++) {
+              final value = data.getUint8(p + i);
+              light += value;
+              xSum += value * dx;
+              ySum += value * dy;
+              if (dx * dx + dy * dy < side * side * .30 * .30) {
+                difference += (value - data.getUint8(opposite + i)).abs();
+                samples++;
+              }
+            }
+          }
+        }
+        final reason = 'contacts $mask, moisture $wet';
+        expect(difference / samples, lessThan(1.5), reason: reason);
+        expect(
+          Offset(xSum, ySum).distance / light,
+          lessThan(.8),
+          reason: reason,
+        );
+      }
+    }
+  });
+
+  testWidgets('every assembled mark and saved ink fit a centred slot', (
+    tester,
+  ) async {
+    final icons = [
+      for (final action in <GlyphAction>[
+        ...HeatAction.values,
+        ...PhysicalAction.values,
+      ])
+        for (final source in [null, ...Property.heatTargets])
+          for (final target in [null, ...Property.heatTargets, Property.heavy])
+            for (final reach in [null, ...Spell.reaches])
+              (action: action, source: source, target: target, reach: reach),
+    ].where((p) => p.program != null).toList();
+    await tester.pumpWidget(
+      Wrap(
+        textDirection: TextDirection.ltr,
+        children: [for (final p in icons) Mark(p.program!, parts: p)],
+      ),
+    );
+    final sample = [
+      InkStroke(const [Offset(2, 3), Offset(8, 15), Offset(18, 3)]),
+    ];
+    final painters = [
+      for (final p in tester.widgetList<CustomPaint>(find.byType(CustomPaint)))
+        p.painter!,
+      Handwriting.slot(sample, 0),
+      Handwriting.editor(sample),
+    ];
+    expect(painters.length, icons.length + 2);
+    // Render one atlas with padding so overspill is measured too.
+    const stride = 48, width = stride * 16;
+    final height = stride * (painters.length / 16).ceil();
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    for (final (i, painter) in painters.indexed) {
+      canvas.save();
+      canvas.translate((i % 16) * stride + 4.0, (i ~/ 16) * stride + 4.0);
+      painter.paint(canvas, const Size.square(40));
+      canvas.restore();
+    }
+    final data = await raster(tester, recorder, width, height);
+    for (var i = 0; i < painters.length; i++) {
+      Rect? bounds;
+      for (var y = 0; y < stride; y++) {
+        for (var x = 0; x < stride; x++) {
+          final pixel = (i ~/ 16 * stride + y) * width + i % 16 * stride + x;
+          if (data.getUint8(pixel * 4 + 3) < 64) continue;
+          final dot = Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1);
+          bounds = bounds?.expandToInclude(dot) ?? dot;
+        }
+      }
+      final reason = icons.elementAtOrNull(i)?.toString() ?? 'handwriting';
+      expect(bounds, isNotNull, reason: reason);
+      expect(
+        bounds!.intersect(const Rect.fromLTWH(4, 4, 40, 40)),
+        bounds,
+        reason: reason,
+      );
+      expect(
+        (bounds.center - const Offset(24, 24)).distance,
+        lessThanOrEqualTo(1.5),
+        reason: reason,
+      );
+    }
+  });
+
+  for (final (level, code) in [
+    (Level.kindling, 'B'),
+    (Level.spillway, 'Cz 2 D'),
+    (Level.narrowLanding, 'Cd Pl 1 D'),
+  ]) {
+    testWidgets('${level.title} keeps slot ink centred while editing', (
+      tester,
+    ) async {
+      screen(tester, const Size(320, 568));
+      final attempt = Attempt(level, marks(code));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            initial: attempt,
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final (i, glyph) in attempt.marks.indexed) {
+        final slot = find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}'));
+        final centre = tester.getCenter(slot);
+        final mark = find.descendant(of: slot, matching: find.byType(Mark));
+        expect(tester.getCenter(mark), centre, reason: glyph.label);
+        if (glyph.isEmpty) continue;
+        await tester.tap(slot);
+        await tester.pumpAndSettle();
+        final preview = find.descendant(
+          of: find.bySemanticsLabel('Close glyph editor'),
+          matching: find.byType(Mark),
+        );
+        expect(tester.getCenter(preview), centre, reason: glyph.label);
+        await tester.tap(find.byTooltip('Cancel changes'));
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
+  testWidgets('chamber icons follow their cells at rest and between steps', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 620));
+    Future<void> check(Attempt a, double blend) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Chamber(
+            attempt: a,
+            frame: 0,
+            blend: blend,
+            finishing: false,
+            showLines: false,
+            onSelect: (_) {},
+          ),
+        ),
+      );
+      final board = tester.getRect(find.byType(Chamber));
+      final view = ChamberView(board.size, a.grid);
+      for (final cell in <ThermalCell>[...a.sources, ...a.bodies]) {
+        final name = nameOf(a, cell);
+        final expected =
+            board.topLeft +
+            view.position(cell.leftAt(blend) + .5, cell.topAt(blend) + .5);
+        final icon = find.bySemanticsLabel(name);
+        expect(icon, findsOneWidget, reason: '${a.level.title} / $name');
+        expect(
+          (tester.getCenter(icon) - expected).distance,
+          lessThan(.01),
+          reason: '${a.level.title} / $name',
+        );
+      }
+    }
+
+    for (final level in Level.values) {
+      await check(Attempt(level), 1);
+    }
+    final falling = Attempt(Level.narrowLanding, marks('Cd Pl 1 D'));
+    advance(falling, 2);
+    expect(falling.bodies.any((b) => b.falling), isTrue);
+    final moving = Attempt(Level.corkLift, marks('Pr'));
+    advance(moving, 1);
+    moving.advance();
+    for (final blend in [0.0, .5, 1.0]) {
+      await check(falling, blend);
+      await check(moving, blend);
+    }
+  });
+
+  test('motion and moisture interpolate without changing gameplay', () {
+    final a = Attempt(Level.plug, marks('Cu 2'));
+    final braid = a.bodies.singleWhere((b) => b.swelling > 0);
+    advance(a, 1);
+    expect(braid.boundWater, .25);
+    expect(braid.quantityAt(24), .5);
+    expect(braid.quantityAt(36), .375);
+    expect(braid.quantityAt(48), .25);
+
+    final c = Attempt(Level.corkLift, marks('Pr'));
+    advance(c, 1);
+    final cork = c.bodies.firstWhere((b) => b.free);
+    final left = cork.left;
+    c.advance();
+    expect(cork.left, isNot(left));
+    expect(cork.leftAt(.5), closeTo((left + cork.left) / 2, 1e-9));
+
+    final b = Attempt(Level.counterweight, marks('Cr Pl 2 Ll D Bc'));
+    advance(b, 3);
+    final drop = b.released.single;
+    final x = drop.x, y = drop.y;
+    b.advance();
+    expect(drop.y, isNot(y));
+    for (final blend in [0.0, .25, .5, .75, 1.0]) {
+      expect(drop.yAt(blend), closeTo(y + (drop.y - y) * blend, 1e-9));
+      expect(drop.xAt(blend), closeTo(x + (drop.x - x) * blend, 1e-9));
+    }
+  });
+
+  testWidgets('a pool above Pip does not displace or shrink the flame', (
+    tester,
+  ) async {
+    final a = Attempt(Level.siphon);
+    final pool = a.waters.first;
+    a.x = pool.column + .5;
+    a.y = pool.row + 1.5;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Chamber(
+          attempt: a,
+          frame: 0,
+          blend: 1,
+          finishing: false,
+          showLines: false,
+          onSelect: (_) {},
+        ),
+      ),
+    );
+    final view = ChamberView(tester.getSize(find.byType(Chamber)), a.grid);
+    final pip = find.image(const AssetImage(pipArt));
+    expect(tester.getSize(pip).width, closeTo(view.cell, .01));
+    expect(
+      (tester.getCenter(pip) - view.position(a.x, a.y)).distance,
+      lessThan(.01),
+    );
+  });
+
+  for (final speed in Speed.values) {
+    testWidgets(
+      'stable slots and identical Conservatory escape at ${speed.label}',
+      (tester) async {
+        screen(tester, const Size(390, 844));
+        const program = 'Cu Pl 2 D';
+        final a = Attempt(Level.conservatory, marks(program));
+        final reference = run(Level.conservatory, program);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Room(initial: a, settings: GameSettings(), onAttempt: (_) {}),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await cycleTo(tester, speed);
+        List<Rect> slots() => [
+          for (var i = 1; i <= 6; i++)
+            tester.getRect(
+              find.descendant(
+                of: find.bySemanticsLabel(RegExp('Edit glyph $i')),
+                matching: find.byType(Mark),
+              ),
+            ),
+        ];
+        final idle = slots();
+        await tester.tap(find.byTooltip('Release Pip'));
+        await tester.pump();
+        await tester.pump(Duration(microseconds: 840000 ~/ speed.quarters));
+        expect(a.interactions, isNotEmpty);
+        expect(slots(), idle);
+        final flame = tester.getRect(find.image(const AssetImage(pipArt)));
+        final bead = tester.getRect(find.byType(CargoBead));
+        expect(bead.center.dx, closeTo(flame.center.dx, .01));
+        expect(bead.top, greaterThanOrEqualTo(flame.top + .74 * flame.height));
+        expect(bead.bottom, lessThanOrEqualTo(flame.bottom + .01));
+        double blend() => tester.widget<Chamber>(find.byType(Chamber)).blend;
+        final fraction = blend();
+        expect(fraction, inExclusiveRange(0, 1));
+        await tester.tap(find.byTooltip('Pause'));
+        await tester.pumpAndSettle();
+        expect(blend(), fraction);
+        await tester.tap(find.byTooltip('Resume'));
+        await tester.pump();
+        expect(blend(), fraction);
+        for (var i = 0; i < 160 && a.outcome == null; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        expect(a.outcome, Outcome.escaped);
+        expect(a.escapedThrough, reference.escapedThrough);
+        expect(a.step, reference.step);
+        expect(a.remaining, reference.remaining);
+        expect(a.cargo?.mass, reference.cargo?.mass);
+        expect(a.waters.map((b) => b.gap), reference.waters.map((b) => b.gap));
+        await tester.pumpAndSettle();
+      },
+    );
+  }
+}

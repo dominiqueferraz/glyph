@@ -14,9 +14,9 @@ HeatEngine shaft(List<HeatSource> lava, {List<Body> bodies = const []}) =>
       ],
       exitLeft: 3,
       exitRight: 4,
+      sockets: {for (final b in bodies) (b.column, b.row)},
       bodies: bodies,
       sources: lava,
-      checkSupports: true,
       program: const [],
     );
 
@@ -148,7 +148,8 @@ void main() {
       y: 1.82,
       startingHeat: 10,
       capacity: 10,
-      walls: List.generate(7, (_) => List.filled(4, false)),
+      walls: List.generate(7, (y) => [y == 0, false, false, false]),
+      sockets: const {(1, 0)},
       exitLeft: 1,
       exitRight: 2,
       bodies: [pane],

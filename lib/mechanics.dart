@@ -3,25 +3,43 @@ part of 'engine.dart';
 /// Moving quantity, measured in units of mass, cell volume and heat quanta.
 /// Once released it remains a physical part of the room.
 class Load {
-  Load(this.property, this.mass, this.volume, this.heat);
+  Load(
+    this.property,
+    this.mass,
+    this.volume,
+    this.heat, {
+    bool divisible = false,
+  }) : divisible = divisible || property == Property.liquid;
+  final bool divisible;
   final Property property;
   double mass, volume;
   int heat;
   double x = 0, y = 0, vx = 0, vy = 0;
+  double? _previousX, _previousY;
+  double xAt(double blend) => x + ((_previousX ?? x) - x) * (1 - blend);
+  double yAt(double blend) => y + ((_previousY ?? y) - y) * (1 - blend);
   bool settled = false;
   double get radius => math.sqrt(volume) * .38;
-  Object get state => (property, mass, volume, heat, x, y, vx, vy, settled);
+  Object get state =>
+      (property, divisible, mass, volume, heat, x, y, vx, vy, settled);
 }
 
 /// Matter shares a single weight and volume budget. Keep the constituents
 /// separate so releasing a mixed load preserves both matter and heat.
 class Cargo {
-  final _parts = <Property, Load>{};
-  Iterable<Load> get loads => _parts.values;
+  final _parts = <Load>[];
+  Iterable<Load> get loads => _parts;
   double get mass => loads.fold(0.0, (sum, l) => sum + l.mass);
   double get volume => loads.fold(0.0, (sum, l) => sum + l.volume);
-  void _add(Property kind, double m, double v, int heat) {
-    final load = _parts.putIfAbsent(kind, () => Load(kind, 0, 0, 0));
+  void _add(Property kind, double m, double v, int heat, bool divisible) {
+    // Merge scoops, but keep each whole solid intact through Drop.
+    final load = divisible
+        ? _parts.where((l) => l.divisible && l.property == kind).firstOrNull
+        : null;
+    if (load == null) {
+      _parts.add(Load(kind, m, v, heat, divisible: divisible));
+      return;
+    }
     load.mass += m;
     load.volume += v;
     load.heat += heat;
@@ -132,9 +150,9 @@ extension Mechanics on HeatEngine {
         loose.vx -= ix / loose.mass;
         loose.vy -= iy / loose.mass;
         loose.settled = false;
-      } else if (piece != null && piece.free) {
-        piece.drift -= ix / piece.mass;
-        piece._fallSpeed -= iy / piece.mass;
+      } else if (piece != null && !attached(piece)) {
+        piece.drift -= ix / piece.movingMass;
+        piece._fallSpeed -= iy / piece.movingMass;
       }
       _inertial = true;
       interactions[rule] = (tx, ty);
@@ -163,45 +181,61 @@ extension Mechanics on HeatEngine {
       double v,
       int heat,
       double dx,
-      double dy,
-    ) {
+      double dy, {
+      bool divisible = true,
+    }) {
       final before = 1 + carriedMass;
       vx = (vx * before + dx * m) / (before + m);
       velocity = (velocity * before + dy * m) / (before + m);
-      (cargo ??= Cargo())._add(kind, m, v, heat);
+      (cargo ??= Cargo())._add(kind, m, v, heat, divisible);
     }
 
     for (final l in released) {
       if (l.x.floor() != col || l.y.floor() != row) {
         continue;
       }
-      if (l.mass > weight || l.volume > capacityVolume - (held?.volume ?? 0)) {
+      final fraction = l.divisible
+          ? math.min(1.0, math.min(room / l.volume, weight / l.mass))
+          : 1.0;
+      if (!l.divisible &&
+          (l.mass > weight ||
+              l.volume > capacityVolume - (held?.volume ?? 0))) {
         continue;
       }
-      store(l.property, l.mass, l.volume, l.heat, l.vx, l.vy);
-      released.remove(l);
+      final m = l.mass * fraction, v = l.volume * fraction;
+      final heat = (l.heat * fraction).round();
+      store(l.property, m, v, heat, l.vx, l.vy, divisible: l.divisible);
+      if (fraction == 1) {
+        released.remove(l);
+      } else {
+        l.mass -= m;
+        l.volume -= v;
+        l.heat -= heat;
+      }
       return true;
     }
     for (final b in at) {
       final liquid = b.property == Property.liquid;
-      if (!liquid && !b.divisible && !b.free && b.boundWater <= 0) continue;
+      if (!liquid && b.boundWater <= 0 && (attached(b) || b.mass <= 0)) {
+        continue;
+      }
       final kind = liquid || b.boundWater > 0 ? Property.liquid : b.property;
       if (kind == Property.liquid) {
         final amount = math.min(room, weight);
         if (liquid) {
           final available = b.latentCapacity - b.missing;
-          final units = math.min(available, (amount / b.volumeFor(1)).floor());
+          final units = math.min(available, b._unitsWithin(amount));
           if (units <= 0) continue;
           final mass = b.volumeFor(units);
           final heat = (b.heat * units / available).round();
           b.received -= heat;
           b.missing += units;
           _levelPool(b);
-          store(kind, mass, mass, heat, 0, 0);
+          store(kind, mass, mass, heat, b.drift, b._fallSpeed);
         } else {
           final mass = math.min(b.boundWater, amount);
           b.boundWater -= mass;
-          store(kind, mass, mass, 0, 0, 0);
+          store(kind, mass, mass, 0, b.drift, b._fallSpeed);
         }
         return true;
       }
@@ -213,7 +247,7 @@ extension Mechanics on HeatEngine {
         continue;
       }
       final heat = (b.heat * v / b.bulk).round();
-      store(kind, m, v, heat, b.drift, b._fallSpeed);
+      store(kind, m, v, heat, b.drift, b._fallSpeed, divisible: b.divisible);
       b.received -= heat;
       b.mass -= m;
       b.bulk -= v;
@@ -224,9 +258,8 @@ extension Mechanics on HeatEngine {
 
   // Integrate loose squares against the same solid faces used by Pip.
   void _translate(Body b) {
-    if (!b.solid) return;
     final dt = 1 / HeatEngine.hz;
-    final oldX = b.column, oldY = b.row;
+    final width = b.faceWidth, height = b.heightFor(b.boundWater);
     var floor = walls.length.toDouble(),
         roof = 0.0,
         left = 0.0,
@@ -234,12 +267,12 @@ extension Mechanics on HeatEngine {
     double buoyancy = 0;
     void limit(double x0, double y0, double x1, double y1) {
       const eps = 1e-7;
-      if (b.left + 1 > x0 + eps && b.left < x1 - eps) {
-        if (b.bottom <= y0 + eps) floor = math.min(floor, y0);
+      if (b.left + width > x0 + eps && b.left < x1 - eps) {
+        if (b.faceBottom <= y0 + eps) floor = math.min(floor, y0);
         if (b.faceTop >= y1 - eps) roof = math.max(roof, y1 - b.gap);
       }
-      if (b.bottom > y0 + eps && b.faceTop < y1 - eps) {
-        if (b.left + 1 <= x0 + eps) right = math.min(right, x0);
+      if (b.faceBottom > y0 + eps && b.faceTop < y1 - eps) {
+        if (b.left + width <= x0 + eps) right = math.min(right, x0);
         if (b.left >= x1 - eps) left = math.max(left, x1);
       }
     }
@@ -260,15 +293,21 @@ extension Mechanics on HeatEngine {
     for (final other in bodies) {
       if (b == other) continue;
       if (other.solid && other.faceBottom > other.faceTop) {
-        limit(other.left, other.faceTop, other.left + 1, other.faceBottom);
+        limit(
+          other.left,
+          other.faceTop,
+          other.left + other.faceWidth,
+          other.faceBottom,
+        );
       }
       if (other.property == Property.liquid && other.inPlace) {
-        final width =
-            math.min(other.left + 1, b.left + 1) - math.max(other.left, b.left);
-        if (width > 0) {
+        final overlap =
+            math.min(other.left + other.width, b.left + width) -
+            math.max(other.left, b.left);
+        if (overlap > 0) {
           buoyancy +=
-              width *
-              (math.min(b.bottom, other.bottom) -
+              overlap *
+              (math.min(b.faceBottom, other.bottom) -
                       math.max(b.faceTop, other.faceTop))
                   .clamp(0, 1);
         }
@@ -282,34 +321,38 @@ extension Mechanics on HeatEngine {
         y + HeatEngine.radius,
       );
     }
-    b._fallSpeed += (1 - buoyancy / b.mass) * Flow.gravity * dt;
+    b._fallSpeed = Gravity.fall(
+      b._fallSpeed,
+      displaced: buoyancy,
+      mass: b.movingMass,
+    );
     if (buoyancy > 0) {
       b._fallSpeed *= 1 - 6 * dt;
-      if ((buoyancy - b.mass).abs() < 1e-6 && b._fallSpeed.abs() < 1e-6) {
+      if ((buoyancy - b.movingMass).abs() < 1e-6 && b._fallSpeed.abs() < 1e-6) {
         b._fallSpeed = 0;
       }
     }
     final ny = (b.top + b._fallSpeed * dt).clamp(
       roof,
-      math.max(roof, floor - 1),
+      math.max(roof, floor - height),
     );
-    if (ny == floor - 1 || ny == roof) b._fallSpeed = 0;
-    final nx = (b.left + b.drift * dt).clamp(left, math.max(left, right - 1));
-    if (nx == left || nx == right - 1) b.drift = 0;
+    if (ny == floor - height || ny == roof) b._fallSpeed = 0;
+    final nx = (b.left + b.drift * dt).clamp(
+      left,
+      math.max(left, right - width),
+    );
+    if (nx == left || nx == right - width) b.drift = 0;
     final friction = slip[(b.column, b.row + 1)] ?? 1;
     final loss =
         dt *
         (buoyancy > 0
             ? .7
-            : ny == floor - 1
+            : ny == floor - height
             ? friction * .24
             : 0.0);
     b.drift = b.drift.sign * math.max(0, b.drift.abs() - loss);
     b.offset = nx.toDouble() - b.initialColumn;
     b._drop = ny.toDouble() - b.initialRow;
-    if (oldX != b.column || oldY != b.row) {
-      _replan();
-    }
   }
 
   void _drainPores() {
@@ -324,21 +367,22 @@ extension Mechanics on HeatEngine {
       b.boundWater -= amount;
       released.add(
         Load(Property.liquid, amount, amount, 0)
-          ..x = b.column + .5
+          ..x = b.left + .5
+          ..vx = b.drift
+          ..vy = b._fallSpeed
           ..y = b.bottom + math.sqrt(amount) * .38,
       );
     }
   }
 
   void _transport() {
-    for (final b in _mobile) {
-      _translate(b);
-    }
     for (final l in released.toList()) {
+      l._previousX = l.x;
+      l._previousY = l.y;
       // Recheck the support even for a resting load. Its floor can move,
       // retract or melt between steps.
       l.settled = false;
-      l.vy = math.min(Flow.terminalSpeed, l.vy + Flow.gravity / HeatEngine.hz);
+      l.vy = Gravity.fall(l.vy);
       final r = l.radius;
       final next = l.x + l.vx / HeatEngine.hz;
       if (_sealed((next + r * l.vx.sign).floor(), l.y.floor())) {
@@ -361,10 +405,10 @@ extension Mechanics on HeatEngine {
                         ny + r >= b.faceTop),
           )
           .firstOrNull;
-      if (contact != null && l.property == Property.liquid) {
+      if (contact != null && l.vy >= 0 && l.property == Property.liquid) {
         if (contact.property == Property.liquid && ny + r >= contact.faceTop) {
           final units = math.min(
-            (l.volume / contact.volumeFor(1)).round(),
+            contact._unitsWithin(l.volume),
             math.max(0, contact.missing + contact.vaporised - contact.returned),
           );
           if (units > 0) {
@@ -398,7 +442,9 @@ extension Mechanics on HeatEngine {
         }
       }
       if (contact != null &&
+          l.vy >= 0 &&
           contact.divisible &&
+          l.divisible &&
           contact.property == l.property &&
           ny + r >= contact.faceTop) {
         final v = math.min(l.volume, 1 - contact.bulk);
@@ -419,11 +465,17 @@ extension Mechanics on HeatEngine {
           }
         }
       }
-      if (_sealed(col, row) && (contact == null || ny + r >= contact.faceTop)) {
+      if (_sealed(col, row) &&
+          (contact == null ||
+              (l.vy >= 0
+                  ? ny + r >= contact.faceTop
+                  : ny - r <= contact.faceBottom))) {
         if (l.vy > 0) {
           l.y = (contact?.faceTop ?? row.toDouble()) - r;
           l.settled = true;
           l.vx = 0;
+        } else if (l.vy < 0) {
+          l.y = (contact?.faceBottom ?? row + 1.0) + r;
         }
         l.vy = 0;
       } else {

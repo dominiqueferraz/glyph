@@ -465,11 +465,17 @@ void main() {
   });
 
   test('Transfer requires a different lava cell and Give can refill lava', () {
+    // Reuse the same store on a rock shelf throughout the three casts.
+    void support(HeatEngine a) {
+      a.walls[3][1] = a.walls[3][2] = true;
+    }
+
     final local = HeatSource(1, 2, supply: 30)..supplied = quanta;
     final run = scene(
       [moveHot, const Rule(Property.hot, Spell.nearby)],
       lava: [local],
     );
+    support(run);
     beat(run);
     expect(run.casts.single.rule.action, HeatAction.give);
     expect(run.casts.single.transfers, {local: quanta});
@@ -479,11 +485,13 @@ void main() {
     local.supplied = 3 * quanta;
     final remote = HeatSource(3, 4, supply: 8);
     final blocked = scene([moveHot], lava: [local, remote]);
+    support(blocked);
     beat(blocked);
     expect(blocked.casts, isEmpty);
     expect(remote.supplied, 0);
     final near = HeatSource(2, 2, supply: 8);
     final transfer = scene([moveHot], lava: [local, remote, near]);
+    support(transfer);
     beat(transfer);
     expect(transfer.casts.single.donor, near);
     expect(transfer.casts.single.transfers, {local: 3 * quanta});

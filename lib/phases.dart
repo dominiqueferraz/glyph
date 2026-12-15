@@ -129,12 +129,12 @@ class Condensate {
 /// It remains in the scene through falling, contact, drainage and settling.
 class Flow {
   Flow(this.parent, {this.releasedAt = 0})
-    : x = parent.column + .5,
-      y = parent.top + .5;
-  static const gravity = 4.0, terminalSpeed = 3.0;
+    : x = parent.left + .5,
+      y = parent.top + .5,
+      speed = parent._fallSpeed;
   final Body parent;
   final double x;
-  double y, speed = 0, liquid = .4, drain = 0;
+  double y, speed, liquid = .4, drain = 0;
   late double previousY = y;
   final int releasedAt;
   int? caughtAt, settledAt, submergedAt;
@@ -405,7 +405,7 @@ extension _Phases on HeatEngine {
       final i = (body.received - latent) ~/ quanta;
       final column = openings[i % openings.length];
       final px = column + .14 + .72 * ((i * 37) % 53) / 53;
-      final py = body.row + body.gap;
+      final py = body.faceTop;
       mist.add(
         Condensate(
           body,
@@ -512,10 +512,10 @@ extension _Phases on HeatEngine {
             p.phase = Phase.falling;
           }
         case Phase.falling:
-          p.vy += 4 * dt;
+          p.vy = Gravity.fall(p.vy);
           p.y += p.vy * dt;
           final body = p.parent;
-          if (p.y >= body.row + body.gap) {
+          if (p.y >= body.faceTop) {
             final key = (body, p.x);
             final (mass, momentum) = landings[key] ?? (0, 0.0);
             landings[key] = (mass + p.latent, momentum + p.latent * p.vy);
@@ -558,7 +558,7 @@ extension _Phases on HeatEngine {
       for (final drop in f.rivulets) {
         drop.previousY = drop.y;
         final wet = _immersed(drop.x, drop.y, drop.radius);
-        drop.vy = math.min(wet ? 1.65 : 3.6, drop.vy + 5 * dt);
+        drop.vy = Gravity.fall(drop.vy, limit: wet ? 1.65 : 3.6);
         final next = drop.y + drop.vy * dt;
         drop.y = _aboveFloor(drop.x, next, drop.radius);
         drop.submergedAt ??= _splash(drop.x, drop.y, drop.radius, drop.vy);
@@ -612,8 +612,8 @@ extension _Phases on HeatEngine {
       }
       final limit = !f.caught && _immersed(f.x, f.y, f.halfHeight)
           ? 1.45
-          : Flow.terminalSpeed;
-      f.speed = math.min(limit, f.speed + Flow.gravity * dt);
+          : Gravity.terminalSpeed;
+      f.speed = Gravity.fall(f.speed, limit: limit);
       f.y += f.speed * dt;
       final base = f.y + f.halfHeight;
       if (pipPresent &&

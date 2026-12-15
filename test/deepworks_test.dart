@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'thaw_test.dart' show totals;
+
 // Each word denotes one editor slot. Uppercase gives the operation,
 // lowercase selects a reach, and a digit is a fixed Wait.
 Inscription glyph(String code) {
@@ -57,6 +59,26 @@ Attempt run(Level level, String program) {
   return a;
 }
 
+// Check the ledger at every beat and on the exit step. A coating of
+// molten glass adds inertia but does not occupy the cargo compartment.
+Attempt checkedRun(Level level, String program) {
+  final a = Attempt(level, marks(program));
+  final (energy, mass) = totals(a);
+  for (var i = 0; i < 200 && a.outcome == null; i++) {
+    advance(a, 1);
+    final reason = '$program at step ${a.step}';
+    final now = totals(a);
+    expect(now.$1, closeTo(energy, 1e-7), reason: 'heat $reason');
+    expect(now.$2, closeTo(mass, 1e-7), reason: 'mass $reason');
+    expect(a.cargo?.mass ?? 0, lessThanOrEqualTo(.5 + 1e-9), reason: reason);
+    expect(a.cargo?.volume ?? 0, lessThanOrEqualTo(.5 + 1e-9), reason: reason);
+    for (final b in a.bodies.where((b) => b.poreCapacity > 0)) {
+      expect(b.boundWater, inInclusiveRange(0, b.poreCapacity), reason: reason);
+    }
+  }
+  return a;
+}
+
 // No exits or flight target. Measure the change on the exact cast step.
 HeatEngine bench(List<Body> pieces, String code, {bool wall = false}) {
   final a = HeatEngine(
@@ -86,6 +108,29 @@ Body block(double mass, {double bulk = 1}) => Body(
   mass: mass,
   bulk: bulk,
 );
+
+const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
+const routes = {
+  Level.corkLift: {'Pr': north, 'Pl Pr': north},
+  Level.interval: {'Pl 2': west, 'P': west},
+  Level.kickoff: {'Pr 3': east, 'B Pl': east},
+  Level.drawbridge: {'Lc': east, 'Lc 3': east},
+  Level.elbow: {'Md 3 Lu': south, 'Bx': south},
+  Level.lastGrain: {'Cl': west, 'Bx': west},
+  Level.drySpan: {'Lr 2 Mx': south, 'B': south},
+  Level.spillway: {'Cz 2 D': south, 'Cz 2 Lr D': south},
+  Level.counterweight: {'Cr Pl 2 Ll D Bc': east, 'Cr Be': north},
+  Level.undercroft: {'Mx 2 Lu': west, 'Pl 3 Mx': south},
+  Level.rainRoom: {'Cz 2 D': south, 'Br': east},
+  Level.skatingHall: {'Cx Pl 2 D': west, 'Pr 2 Lr B': north},
+  Level.copperTree: {'Mc': east, 'Mx 2 P': south},
+  Level.cathedral: {
+    'Mu': north,
+    'Bl Cl': west,
+    'Mx 2 Lu': east,
+    'Cz 2 D': south,
+  },
+};
 
 void main() {
   test('the complete delivery carries one portion to the pit and escapes', () {
@@ -183,6 +228,96 @@ void main() {
     );
   });
 
+  test('a dropped double scoop still takes two pickups and retains heat and momentum', () {
+    for (final kind in [Property.liquid, Property.loose]) {
+      final a = bench([], '1 Cr');
+      final load = Load(kind, .5, .5, 1201, divisible: true)
+        ..x = 3.3
+        ..y = 2.1
+        ..vx = .6;
+      a.released.add(load);
+      advance(a, 1);
+      expect(a.released.single, same(load));
+      expect(load.volume, .25);
+      expect(load.mass, .25);
+      final picked = a.cargo!.loads.single;
+      expect(picked.volume, .25);
+      expect(picked.mass, .25);
+      expect(picked.heat + load.heat, 1201);
+      expect(a.vx * 1.25 + load.mass * load.vx, closeTo(.3, 1e-9));
+    }
+  });
+
+  test('a released solid must fit whole and cannot merge with grains', () {
+    final a = bench([block(.4, bulk: .4)], 'Cr D Cx');
+    expect(a.cargo!.loads.single.volume, .4);
+    expect(a.released, isEmpty);
+  });
+
+  test('Pip prefers clear detours, then the shortest open route', () {
+    const near = (x: 0, y: 2, dx: -1, dy: 0);
+    const far = (x: 7, y: 2, dx: 1, dy: 0);
+    for (final obstructed in [false, true]) {
+      final a = HeatEngine(
+        x: 2.5,
+        y: 2.5,
+        startingHeat: 12,
+        capacity: 12,
+        walls: List.generate(5, (row) => List.filled(8, row != 2)),
+        exitLeft: 0,
+        exitRight: 0,
+        bodies: [
+          if (obstructed)
+            Body(1, 2, property: Property.loose, heatLimit: 12, mass: 2),
+        ],
+        program: const [],
+        outlets: const [far, near],
+      );
+      advance(a, 100);
+      expect(a.escapedThrough, obstructed ? far : near);
+    }
+  });
+
+  test('a wick never rounds a partial space up past its capacity', () {
+    final pool = Body(
+      2,
+      2,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+    );
+    final unit = pool.volumeFor(1);
+    final wick = Body(
+      3,
+      2,
+      property: Property.porous,
+      heatLimit: 12,
+      poreCapacity: .25,
+      boundWater: .25 - 1.75 * unit,
+    );
+    final before = wick.boundWater;
+    bench([pool, wick], '');
+    expect(pool.missing, 1);
+    expect(wick.boundWater, closeTo(before + unit, 1e-12));
+    expect(wick.boundWater, lessThanOrEqualTo(wick.poreCapacity));
+  });
+
+  test('the last fold clears only when no whole water quantum fits', () {
+    final rush = Body(
+      3,
+      2,
+      property: Property.porous,
+      heatLimit: 12,
+      poreCapacity: .25,
+      contraction: 4,
+    );
+    rush.boundWater = .25 - 2 / Body.waterLatent;
+    expect(rush.faceBottom, greaterThan(rush.top));
+    rush.boundWater = .25 - .4 / Body.waterLatent;
+    expect(rush.faceBottom, rush.top);
+    expect(rush.boundWater, lessThan(rush.poreCapacity));
+  });
+
   test('sand, cargo and released quantities conserve mass', () {
     final a = Attempt(Level.counterweight, marks('Cr Pl 2 Ll D Bc'));
     final pile = a.bodies.singleWhere((b) => b.divisible);
@@ -198,30 +333,8 @@ void main() {
     }
   });
 
-  const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
-  const routes = {
-    Level.corkLift: {'Pr': north, 'Pl Pr': north},
-    Level.interval: {'Pl 2': west, 'P': west},
-    Level.kickoff: {'Pr 3': east, 'B Pl': east},
-    Level.drawbridge: {'Lc': east, 'Lc 3': east},
-    Level.elbow: {'Md 3 Lu': south, 'Bx': south},
-    Level.lastGrain: {'Cl': west, 'Bx': west},
-    Level.drySpan: {'Lr 2 Mx': south, 'B': south},
-    Level.spillway: {'Cz 2 D': south, 'Cz 2 Lr D': south},
-    Level.counterweight: {'Cr Pl 2 Ll D Bc': east, 'Cr Be': north},
-    Level.undercroft: {'Mx 2 Lu': west, 'Pl 3 Mx': south},
-    Level.rainRoom: {'Cz 2 D': south, 'Br': east},
-    Level.skatingHall: {'Cx Pl 2 D': west, 'Pr 2 Lr B': north},
-    Level.copperTree: {'Mc': east, 'Mx 2 P': south},
-    Level.cathedral: {
-      'Mu': north,
-      'Bl Cl': west,
-      'Mx 2 Lu': east,
-      'Cz 2 D': south,
-    },
-  };
   test('every Deepworks level has a verified route', () {
-    expect(routes.keys, orderedEquals(Level.values.skip(14)));
+    expect(routes.keys, orderedEquals(Level.values.skip(14).take(14)));
   });
   for (final entry in routes.entries) {
     final level = entry.key;
@@ -238,7 +351,7 @@ void main() {
           unorderedEquals(entry.value.values.toSet()),
         );
         for (final route in entry.value.entries) {
-          final a = run(level, route.key);
+          final a = checkedRun(level, route.key);
           expect(a.outcome, Outcome.escaped, reason: route.key);
           expect(
             (a.escapedThrough!.dx, a.escapedThrough!.dy),

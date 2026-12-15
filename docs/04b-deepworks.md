@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms 01–14](04-dungeons.md#the-thaw) · [Material library](03c-library.md)
 
-**Playable rooms 15–28 · Planned rooms 29–78.** The Deepworks introduces five actions and eight materials. Five later chapters divide the remaining forty materials. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart) and [replays](../test/deepworks_test.dart) define the current layouts and demonstrate every opening.
+**Playable rooms 15–38 · Planned rooms 39–78.** The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart) and [Wickworks replays](../test/wickworks_test.dart) define the current layouts and demonstrate every opening.
 
 ## The rules a player can predict
 
@@ -15,7 +15,7 @@ Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull
 | Fixed wall, Heavy | Pip recoils away from the selected face. | Pip accelerates toward that face. | The attachment prevents pickup. |
 | Loose granite, Heavy | The block and Pip separate if there is room. Pip usually moves farther. | Both approach. A socket or floor can restrict the block. | A whole block exceeds the weight limit. |
 | Broad cork stone | Slides away across water. | Follows Pip until it meets a bank. | A whole slab is too bulky even when light. |
-| Released load | Scatters or shifts in the direction of the impulse. | Draws closer but stays outside Pip. | Only the portion that fits by size and weight comes aboard. |
+| Released load | Scatters or shifts in the direction of the impulse. | Draws closer but stays outside Pip. | Each scoop still takes at most ¼ volume of water or grains. Whole solids must fit both limits. |
 
 **Heavy and fixed are independent.** A wall can win the same Heavy match as a loose block. Highlight the selected face, including when it is behind Pip. A left wall gives a rightward reaction to Push and a leftward reaction to Pull. Use the floor to rise or the ceiling to descend. A Pull can brake an approach. An opening has no face to push against.
 
@@ -43,7 +43,7 @@ Use the [existing 200 ms beat](02-glyphs.md#execution-order). Programs without W
 | 3 | 0.6 s | Pull back and release. The load inherits Pip’s velocity after braking. The final slot checks for fuel. |
 | 4 | 0.8 s | Restart at Pick up. A missed pickup still leads to the next timed pass. |
 
-Across the run one quarter measure reaches the pit and Pip escapes to the right. Removing Wait leaves the sand near the start. Dropping before Pull or waiting three beats returns it to the pile. Removing any one of the six slots loses the single-portion delivery or the escape. Two slots suffice to escape without that delivery.
+The pocket starts with 0.54 measure so that braking under load puts the first release over the pit. Across the run one quarter measure reaches the pit and Pip escapes to the right. Removing Wait leaves the sand near the start. Dropping before Pull or waiting three beats returns it to the pile. Removing any one of the six slots loses the single-portion delivery or the escape. Two slots suffice to escape without that delivery.
 
 ## When to add slots
 
@@ -51,8 +51,8 @@ Across the run one quarter measure reaches the pit and Pip escapes to the right.
 |---|---:|---|
 | 01–02 / 03–14 | 1 / 4 | Preserve existing levels, saved programs and timing. |
 | 15–22 | 4 | Introduce Push, Wait, Pull, Pick up and Drop through the layouts and glyph feedback. All physical glyphs are available from room 15. |
-| 23–37 | 6 | The Counterweight’s delivery uses all six slots. Rooms after 28 are planned. |
-| 38–78 | 6 by default, 8 on evidence | Test the first eight-slot cycle in 38. Expand from the first room that earns it and retain that capacity thereafter. Recheck at each later chapter finale if six still suffice. |
+| 23–38 | 6 | The Counterweight and The Shuttle both have six-slot deliveries. |
+| 39–78 | 6 by default, 8 on evidence | Test longer cycles at chapter finales. Expand from the first room that earns it and retain that capacity thereafter. Recheck at each later chapter finale if six still suffice. |
 
 **Decision rule.** Replay the longer route with each slot removed, then try shorter sequences, reordered actions, different reaches and different delays. Expand only if the smaller capacity loses a distinct, readable strategy. A shorter escape along another route is welcome. Never add empty steps to make a program look longer. The first group of rooms after an increase should still reward compact solutions.
 
@@ -121,93 +121,97 @@ Each sequence repeats in reading order. An unqualified Push or Pull can act on a
 | Cell | Shared physical properties |
 |---|---|
 | C · Cork stone | Free square, mass 0.38, displaces water. Too bulky to carry. |
-| S · Sand pocket | Divisible floor fill, initial volume and mass 0.6. A scoop changes clearance. |
-| A · Pleated rush | Pore volume 0.25. Contracts upward by four times the absorbed volume. |
+| S · Sand pocket | Divisible floor fill. Initial volume and mass are 0.6, or 0.54 in The Counterweight. A scoop changes clearance. |
+| A · Pleated rush | Pore volume 0.25. Contracts upward by four times the absorbed volume. The final fold clears when less than one water quantum fits. |
 | N · Granite | Free square, mass 2. Heavy even after losing its support. |
 | T · Pitch | Meltable support with heat limit 4. Released material uses the molten flow solver. |
 | Q · Pumice comb | Holds 0.5 and leaks up to 1/32 per beat when the lower face is open. |
 | Z · Polished basalt | Fixed Heavy wall with 14% of ordinary braking friction. |
 | K · Copper vein | Attached thermal store, capacity 32 and conductivity 4. |
 
-## Where the other forty materials enter
+## Two new materials per ten rooms
 
-Use five ten-room chapters. Each half introduces four materials one at a time, then gives the fifth room entirely to combinations. Each row pairs two first appearances in successive rooms. The third column specifies a later test for **both** materials. Each chapter also brings back earlier materials and actions. If a specimen does the same job as an existing one in both tests, hold it back and use its room for a second route.
+From room 29 onward, introduce one material in the first room of each chapter and the other in the sixth. The four rooms after each introduction use only materials the player has already seen. The five chapters through room 78 draw ten materials from the [material library](03c-library.md). The other thirty stay in reserve without assigned rooms.
+
+**Build on earlier rooms.** Teach each new behaviour alongside a familiar one. Then reverse its usefulness, combine it with a different action and give the player another route. In the fifth room, test the first material with an older puzzle. In the tenth, bring both materials together with a decision from a previous chapter. Keep earlier glyphs available throughout.
+
+When reviewing a route, name the older material and the action that changes the outcome. If removing the older interaction leaves the same choice and the same escape, revise the room. Apply the [substitution test](03c-library.md#when-to-promote-a-specimen) before introducing a candidate. Get approval for new behaviour before implementing it.
 
 The checkpoints below test fixed delays. Each time window must tolerate small changes in starting position and load. Change the layout if the player would have to watch a hidden timer or time a tap.
 
 ### 29–38 · The Wickworks
 
-**How far can a little water travel?** Start with a familiar rush. Let one small delivery help one path and obstruct another. Reuse cork stone, pumice and the dry span.
+**How far can a little water travel?** A wet rush draws upward. A wet braid swells sideways. A wick passes water to its neighbours, including those above it. All ten rooms use six slots and the same glyphs as The Deepworks. The [replay tests](../test/wickworks_test.dart) check an empty program and a route to each of the 21 exits.
 
-**33 · First repeating delivery, six slots.** Try `Pick up ↓ | Push ← | Wait 3 | Drop | Push → | Wait 3`. Put two short facing launch walls across a narrow gap. Collect on the left, release over the wick on the right and return. The final Wait spaces the next pickup. Require more than one small delivery to swell the braid and expose an exit. Check that the refill and second landing really occur with autonomous steering. Once the leak closes, the new route should take Pip beyond the walls.
+| Cell | Behaviour |
+|---|---|
+| Y / y · Cork braid | Introduced in 29. Holds 0.75 measure. Y starts with 0.5 and y starts dry. The left edge stays put. Width in cells is 0.14 plus 1.1 times the water held. One scoop from Y leaves a gap of 0.585, enough for Pip to pass on the right. |
+| J · Lamp wick | Introduced in 34. The wick falls unless supported and connects where it lands. Each cell holds 0.125 measure and passes up to 1/32 per beat along a shared edge. Wetter fibres supply drier ones. Adjacent absorbent material takes water until its pores fill. A newly received portion can cross the next seam on the following beat. |
 
-**38 · First eight-slot trial.** Move the landing to one narrow root and shorten the pickup shelf. Try `Pick up ↓ | Push ← | Wait 3 | Pull ← | Drop | Push → | Wait 2 | Pull →`. The first Pull brakes a loaded crossing before release. The second brakes the lighter return before the next pass. Put a short trailing face within reach at each brake. Compare against the six-slot shuttle with retuned delays, then against both seven-slot versions. If the two brakes do not independently change where the load lands and where Pip returns, keep six slots.
+Read each line from left to right and repeat it. The direction before each program is the exit Pip reaches. Arrows inside a program are fixed reaches.
 
-**Compare at the same pace.** Both shuttles start on beat 1, release on beat 4 and restart on beat 7, a 1.2-second cycle. In 33 the final Wait 3 leads directly into the next pass. In 38 the return Wait 2 resumes at the braking Pull on beat 6. The next pass starts one beat later. Run both programs on the same layout and compare the landing positions, the second pickup and the first exit that opens.
-
-| First appearance | Second introduction | Reuse together |
+| Room | First escape | Another escape |
 |---|---|---|
-| 29 · A2 · Cork braid swells across a side channel. | 30 · A3 · Twisted reed bends toward the wetter bank. | 33 · Bend the reed to feed the braid and close a leak. The same swelling can seal the way out. |
-| 31 · B1 · Chalk sponge holds a large dose. | 32 · B4 · Lamp wick lifts water over a crest. | 33 · A sponge can intercept the wick's supply or save water for a later pickup. |
-| 34 · A5 · Resin cord drinks through a burnt end. | 35 · B3 · Clay skin stays damp beside heat. | 38 · Expose the cord to wet the clay and interrupt a fire before it reaches the rush. |
-| 36 · B5 · Peat bed hides water under a dry crust. | 37 · A6 · Root fringe retracts in uneven tufts. | 38 · Pick up a small load from peat and Drop at the longest root. Leave enough moisture to slow the fire. |
+| 29 · The Plug | Up · Pick up ↑ / Give Flammable ↑ | Down · Pick up ↖ / Wait 2 / Drop |
+| 30 · The Leak | Down · Pick up ↙ | Right · Give Flammable ↑ / Pick up → |
+| 31 · The Thaw Line | Up · Give Flammable ↑ | Down · Give Meltable ↙ |
+| 32 · The Drip | Down · Pick up ↓ | Left · Pick up ↓ / Push → / Wait 1 / Drop |
+| 33 · The Shuttle | Down · Pick up ↙ / Push ← / Wait 3 / Drop / Push → / Wait 3 | Left · Give Flammable Nearby / Pick up ← |
+| 34 · Over the Crest | Left · Give Meltable ↓ | Right · Give Flammable → |
+| 35 · The Wrong Bank | Up · Pick up ↑ | Left · Give Meltable ↓ |
+| 36 · The Copper Fork | Down · Give Meltable ↘ | Right · Give Flammable → |
+| 37 · The Narrow Landing | Down · Pick up ↓ / Push ← / Wait 1 / Drop | Up · Give Meltable ↑ |
+| 38 · The Conservatory | Up · Pick up ↑ / Give Meltable ↑ | Left · Give Flammable ← / Pull ← / Pick up ← |
+| 38 · The Conservatory | Down · Pick up ↑ / Push ← / Wait 2 / Drop | |
+
+**29–33 · Moving the same water twice.** Start by taking water out of a braid. In The Leak the comb draws from the cork pool and drips into a second braid. The Thaw Line returns to ice and timber. In The Drip a wall Push changes where the load falls. The Shuttle splits the descent between two successive rushes. Watch for two separate releases six beats apart. The short gap also allows Pick up ↙ / Drop once Pip can reach diagonally. The other exit revisits sand behind timber.
+
+**34–38 · Following a wet seam.** In Over the Crest, melt the ice under Pip. Watch the colour travel left across two wick cells and up into the rush. In The Wrong Bank, heating the ice on the right feeds the braid, while the ice below supplies the rush. In The Copper Fork, compare a directed thaw with Nearby and watch the heat meter. In The Narrow Landing, a loose wick falls one cell onto the ledge beside the rush. Use recoil to carry a small load over it. Wait 1 works on the lower route and Wait 3 misses it.
+
+**Why six slots remain.** The Conservatory puts glass above a braid, sand behind timber and a wick beside a rush. A single timed delivery reaches the lower exit. Wait 3 in place of Wait 2 loses that escape. The proposed second crossing and its two braking glyphs were unnecessary. Revisit eight slots when a distinct route needs them.
 
 ### 39–48 · The Kilns
 
-**Which connection should survive the fire?** Return to the copper fork and pitch support. Let a wall Push carry Pip past a burning branch or a wall Pull hold Pip near a useful donor for another pass.
+**Which connection should survive the fire?** Return to the copper fork and pitch support. Use a wall Pull to hold Pip near a heat donor for another pass.
 
-**43 and 48 · Space the heat pulses.** In 43 compare immediate heating of flax and resin with Wait 2 between them. The first flame can separate a link before the second catches. In 48 try a final Wait 3 after drawing from the geode, then compare two consecutive delays. Count the heat returned to the rind and the ignition the slower cycle might miss. Test a longer program only if the recovery interval and wall manoeuvre both matter.
-
-| First appearance | Second introduction | Reuse together |
+| Rooms | First appearance | Practice and combination |
 |---|---|---|
-| 39 · E2 · Firebrick stores a large charge. | 40 · E3 · Mica sheet limits heat across its layers. | 43 · Keep the pitch cold beside a charged brick. The same insulation frustrates heating from the far side. |
-| 41 · F1 · Flax thread burns through quickly. | 42 · F2 · Resin knot continues burning at a fork. | 43 · Separate a flax link before the knot fires both branches, or leave it intact to reach a distant gate. |
-| 44 · E5 · Warm geode slowly reheats its rind. | 45 · F3 · Charcoal sustains a slow burn. | 48 · Use charcoal while the geode recovers, or draw early and save the fuel for the return. |
-| 46 · F5 · Damp tow dries at exposed ends first. | 47 · F6 · Ash felt leaves absorbent residue. | 48 · Burn felt to dry a tow junction or spare it so the intercepted water reaches the firebreak. |
+| 39–43 | 39 · F1 · Flax thread burns through quickly. | Cut a suspension without igniting the timber beside it. In 43 vary the delay between heating the thread and the copper. Can the suspended timber fall away before it heats the pitch? |
+| 44–48 | 44 · F2 · Resin knot keeps burning at a fork. | Light a second branch after the first falls. In 48 heat the flax and resin in one pass, then try Wait 2 between casts. Cut the thread early to keep the fire from boiling away the pool that feeds a wick. Leave it intact to burn through the other gate. |
 
 ### 49–58 · Fault Lines
 
-**Where will the load settle?** Revisit the wall and loose granite pair. Compare what happens when Pip changes a support before a Pull, then try the reverse order.
+**Where will the load settle?** Revisit the wall and loose granite pair. Compare a Pull before and after a change of support.
 
-**53 and 58 · Time a landing.** In 53 vary the delay between releasing gravel and warming the second support. A short fall preserves shale. In 58 move Wait from before Drop to after it and record the first contact between the cobble and falling material. Keep a route that uses a wax landing instead of an extra braking pair.
-
-| First appearance | Second introduction | Reuse together |
+| Rooms | First appearance | Practice and combination |
 |---|---|---|
-| 49 · C2 · Silt paste weakens when diluted. | 50 · A4 · Felt pad compresses under wet weight. | 53 · A Drop lowers the felt into a safe landing. Overflow weakens the silt beneath the other route. |
-| 51 · C5 · Frost cement binds loose gravel. | 52 · D3 · Shale leaves separate on a hard landing. | 53 · Release the gravel first to shorten a fall, or break the shale to fill a trough. |
-| 54 · C3 · Wax ledge drains and sets on a cold lip. | 55 · C4 · Tar ribbon stretches and clings. | 58 · Set a short landing above the tar, or use the added drag to brake a descent. |
-| 56 · E4 · Iron filings conduct while packed. | 57 · D6 · Padded cobble absorbs impacts. | 58 · Drop the filings to interrupt a heat path. Pull the cobble into the fall line to keep the rebound clear of the new bed. |
+| 49–53 | 49 · C2 · Silt paste weakens when diluted. | Let a pumice comb drip onto the toe of a granite stack. In 53 vary the delay between melting ice and cutting a flax suspension to change which block falls first. |
+| 54–58 | 54 · A4 · Felt pad compresses under wet weight. | Lower a stone beneath an opening with a small Drop. In 58 a second scoop spills onto the silt supporting the landing. Compare a light delivery with a heavier one followed by a wall Pull to clear the falling stone. |
 
 ### 59–68 · The Saltworks
 
 **What stays behind when a liquid moves?** Reuse the cork stone, pumice and wick. A partial load can change a local seam even when it barely affects the basin.
 
-**63 and 68 · Time two fluids.** In 63 move a Wait across Drop to reverse the arrival order of fresh water and brine. In 68 time a Push on the ceramic before or after flooding changes its mass. Reuse the longer shuttle only if a second delivery changes the fire path. Test whether the same result follows from a single well-timed release.
-
-| First appearance | Second introduction | Reuse together |
+| Rooms | First appearance | Practice and combination |
 |---|---|---|
-| 59 · G5 · Brine concentrates as water evaporates. | 60 · C6 · Salt mortar dissolves more readily in fresh water. | 63 · Drop fresh water on the seam before brine reaches it, or preserve the support by letting the brine arrive first. |
-| 61 · B6 · Mineral crust releases trapped water. | 62 · G4 · Slush lets its liquid edge drain before the core melts. | 63 · Drain the slush by wick before opening the crust, or combine the flows to lift the cork. |
-| 64 · D5 · Hollow ceramic loses buoyancy when cracked and flooded. | 65 · G6 · Oil film carries flame across a surface. | 68 · Float the shell between two burning edges or sink it to let the oil connect them. |
-| 66 · G1 · Thin glaze drains early. | 67 · E6 · Glazed tile sheds condensate quickly. | 68 · Release the glaze to warm a wet surface. Let the next bead leave the tile before it evaporates. |
+| 59–63 | 59 · G5 · Brine concentrates as water evaporates. | Compare boiling with carrying liquid away from a floating cork. In 63 lower the cork to open the high passage. Boiling leaves a salt deposit that can prop the cork up too high. |
+| 64–68 | 64 · C6 · Salt mortar dissolves more readily in fresh water. | Use meltwater to free a prop or let concentrated brine preserve it. In 68 move Wait across Drop to change which liquid reaches the seam first. Divert the fresh water to a felt pad to lower a block out of the other passage. |
 
 ### 69–78 · The High Vents
 
-**Where does a Push leave Pip when the air and walls also affect motion?** Reuse basalt, charcoal, cork and loose loads. Currents act through contact. Push and Pull keep the same meaning throughout.
+**Where does a Push leave Pip after impact?** Compare the same approach on polished basalt and the new surfaces. Push and Pull keep the same meaning throughout.
 
-**73 and 78 · Time the rebound.** In 73 try one, two and three beats between release of a plume and a wall Push. In 78 combine a timed pane release with a second delay before braking. Compare the same sequence with a small load and empty. Try eight slots only for a route that needs both intervals and a separate load decision. No chapter requires more than eight.
-
-| First appearance | Second introduction | Reuse together |
+| Rooms | First appearance | Practice and combination |
 |---|---|---|
-| 69 · H1 · Cold flue condenses a plume. | 70 · H2 · Perforated stone passes gas through a solid face. | 73 · Push against the stone as a jet emerges, or let the cold flue weaken the jet before descending. |
-| 71 · H3 · Reed screen slows gas and catches mist. | 72 · F4 · Bark roll sheds light airborne curls. | 73 · Compare a screened landing with an exposed one. Use the visible curls to read the current before a wall Pull. |
-| 74 · G2 · Thick bottle glass falls with a heavy centre. | 75 · G3 · Bubble glass opens earlier and scatters widely. | 78 · Release one pane over a descending route and leave the other intact for the upward return. |
-| 76 · H5 · Springy rind increases rebound. | 77 · H6 · Rough tufa brakes a glancing contact. | 78 · Push into the springy face to cross the shaft, then brake on tufa. A carried load changes the first impact and the landing. |
+| 69–73 | 69 · H5 · Springy rind increases rebound. | Push off a Heavy wall to reach a side pocket on the rebound. In 73 compare one, two and three beats before a braking Pull, then repeat with a scoop of water. |
+| 74–78 | 74 · H6 · Rough tufa brakes a slide and retains water. | Stop at a wet bend or slide past it on basalt. In 78 time a glass release, rebound from the rind and brake on tufa to deliver water to a wick. Compare the loaded approach with an empty return. |
+
+If six slots still suffice through 77, test eight in 78 only if the route needs both intervals and a separate load decision. No chapter requires more than eight.
 
 ## Before a room joins the playable book
 
 1. **Read the silhouette.** Check the complete board, preview, exit lights and inspection targets on a small phone. Fit the frame to the actual edges. If the 10×14 room hides a seam or makes a target hard to distinguish, shorten the passages.
-2. **Prove the program.** Start empty. Record a plausible failure and at least two escapes using different paths or physical effects, one per exit in 28. Replay each solution in the next room. Investigate repeated wins and accidental pickup loops.
+2. **Prove the program.** Start empty. Record a plausible failure and at least two escapes using different paths or physical effects, one per exit in rooms with several openings. Replay each solution in the next room. Investigate repeated wins and accidental pickup loops.
 3. **Isolate the cause.** Change only the face, order, delay, load or material. Remove Wait, then vary it by one beat in each direction where possible. Record the target, applied impulse, velocity before and after, cargo mass, landing cell, clearance and chosen exit. Repeat at normal and slow presentation speeds.
 4. **Protect the limits.** Check a bulky light slab, a dense small solid, an almost full load and a wall. Verify wall attachment, equal and opposite impulses, conservation of carried matter and no pickup through a sealed face. A wall remains Heavy after an adjacent opening clears.
 5. **Teach in the room.** In 15–22 show the face or pickup portion, the movement trail, the countdown and the released load. Give each action an accessible name in both editors. Verify the older rooms with unchanged programs when shared rules reach implementation.

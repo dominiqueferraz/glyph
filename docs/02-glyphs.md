@@ -19,6 +19,8 @@ The sentence “Transfer heat from something hot to a nearby liquid” should wo
 
 From room 15 both editors add **Push** and **Pull** with a reach and optional Heavy filter. **Pick up** takes a reach alone. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
 
+Push and Pull change the current velocity of a loose object and give Pip the opposite impulse. A socketed face takes the force through the wall. Gravity continues between casts, including during Wait. Picking up a moving portion combines its momentum with Pip’s. Drop preserves that velocity, then the released load rises or falls under gravity.
+
 ### Starting examples
 
 | Player-facing phrase | Operational meaning |

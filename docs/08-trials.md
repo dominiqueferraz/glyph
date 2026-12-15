@@ -134,3 +134,13 @@ A useful report can be as short as “In Rain Shadow I reached the gate with a d
 - **26–28** Follow the glide on polished stone and watch heat move through copper. Escape The Cathedral through each edge. Try a different Wait with the other glyphs unchanged.
 
 See the [reference replays](04b-deepworks.md#replayed-routes) after trying the rooms.
+
+## The Wickworks
+
+- **29–32** Watch the gap beside the braid. Where does the water go when Pip takes a scoop? Can that load open a different exit?
+- **33** Follow the first release through two program passes. Does the second load reach the same rush?
+- **34–36** Trace the blue thread from the thaw to its destination. Compare heating a single ice cell with heating every nearby match.
+- **37** At quarter speed follow the wick as it falls onto the ledge. Watch where the first drop lands. Compare Wait 1 and Wait 3.
+- **38** Change just the delay before Drop. Find a way out of The Conservatory through each of its three openings.
+
+See the [Wickworks replays](04b-deepworks.md#2938--the-wickworks) after trying the rooms.

@@ -59,6 +59,22 @@ extension Lesson on Level {
     _ => const [],
   };
 
+  Prompt? get materialLesson => switch (this) {
+    Level.plug => (
+      title: 'Cork braid',
+      detail: 'Pick up water to narrow the braid.',
+    ),
+    Level.overTheCrest => (
+      title: 'Lamp wick',
+      detail: 'Wet fibres carry water uphill.',
+    ),
+    Level.narrowLanding => (
+      title: 'Falling wick',
+      detail: 'Let the wick land before the water reaches it.',
+    ),
+    _ => null,
+  };
+
   bool get guided => examples.isNotEmpty;
   bool get hasPhysicalGlyphs => index >= Level.corkLift.index;
 
@@ -219,8 +235,8 @@ extension GlyphLesson on Rule {
   };
 
   Prompt get meaning {
-    if (action is PhysicalAction) {
-      return (title: action.label, detail: 'Pip follows the glyphs in order.');
+    if (action case PhysicalAction op) {
+      return (title: op.label, detail: op.explanation);
     }
     final material = switch (target) {
       Property.flammable => 'flammable material',

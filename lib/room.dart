@@ -43,6 +43,14 @@ extension on Attempt {
     if (invalid >= 0) {
       return 'Pip couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
+    if (barrier != null && barrier.swelling > 0) {
+      return 'The cork braid is swollen. Pick up water to widen the gap.';
+    }
+    if (barrier != null &&
+        barrier.contraction > 0 &&
+        bodies.any((b) => b.capillaryRate > 0)) {
+      return 'The rush needs water. Follow the lamp wick back to its source.';
+    }
     if (level.physicalExamples.elementAtOrNull(repairSlot)
         case final example?) {
       return 'Check glyph ${repairSlot + 1}. Try ${Inscription.assembled(example).label}.';
@@ -110,6 +118,9 @@ class _RoomState extends State<Room>
   late Attempt a = widget.initial;
   Duration previous = Duration.zero;
   int remainder = 0;
+  // Pausing freezes the fractional pose too. Explicit debugger steps
+  // instead display the exact position at the end of that step.
+  bool interpolating = false;
   Speed speed = Speed.normal;
   Object? selected;
   static const stepUnits = 4000000;
@@ -141,6 +152,7 @@ class _RoomState extends State<Room>
     pause();
     setState(() {
       remainder = 0;
+      interpolating = false;
       final count = beat ? HeatEngine.beat - a.step % HeatEngine.beat : 1;
       for (var i = 0; i < count && a.outcome == null; i++) {
         advance();
@@ -229,6 +241,7 @@ class _RoomState extends State<Room>
         remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
         while (remainder >= stepUnits && a.outcome == null) {
           advance();
+          interpolating = true;
           remainder -= stepUnits;
         }
         if (a.outcome != null && a.outcome != Outcome.escaped) remainder = 0;
@@ -309,6 +322,7 @@ class _RoomState extends State<Room>
     pause();
     setState(() {
       remainder = 0;
+      interpolating = false;
       flash.reset();
       lastPulse = null;
       final marks = [...a.marks];
@@ -324,6 +338,7 @@ class _RoomState extends State<Room>
     if (a.outcome != null) reset();
     previous = Duration.zero;
     setState(() {
+      if (a.step == 0) interpolating = true;
       ticker.start();
     });
     unawaited(a.forecast);
@@ -499,6 +514,13 @@ class _RoomState extends State<Room>
     final heat = amount(a.heat);
     final recovery =
         '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.level.capacity}';
+    final cargo = a.cargo;
+    final fullness = cargo == null
+        ? 0.0
+        : math.max(
+            cargo.mass / HeatEngine.payloadLimit,
+            cargo.volume / Mechanics.capacityVolume,
+          );
     final bars = speed < .03
         ? 0
         : speed < .4
@@ -617,9 +639,9 @@ class _RoomState extends State<Room>
           ),
           meter(
             'Cargo',
-            a.cargo == null
+            cargo == null
                 ? 'Pip is carrying nothing.'
-                : 'Carrying ${a.cargo!.mass.toStringAsFixed(2)} of 0.5.',
+                : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5 · Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -630,7 +652,13 @@ class _RoomState extends State<Room>
                     margin: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: i < (a.cargo?.mass ?? 0) * 6 ? amber : null,
+                      gradient: LinearGradient(
+                        colors: const [amber, Colors.transparent],
+                        stops: List.filled(
+                          2,
+                          (fullness * 3 - i).clamp(0.0, 1.0),
+                        ),
+                      ),
                       border: Border.all(color: silver, width: 1.5),
                     ),
                   ),
@@ -675,6 +703,57 @@ class _RoomState extends State<Room>
       _ => 0,
     };
     final remaining = rule != null && rule == a.waitingRule ? a.beatsLeft : 0;
+    Widget? status() {
+      if (example != null) {
+        return const Icon(Icons.arrow_drop_up_rounded, color: amber, size: 20);
+      }
+      if (beats > 0) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < beats; i++)
+              Icon(
+                i < remaining ? Icons.circle : Icons.circle_outlined,
+                color: i < remaining ? amber : silver,
+                size: 10,
+              ),
+          ],
+        );
+      }
+      if (a.interactions.containsKey(rule)) {
+        return const Icon(Icons.bolt, size: 12, color: amber);
+      }
+      if (cast != null && widget.settings.debug) {
+        final prefix = cast.coreCost < 0
+            ? '+'
+            : cast.donor == null
+            ? '−'
+            : '→';
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: pulse(
+            a.step ~/ HeatEngine.beat,
+            Text(
+              '$prefix${amount(cast.amount / quanta)}',
+              style: const TextStyle(
+                color: amber,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        );
+      }
+      if (mark.isEmpty) return null;
+      return Transform.rotate(
+        angle: math.pi / 4,
+        child: const SizedBox.square(
+          dimension: 6,
+          child: ColoredBox(color: amber),
+        ),
+      );
+    }
+
     return Semantics(
       button: true,
       value: remaining == 0
@@ -690,66 +769,19 @@ class _RoomState extends State<Room>
           width: a.marks.length == 1
               ? ControlBand.slotWidth(context)
               : ControlBand.cellWidth(context),
-          height: a.marks.length > 4 ? 54 : 66,
+          height: ControlBand.slotHeight(a.marks.length),
           child: ExcludeSemantics(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: glyphInk(mark, cast),
-                  ),
-                ),
-                const SizedBox(height: 3),
-                if (example != null)
-                  const Icon(
-                    Icons.arrow_drop_up_rounded,
-                    color: amber,
-                    size: 20,
-                  )
-                else if (beats > 0)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < beats; i++)
-                        Icon(
-                          i < remaining ? Icons.circle : Icons.circle_outlined,
-                          color: i < remaining ? amber : silver,
-                          size: 10,
-                        ),
-                    ],
-                  )
-                else if (a.interactions.containsKey(rule))
-                  const Icon(Icons.bolt, size: 12, color: amber)
-                else if (cast != null && widget.settings.debug)
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: pulse(
-                        a.step ~/ HeatEngine.beat,
-                        Text(
-                          '${cast.coreCost < 0
-                              ? '+'
-                              : cast.donor == null
-                              ? '−'
-                              : '→'}${amount(cast.amount / quanta)}',
-                          style: const TextStyle(
-                            color: amber,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                else if (!mark.isEmpty)
-                  Transform.rotate(
-                    angle: math.pi / 4,
-                    child: const SizedBox.square(
-                      dimension: 6,
-                      child: ColoredBox(color: amber),
-                    ),
+                SizedBox.square(dimension: 40, child: glyphInk(mark, cast)),
+                if (status() case final indicator?)
+                  Positioned(
+                    bottom: 0,
+                    height: a.marks.length > 4 ? 10 : 13,
+                    left: 0,
+                    right: 0,
+                    child: Center(child: indicator),
                   ),
               ],
             ),
@@ -760,7 +792,17 @@ class _RoomState extends State<Room>
   }
 
   Prompt? get guidance {
-    if (!a.level.guided) return null;
+    if (!a.level.guided) {
+      if (a.step == 0 &&
+          !playing &&
+          editing == null &&
+          selected == null &&
+          a.program.isEmpty &&
+          !widget.settings.debug) {
+        return a.level.materialLesson;
+      }
+      return null;
+    }
     if (editing != null || selected != null || a.outcome != null) return null;
     if (a.step == 0 && (!playing || a.program.isEmpty)) return a.ready;
     if (a.casts.isNotEmpty) return lastPulse ?? a.pulseLesson;
@@ -949,13 +991,11 @@ class _RoomState extends State<Room>
                                   onSelect: select,
                                   frame: finishing
                                       ? finalBeat * HeatEngine.beat
-                                      : playing
-                                      ? frame
-                                      : 0,
+                                      : frame,
                                   ending: ending.view,
                                   blend: a.outcome == Outcome.escaped
                                       ? flightBlend
-                                      : playing
+                                      : interpolating && a.outcome == null
                                       ? frame
                                       : 1,
                                   finishing: finishing,

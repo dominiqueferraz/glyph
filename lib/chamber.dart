@@ -17,6 +17,12 @@ Offset _parcel(ChamberView v, Parcel p, double t) => v.position(
 
 typedef _Afterglow = ({int beat, double x, double y, double power});
 
+// Sprites, selection frames and pulses must agree between simulation steps.
+extension on ChamberView {
+  Offset centreOf(ThermalCell cell, double blend) =>
+      position(cell.leftAt(blend) + cell.width / 2, cell.topAt(blend) + .5);
+}
+
 extension on Attempt {
   int visibleActivity(ThermalCell cell) =>
       visibleCasts.fold(0, (sum, cast) => sum + cast.delta(cell).abs());
@@ -114,11 +120,11 @@ class _ChamberState extends State<Chamber> {
             : .85;
         _glows.add((
           beat: step,
-          x: toPip ? a.x : cell.column + cell.width / 2,
+          x: toPip ? a.x : cell.leftAt(1) + cell.width / 2,
           y: toPip
               ? a.y
               : cast.rule.aimedTransfer
-              ? cell.row + .5
+              ? cell.top + .5
               : cell.top + surface,
           power: _power(entry.value),
         ));
@@ -136,7 +142,11 @@ class _ChamberState extends State<Chamber> {
           0.0,
           1.0,
         );
+  double get x => lerpDouble(a.previousX, a.x, widget.blend)!;
   double get y => lerpDouble(a.previousY, a.y, widget.blend)!;
+  double get sample => motionStep(a, widget.blend);
+  Offset cellCentre(ChamberView view, ThermalCell cell) =>
+      view.centreOf(cell, widget.blend);
   double get shownHeat => a.heat + a.tickCost * (1 - phase) / quanta;
 
   @override
@@ -207,21 +217,24 @@ class _ChamberState extends State<Chamber> {
     final material = a.appearance(b);
     final art = spriteRoot(
       a.grid[b.initialRow][b.initialColumn],
-      b.column,
+      b.initialColumn,
       b.initialRow,
     );
     final tile = a.grid[b.initialRow][b.initialColumn];
     if (materialColors.containsKey(tile)) {
       return object(
-        view.position(b.left + .5, b.top + .5),
+        cellCentre(view, b),
         view.cell,
         b,
         CustomPaint(
-          painter: Specimen(
-            tile,
-            fill: b.divisible ? b.bulk : 1 - b.contraction * b.boundWater,
-            moisture: b.poreCapacity > 0 ? b.boundWater / b.poreCapacity : 0,
-            heat: b.received / b.heatLimit,
+          painter: Specimen.cell(
+            a.grid,
+            b.initialColumn,
+            b.initialRow,
+            body: b,
+            connections: b.capillaryRate > 0 ? a.wickConnections(b) : null,
+            sample: animateMaterials ? sample : null,
+            phase: phase,
           ),
         ),
       );
@@ -244,8 +257,9 @@ class _ChamberState extends State<Chamber> {
           )
         : sprite;
     final warmth = b.receivedAt(phase) / b.heatLimit;
+    final moisture = animateMaterials ? b.quantityAt(sample) : b.boundWater;
     return object(
-      view.position(b.column + .5, b.bottom - .5),
+      cellCentre(view, b),
       view.cell + .25,
       b,
       Stack(
@@ -255,7 +269,7 @@ class _ChamberState extends State<Chamber> {
             CustomPaint(
               painter: IcePainter(
                 warmth,
-                time: animatingThaw
+                time: animateMaterials
                     ? motionStep(a, widget.blend) / HeatEngine.hz
                     : 0,
               ),
@@ -274,9 +288,9 @@ class _ChamberState extends State<Chamber> {
                 colorBlendMode: BlendMode.srcATop,
               ),
             ),
-          if (material == Appearance.moss && b.boundWater > 0)
+          if (material == Appearance.moss && moisture > 0)
             Opacity(
-              opacity: math.sqrt(b.boundWater / b.poreCapacity),
+              opacity: math.sqrt((moisture / b.poreCapacity).clamp(0.0, 1.0)),
               child: Image.asset('$art/png/moss.png'),
             ),
           if (b.lit)
@@ -294,7 +308,7 @@ class _ChamberState extends State<Chamber> {
   double thawAge(int step) =>
       (motionStep(a, widget.blend) - step) / HeatEngine.hz;
 
-  bool get animatingThaw =>
+  bool get animateMaterials =>
       !MediaQuery.disableAnimationsOf(context) &&
       (a.outcome == null || widget.ending.isAnimating);
 
@@ -310,7 +324,7 @@ class _ChamberState extends State<Chamber> {
     });
     final gap = pool.surfaceGap(phase: phase);
     var depth = (1 - gap - settling / pool.basinWidth).clamp(0.0, 1.0);
-    if (animatingThaw) {
+    if (animateMaterials) {
       for (final cell in pool.basin) {
         final thaw = cell.thaw;
         if (thaw == null) continue;
@@ -348,7 +362,7 @@ class _ChamberState extends State<Chamber> {
       final reserve = source.remainingAt(phase) / source.supply;
       final warmth = reserve > 0 || active ? .25 + .75 * reserve : 0.0;
       yield object(
-        v.position(source.column + .5, source.top + .5),
+        cellCentre(v, source),
         size,
         source,
         Stack(
@@ -380,7 +394,7 @@ class _ChamberState extends State<Chamber> {
     for (final MapEntry(key: pool, value: water) in waters.entries) {
       final active = a.visibleActivity(pool) != 0 && phase < 1;
       yield object(
-        v.position(pool.column + .5, pool.row + .5),
+        cellCentre(v, pool),
         size,
         pool,
         Stack(
@@ -388,7 +402,8 @@ class _ChamberState extends State<Chamber> {
           children: [
             if (water.depth > 0) CustomPaint(painter: water),
             if (pool.thaw case final thaw?
-                when animatingThaw && thawAge(thaw.step) < IcePainter.duration)
+                when animateMaterials &&
+                    thawAge(thaw.step) < IcePainter.duration)
               CustomPaint(
                 painter: IcePainter(
                   thaw.warmth,
@@ -419,7 +434,7 @@ class _ChamberState extends State<Chamber> {
         1.0,
       );
       yield object(
-        v.position(pane.column + .5, pane.top + .5),
+        cellCentre(v, pane),
         size + .25,
         pane,
         Stack(
@@ -517,8 +532,8 @@ class _ChamberState extends State<Chamber> {
       AirCell cell => (v.position(cell.column + .5, cell.row + .5), v.cell),
       Attempt() when a.outcome != Outcome.escaped => (centre, v.cell),
       Deposit pile => (ashCentre(v, pile), v.cell),
-      Body b => (v.position(b.left + b.width / 2, b.bottom - .5), v.cell),
-      HeatSource s => (v.position(s.column + .5, s.top + .5), v.cell),
+      Body b => (cellCentre(v, b), v.cell),
+      HeatSource s => (cellCentre(v, s), v.cell),
       Parcel p when a.particles.contains(p) => (
         _parcel(v, p, widget.blend),
         18.0,
@@ -544,28 +559,34 @@ class _ChamberState extends State<Chamber> {
         a.grid,
       ).clearCorner(box.biggest, cave, corner.inflate(3));
       final waters = {for (final b in a.waters) b: poolPainter(b)};
-      final below = waters.keys
-          .where((b) => b.column == a.x.floor())
-          .firstOrNull;
       final spent = shownHeat == 0;
       final size = view.cell;
-      // Ease into the middle of the visible gap as the flame tucks in.
-      // Follow the mean surface, ignoring individual ripples.
-      var tuck = 0.0;
-      var shownY = y;
-      if (below != null) {
-        final water = waters[below]!;
-        final remaining = below.row + HeatEngine.crossingDepth - y;
-        tuck = Curves.easeInOut.transform(
-          (1 - remaining / (.5 + HeatEngine.crossingDepth)).clamp(0.0, 1.0),
+      // Follow the free strip above a pool only while the flame overlaps
+      // it. Fade across either bank and blend adjoining cells at their seam.
+      final px = x, py = y;
+      var tuck = 0.0, lift = 0.0;
+      for (final entry in waters.entries) {
+        final pool = entry.key;
+        final side = (px - pool.leftAt(widget.blend) - .5).abs();
+        final dy = py - pool.topAt(widget.blend);
+        if (side >= .75 || dy <= -.5 || dy >= 1) continue;
+        final overlap = Curves.easeInOut.transform(
+          ((.75 - side) * 2).clamp(0.0, 1.0),
         );
-        shownY += tuck * ((1 - water.depth) / 2 - HeatEngine.crossingDepth);
+        final approach = dy <= HeatEngine.crossingDepth
+            ? (dy + .5) / (.5 + HeatEngine.crossingDepth)
+            : (1 - dy) / (1 - HeatEngine.crossingDepth);
+        final weight =
+            overlap * Curves.easeInOut.transform(approach.clamp(0.0, 1.0));
+        tuck += weight;
+        lift +=
+            weight * ((1 - entry.value.depth) / 2 - HeatEngine.crossingDepth);
       }
       final escaped = a.outcome == Outcome.escaped;
       final centre = escaped
           ? view.position(a.previousX, a.previousY)
-          : view.position(lerpDouble(a.previousX, a.x, widget.blend)!, shownY);
-      final flameSize = size * (1 - .33 * tuck);
+          : view.position(px, py + lift);
+      final flameSize = size * (1 - .33 * tuck.clamp(0.0, 1.0));
       final strength = (shownHeat / a.level.startingHeat).clamp(0.0, 1.0);
       final motion = !MediaQuery.disableAnimationsOf(context);
       final pip = object(
@@ -634,7 +655,8 @@ class _ChamberState extends State<Chamber> {
                 const SizedBox(),
               ),
             for (final b in a.bodies)
-              if (b.solid && a.appearance(b) != Appearance.glass)
+              if (b.solid && a.appearance(b) != Appearance.glass ||
+                  b.divisible && animateMaterials && b.quantityAt(sample) > 0)
                 block(view, b),
             ...siphonObjects(view, a, waters, motion),
             for (final pile in a.deposits.values)
@@ -674,7 +696,10 @@ class _ChamberState extends State<Chamber> {
             for (final drop in a.released)
               Positioned.fromRect(
                 rect: Rect.fromCircle(
-                  center: view.position(drop.x, drop.y),
+                  center: view.position(
+                    drop.xAt(widget.blend),
+                    drop.yAt(widget.blend),
+                  ),
                   radius: view.cell * drop.radius,
                 ),
                 child: CargoBead(drop),
@@ -704,11 +729,13 @@ class _ChamberState extends State<Chamber> {
                     center:
                         centre +
                         Offset(
-                              (index - (held.loads.length - 1) / 2) * .32,
-                              .31,
+                              (index - (held.loads.length - 1) / 2) * .27,
+                              .375,
                             ) *
-                            view.cell,
-                    radius: load.radius * view.cell,
+                            flameSize,
+                    // The carried badge sits below the eyes. A released
+                    // bead uses its full physical radius in the room.
+                    radius: math.min(.125, load.radius * .6) * flameSize,
                   ),
                   child: CargoBead(load),
                 ),
@@ -937,7 +964,7 @@ class _Effects extends CustomPainter {
             .expand((cast) => cast.transfers.keys)
             .toSet()) {
       final rect = Rect.fromCenter(
-        center: view.position(b.column + .5, b.top + .5),
+        center: view.centreOf(b, blend),
         width: cell,
         height: cell,
       ).deflate(2);
@@ -1011,8 +1038,10 @@ class _Effects extends CustomPainter {
       _nearby(canvas, v, column, row);
     }
     Offset contact(ThermalCell cell) => v.position(
-      cell.column + cell.width / 2,
-      cell.bottom - (waters[cell]?.depth ?? (cell is HeatSource ? 1.0 : .15)),
+      cell.leftAt(blend) + cell.width / 2,
+      cell.topAt(blend) +
+          1 -
+          (waters[cell]?.depth ?? (cell is HeatSource ? 1.0 : .15)),
     );
     for (final cast in a.visibleCasts) {
       if (!showLines || phase >= 1) break;
@@ -1021,9 +1050,8 @@ class _Effects extends CustomPainter {
         final water = waters[b];
         // Arrow transfers join cell centres so a falling waterline cannot
         // tilt the pulse away from the selected grid direction.
-        Offset endpoint(ThermalCell cell) => cast.rule.aimedTransfer
-            ? v.position(cell.column + cell.width / 2, cell.row + .5)
-            : contact(cell);
+        Offset endpoint(ThermalCell cell) =>
+            cast.rule.aimedTransfer ? v.centreOf(cell, blend) : contact(cell);
         final end = endpoint(b);
         final progress = Curves.easeInOut.transform(phase);
         final donor = cast.donor;
@@ -1118,7 +1146,7 @@ class _Effects extends CustomPainter {
       canvas.save();
       final point = _parcel(v, p, blend);
       canvas.translate(point.dx, point.dy);
-      canvas.rotate(p.y * 4);
+      canvas.rotate(lerpDouble(p.previousY, p.y, blend)! * 4);
       canvas.drawRect(
         Rect.fromCenter(
           center: Offset.zero,

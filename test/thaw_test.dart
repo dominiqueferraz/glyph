@@ -32,11 +32,16 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
     energy -= flow.conducted / quanta;
   }
   var mass = a.exportedMass;
+  for (final load in [...?a.cargo?.loads, ...a.released]) {
+    mass += load.mass;
+    energy += load.heat / quanta;
+  }
   for (final source in a.sources) {
     energy += source.remaining / quanta;
   }
   for (final b in a.bodies) {
     mass += b.boundWater;
+    if (b.property == Property.loose) mass += b.mass;
     if (b.property == Property.flammable) {
       energy += b.energy;
       mass += b.fraction * b.mass;
@@ -61,19 +66,68 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
   return (energy, mass);
 }
 
+final burn = give(Property.flammable),
+    spread = give(Property.flammable, Spell.nearby);
+final melt = give(Property.meltable), boil = give(Property.liquid);
+final heatFuel = transfer(Property.flammable),
+    heatPane = transfer(Property.meltable);
+final split = transfer(Property.meltable, Spell.nearby);
+const fromWater = Inscription.assembled((
+  action: HeatAction.transfer,
+  source: Property.liquid,
+  target: Property.meltable,
+  reach: Spell.ahead,
+));
+
+// Each entry records a required waypoint and an independent program.
+final routes = <Level, List<(int, int, List<Inscription>)>>{
+  Level.frozenSill: [
+    (2, 6, [heatPane, boil]),
+    (2, 6, [melt, transfer(Property.liquid)]),
+  ],
+  Level.otherDiamond: [
+    (4, 5, [melt, burn]),
+    (3, 5, [split, burn]),
+  ],
+  Level.foundry: [
+    (3, 2, [burn, heatPane]),
+    (3, 2, [heatFuel, melt]),
+  ],
+  Level.coldShoulder: [
+    (2, 5, [heatFuel, melt]),
+    (1, 6, [transfer(Property.flammable, Spell.nearby), melt]),
+  ],
+  Level.longFuse: [
+    (2, 5, [spread, spread, melt]),
+    (3, 4, [heatPane, melt]),
+  ],
+  Level.cistern: [
+    (4, 6, [burn, melt]),
+    (4, 6, [spread, boil, melt]),
+  ],
+  Level.thirstyBanks: [
+    (2, 6, [transfer(Property.liquid), burn]),
+    (2, 6, [transfer(Property.liquid), boil, burn]),
+  ],
+  Level.firebreak: [
+    (2, 5, [transfer(Property.flammable, Spell.nearby), burn]),
+    (3, 5, [heatPane, burn]),
+  ],
+  Level.heatThief: [
+    (4, 6, [heatPane, melt]),
+    (4, 6, [melt, boil]),
+  ],
+  Level.threeChimneys: [
+    (2, 0, [split, fromWater, melt, burn]),
+    (0, 0, [split, heatPane, melt, spread]),
+    (4, 0, [heatPane, heatPane, melt, burn]),
+    (0, 0, [split, melt, spread]),
+    (2, 0, [split, give(Property.meltable, Spell.nearby), burn]),
+    (4, 0, [heatPane, melt, burn]),
+  ],
+};
+
 void main() {
-  final burn = give(Property.flammable),
-      spread = give(Property.flammable, Spell.nearby);
-  final melt = give(Property.meltable), boil = give(Property.liquid);
-  final heatFuel = transfer(Property.flammable),
-      heatPane = transfer(Property.meltable);
-  final split = transfer(Property.meltable, Spell.nearby);
-  const fromWater = Inscription.assembled((
-    action: HeatAction.transfer,
-    source: Property.liquid,
-    target: Property.meltable,
-    reach: Spell.ahead,
-  ));
   test(
     'reversing the Frozen Sill slots delays heating the new water by one pass',
     () {
@@ -157,53 +211,6 @@ void main() {
     expect(heated.gap, lessThan(1));
   });
 
-  // Each entry records a required waypoint and an independent program.
-  final routes = <Level, List<(int, int, List<Inscription>)>>{
-    Level.frozenSill: [
-      (2, 6, [heatPane, boil]),
-      (2, 6, [melt, transfer(Property.liquid)]),
-    ],
-    Level.otherDiamond: [
-      (4, 5, [melt, burn]),
-      (3, 5, [split, burn]),
-    ],
-    Level.foundry: [
-      (3, 2, [burn, heatPane]),
-      (3, 2, [heatFuel, melt]),
-    ],
-    Level.coldShoulder: [
-      (2, 5, [heatFuel, melt]),
-      (1, 6, [transfer(Property.flammable, Spell.nearby), melt]),
-    ],
-    Level.longFuse: [
-      (2, 5, [spread, spread, melt]),
-      (3, 4, [heatPane, melt]),
-    ],
-    Level.cistern: [
-      (4, 6, [burn, melt]),
-      (4, 6, [spread, boil, melt]),
-    ],
-    Level.thirstyBanks: [
-      (2, 6, [transfer(Property.liquid), burn]),
-      (2, 6, [transfer(Property.liquid), boil, burn]),
-    ],
-    Level.firebreak: [
-      (2, 5, [transfer(Property.flammable, Spell.nearby), burn]),
-      (3, 5, [heatPane, burn]),
-    ],
-    Level.heatThief: [
-      (4, 6, [heatPane, melt]),
-      (4, 6, [melt, boil]),
-    ],
-    Level.threeChimneys: [
-      (2, 0, [split, fromWater, melt, burn]),
-      (0, 0, [split, heatPane, melt, spread]),
-      (4, 0, [heatPane, heatPane, melt, burn]),
-      (0, 0, [split, melt, spread]),
-      (2, 0, [split, give(Property.meltable, Spell.nearby), burn]),
-      (4, 0, [heatPane, melt, burn]),
-    ],
-  };
   test('a pane holds ash until it releases, then the same grain falls', () {
     final run = Attempt(Level.otherDiamond, [melt, burn]);
     final glass = run.panes.single;

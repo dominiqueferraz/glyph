@@ -8,16 +8,82 @@ const materialColors = {
   'T': Color(0xff543346),
   'Q': Color(0xff978675),
   'K': Color(0xffad542d),
+  'Y': Color(0xffbd6739),
+  'y': Color(0xffbd6739),
+  'J': Color(0xffd3a358),
   'Z': Color(0xff374450),
 };
 
 class Specimen extends CustomPainter {
-  const Specimen(this.tile, {this.fill = 1, this.moisture = 0, this.heat = 0});
+  const Specimen(
+    this.tile, {
+    this.fibres = 0,
+    this.fill = 1,
+    this.moisture = 0,
+    this.heat = 0,
+  });
+  factory Specimen.cell(
+    List<String> grid,
+    int x,
+    int y, {
+    Body? body,
+    double? sample,
+    double phase = 1,
+    double sandFill = .6,
+    int? connections,
+  }) {
+    final tile = grid[y][x];
+    final amount = sample == null ? null : body?.quantityAt(sample);
+    final water = amount ?? body?.boundWater ?? 0.0;
+    final wet = body == null
+        ? (tile == 'Y' ? 2 / 3 : 0.0)
+        : body.poreCapacity > 0
+        ? (water / body.poreCapacity).clamp(0.0, 1.0)
+        : 0.0;
+    int fibres = 0;
+    if (tile == 'J' && connections == null) {
+      for (final (i, (dx, dy)) in const [
+        (1, 0),
+        (0, 1),
+        (-1, 0),
+        (0, -1),
+      ].indexed) {
+        final col = x + dx, row = y + dy;
+        if (row >= 0 &&
+            row < grid.length &&
+            col >= 0 &&
+            col < grid[row].length &&
+            'JYyAQWI_sMD'.contains(grid[row][col])) {
+          fibres |= 1 << i;
+        }
+      }
+    }
+    return Specimen(
+      tile,
+      moisture: wet,
+      fibres: connections ?? fibres,
+      fill: body == null
+          ? switch (tile) {
+              'S' => sandFill,
+              'Y' => .69,
+              'y' => .14,
+              _ => 1,
+            }
+          : body.divisible
+          ? amount ?? body.bulk
+          : body.swelling > 0
+          ? body.widthFor(water)
+          : body.heightFor(water),
+      heat: body == null ? 0 : body.receivedAt(phase) / body.heatLimit,
+    );
+  }
+  final int fibres;
   final String tile;
   final double fill, moisture, heat;
   @override
   void paint(Canvas c, Size size) {
     c.save();
+    c.clipRect(Offset.zero & size);
     c.scale(size.width / 100, size.height / 100);
     final ink = Paint()
       ..strokeJoin = StrokeJoin.round
@@ -76,11 +142,85 @@ class Specimen extends CustomPainter {
     }
 
     final rng = WallDice(37);
-    if (tile == 'A') {
+    if (tile == 'Y' || tile == 'y') {
+      // Slanted cork strands widen against a fixed pair of brass clamps.
+      c.save();
+      c.clipRect(Rect.fromLTWH(0, 0, fill * 100, 100));
+      c.scale(fill, 1);
+      final soaked = Color.lerp(base, const Color(0xff76412e), moisture)!;
+      c.drawRect(
+        const Rect.fromLTWH(0, 0, 100, 100),
+        ink
+          ..color = dark
+          ..style = PaintingStyle.fill,
+      );
+      for (int i = -1; i < 6; i++) {
+        final y = i * 20.0;
+        for (final side in [-1, 1]) {
+          final u = 50.0 + side * 49;
+          line(u, y, 50, y + 18, dark, 20);
+          line(u, y, 50, y + 18, soaked, 15);
+          line(u, y - 4, 50, y + 14, light, 3);
+          line(u, y + 3, 50, y + 21, base, 3);
+        }
+      }
+      line(50, 0, 50, 100, dark, 11);
+      if (moisture > 0) {
+        line(50, 99, 50, 99 - 98 * moisture, const Color(0xff79e8f1), 7);
+      }
+      c.restore();
+      for (final y in [8.0, 92.0]) {
+        line(0, y, 15, y, dark, 14);
+        line(0, y - 1, 13, y - 1, amber, 8);
+        dot(9, y, 2, paper);
+      }
+    } else if (tile == 'J') {
+      // Keep the spool concentric as contacts change. Only the fine
+      // strands between the rim and the cell edge point at neighbours.
+      c.translate(50, 50);
+      c.clipRect(const Rect.fromLTRB(-49, -49, 49, 49));
+      final plate = RRect.fromRectAndRadius(
+        const Rect.fromLTRB(-48, -48, 48, 48),
+        const Radius.circular(13),
+      );
+      c.drawRRect(plate, ink..color = dark);
+      c.drawRRect(
+        plate.deflate(3),
+        ink
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            68,
+            [light, base, Color.lerp(base, dark, .45)!],
+            const [0, .66, 1],
+          ),
+      );
+      ink.shader = null;
+      final wet = math.sqrt(moisture).clamp(0.0, 1.0);
+      final dye = Color.lerp(light, const Color(0xff37d4ec), wet)!;
+      for (int i = 0; i < 4; i++) {
+        if (fibres & (1 << i) == 0) continue;
+        c.save();
+        c.rotate(i * math.pi / 2);
+        line(24, 0, 50, 0, dark, 30);
+        for (final y in [-8.0, 0.0, 8.0]) {
+          line(24, y, 50, y, dye, 6);
+        }
+        line(36, -13, 40, 13, dark, 3);
+        c.restore();
+      }
+      dot(0, 0, 32, dark);
+      dot(0, 0, 26, dye);
+      dot(0, 0, 11, paper);
+      if (wet > 0) dot(0, 0, 18 * wet, teal);
+    } else if (tile == 'A') {
+      if (fill <= 0) {
+        c.restore();
+        return;
+      }
       c.scale(1, fill);
       for (int i = 0; i < 7; i++) {
-        final x = 5 + i * 13.0;
-        final dx = (x - 48) * .18;
+        final x = 3.5 + i * 13.0;
+        final dx = (x + 7.5 - 50) * .18;
         shape(
           Path()
             ..moveTo(x, 0)
@@ -95,19 +235,21 @@ class Specimen extends CustomPainter {
         line(7, y, 93, y, dark, 4);
       }
     } else if (tile == 'S') {
-      final y = (1 - fill) * 100;
+      // Compress the crest and grains with the last thin layer.
+      c.translate(0, (1 - fill) * 100);
+      c.scale(1, fill);
       shape(
         Path()
           ..moveTo(0, 100)
-          ..lineTo(0, y + 9)
-          ..quadraticBezierTo(43, y - 9, 100, y + 6)
+          ..lineTo(0, 9)
+          ..quadraticBezierTo(43, -9, 100, 6)
           ..lineTo(100, 100)
           ..close(),
       );
       for (var i = 0; i < 48; i++) {
         dot(
           rng.range(5, 95),
-          rng.range(y + 10, 98),
+          rng.range(10, 98),
           rng.range(1, 3),
           i.isEven ? light : dark,
         );
@@ -177,11 +319,24 @@ class Specimen extends CustomPainter {
           }
           line(5, 78, 95, 78, const Color(0xff8edbde), 4);
         case 'Q':
+          // Stagger 3–2–3–2–3 pores around the centre of the comb.
           for (var i = 0; i < 13; i++) {
-            final x = 16 + (i % 4) * 21.5 + rng.range(-4, 4),
-                y = 14 + (i ~/ 4) * 22.0 + rng.range(-3, 4);
+            final col = i % 5;
+            final x =
+                    50 +
+                    (col < 3 ? col - 1 : col - 3.5) * 28 +
+                    rng.range(-3, 3),
+                y =
+                    13 +
+                    (2 * (i ~/ 5) + (col < 3 ? 0 : 1)) * 18.0 +
+                    rng.range(-1, 1);
             dot(x, y + 2, 8, light);
-            dot(x, y, 7, i < 13 * moisture ? teal : dark);
+            dot(
+              x,
+              y,
+              7,
+              Color.lerp(dark, teal, (13 * moisture - i).clamp(0.0, 1.0))!,
+            );
           }
         case 'K':
           for (final x in [22.0, 50.0, 78.0]) {
@@ -192,7 +347,7 @@ class Specimen extends CustomPainter {
           line(4, 50, 96, 50, base, 18);
           line(5, 44, 95, 44, light, 3);
         case 'Z':
-          for (final x in [10.0, 28.0, 66.0]) {
+          for (final x in [14.0, 38.0, 62.0]) {
             line(x, 74, x + 24, 28, light, 4);
           }
       }
@@ -203,6 +358,7 @@ class Specimen extends CustomPainter {
   @override
   bool shouldRepaint(Specimen old) =>
       tile != old.tile ||
+      fibres != old.fibres ||
       heat != old.heat ||
       fill != old.fill ||
       moisture != old.moisture;

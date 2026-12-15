@@ -242,14 +242,24 @@ class _Symbol extends StatelessWidget {
       _ => null,
     };
     if (sprite != null) {
+      // The chamber assets sit on the floor. In a standalone icon, centre
+      // the visible part of the 256 px sprite, excluding transparent sky.
+      final top = switch (sprite) {
+        'ash' => 160,
+        'moss' => 71,
+        _ => 0,
+      };
       return ClipRRect(
         borderRadius: BorderRadius.circular(5),
-        child: Image.asset(
-          'concepts/sprites/png/$sprite.png',
-          width: 26,
-          height: 26,
-          excludeFromSemantics: true,
-          cacheWidth: 96,
+        child: FractionalTranslation(
+          translation: Offset(0, -top / (2 * 256)),
+          child: Image.asset(
+            'concepts/sprites/png/$sprite.png',
+            width: 26,
+            height: 26,
+            excludeFromSemantics: true,
+            cacheWidth: 96,
+          ),
         ),
       );
     }

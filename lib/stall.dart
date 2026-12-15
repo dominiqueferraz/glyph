@@ -7,7 +7,10 @@ enum StallReason { empty, noMatch, noSource, outOfReach, noHeat, noProgress }
 extension _Stalls on HeatEngine {
   bool get _movingMaterial =>
       particles.any((p) => !p.buoyant || p.vx != 0 || p.vy != 0) ||
-      _loose.any((b) => _clearance(b) > 1e-9) ||
+      _loose.any(
+        (b) => b.falling || _clearance(b) > 1e-9 || b is Body && b.drift != 0,
+      ) ||
+      released.any((l) => !l.settled) ||
       bodies.any((b) => b.lit && b.solid) ||
       flows.any((f) => !f.settled || f.rivulets.any((d) => d.vy != 0)) ||
       flows.isNotEmpty && _slagContacts.any((pair) => pair.$2.solid);

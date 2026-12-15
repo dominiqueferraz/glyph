@@ -43,7 +43,12 @@ class _Miniature extends StatelessWidget {
                       height: view.cell,
                     ),
                     child: CustomPaint(
-                      painter: Specimen(row[x], fill: row[x] == 'S' ? .6 : 1),
+                      painter: Specimen.cell(
+                        level.grid,
+                        x,
+                        y,
+                        sandFill: level.sandFill,
+                      ),
                     ),
                   )
                 else if (sprites[row[x]] case final sprite?)

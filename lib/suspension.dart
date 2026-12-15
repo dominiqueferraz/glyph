@@ -1,8 +1,25 @@
 part of 'engine.dart';
 
 extension Suspension on HeatEngine {
+  bool _mountedSource(HeatSource s) {
+    if (!hasProperty(s, Property.needsAttachment)) return false;
+    final x = s.column, y = s.initialRow;
+    bool rock(int col, int row) =>
+        row >= 0 &&
+        walls[row][col] &&
+        !sources.any((other) => other.column == col && other.initialRow == row);
+    return x == 0 ||
+        x == walls.first.length - 1 ||
+        y == walls.length - 1 ||
+        rock(x - 1, y) ||
+        rock(x + 1, y) ||
+        rock(x, y - 1) ||
+        rock(x, y + 1);
+  }
+
   bool _fixedWall(int col, int row) =>
-      walls[row][col] && !_lava.any((s) => s.column == col && s.row == row);
+      walls[row][col] &&
+      !_movingSources.any((s) => s.column == col && s.row == row);
 
   /// Check authored geometry before the first tick. Runtime detachments
   /// go through the fall solver instead of invalidating the authored room.
@@ -41,7 +58,8 @@ extension Suspension on HeatEngine {
         fail('missing fixed attachment at (${s.column}, ${s.row})');
       }
     }
-    for (final cell in _unsupported(all: true).whereType<Body>()) {
+    for (final cell in _unsupported().whereType<Body>()) {
+      if (!hasProperty(cell, Property.needsAttachment)) continue;
       final need = hasProperty(cell, Property.needsCeiling)
           ? 'ceiling'
           : 'solid';
@@ -107,13 +125,13 @@ extension Suspension on HeatEngine {
 
   // Ropes need an overhead fixing. Rigid pieces can span an opening
   // from either bank. Only intact, original joints carry a load.
-  List<ThermalCell> _unsupported({bool all = false}) {
-    final loose = (all ? bodies : _movable)
+  List<ThermalCell> _unsupported() {
+    final loose = bodies
         .where((b) => hasProperty(b, Property.needsAttachment))
         .toSet();
     bool fixed(Body b) {
       final col = b.column, row = b.row;
-      if (b._drop != 0) return false;
+      if (b._drop != 0 || b.offset != 0) return false;
       if (row > 0 && _fixedWall(col, row - 1)) return true;
       if (hasProperty(b, Property.needsCeiling)) return false;
       return col == 0 ||
@@ -132,20 +150,29 @@ extension Suspension on HeatEngine {
         if (hasProperty(next, Property.needsCeiling) ==
                 hasProperty(b, Property.needsCeiling) &&
             next._drop == 0 &&
+            next.offset == 0 &&
             (next.column - b.column).abs() + (next.row - b.row).abs() == 1) {
           pending.add(next);
         }
       }
     }
-    // A liquid has no joints. Even lava against a side wall needs a bed.
-    return <ThermalCell>[...loose, ..._lava]
-      ..sort((a, b) => b.top.compareTo(a.top));
+    // A floor is a collision, not a permanent bond. Recheck it every
+    // step, even when the material has been at rest for many beats.
+    return <ThermalCell>[
+      for (final b in bodies)
+        if (!hasProperty(b, Property.needsAttachment) || loose.contains(b)) b,
+      ..._movingSources,
+    ];
   }
 
-  bool attached(Body b) =>
-      b.solid && !b.free && !b.divisible && !_loose.contains(b);
+  bool attached(Body b) => b.solid && !_loose.contains(b);
 
   double _clearance(ThermalCell b) {
+    if (b is Body &&
+        !b.solid &&
+        (b.property != Property.liquid || !b.inPlace)) {
+      return 0;
+    }
     var limit = walls.length.toDouble();
     for (var row = b.bottom.floor(); row < walls.length; row++) {
       if (_fixedWall(b.column, row)) {
@@ -160,9 +187,12 @@ extension Suspension on HeatEngine {
         continue;
       }
       switch (other) {
-        case HeatSource(isLava: true):
-        case Body(solid: true):
+        case HeatSource():
           limit = math.min(limit, other.top);
+        case Body(solid: true):
+          if (other.faceTop < other.faceBottom) {
+            limit = math.min(limit, other.faceTop);
+          }
         case Body(property: Property.liquid, inPlace: true):
           limit = math.min(limit, other.top + other.gap);
         default:
@@ -177,33 +207,44 @@ extension Suspension on HeatEngine {
     return math.max(0, limit - b.bottom);
   }
 
-  void _moveLooseBodies() {
-    if (_loose.isEmpty) return;
-    var moved = false, changedRow = false;
-    // Lower cells move first. A ledge can catch one end of a loose bend
-    // without keeping the rest of it suspended over empty air.
+  void _moveMatter() {
+    var moved = false, changedRow = false, movingWater = false;
+    // Integrate once, bottom to top, including when the support is itself
+    // a movable block. Never use the original grid as a resting place.
+    if (_loose.length > 1) _loose.sort((a, b) => b.top.compareTo(a.top));
     for (final b in _loose) {
-      final room = _clearance(b);
-      final speed = math.min(
-        Flow.terminalSpeed,
-        b._fallSpeed + Flow.gravity / HeatEngine.hz,
-      );
-      final distance = speed / HeatEngine.hz;
-      b._fallSpeed = room <= distance ? 0 : speed;
-      if (room <= 0) continue;
-      final row = b.row;
+      final row = b.row, col = b.column;
+      final top = b.top;
+      b._previousTop = top;
+      if (b is Body && b.property != Property.liquid) {
+        b._previousLeft = b.left;
+        if (!b.solid) continue;
+        _translate(b);
+      } else {
+        final room = _clearance(b);
+        final speed = Gravity.fall(b._fallSpeed);
+        final distance = speed / HeatEngine.hz;
+        b._fallSpeed = room <= distance ? 0 : speed;
+        if (room <= 0) continue;
+        b._drop += math.min(distance, room);
+        movingWater |= b is Body;
+      }
+      if (top == b.top && (b is! Body || b.left == b._previousLeft)) continue;
       if (hasProperty(b, Property.supportsDeposits)) _releaseAsh(b);
-      b._drop += math.min(distance, room);
-      if (row != b.row) {
+      if (row != b.row || col != b.column) {
         changedRow = true;
-        if (b is HeatSource) {
-          walls[row][b.column] = false;
-          walls[b.row][b.column] = true;
-        }
+        if (b is HeatSource) walls[row][col] = false;
       }
       moved = true;
     }
+    if (changedRow) {
+      for (final s in _movingSources) {
+        walls[s.row][s.column] = true;
+      }
+    }
+    if (movingWater) _linkBasins();
     if (moved) _contacts = _thermalContacts(_cells);
     if (changedRow && outcome == null) _replan();
+    _transport();
   }
 }

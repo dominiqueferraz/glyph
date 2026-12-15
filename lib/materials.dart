@@ -1,6 +1,6 @@
 part of 'engine.dart';
 
-extension _Materials on HeatEngine {
+extension Materials on HeatEngine {
   // A thawed square joins the same horizontal surface as its neighbours.
   // A burned divider between two pools instead contributes empty space.
   void _fillBed(Body cell, {required bool empty}) {
@@ -125,6 +125,83 @@ extension _Materials on HeatEngine {
       pool.property == Property.liquid &&
       pool.inPlace &&
       !pool.boiled;
+
+  // The drawing follows the same live contacts as the water transfer.
+  // A wick can leave a neighbour behind or land beside a new one.
+  int wickConnections(Body wick) {
+    var mask = 0;
+    for (final (a, b) in _contacts) {
+      final neighbour = a == wick
+          ? b
+          : b == wick
+          ? a
+          : null;
+      if (neighbour is! Body ||
+          (neighbour.poreCapacity == 0 &&
+              !neighbour.meltsToWater &&
+              neighbour.property != Property.liquid)) {
+        continue;
+      }
+      mask |= neighbour.column > wick.column
+          ? 1
+          : neighbour.row > wick.row
+          ? 2
+          : neighbour.column < wick.column
+          ? 4
+          : 8;
+    }
+    return mask;
+  }
+
+  // Draw along connected wick cells, even uphill. Reserve each donor's
+  // starting water so a pulse advances at most one seam per beat. At a
+  // dry end the receiving pores keep the water until Pip scoops it out.
+  void _feedFibres() {
+    if (!_hasFibres) return;
+    final available = {
+      for (final b in bodies)
+        if (b.capillaryRate > 0) b: b.boundWater,
+    };
+    final pending = <Body, double>{};
+    for (final (a, b) in _contacts) {
+      if (a is! Body ||
+          b is! Body ||
+          !a.solid ||
+          !b.solid ||
+          a.poreCapacity == 0 ||
+          b.poreCapacity == 0) {
+        continue;
+      }
+      final both = a.capillaryRate > 0 && b.capillaryRate > 0;
+      final (
+        from,
+        to,
+      ) = b.capillaryRate > 0 && (!both || b.boundWater > a.boundWater)
+          ? (b, a)
+          : (a, b);
+      if (from.capillaryRate == 0) continue;
+      final room = to.poreCapacity - to.boundWater - (pending[to] ?? 0);
+      final limit = both ? (from.boundWater - to.boundWater) / 2 : room;
+      // Quantise at the same resolution as a water bed. Tiny tails
+      // otherwise keep a balanced line from ever reaching a fixed state.
+      final volume = math.min(
+        math.min(available[from]!, from.capillaryRate),
+        math.min(room, limit),
+      );
+      final amount = (volume * Body.waterLatent).floor() / Body.waterLatent;
+      if (amount <= 0) continue;
+      available[from] = available[from]! - amount;
+      pending[to] = (pending[to] ?? 0) + amount;
+    }
+    var reroute = false;
+    for (final b in {...available.keys, ...pending.keys}) {
+      final before = b.passable;
+      b.boundWater = (available[b] ?? b.boundWater) + (pending[b] ?? 0);
+      reroute |= before != b.passable;
+    }
+    if (reroute) _replan();
+  }
+
   void _wick() {
     for (final (a, b) in _contacts) {
       if (a is! Body || b is! Body) continue;
@@ -134,9 +211,10 @@ extension _Materials on HeatEngine {
       // Cap the rate in units of water, independent of the bed's width.
       final volume = math.min(1 / 16, host.poreCapacity - host.boundWater);
       final draw = math.min(
-        (volume / pool.volumeFor(1)).round(),
+        pool._unitsWithin(volume),
         pool.latentCapacity - pool.missing,
       );
+      if (draw <= 0) continue;
       host.boundWater += pool.volumeFor(draw);
       pool.missing += draw;
       _levelPool(pool);

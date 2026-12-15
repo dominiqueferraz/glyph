@@ -12,15 +12,19 @@ To replay the tutorials from scratch, open **Settings → Reset levels** from Ho
 
 Start with **01 Kindling**. Tap **+** to open a blank sheet. Draw a vertical wave to give Pip’s heat, three connected peaks to select flammable material and an arch to aim at the next barrier. Lift between strokes. **Assemble** lets you choose the same parts by tapping. Save with the check mark and press play. Watch each pulse add heat until the timber ignites. In **02 Thin Glass**, build another glyph from scratch. Swap the peaks for a diamond to melt glass.
 
-**03 First Light** opens four glyph slots through room 22. Leave any of them empty. The room has two lava wells. Pip has 10 heat. One timber needs 12 to ignite, and its neighbours draw some of the heat away. Try **Transfer · Hot → Flammable · Ahead**. Draw four separate strokes in one slot, lifting after each. Put a horizontal wave above a closed triangle on the left and three joined peaks on the right. Add a wide arch over them. **04 The Siphon** teaches how to combine two glyphs. The teaching bubbles finish here. Every room is available from Home.
+**03 First Light** opens four glyph slots through room 22. Leave any of them empty. The room has two lava wells. Pip has 10 heat. One timber needs 12 to ignite, and its neighbours draw some of the heat away. Try **Transfer · Hot → Flammable · Ahead**. Draw four separate strokes in one slot, lifting after each. Put a horizontal wave above a closed triangle on the left and three joined peaks on the right. Add a wide arch over them. **04 The Siphon** teaches how to combine two glyphs. The introductory glyph lessons finish here. Every room is available from Home.
 
 **05–14 The Thaw** introduces ice, iron, rope and moss. Use the same glyphs. Look for a material that changes property between casts, or a chain of touching cells that can carry heat beyond Pip’s reach. Hot slag can melt ice underneath it. Warm water can also melt ice along a shared edge. Watch beads of water slide down the ice and collect along its base as it absorbs heat. As the slag cools in water it can turn some of the pool to steam. The ice rounds off and melts into the pool. Ash collects on solid ice and glass and falls again when its support melts. Ropes hang from the ceiling. Burn through a support and watch what falls into contact below. Each room has at least two tested escapes. You’ll need at least two glyphs in each room. In The Frozen Sill, try **Give · Meltable · Ahead** followed by **Transfer · Hot → Liquid · Nearby**. In Three Chimneys, Pip starts inside the right shaft. Try opening one of the other two. See the [trial questions](docs/08-trials.md#the-thaw) or the [solution notes](docs/04-dungeons.md#the-thaw).
 
 **15–28 The Deepworks** adds eight materials and exits on every edge. Watch the amber lights. Pip seeks the least obstructed route, then the shortest. **Push** and **Pull** apply one unit of momentum to each side in opposite directions. Walls are Heavy and fixed. Loose objects move according to mass. Add the optional Heavy square to filter the target.
 
+Every unsupported material falls. Look for sockets in rock and overhead rope fixings. A loose block can fall when Pip picks up its support. Push and Pull can change its course in midair. Picking up a falling object brings its momentum aboard, and a heavier load makes climbing harder.
+
 The first **Push** (15), **Wait** (16), **Pull** (18), **Pick up** (20) and **Drop** (22) lessons count toward progress like every other level. Tap the slot marked with an amber pointer. Trace the signs from their dots or follow the highlighted choices in Assemble. Each example is optional.
 
 **Pick up** takes only a reach. Each scoop can collect up to a quarter measure. Pip can hold half a measure by volume and half a unit by mass. **Drop** releases the whole load wherever Pip is, at Pip’s current velocity. To carry it farther, put **Wait 1**, **Wait 2** or **Wait 3** before Drop. Each beat lasts 200 ms. Only the program waits. Room 23 opens six slots in two rows of three. See the [tested routes and changes to the plan](docs/04b-deepworks.md#replayed-routes).
+
+**29–38 The Wickworks** keeps six slots. In **29 The Plug**, a wet cork braid swells from the left bank. Pick up water to widen the gap. That same water can lift a pleated rush. In **34 Over the Crest**, follow the blue fibres of a lamp wick. Each square passes water to its neighbours, even uphill. In **37 The Narrow Landing**, watch the wick fall onto a ledge before the water arrives. Try the [trial questions](docs/08-trials.md#the-wickworks) or compare [tested routes](docs/04b-deepworks.md#2938--the-wickworks) through all 21 exits.
 
 Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
 
@@ -85,6 +89,9 @@ bin/flutter test integration_test/thaw_test.dart --flavor Glyph -d <ios-device-i
 
 # Complete The Spillway and test the six-slot delivery in The Counterweight
 bin/flutter test integration_test/deepworks_test.dart --flavor Glyph -d <ios-device-id>
+
+# Open the braid, follow the wick, check its landing and complete The Conservatory
+bin/flutter test integration_test/wickworks_test.dart --flavor Glyph -d <ios-device-id>
 
 # Draw and revise a mark on a test simulator
 bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-device-id>

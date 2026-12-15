@@ -45,13 +45,19 @@ Pip’s sprite and inspection target share a centre. When crossing a pool the fl
 
 ## Support and falling
 
+**Gravity is the default for every material.** Each step lasts 1/120 second. In air a loose cell accelerates downward at 4 cells/s² up to 3 cells/s. A wall beside a loose item cannot hold it up. A visible socket or overhead rope connection can support an intact joint. A bed, another body or Pip can stop a fall by contact. Once that support moves away the fall resumes. The same calculation runs during Wait and the exit animation.
+
+A submerged block displaces water in proportion to its immersed volume. Buoyancy opposes gravity, and drag damps the motion. Cork floats partly submerged and granite sinks. Water in pores adds weight. Water and lava fall when their bed disappears. Liquid drops, slag, ash and condensate share the downward acceleration, with different speed limits for drag. Hot vapour and smoke still rise.
+
+Pip’s flame supports its own mass. Carried weight uses some of the available thrust. A falling portion brings downward momentum aboard, and releasing it lets Pip accelerate more freely. The released load keeps both velocity components. An upward impulse can lift it before gravity brings it down again.
+
 ### Physical properties
 
 The engine [queries physical properties](../lib/properties.dart) from the current state. Heat glyphs match Flammable, Liquid, Meltable and Hot. Push and Pull can filter by Heavy. Wet and the physical properties below can coexist with them. A cell can lose one property and gain another during the same beat.
 
 | Property | Where it applies | What the engine checks |
 |---|---|---|
-| Needs attachment | Intact rigid material, rope, moss and fixed iron | A solid joint leads to rock or the boundary. Rigid neighbours can share a support. Fixed iron needs a direct rock face. |
+| Needs attachment | Socketed solids, rope and fixed thermal stores | A chain of fitted joints leads to rock or the boundary. Iron and copper need a direct rock face. Moss and wick rest on a surface. |
 | Needs ceiling | Intact rope | A chain of adjoining rope cells reaches an overhead anchor. A side wall or diagonal contact cannot hold a strand. |
 | Retains liquid | Solid timber, panes, ice and fixed iron | A closed side can form the end of a pool. Rope and low porous moss leave an opening. Stone and the outer boundary also close a side. |
 | Spillable | Lava, water, liquid condensate and mobile molten glass | A reservoir needs a bed and both ends closed up to its surface. Mobile drops and runoff use their own motion checks. |

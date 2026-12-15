@@ -2,11 +2,11 @@
 
 [Design index](README.md) · [Next — Playing on a phone](05-mobile.md)
 
-**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. Playthrough tests cover the first four rooms, [The Thaw](#the-thaw) and [The Deepworks](04b-deepworks.md#replayed-routes). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
+**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion with heat left. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes) and [The Wickworks](04b-deepworks.md#2938--the-wickworks). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
 
 ## How to read the rooms
 
-The grids show the [authored cavern layouts](../concepts/walls/walls.mjs) and their variants from top to bottom. Each character is one cell. Rock is #, air is a dot, P is Pip, B is timber, V is an exposed vent, L is lava, W is water and G is glass. In the first two chapters the exit spans the open part of the top edge. In The Deepworks the symbols ^, v, < and > mark individual outward openings. The other room descriptions specify changes to these foundations or new layouts to author later.
+The grids show the [authored cavern layouts](../concepts/walls/walls.mjs) and their variants from top to bottom. Each character is one cell. Rock is #, air is a dot, P is Pip, B is timber, V is an exposed vent, L is lava, W is water and G is glass. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward the symbols ^, v, < and > mark individual outward openings. The other room descriptions specify changes to these foundations or new layouts to author later.
 
 **Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that each intended source is in range when the glyph fires.
 
@@ -18,6 +18,7 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | 1 | 03 First Light, 04 The Siphon | Which obstacle needs heat from another source? |
 | The Thaw | 05–14 The Frozen Sill through Three Chimneys | Can one change of property open a different route? |
 | [The Deepworks](04b-deepworks.md) | 15–28 The Cork Lift through The Cathedral | How do weight, release time and recoil affect which exit Pip reaches? |
+| [The Wickworks](04b-deepworks.md#2938--the-wickworks) | 29–38 The Plug through The Conservatory | Which path opens when water leaves one material and reaches another? |
 | 2 | 05 Last Spark | Can order alone decide survival? |
 | 3 | 06 The Returning Pool, 07 Rain Shadow | Can someone read a temporary opening and its cost? |
 | 4 | 08 The Siphon revisited | Can a single program handle separated problems? |

@@ -5,6 +5,7 @@ HeatEngine scene({
   List<Body> bodies = const [],
   List<HeatSource> sources = const [],
   Map<(int, int), double> banks = const {},
+  Set<(int, int)> sockets = const {},
 }) => HeatEngine(
   x: 3.5,
   y: 3.5,
@@ -17,6 +18,7 @@ HeatEngine scene({
   sources: sources,
   program: const [],
   banks: banks,
+  sockets: sockets,
 );
 
 void main() {
@@ -37,7 +39,10 @@ void main() {
     rejects(rock, 'floating rock at (2, 2)');
     rock.walls[1][2] = true;
     rock.validateLayout('Connected');
-    final iron = scene(sources: [HeatSource(2, 2, supply: 28)]);
+    final iron = scene(
+      sources: [HeatSource(2, 2, supply: 28)],
+      sockets: const {(2, 2)},
+    );
     rejects(iron, 'missing fixed attachment');
   });
 
@@ -52,7 +57,7 @@ void main() {
       batches: 8,
       mass: 2,
     );
-    final rigid = scene(bodies: [pane]);
+    final rigid = scene(bodies: [pane], sockets: const {(1, 2)});
     rejects(rigid, 'missing solid attachment');
     rigid.walls[2][0] = true;
     rigid.validateLayout('Supported pane');
@@ -111,7 +116,7 @@ void main() {
       exitLeft: 3,
       exitRight: 4,
       bodies: [ice, beam],
-      checkSupports: true,
+      sockets: const {(0, 2), (1, 2)},
       program: const [Rule(Property.meltable, Spell.nearby)],
     );
     expect(run.attached(beam), isTrue);

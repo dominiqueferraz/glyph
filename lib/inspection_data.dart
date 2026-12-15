@@ -17,6 +17,8 @@ String nameOf(Attempt run, Object item) => switch (item) {
   Body(:final column, :final row) => switch (run.appearance(item)) {
     Appearance.water when run.level == Level.siphon =>
       '${const ['Left', 'Middle', 'Right'][run.waters.indexOf(item)]} water',
+    Appearance.braid => 'Cork braid ($column, $row)',
+    Appearance.wick => 'Lamp wick ($column, $row)',
     Appearance.water => 'Water ($column, $row)',
     Appearance.ice => 'Ice ($column, $row)',
     Appearance.rope => 'Rope ($column, $row)',
@@ -159,7 +161,9 @@ Inspection inspectItem(Attempt run, Object item) {
         stateOf(
           source,
           source.falling
-              ? 'Flowing'
+              ? source.isLava
+                    ? 'Flowing'
+                    : 'Falling'
               : source.heat == 0
               ? 'Cooled'
               : 'In place',
@@ -206,7 +210,7 @@ Inspection inspectItem(Attempt run, Object item) {
       final fuel = body.property == Property.flammable;
       final drying = body.poreCapacity > 0 && body.boundWater > 0;
       final state = [
-        if (body.free) 'Loose',
+        if (body.solid && !body.hangs && !run.attached(body)) 'Loose',
         if (body.divisible) 'Divisible',
         if (run.hasProperty(body, Property.heavy)) 'Heavy',
         if (body.falling) 'Falling',
@@ -238,7 +242,12 @@ Inspection inspectItem(Attempt run, Object item) {
             'Volume': body.bulk.toStringAsFixed(2),
           } else if (body.property == Property.porous) ...{
             'Pores': _percent(body.boundWater / body.poreCapacity),
-            'Passable': body.passable ? 'Yes' : 'No',
+            if (body.swelling > 0)
+              'Side gap': _percent(1 - body.faceWidth)
+            else if (body.capillaryRate > 0)
+              'Flow': 'Along fibres'
+            else
+              'Passable': body.passable ? 'Yes' : 'No',
           } else if (drying) ...{
             'Pores': _percent(body.boundWater / body.poreCapacity),
             'Heat to dry': _heat(body.dryingCost),
@@ -256,6 +265,8 @@ Inspection inspectItem(Attempt run, Object item) {
         () => {
           'Material': {
             'Cell': _cell(body.column, body.row),
+            if (body.solid)
+              'Attachment': run.attached(body) ? 'Fixed' : 'Loose',
             if (fuel) ...{
               'State': !body.solid
                   ? 'Spent'

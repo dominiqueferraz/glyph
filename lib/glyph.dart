@@ -50,13 +50,17 @@ class _Strokes extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Compose in a shared square. Set weight in output units so nesting a
     // wave inside a triangle doesn't also shrink the pen.
-    canvas.scale(size.width / 68);
-    canvas.translate(2, 2);
+    final side = size.shortestSide;
+    final signs =
+        <
+          ({Path path, Color color, Offset offset, double scale, double width})
+        >[];
+    Rect? union;
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final weight = size.width > 72 ? 2.8 : 3.6;
+    final weight = side > 72 ? 2.8 : 3.6;
     void sign(
       GlyphStroke symbol,
       Color color,
@@ -68,17 +72,50 @@ class _Strokes extends CustomPainter {
       final path = strokePath(symbol);
       final bounds = path.getBounds();
       final scale = extent / bounds.longestSide;
-      pen
-        ..color = ink ?? color
-        ..strokeWidth = (width ?? weight) / scale;
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.scale(scale);
-      canvas.translate(-bounds.center.dx, -bounds.center.dy);
-      canvas.drawPath(path, pen);
-      canvas.restore();
+      final line = width ?? weight;
+      final centre = Offset(x, y);
+      final rect = Rect.fromCenter(
+        center: centre,
+        width: bounds.width * scale,
+        height: bounds.height * scale,
+      ).inflate(line / 2);
+      union = union?.expandToInclude(rect) ?? rect;
+      signs.add((
+        path: path,
+        offset: centre - bounds.center * scale,
+        color: ink ?? color,
+        scale: scale,
+        width: line,
+      ));
     }
 
+    _compose(sign, weight);
+    final bounds = union;
+    if (bounds == null) return;
+    // Centre the whole mark, including its reach and both transfer ends.
+    // Use a shared scale so the stroke weight is independent of the recipe.
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(side / math.max(68, bounds.longestSide + 2));
+    canvas.translate(-bounds.center.dx, -bounds.center.dy);
+    for (final s in signs) {
+      pen
+        ..color = s.color
+        ..strokeWidth = s.width / s.scale;
+      canvas.save();
+      canvas.translate(s.offset.dx, s.offset.dy);
+      canvas.scale(s.scale);
+      canvas.drawPath(s.path, pen);
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  void _compose(
+    void Function(GlyphStroke, Color, double, double, double, {double? width})
+    sign,
+    double weight,
+  ) {
     Color materialInk(Property property) =>
         property == Property.flammable ? flammableInk : teal;
     final action = parts?.action ?? HeatAction.give;
@@ -1211,7 +1248,7 @@ class _EditorState extends State<Editor> {
                       if (i != widget.index)
                         SizedBox(
                           width: ControlBand.cellWidth(context),
-                          height: widget.count > 4 ? 54 : 66,
+                          height: ControlBand.slotHeight(widget.count),
                         )
                       else
                         Semantics(
@@ -1223,7 +1260,7 @@ class _EditorState extends State<Editor> {
                               width: widget.count == 1
                                   ? ControlBand.slotWidth(context)
                                   : ControlBand.cellWidth(context),
-                              height: widget.count > 4 ? 54 : 66,
+                              height: ControlBand.slotHeight(widget.count),
                               child: Center(
                                 child: drawing
                                     ? SizedBox.square(
@@ -1332,6 +1369,13 @@ class ControlBand extends StatelessWidget {
   });
   final int rows;
   final bool top, paperAbove;
+  // Leave a half-line below the centred 40 px mark for the status.
+  // The room and both editors share this geometry.
+  static const _doubleRowHeight = 60.0;
+  static const _singleRowHeight = 66.0;
+  static double slotHeight(int count) =>
+      count > 4 ? _doubleRowHeight : _singleRowHeight;
+
   static double cellWidth(BuildContext context) =>
       math.min(48, (MediaQuery.sizeOf(context).width - 2 * inset(context)) / 7);
 
@@ -1392,8 +1436,8 @@ class ControlBand extends StatelessWidget {
         height: top
             ? 52
             : rows > 1
-            ? 108
-            : 66,
+            ? 2 * _doubleRowHeight
+            : _singleRowHeight,
         child: child,
       ),
     ),

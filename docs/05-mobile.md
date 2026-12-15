@@ -57,7 +57,7 @@ Keep heat, momentum and cargo in one row to the right of the title, with a 50 ×
 
 **Momentum** uses three thick, evenly spaced horizontal chevrons. More light up in place as Pip gains speed. The trail shows direction. Pausing holds the reading and quarter speed leaves it unchanged.
 
-**Cargo** uses three round pips that fill from left to right. Tap them to [compare empty through full](../concepts/controls/cargo.png). Neither example room gives Pip cargo. The flame beside these marks shows available heat.
+**Cargo** uses three round pips that fill from left to right. Show the fuller of the mass and volume gauges. One standard scoop fills half of the strip. Tap them to [compare empty through full](../concepts/controls/cargo.png). Neither example room gives Pip cargo. The flame beside these marks shows available heat.
 
 [Pausing The Siphon](../concepts/controls/during.png) reveals the recording and a one-beat step. In debug mode, [inspect a sign or a material](../concepts/controls/inspect.png) to see its details.
 
@@ -67,7 +67,7 @@ These visual studies use scripted paths and heat transfers from the [room propos
 
 ## What a touch does
 
-Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. From room 23 use two rows of three in reading order. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Keep the active glyph in the same position in the editor. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with no tutorial bubbles on the board or in either editor.
+Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. From room 23 use two rows of three in reading order. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Centre each mark or empty plus on its tap target. Keep the dots, costs and pointers below it without shifting it. Use the same centre for the coloured drawing preview, the saved mark and the assembly preview. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with no tutorial bubbles on the board or in either editor.
 
 In rooms 15, 16, 18, 20 and 22 place an amber pointer below the next suggested slot. Include the suggestion in the slot’s accessibility hint. Keep examples inside the editor. Show a check when the mark matches and allow any valid alternative. Treat these rooms like every other entry in the level list, including stars and replay.
 

@@ -11,7 +11,25 @@ HeatEngine fixture(
   y: 1.82,
   startingHeat: 24,
   capacity: 24,
-  walls: List.generate(4, (_) => List.filled(3, false)),
+  // The thermal bench has a lip beside the top gate. Its stationary
+  // donors have sockets. Individual tests supply any required pool bed.
+  sockets: {
+    for (final b in bodies)
+      if (b.initialRow == 0) (b.column, 0),
+    for (final s in sources)
+      if (!s.isLava) (s.column, s.initialRow),
+  },
+  walls: List.generate(
+    4,
+    (y) => List.generate(
+      3,
+      (x) =>
+          y == 0 &&
+          x == 2 &&
+          bodies.any((b) => b.initialRow == 0 && b.column == 1) &&
+          !bodies.any((b) => b.initialRow == 0 && b.column == 2),
+    ),
+  ),
   exitLeft: 1,
   exitRight: 2,
   bodies: bodies,
@@ -101,6 +119,7 @@ void main() {
       [empty, ice, boiled],
       const [Rule(Property.meltable, Spell.down)],
     );
+    run.walls[3].fillRange(0, 3, true);
     beat(run);
     expect(ice.property, Property.liquid);
     expect(ice.basinWidth, 3);
@@ -173,6 +192,7 @@ void main() {
         [moss, pool, ice],
         const [Rule(Property.meltable, Spell.nearby)],
       )..y = 1.5;
+      run.walls[3].fillRange(0, 3, true);
       beat(run);
       expect(pool.gap, 1);
       expect(pool.heat, 0);
@@ -442,6 +462,7 @@ void main() {
         exitLeft: 0,
         exitRight: 3,
         bodies: [Body(1, 0, property: Property.meltable, heatLimit: 40)],
+        sockets: const {(1, 0)},
         program: [give],
       );
       for (var i = 0; i < 40 && run.outcome == null; i++) {
@@ -462,6 +483,7 @@ void main() {
       [transfer, const Rule(Property.flammable, Spell.nearby)],
       sources: [far],
     );
+    run.walls[2][0] = true;
     beat(run);
     expect(run.casts, isEmpty);
     expect(run.outcome, isNull);

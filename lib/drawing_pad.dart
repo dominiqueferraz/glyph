@@ -216,8 +216,27 @@ class Handwriting extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final square = _inkSquare(size);
-    final scale = square.width / _side;
-    canvas.translate(square.left, square.top);
+    var scale = square.width / _side;
+    if (live != null) {
+      canvas.translate(square.left, square.top);
+    } else {
+      // Both the coloured preview and the saved thumbnail follow the ink.
+      // The pad and recognizer keep the original sample coordinates.
+      Rect? bounds;
+      for (final line in lines) {
+        for (final point in line.points) {
+          final dot = Rect.fromPoints(point, point);
+          bounds = bounds?.expandToInclude(dot) ?? dot;
+        }
+      }
+      if (bounds == null) return;
+      final available = size.shortestSide - 2.2;
+      if (bounds.longestSide * scale > available && available > 0) {
+        scale = available / bounds.longestSide;
+      }
+      final offset = size.center(Offset.zero) - bounds.center * scale;
+      canvas.translate(offset.dx, offset.dy);
+    }
     canvas.scale(scale);
     final width = live == null
         ? 1.9 / scale

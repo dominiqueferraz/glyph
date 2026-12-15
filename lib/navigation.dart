@@ -19,6 +19,10 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
       if (!b.passable)
         for (int i = 0; i < b.width; i++) (b.column + i, b.row): b,
   };
+  final braids = {
+    for (final b in world.bodies)
+      if (b.swelling > 0 && b.solid) (b.column, b.row),
+  };
   final start = (
     world.x.floor().clamp(0, width - 1),
     world.y.floor().clamp(0, height - 1),
@@ -63,6 +67,9 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
         continue;
       }
       if (impassable.contains(occupied[next])) continue;
+      // An open side gap allows vertical travel alongside the braid.
+      // Its anchored edge still prevents crossing through it from the left.
+      if (dx != 0 && braids.contains(dx > 0 ? next : cell)) continue;
       // A new obstruction costs more than the longest simple open route.
       final enters = occupied[next] != null && occupied[next] != occupied[cell];
       final cost = distance[cell]! + 1 + (enters ? width * height : 0);
@@ -81,9 +88,8 @@ extension _Steering on HeatEngine {
   double _climb(double unladen) {
     final load = carriedMass;
     if (load == 0) return unladen;
-    final gravity = Flow.gravity * (1 - velocity / Flow.terminalSpeed);
-    final falling = velocity + gravity / HeatEngine.hz;
-    return (unladen + load * falling) / (1 + load);
+    return (unladen + load * (velocity + Gravity.weight(velocity))) /
+        (1 + load);
   }
 
   void _replan() {
@@ -173,14 +179,14 @@ extension _Steering on HeatEngine {
         }
       }
     }
-    for (final cell in _lava) {
+    for (final cell in _movingSources) {
       face(cell.column.toDouble(), cell.top, cell.column + 1.0, cell.bottom);
     }
     for (final b in bodies) {
       if (b.solid || b.property == Property.liquid) {
         final gap = b.gap;
         if (gap >= 1 || b.faceBottom <= b.faceTop) continue;
-        face(b.left, b.faceTop, b.left + b.width, b.faceBottom);
+        face(b.left, b.faceTop, b.left + b.faceWidth, b.faceBottom);
       }
     }
   }
@@ -236,8 +242,18 @@ extension _Steering on HeatEngine {
           ty = row + 1 - HeatEngine.crossingDepth;
         }
         if ((ty - y).abs() > .21 && (x - cx - .5).abs() > .2) tx = cx + .5;
-      } else if ((tx - x).abs() > .21) {
-        ty = cy + .5;
+      } else {
+        if (bodies.any(
+          (e) =>
+              e.swelling > 0 &&
+              e.passable &&
+              e.column == col &&
+              e.row >= math.min(cy, row) &&
+              e.row <= math.max(cy, row),
+        )) {
+          tx = col + 1 - HeatEngine.crossingDepth;
+        }
+        if ((tx - x).abs() > .21) ty = cy + .5;
       }
     }
     if (outlets.isEmpty && _legs.isEmpty && y < 1 && _fitsOutlet) ty = -1;
@@ -257,17 +273,10 @@ extension _Steering on HeatEngine {
         ? slip[(cx, cy + 1)] ?? 1
         : 1.0;
     vx = thrust(tx - x, vx, floor);
-    velocity = thrust(ty - y, velocity, 1);
-    // Adhering runoff pulls down as it drains. Voluntary cargo adds inertia.
-    final coating = carriedMass - (cargo?.mass ?? 0);
-    if (coating > 0) {
-      velocity +=
-          coating /
-          (1 + carriedMass) *
-          Flow.gravity *
-          (1 - velocity / Flow.terminalSpeed) *
-          dt;
-    }
+    // The flame supports its own weight. Steering can compensate for
+    // a load only up to the remaining thrust, including while braking.
+    final weight = Gravity.weight(velocity) * carriedMass / (1 + carriedMass);
+    velocity = thrust(ty - y, velocity + weight, 1);
     x += vx * dt;
     y += velocity * dt;
   }

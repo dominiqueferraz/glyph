@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'progress.dart';
 
 part 'conduction.dart';
+part 'gravity.dart';
 part 'mechanics.dart';
 part 'navigation.dart';
 part 'materials.dart';
@@ -98,6 +99,8 @@ class Body extends ThermalCell {
     this.bulk = 1,
     this.divisible = false,
     this.contraction = 0,
+    this.swelling = 0,
+    this.capillaryRate = 0,
     this.seep = 0,
   }) : assert(!free || mass > 0),
        assert(!divisible || bulk > 0 && bulk <= 1),
@@ -138,22 +141,64 @@ class Body extends ThermalCell {
   @override
   final int initialRow;
   final bool hangs, free, divisible;
-  final double contraction, seep;
+  final double contraction, seep, swelling, capillaryRate;
+  // A braid is fastened to the left bank. The free strip on the right
+  // narrows as it takes up water. Keep its grid address fixed.
+  double get faceWidth => widthFor(boundWater);
+  double widthFor(double water) =>
+      swelling == 0 ? width.toDouble() : math.min(1.0, .14 + swelling * water);
   double bulk;
   double offset = 0, drift = 0;
   double get left => initialColumn + offset;
+  double? _previousLeft;
+  @override
+  double leftAt(double blend) =>
+      left + ((_previousLeft ?? left) - left) * (1 - blend);
   double get faceTop => top + gap;
-  double get faceBottom => bottom - contraction * boundWater;
+  double get faceBottom => top + heightFor(boundWater);
+  double heightFor(double water) {
+    // Drying can leave space for less than one water quantum. Once the
+    // last fold cannot draw any more, it has no residual collision face.
+    final height = 1 - contraction * water;
+    return height < contraction / waterLatent ? 0 : height;
+  }
+
   double get density => bulk > 0 ? mass / bulk : 0;
   bool get floorFill => divisible || property == Property.liquid;
   @override
-  bool get falling => super.falling && solid;
+  bool get falling =>
+      super.falling && (solid || property == Property.liquid && inPlace);
+  // A standard cell has unit mass unless its material supplies a
+  // different dry weight. Absorbed water moves with the host.
+  double get movingMass =>
+      (mass > 0 ? mass : width.toDouble()) * fraction + boundWater;
   int heatLimit, warmup;
   final int batches;
   double mass;
   final double chemicalHeat, residue;
   // Water retained in the material itself, separate from a surface film.
   double boundWater;
+  // A scoop, a drop landing and a wick transfer can occur at different
+  // points in a beat. Retarget from the visible amount on that exact step.
+  // Physics, routing and inspection continue to read the committed amount.
+  double get _quantity => divisible ? bulk : boundWater;
+  double? _shownFrom, _shownTo;
+  int _changedAt = 0;
+  double quantityAt(double sample) {
+    final from = _shownFrom;
+    if (from == null) return _quantity;
+    final t = ((sample - _changedAt) / HeatEngine.beat).clamp(0.0, 1.0);
+    return from + (_shownTo! - from) * t;
+  }
+
+  void _recordQuantity(int step) {
+    final next = _quantity;
+    if (_shownTo == next) return;
+    _shownFrom = quantityAt(step.toDouble());
+    _shownTo = next;
+    _changedAt = step;
+  }
+
   int _received = 0, reacted = 0, returned = 0;
   int _vaporised = 0;
   // The dry bed owns the warmth left behind when the last water leaves.
@@ -161,7 +206,7 @@ class Body extends ThermalCell {
   int get evaporatedThisBeat => vaporised - (_previousVaporised ?? vaporised);
   int get vaporised => _vaporised;
   int get received => _received;
-  int? _previousReceived, _previousVaporised;
+  int? _previousReceived, _previousVaporised, _previousMissing;
   double receivedAt(double phase) =>
       received - (received - (_previousReceived ?? received)) * (1 - phase);
 
@@ -188,12 +233,14 @@ class Body extends ThermalCell {
 
   bool get full => headroom == 0;
   bool get lit => property == Property.flammable && full;
-  bool get solid => switch (property) {
-    Property.flammable => reacted < batches,
-    Property.loose || Property.porous => bulk > 0,
-    Property.meltable => !full,
-    _ => false,
-  };
+  bool get solid =>
+      bulk > 0 &&
+      switch (property) {
+        Property.flammable => reacted < batches,
+        Property.loose || Property.porous => true,
+        Property.meltable => !full,
+        _ => false,
+      };
   double get fraction => batches == 0 ? 1 : 1 - reacted / batches;
   double get energy => fraction * (chemicalHeat + received / quanta);
 
@@ -203,6 +250,11 @@ class Body extends ThermalCell {
   Iterable<Body> get basin => _basin;
   int get basinWidth => _basin.fold(0, (n, cell) => n + cell.width);
   double volumeFor(num latent) => width * latent / (heatLimit - warmup);
+  // Pools hold whole quanta. Rounding a partial quantum up can overflow
+  // the receiving pores or deposit more water than a bead contains.
+  int _unitsWithin(double volume) =>
+      (volume * (heatLimit - warmup) / width).floor();
+
   // Use the change of phase itself for animation. Conducted heat can
   // evaporate water without a glyph, or warm it without changing depth.
   double surfaceGap({double phase = 1}) {
@@ -210,7 +262,11 @@ class Body extends ThermalCell {
     for (final cell in _basin) {
       final before = cell._previousVaporised ?? cell.vaporised;
       final latent = before + (cell.vaporised - before) * phase;
-      volume += cell.volumeFor(latent - cell.returned + cell.missing);
+      final start = cell._previousMissing ?? cell.missing;
+      final missing = phase == 1
+          ? cell.missing
+          : start + (cell.missing - start) * phase;
+      volume += cell.volumeFor(latent - cell.returned + missing);
     }
     return (volume / basinWidth).clamp(0.0, 1.0);
   }
@@ -223,7 +279,9 @@ class Body extends ThermalCell {
       : 0;
   bool get passable => floorFill
       ? gap >= HeatEngine.minimumGap
-      : !solid || contraction * boundWater >= HeatEngine.minimumGap;
+      : !solid ||
+            1 - faceWidth >= HeatEngine.minimumGap ||
+            1 - heightFor(boundWater) >= HeatEngine.minimumGap;
 }
 
 /// A fixed heat store or a mobile cell of lava with its own reserve.
@@ -412,18 +470,18 @@ class HeatEngine {
     required this.bodies,
     required this.program,
     this.sources = const [],
-    this.checkSupports = false,
+    this.sockets = const {},
     this.banks = const {},
     this.outlets = const [],
     this.slip = const {},
-  }) : walls = sources.any((s) => s.isLava)
+  }) : walls = sources.isNotEmpty
            ? [
                for (final row in walls) [...row],
              ]
            : walls {
     // Mark the current occupied cells for routing, air and particles.
-    // Lava moves independently of the permanent rock underneath it.
-    for (final cell in _lava) {
+    // Mark thermal stores separately so a falling source vacates its cell.
+    for (final cell in sources) {
       this.walls[cell.row][cell.column] = true;
     }
     _linkBasins();
@@ -439,7 +497,7 @@ class HeatEngine {
     Body? previous;
     for (final cell in water) {
       if (previous != null &&
-          previous.row == cell.row &&
+          (previous.top - cell.top).abs() < 1e-8 &&
           previous.column + previous.width == cell.column &&
           !banks.containsKey((cell.column, cell.row))) {
         cell._basin = previous._basin..add(cell);
@@ -476,13 +534,29 @@ class HeatEngine {
   final Map<Rule, (double, double)> interactions = {};
   // Continuous steering is necessary when a velocity impulse can displace
   // Pip from the current leg, or navigation can leave through another edge.
-  bool get kinetic => outlets.isNotEmpty || _mobile.isNotEmpty || _inertial;
+  bool get kinetic => outlets.isNotEmpty || _hasFreeBlocks || _inertial;
   bool _inertial = false;
   late final bool _dynamic =
       kinetic ||
       program.any((r) => r.action is PhysicalAction) ||
-      bodies.any((b) => b.contraction > 0 || b.seep > 0);
-  late final _mobile = bodies.where((b) => b.free).toList();
+      bodies.any(
+        (b) =>
+            b.contraction > 0 ||
+            b.seep > 0 ||
+            b.swelling > 0 ||
+            b.capillaryRate > 0,
+      );
+  late final bool _hasFibres = bodies.any((b) => b.capillaryRate > 0);
+  late final _changingFill = bodies
+      .where((b) => b.divisible || b.poreCapacity > 0)
+      .toList();
+  void _recordFills() {
+    for (final body in _changingFill) {
+      body._recordQuantity(sceneStep);
+    }
+  }
+
+  late final _hasFreeBlocks = bodies.any((b) => b.free);
   final List<List<bool>> walls;
 
   // The outer bounds can include solid ribs between separate openings.
@@ -504,15 +578,14 @@ class HeatEngine {
   final List<Body> bodies;
   final List<Rule> program;
   final List<HeatSource> sources;
-  late final _lava = sources.where((s) => s.isLava).toList();
+  late final _movingSources = sources.where((s) => !_mountedSource(s)).toList();
   late final _cells = <ThermalCell>[...bodies, ...sources];
   late List<_Contact> _contacts = _thermalContacts(_cells);
-  final bool checkSupports;
+  // Only a physical fixing can suspend a cell. Ordinary contact with
+  // the ceiling, a side wall or another tile never creates a joint.
+  final Set<(int, int)> sockets;
   // Vertical rock faces between (x - 1, y) and (x, y).
   final Map<(int, int), double> banks;
-  late final _movable = bodies
-      .where((b) => checkSupports || hasProperty(b, Property.needsCeiling))
-      .toList();
   late List<ThermalCell> _loose = _unsupported();
   late List<_Leg> _legs = _plan(this);
   int _leg = 0;
@@ -892,8 +965,7 @@ class HeatEngine {
         if (cargo case final held?)
           for (final load in held.loads) ('carried', load.state),
         for (final load in released) load.state,
-        for (final b in bodies)
-          if (b.free || b.divisible) (b.offset, b.drift, b.mass, b.bulk),
+        for (final b in bodies) (b.offset, b.drift, b.mass, b.bulk),
         for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
         for (final source in sources)
           (source.remaining, source._drop, source._fallSpeed),
@@ -972,11 +1044,11 @@ class HeatEngine {
   void advanceFlightTo(int elapsedSteps) {
     if (outcome != Outcome.escaped) return;
     while (_flightSteps < elapsedSteps) {
-      _moveLooseBodies();
-      _transport();
+      _moveMatter();
       _moveParcels();
       _moveFluids();
       _flightSteps++;
+      _recordFills();
       _burnFuel();
       if (sceneStep % beat == 0) {
         _snapshotBodies();
@@ -992,6 +1064,9 @@ class HeatEngine {
     for (final body in bodies) {
       body._previousReceived = body.received;
       body._previousVaporised = body.vaporised;
+      body._previousMissing = body.property == Property.liquid
+          ? body.missing
+          : null;
     }
   }
 
@@ -1019,12 +1094,12 @@ class HeatEngine {
 
   void advance() {
     if (outcome != null) return;
+    if (step == 0) _recordFills();
     previousX = x;
     previousY = y;
     _move();
     _resolveMotion();
-    _transport();
-    _moveLooseBodies();
+    _moveMatter();
     _moveParcels();
     _moveFluids();
     step++;
@@ -1040,7 +1115,7 @@ class HeatEngine {
         source._previousRemaining = source.remaining;
       }
       final before = remaining;
-      if (_mobile.isNotEmpty) _contacts = _thermalContacts(_cells);
+      _feedFibres();
       _wick();
       _drainPores();
       _conduct();
@@ -1049,6 +1124,7 @@ class HeatEngine {
       _cast();
       tickCost = before - remaining;
     }
+    _recordFills();
     if (remaining == 0) {
       outcome = Outcome.extinguished;
     } else if (outlets.isEmpty
@@ -1159,7 +1235,7 @@ class HeatEngine {
         exportedEnergy += p.energy;
         return true;
       }
-      p.vy = math.min(2.1, p.vy + 4 / hz);
+      p.vy = Gravity.fall(p.vy, limit: 2.1);
       p.x += p.vx / hz;
       p.y += p.vy / hz;
       final dx = p.x - x, dy = p.y - y;

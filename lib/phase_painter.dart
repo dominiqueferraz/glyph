@@ -429,12 +429,10 @@ class PoolPainter extends CustomPainter {
       ..shader = null
       ..style = PaintingStyle.stroke;
     for (int i = 0; i < (5 + (28 * intensity).round()); i++) {
-      final progress =
-          (column * .237 +
-              i * .367 +
-              time *
-                  (.11 + .028 * (i % 3) + intensity * (.56 + .13 * (i % 5)))) %
-          1;
+      // Heat changes the population, never the position of an existing
+      // bubble. Multiplying elapsed time by current heat made them jump.
+      final rate = i < 5 ? .11 + .028 * (i % 3) : .67 + .13 * (i % 5);
+      final progress = (column * .237 + i * .367 + time * rate) % 1;
       final x =
           .06 + (i * .713) % (width - .12) + .035 * math.sin(9 * progress + i);
       final y = 1 - progress;
@@ -672,7 +670,7 @@ void drawMist(
           back,
           (mass / (.36 + .12 * (back - front))).clamp(0.0, 1.0) *
               _exitFade(back),
-          pool.row + pool.gap,
+          pool.topAt(blend) + pool.gap,
           column * 1.27,
           drift(-1),
           drift(0),
@@ -823,7 +821,7 @@ class FlowPainter extends CustomPainter {
           ? 0.0
           : Curves.easeOut.transform(((sample - landed) / 36).clamp(0.0, 1.0));
       final y = f == null
-          ? body.top + .5
+          ? body.topAt(blend) + .5
           : contact
           ? pipY + f.impactOffset
           : ui.lerpDouble(f.previousY, f.y, blend)! +

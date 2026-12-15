@@ -13,9 +13,7 @@ extension MaterialProperties on HeatEngine {
             _fixedWall(col, row),
       HeatSource source => !source.isLava,
       Body b =>
-        b.solid &&
-            (hasProperty(b, Property.needsAttachment) ||
-                b.mass > HeatEngine.payloadLimit),
+        b.solid && (attached(b) || b.movingMass > HeatEngine.payloadLimit),
       Load l => l.mass > HeatEngine.payloadLimit,
       _ => false,
     },
@@ -27,8 +25,15 @@ extension MaterialProperties on HeatEngine {
       _ => false,
     },
     Property.needsAttachment =>
-      item is Body && item.solid && !item.free && !item.divisible ||
-          item is HeatSource && !item.isLava,
+      item is Body &&
+              item.solid &&
+              !item.free &&
+              !item.divisible &&
+              (item.hangs ||
+                  sockets.contains((item.initialColumn, item.initialRow))) ||
+          item is HeatSource &&
+              !item.isLava &&
+              sockets.contains((item.column, item.initialRow)),
     Property.needsCeiling => item is Body && item.solid && item.hangs,
     Property.retainsLiquid => switch (item) {
       HeatSource source => !source.isLava,

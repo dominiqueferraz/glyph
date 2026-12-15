@@ -1,6 +1,6 @@
 # Pip of the Flame
 
-**Game design and playtest plan · Playable rooms 01–28 · 15 December 2026**
+**Game design and playtest plan · Playable rooms 01–38 · 15 December 2026**
 
 Pip wants to get out. You decide what Pip should do whenever the right things come within reach. The dungeon decides what follows.
 
@@ -20,11 +20,11 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [03 · Pip and the physical world](03-world.md) | How navigation, collisions, energy, matter and different clocks interact |
 | [03A · The water cycle](03a-water.md) | Where the vapour goes, how it comes back, and how much heat Pip can lose on the way |
 | [03B · Material behaviour](03b-materials.md) | How ash, smoke, wet films and molten glass emerge from shared processes |
-| [03C · Material and property library](03c-library.md) | Eight implemented materials and forty future ideas, the properties they vary and three candidates for the next trials |
-| [04 · Dungeon book](04-dungeons.md) | Twenty-eight playable rooms and eight proposals, with layouts, budgets, alternative approaches and failure cases |
+| [03C · Material and property library](03c-library.md) | Ten implemented materials, eight planned candidates and thirty ideas in reserve |
+| [04 · Dungeon book](04-dungeons.md) | Thirty-eight playable rooms and eight proposals, with layouts, budgets, alternative approaches and failure cases |
 | [04A · Rethinking The Thaw](04a-thaw-study.md) | Proposed rooms 05–14, momentum and cargo tutorials, traps and a measured Three Chimneys sketch |
-| [04B · The Deepworks](04b-deepworks.md) | Playable rooms 15–28, timed Wait, Heavy walls, carrying, slot increases and the material schedule through room 78 |
-| [04C · Stars for replaying rooms](04c-stars.md) | Stars and replay goals for all 28 rooms, with 58 verified escapes in a separate solution key |
+| [04B · The Deepworks](04b-deepworks.md) | Playable rooms 15–38, timed Wait, Heavy walls, carrying, slot increases and two new materials per ten rooms from 29 onward |
+| [04C · Stars for replaying rooms](04c-stars.md) | Stars and replay goals for the playable rooms, with verified escapes in a separate solution key |
 | [05 · Playing on a phone](05-mobile.md) | Inspecting, composing, observing, rewinding, and reading the effects through art and sound |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | Eight independently playable deliveries, work order, checks and decisions |
@@ -47,7 +47,7 @@ Use **Pip of the Flame** on the cover and in the accessible title. Use **Pip** b
 
 Kindling and Thin Glass introduce the strokes before First Light and The Siphon. Their [layouts and measured outcomes](04-dungeons.md) describe the current game. Read later builds, notation studies and physical models as proposals unless a section explicitly describes a playable room. Automated playthroughs check the heat budgets, ash contact and the effect of changing reach. [The Thaw](04-dungeons.md#the-thaw) adds ten playable rooms after The Siphon. Ice, iron, rope and moss share the existing property vocabulary. The original later build proposals are still separate experiments. The first design bet is that changing **one rule** and seeing a different physical outcome will be rewarding even in a single shaft.
 
-Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–28 have six. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. From The Frozen Sill onwards, the board and editor have no teaching bubbles. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
+Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–38 have six. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29 and 34 introduce a material with a brief hint before the first glyph. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
 
 The [Flutter app](../README.md) targets iOS and Android. All four rooms in Build 1 use the same glyph editor and simulation. The artwork and layouts come from the existing [Pip sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
 

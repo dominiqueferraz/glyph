@@ -10,6 +10,12 @@ sealed class ThermalCell {
   int get row => top.round();
   double get top => initialRow + _drop;
   double get bottom => top + 1;
+
+  // Use the same pair of confirmed poses as Pip and the particles.
+  double? _previousTop;
+  double topAt(double blend) =>
+      top + ((_previousTop ?? top) - top) * (1 - blend);
+  double leftAt(double blend) => column.toDouble();
   bool spans(double x) =>
       column < x + HeatEngine.radius && column + width > x - HeatEngine.radius;
   int get width;

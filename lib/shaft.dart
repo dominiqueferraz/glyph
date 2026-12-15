@@ -236,6 +236,7 @@ enum Level {
     ],
     seed: 17,
     slots: 6,
+    sandFill: .54,
   ),
   undercroft(
     'The Undercroft',
@@ -333,6 +334,156 @@ enum Level {
     ],
     seed: 83,
     slots: 6,
+  ),
+  plug(
+    'The Plug',
+    24,
+    [
+      '###^###',
+      '###.###',
+      '###B###',
+      '###Y###',
+      '##.P..#',
+      '####A##',
+      '####.##',
+      '####v##',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  leak(
+    'The Leak',
+    32,
+    [
+      '#########',
+      '####BC..>',
+      '###.PWWQ#',
+      '###Y###y#',
+      '###..##.#',
+      '####.##_#',
+      '####v####',
+    ],
+    seed: 83,
+    slots: 6,
+  ),
+  thawLine(
+    'The Thaw Line',
+    22,
+    [
+      '#####^###',
+      '#####.###',
+      '#####y###',
+      '#####B###',
+      '####.P..#',
+      '####IA###',
+      '#####.###',
+      '#####v###',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  drip(
+    'The Drip',
+    28,
+    [
+      '########',
+      '#####QW#',
+      '####.P##',
+      '<...AY##',
+      '#####.##',
+      '#####.##',
+      '#####v##',
+    ],
+    seed: 83,
+    slots: 6,
+  ),
+  shuttle(
+    'The Shuttle',
+    30,
+    [
+      '##########',
+      '<..SB#####',
+      '####P.####',
+      '####YA####',
+      '#####A####',
+      '#####.####',
+      '#####v####',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  overTheCrest(
+    'Over the Crest',
+    24,
+    ['##########', '####..####', '<..A.PB..>', '###JJI####', '##########'],
+    seed: 83,
+    slots: 6,
+  ),
+  wrongBank(
+    'The Wrong Bank',
+    26,
+    [
+      '###^####',
+      '###.####',
+      '###.####',
+      '###YJJ##',
+      '<.APIJ##',
+      '##JI####',
+      '########',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  copperFork(
+    'The Copper Fork',
+    38,
+    [
+      '#########',
+      '####.####',
+      '##L.PB..>',
+      '###IAI###',
+      '###K.K###',
+      '###K..###',
+      '#####.###',
+      '#####v###',
+    ],
+    seed: 83,
+    slots: 6,
+  ),
+  narrowLanding(
+    'The Narrow Landing',
+    64,
+    [
+      '##^#####',
+      '##.#####',
+      '##.#####',
+      '##.#####',
+      '##G#####',
+      '##P..###',
+      '##YJ.###',
+      '###.A###',
+      '####.###',
+      '####v###',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  conservatory(
+    'The Conservatory',
+    72,
+    [
+      '###^#####',
+      '###G#####',
+      '###Y#####',
+      '<SBP..###',
+      '####JA###',
+      '#####..##',
+      '######.##',
+      '######.##',
+      '######v##',
+    ],
+    seed: 83,
+    slots: 6,
   );
 
   const Level(
@@ -341,11 +492,13 @@ enum Level {
     this.grid, {
     required this.seed,
     this.ironHeat = 28,
+    this.sandFill = .6,
     this.slots = 4,
   });
   Map<(int, int), double> get banks => containerWalls(grid);
   final String title;
   final int startingHeat, ironHeat;
+  final double sandFill;
   final List<String> grid;
   final int seed;
   int get capacity => startingHeat;
@@ -409,10 +562,11 @@ extension ActionLabel on GlyphAction {
 
 extension PhysicalHint on PhysicalAction {
   String get explanation => switch (this) {
-    PhysicalAction.push => 'Recoil from a face or move a loose body.',
-    PhysicalAction.pull => 'Draw a body closer or brake against a wall.',
-    PhysicalAction.pickUp => 'Collect only what fits. Limit ½ mass.',
-    PhysicalAction.drop => 'Release everything at Pip’s velocity.',
+    PhysicalAction.push => 'Push off a face or deflect a falling object.',
+    PhysicalAction.pull =>
+      'Pull a loose object closer or brake against a wall.',
+    PhysicalAction.pickUp => 'Scoop up to ¼. Carry up to ½ mass and ½ volume.',
+    PhysicalAction.drop => 'Release at Pip’s velocity. Gravity takes over.',
     _ => 'Pause casting for ${beats * 200} ms. Pip keeps moving.',
   };
 }
@@ -471,6 +625,8 @@ enum Appearance {
   granite,
   pitch,
   pumice,
+  braid,
+  wick,
 }
 
 const timberMass = 42.0;
@@ -523,10 +679,31 @@ class Attempt extends HeatEngine {
                   heatLimit: 12,
                   divisible: true,
                   free: true,
-                  mass: .6,
-                  bulk: .6,
+                  mass: level.sandFill,
+                  bulk: level.sandFill,
                 )] =
                 Appearance.sand;
+          case 'Y' || 'y':
+            art[Body(
+                  col,
+                  row,
+                  property: Property.porous,
+                  heatLimit: 12,
+                  poreCapacity: .75,
+                  swelling: 1.1,
+                  boundWater: line[col] == 'Y' ? .5 : 0,
+                )] =
+                Appearance.braid;
+          case 'J':
+            art[Body(
+                  col,
+                  row,
+                  property: Property.porous,
+                  heatLimit: 12,
+                  poreCapacity: .125,
+                  capillaryRate: 1 / 32,
+                )] =
+                Appearance.wick;
           case 'A' || 'Q':
             final folds = line[col] == 'A';
             art[Body(
@@ -663,7 +840,11 @@ class Attempt extends HeatEngine {
             [for (final cell in row.split('')) '#HFKZ'.contains(cell)],
         ],
         bodies: art.keys.toList(),
-        checkSupports: true,
+        sockets: {
+          for (final (y, row) in level.grid.indexed)
+            for (var x = 0; x < row.length; x++)
+              if (socketTiles.contains(row[x])) (x, y),
+        },
         banks: level.banks,
       ) {
     validateLayout(level.title);

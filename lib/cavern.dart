@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import 'containment.dart';
-import 'shaft.dart' show Level, Outlet, gridOutlets, Load, Property;
+import 'shaft.dart' show Level, Outlet, gridOutlets, Load, Property, Body;
 
 part 'etched_stone.dart';
 part 'specimen.dart';
@@ -530,7 +530,7 @@ class Cavern {
         sockets.range(32, 44),
         sockets.range(24, 32),
       );
-    } else if ('GBIHF'.contains(material)) {
+    } else if (socketTiles.contains(material)) {
       // A corner already grips two edges. Use just one tab per face there.
       final first = sockets.next(2);
       for (var i = 0; i < (corner ? 1 : 2); i++) {

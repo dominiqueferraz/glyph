@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04a-thaw-study.md)
 
-**Material library · 15 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. Its chapter plan groups the remaining forty. The tables below include later experiments with those properties. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
+**Material library · 15 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. The [chapter plan](04b-deepworks.md#two-new-materials-per-ten-rooms) schedules eight more through room 78 and leaves thirty in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
 
 ## Which properties matter?
 
@@ -32,7 +32,7 @@ Codes are for designers. A player sees the object, its state and its effect on t
 | Specimen | Behaviour and visual clue | Puzzle use |
 |---|---|---|
 | A1 · Pleated rush | A roof-bound fan of dry strips gathers upwards as its foot wicks water. Fold lines stack at the fastening. | Preserve a puddle or deliver water across a dry break. Removing moisture too soon lowers the hem again. |
-| A2 · Cork braid | Wet strands swell sideways against the banks. A pinstripe down the middle widens. | Seal a leaking side channel before boiling the main pool. |
+| A2 · Cork braid | Wet strands swell from the left bank. A blue stripe shows the stored water. | Seal a leaking side channel before boiling the main pool. |
 | A3 · Twisted reed | Two unlike strands curl towards the wetter face. The tip points to the next contact. | Wet one bank to pull a wick away from the other. |
 | A4 · Felt pad | Compresses under wet weight and slowly springs back after draining. | Lower a supported obstruction below an opening without burning it. |
 | A5 · Resin cord | Sealed outer fibres resist wetting. The freshly exposed cut end drinks quickly. | Burn the tip to let a distant bed supply the remaining wick. |
@@ -45,7 +45,7 @@ Codes are for designers. A player sees the object, its state and its effect on t
 | B1 · Chalk sponge | Pale, deep pores darken from the contact edge. Holds a large, cool load. | Deposit before a climb or keep the load for a thirsty curtain. |
 | B2 · Pumice comb | Many open pores take water quickly and drain from the lowest tooth. | Clear a sill briefly, then watch the pool return below. |
 | B3 · Clay skin | Small pores fill slowly and retain water near a hot wall. | Use it as a lasting firebreak or pay to dry it. |
-| B4 · Lamp wick | Conducts moisture rapidly along fibres and poorly across them. | Draw water over a crest while keeping a neighbouring fuse dry. |
+| B4 · Lamp wick | Passes water along shared edges, even uphill. Wet fibres turn blue. | Draw water over a crest while keeping a neighbouring fuse dry. |
 | B5 · Peat bed | A fuel-rich wet core sits behind a thin dry crust. | Extract the core water for another use or spend heat drying it. |
 | B6 · Mineral crust | Trapped water escapes when the enclosing layer softens. A trapped meniscus is visible. | Reveal a source beyond a dry crossing or flood the return route. |
 
@@ -116,6 +116,8 @@ Codes are for designers. A player sees the object, its state and its effect on t
 | H6 · Rough tufa | A pitted face brakes tangential motion and retains water. | Stop a hard turn at the cost of a wet contact. |
 
 ## Combinations worth saving
+
+These experiments include unscheduled materials. Only the chapter plan assigns first appearances.
 
 - **A1 + A2** · One stream shortens a curtain and widens a plug. Compare the gap between them before and after a second dose.
 - **B2 + C2 + D1** · A bank saves the first crossing. Its delayed discharge undermines the next one. Keep the drip and the prop in the same view.

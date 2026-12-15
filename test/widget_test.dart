@@ -1529,7 +1529,14 @@ void main() {
       final guided = level.index < 4;
       expect(
         find.byType(TutorialBubble),
-        guided ? findsOneWidget : findsNothing,
+        guided ||
+                const {
+                  Level.plug,
+                  Level.overTheCrest,
+                  Level.narrowLanding,
+                }.contains(level)
+            ? findsOneWidget
+            : findsNothing,
       );
       final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-6]'));
       expect(slots, findsNWidgets(level.slotCount));
