@@ -82,7 +82,7 @@ bin/test
 bin/flutter devices
 ```
 
-The launcher finds Flutter on PATH or in `FLUTTER_ROOT`. Use it for Flutter commands and plugin generation. It caches a project-local Flutter tool under `.dart_tool/` so Xcode uses the named app target for plugin registration and prepares framework headers before signing.
+The launcher finds Flutter on PATH or in `FLUTTER_ROOT`. Use it for Flutter commands and plugin generation. It prepares a shared Flutter tool so Xcode uses the named app target for plugin registration and prepares framework headers before signing.
 
 ```sh
 # iOS
@@ -122,10 +122,24 @@ bin/flutter test integration_test/nearby_test.dart --flavor Glyph -d <ios-device
 
 # Android
 bin/flutter run -d <android-device-id>
-bin/flutter build apk --debug
+bin/storage apk
 ```
 
 Both apps start in portrait orientation. Run `swift bin/render-icons.swift` on macOS to rebuild the iOS and Android launcher icons from [Pip's sprite](concepts/sprites/svg/wisp.svg). Configure an Android release keystore before distributing a release APK or app bundle.
+
+## Local storage
+
+Include one screenshot of each completed app feature or visible fix in the final response. Show the running app and keep the image accessible after worktree cleanup. Leave bulk capture flags off. Save other visualisations only when explicitly requested or strictly necessary.
+
+If a check needs temporary files, run `bin/storage capture -- COMMAND`. It runs in a fresh working directory with `CAPTURE_DIR` and `TMPDIR` pointing there. Use absolute paths for tools outside that directory. Inspect the results within the command. The directory is removed on success or failure. Files on devices and writes to other locations are outside its scope.
+
+For a feature screenshot, choose a new subdirectory under the task’s writable output directory outside the checkout. Use `bin/storage capture --keep NAME DESTINATION -- COMMAND`. The command must create the named file in the temporary directory. Only explicitly named PNG, JPG and WebP files are copied to a new destination outside the checkout. Keep originals and baselines separate.
+
+Use `bin/storage apk` for ARM64 or add `--target android-x64` for x86-64. It keeps the installable `build/app/outputs/flutter-apk/app-debug.apk`. After a verified build in Git, it removes idle generated debug native libraries and an identical Gradle APK when safe. Use `--keep-intermediates` for incremental debugging. Use normal Flutter commands for releases and multi-architecture checks.
+
+The Gradle wrapper uses the binary distribution. Matching Flutter launcher and SDK versions share one compiled tool across worktrees under `~/Library/Caches/GameArtifacts/flutter-tool`. If the shared cache is read-only, the launcher reuses a matching snapshot or builds in `.dart_tool/flutter-tool`. Xcode archive intermediates are temporary. The verified archive and build history survive cleanup.
+
+Preview checkout-specific caches and Xcode intermediates with `bin/storage clean`. Inspect the list and run `bin/storage clean --apply` only while idle. Cleanup uses Git and `lsof`. Storage commands warn below 75 GiB free.
 
 ## iOS archives
 
@@ -135,7 +149,7 @@ Set your Apple developer team in `ios/Flutter/Signing.local.xcconfig` for signed
 DEVELOPMENT_TEAM = YOUR_TEAM_ID
 ```
 
-Run `bin/archive --no-codesign` to build and verify a local unsigned archive. Run `bin/archive` for a development-signed archive, or `bin/archive --open` to open the verified result in Xcode Organizer. Archives are saved under `build/ios/archives/`. The script checks the scheme, product, bundle ID, version, and build number. For signed archives it also checks the embedded provisioning profile exists and verifies the code signature.
+Run `bin/archive --no-codesign` to build and verify a local unsigned archive. Run `bin/archive` for a development-signed archive, or `bin/archive --open` to open the verified result in Xcode Organizer. Archives are saved under `~/Developer/GameArtifacts/group.kleinfour.games.glyph/archives/`. The script checks the scheme, product, bundle ID, version, and build number. For signed archives it also checks the embedded provisioning profile exists and verifies the code signature.
 
 The next build number starts above the highest saved or verified build, counting each still-pending test run that observed compilation. Linked Git worktrees share history in the primary checkout's `build/ios/archive-history.jsonl`. Before Git initialization the history lives in the project itself. Unsigned previews leave the version and compilation count available for the next signed archive.
 
