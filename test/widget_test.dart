@@ -696,10 +696,10 @@ void main() {
     await open(tester, debug: true);
     final meter = find.bySemanticsLabel(RegExp('^Heat ·'));
     final bounds = tester.getRect(meter);
-    expect(bounds.size, const Size(50, 52));
+    expect(bounds.size, const Size(48, 52));
     final flame = find.descendant(of: meter, matching: find.byType(Icon));
     final flameBounds = tester.getRect(flame);
-    expect(flameBounds.size, const Size.square(22));
+    expect(flameBounds.size, const Size.square(19));
     final countCenter = tester.getCenter(
       find.descendant(of: meter, matching: find.text('10')),
     );
@@ -718,7 +718,10 @@ void main() {
     expect(scale('−4') / cost, closeTo(1.04, .001));
     expect(tester.getRect(meter), bounds);
     expect(tester.getRect(flame), flameBounds);
-    expect(tester.getCenter(find.text('6')), countCenter);
+    expect(
+      (tester.getCenter(find.text('6')) - countCenter).distance,
+      lessThan(1e-9),
+    );
     await tester.pump(const Duration(milliseconds: 90));
     expect(scale('6'), closeTo(before, .001));
     expect(scale('−4'), closeTo(cost, .001));
@@ -1650,7 +1653,7 @@ void main() {
       for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
         expect(rect.center.dy, closeTo(title.dy, .01));
-        expect(rect.size, const Size(50, 52));
+        expect(rect.size, const Size(48, 52));
       }
       if (guided) {
         final floor = view.position(0, level.grid.length.toDouble()).dy;
@@ -1720,7 +1723,7 @@ void main() {
       for (var j = 0; j < 3; j++) {
         expect(
           tester.getCenter(chevrons.at(j)),
-          centre + Offset((j - 1) * 11, 0),
+          centre + Offset((j - 1) * 10, 0),
         );
       }
     }
@@ -1739,12 +1742,12 @@ void main() {
       final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
       final title = tester.getRect(find.text(Level.firstLight.title));
       final number = tester.getRect(find.text('03'));
-      expect(number.left, lessThanOrEqualTo(48));
+      expect(number.left, lessThanOrEqualTo(49));
       expect(number.right, lessThan(title.left));
       expect(title.right, lessThan(heat.left));
-      expect(meter.size, const Size(50, 52));
-      expect(heat, meter.shift(const Offset(-50, 0)));
-      expect(cargo, meter.shift(const Offset(50, 0)));
+      expect(meter.size, const Size(48, 52));
+      expect(heat, meter.shift(const Offset(-48, 0)));
+      expect(cargo, meter.shift(const Offset(48, 0)));
       final play = find.byTooltip('Release Pip');
       final target = find.ancestor(of: play, matching: find.byType(IconButton));
       expect(tester.getSize(play), const Size.square(42));

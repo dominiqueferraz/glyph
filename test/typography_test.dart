@@ -31,7 +31,26 @@ void main() {
 
       await tap(find.text(room.title));
       expect(style(room.title), name);
-      expect(style('04'), number);
+      expect(style('04'), number.copyWith(color: Colors.white));
+      final badge = find
+          .ancestor(
+            of: find.text('04'),
+            matching: find.byWidgetPredicate(
+              (w) => w is Container && w.decoration is BoxDecoration,
+            ),
+          )
+          .first;
+      final decoration =
+          tester.widget<Container>(badge).decoration! as BoxDecoration;
+      expect(decoration.shape, BoxShape.circle);
+      final bounds = tester.getRect(badge);
+      expect(bounds.width, bounds.height);
+      expect(
+        (tester.getCenter(find.text('04')) - bounds.center).distance,
+        lessThan(.01),
+      );
+      expect(decoration.border, isNotNull);
+      expect(decoration.color, isNotNull);
 
       await tap(find.byTooltip('Star goals'));
       final title = tester.widget<Text>(find.text('04 · The Siphon'));

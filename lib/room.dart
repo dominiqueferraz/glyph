@@ -404,7 +404,7 @@ class _RoomState extends State<Room>
     child: InkWell(
       onTap: widget.settings.debug ? () => inspectMeter(label, detail) : null,
       child: SizedBox(
-        width: 50,
+        width: 48,
         height: 52,
         child: Padding(
           padding: padding,
@@ -489,24 +489,6 @@ class _RoomState extends State<Room>
     final complete = widget.settings.isComplete(a.level);
     final title = a.level.title;
     final description = 'Level ${a.level.index + 1}, $title';
-    final speed = a.speed;
-    final heat = amount(a.heat);
-    final recovery =
-        '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.level.capacity}';
-    final cargo = a.cargo;
-    final fullness = cargo == null
-        ? 0.0
-        : math.max(
-            cargo.mass / HeatEngine.payloadLimit,
-            cargo.volume / Mechanics.capacityVolume,
-          );
-    final bars = speed < .03
-        ? 0
-        : speed < .4
-        ? 1
-        : speed < .82
-        ? 2
-        : 3;
     return ControlBand(
       top: true,
       child: Row(
@@ -532,9 +514,24 @@ class _RoomState extends State<Room>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                levelNumber(a.level.index),
-                                style: GameText.levelNumber,
+                              Container(
+                                width: 34,
+                                height: 34,
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: const Color(0xff492d17),
+                                  border: Border.all(color: amber, width: 1.4),
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    levelNumber(a.level.index),
+                                    style: GameText.levelNumber.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
                               ),
                               const SizedBox(width: 7),
                               Text(title, style: GameText.roomName),
@@ -549,6 +546,36 @@ class _RoomState extends State<Room>
             ),
           ),
           const SizedBox(width: 8),
+          indicators(),
+        ],
+      ),
+    );
+  }
+
+  Widget indicators() {
+    final speed = a.speed;
+    final heat = amount(a.heat);
+    final recovery =
+        '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.level.capacity}';
+    final cargo = a.cargo;
+    final fullness = cargo == null
+        ? 0.0
+        : math.max(
+            cargo.mass / HeatEngine.payloadLimit,
+            cargo.volume / Mechanics.capacityVolume,
+          );
+    final bars = speed < .03
+        ? 0
+        : speed < .4
+        ? 1
+        : speed < .82
+        ? 2
+        : 3;
+    return CustomPaint(
+      painter: const _Brackets.indicators(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
           meter(
             'Heat · $heat',
             '$recovery\n${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
@@ -561,7 +588,7 @@ class _RoomState extends State<Room>
                   padding: EdgeInsets.only(top: 1),
                   child: Icon(
                     Icons.local_fire_department_rounded,
-                    size: 22,
+                    size: 19,
                     color: amber,
                   ),
                 ),
@@ -579,9 +606,8 @@ class _RoomState extends State<Room>
                 ),
               ],
             ),
-            // Leave the same visible gap beside the wider heat reading as
-            // between the chevrons and the cargo circles.
-            padding: const EdgeInsets.only(left: 1, right: 7),
+            // Inset the artwork inside the brackets, keeping the full tap area.
+            padding: const EdgeInsets.only(left: 10),
           ),
           meter(
             'Momentum',
@@ -603,7 +629,7 @@ class _RoomState extends State<Room>
                     tween: Tween(end: i < bars ? 1 : 0),
                     curve: Curves.easeOut,
                     builder: (context, t, _) => CustomPaint(
-                      size: const Size(11, 12),
+                      size: const Size(10, 12),
                       painter: _MomentumChevron(
                         Color.lerp(const Color(0xff806f65), amber, t)!,
                       ),
@@ -622,8 +648,8 @@ class _RoomState extends State<Room>
               children: [
                 for (var i = 0; i < 3; i++)
                   Container(
-                    width: 9,
-                    height: 9,
+                    width: 8,
+                    height: 8,
                     margin: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -639,6 +665,7 @@ class _RoomState extends State<Room>
                   ),
               ],
             ),
+            padding: const EdgeInsets.only(right: 10),
           ),
         ],
       ),
@@ -830,7 +857,7 @@ class _RoomState extends State<Room>
                           .firstOrNull
                     : null,
               ),
-          ], frame: _GlyphBrackets(a.marks.length)),
+          ], frame: _Brackets.glyphs(a.marks.length)),
           Align(
             alignment: Alignment.centerRight,
             child: Flex(
@@ -1061,7 +1088,7 @@ class _MomentumChevron extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.5
+        ..strokeWidth = 3
         ..strokeJoin = StrokeJoin.round
         ..strokeCap = StrokeCap.round,
     );
@@ -1071,37 +1098,45 @@ class _MomentumChevron extends CustomPainter {
   bool shouldRepaint(_MomentumChevron old) => old.color != color;
 }
 
-class _GlyphBrackets extends CustomPainter {
-  const _GlyphBrackets(this.count);
-  final int count;
+class _Brackets extends CustomPainter {
+  const _Brackets.glyphs(this.count);
+  const _Brackets.indicators() : count = null;
+  final int? count;
 
   @override
   void paint(Canvas canvas, Size size) {
-    // A lone glyph has a wide tap target. Frame just the mark inside it.
-    final inset = count == 1 ? math.max(0.0, (size.width - 64) / 2) : 0.0;
+    // Frame just the ink within the taller tap targets.
+    final compact = count == null;
+    final inset = compact
+        ? 1.0
+        : count == 1
+        ? math.max(0.0, (size.width - 64) / 2)
+        : 0.0;
     final right = size.width - inset;
-    final bottom = size.height - 8;
+    final top = compact ? (size.height - 24) / 2 : 8.0;
+    final bottom = size.height - top;
+    final arm = compact ? 5.0 : 8.0;
     canvas.drawPath(
       Path()
-        ..moveTo(inset + 8, 8)
-        ..lineTo(inset, 8)
+        ..moveTo(inset + arm, top)
+        ..lineTo(inset, top)
         ..lineTo(inset, bottom)
-        ..lineTo(inset + 8, bottom)
-        ..moveTo(right - 8, 8)
-        ..lineTo(right, 8)
+        ..lineTo(inset + arm, bottom)
+        ..moveTo(right - arm, top)
+        ..lineTo(right, top)
         ..lineTo(right, bottom)
-        ..lineTo(right - 8, bottom),
+        ..lineTo(right - arm, bottom),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = 2
+        ..strokeWidth = compact ? 1.6 : 2
         ..color = paper.withValues(alpha: .68),
     );
   }
 
   @override
-  bool shouldRepaint(_GlyphBrackets old) => old.count != count;
+  bool shouldRepaint(_Brackets old) => old.count != count;
 }
 
 class _ResultDialog extends StatelessWidget {
