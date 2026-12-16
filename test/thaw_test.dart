@@ -47,8 +47,12 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
       mass += b.fraction * b.mass;
     } else {
       energy += (b.received - b.vaporised + b.fusionHeat) / quanta;
-      if (b.meltsToWater && b.solid) mass += 1;
-      if (b.property == Property.liquid) mass += 1 - b.gap;
+      if (b.frozenBed) {
+        mass += b.iceDepth;
+      } else if (b.meltsToWater && b.solid) {
+        mass += 1;
+      }
+      if (b.property == Property.liquid) mass += b.liquidDepth + b.iceDepth;
     }
   }
   for (final p in a.particles) {

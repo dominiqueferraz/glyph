@@ -41,7 +41,7 @@ void main() {
   test('finale stars survive reload and a different escape', () {
     for (final (level, first, other) in [
       (Level.pendulum, 'Cz Mx Pr D Pl THM', 'Cz Mx Pr Pr 3 3 D THM'),
-      (Level.rekindling, 'Bd Bd THM Cr Cc D Kc B', 'Bd Bd THM Cr Cc D Be'),
+      (Level.rekindling, 'Bd Bd THM Cr Cc D KHc B', 'Bd Bd THM Cr Cc D Be'),
     ]) {
       final saved = run(level, first).score(null)!.record.toJson();
       final restored = StarRecord.fromJson(level, saved);
@@ -69,7 +69,7 @@ void main() {
           viewport.height - 85 - (level.slotCount > 4 ? 138 : 84),
         );
         final corner = Chamber.starBounds(size, level, 0);
-        final base = ChamberView(size, level.grid);
+        final base = Chamber.baseView(size, level);
         final view = base.clearCorner(size, cave, corner.inflate(3));
         final reason = '${level.title} at $viewport';
         expect(corner.right, size.width - 6, reason: reason);

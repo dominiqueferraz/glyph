@@ -514,6 +514,45 @@ extension StarScoring on Attempt {
             .length;
         bonus('Burn both resin knots', burned == 2);
         bonus('Take at least 10 heat', taken >= 10 * quanta);
+      case Level.firstRime:
+        compact(2);
+        bonus('Carry water out', cargo != null);
+      case Level.coldSpark:
+        keep(8);
+        bonus(
+          'Leave the inner shelf intact',
+          at(4, 3).solid && !at(4, 3).frozenBed,
+        );
+      case Level.twoWells:
+        compact(4);
+        bonus(
+          'Freeze exactly half of each well',
+          at(3, 5).iceDepth == .5 && at(5, 5).iceDepth == .5,
+        );
+      case Level.foothold:
+        bonus('Burn through the beam', !at(4, 5).solid);
+        bonus('Keep the beam intact', spared(at(4, 5)));
+      case Level.fourthBeat:
+        compact(4);
+        bonus('Escape without pushing', _events.pushes == 0);
+      case Level.letItSink:
+        compact(2);
+        bonus(
+          'Move the granite past the middle',
+          only(Appearance.granite).column >= 5,
+        );
+      case Level.tradingPlaces:
+        bonus('Take the upper exit', exit == Mouth.top);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.shortPool:
+        bonus('Freeze the starting square solid', at(3, 9).frozenBed);
+        bonus('Leave liquid in the starting square', at(3, 9).liquidDepth > 0);
+      case Level.borrowedFire:
+        keep(8);
+        bonus('Escape without Take', taken == 0);
+      case Level.breakwater:
+        bonus('Take the right exit', exit == Mouth.right);
+        bonus('Take the lower exit', exit == Mouth.bottom);
     }
     return goals;
   }

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' as deep;
 import 'thaw_test.dart' as thaw;
+import 'frost_test.dart' as frost;
 import 'kilns_test.dart' as kilns;
 import 'wickworks_test.dart' as wick;
 import 'widget_test.dart' show screen;
@@ -31,7 +32,7 @@ final programs = <Level, List<List<Inscription>>>{
     entry.key: [for (final route in entry.value) route.$3],
   for (final entry in {...deep.routes, ...wick.routes}.entries)
     entry.key: entry.value.keys.map(deep.marks).toList(),
-  for (final entry in kilns.routes.entries)
+  for (final entry in {...kilns.routes, ...frost.routes}.entries)
     entry.key: [deep.marks(entry.value.$1), deep.marks(entry.value.$2)],
 };
 
@@ -64,7 +65,11 @@ void main() {
           await tester.pump(const Duration(milliseconds: 500));
         }
         expect(a.outcome, Outcome.escaped, reason: reason);
-        expect(a.remaining, greaterThan(0), reason: reason);
+        expect(
+          a.remaining,
+          level.frost ? greaterThanOrEqualTo(0) : greaterThan(0),
+          reason: reason,
+        );
         expect(settings.isComplete(level), isTrue, reason: reason);
         if (level.outlets.isEmpty) {
           expect(a.isOutlet(a.x.floor()), isTrue, reason: reason);

@@ -320,6 +320,7 @@ class Editor extends StatefulWidget {
   const Editor({
     super.key,
     this.physical = false,
+    this.frost = false,
     this.example,
     required this.marks,
     required this.lessons,
@@ -327,7 +328,7 @@ class Editor extends StatefulWidget {
     required this.restarting,
     required this.close,
   });
-  final bool physical;
+  final bool physical, frost;
   final Composition? example;
   final List<Inscription> marks;
   Inscription get original => marks[index];
@@ -878,6 +879,8 @@ class _EditorState extends State<Editor> {
             hint: switch (action) {
               PhysicalAction a => a.explanation,
               HeatAction.give => 'Send heat from Pip to the target',
+              HeatAction.take when widget.frost =>
+                'Store heat · Take Liquid to freeze water',
               HeatAction.take => 'Draw heat into Pip from an adjacent cell',
               HeatAction.transfer =>
                 'Move heat between cells, even through walls',
@@ -904,7 +907,12 @@ class _EditorState extends State<Editor> {
           row(
             property.label,
             Mark(Spell.ahead, layer: 1, size: 30, slot: property),
-            hint: property == Property.hot
+            hint:
+                widget.frost &&
+                    property == Property.liquid &&
+                    draft.action == HeatAction.take
+                ? 'Cool first, then freeze up to half a cell'
+                : property == Property.hot
                 ? 'Any material with stored heat'
                 : null,
             guide: choosingSource
@@ -1371,9 +1379,10 @@ class ControlBand extends StatelessWidget {
     this.rows = 1,
     this.top = false,
     this.paperAbove = false,
+    this.paperBelow = true,
   });
   final int rows;
-  final bool top, paperAbove;
+  final bool top, paperAbove, paperBelow;
   // Leave a half-line below the centred 40 px mark for the status.
   // The room and both editors share this geometry.
   static const _doubleRowHeight = 60.0;
@@ -1436,12 +1445,12 @@ class ControlBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: Etching(top: top, paperAbove: paperAbove),
+    painter: Etching(top: top, paperAbove: paperAbove, paperBelow: paperBelow),
     child: Padding(
       padding: EdgeInsets.symmetric(horizontal: inset(context), vertical: 9)
           .copyWith(
             left: top ? MediaQuery.paddingOf(context).left : null,
-            bottom: 9 + (top ? Etching.paperEdge : 0),
+            bottom: 9 + (top && paperBelow ? Etching.paperEdge : 0),
           ),
       child: SizedBox(
         height: top
@@ -1456,16 +1465,32 @@ class ControlBand extends StatelessWidget {
 }
 
 class Etching extends CustomPainter {
-  const Etching({this.top = false, this.paperAbove = false});
+  const Etching({
+    this.top = false,
+    this.paperAbove = false,
+    this.paperBelow = true,
+  });
   // Space outside the lower rule, including the uneven edge of the paper.
   static const paperEdge = 15.0;
-  final bool top, paperAbove;
+  static const ruleWidth = 2.5;
+  static const ruleEdge = 1.0;
+  static const ruleColor = Color(0xffe9bc79);
+  final bool top, paperAbove, paperBelow;
+  static Path upperRule() => Path()
+    ..moveTo(0, 6)
+    ..quadraticBezierTo(85, 1, 185, 6)
+    ..quadraticBezierTo(285, 11, 400, 4);
+
+  static Path lowerRule(double y, {required bool top}) => Path()
+    ..moveTo(0, y)
+    ..cubicTo(100, y + (top ? -10 : 8), 230, y + (top ? 9 : -6), 400, y - 3);
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
     canvas.scale(size.width / 400, 1);
     final h = size.height;
-    if (top) {
+    if (top && paperBelow) {
       canvas.drawPath(
         Path()
           ..moveTo(0, h)
@@ -1478,45 +1503,45 @@ class Etching extends CustomPainter {
         Paint()..color = paper,
       );
     }
-    final ink = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = paper;
-    final upperRule = Path()
-      ..moveTo(0, 6)
-      ..quadraticBezierTo(85, 1, 185, 6)
-      ..quadraticBezierTo(285, 11, 400, 4);
+    // Dark edging separates the gold from both the sky and the ice.
+    void rule(Path path) {
+      final ink = Paint()..style = PaintingStyle.stroke;
+      canvas.drawPath(
+        path,
+        ink
+          ..strokeWidth = ruleWidth + 2 * ruleEdge
+          ..color = rockBase,
+      );
+      canvas.drawPath(
+        path,
+        ink
+          ..strokeWidth = ruleWidth
+          ..color = ruleColor,
+      );
+    }
+
+    final upper = upperRule();
     if (paperAbove) {
       canvas.drawPath(
-        upperRule
+        upper
           ..lineTo(400, 0)
           ..lineTo(0, 0)
           ..close(),
         Paint()..color = paper,
       );
     } else {
-      canvas.drawPath(upperRule, ink);
+      rule(upper);
     }
-    final y = h - 5 - (top ? paperEdge : 0);
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, y)
-        ..cubicTo(
-          100,
-          y + (top ? -10 : 8),
-          230,
-          y + (top ? 9 : -6),
-          400,
-          y - 3,
-        ),
-      ink,
-    );
+    final y = h - 5 - (top && paperBelow ? paperEdge : 0);
+    rule(lowerRule(y, top: top));
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(Etching old) =>
-      old.top != top || old.paperAbove != paperAbove;
+      old.top != top ||
+      old.paperAbove != paperAbove ||
+      old.paperBelow != paperBelow;
 }
 
 class _Eraser extends CustomPainter {

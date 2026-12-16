@@ -3,7 +3,7 @@ import 'shaft.dart';
 enum Landmark { stone, exit }
 
 String nameOf(Attempt run, Object item) => switch (item) {
-  Attempt() => 'Pip',
+  Attempt() => run.frost ? 'Frost Pip' : 'Pip',
   AirCell cell => 'Air (${cell.column}, ${cell.row})',
   HeatSource() when run.isCopper(item) =>
     'Copper (${item.column}, ${item.row})',
@@ -74,7 +74,7 @@ String _percent(double value) => '${amount(value * 100)}%';
 // Keep small water measures legible even below one percent of a cell.
 String _volume(double value) {
   if (value == 0) return '0';
-  if (value >= 1) return '${amount(value)} cell';
+  if (value >= 1) return '${amount(value)} ${value == 1 ? 'cell' : 'cells'}';
   final parts = (1 / value).round();
   return 1 / parts == value ? '1/$parts cell' : _percent(value);
 }
@@ -142,7 +142,11 @@ Inspection inspectItem(Attempt run, Object item) {
       );
     case Attempt():
       return Inspection(
-        run.cargo != null
+        run.stallReason == StallReason.frozen
+            ? 'Frozen in place'
+            : run.chilling != null
+            ? 'Freezing'
+            : run.cargo != null
             ? 'Carrying ${run.cargo!.mass.toStringAsFixed(2)}'
             : run.carriedMass > 0
             ? 'Carrying slag'
@@ -152,6 +156,7 @@ Inspection inspectItem(Attempt run, Object item) {
         {
           'Heat': '${amount(run.heat)}/${run.capacity}',
           'Cell': _cell(run.x, run.y),
+          if (run.immersion > 0) 'Beats in water cell': '${run.immersion}',
           'Speed': '${_percent(run.speed)}/s',
         },
         () => {
@@ -167,11 +172,13 @@ Inspection inspectItem(Attempt run, Object item) {
             'Evaporation': _heat(run.evaporationHeat),
             'Recovered': amount(run.recoveredHeat),
             'Taken by glyph': _heat(run.taken),
+            if (run.frost) 'From water contact': _heat(run.waterContactHeat),
             'Returned by slag': _heat(run.contactHeat),
           },
         },
       );
     case HeatSource source:
+      final pool = run.connectedTo(source);
       return Inspection(
         stateOf(
           source,
@@ -189,6 +196,11 @@ Inspection inspectItem(Attempt run, Object item) {
           'Glyph net': _change(run.glyphDelta(source)),
         },
         () => {
+          if (pool.length > 1)
+            'Lava pool': {
+              'Connected squares': '${pool.length}',
+              'Heat left': _heat(pool.fold<int>(0, (n, s) => n + s.heat)),
+            },
           'Source': {
             'Cell': _cell(source.column, source.row),
             'Initial heat': _heat(source.initialHeat),
@@ -232,9 +244,11 @@ Inspection inspectItem(Attempt run, Object item) {
         if (body.divisible) 'Divisible',
         if (run.hasProperty(body, Property.heavy)) 'Heavy',
         if (body.falling) 'Falling',
+        if (body.rising) 'Rising',
         if (water) ...[
+          if (body.iceDepth > 0) 'Partly frozen',
           if (body.inPlace) 'Liquid' else 'Dry bed',
-          if (body.passable) 'Passable' else 'Blocked',
+          if (run.canPass(body)) 'Passable' else 'Blocked',
         ] else if (fuel) ...[
           if (!body.solid)
             'Spent'
@@ -272,8 +286,11 @@ Inspection inspectItem(Attempt run, Object item) {
               'Passable': body.passable ? 'Yes' : 'No',
           } else ...{
             'Heat in': received,
-            if (water)
-              'Pool': _percent(1 - body.gap)
+            if (body.iceDepth > 0) 'Ice': _percent(body.iceDepth),
+            if (water && body.iceDepth > 0)
+              'Liquid': _percent(body.liquidDepth)
+            else if (water)
+              'Pool': _percent(body.liquidDepth)
             else if (fuel)
               'Fuel': _percent(body.fraction)
             else
@@ -282,6 +299,20 @@ Inspection inspectItem(Attempt run, Object item) {
           'Glyph net': _change(run.glyphDelta(body)),
         },
         () => {
+          if (water)
+            'Connected water': {
+              'Squares': '${body.basin.length}',
+              'Liquid volume': _volume(
+                body.basin.fold<double>(0, (n, c) => n + c.liquidDepth),
+              ),
+              if (body.displaced > 0) 'Displaced here': _volume(body.displaced),
+            },
+          if (fuel && body.solid)
+            'Fuel': {
+              'Connected squares': '${run.connectedTo(body).length}',
+              'Burning':
+                  '${run.connectedTo(body).whereType<Body>().where((b) => b.lit).length}',
+            },
           if (porous)
             'Water': {
               'Pore capacity': _volume(body.poreCapacity),
@@ -433,7 +464,11 @@ Readings _slot(Attempt run, int index, Inscription mark) {
           ? 'Adjacent'
           : '${rule.range} cells',
       if (cast == null)
-        'This tick': 'No transfer'
+        'This tick': run.coreLimited.contains(rule)
+            ? rule.action == HeatAction.take
+                  ? 'Storage full'
+                  : 'Storage empty'
+            : 'No transfer'
       else ...{
         if (cast.donor case final donor?)
           nameOf(run, donor): _change(-cast.amount)

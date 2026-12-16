@@ -98,6 +98,12 @@ extension Suspension on HeatEngine {
           return true;
         }
         if (walls[row][col]) return true;
+        if (cell is Body &&
+            cell.sea &&
+            (outlets.any((p) => p.x == col && p.y == row) ||
+                bodies.any((b) => b.column == col && b.row == row && b.sea))) {
+          return true;
+        }
         return bodies.any(
           (b) =>
               b.row == row &&
@@ -131,10 +137,12 @@ extension Suspension on HeatEngine {
         .toSet();
     bool fixed(Body b) {
       final col = b.column, row = b.row;
+      if (b.detached) return false;
       if (b._drop != 0 || b.offset != 0) return false;
       if (row > 0 && _fixedWall(col, row - 1)) return true;
       if (hasProperty(b, Property.needsCeiling)) return false;
-      return col == 0 ||
+      return row == 0 && b.sea ||
+          col == 0 ||
           _fixedWall(col - 1, row) ||
           col + b.width == walls[row].length ||
           _fixedWall(col + b.width, row) ||
@@ -142,25 +150,32 @@ extension Suspension on HeatEngine {
           _fixedWall(col, row + 1);
     }
 
-    final pending = loose.where(fixed).toList();
-    while (pending.isNotEmpty) {
-      final b = pending.removeLast();
-      if (!loose.remove(b)) continue;
-      for (final next in loose) {
-        if (hasProperty(next, Property.needsCeiling) ==
-                hasProperty(b, Property.needsCeiling) &&
-            next._drop == 0 &&
-            next.offset == 0 &&
-            (next.column - b.column).abs() + (next.row - b.row).abs() == 1) {
-          pending.add(next);
-        }
-      }
-    }
+    // Burnt links disappear from the same face graph used for heat.
+    // Solid joints and hanging strands transmit support separately.
+    final joints = _contacts.whereType<(Body, Body)>().where((pair) {
+      final (a, b) = pair;
+      if (a.detached || b.detached) return false;
+      // A low shelf cannot hold the piece across the gap above it.
+      if (a.row < b.row && b.frozenBed && b.iceDepth < 1) return false;
+      return a._drop == 0 &&
+          b._drop == 0 &&
+          a.offset == 0 &&
+          b.offset == 0 &&
+          hasProperty(a, Property.needsCeiling) ==
+              hasProperty(b, Property.needsCeiling);
+    });
+    final anchored = <Body>{
+      for (final piece in _components(loose, joints))
+        if (piece.any(fixed)) ...piece,
+    };
+    loose.removeAll(anchored);
     // A floor is a collision, not a permanent bond. Recheck it every
     // step, even when the material has been at rest for many beats.
     return <ThermalCell>[
       for (final b in bodies)
-        if (!hasProperty(b, Property.needsAttachment) || loose.contains(b)) b,
+        if (!(b.sea && b.property == Property.liquid) &&
+            (!hasProperty(b, Property.needsAttachment) || loose.contains(b)))
+          b,
       ..._movingSources,
     ];
   }
@@ -208,6 +223,9 @@ extension Suspension on HeatEngine {
   }
 
   void _moveMatter() {
+    // Do this between simulation steps. A cast may have just cut the
+    // last joint while iterating through the cells receiving heat.
+    if (frost) _releaseSeaBlocks();
     var moved = false, changedRow = false, movingWater = false;
     // Integrate once, bottom to top, including when the support is itself
     // a movable block. Never use the original grid as a resting place.
@@ -243,6 +261,7 @@ extension Suspension on HeatEngine {
       }
     }
     if (movingWater) _linkBasins();
+    if (moved && !movingWater) _refreshDisplacement();
     if (moved) _contacts = _thermalContacts(_cells);
     if (changedRow && outcome == null) _replan();
     _transport();

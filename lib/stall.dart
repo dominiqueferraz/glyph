@@ -1,6 +1,14 @@
 part of 'engine.dart';
 
-enum StallReason { empty, noMatch, noSource, outOfReach, noHeat, noProgress }
+enum StallReason {
+  frozen,
+  empty,
+  noMatch,
+  noSource,
+  outOfReach,
+  noHeat,
+  noProgress,
+}
 
 // Overestimate possible progress. Ignore available quantities and slot
 // order, so a delayed or indirect solution is never ruled out.
@@ -8,7 +16,11 @@ extension _Stalls on HeatEngine {
   bool get _movingMaterial =>
       particles.any((p) => !p.buoyant || p.vx != 0 || p.vy != 0) ||
       _loose.any(
-        (b) => b.falling || _clearance(b) > 1e-9 || b is Body && b.drift != 0,
+        (b) =>
+            b.falling ||
+            b is Body && b.rising ||
+            _clearance(b) > 1e-9 ||
+            b is Body && b.drift != 0,
       ) ||
       released.any((l) => !l.settled) ||
       bodies.any((b) => b.lit && b.solid) ||
@@ -33,7 +45,7 @@ extension _Stalls on HeatEngine {
   Set<ThermalCell> _approachable(Set<ThermalCell> canReceive) {
     final closed = <_Cell>{
       for (final b in bodies)
-        if (!b.passable && !b.basin.any(canReceive.contains))
+        if (!canPass(b) && !b.basin.any(canReceive.contains))
           for (int i = 0; i < b.width; i++) (b.column + i, b.row),
     };
     final pending = [(x.floor(), y.floor())];
@@ -127,7 +139,7 @@ extension _Stalls on HeatEngine {
 
     final locked = {
       for (final b in bodies)
-        if (!b.passable &&
+        if (!canPass(b) &&
             !canReceive.contains(b) &&
             !b.basin.any(canReceive.contains))
           b,

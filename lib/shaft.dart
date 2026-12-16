@@ -13,6 +13,15 @@ part 'stars.dart';
 
 String levelNumber(int index) => (index + 1).toString().padLeft(2, '0');
 
+enum CoastSetting {
+  beneathTheIce('Beneath the Ice'),
+  frozenWreck('The Frozen Wreck'),
+  volcanicShelf('The Volcanic Shelf');
+
+  const CoastSetting(this.title);
+  final String title;
+}
+
 enum Level {
   kindling('Kindling', 24, [
     '##B##',
@@ -560,7 +569,7 @@ enum Level {
     ],
     seed: 17,
     slots: 6,
-    ironHeat: 12,
+    ironHeat: 20,
   ),
   wetFuse(
     'The Wet Fuse',
@@ -643,6 +652,223 @@ enum Level {
     seed: 17,
     slots: 8,
     ironHeat: 8,
+  ),
+  firstRime(
+    'First Rime',
+    0,
+    [
+      'iiiiiiiii',
+      'iii~~~~ii',
+      'iii~~i~ii',
+      'iii~~i~ii',
+      'iii~~i~~i',
+      'ii~p~i~~→',
+      'iii~~iiii',
+      'ii~~~iiii',
+      'ii~i~iiii',
+      'ii~i~~iii',
+      'ii~i~~iii',
+      'ii~i~iiii',
+      'iiiiiiiii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  coldSpark(
+    'A Cold Spark',
+    0,
+    [
+      'iii↑iiiii',
+      'iii~~iiii',
+      'iii~~~~ii',
+      'iii~iiiii',
+      'ii~~~i~ii',
+      'ii~~p~~ii',
+      'iiii~~iii',
+      'ii~~~iiii',
+      'ii~i~~iii',
+      'ii~i~iiii',
+      'iiiiiiiii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  twoWells(
+    'The Two Wells',
+    0,
+    [
+      'iiii↑iiii',
+      'iiii~iiii',
+      'iii~~~iii',
+      'iiiii~iii',
+      'iiiNpNiii',
+      'iii~i~iii',
+      'iii~i~iii',
+      'ii~~i~~ii',
+      'ii~iii~ii',
+      'ii~~i~~ii',
+      'iiiiiiiii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  foothold(
+    'A Foothold',
+    0,
+    [
+      'iiiiiiiii',
+      'ii~i~iiii',
+      'ii~i~~~ii',
+      'iii~~~~ii',
+      'iii~B~~ii',
+      'ii~pB~~~→',
+      'iii~B~~ii',
+      'ii~~BBBii',
+      'iiBB~~iii',
+      'ii~~~iBii',
+      'ii~~BB~ii',
+      'iii~~~~ii',
+      'iiiiiiiii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  fourthBeat(
+    'The Last Degree',
+    0,
+    [
+      'iiiiiiiii',
+      'ii~~i~iii',
+      'ii~ii~iii',
+      'i~~~i~~ii',
+      'BBB~BB~ii',
+      'Hpi~~~~~→',
+      'BBB~BB~ii',
+      'iiB~~B~ii',
+      'iiBB~iiii',
+      'iii~ii~ii',
+      'ii~~i~~ii',
+      'ii~~~~iii',
+      'iiiiiiiii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    ironHeat: 20,
+  ),
+  letItSink(
+    'Let It Sink',
+    0,
+    [
+      'iiiiiiiii',
+      'iii~~i~ii',
+      'iii~ii~ii',
+      'iii~~~iii',
+      'iiBpN~Bii',
+      'iiB~~~BBi',
+      'iiB~~~i~→',
+      'ii~~i~~Bi',
+      'iiB~i~BBi',
+      'iiBBBBBii',
+      'iii~i~~ii',
+      'iii~~~iii',
+      'iiiiiiiii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  tradingPlaces(
+    'Trading Places',
+    0,
+    [
+      'iiii↑iiii',
+      'iiii~~iii',
+      'iiii~~iii',
+      'iii~~~~~i',
+      'iii~p~~~→',
+      'iii~~i~ii',
+      'iiiiii~ii',
+      'ii~~ii~ii',
+      'ii~ii~~ii',
+      'ii~~i~iii',
+      'iii~~~iii',
+      'iiFLLFiii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  shortPool(
+    'The Short Pool',
+    0,
+    [
+      'iiiiiiiii',
+      'ii~~i~~ii',
+      'ii~iii~~i',
+      'ii~~iii~i',
+      'iii~iii~i',
+      'ii~~ii~~i',
+      'ii~iii~ii',
+      'ii~iii~ii',
+      'iiNiii~ii',
+      'ii~pii~~→',
+      'iii~~~iii',
+      'iiii~~iii',
+      'iiiFLLFii',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  borrowedFire(
+    'Borrowed Fire',
+    0,
+    [
+      'iiiiiiiii',
+      'iii~i~~ii',
+      'ii~~ii~ii',
+      'ii~ii~~ii',
+      'ii~ii~iii',
+      'ii~~i~~ii',
+      'iii~ii~ii',
+      'iii~~i~~i',
+      'iiii~iiii',
+      'iiii~i~~i',
+      'iiii~~iii',
+      'iii~~p~i→',
+      'iiiiFLLFi',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    ironHeat: 18,
+  ),
+  breakwater(
+    'Breakwater',
+    0,
+    [
+      'iiiiiiiii',
+      'iii~i~~ii',
+      'iii~ii~ii',
+      'iii~ii~ii',
+      'iiii~~~ii',
+      'iiii~i~ii',
+      'iii~~i~~→',
+      'ii~p~iiii',
+      'ii~~~iiii',
+      'ii~~~~iii',
+      'ii~~i~iii',
+      'iii↓iFLLi',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    ironHeat: 9,
   );
 
   const Level(
@@ -653,6 +879,7 @@ enum Level {
     this.ironHeat = 28,
     this.sandFill = .6,
     this.slots = 4,
+    this.frost = false,
   });
   Map<(int, int), double> get banks => containerWalls(grid);
   final String title;
@@ -660,7 +887,20 @@ enum Level {
   final double sandFill;
   final List<String> grid;
   final int seed;
-  int get capacity => startingHeat;
+  final bool frost;
+  CoastSetting? get coast => switch (this) {
+    firstRime || coldSpark || twoWells => CoastSetting.beneathTheIce,
+    foothold || fourthBeat || letItSink => CoastSetting.frozenWreck,
+    tradingPlaces ||
+    shortPool ||
+    borrowedFire ||
+    breakwater => CoastSetting.volcanicShelf,
+    _ => null,
+  };
+
+  int get capacity => frost ? 8 : startingHeat;
+  int get number => index + 1;
+  String get numberLabel => levelNumber(index);
   final int slots;
   int get slotCount => this == kindling || this == thinGlass ? 1 : slots;
   List<Outlet> get outlets => gridOutlets(grid);
@@ -671,18 +911,18 @@ enum Level {
 List<Outlet> gridOutlets(List<String> grid) => [
   for (final (y, line) in grid.indexed)
     for (final (x, tile) in line.split('').indexed)
-      if (const {'^', '<', '>', 'v'}.contains(tile))
+      if ('^<>v↑←→↓'.contains(tile))
         (
           x: x,
           y: y,
-          dx: tile == '<'
+          dx: '<←'.contains(tile)
               ? -1
-              : tile == '>'
+              : '>→'.contains(tile)
               ? 1
               : 0,
-          dy: tile == '^'
+          dy: '^↑'.contains(tile)
               ? -1
-              : tile == 'v'
+              : 'v↓'.contains(tile)
               ? 1
               : 0,
         ),
@@ -825,6 +1065,20 @@ class Attempt extends HeatEngine {
             );
           case 'C' || 'N':
             final light = line[col] == 'C';
+            // A submerged solid initially fills this entire square. Keep
+            // its empty bed so water can follow the block when it moves.
+            if (level.frost) {
+              art[Body(
+                    col,
+                    row,
+                    property: Property.liquid,
+                    sea: true,
+                    heatLimit: Body.waterLimit,
+                    warmup: Body.waterWarmup,
+                    missing: Body.waterLatent,
+                  )] =
+                  Appearance.water;
+            }
             art[Body(
               col,
               row,
@@ -939,13 +1193,14 @@ class Attempt extends HeatEngine {
             )] = rope
                 ? Appearance.rope
                 : Appearance.moss;
-          case 'I':
+          case 'I' || 'i' || '↑' || '←' || '→' || '↓':
             art[Body(
                   col,
                   row,
                   property: Property.meltable,
                   heatLimit: 8,
                   meltsToWater: true,
+                  sea: line[col] != 'I',
                   supportsDeposits: true,
                 )] =
                 Appearance.ice;
@@ -956,6 +1211,7 @@ class Attempt extends HeatEngine {
                   property: Property.flammable,
                   heatLimit: 12,
                   mass: timberMass,
+                  sea: level.frost,
                   batches: 24,
                   chemicalHeat: 24,
                   residue: .1,
@@ -972,11 +1228,16 @@ class Attempt extends HeatEngine {
                   mass: 3,
                 )] =
                 Appearance.glass;
-          case 'W' || 's' || '_':
+          case 'W' || 's' || '_' || '~' || 'p':
+            if (line[col] == 'p') {
+              x = col + .5;
+              y = row + .5;
+            }
             art[Body(
                   col,
                   row,
                   property: Property.liquid,
+                  sea: '~p'.contains(line[col]),
                   warmup: Body.waterWarmup,
                   heatLimit: Body.waterLimit,
                   missing: switch (line[col]) {
@@ -1008,6 +1269,7 @@ class Attempt extends HeatEngine {
         sources: sources,
         program: instructions.whereType<Rule>().toList(),
         startingHeat: level.startingHeat,
+        frost: level.frost,
         capacity: level.capacity,
         outlets: level.outlets,
         slip: {
@@ -1075,7 +1337,12 @@ class Attempt extends HeatEngine {
       return;
     }
     final result = _prediction;
-    if (outcome != null || result == null) return;
+    // Show ice rising to Pip in real time, including the last contact.
+    if (outcome != null ||
+        result == null ||
+        result.reason == StallReason.frozen) {
+      return;
+    }
     // Never skip a future cast. Leave a full beat for the final pulse.
     if (result.lastCastStep == 0 ||
         step >= result.lastCastStep + HeatEngine.beat) {
@@ -1091,7 +1358,11 @@ class Attempt extends HeatEngine {
   void _stopAtForecast(FailureForecast result) {
     outcome = result.outcome;
     stallReason = result.reason;
-    if (result.barrier case final index?) blockedBy = bodies[index];
+    // A predicted failure can refer to a water bed that only appears
+    // later, when a wall detaches. Keep the forecast property in that case.
+    if (result.barrier case final index?) {
+      blockedBy = bodies.elementAtOrNull(index);
+    }
     _forecastProperty = result.property;
   }
 
@@ -1109,6 +1380,9 @@ class Attempt extends HeatEngine {
   Iterable<Body> get waterCells =>
       bodies.where((b) => b.property == Property.liquid);
   List<Body> get waters => waterCells.toList();
-  Appearance appearance(Body b) =>
-      b.property == Property.liquid ? Appearance.water : art[b]!;
+  Appearance appearance(Body b) => b.property == Property.liquid
+      ? Appearance.water
+      : b.frozenBed || (b.detached && b.property == Property.meltable)
+      ? Appearance.ice
+      : art[b]!;
 }

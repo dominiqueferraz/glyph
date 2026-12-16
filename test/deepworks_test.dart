@@ -14,8 +14,8 @@ Inscription glyph(String code) {
   };
   final transfer = code.startsWith('T');
   final GlyphAction op = switch (code[0]) {
+    'K' || 'F' => HeatAction.take,
     'T' => HeatAction.transfer,
-    'K' => HeatAction.take,
     'M' || 'B' => HeatAction.give,
     'P' => PhysicalAction.push,
     'L' => PhysicalAction.pull,
@@ -30,15 +30,23 @@ Inscription glyph(String code) {
     action: op,
     source: transfer ? heat[code[1]] : null,
     target: switch (code[0]) {
+      'K' => code.startsWith('KH') ? Property.hot : Property.liquid,
+      'F' => Property.meltable,
+      'P' || 'L' when code.contains('H') => Property.heavy,
       'T' => heat[code[2]],
-      'K' => Property.hot,
       'M' => Property.meltable,
       'B' => Property.flammable,
       _ => null,
     },
     reach: op is PhysicalAction && !op.needsReach
         ? null
-        : switch (code.substring(transfer ? 3 : 1)) {
+        : switch (code.substring(
+            transfer
+                ? 3
+                : code.contains('H')
+                ? 2
+                : 1,
+          )) {
             'r' => Spell.right,
             'l' => Spell.left,
             'u' => Spell.up,

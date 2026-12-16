@@ -1,4 +1,4 @@
-# 04B · The Deepworks and the next five chapters
+# 04B · The Deepworks through The Kilns
 
 [Design index](README.md) · [Playable rooms 01–14](04-dungeons.md#the-thaw) · [Material library](03c-library.md)
 
@@ -131,7 +131,7 @@ Each sequence repeats in reading order. An unqualified Push or Pull can act on a
 
 ## Two new materials per ten rooms
 
-From room 29 onward, introduce one material in the first room of each chapter and the other in the sixth. The four rooms after each introduction use only materials the player has already seen. The five chapters through room 78 draw ten materials from the [material library](03c-library.md). The other thirty stay in reserve without assigned rooms.
+The Wickworks and The Kilns each introduce one material in the first room and the other in the sixth. The four rooms after each introduction use only materials the player has already seen. The [material library](03c-library.md) records the other candidates. The Flame finale can draw entirely from familiar materials.
 
 **Build on earlier rooms.** Teach each new behaviour alongside a familiar one. Then reverse its usefulness, combine it with a different action and give the player another route. In the fifth room, test the first material with an older puzzle. In the tenth, bring both materials together with a decision from a previous chapter. Keep earlier glyphs available throughout.
 
@@ -180,36 +180,15 @@ Read each line from left to right and repeat it. The direction before each progr
 | 44–48 | 44 · F2 · Resin knot releases 40 heat over 32 batches. | Watch the donor change in The Chimney. In The Dry Well, see what happens if a second transfer takes heat away too soon. |
 | 49–50 | No new material. | Watch one Give melt ice and glass, then use one timber to heat glass and burn the other to escape. |
 
-## Earlier chapter proposals
+## Material studies for later forms
 
-The numbers below belong to the original plan. Rooms 49 and 50 now close The Kilns.
+The [five-form campaign](04g-campaign.md) moves these earlier chapter ideas to places where a new power can change the outcome. Keep the following comparisons as design studies. Each would need approval and simulation before joining the playable book.
 
-### 49–58 · Fault Lines
-
-**Where will the load settle?** Revisit the wall and loose granite pair. Compare a Pull before and after a change of support.
-
-| Rooms | First appearance | Practice and combination |
+| Proposed setting | First comparison | Combined challenge |
 |---|---|---|
-| 49–53 | 49 · C2 · Silt paste weakens when diluted. | Let a pumice comb drip onto the toe of a granite stack. In 53 vary the delay between melting ice and cutting a flax suspension to change which block falls first. |
-| 54–58 | 54 · A4 · Felt pad compresses under wet weight. | Lower a stone beneath an opening with a small Drop. In 58 a second scoop spills onto the silt supporting the landing. Compare a light delivery with a heavier one followed by a wall Pull to clear the falling stone. |
-
-### 59–68 · The Saltworks
-
-**What stays behind when a liquid moves?** Reuse the cork stone, pumice and wick. A partial load can change a local seam even when it barely affects the basin.
-
-| Rooms | First appearance | Practice and combination |
-|---|---|---|
-| 59–63 | 59 · G5 · Brine concentrates as water evaporates. | Compare boiling with carrying liquid away from a floating cork. In 63 lower the cork to open the high passage. Boiling leaves a salt deposit that can prop the cork up too high. |
-| 64–68 | 64 · C6 · Salt mortar dissolves more readily in fresh water. | Use meltwater to free a prop or let concentrated brine preserve it. In 68 move Wait across Drop to change which liquid reaches the seam first. Divert the fresh water to a felt pad to lower a block out of the other passage. |
-
-### 69–78 · The High Vents
-
-**Where does a Push leave Pip after impact?** Compare the same approach on polished basalt and the new surfaces. Push and Pull keep the same meaning throughout.
-
-| Rooms | First appearance | Practice and combination |
-|---|---|---|
-| 69–73 | 69 · H5 · Springy rind increases rebound. | Push off a Heavy wall to reach a side pocket on the rebound. In 73 compare one, two and three beats before a braking Pull, then repeat with a scoop of water. |
-| 74–78 | 74 · H6 · Rough tufa brakes a slide and retains water. | Stop at a wet bend or slide past it on basalt. In 78 time a glass release, rebound from the rind and brake on tufa to deliver water to a wick. Compare the loaded approach with an empty return. |
+| The Saltworks · Frost | Compare removing fresh water from beneath cork with concentrating G5 brine by evaporation near a hot seam. Deposits could leave the cork too high. | C6 salt mortar holds a prop. Move Wait across Drop so fresh meltwater reaches the seam before concentrated brine, then try diverting the water to a different support. |
+| The High Vents · Gale | Push off a Heavy wall and rebound from H5 springy rind. Delay a braking Pull by one, two or three beats, then repeat under load. | H6 rough tufa brakes a slide and retains water. Compare the same approach on basalt. Time a glass release, rebound and brake to deliver water to a wick. |
+| Fault Lines · Lodestone | Drips from pumice dilute C2 silt paste beneath a granite stack. Compare melting the ice before and after a flax suspension burns through. | A4 felt compresses under wet weight. A small Drop lowers a stone. A second scoop spills onto the silt beneath the landing. Try a wall Pull to clear the fall, then repeat with iron in the field. |
 
 ## Before a room joins the playable book
 

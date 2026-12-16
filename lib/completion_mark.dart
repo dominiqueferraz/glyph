@@ -231,7 +231,7 @@ Future<void> showStarGoals(
       TextSpan(
         children: [
           TextSpan(
-            text: levelNumber(run.level.index),
+            text: run.level.numberLabel,
             style: GameText.number.copyWith(color: const Color(0xff97510d)),
           ),
           TextSpan(text: ' · ${run.level.title}', style: GameText.title),

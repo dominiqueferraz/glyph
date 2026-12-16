@@ -60,6 +60,34 @@ extension Lesson on Level {
   };
 
   Prompt? get materialLesson => switch (this) {
+    Level.firstRime => (
+      title: 'Frost Pip',
+      detail: 'Take Liquid ↑. Give Meltable Ahead. Any ice wall can melt.',
+    ),
+    Level.coldSpark => (
+      title: 'Connected water',
+      detail: 'Thaw a way through. Loose ice rises in water.',
+    ),
+    Level.twoWells => (
+      title: 'Sinking granite',
+      detail: 'Sinking granite pushes water up. Draw from both wells.',
+    ),
+    Level.foothold => (
+      title: 'Split hull',
+      detail: 'Burn through the timber or swim over it.',
+    ),
+    Level.fourthBeat => (
+      title: 'Thin margin',
+      detail: 'Transfer from the iron. Push off before the ice closes.',
+    ),
+    Level.tradingPlaces => (
+      title: 'Open water',
+      detail: 'Freeze one path. Give Meltable Ahead opens the other.',
+    ),
+    Level.shortPool => (
+      title: 'Hot channel',
+      detail: 'Cut through the ice or follow the warm water below.',
+    ),
     Level.firstDraw => (
       title: 'Flax thread',
       detail: 'Flax draws water like a wick. Dry flax burns quickly.',
@@ -114,8 +142,9 @@ extension Lesson on Level {
     final detail = switch (this) {
       Level.kindling => 'Light the timber to open Pip’s exit.',
       Level.thinGlass => 'Melt the glass to clear Pip’s path.',
-      Level.firstLight => 'Pip has 10 heat. Timber needs 12.',
-      Level.siphon => 'Lower the water, then melt the glass.',
+      Level.firstLight =>
+        'Timber needs 12 heat. Fire spreads to touching wood.',
+      Level.siphon => 'Lava shares heat. Lower the pool, then melt the glass.',
       _ => throw StateError('No introduction for $title'),
     };
     return (

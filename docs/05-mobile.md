@@ -33,7 +33,7 @@ Use tabular digits to keep readings steady as the numbers change. A room number 
 
 ## Choosing a room
 
-Arrange the five Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
+Arrange the six Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
 
 Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Use the same gold star on every screen, filled for each earned goal and hollow for each remaining goal. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
 
@@ -44,6 +44,11 @@ Tap a box to open a separate page with the group name, star total and one contin
 | The Deepworks | 15–28 | 44 |
 | The Wickworks | 29–38 | 31 |
 | The Kilns | 39–50 | 39 |
+| The Frozen Coast | 51–60 | 30 |
+
+Within The Frozen Coast, label each setting above its first room. Fit the whole glacier to the available space with square cells. Extend the sheet to both screen edges and follow the curved lines of the upper and lower control bands. Carve a narrow, uneven tunnel from each exit seal to the nearest edge. Place the orange exit light inside the tunnel. The ice beyond the grid is scenery. All four edges of the grid are playable. Use the same pale blue ice for walls, exit seals, new shelves and loose pieces. Draw connected ice as a continuous sheet. Use blue water and cool shafts of light beneath the ice, teal water and golden light in the wreck, and indigo water on the volcanic shelf. Clip the lava glow to the water and fade it as the lava cools. Trace only its exposed edges, including the tops of partial shelves. The outline follows the simulation as water freezes or ice melts. Cracks and glints show where a glyph or a neighbouring material heats the ice. Keep the individual squares selectable in the inspector. Follow a detached piece between squares and show Rising or Falling in its inspection state. Draw mobile blocks over the water so their displacement stays visible. Inspection shows connected liquid volume, shared lava heat or the number of burning squares in a run of fuel.
+
+In Frost rooms the snowflake replaces the flame indicator. Each of the two segments fills with four heat. A pause symbol marks a Take or Give limited by storage on that beat. Inspection distinguishes ice and liquid in one square and shows consecutive beats of immersion. A ring of crystals warns of freezing before the ice reaches Pip. Let the contact play out even if the failure forecast is ready. Arrange the eight slots in two rows of four, with speed above play at the right. Keep the edited slot in place.
 
 Return from play to the same group, keeping the scroll position and refreshing the stars. Back from the group page returns to Home. Save the last room’s identifier and bring that room into view when its group next opens, even after a relaunch or a change in room order. Save stars as soon as Pip escapes and keep them through retries, edits, later losses and relaunches. Glyphs and paused climbs last only for the session.
 
@@ -64,7 +69,7 @@ Use the portrait cutaway, cream interior, near-black stone and orange light alre
 
 Draw the chamber, paper panels and etched lines across the full width. Apply side insets to controls and text inside them. Centre the complete route between the two bars. Measure the outer edges of the playable cells and include the full exit light that Pip reaches. Ignore surrounding rows and columns of solid rock, the hillside and decorative hatching. Match the left and right gaps and the top and bottom gaps independently. Keep the frame fixed as materials move. Keep the same framing when a one-sided cutout changes the control insets. The grid, moving bodies, effects and inspection targets share a transform.
 
-Before the room name, show the white level number inside a dark brown circle with a thin amber border. Keep the badge visible while editing. Include the level number in the accessible title and the star goals sheet. Keep the three indicators in a compact group at the right edge, aligned vertically with the title. Leave a little more space between the lower line and the paper edge. The footer needs extra space for the glyph marker. Reserve space for controls before fitting the chamber. On short screens, collapse descriptive text before shrinking playable objects. Let the glyph editor cover the lower part of the chamber without moving or rescaling it. Keep exit light and HUD symbols visually distinct.
+Before the room name, show the white level number inside a dark brown circle with a thin amber border. Keep the badge visible while editing. Include the level number in the accessible title and the star goals sheet. Keep the three indicators in a compact group at the right edge, aligned vertically with the title. Continue the sky and open exit shafts to the curved divider above or below. Carry solid rock to the line wherever the cavern is closed. The footer needs extra space for the glyph marker. Reserve space for controls before fitting the chamber. On short screens, collapse descriptive text before shrinking playable objects. Let the glyph editor cover the lower part of the chamber without moving or rescaling it. Keep exit light and HUD symbols visually distinct.
 
 ## Control study · First Light and The Siphon
 
@@ -72,7 +77,7 @@ Before the room name, show the white level number inside a dark brown circle wit
 
 ![Etching with Pip heating the timber in First Light and the water in The Siphon](../concepts/controls/live.png)
 
-Thin cream lines run above and below both rows of controls. Keep the faint square grid inside the tunnel and the orange fissure above the lava.
+Frame both control bands with curved gold lines 2.5 logical pixels thick. A one-pixel charcoal edge separates each line from the sky and ice. Keep the faint square grid inside the tunnel and the orange fissure above the lava.
 
 Keep ledges and floors on the grid even as the seed varies the walls. Anchor settled ash to the bottom of its cell and grow it upward as grains arrive. The debug outline and tap target cover that same cell.
 
@@ -98,7 +103,7 @@ These visual studies use scripted paths and heat transfers from the [room propos
 
 ## What a touch does
 
-Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. Rooms 23–48 use two rows of three in reading order. Rooms 49–50 use two rows of four. Stack speed above Play on the right to keep the marks full size. While editing, dim the other seven slots and mark the active slot with an amber plus until the first stroke. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Centre each mark or empty plus on its tap target. Keep the dots, costs and pointers below it without shifting it. Use the same centre for the coloured drawing preview, the saved mark and the assembly preview. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with no tutorial bubbles on the board or in either editor.
+Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. Rooms 23–48 use two rows of three in reading order. Rooms 49–60 use two rows of four. Stack speed above Play on the right to keep the marks full size. While editing, dim the other seven slots and mark the active slot with an amber plus until the first stroke. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Centre each mark or empty plus on its tap target. Keep the dots, costs and pointers below it without shifting it. Use the same centre for the coloured drawing preview, the saved mark and the assembly preview. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with no tutorial bubbles on the board or in either editor.
 
 In rooms 15, 16, 18, 20 and 22 place an amber pointer below the next suggested slot. Include the suggestion in the slot’s accessibility hint. Keep examples inside the editor. Show a check when the mark matches and allow any valid alternative. Treat these rooms like every other entry in the level list, including stars and replay.
 
@@ -147,7 +152,7 @@ Tapping a line selects that interval in replay. For a long attempt group consecu
 | A rule finds a pair | The glyph pulses. With lines enabled, the target lights up and a thread joins it to the donor. Brightness and size reflect the amount delivered. | One soft onset and a sustained tone while linked. |
 | A rule skips | The glyph stays unlit. In the paused view show the reason. | Keep quiet. Five failed checks a second should not become an alarm. |
 | Pip rebounds | Core follows the real contact normal. Flame and eyes recover on different timescales. | A short hollow note scaled by normal impact. |
-| Ice absorbs heat | Beads run down the ice as cracks spread. A wet edge grows with the heat absorbed. Keep the beads still with Reduce Motion. The square stays solid until it thaws. | — |
+| Ice absorbs heat | In air, beads run down the ice as cracks spread. A wet edge grows with the heat absorbed. Keep the beads still with Reduce Motion. Underwater, a glint and branching cracks spread through the heated patch. The square stays solid until it thaws. | — |
 | Timber loses support | Grain glows from the heated side, splits at weakened fibres, then sheds residue. Fine soot rises, coarse ash parts around Pip. | A dry crack followed by grains brushing the flame. |
 | The pool returns | Air curls into a cold pocket. The rock darkens, beads join, a drop pulls away and ripples mark where it lands. | Tiny ticks gather into a splash. A hotter core adds a hiss on wet contact. |
 | Slag catches Pip | The neck stretches, a heavy lobe follows its momentum, a film follows Pip and the trailing edge drains as the load decreases. | A low sliding tone follows contact force and fades at separation. |

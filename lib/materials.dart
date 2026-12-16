@@ -4,12 +4,15 @@ extension Materials on HeatEngine {
   // A thawed square joins the same horizontal surface as its neighbours.
   // A burned divider between two pools instead contributes empty space.
   void _fillBed(Body cell, {required bool empty}) {
+    final deficit = cell.frozenBed ? Body.waterLatent - 2 * cell._iceHeat : 0;
+    cell._iceHeat = 0;
     cell.property = Property.liquid;
     cell.warmup = Body.waterWarmup * quanta;
     cell.heatLimit = Body.waterLimit * quanta;
     cell.received = 0;
     cell._previousReceived = 0;
-    cell.missing = empty ? Body.waterLatent : 0;
+    cell.missing = empty ? Body.waterLatent : deficit;
+    if (deficit > 0) cell._previousMissing = deficit;
     _linkBasins();
     _restoreBedHeat(cell.basin);
   }
@@ -18,6 +21,11 @@ extension Materials on HeatEngine {
   // returning drops keep their original cell for mass and energy audits.
   void _levelPool(Body cell) {
     final bed = cell._basin;
+    if (cell._region) {
+      _fillRegion(bed);
+      return;
+    }
+    if (frost && bed.any((b) => b._iceHeat > 0) && _exposeShelf(bed)) return;
     if (bed.length < 2) return;
     // A quantum must represent the same volume across the bed.
     final unit = (cell.heatLimit - cell.warmup) ~/ cell.width;
@@ -48,7 +56,7 @@ extension Materials on HeatEngine {
       );
       if (amount <= 0) continue;
       hot.received -= amount;
-      cold.received += amount;
+      cold.received += cold._iceHeat > 0 ? _exchangeIce(cold, amount) : amount;
       hot.conducted -= amount;
       cold.conducted += amount;
     }
@@ -83,7 +91,9 @@ extension Materials on HeatEngine {
   }
 
   void _openBed(Body fuel) {
-    if (_besidePool(fuel)) _fillBed(fuel, empty: true);
+    // The sea can fill a breach from above or below the timber.
+    if (fuel.detached) return;
+    if (fuel.sea || _besidePool(fuel)) _fillBed(fuel, empty: true);
   }
 
   // Only the fraction released to a touching fuel leaves the plume.
@@ -200,10 +210,7 @@ extension Materials on HeatEngine {
         host.absorptionRate,
         host.poreCapacity - host.boundWater,
       );
-      final draw = math.min(
-        pool._unitsWithin(volume),
-        pool.latentCapacity - pool.missing,
-      );
+      final draw = math.min(pool._unitsWithin(volume), pool.liquidUnits);
       if (draw <= 0) continue;
       host.boundWater += pool.volumeFor(draw);
       pool.missing += draw;

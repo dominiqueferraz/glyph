@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'progress.dart';
 
 part 'conduction.dart';
+part 'connected.dart';
 part 'gravity.dart';
+part 'frost.dart';
 part 'mechanics.dart';
 part 'navigation.dart';
 part 'materials.dart';
@@ -98,8 +100,9 @@ class Body extends ThermalCell {
     this.poreCapacity = 0,
     double? absorptionRate,
     super.conductivity,
-    this.meltsToWater = false,
+    bool meltsToWater = false,
     this.supportsDeposits = false,
+    this.sea = false,
     this.missing = 0,
     this.free = false,
     this.bulk = 1,
@@ -129,6 +132,7 @@ class Body extends ThermalCell {
              ].contains(property),
        ),
        assert(property != Property.flammable || batches > 0 && mass > 0),
+       _ice = meltsToWater,
        heatLimit = heatLimit * quanta,
        warmup = warmup * quanta;
 
@@ -143,11 +147,52 @@ class Body extends ThermalCell {
   bool get saturated => porous && boundWater >= poreCapacity;
   bool get absorbent => porous && inPlace && absorptionRate > 0;
   bool get capillary => porous && capillaryRate > 0;
-  final bool meltsToWater, supportsDeposits;
+  // A submerged square stays at its depth as it freezes and thaws.
+  // Its liquid is still finite and can be scooped like any other water.
+  final bool sea;
+  // Once a solid breaks free its original site becomes a separate bed.
+  // Its mass, heat and identity follow the moving piece.
+  Body? _vacated;
+  bool get detached => _vacated != null;
+  bool get rising => _fallSpeed < 0;
+  final bool _ice, supportsDeposits;
+  bool get meltsToWater => _ice || frozenBed;
   // Net volume deficit apart from steam, in latent-heat units. Inflow
   // can make this negative when a square boils more than its initial fill.
   int missing;
+  // Net energy of phase changes relative to the authored state. Ice formed
+  // from starting water releases energy, even if that water was never Hot.
   int fusionHeat = 0;
+  int _iceHeat = 0;
+  int _occupied = 0;
+  bool _region = false;
+  double get displaced => _occupied / waterLatent;
+  int _previousIce = 0;
+  static const fusion = 8 * quanta;
+  double get iceDepth => _iceHeat / fusion;
+  double iceAt(double phase) =>
+      (_previousIce + (_iceHeat - _previousIce) * phase) / fusion;
+  bool get frozenBed => property == Property.meltable && _iceHeat > 0;
+  // Two units of the water volume ledger correspond to one unit of fusion.
+  int get liquidUnits =>
+      property == Property.liquid ? latentCapacity - missing - 2 * _iceHeat : 0;
+  double get liquidDepth => property == Property.liquid
+      ? _region
+            ? volumeFor(liquidUnits)
+            : math.max(0, width * (1 - gap) - iceDepth)
+      : 0;
+  void _sealBed() {
+    assert(_iceHeat > 0 && heat == 0);
+    _basin = [this];
+    property = Property.meltable;
+    heatLimit = _iceHeat;
+    warmup = 0;
+    missing = 0;
+    _vaporised = returned = _received = 0;
+    _previousReceived = _previousVaporised = _previousMissing = 0;
+    thaw = null;
+  }
+
   // The pool takes over the heat counters immediately. Keep the last
   // visible ice pose for the thaw animation, including during exit flight.
   ({int step, double warmth, Map<Body, double> depths})? thaw;
@@ -184,14 +229,15 @@ class Body extends ThermalCell {
   }
 
   double get density => bulk > 0 ? mass / bulk : 0;
-  bool get floorFill => divisible || property == Property.liquid;
+  bool get floorFill => divisible || property == Property.liquid || frozenBed;
   @override
   bool get falling =>
       super.falling && (solid || property == Property.liquid && inPlace);
   // A standard cell has unit mass unless its material supplies a
   // different dry weight. Absorbed water moves with the host.
-  double get movingMass =>
-      (mass > 0 ? mass : width.toDouble()) * fraction + boundWater;
+  double get movingMass => sea && meltsToWater
+      ? .92 * (frozenBed ? iceDepth : 1)
+      : (mass > 0 ? mass : width.toDouble()) * fraction + boundWater;
   int heatLimit, warmup;
   final int batches;
   double mass;
@@ -245,11 +291,18 @@ class Body extends ThermalCell {
   @override
   int get heat => received - vaporised - bedHeat;
   @override
-  int get headroom => heatLimit + returned - received - missing + dryingCost;
+  int get headroom =>
+      heatLimit +
+      returned -
+      received -
+      missing +
+      dryingCost +
+      (property == Property.liquid ? _iceHeat : 0);
   @override
-  bool get inPlace => property == Property.liquid ? gap < 1 : solid && !lit;
+  bool get inPlace =>
+      property == Property.liquid ? liquidUnits > 0 : solid && !lit;
   int get latentCapacity => heatLimit - warmup - vaporised + returned;
-  bool get boiled => property == Property.liquid && missing >= latentCapacity;
+  bool get boiled => property == Property.liquid && liquidUnits <= 0;
 
   bool get full => headroom == 0;
   bool get lit => property == Property.flammable && full;
@@ -269,7 +322,10 @@ class Body extends ThermalCell {
   late List<Body> _basin = [this];
   Iterable<Body> get basin => _basin;
   int get basinWidth => _basin.fold(0, (n, cell) => n + cell.width);
-  double volumeFor(num latent) => width * latent / (heatLimit - warmup);
+  // Steam and returning droplets keep the water conversion even if
+  // their parent bed becomes an ice sheet while they are airborne.
+  double volumeFor(num latent) =>
+      frozenBed ? latent / waterLatent : width * latent / (heatLimit - warmup);
   // Pools hold whole quanta. Rounding a partial quantum up can overflow
   // the receiving pores or deposit more water than a bead contains.
   int _unitsWithin(double volume) =>
@@ -278,6 +334,10 @@ class Body extends ThermalCell {
   // Use the change of phase itself for animation. Conducted heat can
   // evaporate water without a glyph, or warm it without changing depth.
   double surfaceGap({double phase = 1}) {
+    if (_region) {
+      final units = missing + vaporised - returned - _occupied;
+      return (units / waterLatent).clamp(0.0, 1.0);
+    }
     var volume = 0.0;
     for (final cell in _basin) {
       final before = cell._previousVaporised ?? cell.vaporised;
@@ -294,6 +354,8 @@ class Body extends ThermalCell {
   bool get evaporating => evaporatedThisBeat > 0;
   double get gap => property == Property.liquid
       ? surfaceGap()
+      : frozenBed
+      ? 1 - iceDepth
       : divisible
       ? 1 - bulk
       : 0;
@@ -482,18 +544,20 @@ class HeatEngine {
     required this.x,
     required this.y,
     required this.startingHeat,
+    this.frost = false,
     required this.capacity,
     required List<List<bool>> walls,
     required this.exitLeft,
     required this.exitRight,
-    required this.bodies,
+    required List<Body> bodies,
     required this.program,
     this.sources = const [],
     this.sockets = const {},
     this.banks = const {},
     this.outlets = const [],
     this.slip = const {},
-  }) : walls = sources.isNotEmpty
+  }) : bodies = frost ? [...bodies] : bodies,
+       walls = sources.isNotEmpty
            ? [
                for (final row in walls) [...row],
              ]
@@ -506,27 +570,22 @@ class HeatEngine {
     _linkBasins();
   }
 
-  void _linkBasins() {
-    final water = bodies.where((b) => b.property == Property.liquid).toList()
-      ..sort(
+  late final _seaCells = bodies.where((b) => b.sea).toList();
+  void _linkBasins({bool measure = true}) {
+    final water = bodies.where((b) => b.property == Property.liquid).toList();
+    if (measure && _seaCells.isNotEmpty) _occupancy(water);
+    for (final group in _components(water, _waterEdges(water))) {
+      final region = group.any((b) => b.sea || b.row != group.first.row);
+      group.sort(
         (a, b) => a.row == b.row
             ? a.column.compareTo(b.column)
-            : a.row.compareTo(b.row),
+            : b.row.compareTo(a.row),
       );
-    Body? previous;
-    for (final cell in water) {
-      if (previous != null &&
-          (previous.top - cell.top).abs() < 1e-8 &&
-          previous.column + previous.width == cell.column &&
-          !banks.containsKey((cell.column, cell.row))) {
-        cell._basin = previous._basin..add(cell);
-      } else {
-        cell._basin = [cell];
+      for (final b in group) {
+        b._basin = group;
+        b._region = region;
       }
-      previous = cell;
-    }
-    for (final cell in water) {
-      if (cell._basin.first == cell) _levelPool(cell);
+      _levelPool(group.first);
     }
   }
 
@@ -541,6 +600,7 @@ class HeatEngine {
   static const _recovery = recoveryHeat * quanta ~/ (recoverySeconds * hz);
 
   final int startingHeat, capacity, exitLeft, exitRight;
+  final bool frost;
   final List<Outlet> outlets;
   final Map<(int, int), double> slip;
   Outlet? escapedThrough;
@@ -553,9 +613,11 @@ class HeatEngine {
   final Map<Rule, (double, double)> interactions = {};
   // Continuous steering is necessary when a velocity impulse can displace
   // Pip from the current leg, or navigation can leave through another edge.
-  bool get kinetic => outlets.isNotEmpty || _hasFreeBlocks || _inertial;
+  bool get kinetic =>
+      frost || outlets.isNotEmpty || _hasFreeBlocks || _inertial;
   bool _inertial = false;
   late final bool _dynamic =
+      frost ||
       kinetic ||
       program.any((r) => r.action is PhysicalAction) ||
       bodies.any(
@@ -609,6 +671,8 @@ class HeatEngine {
   late List<_Leg> _legs = _plan(this);
   int _leg = 0;
   final casts = <GlyphCast>[];
+  // Remember the limit at the slot itself. A later slot can undo it.
+  final coreLimited = <Rule>{};
   // Keep the display aligned with the cast even if Pip changes cells mid-beat.
   (int, int)? nearbyCentre;
   int glyphDelta(ThermalCell cell) =>
@@ -643,6 +707,15 @@ class HeatEngine {
   final _progress = ProgressMonitor();
   int _restSteps = 0, _quietBeats = 0;
   Body? blockedBy;
+  Body? _immersedCell;
+  int _immersion = 0;
+  int waterContactHeat = 0;
+  // A straight crossing at cruising speed takes five beats.
+  static const crossingBeats = 5;
+  static const contactPulse = Body.fusion ~/ 32;
+  int get immersion => _immersion;
+  Body? get chilling => _immersion > crossingBeats ? _immersedCell : null;
+
   StallReason? stallReason;
   double x, y, vx = 0, velocity = 0;
   late double previousX = x, previousY = y;
@@ -657,7 +730,12 @@ class HeatEngine {
   double get recoveredHeat => recovered / quanta;
   double get heat => remaining / quanta;
   double get spentHeat =>
-      (startingHeat * quanta + recovered + contactHeat + taken - remaining) /
+      (startingHeat * quanta +
+          recovered +
+          contactHeat +
+          waterContactHeat +
+          taken -
+          remaining) /
       quanta;
   int get pulseCost => casts.fold(0, (sum, cast) => sum + cast.amount);
   int get coreCost => casts.fold(0, (sum, cast) => sum + cast.coreCost);
@@ -830,7 +908,7 @@ class HeatEngine {
     for (final cell in _within(rule)) {
       if (!cell.inPlace || !hasProperty(cell, rule.target)) continue;
       if (rule.action == HeatAction.take
-          ? cell.heat <= 0
+          ? _availableHeat(rule, cell) <= 0
           : cell.headroom <= 0 || cell is Body && cell.boiled) {
         continue;
       }
@@ -845,6 +923,7 @@ class HeatEngine {
 
   void _cast() {
     casts.clear();
+    coreLimited.clear();
     interactions.clear();
     nearbyCentre = null;
     if (step < _resumeAt) return;
@@ -853,7 +932,7 @@ class HeatEngine {
     // changes to heat, material properties and the route ahead.
     while (_cursor < program.length) {
       final rule = program[_cursor++];
-      if (remaining == 0) break;
+      if (!frost && remaining == 0) break;
       if (rule.action case PhysicalAction action) {
         if (action.beats > 0) {
           waitingRule = rule;
@@ -884,7 +963,10 @@ class HeatEngine {
         PhysicalAction() => throw StateError('Expected a heat transfer'),
       };
       final pulse = math.min(maxPulse, budget);
-      if (pulse <= 0) continue;
+      if (pulse <= 0) {
+        if (frost && rule.action != HeatAction.transfer) coreLimited.add(rule);
+        continue;
+      }
       // Allocate indivisible quanta in cell order. Leaving one behind
       // every beat would let a depleted Pip survive on rounding alone.
       final base = pulse ~/ targets.length;
@@ -895,7 +977,7 @@ class HeatEngine {
         final share = base + (index < extra ? 1 : 0);
         if (share == 0) break;
         final delta = rule.action == HeatAction.take
-            ? -math.min(share, cell.heat)
+            ? -math.min(share, _availableHeat(rule, cell))
             : math.min(share, cell.headroom);
         transfers[cell] = delta;
         switch (cell) {
@@ -924,6 +1006,7 @@ class HeatEngine {
           }
       }
       _applyHeat(bodyDeltas);
+      _mixLava();
       casts.add(cast);
       if (rule.reach == Spell.nearby) nearbyCentre = (x.floor(), y.floor());
     }
@@ -981,6 +1064,7 @@ class HeatEngine {
       changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),
+        if (frost) (_immersedCell, math.min(_immersion, crossingBeats + 2)),
         if (cargo case final held?)
           for (final load in held.loads) ('carried', load.state),
         for (final load in released) load.state,
@@ -992,6 +1076,7 @@ class HeatEngine {
         for (final b in bodies)
           (
             b.property,
+            b._iceHeat,
             b.missing,
             b.received,
             b.vaporised,
@@ -1081,6 +1166,7 @@ class HeatEngine {
       flow._previousConducted = flow.conducted;
     }
     for (final body in bodies) {
+      body._previousIce = body._iceHeat;
       body._previousReceived = body.received;
       body._previousVaporised = body.vaporised;
       body._previousMissing = body.property == Property.liquid
@@ -1122,7 +1208,7 @@ class HeatEngine {
     _moveParcels();
     _moveFluids();
     step++;
-    final gain = math.min(_recovery, capacity * quanta - remaining);
+    final gain = frost ? 0 : math.min(_recovery, capacity * quanta - remaining);
     remaining += gain;
     recovered += gain;
     _burnFuel();
@@ -1138,20 +1224,22 @@ class HeatEngine {
       _absorbFromPools();
       _drainPores();
       _conduct();
+      _mixLava();
       _conductSlag();
       _warmCondensate();
       _cast();
+      if (frost) _chillWater();
       tickCost = before - remaining;
     }
     _recordFills();
-    if (remaining == 0) {
+    if (!frost && remaining == 0) {
       outcome = Outcome.extinguished;
     } else if (outlets.isEmpty
         ? y + radius <= 0 && clear && _fitsOutlet
         : _crossedExit()) {
       outcome = Outcome.escaped;
     } else {
-      outcome = _checkProgress();
+      outcome ??= _checkProgress();
     }
     if (outcome != null) _progress.clear();
   }

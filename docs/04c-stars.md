@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–50 have 154 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49 and 50. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–60 have 184 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49 and 50. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -82,6 +82,16 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 48 The Dry Well | Use at most 5 glyphs | Leave water in the moss |
 | 49 The Pendulum | Use at most 6 glyphs | Take at most 8 scoops |
 | 50 Rekindling | Leave the upper resin intact | Burn both resin knots |
+| 51 First Rime | Use at most 2 glyphs | Carry water out |
+| 52 A Cold Spark | Keep 8 heat | Leave the inner shelf intact |
+| 53 The Two Wells | Use at most 4 glyphs | Freeze exactly half of each well |
+| 54 A Foothold | Burn through the beam | Keep the beam intact |
+| 55 The Last Degree | Use at most 4 glyphs | Escape without pushing |
+| 56 Let It Sink | Use at most 2 glyphs | Move the granite past the middle |
+| 57 Trading Places | Take the upper exit | Take the right exit |
+| 58 The Short Pool | Freeze the starting square solid | Leave liquid in the starting square |
+| 59 Borrowed Fire | Keep 8 heat | Escape without Take |
+| 60 Breakwater | Take the right exit | Take the lower exit |
 
 **Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. Like the other stars, Mastery can be earned on any successful run.
 
@@ -103,18 +113,20 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 - **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41, 46 and 49, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed.
 - **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. In 11 the well must hold its full 30 heat.
 - **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
-- **Cargo.** A full load is 0.5 mass of sand. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
+- **Cargo.** A full load is 0.5 mass of sand or water. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
 - **Variations.** In 14 water must transfer positive heat to the middle pane and that pane must melt. In 19 the glass must melt and the timber must be spared. In 28 the pile must lose sand and regain its full 0.6 in its starting cell. In 38 all 0.6 must be in the marked cell directly above the rush. Both sand goals require the left exit. In 47 check the two outer timbers beside the exits. Both must finish burning in the same escape.
 - **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set.
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **111 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay **131 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
 
-The six variation routes run first with no prior record. In those six rooms, the original solutions still earn their bonuses and miss the variation. In 42 rooms the original two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The final two rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+The six variation routes run first with no prior record. In those six rooms, the original solutions still earn their bonuses and miss the variation. In 52 rooms the original two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The two Flame finale rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+
+The [Frozen Coast playtest key](04f-frozen-coast.md#playtest-key) lists the twenty additional solutions for 51–60. In each row the first program earns Ingenuity and the second earns Discovery.
 
 <details>
-<summary>Show the 105 other solutions and the physical results behind the goals</summary>
+<summary>Show the 105 other Flame solutions and the physical results behind the goals</summary>
 
 Each space separates slots. Use **Ahead** unless a suffix changes the reach. The codes match the test file.
 
@@ -125,7 +137,8 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | `THM`, `THF`, `TFF` | Transfer from Hot to Meltable, Hot to Flammable, Flammable to Flammable respectively |
 | `P`, `L`, `C`, `D` | Push, Pull, Pick up, Drop |
 | `1`, `2`, `3` | Wait 1, Wait 2, Wait 3 |
-| `K` | Take from Hot |
+| `K` | Take from Liquid |
+| `KH` | Take from Hot |
 | `x` | Nearby |
 | `u`, `d`, `l`, `r` | Up, down, left, right |
 | `e`, `c`, `z`, `q` | Up-right, down-right, down-left, up-left |
@@ -186,6 +199,6 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 **Mastery routes**
 
 - **49** · `Cz Mx Pr D Pl THM` uses opposing pushes and takes 11 scoops without a Wait.
-- **50** · `Bd Bd THM Cr Cc D Kc B` takes 10.53 heat and leaves the upper resin intact.
+- **50** · `Bd Bd THM Cr Cc D KHc B` takes 10.53 heat and leaves the upper resin intact.
 
 </details>

@@ -1,7 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart'
-    show Cavern, ChamberView, amber, paper, pipArt;
+    show
+        Cavern,
+        CavernPainter,
+        ChamberView,
+        GlacierPainter,
+        amber,
+        paper,
+        pipArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
@@ -1295,6 +1302,160 @@ void main() {
     },
   );
 
+  testWidgets(
+    'sky and exit shafts reach the dividers without moving the grid',
+    (tester) async {
+      screen(tester, const Size(390, 844));
+      for (final level in [Level.siphon, Level.firstDraw, Level.lowTide]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Room(
+              key: UniqueKey(),
+              initial: Attempt(level),
+              settings: GameSettings(),
+              onAttempt: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final chamber = tester.getRect(find.byType(Chamber));
+        final backdrop = find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is CavernPainter,
+        );
+        final bounds = tester.getRect(backdrop);
+        final sky =
+            tester.widget<CustomPaint>(backdrop).painter! as CavernPainter;
+        final header = tester.getRect(find.byType(ControlBand).first);
+        final footer = tester.getRect(find.byType(ControlBand).last);
+        expect(bounds.top, lessThan(header.bottom - Etching.paperEdge - 8));
+        expect(bounds.bottom, greaterThan(footer.top + 8));
+        final view = Chamber.baseView(chamber.size, level).clearCorner(
+          chamber.size,
+          sky.cave,
+          Chamber.starBounds(chamber.size, level, 0).inflate(3),
+        );
+        expect(
+          bounds.topLeft + sky.view.position(0, 0),
+          chamber.topLeft + view.position(0, 0),
+        );
+        expect(sky.view.cell, view.cell);
+      }
+    },
+  );
+
+  testWidgets('the glacier follows both curved control dividers', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(
+          initial: Attempt(Level.breakwater),
+          settings: GameSettings(),
+          onAttempt: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final chamber = find.byType(Chamber);
+    final bounds = tester.getRect(chamber);
+    final header = tester.getRect(find.byType(ControlBand).first);
+    final footer = tester.getRect(find.byType(ControlBand).last);
+    final trim = tester
+        .widget<ClipPath>(
+          find.ancestor(of: chamber, matching: find.byType(ClipPath)).first,
+        )
+        .clipper!
+        .getClip(bounds.size);
+    bool inside(double fraction, double y) =>
+        trim.contains(Offset(bounds.width * fraction, y - bounds.top));
+    // At the left edge the header rule is centred five pixels above its base.
+    final edge = header.bottom - 5 + Etching.ruleWidth / 2 + Etching.ruleEdge;
+    expect(inside(.0001, edge - .1), isFalse);
+    expect(inside(.0001, edge + .1), isTrue);
+    // The two curves dip on opposite sides of the room.
+    expect(inside(.2, header.bottom - 4), isTrue);
+    expect(inside(.75, header.bottom - 5), isFalse);
+    expect(inside(.2, footer.top + 6), isFalse);
+    expect(inside(.75, footer.top + 6), isTrue);
+    for (final x in [.01, .25, .5, .75, .99]) {
+      expect(inside(x, header.bottom - 1), isTrue);
+      expect(inside(x, footer.top + 1), isTrue);
+      expect(inside(x, header.bottom - 10), isFalse);
+      expect(inside(x, footer.top + 10), isFalse);
+    }
+  });
+
+  testWidgets(
+    'one sheet keeps walls, the exit and a half shelf individually selectable',
+    (tester) async {
+      screen(tester, const Size(390, 844));
+      // Measure the settled shelf, independent of interpolation between beats.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final run = Attempt(Level.firstRime, [
+        const Inscription.assembled((
+          action: HeatAction.take,
+          source: null,
+          target: Property.liquid,
+          reach: Spell.up,
+        )),
+      ]);
+      final fitted = run.bodies.where((b) => b.meltsToWater).length;
+      for (var step = 0; step <= HeatEngine.beat; step++) {
+        run.advance();
+      }
+      expect(run.waters.where((b) => b.iceDepth == .5), hasLength(1));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            initial: run,
+            settings: GameSettings(debug: true),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final sheet = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((paint) => paint.painter)
+          .whereType<GlacierPainter>()
+          .single;
+      expect(sheet.depths.values.where((d) => d == 1), hasLength(fitted));
+      expect(sheet.depths[(3, 4)], .5);
+      expect(sheet.depths[(8, 5)], 1);
+      final contour = sheet.surface();
+      expect(contour.contains(sheet.view.position(3.5, 4.25)), isFalse);
+      expect(contour.contains(sheet.view.position(3.5, 4.75)), isTrue);
+      for (final (x, y) in [
+        (5, 4),
+        (5, 5),
+        (8, 5),
+        (6, 5),
+        (3, 4),
+        (0, 0),
+        (8, 12),
+      ]) {
+        final target = run.bodies.singleWhere(
+          (b) => b.column == x && b.row == y,
+        );
+        final board = find.byType(Chamber);
+        await tester.tapAt(
+          tester.getTopLeft(board) + sheet.view.position(x + .5, y + .5),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<Chamber>(board).selected,
+          same(target),
+          reason: '$x,$y',
+        );
+      }
+    },
+  );
+
   testWidgets('the Frozen Sill shows indirect heat on the ice', (tester) async {
     screen(tester, const Size(390, 844));
     final run = Attempt(Level.frozenSill, [
@@ -1620,6 +1781,13 @@ void main() {
                   Level.narrowLanding,
                   Level.firstDraw,
                   Level.returnFlame,
+                  Level.firstRime,
+                  Level.coldSpark,
+                  Level.twoWells,
+                  Level.foothold,
+                  Level.fourthBeat,
+                  Level.tradingPlaces,
+                  Level.shortPool,
                 }.contains(level)
             ? findsOneWidget
             : findsNothing,
@@ -1630,16 +1798,26 @@ void main() {
       final attempt = game(tester);
       final chamber = find.byType(Chamber);
       final boundsOfRoom = tester.getRect(chamber);
-      final view = ChamberView(boundsOfRoom.size, level.grid).clearCorner(
+      final view = Chamber.baseView(boundsOfRoom.size, level).clearCorner(
         boundsOfRoom.size,
         Cavern.forLevel(level),
         Chamber.starBounds(boundsOfRoom.size, level, 0).inflate(3),
       );
+      if (level.frost && find.byType(TutorialBubble).evaluate().isNotEmpty) {
+        final top = tester.getTopLeft(find.byType(TutorialBubble)).dy;
+        for (final light in Cavern.forLevel(level).lights) {
+          final bottom =
+              boundsOfRoom.top +
+              view.at(light.dx, light.dy).dy +
+              Cavern.lightRadius * view.scale;
+          expect(bottom, lessThan(top), reason: level.title);
+        }
+      }
       final title = tester.getCenter(find.text(level.title));
       final back = find.bySemanticsLabel('Back to levels');
       final number = find.descendant(
         of: back,
-        matching: find.text((level.index + 1).toString().padLeft(2, '0')),
+        matching: find.text(level.numberLabel),
       );
       expect(tester.getCenter(number).dy, closeTo(title.dy, .01));
       expect(
@@ -1648,7 +1826,7 @@ void main() {
       );
       expect(
         tester.getSemantics(back).value,
-        'Level ${level.index + 1}, ${level.title}',
+        'Level ${level.number}, ${level.title}',
       );
       for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));

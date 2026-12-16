@@ -49,11 +49,13 @@ void main() {
   });
 
   test('ice recedes continuously and clears within two beats', () async {
+    final outline = Cavern(['I'], 17).iceOutline(0, 0);
     Future<int> coverage(double age) async {
       final recorder = ui.PictureRecorder();
       IcePainter(
         .5,
         age: age,
+        outline: outline,
       ).paint(ui.Canvas(recorder), const ui.Size.square(96));
       final picture = recorder.endRecording();
       final image = await picture.toImage(96, 96);

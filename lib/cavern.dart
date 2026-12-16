@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/widgets.dart';
 
 import 'containment.dart';
-import 'shaft.dart' show Level, Outlet, gridOutlets, Load, Property, Body;
+import 'shaft.dart'
+    show CoastSetting, Level, Outlet, gridOutlets, Load, Property, Body;
 
 part 'etched_stone.dart';
+part 'coast.dart';
 part 'specimen.dart';
 
 const displayFont = 'Alegreya';
@@ -18,6 +21,40 @@ const amber = Color(0xffffa11b);
 const silver = Color(0xffd7d6df);
 const teal = Color(0xff147276);
 const pipArt = 'concepts/sprites/png/wisp.png';
+const frostBlue = Color(0xff91e9ff);
+
+/// Keep the wisp's silhouette and eyes. Stored heat warms the pale centre.
+class FrostPip extends StatelessWidget {
+  const FrostPip({super.key, this.charge = 0});
+  final double charge;
+
+  @override
+  Widget build(BuildContext context) => ColorFiltered(
+    colorFilter: ColorFilter.matrix([
+      .06,
+      .18 + charge * .32,
+      .84,
+      0,
+      0,
+      .26,
+      1,
+      .03,
+      0,
+      0,
+      1.1,
+      0,
+      -charge * .45,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]),
+    child: Image.asset(pipArt, excludeFromSemantics: true),
+  );
+}
 
 // Keep the same drawing from the miniature through to the spent material.
 String spriteRoot(String tile, int column, int row) {
@@ -365,6 +402,12 @@ class Cavern {
   }
   final int seed;
   late final int _stoneSeed;
+  final _iceCuts = <(int, int), Path>{};
+  Path iceOutline(int column, int row) => _iceCuts.putIfAbsent((
+    column,
+    row,
+  ), () => _cutIce(_stoneSeed, column, row));
+
   late final _EtchedStone _etching = _EtchedStone(
     rock,
     WallDice(_stoneSeed ^ 0xe21a),
@@ -658,7 +701,13 @@ void grass(Canvas canvas, Offset at, double scale) {
 
 class ChamberView {
   // Ignore solid margins and keep the framing fixed as materials move.
-  factory ChamberView(Size size, List<String> grid) {
+  factory ChamberView(
+    Size size,
+    List<String> grid, {
+    bool reservePrompt = false,
+    bool frost = false,
+    double verticalInset = 0,
+  }) {
     final columns = grid.first.length;
     int left = columns, top = grid.length, right = 0, bottom = 0;
     for (final (y, row) in grid.indexed) {
@@ -688,13 +737,27 @@ class ChamberView {
               x0 + (p.x + .5) * 144 + p.dx * 166,
               Cavern.gridTop + (p.y + .5) * 144 + p.dy * 166,
             ),
-            radius: Cavern.lightRadius,
+            radius: frost ? 144 * .43 : Cavern.lightRadius,
           ),
         );
       }
+      // Keep a low exit clear of the opening lesson. Preserve the same
+      // centre and scale after the first slot is filled and on replays.
+      final margin = reservePrompt && ports.any((p) => p.dy > 0)
+          ? math.min(70.0, size.height * .21)
+          : 0.0;
+      // A frozen wall is part of the puzzle all the way to its outer face.
+      // Keep exit lights inside the control dividers.
+      final height = math.max(
+        size.height * .5,
+        size.height - 2 * verticalInset,
+      );
       final scale = math.min(
-        size.width / (bounds.width + 96),
-        size.height / (bounds.height + 126),
+        size.width / (bounds.width + (frost ? 20 : 96)),
+        math.min(
+          height / (bounds.height + (frost ? 20 : 126)),
+          (height - 2 * margin) / bounds.height,
+        ),
       );
       return ChamberView._(
         columns,
@@ -758,6 +821,8 @@ class ChamberView {
   final int columns;
   final double scale;
   final Offset origin;
+  ChamberView shifted(Offset delta) =>
+      ChamberView._(columns, scale, origin + delta);
   double get cell => 144 * scale;
   Offset at(double x, double y) => origin + Offset(x, y) * scale;
   Offset position(double x, double y) =>
@@ -769,13 +834,16 @@ class ChamberView {
 }
 
 class CavernPainter extends CustomPainter {
-  const CavernPainter(this.cave, this.view, this.grain);
+  const CavernPainter(this.cave, this.view, this.grain, {this.coast});
+  final CoastSetting? coast;
   final ChamberView view;
   final Cavern cave;
   final ui.Image? grain;
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawColor(paper, BlendMode.src);
+    if (coast != null) return _tunnels(canvas, size);
+    const sky = paper;
+    canvas.drawColor(sky, BlendMode.src);
     canvas.save();
     view.transform(canvas);
     for (final light in cave.lights) {
@@ -785,7 +853,7 @@ class CavernPainter extends CustomPainter {
       ..color = const Color(0xffefdec7)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
-    final fill = Paint()..color = paper;
+    final fill = Paint()..color = sky;
     final bottom = 370.0 + 144 * cave.grid.length;
     final left = 470.0 - 72 * cave.grid.first.length;
     for (double y = 514; y < bottom; y += 144) {
@@ -818,7 +886,11 @@ class CavernPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CavernPainter old) =>
-      cave != old.cave || grain != old.grain;
+      coast != old.coast ||
+      cave != old.cave ||
+      grain != old.grain ||
+      view.scale != old.view.scale ||
+      view.origin != old.view.origin;
 }
 
 /// The opaque material sprites sit between the wall and its exposed rim.

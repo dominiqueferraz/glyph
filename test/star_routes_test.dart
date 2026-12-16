@@ -478,7 +478,7 @@ void main() {
   room(Level.rekindling, (play) {
     final direct = play('Bd Bd THM Cr Cc D THF B');
     final indirect = play('Bd Bd THM Cr Cc D Be');
-    final refilled = play('Bd Bd THM Cr Cc D Kc B');
+    final refilled = play('Bd Bd THM Cr Cc D KHc B');
     expect(direct.spared(direct.at(7, 1)), isTrue);
     expect(indirect.at(2, 7).solid || indirect.at(7, 1).solid, isFalse);
     expect(refilled.run.taken, greaterThanOrEqualTo(10 * quanta));
@@ -501,6 +501,76 @@ void main() {
       true,
     ]);
   });
+  pair(
+    Level.firstRime,
+    'Ku M',
+    'Ku Mr Cx',
+    (e) => e.slots == 2,
+    (e) => e.run.cargo != null,
+  );
+  pair(
+    Level.coldSpark,
+    'Kd Mu',
+    'Kr M',
+    (e) => e.heat == 8,
+    (e) => e.at(4, 3).solid && !e.at(4, 3).frozenBed,
+  );
+  pair(
+    Level.twoWells,
+    'Kz Kc Mu Mu',
+    'Kz Kc Mu Mu 3 3',
+    (e) => e.slots == 4,
+    (e) => e.at(3, 5).iceDepth == .5 && e.at(5, 5).iceDepth == .5,
+  );
+  pair(
+    Level.foothold,
+    'Ku Kl Br Br Mr PHl',
+    'Kl M',
+    (e) => !e.at(4, 5).solid,
+    (e) => e.spared(e.at(4, 5)),
+  );
+  pair(
+    Level.fourthBeat,
+    'THMx Kx Mr Pl',
+    'THMx THMx 3 Kx Kx Mr Mr',
+    (e) => e.slots <= 4,
+    (e) => e.pushes == 0,
+  );
+  pair(
+    Level.letItSink,
+    'Kx Mr',
+    'Kl Pr Mr Mr 2',
+    (e) => e.slots == 2,
+    (e) => e.only(Appearance.granite).column >= 5,
+  );
+  pair(
+    Level.tradingPlaces,
+    'Kr M',
+    'Ku M',
+    (e) => e.exit == up,
+    (e) => e.exit == right,
+  );
+  pair(
+    Level.shortPool,
+    'Kl Kl Kx Mr Mr',
+    'Kl Mr',
+    (e) => e.at(3, 9).iceDepth == 1,
+    (e) => e.at(3, 9).liquidDepth > 0,
+  );
+  pair(
+    Level.borrowedFire,
+    'Kl M',
+    'THM',
+    (e) => e.heat == 8,
+    (e) => e.run.taken == 0,
+  );
+  pair(
+    Level.breakwater,
+    'Kl Kx Mr Mu',
+    'Ku M',
+    (e) => e.exit == right,
+    (e) => e.exit == down,
+  );
   test('the middle pane needs both a water transfer and a completed melt', () {
     for (final code in ['Tx M B', 'Tx TWM M Bx']) {
       final e = _Escape(Level.threeChimneys, code);
@@ -524,6 +594,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 154);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 184);
   });
 }

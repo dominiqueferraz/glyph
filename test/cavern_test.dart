@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart';
+import 'package:glyph/phase_painter.dart' show SeaSquare;
 import 'package:glyph/shaft.dart';
 
 void main() {
@@ -15,6 +16,156 @@ void main() {
         expect(spriteRoot(tile, i + 1, 0), isNot(root), reason: tile);
         expect(spriteRoot(tile, i, 1), isNot(root), reason: tile);
       }
+    }
+  });
+
+  test('coastal lighting changes water and leaves the ice alone', () async {
+    const size = Size(240, 360);
+    final level = Level.firstRime;
+    final cave = Cavern.forLevel(level);
+    final view = ChamberView(size, level.grid, frost: true);
+    final origin = view.position(4, 5);
+    Future<(int, int)> sample(CoastSetting coast, {bool glow = false}) async {
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
+      CavernPainter(cave, view, null, coast: coast).paint(canvas, size);
+      canvas.save();
+      canvas.translate(origin.dx, origin.dy);
+      SeaSquare(
+        4,
+        5,
+        level.grid.length,
+        1,
+        0,
+        coast: coast,
+        lava: glow ? const [(Offset(4.5, 6.5), 1.0)] : const [],
+      ).paint(canvas, Size.square(view.cell));
+      canvas.restore();
+      GlacierPainter(cave, view, const {(4, 5): .5}).paint(canvas, size);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(240, 360);
+      final bytes = (await image.toByteData())!;
+      image.dispose();
+      picture.dispose();
+      int pixel(double y) {
+        final point = view.position(4.5, y);
+        return bytes.getUint32(4 * (point.dy.floor() * 240 + point.dx.floor()));
+      }
+
+      return (pixel(5.25), pixel(5.75));
+    }
+
+    final samples = [
+      for (final coast in CoastSetting.values) await sample(coast),
+      await sample(CoastSetting.volcanicShelf, glow: true),
+    ];
+    expect(samples.map((s) => s.$1).toSet(), hasLength(4));
+    expect(samples.map((s) => s.$2).toSet(), hasLength(1));
+  });
+
+  test('a single jagged shore splits only when the channel opens', () {
+    final level = Level.firstRime;
+    final view = ChamberView(const Size(390, 540), level.grid);
+    Path shore(double middle) => GlacierPainter(Cavern.forLevel(level), view, {
+      (1, 2): 1,
+      (2, 2): middle,
+      (3, 2): 1,
+    }).surface();
+    final wall = shore(1);
+    final shelf = shore(.5);
+    expect(wall.computeMetrics(), hasLength(1));
+    expect(shelf.computeMetrics(), hasLength(1));
+    expect(shore(0).computeMetrics(), hasLength(2));
+    expect(shelf.contains(view.position(2.5, 2.25)), isFalse);
+    expect(shelf.contains(view.position(2.5, 2.75)), isTrue);
+    expect(
+      wall.computeMetrics().first.length,
+      shore(1).computeMetrics().first.length,
+    );
+  });
+
+  test('the glacier fills the margins except for the carved exits', () {
+    for (final level in Level.values.where((l) => l.frost)) {
+      final cave = Cavern.forLevel(level);
+      for (final size in [
+        const Size(320, 300),
+        const Size(430, 620),
+        const Size(768, 980),
+      ]) {
+        final view = ChamberView(size, level.grid, frost: true);
+        final depths = {
+          for (final (y, row) in level.grid.indexed)
+            for (var x = 0; x < row.length; x++)
+              if ('i↑↓←→'.contains(row[x])) (x, y): 1.0,
+        };
+        Path sheet() => GlacierPainter(cave, view, depths).surface(size: size);
+        final ice = sheet();
+        final reason = '${level.title} at $size';
+        for (final x in [.5, size.width - .5]) {
+          for (final y in [.5, size.height - .5]) {
+            expect(ice.contains(Offset(x, y)), isTrue, reason: reason);
+          }
+        }
+        for (final entry in cave.openings.entries) {
+          final port = entry.key;
+          final axis = Offset(port.dx.toDouble(), port.dy.toDouble());
+          final side = Offset(-axis.dy, axis.dx) * (.68 * view.cell);
+          final centre = view.position(port.x + .5, port.y + .5);
+          final light = view.at(entry.value.dx, entry.value.dy);
+          expect(ice.contains(centre), isTrue, reason: reason);
+          expect(ice.contains(light), isFalse, reason: reason);
+          final bounds = Offset.zero & size;
+          for (
+            var point = centre + axis * (.54 * view.cell);
+            bounds.contains(point);
+            point += axis * (.1 * view.cell)
+          ) {
+            expect(ice.contains(point), isFalse, reason: reason);
+            expect(ice.contains(point + side), isTrue, reason: reason);
+            expect(ice.contains(point - side), isTrue, reason: reason);
+          }
+          depths.remove((port.x, port.y));
+          final opened = sheet();
+          expect(opened.contains(centre), isFalse, reason: reason);
+          expect(
+            opened.contains(Offset.lerp(centre, light, .45)!),
+            isFalse,
+            reason: reason,
+          );
+        }
+        depths.remove((0, 0));
+        expect(
+          sheet().contains(view.position(.5, .1)),
+          isFalse,
+          reason: reason,
+        );
+      }
+    }
+  });
+
+  test('ice cuts fit both neighbours and repeat on replay', () {
+    final cave = Cavern.forLevel(Level.firstRime);
+    final replay = Cavern.forLevel(Level.firstRime);
+    for (final vertical in [true, false]) {
+      final first = cave.iceOutline(0, 0);
+      final next = vertical ? cave.iceOutline(1, 0) : cave.iceOutline(0, 1);
+      final cuts = <int>{};
+      for (var i = 32.0; i < 112; i += 2) {
+        Offset point(double across) =>
+            vertical ? Offset(across, i) : Offset(i, across);
+        int inset(Path face, bool far) {
+          for (var d = 0; d <= 8; d++) {
+            if (face.contains(point(far ? 144.0 - d : d.toDouble()))) return d;
+          }
+          fail('Ice edge more than eight units inside its cell');
+        }
+
+        final cut = inset(first, true);
+        expect(cut, inset(replay.iceOutline(0, 0), true));
+        expect(cut + inset(next, false), inInclusiveRange(8, 9));
+        cuts.add(cut);
+      }
+      expect(cuts.length, greaterThan(1));
     }
   });
 

@@ -55,7 +55,7 @@ extension Humidity on HeatEngine {
     AirCell cell => wetAir[cell] ?? 0,
     Body b =>
       b.boundWater +
-          (b.property == Property.liquid ? b.width * (1 - b.gap) : 0.0) +
+          b.liquidDepth +
           mist
               .where((p) => p.onSurface(b))
               .fold<double>(0, (sum, p) => sum + p.mass),
@@ -90,10 +90,11 @@ class SurfaceImpact {
 /// Condensation stores latent heat at the surface until the bead falls or
 /// evaporates again.
 class Condensate {
-  Condensate(this.parent, this.x, this.y, this.rise, this.latent, this.hold)
+  Condensate(this._parent, this.x, this.y, this.rise, this.latent, this.hold)
     : originalLatent = latent,
       vy = rise;
-  final Body parent;
+  final Body _parent;
+  Body get parent => _parent._vacated ?? _parent;
   final int originalLatent;
   int latent;
   final double x, rise;
@@ -187,7 +188,7 @@ extension on Body {
     if (property != Property.liquid ||
         x < column ||
         x >= column + width ||
-        y - radius >= bottom ||
+        y - radius >= bottom - iceDepth ||
         y + radius < top) {
       return false;
     }
@@ -260,7 +261,10 @@ extension _Phases on HeatEngine {
     final surfaces = <double>[], radiation = <double>[];
     for (final p in drops) {
       final face = bodies.where(p.onSurface).firstOrNull;
-      final warmth = face == null ? 0.0 : face.heat / face.heatLimit;
+      // Latent heat spent melting a sea seal does not warm its surface.
+      final warmth = face == null || face.sea && face.meltsToWater
+          ? 0.0
+          : face.heat / face.heatLimit;
       surfaces.add(math.min(p.latent.toDouble(), p.originalLatent * warmth));
       radiation.add(2 * p.originalLatent * _radiance(p, face));
     }
@@ -301,7 +305,14 @@ extension _Phases on HeatEngine {
   void _applyHeat(Map<Body, int> changes) {
     final blocked = changes.keys.where((b) => !b.passable).toList();
     final released = <Body, int>{};
+    var shifted = false;
     changes.forEach((body, change) {
+      if (frost && body.property == Property.liquid) {
+        final rest = _exchangeIce(body, change);
+        shifted |= rest != change;
+        change = rest;
+        if (change == 0) return;
+      }
       final before = body.vaporised;
       final drying = math.min(math.max(0, change), body.dryingCost);
       if (drying > 0) {
@@ -351,8 +362,13 @@ extension _Phases on HeatEngine {
       (b) => b.property == Property.meltable && !b.solid,
     );
     released.forEach(_phaseChange);
-    if (melted) _loose = _unsupported();
-    if (outcome == null && (melted || blocked.any((b) => b.passable))) {
+    if (released.entries.any((e) => e.key.sea && e.value > 0)) {
+      _refreshDisplacement();
+    }
+    if (shifted) _linkBasins();
+    if (melted || shifted) _loose = _unsupported();
+    if (outcome == null &&
+        (shifted || melted || blocked.any((b) => b.passable))) {
       _replan();
     }
   }
@@ -361,6 +377,17 @@ extension _Phases on HeatEngine {
     if (body.property == Property.meltable) {
       if (body.full) _releaseAsh(body);
       if (body.full && body.meltsToWater) {
+        if (body.detached) {
+          _meltLooseIce(body);
+          return;
+        }
+        // A shelf thaws in place at its measured height. Its old ice
+        // depth already animates the transition over the new water.
+        if (body.frozenBed) {
+          body.fusionHeat += body.received;
+          _fillBed(body, empty: false);
+          return;
+        }
         // Joining beds redistributes volume immediately. Preserve the
         // old waterlines so a dry trough fills and a full pool stays full.
         final warmth = body.receivedAt(0) / body.heatLimit;
@@ -369,7 +396,7 @@ extension _Phases on HeatEngine {
             if (b.row == body.row && b.property == Property.liquid)
               b: 1 - b.gap,
         };
-        body.fusionHeat = body.received;
+        body.fusionHeat += body.received;
         _fillBed(body, empty: false);
         // Behind the shrinking ice, start at the old level of the bed.
         final width = body.basinWidth - body.width;
@@ -390,7 +417,10 @@ extension _Phases on HeatEngine {
       for (int c = body.column; c < body.column + body.width; c++)
         if (body.row == 0 || !walls[body.row - 1][c]) c,
     ];
-    if (openings.isEmpty) {
+    if (body.sea) {
+      openings.clear();
+      openings.add(body.column);
+    } else if (openings.isEmpty) {
       // Under a low roof some steam beads on the stone, and the rest
       // escapes through the open shafts along the same free surface.
       openings.add(body.column);
@@ -405,7 +435,9 @@ extension _Phases on HeatEngine {
       final i = (body.received - latent) ~/ quanta;
       final column = openings[i % openings.length];
       final px = column + .14 + .72 * ((i * 37) % 53) / 53;
-      final py = body.faceTop;
+      final py = body.sea
+          ? (body.faceTop + body.bottom - body.iceDepth) / 2
+          : body.faceTop;
       mist.add(
         Condensate(
           body,
@@ -451,7 +483,10 @@ extension _Phases on HeatEngine {
               p.x < b.column + b.width,
         )
         .firstOrNull;
-    final warmth = face == null ? 0.0 : face.heat / face.heatLimit;
+    // Latent heat spent melting a sea seal does not warm its surface.
+    final warmth = face == null || face.sea && face.meltsToWater
+        ? 0.0
+        : face.heat / face.heatLimit;
     final radiant = p.evaporation != null && pipPresent
         ? _radiance(p, null)
         : 0.0;
@@ -480,7 +515,16 @@ extension _Phases on HeatEngine {
       switch (p.phase) {
         case Phase.vapour:
           final next = p.y + p.rise * dt;
-          switch (_overhead(next - .08, col)) {
+          final blocked =
+              p.parent.sea &&
+              _seaCells.any(
+                (b) =>
+                    b.column == col &&
+                    b.iceDepth > 0 &&
+                    next - .08 < b.bottom &&
+                    p.y >= b.bottom - .08,
+              );
+          switch (blocked ? _Surface.solid : _overhead(next - .08, col)) {
             case _Surface.air:
               p.vy = p.rise;
               p.y = next;
@@ -491,6 +535,21 @@ extension _Phases on HeatEngine {
                       now - p.evaporation!.step < HeatEngine.beat) {
                 p.vy = 0;
                 break;
+              }
+              if (p.parent.sea) {
+                final here = _seaCells
+                    .where(
+                      (b) =>
+                          b.column == col &&
+                          b.row == p.y.floor() &&
+                          b.property == Property.liquid,
+                    )
+                    .firstOrNull;
+                if (here != null) {
+                  returns[here] = (returns[here] ?? 0) + p.latent;
+                  wallHeat += p.latent;
+                  return true;
+                }
               }
               p.y = next;
               p.evaporation = null;
@@ -547,6 +606,7 @@ extension _Phases on HeatEngine {
     final nextStep = now + 1;
     final pipPresent = outcome == null;
     final returns = _moveMist();
+    if (returns.isEmpty) _refreshDisplacement();
 
     // Resolve contacts against one snapshot. A second hit sees Pip's
     // incoming velocity and the same free surface as the first hit.
@@ -644,8 +704,15 @@ extension _Phases on HeatEngine {
     }
     if (returns.isNotEmpty) {
       final open = returns.keys.where((b) => b.passable).toList();
-      returns.forEach((body, heat) => body.returned += heat);
-      returns.keys.forEach(_levelPool);
+      returns.forEach((body, heat) {
+        if (body.frozenBed) _unsealBed(body);
+        body.returned += heat;
+      });
+      if (frost) {
+        _linkBasins();
+      } else {
+        returns.keys.forEach(_levelPool);
+      }
       _restoreBedHeat(bodies);
       if (pipPresent && open.any((b) => !b.passable)) _replan();
     }

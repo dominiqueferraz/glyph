@@ -149,6 +149,7 @@ void main() {
           x < 0 ||
           x >= grid.first.length ||
           y >= grid.length ||
+          y < 0 && level.outlets.isNotEmpty ||
           y >= 0 && grid[y][x] == '#';
       final origin = Offset(470 - grid.first.length * 72.0, 370);
       for (final (y, row) in grid.indexed) {
@@ -156,7 +157,7 @@ void main() {
           final centre = origin + Offset(144.0 * x + 72, 144.0 * y + 72);
           expect(cave.rock.contains(centre), cell == '#');
           expect(cave.lips.contains(centre), isFalse);
-          if ('<>v^'.contains(cell)) {
+          if ('<>v^↑←→↓'.contains(cell)) {
             final p = level.outlets.singleWhere((p) => p.x == x && p.y == y);
             expect(cave.rock.contains(cave.openings[p]!), isFalse);
             continue;

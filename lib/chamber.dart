@@ -8,6 +8,7 @@ import 'completion_mark.dart' show StarIcon;
 import 'shaft.dart';
 import 'phase_painter.dart';
 import 'inspection.dart';
+import 'tutorial.dart';
 
 // Interpolate only between confirmed poses. In particular, quarter speed
 // should stay smooth on a high refresh display without predicting a contact.
@@ -34,6 +35,7 @@ class Chamber extends StatefulWidget {
     super.key,
     required this.attempt,
     this.highlight = 0,
+    this.scenery = EdgeInsets.zero,
     required this.frame,
     required this.blend,
     required this.finishing,
@@ -45,6 +47,7 @@ class Chamber extends StatefulWidget {
     this.stars,
   });
   final Attempt attempt;
+  final EdgeInsets scenery;
   final double highlight;
   final double frame, blend;
   static const flightSeconds = 1.05;
@@ -56,9 +59,23 @@ class Chamber extends StatefulWidget {
   final bool editing;
   final Widget? stars;
 
+  static const controlOverlap = 10.0;
+  static ChamberView baseView(Size size, Level level) => ChamberView(
+    size,
+    level.grid,
+    verticalInset: level.frost ? controlOverlap : 0,
+    frost: level.frost,
+    reservePrompt: level.frost && level.materialLesson != null,
+  );
+
   static Rect starBounds(Size size, Level level, double safeRight) {
     final width = level.starCount == 1 ? 48.0 : 19.0 + 21 * level.starCount;
-    return Rect.fromLTWH(size.width - safeRight - 6 - width, 0, width, 48);
+    return Rect.fromLTWH(
+      size.width - safeRight - 6 - width,
+      level.frost ? controlOverlap : 0,
+      width,
+      48,
+    );
   }
 
   @override
@@ -271,10 +288,25 @@ class _ChamberState extends State<Chamber> {
       Stack(
         fit: StackFit.expand,
         children: [
-          if (material == Appearance.ice)
+          if (b.sea && material == Appearance.ice) ...[
+            if (warmth > 0)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: FractionallySizedBox(
+                  widthFactor: 1,
+                  heightFactor: b.frozenBed ? b.iceDepth : 1,
+                  child: CustomPaint(
+                    painter: IceFracture(b.column, b.row, warmth),
+                  ),
+                ),
+              ),
+          ] else if (b.frozenBed)
+            iceLayer(b, warmth, animateMaterials ? sample / HeatEngine.hz : 0)
+          else if (material == Appearance.ice)
             CustomPaint(
               painter: IcePainter(
                 warmth,
+                outline: cave.iceOutline(b.column, b.row),
                 time: animateMaterials
                     ? motionStep(a, widget.blend) / HeatEngine.hz
                     : 0,
@@ -311,6 +343,51 @@ class _ChamberState extends State<Chamber> {
     );
   }
 
+  // Geometry and selection are independent. The sheet can be seamless
+  // while each square keeps its own heat, glyph target and inspector.
+  Map<(int, int), double> iceDepths() {
+    final depths = <(int, int), double>{};
+    final motion = animateMaterials;
+    for (final b in a.bodies) {
+      if (!b.sea || b.detached) continue;
+      double depth = motion ? b.iceAt(phase) : b.iceDepth;
+      if (b.solid && b.meltsToWater && !b.frozenBed) {
+        depth = 1;
+      } else if (motion && b.thaw != null) {
+        depth = 1 - IcePainter.waterDepth(thawAge(b.thaw!.step), 0, 1);
+      }
+      if (depth > 0) depths[(b.column, b.row)] = depth;
+    }
+    return depths;
+  }
+
+  Widget iceLayer(Body b, double warmth, double time) {
+    final depth = animateMaterials ? b.iceAt(phase) : b.iceDepth;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (b.frozenBed && depth < b.iceDepth)
+          CustomPaint(
+            painter: PoolPainter(b.iceDepth, time, 0, const [], b.column),
+          ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: FractionallySizedBox(
+            widthFactor: 1,
+            heightFactor: depth,
+            child: CustomPaint(
+              painter: IcePainter(
+                warmth,
+                time: time,
+                outline: cave.iceOutline(b.column, b.row),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   double thawAge(int step) =>
       (motionStep(a, widget.blend) - step) / HeatEngine.hz;
 
@@ -330,7 +407,7 @@ class _ChamberState extends State<Chamber> {
     });
     final gap = pool.surfaceGap(phase: phase);
     var depth = (1 - gap - settling / pool.basinWidth).clamp(0.0, 1.0);
-    if (animateMaterials) {
+    if (animateMaterials && !pool.sea) {
       for (final cell in pool.basin) {
         final thaw = cell.thaw;
         if (thaw == null) continue;
@@ -352,8 +429,9 @@ class _ChamberState extends State<Chamber> {
     ChamberView v,
     Attempt room,
     Map<Body, PoolPainter> waters,
-    bool motion,
-  ) sync* {
+    bool motion, {
+    List<(Offset, double)> lava = const [],
+  }) sync* {
     final size = v.cell;
     final time = motion ? motionStep(a, widget.blend) / HeatEngine.hz : 0.0;
     for (final source in room.sources) {
@@ -406,13 +484,28 @@ class _ChamberState extends State<Chamber> {
         Stack(
           fit: StackFit.expand,
           children: [
-            if (water.depth > 0) CustomPaint(painter: water),
+            if (water.depth > 0)
+              CustomPaint(
+                painter: pool.sea
+                    ? SeaSquare(
+                        pool.column,
+                        pool.row,
+                        a.grid.length,
+                        water.depth,
+                        animateMaterials ? time : 0,
+                        coast: room.level.coast!,
+                        lava: lava,
+                      )
+                    : water,
+              ),
             if (pool.thaw case final thaw?
-                when animateMaterials &&
+                when !pool.sea &&
+                    animateMaterials &&
                     thawAge(thaw.step) < IcePainter.duration)
               CustomPaint(
                 painter: IcePainter(
                   thaw.warmth,
+                  outline: cave.iceOutline(pool.column, pool.row),
                   time: time,
                   age: thawAge(thaw.step),
                   water: water,
@@ -560,18 +653,28 @@ class _ChamberState extends State<Chamber> {
         MediaQuery.paddingOf(context).right,
       );
       // Frame the first attempt and every replay identically.
-      final view = ChamberView(
+      final view = Chamber.baseView(
         box.biggest,
-        a.grid,
+        a.level,
       ).clearCorner(box.biggest, cave, corner.inflate(3));
       final waters = {for (final b in a.waters) b: poolPainter(b)};
-      final spent = shownHeat == 0;
+      final lava = [
+        if (a.frost)
+          for (final source in a.sources)
+            if (source.isLava && source.remainingAt(phase) > 0)
+              (
+                Offset(source.column + .5, source.topAt(widget.blend) + .5),
+                source.remainingAt(phase) / source.supply,
+              ),
+      ];
+      final spent = !a.frost && shownHeat == 0;
       final size = view.cell;
       // Follow the free strip above a pool only while the flame overlaps
       // it. Fade across either bank and blend adjoining cells at their seam.
       final px = x, py = y;
       var tuck = 0.0, lift = 0.0;
       for (final entry in waters.entries) {
+        if (a.frost) break;
         final pool = entry.key;
         final side = (px - pool.leftAt(widget.blend) - .5).abs();
         final dy = py - pool.topAt(widget.blend);
@@ -592,8 +695,8 @@ class _ChamberState extends State<Chamber> {
       final centre = escaped
           ? view.position(a.previousX, a.previousY)
           : view.position(px, py + lift);
-      final flameSize = size * (1 - .33 * tuck.clamp(0.0, 1.0));
-      final strength = (shownHeat / a.level.startingHeat).clamp(0.0, 1.0);
+      final flameSize = size * (a.frost ? .8 : 1 - .33 * tuck.clamp(0.0, 1.0));
+      final strength = (shownHeat / a.capacity).clamp(0.0, 1.0);
       final motion = !MediaQuery.disableAnimationsOf(context);
       final pip = object(
         centre,
@@ -606,6 +709,16 @@ class _ChamberState extends State<Chamber> {
           minHeight: flameSize,
           child: spent
               ? const SpentPip()
+              : a.frost
+              ? CustomPaint(
+                  foregroundPainter: a.immersion > 3
+                      ? IceWarning(
+                          a.immersion,
+                          a.stallReason == StallReason.frozen,
+                        )
+                      : null,
+                  child: FrostPip(charge: strength),
+                )
               : Image.asset(
                   pipArt,
                   color: Color.lerp(
@@ -617,23 +730,26 @@ class _ChamberState extends State<Chamber> {
                 ),
         ),
       );
-      return ClipRect(
+      final foreground = ClipRect(
         child: Stack(
           fit: StackFit.expand,
           children: [
-            RepaintBoundary(
-              child: Grain(
-                seed: cave.seed,
-                builder: (grain) =>
-                    CustomPaint(painter: CavernPainter(cave, view, grain)),
-              ),
-            ),
             if (widget.selected != null)
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
                 onTapUp: (event) {
                   final pt = (event.localPosition - view.at(0, 0)) / view.scale;
+                  if (a.frost &&
+                      !Rect.fromPoints(
+                        view.position(0, 0),
+                        view.position(
+                          a.grid.first.length.toDouble(),
+                          a.grid.length.toDouble(),
+                        ),
+                      ).contains(event.localPosition)) {
+                    return;
+                  }
                   if (cave.rock.contains(pt)) {
                     widget.onSelect(Landmark.stone);
                     return;
@@ -660,11 +776,65 @@ class _ChamberState extends State<Chamber> {
                 Landmark.exit,
                 const SizedBox(),
               ),
+            // The submerged bed continues beneath a moving block. Draw
+            // it first so the block remains visible and inspectable.
+            if (a.frost) ...[
+              ...siphonObjects(view, a, waters, motion, lava: lava),
+              // During the final freeze pulse the solver has already sealed
+              // the bed. Keep water behind its still advancing ice front.
+              if (animateMaterials)
+                for (final b in a.bodies)
+                  if (b.frozenBed && b.iceAt(phase) < b.iceDepth)
+                    Positioned.fromRect(
+                      rect: Rect.fromCenter(
+                        center: cellCentre(view, b),
+                        width: size,
+                        height: size,
+                      ),
+                      child: IgnorePointer(
+                        child: CustomPaint(
+                          painter: SeaSquare(
+                            b.column,
+                            b.row,
+                            a.grid.length,
+                            b.iceDepth,
+                            sample / HeatEngine.hz,
+                            coast: a.level.coast!,
+                            lava: lava,
+                          ),
+                        ),
+                      ),
+                    ),
+              IgnorePointer(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: GlacierPainter(
+                      cave,
+                      view,
+                      iceDepths(),
+                      loose: [
+                        for (final b in a.bodies)
+                          if (b.detached && b.solid && b.meltsToWater)
+                            (
+                              b.initialColumn,
+                              b.initialRow,
+                              view.position(
+                                b.leftAt(widget.blend),
+                                b.topAt(widget.blend),
+                              ),
+                              b.frozenBed ? b.iceDepth : 1.0,
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
             for (final b in a.bodies)
               if (b.solid && a.appearance(b) != Appearance.glass ||
                   b.divisible && animateMaterials && b.quantityAt(sample) > 0)
                 block(view, b),
-            ...siphonObjects(view, a, waters, motion),
+            if (!a.frost) ...siphonObjects(view, a, waters, motion),
             for (final pile in a.deposits.values)
               object(
                 ashCentre(view, pile),
@@ -759,15 +929,17 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
               ),
-            IgnorePointer(
-              child: RepaintBoundary(
-                child: Grain(
-                  seed: cave.seed,
-                  builder: (grain) =>
-                      CustomPaint(painter: RockLips(cave, view, grain: grain)),
+            if (!a.frost)
+              IgnorePointer(
+                child: RepaintBoundary(
+                  child: Grain(
+                    seed: cave.seed,
+                    builder: (grain) => CustomPaint(
+                      painter: RockLips(cave, view, grain: grain),
+                    ),
+                  ),
                 ),
               ),
-            ),
             for (final f in a.flows)
               for (final rect in flowTargets(view, f))
                 object(rect.center, rect.width, f.parent, const SizedBox()),
@@ -824,6 +996,31 @@ class _ChamberState extends State<Chamber> {
               Positioned.fromRect(rect: corner, child: widget.stars!),
           ],
         ),
+      );
+      final scenery = widget.scenery;
+      return Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            top: -scenery.top,
+            bottom: -scenery.bottom,
+            child: RepaintBoundary(
+              child: Grain(
+                seed: cave.seed,
+                builder: (grain) => CustomPaint(
+                  painter: CavernPainter(
+                    cave,
+                    view.shifted(Offset(0, scenery.top)),
+                    grain,
+                    coast: a.level.coast,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          foreground,
+        ],
       );
     },
   );

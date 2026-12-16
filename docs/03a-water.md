@@ -16,6 +16,30 @@ Released water mixes over half a second with the open cells beside and below it.
 
 In The Siphon each water cell receives glyph heat separately and exchanges warmth with its neighbours. Only the heat used to change phase removes water from the pool. The remaining volume spreads evenly along the connected, flat bed before the next glyph. At each seam the volume crossing it determines how much sensible heat the neighbours exchange, capped at equal temperatures. The heated cell can boil the incoming water. Steam stays charged to the square where it formed. A drop landing at one end raises all three cells by a third of its volume. Rock separates pools. Vapour under a low roof can condense there or rise through an open shaft beside it. At contact, the fraction of the support’s release heat delays condensation by up to a second. At 1/16 or more, heating balances cooling. For recently evaporated water, include the local radiant contribution from Pip. A dry bed retains sensible heat separately from vapour. Returning water reclaims a share of the bed heat in proportion to its volume. Beads cling for about 4.5 to 5 seconds before falling back unless they evaporate or lose their support.
 
+### Water above ice
+
+In [The Frozen Coast](04f-frozen-coast.md), a bed can hold liquid and bottom ice simultaneously. The common waterline counts both. Only the liquid above the ice contributes to Wet, supplies pores, enters a scoop or floats a block. A shelf reaching the surface separates the two sides before the next interaction. Newly exposed ice keeps its depth, becomes Meltable and can support a load. Liquid deposited on a low shelf restores its water surface. A thaw rejoins neighbouring pools.
+
+**Accounting.** A full cold square releases 8 heat on freezing. Its ice depth is the stored fusion deficit divided by 8. A half-full bed releases 4 heat and becomes a half-height sheet. Reheating a mixed square pays that deficit before adding warmth. The same energy can neither flow into another cell as ordinary warmth nor count twice on successive thaws.
+
+### Swimming under the ice
+
+The sea uses one finite measure per water square. In the layout, `~` is submerged water, `p` is the same water with Pip in it and `i` is fitted ice. An arrow is a fitted ice seal over an outlet. Every ice wall inside the grid is meltable. Water occupies each new opening, including a burned timber’s empty bed. The water and ice inside the room share a visible shoreline. Each square keeps its own material state and remains a separate target for glyphs and inspection. The ice and exit tunnels beyond the room supply no water or heat. Scoring an escape ends the run. The board has a finite water supply.
+
+**Support and buoyancy.** At the start, every solid ice wall and beam needs a chain of touching faces to the boundary or a fixed support. Corners and water do not hold a joint. A partial shelf belongs to its liquid bed. Once solid, it follows the same attachment checks as the original ice. Cutting the last connection frees individual squares. Each loose piece keeps its heat, leaves space for water behind it and can still be melted. The meltwater returns to the squares the piece now occupies.
+
+Ice uses a relative density of 0.92 for motion. The volume and heat of a freeze–thaw cycle stay the same. Measure submersion against the connected surface even when a block displaces the entire local square. A loose block rises or sinks until it reaches equilibrium or meets an obstacle. In air it falls.
+
+**One waterline.** Follow open faces left, right, up and down. Solid ice, banks and corners stop the connection. Any ice at the bottom of a square closes its downward face. Liquid can still pass over the shelf or around it by another path. Thawing the last ice opens that face again.
+
+Fill the lowest available row first. Divide the remaining volume across the open surface, accounting for ice and displacement. Scooping at depth lowers the shared surface. Water rises around sinking granite and refills the space it leaves. Moving liquid carries sensible heat. Ice keeps its own fusion cost. The solver balances volumes directly without simulating currents or pressure.
+
+**Boiling underwater.** Vapour displaces water as it rises. A cold ice ceiling can condense a bubble back into the local pool. The returning water raises the surface and can cover an exposed shelf. Check both liquid and vapour before concluding that the sea has lost water. Flat pools in Flame rooms retain their surface, steam and droplet rules.
+
+For Frost Pip the collision face starts at the top of the ice, beneath any liquid. A horizontal gap needs 0.56 square of clearance. Even a thin shelf blocks a dive through its floor. Flame Pip still needs clearance above the waterline. The same liquid quantities determine buoyancy, scooping and heat exchange for both forms.
+
+Pip can spend five consecutive beats in a water square before contact starts extracting ¼ heat per beat. Changing cells starts the count again. A cold square gains 1/32 ice per contact pulse. A warm square cools first. Contact follows glyphs, respects Pip’s body and credits the core up to capacity. The surroundings receive any excess. From the second contact pulse on, ice reaching the underside of Pip ends the attempt. A pause stops the simulation. Wait leaves Pip moving and the water changing.
+
 ### When glass enters the pool
 
 The first splash sends a ripple across the pool. The glass adds no water. On each beat, check the sheet and drops against the current waterline. For each water cell in contact with the pane, transfer one eighth of the positive temperature difference, up to equilibrium or the remaining heat the cell can absorb. Several drops from one pane in one cell still draw one share. Dry beds and airborne drops exchange no heat.

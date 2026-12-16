@@ -44,6 +44,20 @@ extension on Attempt {
     if (invalid >= 0) {
       return 'Pip couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
+    if (stallReason == StallReason.frozen) {
+      return 'Pip froze in place. Open the route sooner.';
+    }
+    if (frost && barrier != null) {
+      if (barrier.swelling > 0) {
+        return 'The braid swelled shut. Freeze its supply sooner.';
+      }
+      if (barrier.contraction > 0) {
+        return 'The rush needs more water to open.';
+      }
+      if (coreLimited.isNotEmpty && remaining == capacity * quanta) {
+        return 'Storage is full. Give heat before taking more.';
+      }
+    }
     if (barrier != null && barrier.swelling > 0) {
       return 'The cork braid is swollen. Pick up water to widen the gap.';
     }
@@ -296,6 +310,7 @@ class _RoomState extends State<Room>
       useSafeArea: false,
       barrierColor: const Color(0x70201a19),
       builder: (context) => _ResultDialog(
+        frost: a.frost,
         outcome: outcome,
         reason: a.explanation,
         result: result,
@@ -487,9 +502,10 @@ class _RoomState extends State<Room>
   Widget header() {
     final complete = widget.settings.isComplete(a.level);
     final title = a.level.title;
-    final description = 'Level ${a.level.index + 1}, $title';
+    final description = 'Level ${a.level.number}, $title';
     return ControlBand(
       top: true,
+      paperBelow: !a.frost,
       child: Row(
         children: [
           Expanded(
@@ -525,7 +541,7 @@ class _RoomState extends State<Room>
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    levelNumber(a.level.index),
+                                    a.level.numberLabel,
                                     style: GameText.levelNumber.copyWith(
                                       color: Colors.white,
                                     ),
@@ -554,8 +570,9 @@ class _RoomState extends State<Room>
   Widget indicators() {
     final speed = a.speed;
     final heat = amount(a.heat);
-    final recovery =
-        '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.level.capacity}';
+    final recovery = a.frost
+        ? 'Store up to ${a.capacity} heat · Give to make room'
+        : '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.level.capacity}';
     final cargo = a.cargo;
     final fullness = cargo == null
         ? 0.0
@@ -577,20 +594,52 @@ class _RoomState extends State<Room>
         children: [
           meter(
             'Heat · $heat',
-            '$recovery\n${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
-                '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
-                '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
+            a.frost
+                ? '$recovery\nLoose ice rises in water and falls in air · Lingering freezes Pip'
+                : '$recovery\n${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
+                      '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
+                      '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
             Row(
               children: [
                 // The flame's ink sits slightly above the numeral center.
-                const Padding(
-                  padding: EdgeInsets.only(top: 1),
-                  child: Icon(
-                    Icons.local_fire_department_rounded,
-                    size: 19,
-                    color: amber,
+                if (a.frost)
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.ac_unit_rounded,
+                        size: 21,
+                        color: frostBlue,
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          for (final i in [0, 1])
+                            Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 1),
+                              width: 9,
+                              height: 3,
+                              color: silver.withValues(alpha: .25),
+                              alignment: Alignment.centerLeft,
+                              child: FractionallySizedBox(
+                                heightFactor: 1,
+                                widthFactor: (a.heat / 4 - i).clamp(0.0, 1.0),
+                                child: const ColoredBox(color: amber),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsets.only(top: 1),
+                    child: Icon(
+                      Icons.local_fire_department_rounded,
+                      size: 19,
+                      color: amber,
+                    ),
                   ),
-                ),
                 Expanded(
                   child: pulse(
                     heat,
@@ -741,6 +790,9 @@ class _RoomState extends State<Room>
           ),
         );
       }
+      if (a.coreLimited.contains(rule)) {
+        return const Icon(Icons.pause_rounded, color: frostBlue, size: 10);
+      }
       if (mark.isEmpty) return null;
       return Transform.rotate(
         angle: math.pi / 4,
@@ -754,7 +806,11 @@ class _RoomState extends State<Room>
     return Semantics(
       button: true,
       value: remaining == 0
-          ? null
+          ? a.coreLimited.contains(rule)
+                ? (rule?.action == HeatAction.take
+                      ? "Storage full"
+                      : "Storage empty")
+                : null
           : '$remaining ${remaining == 1 ? "beat" : "beats"} left',
       label: 'Edit glyph ${index + 1}. ${mark.label}',
       hint: example == null
@@ -820,6 +876,8 @@ class _RoomState extends State<Room>
     final showCasts = a.outcome == null || finishing;
     final status = a.outcome == Outcome.escaped
         ? 'Pip escaped.'
+        : a.chilling != null && a.outcome == null
+        ? 'Ice is forming around Pip.'
         : a.explanation ?? '';
     final action = playing
         ? 'Pause'
@@ -911,14 +969,32 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget board(Widget chamber) {
+  Widget board(Widget Function(EdgeInsets) buildChamber) {
+    final inspected = trackedItem(selected);
     final prompt = guidance;
-    // The centred chamber leaves a strip of rock below the playable cells.
+    // Keep the rock grid and its hit targets in place. Only its backdrop
+    // extends past the original board into the control bands.
+    final top = Chamber.controlOverlap + (a.frost ? 0 : Etching.paperEdge);
+    final bottom = inspected == null ? Chamber.controlOverlap : 0.0;
     final inset = ControlBand.inset(context);
+    final scenery = a.frost
+        ? EdgeInsets.zero
+        : EdgeInsets.only(top: top, bottom: bottom);
+    final chamber = buildChamber(scenery);
     return Stack(
       fit: StackFit.expand,
+      clipBehavior: Clip.none,
       children: [
-        chamber,
+        Positioned.fill(
+          top: -top,
+          bottom: -bottom,
+          child: ClipPath(
+            clipper: _ChamberTrim(footer: inspected == null),
+            child: a.frost
+                ? chamber
+                : Padding(padding: scenery, child: chamber),
+          ),
+        ),
         if (prompt != null)
           Positioned(
             bottom: 10,
@@ -972,9 +1048,10 @@ class _RoomState extends State<Room>
                           child: IgnorePointer(
                             ignoring: editing != null,
                             child: board(
-                              AnimatedBuilder(
+                              (scenery) => AnimatedBuilder(
                                 animation: ending,
                                 builder: (context, _) => Chamber(
+                                  scenery: scenery,
                                   attempt: a,
                                   stars: switch (widget.settings.record(
                                     a.level,
@@ -1049,6 +1126,7 @@ class _RoomState extends State<Room>
                           alignment: Alignment.bottomCenter,
                           child: Editor(
                             physical: a.level.hasPhysicalGlyphs,
+                            frost: a.frost,
                             example: a.level.physicalExamples.elementAtOrNull(
                               editing!,
                             ),
@@ -1097,6 +1175,41 @@ class _MomentumChevron extends CustomPainter {
   bool shouldRepaint(_MomentumChevron old) => old.color != color;
 }
 
+/// The room extends under the wavy rules without moving either control band.
+class _ChamberTrim extends CustomClipper<Path> {
+  const _ChamberTrim({required this.footer});
+  final bool footer;
+
+  @override
+  Path getClip(Size size) {
+    final h = size.height;
+    // The header paints first, so meet the outside of its dark edge.
+    // The footer paints last and already covers the edge of the scene.
+    const outerEdge = Etching.ruleWidth / 2 + Etching.ruleEdge;
+    final top =
+        Etching.lowerRule(Chamber.controlOverlap - 5 + outerEdge, top: true)
+          ..lineTo(400, h)
+          ..lineTo(0, h)
+          ..close();
+    if (footer) {
+      final edge =
+          Etching.upperRule().shift(Offset(0, h - Chamber.controlOverlap))
+            ..lineTo(400, h)
+            ..lineTo(0, h)
+            ..close();
+      top
+        ..fillType = PathFillType.evenOdd
+        ..addPath(edge, Offset.zero);
+    }
+    return top.transform(
+      Matrix4.diagonal3Values(size.width / 400, 1, 1).storage,
+    );
+  }
+
+  @override
+  bool shouldReclip(_ChamberTrim old) => old.footer != footer;
+}
+
 class _Brackets extends CustomPainter {
   const _Brackets.glyphs(this.count);
   const _Brackets.indicators() : count = null;
@@ -1139,7 +1252,9 @@ class _Brackets extends CustomPainter {
 }
 
 class _ResultDialog extends StatelessWidget {
+  final bool frost;
   const _ResultDialog({
+    required this.frost,
     required this.outcome,
     required this.reason,
     required this.result,
@@ -1203,7 +1318,9 @@ class _ResultDialog extends StatelessWidget {
                             foregroundPainter: _Sparks(won),
                             child: SizedBox.square(
                               dimension: won ? 52 : 66,
-                              child: outcome != Outcome.extinguished
+                              child: frost
+                                  ? const FrostPip()
+                                  : outcome != Outcome.extinguished
                                   ? Image.asset(
                                       pipArt,
                                       excludeFromSemantics: true,

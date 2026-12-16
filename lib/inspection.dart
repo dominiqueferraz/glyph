@@ -222,6 +222,12 @@ class _Symbol extends StatelessWidget {
         );
       }
     }
+    if (item is Attempt && run.frost) {
+      return SizedBox.square(
+        dimension: 26,
+        child: FrostPip(charge: run.heat / run.capacity),
+      );
+    }
     final sprite = switch (item) {
       Attempt() => 'wisp',
       Body body => switch (run.appearance(body)) {

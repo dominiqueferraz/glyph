@@ -1,0 +1,302 @@
+part of 'engine.dart';
+
+/// Components follow live faces, never diagonals or a shared material name.
+Iterable<List<T>> _components<T extends Object>(
+  Iterable<T> cells,
+  Iterable<(T, T)> edges,
+) sync* {
+  final links = {for (final c in cells) c: <T>[]};
+  for (final (a, b) in edges) {
+    if (!links.containsKey(a) || !links.containsKey(b)) continue;
+    links[a]!.add(b);
+    links[b]!.add(a);
+  }
+  final seen = <T>{};
+  for (final start in links.keys) {
+    if (!seen.add(start)) continue;
+    final group = [start];
+    for (var i = 0; i < group.length; i++) {
+      group.addAll(links[group[i]]!.where(seen.add));
+    }
+    yield group;
+  }
+}
+
+extension ConnectedMatter on HeatEngine {
+  // A seam retains each tile's identity for aiming, cooling and drawing.
+  // Flow redistributes heat, never the amount attributed to a cast.
+  Iterable<List<HeatSource>> get _lavaPools => _components(
+    sources.where((s) => s.isLava),
+    _contacts.whereType<(HeatSource, HeatSource)>(),
+  );
+
+  void _mixLava() {
+    if (sources.length < 2 || !sources.any((s) => s.isLava)) return;
+    for (final pool in _lavaPools) {
+      if (pool.length < 2) continue;
+      var heat = pool.fold(0, (n, c) => n + c.remaining);
+      var capacity = pool.fold(0, (n, c) => n + c.supply);
+      for (final c in pool) {
+        if (capacity == 0) break;
+        final amount = heat * c.supply ~/ capacity;
+        c.conducted += amount - c.remaining;
+        capacity -= c.supply;
+        heat -= amount;
+      }
+    }
+  }
+
+  /// Lit timber is still a physical link until its last batch burns.
+  /// Each flame heats only its immediate neighbours.
+  List<ThermalCell> connectedTo(ThermalCell cell) {
+    if (cell is HeatSource && cell.isLava) {
+      return _lavaPools.firstWhere((g) => g.contains(cell));
+    }
+    if (cell is Body) {
+      if (cell.property == Property.liquid) return cell.basin.toList();
+      if (cell.property == Property.flammable && cell.solid) {
+        return _components(
+          bodies.where((b) => b.solid && b.property == Property.flammable),
+          _contacts.whereType<(Body, Body)>(),
+        ).firstWhere((g) => g.contains(cell));
+      }
+    }
+    return [cell];
+  }
+
+  // The bottom of a partial shelf is closed. The horizontal space over
+  // it is still open. Banks are indexed by the seam's right-hand cell.
+  Iterable<(Body, Body)> _waterEdges(List<Body> cells) sync* {
+    final tiles = {for (final c in cells) (c.column, c.row): c};
+    for (final c in cells) {
+      final x = c.column, y = c.row;
+      final right = tiles[(x + c.width, y)];
+      if (right != null &&
+          (c.top - right.top).abs() < 1e-8 &&
+          !banks.containsKey((right.column, y))) {
+        yield (c, right);
+      }
+      final lower = tiles[(x, y + 1)];
+      if (lower != null &&
+          c._iceHeat == 0 &&
+          (c.bottom - lower.top).abs() < 1e-8 &&
+          c.width == 1 &&
+          lower.width == 1 &&
+          !c.falling &&
+          !lower.falling &&
+          c.heatLimit - c.warmup == Body.waterLatent &&
+          lower.heatLimit - lower.warmup == Body.waterLatent) {
+        yield (c, lower);
+      }
+    }
+  }
+
+  void _releaseSeaBlocks() {
+    var changed = false;
+    for (final b in _loose.whereType<Body>()) {
+      if (!b.sea || !b.solid || b.detached) continue;
+      final bed = Body(
+        b.column,
+        b.row,
+        sea: true,
+        property: Property.liquid,
+        heatLimit: Body.waterLimit,
+        warmup: Body.waterWarmup,
+        missing: Body.waterLatent,
+      );
+      b._vacated = bed;
+      bodies.add(bed);
+      _seaCells.add(bed);
+      _cells.add(bed);
+      changed = true;
+    }
+    if (changed) {
+      _linkBasins();
+      _contacts = _thermalContacts(_cells);
+    }
+  }
+
+  // A drifting block can straddle rows or columns. Return the meltwater
+  // where the ice actually was, rounding its total volume only once.
+  void _meltLooseIce(Body ice) {
+    var volume = 0.0;
+    final depth = ice.frozenBed ? ice.iceDepth : 1.0;
+    final top = ice.bottom - depth;
+    for (final bed in _seaCells) {
+      if (bed.property != Property.liquid) continue;
+      final w =
+          math.min(ice.left + 1, bed.left + 1) - math.max(ice.left, bed.left);
+      final h = math.min(ice.bottom, bed.bottom) - math.max(top, bed.top);
+      if (w <= 0 || h <= 0) continue;
+      final before = volume.round();
+      volume += w * h * Body.waterLatent;
+      bed.missing -= volume.round() - before;
+    }
+    assert(volume.round() == (depth * Body.waterLatent).round());
+    ice._iceHeat = 0;
+    ice.bulk = 0;
+    _linkBasins();
+    _contacts = _thermalContacts(_cells);
+  }
+
+  /// Reserve only space actually occupied by solids or submerged bubbles.
+  /// A moving block leaves its old volume available to the same body of
+  /// water. Keep integer rounding at the group level for exact inventories.
+  bool _occupancy(List<Body> cells) {
+    final solids = bodies
+        .where((b) => b.solid && (b.free || b.detached))
+        .toList();
+    var changed = false;
+    double total = 0;
+    for (final c in cells) {
+      if (!c.sea || c.property != Property.liquid) continue;
+      final start = total.round();
+      for (final b in solids) {
+        final w =
+            math.min(b.left + b.faceWidth, c.left + 1) -
+            math.max(b.left, c.left);
+        final h = math.min(b.faceBottom, c.bottom) - math.max(b.faceTop, c.top);
+        if (w > 0 && h > 0) total += w * h * Body.waterLatent;
+      }
+      var units = total.round() - start;
+      for (final p in mist) {
+        if (p.parent.sea &&
+            p.phase == Phase.vapour &&
+            p.y.floor() == c.row &&
+            p.x.floor() == c.column &&
+            p.y >= c.faceTop) {
+          units += p.latent;
+        }
+      }
+      units = math.min(units, Body.waterLatent - 2 * c._iceHeat);
+      changed |= c._occupied != units;
+      c._occupied = units;
+    }
+    return changed;
+  }
+
+  void _refreshDisplacement() {
+    if (_seaCells.isEmpty) return;
+    // Measuring again before the water settles would mistake a departing
+    // bubble's old volume for air and remove its neighbours for one frame.
+    if (_occupancy(_seaCells)) _linkBasins(measure: false);
+  }
+
+  /// Fill low rows first. Within a row a high shelf has less available
+  /// space, so remove it from the common surface when it becomes exposed.
+  void _fillRegion(List<Body> region) {
+    const unit = Body.waterLatent;
+    final next = <Body, int>{};
+    var water = 0, space = 0;
+    for (final b in region) {
+      water += b.liquidUnits;
+      space += unit - 2 * b._iceHeat - b._occupied;
+    }
+    // An already full volume cannot be displaced twice. As bubbles move
+    // past a free surface or a block meets it, only immerse what fits.
+    for (final b in region) {
+      if (space >= water) break;
+      final excess = math.min(water - space, b._occupied);
+      b._occupied -= excess;
+      space += excess;
+    }
+    // Condensation can raise the waterline over a previously exposed
+    // shelf. Reopen its empty space before distributing the return.
+    if (water > space) {
+      for (final shelf in bodies) {
+        if (shelf.detached || !shelf.frozenBed || shelf.iceDepth >= 1) continue;
+        final touches = region.any(
+          (b) =>
+              b.row == shelf.row &&
+                  (b.column - shelf.column).abs() == 1 &&
+                  !banks.containsKey((
+                    math.max(b.column, shelf.column),
+                    b.row,
+                  )) ||
+              b.column == shelf.column &&
+                  b.row == shelf.row - 1 &&
+                  b.iceDepth == 0,
+        );
+        if (touches) {
+          _unsealBed(shelf);
+          _linkBasins();
+          return;
+        }
+      }
+    }
+    assert(water >= 0 && water <= space, 'step $step: $water vs $space');
+    var first = 0;
+    while (first < region.length) {
+      var end = first;
+      var available = 0;
+      while (end < region.length && region[end].row == region[first].row) {
+        final b = region[end++];
+        available += unit - 2 * b._iceHeat - b._occupied;
+      }
+      final volume = math.min(water, available);
+      water -= volume;
+      var air = available - volume;
+      final row = region.sublist(first, end);
+      if (air > 0) {
+        row.sort(
+          (a, b) => (b._occupied + 2 * b._iceHeat).compareTo(
+            a._occupied + 2 * a._iceHeat,
+          ),
+        );
+      }
+      for (final (i, b) in row.indexed) {
+        final capacity = unit - 2 * b._iceHeat - b._occupied;
+        final gap = math.min(capacity, air ~/ (row.length - i));
+        next[b] = capacity - gap;
+        air -= gap;
+      }
+      first = end;
+    }
+    // Only sensible heat follows liquid. Ice and latent heat stay put.
+    var transported = 0, moved = 0;
+    for (final b in region) {
+      final out = b.liquidUnits - next[b]!;
+      if (out <= 0) continue;
+      final h = b.heat * out ~/ b.liquidUnits;
+      b.received -= h;
+      b.conducted -= h;
+      transported += h;
+      moved += out;
+    }
+    for (final b in region) {
+      final incoming = next[b]! - b.liquidUnits;
+      if (incoming > 0 && moved > 0) {
+        final share = transported * incoming ~/ moved;
+        final h = math.min(share, b.warmup - b.heat);
+        b.received += h;
+        b.conducted += h;
+        transported -= h;
+        moved -= incoming;
+      }
+      b.missing = b.latentCapacity - 2 * b._iceHeat - next[b]!;
+    }
+    // Keep residual heat in this region even if the incoming water
+    // filled a warm bed. A dry face stores its remainder until refilled.
+    if (transported > 0) {
+      for (final b in region) {
+        final h = math.min(transported, b.warmup - b.heat);
+        b.received += h;
+        b.conducted += h;
+        transported -= h;
+        if (transported == 0) break;
+      }
+    }
+    assert(transported == 0);
+    region.forEach(_storeBedHeat);
+    _restoreBedHeat(region);
+    for (final b in region) {
+      if (b.liquidUnits == 0 && b._iceHeat > 0 && b._occupied == 0) {
+        b._sealBed();
+        _linkBasins();
+        _loose = _unsupported();
+        if (outcome == null) _replan();
+        return;
+      }
+    }
+  }
+}

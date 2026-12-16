@@ -17,7 +17,7 @@ The quantities below are proposed game units for the first trials. They preserve
 | Empty mass | 1 mass unit | Added cargo increases inertia. |
 | Cargo limit | 0.5 mass unit | Partial loads are possible. Full cargo stops further pickup. |
 | Core capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
-| Passive recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
+| Flame recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
 | Propulsion limit | 2.25 force units | Empty Pip can change velocity by up to 2.25 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
@@ -26,7 +26,7 @@ The quantities below are proposed game units for the first trials. They preserve
 
 Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
 
-Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends the attempt before the next step can restore heat. There is no automatic drain in still air. A stall or loop ends play only when the physical state and schedule repeat. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Pip. Record losses separately from intentional transfers. Giving away the last unit is possible.
+Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends a Flame attempt before the next step can restore heat. Frost starts at zero and holds eight. Neither limit ends the run. Lingering in water exchanges heat with that square and can trap Pip. There is no automatic drain in still air. A repeated physical state and schedule can end a run. Ice catching Frost Pip also ends a run. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Pip. Record losses separately from intentional transfers. Giving away the last unit is possible.
 
 ## Motion and cargo
 
@@ -36,7 +36,7 @@ The [mechanics solver](../lib/mechanics.dart) accepts physical properties and ge
 
 A cell keeps its identity when its contents change. The [material simulation](../lib/materials.dart) works from edge contacts and physical coefficients. Diagonal neighbours can share a Nearby pulse but do not conduct, wick or spread fire.
 
-- **Ice** absorbs 8 heat to become one cell of cold water. The energy of fusion stays in the ledger. The new liquid shares a surface with adjoining beds. When a timber divider burns through between two pools, its empty square adds space to the joined bed.
+- **Ice** absorbs 8 heat to become one cell of cold water. [Frost](04f-frozen-coast.md) can reverse the change in whole or partial cells at that same rate. The energy of fusion stays in the ledger. The new liquid shares a surface with adjoining beds. When a timber divider burns through between two pools, its empty square adds space to the joined bed.
 - **Iron** starts with 0 or 28 heat, except for the partially charged 22-heat block in The Heat Thief. Its capacity is 28. An iron edge exchanges one quarter of the temperature difference per beat, twice the ordinary rate. Price outgoing exchanges at cooler edges first so a nearly full recipient can accept heat as it loses some to its neighbours.
 - **Rope** ignites at 4 heat and burns in eight batches. **Moss** ignites at 8 after drying and burns in twelve batches. Each sends up to 70% of its 24 chemical heat to intact fuel on shared edges, split between recipients. A neighbour ignited by a batch starts burning in the next batch, regardless of the order of the cells. Smoke and ash carry the balance. Ordinary timber keeps its original burn behaviour.
 - A moss cell holds one measure of water. Each touching water cell can supply up to one sixteenth of a measure per beat. Drying costs 20 heat per measure. The Firebreak starts with 0.4 in its moss, so the first 8 heat dry it.
@@ -78,7 +78,7 @@ When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. 
 
 **Spillable** describes lava, free water including thawed ice, liquid condensate and mobile molten glass. It is a physical property in the inspector. It adds no heat target. Dry beds, frozen ice, water held inside fibres and vapour have no free liquid to spill.
 
-Every pool needs a bed and two closed ends. The [container layout](../lib/containment.dart) uses the cave boundary, solid banks and adjacent cells of the same reservoir. It builds stone only at exposed ends, rooted in the floor or in the wall below. A shallow trough has a lower rim sized for the water that can reach it after thawing. The simulation and artwork share those faces. The engine reports the row, column and open side of an uncontained liquid. The room rejects an unsafe starting layout. A burned bank can open the next supported square to the pool. An intact retaining wall keeps the two surfaces separate. When beds join, steam already released by each cell still counts against its remaining water.
+A flat pool needs a bed and two closed ends. The [submerged rooms](03a-water.md#swimming-under-the-ice) use the edges of the playable area as the boundary of the water volume. The [container layout](../lib/containment.dart) uses the cave boundary, solid banks and adjacent cells of the same reservoir. It builds stone only at exposed ends, rooted in the floor or in the wall below. A shallow trough has a lower rim sized for the water that can reach it after thawing. The simulation and artwork share those faces. The engine reports the row, column and open side of an uncontained liquid. The room rejects an unsafe starting layout. A burned bank can open the next supported square to the pool. An intact retaining wall keeps the two surfaces separate. When beds join, steam already released by each cell still counts against its remaining water.
 
 **Warm water melts touching ice.** Each beat the water can supply one eighth of its usable heat per square across a fully wet edge. A partly submerged side receives the same fraction as its wet height. A gap beneath ice breaks contact with water below it. Water loses exactly what the ice absorbs, up to the remaining cost of fusion. Partly melted ice cannot heat the pool back through that contact.
 
@@ -90,7 +90,11 @@ Every pool needs a bed and two closed ends. The [container layout](../lib/contai
 
 **Lava flows down without a bed.** Check the square directly underneath each lava cell. A ceiling, side wall or diagonal contact cannot hold it up. In a stack, the lowest cell needs a bed. If the bed burns away or melts and leaves open space, the entire column descends, lowest cell first. A ledge can catch one column while its neighbour continues to fall.
 
-Each cell keeps its heat and identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is within the glyph’s range. Iron remains fixed. The current model moves lava vertically in whole cell volumes and keeps separate columns independent.
+**Connected materials.** Group faces that touch and split the group when contact breaks. A corner alone carries nothing. After heat exchange and after each cast, connected lava shares its remaining heat in proportion to each square’s full capacity. A glyph still needs an in-range target. A separated square carries its share as it falls.
+
+An unbroken run of timber carries support back to an anchor. Lit wood stays connected until its last fuel burns away. Losing a link can drop a whole unsupported section. Heat and fire still spread one contact at a time. A distant beam can stay cool.
+
+Each cell keeps its identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is within the glyph’s range. Iron remains fixed. The current model moves lava vertically in whole cell volumes and keeps separate columns independent.
 
 Rock must connect to the surrounding cave. A socket in the ceiling grips the top of each anchored rope. Smaller stone tabs overlap the supported edges of panes and other rigid cells. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, it falls until something catches it. Pip can move out from underneath it. The piece keeps its mass and heat as it falls. At its new position it can block a path and exchange heat with new neighbours.
 
@@ -164,7 +168,7 @@ These are reference fixtures. Fully mixed pools warm throughout before boiling. 
 
 ## Water, steam and glass
 
-**The Siphon in Build 1** has two separate 30-heat lava sources and three independent water cells. Each water cell needs 4 heat to warm up and another 16 to evaporate. At release only the two reservoirs are Hot. A warm cell of any material also qualifies while it has sensible heat and remains in place. The three water cells record heat separately. They share a surface, so evaporation at one cell lowers the water in all three. The [phase model](../lib/phases.dart) carries vapour up the open shafts. Vapour releases its latent heat on condensation. Falling beads raise the surface across the connected pool. Warm supports slow condensation. A dry bed holds residual sensible heat separately. Only the fraction covered by refilling the pool returns to the water.
+**The Siphon** has two connected 30-heat lava sources and three water cells in one pool. Each water cell needs 4 heat to warm up and another 16 to evaporate. At release only the two reservoirs are Hot. A warm cell of any material also qualifies while it has sensible heat and remains in place. The three water cells record heat separately. They share a surface, so evaporation at one cell lowers the water in all three. The [phase model](../lib/phases.dart) carries vapour up the open shafts. Vapour releases its latent heat on condensation. Falling beads raise the surface across the connected pool. Warm supports slow condensation. A dry bed holds residual sensible heat separately. Only the fraction covered by refilling the pool returns to the water.
 
 Give to Meltable spends Pip’s own heat. At 32 heat a pane detaches with 40% of its mass molten. It falls under gravity. Contact transfers downward momentum according to the mass ratio. The coating returns up to 3 heat per second to Pip from the heat stored above the softening threshold. The remaining heat continues to melt the interior. On every step the core's thrust accelerates both Pip and the remaining coating. Gravity pulls the coating towards its falling speed. Drained mass stops weighing on Pip immediately. Pip slows, turns and rises again as runoff settles on the next support.
 

@@ -16,8 +16,13 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
   final height = walls.length, width = walls.first.length;
   final occupied = <_Cell, Body>{
     for (final b in world.bodies)
-      if (!b.passable)
+      if (!world.canPass(b))
         for (int i = 0; i < b.width; i++) (b.column + i, b.row): b,
+  };
+  final shelves = <_Cell>{
+    if (world.frost)
+      for (final b in world.bodies)
+        if (b.iceDepth > 0 && world.canPass(b)) (b.column, b.row),
   };
   final braids = {
     for (final b in world.bodies)
@@ -67,6 +72,9 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
         continue;
       }
       if (impassable.contains(occupied[next])) continue;
+      // A thin shelf leaves horizontal room above it, but no opening
+      // through its underside. Do not steer a dive through the shelf.
+      if (dy != 0 && shelves.contains(dy > 0 ? cell : next)) continue;
       // An open side gap allows vertical travel alongside the braid.
       // Its anchored edge still prevents crossing through it from the left.
       if (dx != 0 && braids.contains(dx > 0 ? next : cell)) continue;
@@ -183,7 +191,11 @@ extension _Steering on HeatEngine {
       face(cell.column.toDouble(), cell.top, cell.column + 1.0, cell.bottom);
     }
     for (final b in bodies) {
-      if (b.solid || b.property == Property.liquid) {
+      if (frost && b.property == Property.liquid) {
+        if (b.iceDepth > 0) {
+          face(b.left, b.bottom - b.iceDepth, b.left + b.width, b.bottom);
+        }
+      } else if (b.solid || b.property == Property.liquid) {
         final gap = b.gap;
         if (gap >= 1 || b.faceBottom <= b.faceTop) continue;
         face(b.left, b.faceTop, b.left + b.faceWidth, b.faceBottom);
@@ -235,9 +247,15 @@ extension _Steering on HeatEngine {
               e.row == row &&
               e.column >= math.min(cx, col) &&
               e.column <= math.max(cx, col) &&
-              e.passable,
+              canPass(e),
         );
-        if (line.any((e) => e.floorFill)) ty = row + HeatEngine.crossingDepth;
+        if (line.any(
+          (e) =>
+              e.floorFill &&
+              (!frost || e.property != Property.liquid || e.iceDepth > 0),
+        )) {
+          ty = row + HeatEngine.crossingDepth;
+        }
         if (line.any((e) => e.contraction > 0)) {
           ty = row + 1 - HeatEngine.crossingDepth;
         }

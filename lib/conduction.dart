@@ -37,6 +37,13 @@ List<_Contact> _thermalContacts(List<ThermalCell> cells) {
   for (final cell in cells) {
     for (var i = 0; i < cell.width; i++) {
       final key = (cell.column + i, cell.row);
+      final present = grid[key];
+      if (cell is Body &&
+          cell.property == Property.liquid &&
+          present is Body &&
+          present.solid) {
+        continue;
+      }
       if (cell is Body && !cell.solid && cell.property != Property.liquid) {
         grid.putIfAbsent(key, () => cell);
       } else {

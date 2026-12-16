@@ -20,7 +20,7 @@ void main() {
     );
     expect(find.text('All levels'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.byType(Card), findsNWidgets(5));
+    expect(find.byType(Card), findsNWidgets(6));
     expect(find.byType(ListTile), findsNothing);
     final cards = find.byType(Card);
     for (final i in [0, 2]) {
@@ -34,12 +34,13 @@ void main() {
       tester.getBottomLeft(cards.first).dy,
       lessThan(tester.getTopLeft(cards.at(2)).dy),
     );
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(6));
     expect(find.text('0 / 8'), findsOneWidget);
     expect(find.text('0 / 32'), findsOneWidget);
     expect(find.text('0 / 44'), findsOneWidget);
     expect(find.text('0 / 31'), findsOneWidget);
     expect(find.text('0 / 39'), findsOneWidget);
+    expect(find.text('0 / 30'), findsOneWidget);
     expect(find.byType(ExpansionTile), findsNothing);
     for (final (heading, first, last) in [
       ('Tutorials', Level.kindling, Level.siphon),
@@ -47,6 +48,7 @@ void main() {
       ('The Deepworks', Level.corkLift, Level.cathedral),
       ('The Wickworks', Level.plug, Level.conservatory),
       ('The Kilns', Level.firstDraw, Level.rekindling),
+      ('The Frozen Coast', Level.firstRime, Level.breakwater),
     ]) {
       await tester.ensureVisible(find.text(heading));
       await tester.pumpAndSettle();
@@ -72,7 +74,18 @@ void main() {
           final gap =
               tester.getRect(rows.at(i)).top -
               tester.getRect(rows.at(i - 1)).bottom;
-          expect(gap, closeTo(1, .01));
+          final setting = Level.values[first.index + i].coast;
+          if (setting != null &&
+              setting != Level.values[first.index + i - 1].coast) {
+            final heading = tester.getRect(find.text(setting.title));
+            expect(
+              heading.top,
+              greaterThan(tester.getRect(rows.at(i - 1)).bottom),
+            );
+            expect(heading.bottom, lessThan(tester.getRect(rows.at(i)).top));
+          } else {
+            expect(gap, closeTo(1, .01));
+          }
         }
       }
       expect(find.text(first.title).hitTestable(), findsOneWidget);
@@ -117,7 +130,7 @@ void main() {
     );
     expect(find.text('8 / 8'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(4));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
     await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
     expect(find.text('8 / 8'), findsOneWidget);
@@ -181,7 +194,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 8'), findsOneWidget);
       expect(find.bySemanticsLabel('Tutorials, 3 of 8 stars'), findsOneWidget);
-      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
+      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(6));
       void checkStars() {
         final stars = tester.widgetList<Icon>(
           find.byWidgetPredicate(

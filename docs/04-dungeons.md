@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Next — Playing on a phone](05-mobile.md)
 
-**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion with heat left. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks) and [The Kilns](04d-kilns.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
+**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md) and [The Frozen Coast](04f-frozen-coast.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
 
 ## How to read the rooms
 
@@ -20,6 +20,7 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | [The Deepworks](04b-deepworks.md) | 15–28 The Cork Lift through The Cathedral | How do weight, release time and recoil affect which exit Pip reaches? |
 | [The Wickworks](04b-deepworks.md#2938--the-wickworks) | 29–38 The Plug through The Conservatory | Which path opens when water leaves one material and reaches another? |
 | [The Kilns](04d-kilns.md) | 39–50 First Draw through Rekindling | How does one cast change what the next cast finds? |
+| [The Frozen Coast](04f-frozen-coast.md) | 51–60 First Rime through Breakwater | How much water should remain liquid? |
 | 2 | 05 Last Spark | Can order alone decide survival? |
 | 3 | 06 The Returning Pool, 07 Rain Shadow | Can someone read a temporary opening and its cost? |
 | 4 | 08 The Siphon revisited | Can a single program handle separated problems? |
@@ -105,7 +106,7 @@ P.###.
 
 Pip travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
-**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The wells replenish one another by conduction. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Pip reaches the glass, both the pool and the lava are out of range.
+**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Pip reaches the glass, both the pool and the lava are out of range.
 
 **Give · Meltable.** Pip gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Pip. It pulls Pip down about 2.4 cells before Pip recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Pip as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
@@ -113,8 +114,8 @@ Pip travels under the ledge to the water. Both lava cells rest on stone one row 
 |---|---|---:|---:|---:|
 | Ahead | Ahead | 24.00 | 1 | 23.17 |
 | Ahead | Nearby | 24.00 | 2 | 9.72 |
-| Nearby | Ahead | 4.13 | 1 | 22.53 |
-| Nearby | Nearby | 4.13 | 2 | 9.08 |
+| Nearby | Ahead | 0.13 | 1 | 22.65 |
+| Nearby | Nearby | 0.13 | 2 | 9.20 |
 
 As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
 

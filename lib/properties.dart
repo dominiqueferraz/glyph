@@ -3,6 +3,12 @@ part of 'engine.dart';
 /// Derive each property from the current state. A thaw or loss of support
 /// must be visible to the next query without updating a second set of flags.
 extension MaterialProperties on HeatEngine {
+  // Swimming changes clearance for Pip only. Buoyancy, scoops and heat
+  // still use the actual liquid surface.
+  bool canPass(Body b) => frost && b.property == Property.liquid
+      ? 1 - b.iceDepth >= HeatEngine.minimumGap
+      : b.passable;
+
   bool hasProperty(Object item, Property property) => switch (property) {
     Property.heavy => switch (item) {
       (int col, int row) =>
@@ -35,7 +41,8 @@ extension MaterialProperties on HeatEngine {
               item.solid &&
               !item.free &&
               !item.divisible &&
-              (item.hangs ||
+              (item.frozenBed ||
+                  item.hangs ||
                   sockets.contains((item.initialColumn, item.initialRow))) ||
           item is HeatSource &&
               !item.isLava &&
@@ -47,7 +54,10 @@ extension MaterialProperties on HeatEngine {
       _ => false,
     },
     Property.supportsDeposits =>
-      item is HeatSource || item is Body && item.solid && item.supportsDeposits,
+      item is HeatSource ||
+          item is Body &&
+              item.solid &&
+              (item.supportsDeposits || item.frozenBed),
     Property.spillable => switch (item) {
       HeatSource source => source.isLava,
       Body b => b.property == Property.liquid && b.inPlace,

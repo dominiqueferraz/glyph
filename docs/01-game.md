@@ -58,7 +58,7 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 
 | Situation | Player sees | Recovery |
 |---|---|---|
-| Pip would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
+| Flame Pip would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
 | No route can open or the room stops changing | Pip stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
@@ -73,11 +73,15 @@ A pool boils low enough for Pip to pass. A faint plume curls into a cool recess.
 
 The important difference between these runs is the amount of water Pip met and the heat that changed hands. Pip crossing the passage never tells the water to return. Leave the camera on the room long enough to see the consequences. Allow the player to inspect the heat spent on the pool separately from the heat lost in transit.
 
+## Playing as Frost
+
+In [The Frozen Coast](04f-frozen-coast.md), Pip swims through liquid and can start and finish with no heat. After five beats in the same water square the ice starts growing under Pip. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
+
 ## Why replay a solved room?
 
 Let players compare **how** Pip escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
 
-The [154 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. From First Light on, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. The two finale rooms each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
+The [184 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. From First Light on, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. The two finale rooms each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
 
 First Light teaches a single transfer with two possible reaches. From The Siphon onward, aim for at least two distinct escapes per level. Aim for three in complex rooms. A distinct solution changes a cause somewhere in the escape. Swapping two instructions that never contend, waiting longer or grazing a different pixel on the same wall does not establish a second solution.
 

@@ -244,7 +244,7 @@ void main() {
         ),
       );
       final board = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(board.size, a.grid).clearCorner(
+      final view = Chamber.baseView(board.size, a.level).clearCorner(
         board.size,
         Cavern.forLevel(a.level),
         Chamber.starBounds(board.size, a.level, 0).inflate(3),

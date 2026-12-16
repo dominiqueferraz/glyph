@@ -156,3 +156,11 @@ See the [Wickworks replays](04b-deepworks.md#2938--the-wickworks) after trying t
 - **50** Follow the two timbers. What happens if you burn the first? Can you open the summit with the upper knot intact?
 
 See the [Kilns replays](04d-kilns.md) after trying the rooms.
+
+## The Frozen Coast
+
+- **51–53 · Beneath the Ice.** In First Rime, aim Ahead to follow the upper bend, then right to cut through. Can Pip swim into the outer ice above the exit? In A Cold Spark, can Pip pass the shelf without melting it? How long can the two granite blocks rest on half-height ice?
+- **54–56 · The Frozen Wreck.** After the timber burns, can Pip cross the opening instead of climbing over the hull? Try leaving the granite to sink, then push it. Change the wait by one beat.
+- **57–60 · The Volcanic Shelf.** Can you change exits by aiming only the first Take elsewhere? Watch the warm channel in 58. Can the lava pay the full cost of an escape in 59? Compare both exits in Breakwater. Can you cut underneath the central tongue and see it rise?
+
+See the [Frozen Coast replays](04f-frozen-coast.md#playtest-key) after trying the rooms.

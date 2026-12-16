@@ -146,7 +146,7 @@ void main() {
     await tester.tap(find.byTooltip('Release Pip'));
     await finish(Outcome.escaped);
     expect(run().sources.first.supplied, 0);
-    expect(run().sources.last.supplied / quanta, closeTo(55.87, .01));
+    expect(run().sources.last.supplied / quanta, closeTo(59.87, .01));
     expect(run().panes.every((pane) => pane.full), isTrue);
     await tap(find.text('Levels'));
     await tap(find.text(Level.firstLight.title));

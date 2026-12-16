@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 import 'cavern.dart';
 import 'engine.dart';
+import 'shaft.dart' show CoastSetting;
 
 // Positions blend from the preceding confirmed step to this one. Sample
 // every surface, release, impact and ripple at that same instant.
@@ -63,7 +65,14 @@ class LavaBubbles extends CustomPainter {
 
 /// The snowflake stays on a single block as its wet edges recede.
 class IcePainter extends CustomPainter {
-  const IcePainter(this.warmth, {this.time = 0, this.age = 0, this.water});
+  const IcePainter(
+    this.warmth, {
+    this.time = 0,
+    this.age = 0,
+    this.water,
+    required this.outline,
+  });
+  final Path outline;
 
   final double warmth, time, age;
   final PoolPainter? water;
@@ -88,48 +97,114 @@ class IcePainter extends CustomPainter {
     return ui.lerpDouble(before, depth, 1 - (1 - t) * (1 - t))!;
   }
 
-  void _face(Canvas canvas, {double melt = 0}) {
-    final paint = Paint()..color = const Color(0xff94b8dd);
+  static final _crystal = _snowflake();
+
+  static Path _snowflake() {
+    final path = Path();
+    for (int i = 0; i < 6; i++) {
+      final angle = i * math.pi / 3;
+      final axis = Offset(math.sin(angle), -math.cos(angle));
+      final side = Offset(-axis.dy, axis.dx);
+      path
+        ..moveTo(0, 0)
+        ..lineTo(53 * axis.dx, 53 * axis.dy);
+      for (final width in [-13.0, 13.0]) {
+        final tip = axis * 44 + side * width;
+        path
+          ..moveTo(31 * axis.dx, 31 * axis.dy)
+          ..lineTo(tip.dx, tip.dy);
+      }
+    }
+    return path;
+  }
+
+  void _face(Canvas canvas, {double melt = 0, double height = 1}) {
+    // A solid face keeps the tint identical over water, rock and the glacier.
+    final paint = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero,
+        const Offset(60, 144),
+        const [Color(0xffade8f7), Color(0xff77b9da), Color(0xff568dbb)],
+        const [0, .55, 1],
+      );
     canvas.drawRect(const Rect.fromLTWH(0, 0, 144, 144), paint);
-    paint.color = const Color(0xff7098c0);
+    paint.shader = null;
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 4)
+        ..lineTo(115, 0)
+        ..lineTo(45, 26)
+        ..lineTo(0, 90)
+        ..close(),
+      paint..color = const Color(0x529fffff),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(144, 24)
+        ..lineTo(86, 110)
+        ..lineTo(0, 144)
+        ..lineTo(144, 144)
+        ..close(),
+      paint..color = const Color(0x272c517a),
+    );
+    paint.color = const Color(0x81e0ffff);
     canvas.drawCircle(const Offset(42, 22), 6, paint);
     canvas.drawCircle(const Offset(102, 122), 6, paint);
-    canvas.drawRect(
-      const Rect.fromLTWH(1.5, 1.5, 141, 141),
-      paint
-        ..style = PaintingStyle.stroke
-        ..color = const Color(0xff466685)
-        ..strokeWidth = 3,
-    );
+
+    // Keep the crystal round even on a shallow shelf.
     canvas.save();
     canvas.translate(72, 72);
-    paint
-      ..color = const Color(0xfff8fbff).withValues(alpha: 1 - melt)
-      ..strokeWidth = 8
-      ..strokeCap = StrokeCap.round;
-    for (int i = 0; i < 6; i++) {
-      canvas.drawLine(Offset.zero, const Offset(0, -53), paint);
-      for (final side in [-13.0, 13.0]) {
-        canvas.drawLine(const Offset(0, -31), Offset(side, -44), paint);
-      }
-      canvas.rotate(math.pi / 3);
-    }
+    final scale = math.min(.51, height * .93);
+    canvas.scale(scale, scale / height);
+    canvas.drawPath(
+      _crystal,
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xff26567f).withValues(alpha: .38 * (1 - melt))
+        ..strokeWidth = 15,
+    );
+    canvas.drawPath(
+      _crystal,
+      paint
+        ..color = const Color(0xfff8fbff).withValues(alpha: .87 * (1 - melt))
+        ..strokeWidth = 9,
+    );
     canvas.restore();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (age >= duration) return;
+    if (age >= duration || size.isEmpty) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.scale(size.width / 144, size.height / 144);
     final t = _melt(age);
     if (t == 0) {
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0xff39678d),
+      );
+    }
+    canvas.clipPath(outline);
+    if (t == 0) {
       final ink = Paint()
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
         ..color = const Color(0xff354e6c);
-      _face(canvas);
+      _face(canvas, height: size.height / size.width);
+      canvas.drawPath(
+        outline,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeJoin = StrokeJoin.round
+          ..color = const Color(0x98e6ffff),
+      );
       final length = ui.lerpDouble(
         warmth * .8,
         1,
@@ -315,10 +390,173 @@ class IcePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(IcePainter old) =>
+      old.outline != outline ||
       old.warmth != warmth ||
       warmth > 0 && old.time != time ||
       old.age != age ||
       old.water != water;
+}
+
+/// Adjacent submerged cells share one gradient. Only a free surface
+/// has a crest, so the water flows visually through the opening.
+class SeaSquare extends CustomPainter {
+  const SeaSquare(
+    this.col,
+    this.row,
+    this.rows,
+    this.depth,
+    this.time, {
+    required this.coast,
+    this.lava = const [],
+  });
+  final CoastSetting coast;
+  final List<(Offset, double)> lava;
+  final int col, row, rows;
+  final double depth, time;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width, size.height);
+    final rect = Rect.fromLTWH(0, 1 - depth, 1, depth);
+    canvas.clipRect(rect, doAntiAlias: false);
+    final paint = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset(0, -row.toDouble()),
+        Offset(0, rows - row.toDouble()),
+        coast.waterColors,
+        const [0, .46, 1],
+      );
+    canvas.drawPaint(paint);
+    paint.shader = null;
+    // Sample each shaft of light in room coordinates so it crosses
+    // neighbouring squares without a visible seam.
+    final drift = .08 * math.sin(time * .7);
+    final slope = coast == CoastSetting.frozenWreck ? .24 : -.35;
+    paint.color = coast.sunlight.withValues(
+      alpha: coast == CoastSetting.volcanicShelf ? .055 : .095,
+    );
+    for (var beam = -2; beam < 8; beam++) {
+      final x = .7 + 1.83 * beam - col + slope * row + drift;
+      final width = (beam.isEven ? .16 : .32) + row * .012;
+      if (x + width + .4 < 0 || x > 1.4) continue;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x, 0)
+          ..lineTo(x + width, 0)
+          ..lineTo(x + slope + width + .012, 1)
+          ..lineTo(x + slope, 1)
+          ..close(),
+        paint,
+      );
+    }
+    // The glow is clipped to the liquid and fades with the lava's heat.
+    const radius = 2.6;
+    for (final (source, heat) in lava) {
+      final center = source - Offset(col.toDouble(), row.toDouble());
+      if (center.dx < -radius ||
+          center.dx > 1 + radius ||
+          center.dy < -radius ||
+          center.dy > 1 + radius) {
+        continue;
+      }
+      paint
+        ..color = const Color(0xffffffff)
+        ..shader = ui.Gradient.radial(
+          center,
+          radius,
+          [
+            const Color(0xffff954c).withValues(alpha: .72 * heat),
+            const Color(0xffff5a40).withValues(alpha: .23 * heat),
+            const Color(0x00ff5a40),
+          ],
+          const [0, .48, 1],
+        );
+      canvas.drawPaint(paint);
+      paint.shader = null;
+    }
+    final seed = (col * 47 + row * 71) % 37;
+    for (var i = 0; i < 4; i++) {
+      final x = .08 + ((seed + 13 * i) % 30) / 36;
+      final y = 1 - ((seed * .13 + i * .31 + time * .045) % 1);
+      final point = Offset(x + .027 * math.sin(time + i + seed), y);
+      canvas.drawCircle(
+        point,
+        i == 0 ? .041 : .014,
+        paint
+          ..color = const Color(0x77a8effb)
+          ..style = i == 0 ? PaintingStyle.stroke : PaintingStyle.fill
+          ..strokeWidth = .012,
+      );
+    }
+    if (depth < 1) {
+      canvas.drawLine(
+        rect.topLeft,
+        rect.topRight,
+        paint
+          ..strokeWidth = .046
+          ..color = PoolPainter.crest,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(SeaSquare old) =>
+      coast != old.coast ||
+      !listEquals(lava, old.lava) ||
+      col != old.col ||
+      row != old.row ||
+      rows != old.rows ||
+      depth != old.depth ||
+      time != old.time;
+}
+
+/// Crystals climb around Pip while it lingers in a single cell.
+class IceWarning extends CustomPainter {
+  const IceWarning(this.beats, this.trapped);
+  final int beats;
+  final bool trapped;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width, size.height);
+    canvas.translate(.5, .6);
+    final spread = trapped ? 1.0 : ((beats - 3) / 10).clamp(.1, .9);
+    final edge = Paint()
+      ..color = const Color(0xffffffff)
+      ..strokeWidth = .025
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset.zero, radius: .37),
+      math.pi * (.5 - spread),
+      math.pi * 2 * spread,
+      false,
+      edge,
+    );
+    for (int i = -5; i <= 5; i++) {
+      if (i.abs() > spread * 5) continue;
+      canvas.save();
+      canvas.rotate(i * math.pi / 5);
+      canvas.drawPath(
+        Path()
+          ..moveTo(-.069, .36)
+          ..lineTo(0, .5)
+          ..lineTo(.069, .36)
+          ..close(),
+        Paint()..color = frostBlue,
+      );
+      canvas.drawLine(const Offset(0, .35), const Offset(0, .49), edge);
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(IceWarning old) =>
+      beats != old.beats || trapped != old.trapped;
 }
 
 /// Draw the actual free surface and clip the bands and bubbles to the bed.
@@ -589,6 +827,42 @@ void drawMist(
   final films = <AirCell, double>{};
   for (final p in world.mist) {
     final y = ui.lerpDouble(p.previousY, p.y, blend)!;
+    if (p.phase == Phase.vapour &&
+        p.parent.sea &&
+        world.bodies.any(
+          (b) =>
+              b.sea &&
+              b.property == Property.liquid &&
+              b.column == p.x.floor() &&
+              b.row == y.floor() &&
+              y >= b.faceTop,
+        )) {
+      final centre = v.position(p.x, y);
+      final r = v.cell * .43 * math.sqrt(p.mass);
+      canvas.drawCircle(
+        centre,
+        r,
+        paint
+          ..style = PaintingStyle.fill
+          ..color = const Color(0x554fbde9),
+      );
+      canvas.drawCircle(
+        centre,
+        r,
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = v.cell * .018
+          ..color = const Color(0xc2bcf8ff),
+      );
+      canvas.drawCircle(
+        centre - Offset(r * .36, r * .4),
+        r * .22,
+        paint
+          ..style = PaintingStyle.fill
+          ..color = const Color(0xeeffffff),
+      );
+      continue;
+    }
     if (p.phase == Phase.vapour) {
       groups.putIfAbsent((p.x.floor(), p.parent.row), () => []).add(p);
     }

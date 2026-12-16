@@ -167,7 +167,11 @@ extension Mechanics on HeatEngine {
       col >= walls.first.length ||
       walls[row][col] ||
       bodies.any(
-        (b) => b.column == col && b.row == row && b.solid && !b.passable,
+        (b) =>
+            b.column == col &&
+            b.row == row &&
+            (b.solid || frost && b.iceDepth > 0) &&
+            !canPass(b),
       );
 
   bool _pick(int col, int row, Iterable<Body> at) {
@@ -223,7 +227,7 @@ extension Mechanics on HeatEngine {
       if (kind == Property.liquid) {
         final amount = math.min(room, weight);
         if (liquid) {
-          final available = b.latentCapacity - b.missing;
+          final available = b.liquidUnits;
           final units = math.min(available, b._unitsWithin(amount));
           if (units <= 0) continue;
           final mass = b.volumeFor(units);
@@ -300,15 +304,38 @@ extension Mechanics on HeatEngine {
           other.faceBottom,
         );
       }
-      if (other.property == Property.liquid && other.inPlace) {
+      if (other.property == Property.liquid) {
+        // A sunken load can displace the last drop over a shelf. Its
+        // underside still collides with the ice even when the bed is dry.
+        if (other.iceDepth > 0) {
+          limit(
+            other.left,
+            other.bottom - other.iceDepth,
+            other.left + other.width,
+            other.bottom,
+          );
+        }
         final overlap =
             math.min(other.left + other.width, b.left + width) -
             math.max(other.left, b.left);
         if (overlap > 0) {
+          // A fully submerged block may displace every drop in its own
+          // square. Only the connected waterline tells us if it is wet.
+          var surface = other.faceTop;
+          if (!other.inPlace) {
+            if (other._occupied == 0) continue;
+            surface = other.bottom;
+            for (final neighbour in other.basin) {
+              if (!neighbour.inPlace) continue;
+              surface = math.min(surface, neighbour.faceTop);
+              if (surface <= other.top) break;
+            }
+            surface = math.max(surface, other.top);
+          }
           buoyancy +=
               overlap *
-              (math.min(b.faceBottom, other.bottom) -
-                      math.max(b.faceTop, other.faceTop))
+              (math.min(b.faceBottom, other.bottom - other.iceDepth) -
+                      math.max(b.faceTop, surface))
                   .clamp(0, 1);
         }
       }
@@ -406,16 +433,36 @@ extension Mechanics on HeatEngine {
           )
           .firstOrNull;
       if (contact != null && l.vy >= 0 && l.property == Property.liquid) {
+        if (contact.frozenBed &&
+            !contact.detached &&
+            contact.iceDepth < 1 &&
+            l.volume * Body.waterLatent >= 1 &&
+            ny + r >= contact.faceTop) {
+          _unsealBed(contact);
+        }
         if (contact.property == Property.liquid && ny + r >= contact.faceTop) {
           final units = math.min(
             contact._unitsWithin(l.volume),
-            math.max(0, contact.missing + contact.vaporised - contact.returned),
+            contact._region
+                ? contact.basin.fold<int>(
+                    0,
+                    (n, b) =>
+                        n + b.missing + b.vaporised - b.returned - b._occupied,
+                  )
+                : math.max(
+                    0,
+                    contact.missing + contact.vaporised - contact.returned,
+                  ),
           );
           if (units > 0) {
             final v = contact.volumeFor(units);
             final h = (l.heat * v / l.volume).round();
             contact.missing -= units;
-            _levelPool(contact);
+            if (contact.iceDepth > 0) {
+              _linkBasins();
+            } else {
+              _levelPool(contact);
+            }
             _restoreBedHeat(contact.basin);
             if (h > 0) _applyHeat({contact: h});
             l.mass -= v;
