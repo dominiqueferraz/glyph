@@ -303,8 +303,9 @@ extension _Phases on HeatEngine {
   }
 
   void _applyHeat(Map<Body, int> changes) {
-    final blocked = changes.keys.where((b) => !canPass(b)).toList();
-    final released = <Body, int>{};
+    // Drying can close a rush as easily as melting opens a pane.
+    final open = {for (final b in changes.keys) b: canPass(b)};
+    final released = <Body, int>{}, delivered = <Body, int>{};
     var shifted = false, reroute = false;
     changes.forEach((body, change) {
       if (frost && body.property == Property.liquid) {
@@ -339,17 +340,21 @@ extension _Phases on HeatEngine {
         );
       }
       body.received += change - drying;
-      if (change > 0) released[body] = body.vaporised - before;
+      if (change > 0) {
+        released[body] = body.vaporised - before;
+        delivered[body] = change - drying;
+      }
     });
     // Resolve the film on the newly heated face before support is lost.
     // Its condensation heat is still in the wall. A pulse can free up to
-    // eight times its own energy from that store, shared across the film.
+    // eight times the energy that reached the face, after any thaw or
+    // drying, shared across the film.
     for (final body in released.keys) {
       if (mist.isEmpty) continue;
       final film = mist.where((p) => p.onSurface(body)).toList();
       final portions = _shares([
         for (final p in film) p.latent.toDouble(),
-      ], limit: 8 * changes[body]!);
+      ], limit: 8 * delivered[body]!);
       for (final (i, p) in film.indexed) {
         if (portions[i] > 0) _releaseWater(p, portions[i], 0);
       }
@@ -370,7 +375,10 @@ extension _Phases on HeatEngine {
     }
     if (shifted) _linkBasins();
     if (melted) _loose = _unsupported();
-    if (outcome == null && (reroute || melted || blocked.any(canPass))) {
+    if (outcome == null &&
+        (reroute ||
+            melted ||
+            open.entries.any((e) => e.value != canPass(e.key)))) {
       _replan();
     }
   }
@@ -732,7 +740,7 @@ extension _Phases on HeatEngine {
       velocity = (movingMass * velocity + momentum) / (movingMass + addedMass);
     }
     if (returns.isNotEmpty) {
-      final open = returns.keys.where((b) => b.passable).toList();
+      final open = {for (final b in returns.keys) b: canPass(b)};
       returns.forEach((body, heat) {
         if (body.frozenBed) _unsealBed(body);
         body.returned += heat;
@@ -743,7 +751,9 @@ extension _Phases on HeatEngine {
         returns.keys.forEach(_levelPool);
       }
       _restoreBedHeat(bodies);
-      if (pipPresent && open.any((b) => !b.passable)) _replan();
+      if (pipPresent && open.entries.any((e) => e.value != canPass(e.key))) {
+        _replan();
+      }
     }
   }
 }
