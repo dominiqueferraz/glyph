@@ -19,7 +19,7 @@ void main() {
     );
     expect(find.text('All levels'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.byType(Card), findsNWidgets(4));
+    expect(find.byType(Card), findsNWidgets(5));
     expect(find.byType(ListTile), findsNothing);
     final cards = find.byType(Card);
     for (final i in [0, 2]) {
@@ -33,9 +33,9 @@ void main() {
       tester.getBottomLeft(cards.first).dy,
       lessThan(tester.getTopLeft(cards.at(2)).dy),
     );
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(4));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
     expect(find.text('0 / 8'), findsOneWidget);
-    expect(find.text('0 / 30'), findsNWidgets(2));
+    expect(find.text('0 / 30'), findsNWidgets(3));
     expect(find.text('0 / 42'), findsOneWidget);
     expect(find.byType(ExpansionTile), findsNothing);
     for (final (heading, first, last) in [
@@ -43,6 +43,7 @@ void main() {
       ('The Thaw', Level.frozenSill, Level.threeChimneys),
       ('The Deepworks', Level.corkLift, Level.cathedral),
       ('The Wickworks', Level.plug, Level.conservatory),
+      ('The Kilns', Level.firstDraw, Level.dryWell),
     ]) {
       await tester.ensureVisible(find.text(heading));
       await tester.pumpAndSettle();
@@ -113,7 +114,7 @@ void main() {
     );
     expect(find.text('8 / 8'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(4));
     await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
     expect(find.text('8 / 8'), findsOneWidget);
@@ -177,7 +178,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 8'), findsOneWidget);
       expect(find.bySemanticsLabel('Tutorials, 3 of 8 stars'), findsOneWidget);
-      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(4));
+      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
       void checkOutlines() {
         final stars = tester.widgetList<Icon>(
           find.byIcon(Icons.star_outline_rounded),

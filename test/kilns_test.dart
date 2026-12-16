@@ -1,0 +1,170 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/shaft.dart';
+
+import 'deepworks_test.dart' show advance, checkedRun, marks, run;
+
+// Two ways through, followed by a related program that gets stuck.
+const routes = {
+  Level.firstDraw: ('Cl D', 'Cl 2 D', 'Cx D'),
+  Level.tap: ('THM THM THF', 'TFM THM THF', 'THM THF'),
+  Level.hopper: ('Cl Cz D', 'Cz Cl D', 'Cz D'),
+  Level.lowTide: ('Cc D', 'Cd Pr 2 D', 'Cc 1 D'),
+  Level.pump: ('Cz Pr Pr 3 3 D', 'Cz 3 3 D Pr Pr', 'Pr Pr 3 Cz 3 D'),
+  Level.returnFlame: ('Be Be TFFr', 'Be Be TFFr 2', 'Be Be TFFr 3'),
+  Level.chimney: ('Bd Bd THM', 'Bd Bd THM THM', 'Bd Bd THM 2'),
+  Level.wetFuse: ('THM THM Cr D Br', 'THM THM Bd', 'THM THM Br Br'),
+  Level.fork: ('Br Br TFFe THF', 'Br Br TFFc TFFx', 'Br Br TFFe'),
+  Level.dryWell: ('Bu Bu THM Cl D', 'Bu Bu THM Cz D', 'Bu Bu THM THM Cl D'),
+};
+
+// Keep the whole strip and clock, but remove just the repeated action
+// after its first productive beat. Several slots may fire on that beat.
+Attempt limited(
+  Level level,
+  String program,
+  GlyphAction action, {
+  int beats = 1,
+}) {
+  final a = Attempt(level, marks(program));
+  while (a.outcome == null && a.step < HeatEngine.hz * 50) {
+    a.advance();
+    if (a.step % HeatEngine.beat != 0 || beats == 0) continue;
+    final hit =
+        a.interactions.keys.any((r) => r.action == action) ||
+        a.casts.any((c) => c.rule.action == action && c.amount > 0);
+    if (!hit || --beats > 0) continue;
+    for (final (i, rule) in a.program.indexed) {
+      if (rule.action == action) {
+        a.program[i] = const Rule(Property.hot, Spell.empty);
+      }
+    }
+  }
+  expect(beats, 0);
+  return a;
+}
+
+void main() {
+  test('six slots and only two new material recipes', () {
+    expect(routes.keys, orderedEquals(Level.values.skip(38).take(10)));
+    final known = <Appearance>{};
+    for (final l in Level.values.take(48)) {
+      final cells = Attempt(l).art.values.toSet();
+      if (l.index >= 38) {
+        expect(l.slotCount, 6);
+        expect(cells.difference(known), switch (l) {
+          Level.firstDraw => {Appearance.flax},
+          Level.returnFlame => {Appearance.resin},
+          _ => <Appearance>{},
+        });
+      }
+      known.addAll(cells);
+    }
+  });
+  test('flax draws only what the pool loses and stops at capacity', () {
+    final a = Attempt(Level.firstDraw);
+    final flax = a.art.keys.singleWhere((b) => a.art[b] == Appearance.flax);
+    final pool = a.bodies.singleWhere((b) => b.property == Property.liquid);
+    for (final p in [
+      Property.flammable,
+      Property.porous,
+      Property.absorbent,
+      Property.capillary,
+      Property.loose,
+    ]) {
+      expect(a.hasProperty(flax, p), isTrue, reason: p.name);
+    }
+    for (final water in [1 / 16, 1 / 8, 1 / 8]) {
+      advance(a, 1);
+      expect(flax.boundWater, water);
+      expect(pool.gap, water);
+      expect(a.hasProperty(flax, Property.saturated), water == 1 / 8);
+    }
+  });
+  test('one fibreful cannot feed First Draw after the pool runs dry', () {
+    final a = Attempt(Level.firstDraw, marks('Cl D'));
+    final pool = a.bodies.singleWhere((b) => b.property == Property.liquid);
+    final flax = a.art.keys.singleWhere((b) => a.art[b] == Appearance.flax);
+    pool.missing =
+        pool.latentCapacity - (flax.poreCapacity * Body.waterLatent).round();
+    advance(a, 100);
+    expect(pool.gap, 1);
+    expect(flax.boundWater, 0);
+    expect(
+      a.bodies.singleWhere((b) => b.contraction > 0).boundWater,
+      flax.poreCapacity,
+    );
+    expect(a.outcome, Outcome.stalled);
+  });
+  test('resin is a fitted fuel with no water intake', () {
+    final a = Attempt(Level.returnFlame);
+    final knots = a.art.keys.where((b) => a.art[b] == Appearance.resin);
+    expect(knots, hasLength(2));
+    for (final knot in knots) {
+      expect(a.hasProperty(knot, Property.flammable), isTrue);
+      expect(a.hasProperty(knot, Property.porous), isFalse);
+      expect(a.hasProperty(knot, Property.loose), isFalse);
+    }
+  });
+  for (final entry in routes.entries) {
+    final level = entry.key;
+    final (first, second, miss) = entry.value;
+    test(
+      '${level.title} requires repeated action and fits the heat and cargo budgets',
+      () {
+        final GlyphAction action = switch (level) {
+          Level.firstDraw ||
+          Level.hopper ||
+          Level.lowTide ||
+          Level.pump => PhysicalAction.pickUp,
+          _ => HeatAction.transfer,
+        };
+        final exits = <Outlet>{};
+        for (final program in [first, second]) {
+          final a = checkedRun(level, program);
+          expect(a.outcome, Outcome.escaped, reason: program);
+          exits.add(a.escapedThrough!);
+          expect(limited(level, program, action).outcome, switch (level) {
+            Level.pump => Outcome.loop,
+            Level.fork => Outcome.extinguished,
+            _ => Outcome.stalled,
+          }, reason: program);
+        }
+        expect(exits, unorderedEquals(level.outlets));
+        expect(run(level, miss).outcome, anyOf(Outcome.stalled, Outcome.loop));
+        expect(run(level, '').outcome, Outcome.stalled);
+      },
+    );
+  }
+  test('two loads open only the first upper rush, three let Pip through', () {
+    const level = Level.pump;
+    final program = routes[level]!.$1;
+    final two = limited(level, program, PhysicalAction.pickUp, beats: 2);
+    expect(
+      two.bodies
+          .firstWhere((b) => b.initialColumn == 6 && b.contraction > 0)
+          .passable,
+      isTrue,
+    );
+    expect(
+      two.bodies
+          .firstWhere((b) => b.initialColumn == 7 && b.contraction > 0)
+          .passable,
+      isFalse,
+    );
+    expect(
+      limited(level, program, PhysicalAction.pickUp, beats: 3).outcome,
+      Outcome.escaped,
+    );
+  });
+  test('the extra transfer in Dry Well leaves the flax and glass intact', () {
+    final blocked = run(Level.dryWell, routes[Level.dryWell]!.$3);
+    expect(blocked.outcome, Outcome.loop);
+    expect(blocked.panes.single.solid, isTrue);
+    expect(
+      blocked.art.keys
+          .singleWhere((b) => blocked.art[b] == Appearance.flax)
+          .solid,
+      isTrue,
+    );
+  });
+}

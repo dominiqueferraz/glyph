@@ -160,11 +160,11 @@ extension _Stalls on HeatEngine {
         }
       }
     }
-    // An untouched pool can open by capillary action alone.
+    // An untouched pool can open by absorption alone.
     for (final (a, b) in _contacts) {
       if (a is! Body || b is! Body) continue;
-      if (_canWick(a, b)) locked.removeAll(b.basin);
-      if (_canWick(b, a)) locked.removeAll(a.basin);
+      if (_canAbsorb(a, b)) locked.removeAll(b.basin);
+      if (_canAbsorb(b, a)) locked.removeAll(a.basin);
     }
     // At rest, a closed solid gate cannot open if even pooling every
     // reachable reserve into one square falls short. Include the bed

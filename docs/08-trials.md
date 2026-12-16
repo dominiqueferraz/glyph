@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Implementation plan with designer notes](07-plan.md)
 
-Card 1 and The Thaw cover the playable rooms. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
+Card 1 and the chapter trials cover the playable rooms. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
 
 **Always available** — Release Pip, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
 
@@ -144,3 +144,13 @@ See the [reference replays](04b-deepworks.md#replayed-routes) after trying the r
 - **38** Change just the delay before Drop. Find a way out of The Conservatory through each of its three openings.
 
 See the [Wickworks replays](04b-deepworks.md#2938--the-wickworks) after trying the rooms.
+
+## The Kilns
+
+- **39–41** Pause after a scoop or transfer. Which cell will supply the next one? Watch the blue edge in First Draw and the glow in The Tap.
+- **42–43** Follow the second and third loads. What moved between drops? Try pushing on the same beat as a drop.
+- **44–45** Compare a short wait with a longer one. Which piece of wood needs to survive to heat the glass?
+- **46–47** Try a different direction. Can Pip leave through the lower opening in The Fork with the upper beam intact?
+- **48** Try adding a second transfer. Where did the heat go? Remove it and watch what catches.
+
+See the [Kilns replays](04d-kilns.md) after trying the rooms.

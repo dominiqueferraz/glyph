@@ -88,7 +88,8 @@ class StarRecord {
 
 // Count events on the simulation clock, including manual steps and pauses.
 class _StarEvents {
-  int pushes = 0, scoops = 0;
+  int pushes = 0, scoops = 0, transfers = 0;
+  bool dropAndPush = false;
   bool wall = false, moved = false, heatedTimber = false;
 
   void observe(Attempt a) {
@@ -97,15 +98,24 @@ class _StarEvents {
       moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
     }
     if (a.step % HeatEngine.beat != 0) return;
+    for (final cast in a.casts) {
+      if (cast.rule.action == HeatAction.transfer && cast.amount > 0) {
+        transfers++;
+      }
+    }
+    final previousPushes = pushes;
+    var dropped = false;
     for (final entry in a.interactions.entries) {
       final action = entry.key.action;
       if (action == PhysicalAction.pickUp) scoops++;
       if (action == PhysicalAction.push) pushes++;
+      if (action == PhysicalAction.drop) dropped = true;
       if (action == PhysicalAction.push || action == PhysicalAction.pull) {
         final (x, y) = entry.value;
         if (a.walls[y.floor()][x.floor()]) wall = true;
       }
     }
+    if (dropped && pushes > previousPushes) dropAndPush = true;
     if (a.level == Level.elbow) {
       for (final cast in a.casts) {
         for (final entry in cast.transfers.entries) {
@@ -144,6 +154,11 @@ extension StarScoring on Attempt {
       };
     }
     final exit = escapedThrough;
+    if (level == Level.fork && exit != null) {
+      return level.outlets.any((other) => other.y < exit.y)
+          ? Mouth.bottom
+          : Mouth.top;
+    }
     return switch ((exit?.dx, exit?.dy)) {
       (1, 0) => Mouth.right,
       (-1, 0) => Mouth.left,
@@ -158,8 +173,12 @@ extension StarScoring on Attempt {
       cargo?.mass == HeatEngine.payloadLimit;
 
   String? get replayCounter => switch (level) {
-    Level.corkLift => 'Push × ${_events.pushes}',
-    Level.spillway => 'Scoops × ${_events.scoops}',
+    Level.tap || Level.returnFlame => 'Transfers × ${_events.transfers}',
+    Level.corkLift || Level.pump => 'Push × ${_events.pushes}',
+    Level.spillway ||
+    Level.firstDraw ||
+    Level.hopper ||
+    Level.wetFuse => 'Scoops × ${_events.scoops}',
     _ => null,
   };
 
@@ -437,6 +456,50 @@ extension StarScoring on Attempt {
       case Level.conservatory:
         compact(2);
         collect('Escape through all three exits', progress.exits, 3);
+      case Level.firstDraw:
+        compact(2);
+        bonus('Take at most 4 scoops', _events.scoops <= 4, replayCounter!);
+      case Level.tap:
+        compact(3);
+        bonus(
+          'Make at most 14 transfers',
+          _events.transfers <= 14,
+          replayCounter!,
+        );
+      case Level.hopper:
+        compact(3);
+        bonus('Take at most 6 scoops', _events.scoops <= 6, replayCounter!);
+      case Level.lowTide:
+        compact(2);
+        bonus(
+          'Carry water out',
+          cargo?.loads.any((l) => l.property == Property.liquid) == true,
+        );
+      case Level.pump:
+        bonus('Use at most 12 pushes', _events.pushes <= 12, replayCounter!);
+        bonus('Drop and push on the same beat', _events.dropAndPush);
+      case Level.returnFlame:
+        compact(3);
+        bonus(
+          'Make at most 2 transfers',
+          _events.transfers <= 2,
+          replayCounter!,
+        );
+      case Level.chimney:
+        reserve(8, 'iron');
+        bonus('Empty the iron', sources.single.remaining == 0);
+      case Level.wetFuse:
+        keep(8);
+        bonus('Escape without scooping', _events.scoops == 0, replayCounter!);
+      case Level.fork:
+        bonus('Take the upper exit', exit == Mouth.top);
+        bonus(
+          'Take the lower exit and spare the upper beam',
+          exit == Mouth.bottom && spared(at(3, 3)),
+        );
+      case Level.dryWell:
+        compact(5);
+        bonus('Leave water in the moss', only(Appearance.moss).boundWater > 0);
     }
     return goals;
   }

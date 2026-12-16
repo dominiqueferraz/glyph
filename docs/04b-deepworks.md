@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms 01–14](04-dungeons.md#the-thaw) · [Material library](03c-library.md)
 
-**Playable rooms 15–38 · Planned rooms 39–78.** The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart) and [Wickworks replays](../test/wickworks_test.dart) define the current layouts and demonstrate every opening.
+**Playable rooms 15–48 · Planned rooms 49–78.** The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart), [Wickworks replays](../test/wickworks_test.dart) and [Kilns replays](../test/kilns_test.dart) define the current layouts and demonstrate every opening.
 
 ## The rules a player can predict
 
@@ -51,8 +51,8 @@ The pocket starts with 0.54 measure so that braking under load puts the first re
 |---|---:|---|
 | 01–02 / 03–14 | 1 / 4 | Preserve existing levels, saved programs and timing. |
 | 15–22 | 4 | Introduce Push, Wait, Pull, Pick up and Drop through the layouts and glyph feedback. All physical glyphs are available from room 15. |
-| 23–38 | 6 | The Counterweight and The Shuttle both have six-slot deliveries. |
-| 39–78 | 6 by default, 8 on evidence | Test longer cycles at chapter finales. Expand from the first room that earns it and retain that capacity thereafter. Recheck at each later chapter finale if six still suffice. |
+| 23–48 | 6 | The Counterweight and The Shuttle both have six-slot deliveries. |
+| 49–78 | 6 by default, 8 on evidence | Test longer cycles at chapter finales. Expand from the first room that earns it and retain that capacity thereafter. Recheck at each later chapter finale if six still suffice. |
 
 **Decision rule.** Replay the longer route with each slot removed, then try shorter sequences, reordered actions, different reaches and different delays. Expand only if the smaller capacity loses a distinct, readable strategy. A shorter escape along another route is welcome. Never add empty steps to make a program look longer. The first group of rooms after an increase should still reward compact solutions.
 
@@ -172,12 +172,12 @@ Read each line from left to right and repeat it. The direction before each progr
 
 ### 39–48 · The Kilns
 
-**Which connection should survive the fire?** Return to the copper fork and pitch support. Use a wall Pull to hold Pip near a heat donor for another pass.
+**What changes by the next beat?** [The Kilns](04d-kilns.md) keeps six slots. The same strip can draw water from a changing supply, feed a different cell after Pip moves or keep a beam cool enough to supply the next transfer.
 
-| Rooms | First appearance | Practice and combination |
+| Rooms | New material | What to watch |
 |---|---|---|
-| 39–43 | 39 · F1 · Flax thread burns through quickly. | Cut a suspension without igniting the timber beside it. In 43 vary the delay between heating the thread and the copper. Can the suspended timber fall away before it heats the pitch? |
-| 44–48 | 44 · F2 · Resin knot keeps burning at a fork. | Light a second branch after the first falls. In 48 heat the flax and resin in one pass, then try Wait 2 between casts. Cut the thread early to keep the fire from boiling away the pool that feeds a wick. Leave it intact to burn through the other gate. |
+| 39–43 | 39 · F1 · Flax thread stores ⅛ measure and burns in two batches. | Follow a scoop back to its source. In The Pump, compare where the second and third loads land. |
+| 44–48 | 44 · F2 · Resin knot releases 40 heat over 32 batches. | Watch the donor change in The Chimney. In The Dry Well, see what happens if a second transfer takes heat away too soon. |
 
 ### 49–58 · Fault Lines
 

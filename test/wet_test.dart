@@ -5,6 +5,110 @@ import 'package:glyph/shaft.dart';
 import 'engine_test.dart' show beat, fixture;
 
 void main() {
+  test('pool intake depends on available pores and the host rate', () {
+    for (final rate in [0.0, 1 / 32, 1 / 8]) {
+      final pool = Body(
+        0,
+        3,
+        property: Property.liquid,
+        heatLimit: 20,
+        warmup: 4,
+      );
+      final host = Body(
+        1,
+        3,
+        property: Property.flammable,
+        heatLimit: 8,
+        batches: 4,
+        mass: 1,
+        poreCapacity: 1 / 8,
+        absorptionRate: rate,
+      );
+      final run = fixture([pool, host], []);
+      bool has(Property p) => run.hasProperty(host, p);
+      expect(has(Property.porous), isTrue);
+      expect(has(Property.flammable), isTrue);
+      expect(has(Property.conductive), isTrue);
+      expect(has(Property.capillary), isFalse);
+      expect(has(Property.absorbent), rate > 0);
+      expect(has(Property.wet), isFalse);
+      for (var i = 1; i <= 5; i++) {
+        beat(run);
+        expect(host.boundWater, (rate * i).clamp(0.0, 1 / 8));
+        expect(pool.gap, host.boundWater);
+        expect(has(Property.wet), rate > 0);
+        expect(has(Property.saturated), rate * i >= 1 / 8);
+      }
+    }
+  });
+
+  test(
+    'a capillary fuel can pass stored water without drawing from a pool',
+    () {
+      final pool = Body(
+        0,
+        3,
+        property: Property.liquid,
+        heatLimit: 20,
+        warmup: 4,
+      );
+      final donor = Body(
+        1,
+        3,
+        property: Property.flammable,
+        heatLimit: 8,
+        batches: 4,
+        mass: 1,
+        poreCapacity: 1 / 8,
+        boundWater: 1 / 8,
+        capillaryRate: 1 / 32,
+        absorptionRate: 0,
+      );
+      final receiver = Body(
+        2,
+        3,
+        property: Property.porous,
+        heatLimit: 12,
+        poreCapacity: 1 / 4,
+      );
+      final run = fixture([pool, donor, receiver], []);
+      expect(run.hasProperty(donor, Property.absorbent), isFalse);
+      expect(run.hasProperty(donor, Property.capillary), isTrue);
+      expect(run.hasProperty(donor, Property.saturated), isTrue);
+      beat(run);
+      expect(donor.boundWater, 3 / 32);
+      expect(receiver.boundWater, 1 / 32);
+      expect(run.hasProperty(donor, Property.saturated), isFalse);
+      expect(pool.gap, 0);
+      beat(run);
+      expect(donor.boundWater + receiver.boundWater, 1 / 8);
+      expect(receiver.boundWater, 1 / 16);
+    },
+  );
+
+  test('moss and wick report independent properties in the inspector', () {
+    final run = Attempt(Level.thirstyBanks);
+    final moss = run.bodies.firstWhere(
+      (b) => b.poreCapacity > 0 && b.boundWater == 0,
+    );
+    expect(run.hasProperty(moss, Property.loose), isTrue);
+    expect(run.hasProperty(moss, Property.heavy), isTrue);
+    expect(inspectItem(run, moss).state, contains('Flammable · Porous'));
+    expect(inspectItem(run, moss).metrics['Pores'], '0%');
+    beat(run);
+    final wet = inspectItem(run, moss);
+    expect(wet.state, contains('Flammable · Porous · Wet'));
+    expect(wet.details!()['Water']!['Pool uptake per beat'], '1/16 cell');
+    expect(wet.details!()['Water']!['Fibre flow per beat'], 'None');
+    final other = Attempt(Level.overTheCrest);
+    final wick = other.bodies.firstWhere((b) => b.capillary);
+    expect(
+      inspectItem(other, wick).details!()['Water']!['Fibre flow per beat'],
+      '1/32 cell',
+    );
+    expect(other.hasProperty(wick, Property.flammable), isFalse);
+  });
+
   test('retained water adds Wet without replacing the material property', () {
     final fibre = Body(
       0,

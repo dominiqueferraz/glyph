@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–38 have 110 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–48 have 140 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -68,27 +68,37 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 36 The Copper Fork | Spare the timber | Keep both ice cells solid |
 | 37 The Narrow Landing | Exit at the top with 1 glyph | Take the bottom exit with 64 heat |
 | 38 The Conservatory | Use at most 2 glyphs | Escape through all three exits |
+| 39 First Draw | Use at most 2 glyphs | Take at most 4 scoops |
+| 40 The Tap | Use at most 3 glyphs | Make at most 14 transfers |
+| 41 The Hopper | Use at most 3 glyphs | Take at most 6 scoops |
+| 42 Low Tide | Use at most 2 glyphs | Carry water out |
+| 43 The Pump | Use at most 12 pushes | Drop and push on the same beat |
+| 44 Return Flame | Use at most 3 glyphs | Make at most 2 transfers |
+| 45 The Chimney | Leave 8 heat in the iron | Empty the iron |
+| 46 The Wet Fuse | Keep 8 heat | Escape without scooping |
+| 47 The Fork | Take the upper exit | Take the lower exit and spare the upper beam |
+| 48 The Dry Well | Use at most 5 glyphs | Leave water in the moss |
 
-**Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. The last six rooms revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
+**Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
 
 ## How to judge a run
 
 - **When.** Read the board on the first step that reports escape, before the exit animation advances the room. Commit the earned stars and any partial exit sets together. A stalled, looping or extinguished attempt contributes nothing.
 - **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer.
-- **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show the Push count in 15 and the scoop count in 22 when replaying. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed.
-- **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05 and 07 sum the remaining heat in the two lava wells or three iron cells before rounding. Show this total with the objective so no one needs debug mode. In 11 the well must hold its full 30 heat.
+- **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41 and 46, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed.
+- **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. Show this total with the objective so no one needs debug mode. In 11 the well must hold its full 30 heat.
 - **Materials.** Spare timber by leaving it unlit and unburned. A burned timber has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
-- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. Repeating an exit never advances a set. Show which openings remain with named exit marks, for example “Left ✓ · Middle ○ · Right ✓”.
+- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set. Show which openings remain with named exit marks, for example “Left ✓ · Middle ○ · Right ✓”.
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **79 successful programs** against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay **99 successful programs** against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
 
-For 32 rooms the two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+For 42 rooms the two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
 
 <details>
-<summary>Show all 79 solutions and the physical results behind the goals</summary>
+<summary>Show all 99 solutions and the physical results behind the goals</summary>
 
 Each space separates slots. Use **Ahead** unless a suffix changes the reach. The codes match the test file.
 
@@ -96,6 +106,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 |---|---|
 | `B`, `M`, `W` | Give to Flammable, Meltable, Liquid respectively |
 | `F`, `T`, `H` | Transfer from Hot to Flammable, Meltable, Liquid respectively |
+| `THM`, `THF`, `TFF` | Transfer from Hot to Meltable, Hot to Flammable, Flammable to Flammable respectively |
 | `P`, `L`, `C`, `D` | Push, Pull, Pick up, Drop |
 | `1`, `2`, `3` | Wait 1, Wait 2, Wait 3 |
 | `x` | Nearby |
@@ -142,5 +153,15 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 36 | `Mc` melts the right ice cell | `Br` burns the timber |
 | 37 | `Mu` melts the upper pane | `Cd Pl 1 D` delivers water to the falling wick as it lands |
 | 38 | `Cu Mu` exits at the top | Add `Bl Ll Cl` for the left and `Cu Pl 2 D` for the bottom |
+| 39 | `Cl D` takes eight scoops | `Cl 2 D` takes four |
+| 40 | `THM THM THF` transfers heat 19 times | `THM THM THF 2` transfers heat 14 times |
+| 41 | `Cl Cz D` takes nine scoops | `Cl Cz 2 D` takes six |
+| 42 | `Cc D` drops the last load | `Cd Pr 2 D` leaves with water |
+| 43 | `Cz Pr Pr 3 3 D` pushes 12 times | `Cz 3 3 D Pr Pr` drops and pushes together |
+| 44 | `Be Be TFFr` transfers heat five times | `Be Be TFFr 2` transfers heat twice |
+| 45 | `Bd Bd THM` leaves heat in the iron | `Bd Bd THM THM` empties the iron |
+| 46 | `THM THM Cr D Br` keeps heat by drawing water | `THM THM Bd` leaves without scooping |
+| 47 | `Br Br TFFe THF` takes the upper exit | `Br Br TFFc TFFx` spares the upper beam and exits below |
+| 48 | `Bu Bu THM Cl D` uses five slots | `Lr Bu Bu THM Cl D` leaves water in the moss |
 
 </details>

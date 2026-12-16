@@ -486,6 +486,127 @@ enum Level {
     ],
     seed: 83,
     slots: 6,
+  ),
+  firstDraw(
+    'First Draw',
+    8,
+    ['########', '#####P##', '###WX.##', '#####A##', '#####.##', '#####v##'],
+    seed: 17,
+    slots: 6,
+  ),
+  tap(
+    'The Tap',
+    4,
+    ['#########', 'H########', 'HK..PGX.>', '#########'],
+    seed: 17,
+    slots: 6,
+    ironHeat: 23,
+  ),
+  hopper(
+    'The Hopper',
+    6,
+    [
+      '########',
+      '###S####',
+      '###S####',
+      '<..NP..#',
+      '###S.###',
+      '####.###',
+      '########',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  lowTide(
+    'Low Tide',
+    4,
+    ['#####^##', '###.PC##', '###JWW##', '########'],
+    seed: 17,
+    slots: 6,
+  ),
+  pump(
+    'The Pump',
+    12,
+    [
+      '##########',
+      '##########',
+      '##...PAA.>',
+      '###W#JJJ##',
+      '#####A####',
+      '##########',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  returnFlame(
+    'Return Flame',
+    9,
+    ['#########', '###O#####', '##PBOB..>', '#########'],
+    seed: 17,
+    slots: 6,
+  ),
+  chimney(
+    'The Chimney',
+    12,
+    [
+      '###^###',
+      '###.###',
+      '###G###',
+      '###P###',
+      '##BO###',
+      '###.###',
+      '###H###',
+      '#######',
+    ],
+    seed: 17,
+    slots: 6,
+    ironHeat: 12,
+  ),
+  wetFuse(
+    'The Wet Fuse',
+    9,
+    [
+      '#########',
+      'H########',
+      'HK..PGXW#',
+      '######A##',
+      '######.##',
+      '######v##',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  fork(
+    'The Fork',
+    9,
+    [
+      '#######',
+      '#######',
+      '###.OB>',
+      '###B###',
+      '##PO###',
+      '###B###',
+      '###.OB>',
+      '#######',
+    ],
+    seed: 17,
+    slots: 6,
+  ),
+  dryWell(
+    'The Dry Well',
+    10,
+    [
+      '#########',
+      '##BO#####',
+      'H..PGM.##',
+      '####IX.##',
+      '######A##',
+      '######.##',
+      '######v##',
+    ],
+    seed: 17,
+    slots: 6,
+    ironHeat: 20,
   );
 
   const Level(
@@ -541,6 +662,10 @@ extension PropertyLabel on Property {
     Property.loose => 'Loose',
     Property.porous => 'Porous',
     Property.wet => 'Wet',
+    Property.saturated => 'Saturated',
+    Property.absorbent => 'Absorbent',
+    Property.capillary => 'Capillary',
+    Property.conductive => 'Conductive',
     Property.spillable => 'Spillable',
     Property.needsAttachment => 'Needs attachment',
     Property.needsCeiling => 'Needs ceiling',
@@ -629,6 +754,8 @@ enum Appearance {
   pumice,
   braid,
   wick,
+  flax,
+  resin,
 }
 
 const timberMass = 42.0;
@@ -741,6 +868,23 @@ class Attempt extends HeatEngine {
                 conductivity: 2,
               ),
             );
+          case 'X' || 'O':
+            final flax = line[col] == 'X';
+            art[Body(
+              col,
+              row,
+              property: Property.flammable,
+              heatLimit: flax ? 4 : 8,
+              mass: flax ? 1 : 2,
+              batches: flax ? 2 : 32,
+              chemicalHeat: flax ? 4 : 40,
+              residue: .05,
+              flameShare: .7,
+              poreCapacity: flax ? .125 : 0,
+              capillaryRate: flax ? 1 / 32 : 0,
+            )] = flax
+                ? Appearance.flax
+                : Appearance.resin;
           case 'R' || 'M' || 'D':
             final rope = line[col] == 'R';
             art[Body(
@@ -863,12 +1007,7 @@ class Attempt extends HeatEngine {
     if (step == 0 && checkRelease()) return;
     if (outcome != null) return;
     super.advance();
-    if (level == Level.corkLift ||
-        level == Level.spillway ||
-        level == Level.drawbridge ||
-        level == Level.elbow) {
-      _events.observe(this);
-    }
+    _events.observe(this);
   }
 
   final _events = _StarEvents();

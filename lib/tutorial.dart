@@ -60,13 +60,21 @@ extension Lesson on Level {
   };
 
   Prompt? get materialLesson => switch (this) {
+    Level.firstDraw => (
+      title: 'Flax thread',
+      detail: 'Flax draws water like a wick. Dry flax burns quickly.',
+    ),
+    Level.returnFlame => (
+      title: 'Resin knot',
+      detail: 'Burning resin keeps heating the fuel it touches.',
+    ),
     Level.plug => (
       title: 'Cork braid',
       detail: 'Pick up water to narrow the braid.',
     ),
     Level.overTheCrest => (
       title: 'Lamp wick',
-      detail: 'Wet fibres carry water uphill.',
+      detail: 'Fibres draw from pools and pass water uphill.',
     ),
     Level.narrowLanding => (
       title: 'Falling wick',
@@ -500,7 +508,7 @@ extension RunLesson on Attempt {
       Body() when first.lit =>
         'The ${material(first)} caught fire at ${first.heatLimit ~/ quanta} heat.',
       Body() when first.boundWater > 0 =>
-        'Heat dries the moss before it burns.',
+        'Heat dries the ${material(first)} before it burns.',
       Body() when first.full => 'The glass melts and falls onto the path.',
       Body() when first.warmup > 0 && first.received >= first.warmup =>
         'Glass holds ash until the pane falls at ${first.heatLimit ~/ quanta} heat.',

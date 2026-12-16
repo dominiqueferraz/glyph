@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Next — Playing on a phone](05-mobile.md)
 
-**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion with heat left. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes) and [The Wickworks](04b-deepworks.md#2938--the-wickworks). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
+**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion with heat left. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks) and [The Kilns](04d-kilns.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
 
 ## How to read the rooms
 
@@ -19,6 +19,7 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | The Thaw | 05–14 The Frozen Sill through Three Chimneys | Can one change of property open a different route? |
 | [The Deepworks](04b-deepworks.md) | 15–28 The Cork Lift through The Cathedral | How do weight, release time and recoil affect which exit Pip reaches? |
 | [The Wickworks](04b-deepworks.md#2938--the-wickworks) | 29–38 The Plug through The Conservatory | Which path opens when water leaves one material and reaches another? |
+| [The Kilns](04d-kilns.md) | 39–48 First Draw through The Dry Well | How does one cast change what the next cast finds? |
 | 2 | 05 Last Spark | Can order alone decide survival? |
 | 3 | 06 The Returning Pool, 07 Rain Shadow | Can someone read a temporary opening and its cost? |
 | 4 | 08 The Siphon revisited | Can a single program handle separated problems? |

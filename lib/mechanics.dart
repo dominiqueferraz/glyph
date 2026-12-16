@@ -423,7 +423,7 @@ extension Mechanics on HeatEngine {
             l.heat -= h;
             _replan();
           }
-        } else if (contact.solid && contact.poreCapacity > contact.boundWater) {
+        } else if (contact.porous && !contact.saturated) {
           final v = math.min(
             l.volume,
             contact.poreCapacity - contact.boundWater,

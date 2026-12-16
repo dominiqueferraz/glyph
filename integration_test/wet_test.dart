@@ -96,4 +96,50 @@ void main() {
     expect(find.text('Vapour'), findsOneWidget);
     await capture('vent');
   });
+
+  testWidgets('Moss keeps its fuel and pore readings while it absorbs water', (
+    tester,
+  ) async {
+    final run = Attempt(Level.thirstyBanks);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: amber,
+            brightness: Brightness.dark,
+          ),
+          scaffoldBackgroundColor: basalt,
+        ),
+        home: Room(
+          initial: run,
+          settings: GameSettings(debug: true),
+          onAttempt: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final board = tester.getRect(find.byType(Chamber));
+    final view = ChamberView(board.size, run.grid);
+    await tester.tapAt(board.topLeft + view.position(.5, 6.5));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Flammable · Porous'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    await tester.tap(find.text('Next tick'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Flammable · Porous · Wet'), findsOneWidget);
+    expect(find.text('6%'), findsOneWidget);
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('1/16 cell'), findsOneWidget);
+    await tester.tap(find.text('Next tick').last);
+    await tester.pumpAndSettle();
+    expect(find.text('13%'), findsWidgets);
+    if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
+      await tester.pump(const Duration(milliseconds: 500));
+      final bytes = await binding.takeScreenshot('pores');
+      await File('${Directory.systemTemp.path}/glyph-wet-pores.png')
+          .writeAsBytes(bytes);
+    }
+  });
 }

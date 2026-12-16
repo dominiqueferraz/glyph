@@ -786,7 +786,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('The Wickworks'), findsOneWidget);
+    expect(find.text('The Kilns'), findsOneWidget);
     await tap(find.byTooltip('Settings'));
     expect(find.textContaining('Turn off Debug mode'), findsOneWidget);
     await tap(find.text('Reset levels'));
@@ -1547,6 +1547,8 @@ void main() {
                   Level.plug,
                   Level.overTheCrest,
                   Level.narrowLanding,
+                  Level.firstDraw,
+                  Level.returnFlame,
                 }.contains(level)
             ? findsOneWidget
             : findsNothing,

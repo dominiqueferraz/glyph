@@ -45,6 +45,7 @@ void main() {
         'The Thaw',
         'The Deepworks',
         'The Wickworks',
+        'The Kilns',
       ]) {
         final title = find.text(group);
         await tester.ensureVisible(title);

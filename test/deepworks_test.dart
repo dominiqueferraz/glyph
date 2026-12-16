@@ -6,7 +6,15 @@ import 'thaw_test.dart' show totals;
 // Each word denotes one editor slot. Uppercase gives the operation,
 // lowercase selects a reach, and a digit is a fixed Wait.
 Inscription glyph(String code) {
+  // T takes two letters, donor then recipient. An optional direction follows.
+  const heat = {
+    'H': Property.hot,
+    'F': Property.flammable,
+    'M': Property.meltable,
+  };
+  final transfer = code.startsWith('T');
   final GlyphAction op = switch (code[0]) {
+    'T' => HeatAction.transfer,
     'M' || 'B' => HeatAction.give,
     'P' => PhysicalAction.push,
     'L' => PhysicalAction.pull,
@@ -19,15 +27,16 @@ Inscription glyph(String code) {
   };
   return Inscription.assembled((
     action: op,
-    source: null,
+    source: transfer ? heat[code[1]] : null,
     target: switch (code[0]) {
+      'T' => heat[code[2]],
       'M' => Property.meltable,
       'B' => Property.flammable,
       _ => null,
     },
     reach: op is PhysicalAction && !op.needsReach
         ? null
-        : switch (code.substring(1)) {
+        : switch (code.substring(transfer ? 3 : 1)) {
             'r' => Spell.right,
             'l' => Spell.left,
             'u' => Spell.up,
@@ -276,6 +285,39 @@ void main() {
       advance(a, 100);
       expect(a.escapedThrough, obstructed ? far : near);
     }
+  });
+
+  test('a scoop frees pores and the next draw debits the pool', () {
+    final pool = Body(
+      4,
+      2,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+    );
+    final fuel = Body(
+      3,
+      2,
+      property: Property.flammable,
+      heatLimit: 8,
+      mass: 1,
+      batches: 4,
+      poreCapacity: 1 / 8,
+      boundWater: 1 / 8,
+    );
+    // Take the stored water, then leave the next two beats free for uptake.
+    final run = bench([pool, fuel], 'Cr 3');
+    expect(run.cargo!.mass, 1 / 8);
+    expect(run.hasProperty(fuel, Property.wet), isFalse);
+    expect(pool.gap, 0);
+    advance(run, 1);
+    expect(fuel.boundWater, 1 / 16);
+    expect(run.hasProperty(fuel, Property.saturated), isFalse);
+    advance(run, 1);
+    expect(run.hasProperty(fuel, Property.saturated), isTrue);
+    expect(run.hasProperty(fuel, Property.flammable), isTrue);
+    expect(pool.gap, 1 / 8);
+    expect(run.cargo!.mass + fuel.boundWater + 1 - pool.gap, 1 + 1 / 8);
   });
 
   test('a wick never rounds a partial space up past its capacity', () {

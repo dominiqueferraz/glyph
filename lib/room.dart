@@ -49,8 +49,8 @@ extension on Attempt {
     }
     if (barrier != null &&
         barrier.contraction > 0 &&
-        bodies.any((b) => b.capillaryRate > 0)) {
-      return 'The rush needs water. Follow the lamp wick back to its source.';
+        bodies.any((b) => b.capillary)) {
+      return 'The rush needs water. Follow the fibres back to the water.';
     }
     if (level.physicalExamples.elementAtOrNull(repairSlot)
         case final example?) {

@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04a-thaw-study.md)
 
-**Material library · 15 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. The [chapter plan](04b-deepworks.md#two-new-materials-per-ten-rooms) schedules eight more through room 78 and leaves thirty in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
+**Material library · 16 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. The [chapter plan](04b-deepworks.md#two-new-materials-per-ten-rooms) schedules six more through room 78 and leaves thirty in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
 
 ## Which properties matter?
 

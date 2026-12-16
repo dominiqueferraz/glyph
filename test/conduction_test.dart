@@ -11,6 +11,27 @@ HeatEngine sealedRoom(List<Body> bodies, List<HeatSource> sources) {
 }
 
 void main() {
+  test('a solid and a store use the same contact coefficient', () {
+    for (final rate in [1, 2, 4]) {
+      final hot = HeatSource(0, 3, supply: 8);
+      final cold = Body(
+        1,
+        3,
+        property: Property.meltable,
+        heatLimit: 32,
+        conductivity: rate,
+      );
+      final run = sealedRoom([cold], [hot]);
+      expect(run.hasProperty(hot, Property.conductive), isTrue);
+      expect(run.hasProperty(cold, Property.conductive), isTrue);
+      beat(run);
+      expect(cold.heat, rate * quanta);
+      expect(hot.heat + cold.heat, 8 * quanta);
+      cold.received = cold.heatLimit;
+      expect(run.hasProperty(cold, Property.conductive), isFalse);
+    }
+  });
+
   test('uneven lava reserves converge without crossing or cycling', () {
     for (final odd in [0, 1]) {
       final left = HeatSource(0, 3, supply: 30);

@@ -22,6 +22,10 @@ enum Property {
   loose,
   porous,
   wet,
+  saturated,
+  absorbent,
+  capillary,
+  conductive,
   spillable,
   needsAttachment,
   needsCeiling,
@@ -92,6 +96,8 @@ class Body extends ThermalCell {
     this.flameShare = 0,
     this.hangs = false,
     this.poreCapacity = 0,
+    double? absorptionRate,
+    super.conductivity,
     this.meltsToWater = false,
     this.supportsDeposits = false,
     this.missing = 0,
@@ -103,6 +109,13 @@ class Body extends ThermalCell {
     this.capillaryRate = 0,
     this.seep = 0,
   }) : assert(!free || mass > 0),
+       assert(poreCapacity >= 0 && poreCapacity.isFinite),
+       assert(
+         absorptionRate == null ||
+             absorptionRate >= 0 && absorptionRate.isFinite,
+       ),
+       assert(capillaryRate >= 0 && capillaryRate.isFinite),
+       absorptionRate = absorptionRate ?? (poreCapacity > 0 ? 1 / 16 : 0),
        assert(!divisible || bulk > 0 && bulk <= 1),
        assert(heatLimit > warmup && warmup >= 0),
        assert(
@@ -123,6 +136,13 @@ class Body extends ThermalCell {
   static const waterLatent = (waterLimit - waterWarmup) * quanta;
   Property property;
   final double flameShare, poreCapacity;
+  // Per shared edge per beat. Drawing from a pool and passing retained
+  // water to a neighbouring solid are independent processes.
+  final double absorptionRate;
+  bool get porous => solid && poreCapacity > 0;
+  bool get saturated => porous && boundWater >= poreCapacity;
+  bool get absorbent => porous && inPlace && absorptionRate > 0;
+  bool get capillary => porous && capillaryRate > 0;
   final bool meltsToWater, supportsDeposits;
   // Net volume deficit apart from steam, in latent-heat units. Inflow
   // can make this negative when a square boils more than its initial fill.
@@ -291,18 +311,17 @@ class HeatSource extends ThermalCell {
     this.initialRow, {
     required int supply,
     int? initial,
-    this.conductivity = 1,
+    super.conductivity,
   }) : isLava = false,
        supply = supply * quanta,
        initialHeat = (initial ?? supply) * quanta;
   HeatSource.lava(this.column, this.initialRow, {required int supply})
     : isLava = true,
-      conductivity = 1,
       supply = supply * quanta,
       initialHeat = supply * quanta;
 
   final bool isLava;
-  final int initialHeat, conductivity;
+  final int initialHeat;
   @override
   final int column, initialRow;
   final int supply;
@@ -1116,7 +1135,7 @@ class HeatEngine {
       }
       final before = remaining;
       _feedFibres();
-      _wick();
+      _absorbFromPools();
       _drainPores();
       _conduct();
       _conductSlag();

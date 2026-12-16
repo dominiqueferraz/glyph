@@ -28,7 +28,8 @@ class LevelBook extends StatelessWidget {
     if (level.index < Level.frozenSill.index) return 'Tutorials';
     if (level.index < Level.corkLift.index) return 'The Thaw';
     if (level.index < Level.plug.index) return 'The Deepworks';
-    return 'The Wickworks';
+    if (level.index < Level.firstDraw.index) return 'The Wickworks';
+    return 'The Kilns';
   }
 
   Widget _summary(_Group group, {VoidCallback? onTap}) {

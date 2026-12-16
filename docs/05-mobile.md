@@ -33,7 +33,7 @@ Use tabular digits to keep readings steady as the numbers change. A room number 
 
 ## Choosing a room
 
-Arrange the four Home groups in two rows of two rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow white star beside the total on Home and on the group page. Fill it with gold only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
+Arrange the five Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow white star beside the total on Home and on the group page. Fill it with gold only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
 
 Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Show a filled gold star for each earned goal and a white outline for each remaining goal. Give white outlines a dark shadow on paper. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
 
@@ -43,6 +43,7 @@ Tap a box to open a separate page with the group name, star total and one contin
 | The Thaw | 05–14 | 30 |
 | The Deepworks | 15–28 | 42 |
 | The Wickworks | 29–38 | 30 |
+| The Kilns | 39–48 | 30 |
 
 Return from play to the same group, keeping the scroll position and refreshing the stars. Back from the group page returns to Home. Save the last room’s identifier and bring that room into view when its group next opens, even after a relaunch or a change in room order. Save stars as soon as Pip escapes and keep them through retries, edits, later losses and relaunches. Glyphs and paused climbs last only for the session.
 

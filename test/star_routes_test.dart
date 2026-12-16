@@ -35,6 +35,10 @@ class _Escape {
       }
       // Casts and interactions persist until the next beat.
       if (run.step % HeatEngine.beat != 0) continue;
+      final actions = run.interactions.keys.map((r) => r.action).toSet();
+      if (actions.containsAll([PhysicalAction.drop, PhysicalAction.push])) {
+        dropAndPush = true;
+      }
       for (final entry in run.interactions.entries) {
         final action = entry.key.action;
         if (action == PhysicalAction.pickUp) pickups++;
@@ -45,6 +49,7 @@ class _Escape {
         }
       }
       for (final cast in run.casts) {
+        if (cast.donor != null && cast.amount > 0) transfers++;
         for (final entry in cast.transfers.entries) {
           if (entry.value > 0 && run.art[entry.key] == Appearance.timber) {
             heatedTimber = true;
@@ -56,7 +61,8 @@ class _Escape {
   }
 
   final Attempt run;
-  int pushes = 0, pickups = 0;
+  int pushes = 0, pickups = 0, transfers = 0;
+  bool dropAndPush = false;
   bool targetedWall = false, corkMoved = false, heatedTimber = false;
 
   int get slots => run.marks.where((m) => !m.isEmpty).length;
@@ -379,8 +385,78 @@ void main() {
     expect(runs.map((e) => e.slots <= 2), [true, false, false]);
     expect(runs.map((e) => e.exit), [up, left, down]);
   });
+  pair(
+    Level.firstDraw,
+    'Cl D',
+    'Cl 2 D',
+    (e) => e.slots <= 2,
+    (e) => e.pickups <= 4,
+  );
+  pair(
+    Level.tap,
+    'THM THM THF',
+    'THM THM THF 2',
+    (e) => e.slots <= 3,
+    (e) => e.transfers <= 14,
+  );
+  pair(
+    Level.hopper,
+    'Cl Cz D',
+    'Cl Cz 2 D',
+    (e) => e.slots <= 3,
+    (e) => e.pickups <= 6,
+  );
+  pair(
+    Level.lowTide,
+    'Cc D',
+    'Cd Pr 2 D',
+    (e) => e.slots <= 2,
+    (e) => e.run.cargo?.mass == .25,
+  );
+  pair(
+    Level.pump,
+    'Cz Pr Pr 3 3 D',
+    'Cz 3 3 D Pr Pr',
+    (e) => e.pushes <= 12,
+    (e) => e.dropAndPush,
+  );
+  pair(
+    Level.returnFlame,
+    'Be Be TFFr',
+    'Be Be TFFr 2',
+    (e) => e.slots <= 3,
+    (e) => e.transfers <= 2,
+  );
+  pair(
+    Level.chimney,
+    'Bd Bd THM',
+    'Bd Bd THM THM',
+    (e) => e.sourceHeat >= 8,
+    (e) => e.run.sources.single.remaining == 0,
+  );
+  pair(
+    Level.wetFuse,
+    'THM THM Cr D Br',
+    'THM THM Bd',
+    (e) => e.heat >= 8,
+    (e) => e.pickups == 0,
+  );
+  pair(
+    Level.fork,
+    'Br Br TFFe THF',
+    'Br Br TFFc TFFx',
+    (e) => e.run.escapedThrough!.y == 2,
+    (e) => e.run.escapedThrough!.y == 6 && e.spared(e.at(3, 3)),
+  );
+  pair(
+    Level.dryWell,
+    'Bu Bu THM Cl D',
+    'Lr Bu Bu THM Cl D',
+    (e) => e.slots <= 5,
+    (e) => e.only(Appearance.moss).boundWater > 0,
+  );
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 110);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 140);
   });
 }

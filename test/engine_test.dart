@@ -249,6 +249,9 @@ void main() {
     final run = fixture([moss, pool], []);
     beat(run);
     expect(moss.property, Property.liquid);
+    expect(run.hasProperty(moss, Property.porous), isFalse);
+    expect(run.hasProperty(moss, Property.absorbent), isFalse);
+    expect(run.hasProperty(moss, Property.saturated), isFalse);
     expect(moss.boundWater, 0);
     expect(pool.gap, .5);
   });

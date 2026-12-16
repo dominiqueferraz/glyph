@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 // Tiles with a fitted rock socket. Use the same list to draw the tabs
 // and to trace supporting joints. A wick is laid on a surface, never pinned.
-const socketTiles = 'GBIHFKTAQYy';
+const socketTiles = 'GBIHFKTAQYyO';
 
 /// Exposed vertical faces of a reservoir, keyed by the seam between
 /// (x - 1, y) and (x, y). Share the layout between physics and artwork.
@@ -21,7 +21,7 @@ Map<(int, int), double> containerWalls(List<String> grid) {
         // already close the well. Air, rope and low moss cannot.
         if (outside < 0 ||
             outside == row.length ||
-            !'.PRMDCAQNSYyJ<>v^'.contains(row[outside])) {
+            !'.PRMDCXAQNSYyJ<>v^'.contains(row[outside])) {
           continue;
         }
         // Only build on a solid bed or the next section of wall below.

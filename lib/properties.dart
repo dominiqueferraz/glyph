@@ -17,6 +17,12 @@ extension MaterialProperties on HeatEngine {
       Load l => l.mass > HeatEngine.payloadLimit,
       _ => false,
     },
+    Property.loose => item is Body && item.solid && !attached(item),
+    Property.porous => item is Body && item.porous,
+    Property.absorbent => item is Body && item.absorbent,
+    Property.capillary => item is Body && item.capillary,
+    Property.saturated => item is Body && item.saturated,
+    Property.conductive => item is ThermalCell && item.conductive,
     Property.wet => moistureOf(item) > 0,
     Property.hot => switch (item) {
       ThermalCell cell => cell.inPlace && cell.heat > 0,
@@ -37,7 +43,7 @@ extension MaterialProperties on HeatEngine {
     Property.needsCeiling => item is Body && item.solid && item.hangs,
     Property.retainsLiquid => switch (item) {
       HeatSource source => !source.isLava,
-      Body b => b.solid && !b.hangs && b.poreCapacity == 0,
+      Body b => b.solid && !b.hangs && !b.porous,
       _ => false,
     },
     Property.supportsDeposits =>

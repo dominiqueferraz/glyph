@@ -221,26 +221,31 @@ class _ChamberState extends State<Chamber> {
       b.initialRow,
     );
     final tile = a.grid[b.initialRow][b.initialColumn];
+    final active = !widget.editing && a.visibleActivity(b) != 0 && phase < 1;
     if (materialColors.containsKey(tile)) {
       return object(
         cellCentre(view, b),
         view.cell,
         b,
-        CustomPaint(
-          painter: Specimen.cell(
-            a.grid,
-            b.initialColumn,
-            b.initialRow,
-            body: b,
-            connections: b.capillaryRate > 0 ? a.wickConnections(b) : null,
-            sample: animateMaterials ? sample : null,
-            phase: phase,
+        Container(
+          foregroundDecoration: active && widget.showTargets
+              ? matchGlow(b)
+              : null,
+          child: CustomPaint(
+            painter: Specimen.cell(
+              a.grid,
+              b.initialColumn,
+              b.initialRow,
+              body: b,
+              connections: b.capillary ? a.wickConnections(b) : null,
+              sample: animateMaterials ? sample : null,
+              phase: phase,
+            ),
           ),
         ),
       );
     }
     final sprite = material == Appearance.timber ? 'wood' : material.name;
-    final active = !widget.editing && a.visibleActivity(b) != 0 && phase < 1;
     Widget draw(Widget sprite) => material == Appearance.rope
         ? ropeCell(
             a.grid,

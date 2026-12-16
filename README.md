@@ -4,9 +4,9 @@ Pip of the Flame is a portrait puzzle game for iOS and Android. Pip, a small fla
 
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Home shows four groups in a two-by-two grid. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. Paused climbs and glyphs last for the session.
+Home shows five groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. Paused climbs and glyphs last for the session.
 
-**Collect 110 stars.** Escape from Kindling and Thin Glass for one star each. From First Light onwards the first escape reveals two bonus goals. Earn them together or on separate runs. Tap the stars at the upper right of the chamber to pause and review the goals, exits and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
+**Collect 140 stars.** Escape from Kindling and Thin Glass for one star each. From First Light onwards the first escape reveals two bonus goals. Earn them together or on separate runs. Tap the stars at the upper right of the chamber to pause and review the goals, exits and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
 
 To replay the tutorials from scratch, open **Settings → Reset levels** from Home or any room. Confirm to clear all stars, records, glyphs and paused climbs and return to the top of Home. **Glyph lines** and **Debug mode** keep their settings. If the inspector is open, close it to see the tutorial prompts.
 
@@ -25,6 +25,8 @@ The first **Push** (15), **Wait** (16), **Pull** (18), **Pick up** (20) and **Dr
 **Pick up** takes only a reach. Each scoop can collect up to a quarter measure. Pip can hold half a measure by volume and half a unit by mass. **Drop** releases the whole load wherever Pip is, at Pip’s current velocity. To carry it farther, put **Wait 1**, **Wait 2** or **Wait 3** before Drop. Each beat lasts 200 ms. Only the program waits. Room 23 opens six slots in two rows of three. See the [tested routes and changes to the plan](docs/04b-deepworks.md#replayed-routes).
 
 **29–38 The Wickworks** keeps six slots. In **29 The Plug**, a wet cork braid swells from the left bank. Pick up water to widen the gap. That same water can lift a pleated rush. In **34 Over the Crest**, follow the blue fibres of a lamp wick. Each square passes water to its neighbours, even uphill. In **37 The Narrow Landing**, watch the wick fall onto a ledge before the water arrives. Try the [trial questions](docs/08-trials.md#the-wickworks) or compare [tested routes](docs/04b-deepworks.md#2938--the-wickworks) through all 21 exits.
+
+**39–48 [The Kilns](docs/04d-kilns.md)** keeps six slots. In **39 First Draw**, watch the wet edge return to the flax after Pip takes a scoop. Water has to come from somewhere. In **44 Return Flame**, a resin knot burns long enough to supply several transfers. Watch which cell supplies the next one. In **48 The Dry Well**, try taking one transfer out of the strip.
 
 Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
 
@@ -90,7 +92,7 @@ bin/flutter test integration_test/thaw_test.dart --flavor Glyph -d <ios-device-i
 # Complete The Spillway and test the six-slot delivery in The Counterweight
 bin/flutter test integration_test/deepworks_test.dart --flavor Glyph -d <ios-device-id>
 
-# Open the braid, follow the wick, check its landing and complete The Conservatory
+# Play The Wickworks and The Kilns from Home, including both new materials
 bin/flutter test integration_test/wickworks_test.dart --flavor Glyph -d <ios-device-id>
 
 # Draw and revise a mark on a test simulator

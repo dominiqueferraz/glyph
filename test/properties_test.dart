@@ -120,6 +120,7 @@ void main() {
       program: const [Rule(Property.meltable, Spell.nearby)],
     );
     expect(run.attached(beam), isTrue);
+    expect(run.hasProperty(beam, Property.loose), isFalse);
     for (var i = 0; i < HeatEngine.beat; i++) {
       run.advance();
     }
@@ -128,6 +129,7 @@ void main() {
     expect(run.attached(beam), isFalse);
     run.advance();
     expect(beam.falling, isTrue);
+    expect(run.hasProperty(beam, Property.loose), isTrue);
   });
 
   test('a bank must reach the surface and have a stable footing', () {
@@ -156,8 +158,13 @@ void main() {
     expect(run.depositSupported(Deposit(1, 2)), isFalse);
   });
 
-  test('structural properties cannot be used as heat instructions', () {
+  test('physical properties cannot be used as heat instructions', () {
     for (final p in [
+      Property.porous,
+      Property.saturated,
+      Property.capillary,
+      Property.absorbent,
+      Property.conductive,
       Property.needsAttachment,
       Property.needsCeiling,
       Property.retainsLiquid,

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' as deep;
 import 'thaw_test.dart' as thaw;
+import 'kilns_test.dart' as kilns;
 import 'wickworks_test.dart' as wick;
 import 'widget_test.dart' show screen;
 
@@ -30,6 +31,8 @@ final programs = <Level, List<List<Inscription>>>{
     entry.key: [for (final route in entry.value) route.$3],
   for (final entry in {...deep.routes, ...wick.routes}.entries)
     entry.key: entry.value.keys.map(deep.marks).toList(),
+  for (final entry in kilns.routes.entries)
+    entry.key: [deep.marks(entry.value.$1), deep.marks(entry.value.$2)],
 };
 
 void main() {

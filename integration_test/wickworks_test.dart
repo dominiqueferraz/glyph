@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/chamber.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
@@ -53,13 +54,69 @@ void main() {
       (0, 1),
       7,
     ),
+    (
+      Level.firstDraw,
+      'Flax thread',
+      [
+        ['Pick up', 'Left'],
+        ['Drop'],
+      ],
+      (0, 1),
+      6.5,
+    ),
+    (
+      Level.pump,
+      null,
+      [
+        ['Pick up', 'Down left'],
+        ['Push', 'Right'],
+        ['Push', 'Right'],
+        ['Wait 3'],
+        ['Wait 3'],
+        ['Drop'],
+      ],
+      (1, 0),
+      43.5,
+    ),
+    (
+      Level.returnFlame,
+      'Resin knot',
+      [
+        ['Give', 'Flammable', 'Up right'],
+        ['Give', 'Flammable', 'Up right'],
+        ['Transfer', 'Flammable', 'Flammable', 'Right'],
+      ],
+      (1, 0),
+      4.5,
+    ),
+    (
+      Level.chimney,
+      null,
+      [
+        ['Give', 'Flammable', 'Down'],
+        ['Give', 'Flammable', 'Down'],
+        ['Transfer', 'Hot', 'Meltable', 'Ahead'],
+      ],
+      (0, -1),
+      6.5,
+    ),
+    (
+      Level.dryWell,
+      null,
+      [
+        ['Give', 'Flammable', 'Up'],
+        ['Give', 'Flammable', 'Up'],
+        ['Transfer', 'Hot', 'Meltable', 'Ahead'],
+        ['Pick up', 'Left'],
+        ['Drop'],
+      ],
+      (0, 1),
+      5.5,
+    ),
   ]) {
     testWidgets('Play ${level.title} from Home', (tester) async {
       final settings = GameSettings(lastLevel: level.name);
       await tester.pumpWidget(GlyphApp(settings: settings));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('The Wickworks'));
-      await tester.tap(find.text('The Wickworks'));
       await tester.pumpAndSettle();
       Future<void> tap(Finder target) async {
         await tester.ensureVisible(target.first);
@@ -81,16 +138,25 @@ void main() {
             .writeAsBytes(bytes, flush: true);
       }
 
+      await tap(find.text(LevelBook.group(level)));
+      if (level == Level.dryWell) await capture('kilnsBook');
       await tap(find.text(level.title));
       expect(find.text(levelNumber(level.index)), findsOneWidget);
       if (lesson != null) expect(find.text(lesson), findsOneWidget);
+      if (level == Level.firstDraw) await capture('flaxLesson');
       for (final (i, operation) in operations.indexed) {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
         await tap(find.text('Assemble'));
         await tap(find.text(operation.first));
-        if (operation.length == 3) await tap(find.text(operation[1]));
+        for (var j = 1; j < operation.length - 1; j++) {
+          await tap(find.text(operation[j]));
+        }
         if (operation.length > 1) {
-          await tap(find.bySemanticsLabel(operation.last));
+          await tap(
+            operation.last == 'Ahead'
+                ? find.text('Ahead')
+                : find.bySemanticsLabel(operation.last),
+          );
         }
         await tap(find.byTooltip('Confirm spell'));
       }
@@ -100,10 +166,11 @@ void main() {
       for (final (beat, name) in [
         (captureBeat, level.name),
         if (level == Level.narrowLanding) (4.5, 'landed'),
+        if (level == Level.dryWell) (53.0, 'dryWellWater'),
       ]) {
         for (
           var i = 0;
-          i < 250 && run.step < HeatEngine.beat * beat && run.outcome == null;
+          i < 1000 && run.step < HeatEngine.beat * beat && run.outcome == null;
           i++
         ) {
           await tester.pump(const Duration(milliseconds: 20));

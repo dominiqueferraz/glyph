@@ -97,9 +97,7 @@ extension Materials on HeatEngine {
           : b == fuel
           ? a
           : null;
-      if (other is Body &&
-          other.property == Property.flammable &&
-          other.inPlace) {
+      if (other is Body && hasProperty(other, Property.flammable)) {
         targets.add(other);
       }
     }
@@ -117,13 +115,10 @@ extension Materials on HeatEngine {
     return changes.values.fold<int>(0, (sum, n) => sum + n);
   }
 
-  bool _canWick(Body host, Body pool) =>
-      host.solid &&
-      host.poreCapacity > 0 &&
-      host.inPlace &&
-      host.poreCapacity > host.boundWater &&
-      pool.property == Property.liquid &&
-      pool.inPlace &&
+  bool _canAbsorb(Body host, Body pool) =>
+      host.absorbent &&
+      !host.saturated &&
+      hasProperty(pool, Property.liquid) &&
       !pool.boiled;
 
   // The drawing follows the same live contacts as the water transfer.
@@ -137,7 +132,7 @@ extension Materials on HeatEngine {
           ? a
           : null;
       if (neighbour is! Body ||
-          (neighbour.poreCapacity == 0 &&
+          (!neighbour.porous &&
               !neighbour.meltsToWater &&
               neighbour.property != Property.liquid)) {
         continue;
@@ -160,26 +155,18 @@ extension Materials on HeatEngine {
     if (!_hasFibres) return;
     final available = {
       for (final b in bodies)
-        if (b.capillaryRate > 0) b: b.boundWater,
+        if (b.capillary) b: b.boundWater,
     };
     final pending = <Body, double>{};
     for (final (a, b) in _contacts) {
-      if (a is! Body ||
-          b is! Body ||
-          !a.solid ||
-          !b.solid ||
-          a.poreCapacity == 0 ||
-          b.poreCapacity == 0) {
+      if (a is! Body || b is! Body || !a.porous || !b.porous) {
         continue;
       }
-      final both = a.capillaryRate > 0 && b.capillaryRate > 0;
-      final (
-        from,
-        to,
-      ) = b.capillaryRate > 0 && (!both || b.boundWater > a.boundWater)
+      final both = a.capillary && b.capillary;
+      final (from, to) = b.capillary && (!both || b.boundWater > a.boundWater)
           ? (b, a)
           : (a, b);
-      if (from.capillaryRate == 0) continue;
+      if (!from.capillary) continue;
       final room = to.poreCapacity - to.boundWater - (pending[to] ?? 0);
       final limit = both ? (from.boundWater - to.boundWater) / 2 : room;
       // Quantise at the same resolution as a water bed. Tiny tails
@@ -202,14 +189,17 @@ extension Materials on HeatEngine {
     if (reroute) _replan();
   }
 
-  void _wick() {
+  void _absorbFromPools() {
     for (final (a, b) in _contacts) {
       if (a is! Body || b is! Body) continue;
-      final (host, pool) = _canWick(a, b) ? (a, b) : (b, a);
-      if (!_canWick(host, pool)) continue;
+      final (host, pool) = _canAbsorb(a, b) ? (a, b) : (b, a);
+      if (!_canAbsorb(host, pool)) continue;
       final open = pool.passable, clear = host.passable;
       // Cap the rate in units of water, independent of the bed's width.
-      final volume = math.min(1 / 16, host.poreCapacity - host.boundWater);
+      final volume = math.min(
+        host.absorptionRate,
+        host.poreCapacity - host.boundWater,
+      );
       final draw = math.min(
         pool._unitsWithin(volume),
         pool.latentCapacity - pool.missing,

@@ -10,6 +10,8 @@ const materialColors = {
   'K': Color(0xffad542d),
   'Y': Color(0xffbd6739),
   'y': Color(0xffbd6739),
+  'X': Color(0xffebbb64),
+  'O': Color(0xffab5c34),
   'J': Color(0xffd3a358),
   'Z': Color(0xff374450),
 };
@@ -21,6 +23,8 @@ class Specimen extends CustomPainter {
     this.fill = 1,
     this.moisture = 0,
     this.heat = 0,
+    this.burning = false,
+    this.fuel = 1,
   });
   factory Specimen.cell(
     List<String> grid,
@@ -41,7 +45,7 @@ class Specimen extends CustomPainter {
         ? (water / body.poreCapacity).clamp(0.0, 1.0)
         : 0.0;
     int fibres = 0;
-    if (tile == 'J' && connections == null) {
+    if ((tile == 'J' || tile == 'X') && connections == null) {
       for (final (i, (dx, dy)) in const [
         (1, 0),
         (0, 1),
@@ -53,7 +57,7 @@ class Specimen extends CustomPainter {
             row < grid.length &&
             col >= 0 &&
             col < grid[row].length &&
-            'JYyAQWI_sMD'.contains(grid[row][col])) {
+            'JXYyAQWI_sMD'.contains(grid[row][col])) {
           fibres |= 1 << i;
         }
       }
@@ -74,12 +78,15 @@ class Specimen extends CustomPainter {
           : body.swelling > 0
           ? body.widthFor(water)
           : body.heightFor(water),
+      burning: body?.lit ?? false,
+      fuel: body?.fraction ?? 1,
       heat: body == null ? 0 : body.receivedAt(phase) / body.heatLimit,
     );
   }
   final int fibres;
   final String tile;
-  final double fill, moisture, heat;
+  final double fill, moisture, heat, fuel;
+  final bool burning;
   @override
   void paint(Canvas c, Size size) {
     c.save();
@@ -174,6 +181,48 @@ class Specimen extends CustomPainter {
         line(0, y - 1, 13, y - 1, amber, 8);
         dot(9, y, 2, paper);
       }
+    } else if (tile == 'X') {
+      // A tied sheaf. The waterline travels up each strand as the pores fill.
+      const dye = Color(0xff40cada);
+      final end = Color.lerp(base, dye, moisture)!;
+      for (int i = 0; i < 4; i++) {
+        if (fibres & (1 << i) == 0) continue;
+        c.save();
+        c.translate(50, 50);
+        c.rotate(i * math.pi / 2);
+        for (final y in [-6.0, 6.0]) {
+          line(20, y, 50, y, dark, 10);
+          line(20, y, 50, y, end, 5);
+        }
+        c.restore();
+      }
+      for (var i = -3; i <= 3; i++) {
+        final x = 50 + 12.0 * i;
+        final strand = Path()
+          ..moveTo(x, 8 + (i.abs() % 2) * 4)
+          ..quadraticBezierTo(100 - x, 50, x, 92 - (i.abs() % 2) * 3);
+        void fibre(Color colour, double width) => c.drawPath(
+          strand,
+          ink
+            ..style = PaintingStyle.stroke
+            ..color = colour
+            ..strokeWidth = width,
+        );
+        fibre(dark, 15);
+        fibre(i.isEven ? base : light, 9);
+        if (moisture > 0) {
+          c.save();
+          c.clipRect(Rect.fromLTRB(0, 100 * (1 - moisture), 100, 100));
+          fibre(i.isEven ? dye : teal, 9);
+          c.restore();
+        }
+      }
+      for (final sign in [-1, 1]) {
+        line(22, 50 + sign * 9, 78, 50 - sign * 9, dark, 13);
+        line(22, 50 + sign * 9, 78, 50 - sign * 9, const Color(0xffca6c36), 7);
+      }
+      dot(50, 50, 9, dark);
+      dot(49, 49, 5, light);
     } else if (tile == 'J') {
       // Keep the spool concentric as contacts change. Only the fine
       // strands between the rim and the cell edge point at neighbours.
@@ -294,6 +343,51 @@ class Specimen extends CustomPainter {
           ..close(),
       );
       switch (tile) {
+        case 'O':
+          // A translucent resin bead in the end grain of a fitted joint.
+          for (final radius in [42.0, 34.0]) {
+            c.drawOval(
+              Rect.fromCenter(
+                center: const Offset(49, 51),
+                width: radius * 2,
+                height: radius * 1.9,
+              ),
+              ink
+                ..color = dark
+                ..strokeWidth = 3
+                ..style = PaintingStyle.stroke,
+            );
+          }
+          for (final x in [10.0, 90.0]) {
+            line(x, 12, 50 + (x - 50) * .5, 32, dark, 4);
+            line(x, 88, 50 + (x - 50) * .5, 68, dark, 4);
+          }
+          final bead = Path()
+            ..moveTo(51, 15)
+            ..cubicTo(44, 34, 19, 43, 25, 65)
+            ..cubicTo(31, 91, 73, 86, 76, 61)
+            ..cubicTo(78, 45, 61, 39, 51, 15)
+            ..close();
+          c.drawPath(
+            bead,
+            ink
+              ..strokeWidth = 8
+              ..color = dark,
+          );
+          c.drawPath(
+            bead,
+            ink
+              ..style = PaintingStyle.fill
+              ..shader = ui.Gradient.radial(
+                const Offset(39, 50),
+                42,
+                [const Color(0xffffe587), amber, const Color(0xffba391d)],
+                const [0.0, .5, 1.0],
+              ),
+          );
+          ink.shader = null;
+          dot(41, 49, 6, paper);
+          dot(37, 59, 2.5, paper);
         case 'N':
           line(12, 20, 28, 9, light, 5);
           line(28, 9, 81, 9, light, 5);
@@ -357,12 +451,39 @@ class Specimen extends CustomPainter {
           }
       }
     }
+    if (burning) {
+      // The flame follows the remaining fuel throughout the burn.
+      c.save();
+      c.translate(50, 92);
+      c.scale(.55 + .45 * fuel);
+      final flame = Path()
+        ..moveTo(-5, -90)
+        ..cubicTo(5, -63, -38, -50, -31, -24)
+        ..cubicTo(-21, 12, 21, 5, 30, -19)
+        ..quadraticBezierTo(39, -39, 19, -59)
+        ..quadraticBezierTo(19, -49, 10, -44)
+        ..quadraticBezierTo(19, -68, -5, -90)
+        ..close();
+      c.drawPath(
+        flame,
+        ink
+          ..style = PaintingStyle.fill
+          ..color = const Color(0xffe3531b),
+      );
+      c.scale(.74, .76);
+      c.drawPath(flame, ink..color = amber);
+      c.scale(.63, .62);
+      c.drawPath(flame, ink..color = paper);
+      c.restore();
+    }
     c.restore();
   }
 
   @override
   bool shouldRepaint(Specimen old) =>
       tile != old.tile ||
+      burning != old.burning ||
+      fuel != old.fuel ||
       fibres != old.fibres ||
       heat != old.heat ||
       fill != old.fill ||

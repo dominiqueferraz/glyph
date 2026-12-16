@@ -57,11 +57,22 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 
 | Property | Where it applies | What the engine checks |
 |---|---|---|
-| Needs attachment | Socketed solids, rope and fixed thermal stores | A chain of fitted joints leads to rock or the boundary. Iron and copper need a direct rock face. Moss and wick rest on a surface. |
+| Loose | Unattached solids | A joint no longer holds the solid. It can still be Heavy if it exceeds Pip’s carrying limit. |
+| Porous | Any solid with pore space, including flammable moss | Capacity is positive. A wet film alone adds no pores. |
+| Wet | Moist air, surface films, free and retained water | The current moisture is positive. |
+| Saturated | Porous solids | Retained water fills the pores. Removing water clears this state immediately. |
+| Absorbent | Porous material able to draw from pools | The material is in place and its absorption rate is positive. Full pores pause uptake. |
+| Capillary | Porous solids with connected fibres | A positive capillary rate lets retained water pass to adjacent pores. |
+| Conductive | Thermal cells in place | An ordinary shared edge uses the larger conductivity. Ordinary cells use 1, iron 2 and copper 4. Water touching ice follows the phase rule below. |
+| Needs attachment | Socketed solids, rope and fixed thermal stores | A chain of fitted joints leads to rock or the boundary. Iron and copper need a direct rock face. Resin fits into a socket. Moss, wick and flax rest on a surface. |
 | Needs ceiling | Intact rope | A chain of adjoining rope cells reaches an overhead anchor. A side wall or diagonal contact cannot hold a strand. |
 | Retains liquid | Solid timber, panes, ice and fixed iron | A closed side can form the end of a pool. Rope and low porous moss leave an opening. Stone and the outer boundary also close a side. |
 | Spillable | Lava, water, liquid condensate and mobile molten glass | A reservoir needs a bed and both ends closed up to its surface. Mobile drops and runoff use their own motion checks. |
 | Supports deposits | Intact ice and glass, iron and the top of a lava column | Ash and drained glass land on the first supporting face, including stone. A deposit occupies the open cell immediately above it. |
+
+**From a pool to a solid.** Each beat, each shared edge draws at most the solid’s absorption rate, the available water and the remaining pore space. Current porous materials default to 1/16 measure per edge. Zero disables that draw. Dropped water can still fill open pores directly. A glyph picking up retained water frees space for the next beat.
+
+**Between solids.** Before the pool draw, a capillary solid passes stored water across each shared edge up to its own rate. Two capillary neighbours exchange up to half the difference in their stored water. Each donor spends only water present at the start of this step. A lamp wick passes up to 1/32 measure per edge. Moss stores water and draws from pools without passing it along.
 
 When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. It acquires Spillable and Liquid while water remains. The old support releases its ash on that step. A dry bed retains no free water. A film can still make a rigid surface Wet.
 
@@ -115,6 +126,8 @@ Store quantities on each instance. A material definition supplies the initial co
 |---|---|---|
 | Timber | Fuel, bound moisture, temperature, strength | Damp fuel dries, ignites, chars, loses support and becomes ash. |
 | Moss | Pore volume, retained water, fuel | Removing water makes the same porous surface dry and easier to ignite. |
+| Flax | Pore volume, absorption rate, capillary rate, fuel | A scoop frees pore space. A pool in contact can refill it until the pool runs dry. |
+| Resin | Ignition heat, fuel, remaining batches | The knot heats a neighbour over several beats. A transfer can cool that neighbour enough to keep it intact. |
 | Pool | Liquid mass, energy, occupied volume | Warm water boils, loses liquid mass and leaves vapour. |
 | Glass | Thermal energy, strength, viscosity | A brittle solid softens, loses support and falls as a viscous liquid. |
 | Geothermal seam | Stored energy, accessible face, conductivity | A hot source cools as Pip draws from it. A vent exposes a face of the same reservoir. |

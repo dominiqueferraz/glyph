@@ -18,6 +18,8 @@ String nameOf(Attempt run, Object item) => switch (item) {
     Appearance.water when run.level == Level.siphon =>
       '${const ['Left', 'Middle', 'Right'][run.waters.indexOf(item)]} water',
     Appearance.braid => 'Cork braid ($column, $row)',
+    Appearance.flax => 'Flax thread ($column, $row)',
+    Appearance.resin => 'Resin knot ($column, $row)',
     Appearance.wick => 'Lamp wick ($column, $row)',
     Appearance.water => 'Water ($column, $row)',
     Appearance.ice => 'Ice ($column, $row)',
@@ -69,6 +71,14 @@ String _change(int value) {
 String _cell(num x, num y) => '(${x.floor()}, ${y.floor()})';
 String _percent(double value) => '${amount(value * 100)}%';
 
+// Keep small water measures legible even below one percent of a cell.
+String _volume(double value) {
+  if (value == 0) return '0';
+  if (value >= 1) return '${amount(value)} cell';
+  final parts = (1 / value).round();
+  return 1 / parts == value ? '1/$parts cell' : _percent(value);
+}
+
 Readings _motion(double vx, double vy) => {
   'Horizontal': '${(vx * 100).round()}%/s',
   'Vertical': '${(vy * 100).round()}%/s',
@@ -85,7 +95,12 @@ Object? trackedItem(Object? selection) => switch (selection) {
 Inspection inspectItem(Attempt run, Object item) {
   String stateOf(Object subject, String state) => [
     state,
-    for (final property in [Property.wet, Property.hot, Property.spillable])
+    for (final property in [
+      Property.wet,
+      Property.saturated,
+      Property.hot,
+      Property.spillable,
+    ])
       if (run.hasProperty(subject, property)) property.label,
   ].join(' · ');
 
@@ -177,6 +192,7 @@ Inspection inspectItem(Attempt run, Object item) {
           'Source': {
             'Cell': _cell(source.column, source.row),
             'Initial heat': _heat(source.initialHeat),
+            if (source.conductive) 'Conductivity': '${source.conductivity}×',
           },
           ...exchange(source),
         },
@@ -208,9 +224,11 @@ Inspection inspectItem(Attempt run, Object item) {
       }
       final water = body.property == Property.liquid;
       final fuel = body.property == Property.flammable;
-      final drying = body.poreCapacity > 0 && body.boundWater > 0;
+      final loose = run.hasProperty(body, Property.loose);
+      final porous = run.hasProperty(body, Property.porous);
+      final drying = porous && body.boundWater > 0;
       final state = [
-        if (body.solid && !body.hangs && !run.attached(body)) 'Loose',
+        if (loose && !body.hangs) Property.loose.label,
         if (body.divisible) 'Divisible',
         if (run.hasProperty(body, Property.heavy)) 'Heavy',
         if (body.falling) 'Falling',
@@ -225,12 +243,11 @@ Inspection inspectItem(Attempt run, Object item) {
           else
             'Flammable',
           if (run.hasProperty(body, Property.needsCeiling))
-            run.attached(body) ? 'Hanging' : 'Loose',
-        ] else if (body.poreCapacity > 0)
-          'Porous'
-        else if (body.property == Property.meltable) ...[
+            loose ? Property.loose.label : 'Hanging',
+        ] else if (body.property == Property.meltable) ...[
           if (body.full) 'Melted' else 'Meltable',
         ],
+        if (porous) Property.porous.label,
       ].join(' · ');
       final received =
           '${_heat(body.received - body.returned)}/${_heat(body.heatLimit - body.missing)}';
@@ -240,17 +257,19 @@ Inspection inspectItem(Attempt run, Object item) {
           if (body.property == Property.loose) ...{
             'Mass': body.mass.toStringAsFixed(2),
             'Volume': body.bulk.toStringAsFixed(2),
-          } else if (body.property == Property.porous) ...{
+          } else if (porous) ...{
             'Pores': _percent(body.boundWater / body.poreCapacity),
-            if (body.swelling > 0)
+            if (fuel)
+              if (drying)
+                'Heat to dry': _heat(body.dryingCost)
+              else
+                'Heat in': received
+            else if (body.swelling > 0)
               'Side gap': _percent(1 - body.faceWidth)
-            else if (body.capillaryRate > 0)
+            else if (body.capillary)
               'Flow': 'Along fibres'
             else
               'Passable': body.passable ? 'Yes' : 'No',
-          } else if (drying) ...{
-            'Pores': _percent(body.boundWater / body.poreCapacity),
-            'Heat to dry': _heat(body.dryingCost),
           } else ...{
             'Heat in': received,
             if (water)
@@ -263,10 +282,20 @@ Inspection inspectItem(Attempt run, Object item) {
           'Glyph net': _change(run.glyphDelta(body)),
         },
         () => {
+          if (porous)
+            'Water': {
+              'Pore capacity': _volume(body.poreCapacity),
+              'Pool uptake per beat': body.absorbent
+                  ? _volume(body.absorptionRate)
+                  : 'None',
+              'Fibre flow per beat': body.capillary
+                  ? _volume(body.capillaryRate)
+                  : 'None',
+            },
           'Material': {
             'Cell': _cell(body.column, body.row),
             if (body.solid)
-              'Attachment': run.attached(body) ? 'Fixed' : 'Loose',
+              'Attachment': loose ? Property.loose.label : 'Fixed',
             if (fuel) ...{
               'State': !body.solid
                   ? 'Spent'
@@ -279,6 +308,7 @@ Inspection inspectItem(Attempt run, Object item) {
             if (drying) 'Heat in': received,
             if (water) 'Stored in bed': _heat(body.bedHeat),
             if (!water && !fuel) 'State': body.full ? 'Melted' : 'Solid',
+            if (body.conductive) 'Conductivity': '${body.conductivity}×',
             'Usable heat': _heat(body.heat),
           },
           ...exchange(body),
