@@ -107,7 +107,7 @@ These diagrams spell the outlines out in words for legibility. On the phone, eac
 | Situation | Separate marks | Joined pair |
 |---|---|---|
 | Only a vent is near | Pip charges and can carry heat away. | The pair skips because no recipient matches. |
-| Only a liquid is near | Pip can spend its own heat, down to extinction. | The pair skips because no donor matches. |
+| Only a liquid is near | Flame Pip can spend its own heat, down to extinction. | The pair skips because no donor matches. |
 | Both stay near for one second, Pip starts half full, draw first | Five draws and five gives. The pool receives 20 and Pip’s heat stays level. | Five pulses pass 20 directly. Pip's core is unchanged by the spell. |
 | The vent moves out of range | Stored energy is still available for the next instruction. | The active channel breaks. Any undelivered heat stays at the source. |
 | Pip's core is already full | Drawing skips. Giving may create room for the next draw. | The channel still works because it needs no storage. |
@@ -117,7 +117,7 @@ The one-second comparison assumes uninterrupted full pulses, a sufficiently larg
 ### Rules for joining
 
 - A pair takes one quantity from one endpoint and gives **that same quantity** to another. A valley and a wave for heat can join. Two waves cannot. A heat mark cannot directly join a water-mass mark.
-- Each end has its own target description. A nearby hot donor and an obstructing liquid recipient can share one instruction. Each must match independently and be distinct. The [matching rules](02-glyphs.md#match-a-rule) choose a compatible pair together.
+- Each end has its own target description. A nearby hot donor and an obstructing liquid recipient can share one instruction. Each must match independently and be distinct. The [matching rules](02-glyphs.md#match-a-heat-rule) choose a compatible pair together.
 - Join only two endpoints initially. One donor may share its fixed budget across a qualified group. Two donors never multiply a pulse's rate.
 - Unjoining creates two ordinary cells, donor first. If there is no free cell, let the player choose which half to keep or cancel. Preserve both parts while editing.
 - Pause before changing a join. Preview what would be given, who would pay and which objects would qualify. Empty previews are valid for later rooms along the route.
@@ -130,7 +130,7 @@ Each pass runs left to right. Each successful mark lights up in the [compact pho
 
 Draw a horizontal wave above a triangle on the left and a drop on the right for **Transfer · Hot → Liquid**. Draw a vertical wave inside a diamond for **Give · Meltable**. Pip pays for the glass.
 
-Try an arch or a circle on each mark. The arch selects the next obstruction. The circle shares the pulse across matching neighbours. With Ahead, Transfer needs both ends within three cells of Pip. Nearby keeps both in Pip’s 3×3. An arrow checks the next three cells from Pip in order, source before target. The lava is in range at the pool. At the glass it is too far away, so Pip supplies the heat.
+Try an arch or a circle on each mark. The arch selects the next obstruction. The circle shares the pulse across matching neighbours. With Ahead, Transfer needs both ends within three cells of Pip. Nearby keeps both in Pip’s 3×3. An arrow checks the next three cells from Pip in order, source before target. Ahead reaches the lava on the approach. Nearby reaches it at the pool. At the glass it is too far away, so Pip supplies the heat.
 
 ### Later study · The Siphon as three marks
 

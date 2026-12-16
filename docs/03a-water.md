@@ -68,7 +68,7 @@ Neither the exit progress nor an elapsed refill timer belongs in these calculati
 
 Give contact water its own mass and energy. It is involuntary exposure, separate from intentional cargo. Include adherent water in moving mass while attached. A full cargo hold does not prevent a droplet from wetting Pip. A drop can cool Pip without making Pip eligible to release a carried load.
 
-No flat damage per particle. No automatic penalty for standing inside an illustrated plume. Cooler water may extinguish Pip by drawing the last heat out of the core. A warm plume can also be useful.
+No flat damage per particle. No automatic penalty for standing inside an illustrated plume. Cooler water may extinguish Flame Pip by drawing the last heat out of the core. A warm plume can also be useful.
 
 ## A small physical model
 

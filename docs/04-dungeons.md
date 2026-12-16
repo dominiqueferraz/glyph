@@ -6,7 +6,9 @@
 
 ## How to read the rooms
 
-The grids show the [authored cavern layouts](../concepts/walls/walls.mjs) and their variants from top to bottom. Each character is one cell. Rock is #, air is a dot, P is Pip, B is timber, V is an exposed vent, L is lava, W is water and G is glass. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward the symbols ^, v, < and > mark individual outward openings. The other room descriptions specify changes to these foundations or new layouts to author later.
+Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Pip is `P`, timber is `B`, an exposed vent is `V`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
+
+In [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Pip in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Pip can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads.
 
 **Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that each intended source is in range when the glyph fires.
 

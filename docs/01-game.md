@@ -42,7 +42,7 @@ A glyph describes a transfer between matching properties. A cell address, a mate
 ## A run
 
 1. **Look.** The world waits. The exit, Pip, obvious obstacles and initial heading are visible. In debug mode, inspect a material to see its current properties.
-2. **Prepare.** Choose or edit a short sequence. Pip tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. An empty program on a blocked route opens the edit prompt after one second.
+2. **Prepare.** Choose or edit a short sequence. Pip tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. In the opening heat puzzles, an empty program on a blocked route opens the edit prompt after one second. In Frost rooms, Pip can still swim and cool water on contact.
 3. **Release.** Check the first barrier. If it can open, the room begins advancing. Pip tries to escape from the first instant, even while casting. The player may watch at normal or reduced speed.
 4. **Intervene through rules.** Opening a slot pauses the room. Cancel to keep the current attempt or confirm a change to restart it. Retry keeps the glyphs. Applying an edit mid-run is a later proposal.
 5. **Understand the outcome.** Preserve the final state. Offer a short factual explanation and the last causal event. Retry with the current sequence, inspect the attempt, or continue after an escape.
@@ -59,6 +59,7 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 | Situation | Player sees | Recovery |
 |---|---|---|
 | Flame Pip would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
+| Ice catches Frost Pip | The crystal ring grows and the ice reaches Pip. “Pip froze in place. Open the route sooner.” | Aim Take away from Pip or open a passage sooner. Wait lets contact cooling continue. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
 | No route can open or the room stops changing | Pip stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
@@ -75,7 +76,7 @@ The important difference between these runs is the amount of water Pip met and t
 
 ## Playing as Frost
 
-In [The Frozen Coast](04f-frozen-coast.md), Pip swims through liquid and can start and finish with no heat. After five beats in the same water square the ice starts growing under Pip. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
+In [The Frozen Coast](04f-frozen-coast.md), Pip swims through liquid and can start and finish with no heat. On the sixth consecutive beat in one water square, Pip starts drawing heat from it. Warm water cools first. Cold water starts freezing under Pip. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
 
 ## Why replay a solved room?
 

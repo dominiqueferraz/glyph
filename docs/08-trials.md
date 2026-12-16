@@ -159,8 +159,10 @@ See the [Kilns replays](04d-kilns.md) after trying the rooms.
 
 ## The Frozen Coast
 
+- **Contact.** Start First Rime with an empty strip. Watch the crystal ring and the ice under Pip. Pause, resume and compare with Wait. Can you make Pip leave the square before the ice catches up?
 - **51–53 · Beneath the Ice.** In First Rime, aim Ahead to follow the upper bend, then right to cut through. Can Pip swim into the outer ice above the exit? In A Cold Spark, can Pip pass the shelf without melting it? How long can the two granite blocks rest on half-height ice?
 - **54–56 · The Frozen Wreck.** After the timber burns, can Pip cross the opening instead of climbing over the hull? Try leaving the granite to sink, then push it. Change the wait by one beat.
 - **57–60 · The Volcanic Shelf.** Can you change exits by aiming only the first Take elsewhere? Watch the warm channel in 58. Can the lava pay the full cost of an escape in 59? Compare both exits in Breakwater. Can you cut underneath the central tongue and see it rise?
+- **Readability.** Compare an exit in each setting. Can you tell which ice you can melt, which direction leads out and when a piece is loose? Check the sky in The Siphon and the ice in First Rime for gaps along both curved dividers.
 
 See the [Frozen Coast replays](04f-frozen-coast.md#playtest-key) after trying the rooms.

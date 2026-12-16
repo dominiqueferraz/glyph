@@ -16,15 +16,16 @@ The quantities below are proposed game units for the first trials. They preserve
 | Planning clearance | 0.03 cell on each side | Seek gaps at least 0.56 cell wide. Physical contact still uses the actual core. |
 | Empty mass | 1 mass unit | Added cargo increases inertia. |
 | Cargo limit | 0.5 mass unit | Partial loads are possible. Full cargo stops further pickup. |
-| Core capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
+| Flame capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
 | Flame recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
+| Frost capacity | 8 heat, starting at 0 | No passive recovery. A full core stops Take. Contact cooling continues and releases excess heat to the surroundings. |
 | Propulsion limit | 2.25 force units | Empty Pip can change velocity by up to 2.25 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
 | Casting reach | Ahead follows the route. Every arrow starts at Pip. Give and Take reach the first neighbour. Transfer needs a source followed by a target in the next three cells along the arrow. | Empty cells and walls count. Pip senses through walls. Ahead checks each end independently within one step for Give and Take or three for Transfer. Nearby keeps all endpoints in Pip’s 3×3. |
 | Transfer rate | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
 
-Core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
+For Flame Pip, core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Pip's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Pip. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
 
 Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends a Flame attempt before the next step can restore heat. Frost starts at zero and holds eight. Neither limit ends the run. Lingering in water exchanges heat with that square and can trap Pip. There is no automatic drain in still air. A repeated physical state and schedule can end a run. Ice catching Frost Pip also ends a run. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Pip. Record losses separately from intentional transfers. Giving away the last unit is possible.
 
@@ -47,7 +48,7 @@ Pip’s sprite and inspection target share a centre. When crossing a pool the fl
 
 **Gravity is the default for every material.** Each step lasts 1/120 second. In air a loose cell accelerates downward at 4 cells/s² up to 3 cells/s. A wall beside a loose item cannot hold it up. A visible socket or overhead rope connection can support an intact joint. A bed, another body or Pip can stop a fall by contact. Once that support moves away the fall resumes. The same calculation runs during Wait and the exit animation.
 
-A submerged block displaces water in proportion to its immersed volume. Buoyancy opposes gravity, and drag damps the motion. Cork floats partly submerged and granite sinks. Water in pores adds weight. Water and lava fall when their bed disappears. Liquid drops, slag, ash and condensate share the downward acceleration, with different speed limits for drag. Hot vapour and smoke still rise.
+A submerged block displaces water in proportion to its immersed volume. Buoyancy opposes gravity, and drag damps the motion. Cork floats partly submerged and granite sinks. A solid ice square stays attached while it has a chain of shared faces to the glacier or a fixed support. Cutting the last link lets it rise through water or fall in air. A partial shelf stays in its [water bed](03a-water.md#swimming-under-the-ice). Water in pores adds weight. Water and lava fall when their bed disappears. Liquid drops, slag, ash and condensate share the downward acceleration, with different speed limits for drag. Hot vapour and smoke still rise.
 
 Pip’s flame supports its own mass. Carried weight uses some of the available thrust. A falling portion brings downward momentum aboard, and releasing it lets Pip accelerate more freely. The released load keeps both velocity components. An upward impulse can lift it before gravity brings it down again.
 
@@ -64,7 +65,7 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 | Absorbent | Porous material able to draw from pools | The material is in place and its absorption rate is positive. Full pores pause uptake. |
 | Capillary | Porous solids with connected fibres | A positive capillary rate lets retained water pass to adjacent pores. |
 | Conductive | Thermal cells in place | An ordinary shared edge uses the larger conductivity. Ordinary cells use 1, iron 2 and copper 4. Water touching ice follows the phase rule below. |
-| Needs attachment | Socketed solids, rope and fixed thermal stores | A chain of fitted joints leads to rock or the boundary. Iron and copper need a direct rock face. Resin fits into a socket. Moss, wick and flax rest on a surface. |
+| Needs attachment | Socketed solids, rope and fixed thermal stores | A chain of fitted joints leads to rock or the boundary. Iron and copper need a rock face or a mounting on a side or bottom boundary. The iron in The Last Degree sits on the left boundary. Resin fits into a socket. Moss, wick and flax rest on a surface. |
 | Needs ceiling | Intact rope | A chain of adjoining rope cells reaches an overhead anchor. A side wall or diagonal contact cannot hold a strand. |
 | Retains liquid | Solid timber, panes, ice and fixed iron | A closed side can form the end of a pool. Rope and low porous moss leave an opening. Stone and the outer boundary also close a side. |
 | Spillable | Lava, water, liquid condensate and mobile molten glass | A reservoir needs a bed and both ends closed up to its surface. Mobile drops and runoff use their own motion checks. |
@@ -94,9 +95,9 @@ A flat pool needs a bed and two closed ends. The [submerged rooms](03a-water.md#
 
 An unbroken run of timber carries support back to an anchor. Lit wood stays connected until its last fuel burns away. Losing a link can drop a whole unsupported section. Heat and fire still spread one contact at a time. A distant beam can stay cool.
 
-Each cell keeps its identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is within the glyph’s range. Iron remains fixed. The current model moves lava vertically in whole cell volumes and keeps separate columns independent.
+Each cell keeps its identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is within the glyph’s range. Iron remains fixed. Lava columns can fall independently. They share heat while their faces touch.
 
-Rock must connect to the surrounding cave. A socket in the ceiling grips the top of each anchored rope. Smaller stone tabs overlap the supported edges of panes and other rigid cells. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, it falls until something catches it. Pip can move out from underneath it. The piece keeps its mass and heat as it falls. At its new position it can block a path and exchange heat with new neighbours.
+Rock must connect to the surrounding cave. A socket in the ceiling grips the top of each anchored rope. Smaller stone tabs overlap the supported edges of panes and other rigid cells. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, gravity and buoyancy determine its motion. Pip can move out from underneath it. The piece keeps its mass and heat as it moves. At its new position it can block a path and exchange heat with new neighbours.
 
 In Three Chimneys two ribs of rock descend from the roof. The left rib anchors the rope and both ribs hold the glass. Each shaft leads to its own opening at the top. Fire can travel from the rope to the timber without releasing the glass. Pip starts in the right chimney. The iron at the lower end of the right rib is within reach on the approach to the ice. Thawing the ice connects the three chimneys across a shallow bed. The left fuse only comes within reach after Pip crosses that bed.
 
@@ -110,7 +111,7 @@ The [navigator](../lib/navigation.dart) searches for a route to the exit using t
 4. If no potential route exists, continue seeking the closest reachable approach to the exit. Treat this situation at room start as an authoring error.
 5. Keep the intent distinct from the velocity. Pip's eyes face the next bend, its trail follows actual movement. Preview the next bend and the obstruction on inspection.
 
-For a liquid sill, a continuous strip of air above the surface must lead through the entire low passage. Never choose a path that squeezes Pip through diagonal corners. Check clearance across cell boundaries, including the actual corners of a bend.
+Flame Pip needs a continuous gap above a liquid sill. Frost Pip can swim through water. Measure the gap from the top of any submerged ice shelf and allow at least 0.56 cell for horizontal travel. Even a thin shelf blocks passage through its base. Never choose a path that squeezes Pip through diagonal corners. Check clearance across cell boundaries, including the actual corners of a bend.
 
 ### Steering and collision
 
@@ -172,7 +173,7 @@ These are reference fixtures. Fully mixed pools warm throughout before boiling. 
 
 Give to Meltable spends Pip’s own heat. At 32 heat a pane detaches with 40% of its mass molten. It falls under gravity. Contact transfers downward momentum according to the mass ratio. The coating returns up to 3 heat per second to Pip from the heat stored above the softening threshold. The remaining heat continues to melt the interior. On every step the core's thrust accelerates both Pip and the remaining coating. Gravity pulls the coating towards its falling speed. Drained mass stops weighing on Pip immediately. Pip slows, turns and rises again as runoff settles on the next support.
 
-**Build 3** delivers the [complete water cycle](03a-water.md) in a small room. Resolve connected water levels, local vapour transport, condensation, pooling on surfaces, falling droplets and heat exchange with Pip together. Pip avoids bulk liquid and seeks a dry gap. A returning pool can wet Pip or close the way. Water and the heat it carries remain accounted for throughout.
+**Build 3** delivers the [complete water cycle](03a-water.md) in a small room. Resolve connected water levels, local vapour transport, condensation, pooling on surfaces, falling droplets and heat exchange with Pip together. Flame Pip avoids bulk liquid and seeks a dry gap. A returning pool can wet Pip or close the way. Water and the heat it carries remain accounted for throughout.
 
 **Build 4** reuses that cycle in the U-bend. Water can refill behind Pip and cool runoff can consume the reserve needed at the exit. A sloping lip guides molten glass into a catch pocket beside the passage. Track the mass there.
 
@@ -190,10 +191,10 @@ Released glass carries its heat and falls under gravity. Show its softening and 
 |---|---:|---|
 | Motion and contacts | 120 steps/s | Continuous bodies, collisions and forces |
 | Burning | Every 6 motion steps, 20/s | Advance lit timber and release ash and smoke |
-| Heat and glyph decision | Every 24 motion steps, 5/s | Wick and drain, conduct heat, warm condensate, then resume the program if due |
+| Heat and glyph decision | Every 24 motion steps, 5/s | Wick and drain, conduct heat, mix lava, warm condensate, run the program if due, then resolve Frost contact |
 | Presentation | Each display frame | Interpolate poses, trails, light and sound from confirmed events |
 
-The [engine](../lib/engine.dart) starts at step zero. Move Pip, particles and fluids each step, then credit recovery up to capacity. Resolve any burn due and replan if the way opened. The first glyph decision is at step 24, 200 ms after release. Heat exchanged along shared edges and heat spent drying condensate are already reflected when that scan begins. After the step, test extinction, then escape, then whether the room has stalled or repeated.
+The [engine](../lib/engine.dart) starts at step zero. Move Pip, particles and fluids each step, then credit Flame Pip’s recovery up to capacity. Resolve any burn due and replan if the way opened. The first glyph decision is at step 24, 200 ms after release. Heat exchanged along shared edges and heat spent drying condensate are already reflected when that scan begins. After the glyphs, resolve Frost Pip’s contact with the water even during Wait. Check Flame extinction, then escape, then whether the room has stalled or repeated.
 
 Each heat glyph can move up to 4 heat per pass. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
 
