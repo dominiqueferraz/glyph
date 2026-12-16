@@ -56,7 +56,7 @@ class Chamber extends StatefulWidget {
   final Widget? stars;
 
   static Rect starBounds(Size size, Level level, double safeRight) {
-    final width = level.starCount == 1 ? 48.0 : 82.0;
+    final width = level.starCount == 1 ? 48.0 : 19.0 + 21 * level.starCount;
     return Rect.fromLTWH(size.width - safeRight - 6 - width, 0, width, 48);
   }
 

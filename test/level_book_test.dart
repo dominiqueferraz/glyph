@@ -35,7 +35,8 @@ void main() {
     );
     expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
     expect(find.text('0 / 8'), findsOneWidget);
-    expect(find.text('0 / 30'), findsNWidgets(3));
+    expect(find.text('0 / 30'), findsNWidgets(2));
+    expect(find.text('0 / 38'), findsOneWidget);
     expect(find.text('0 / 42'), findsOneWidget);
     expect(find.byType(ExpansionTile), findsNothing);
     for (final (heading, first, last) in [
@@ -43,7 +44,7 @@ void main() {
       ('The Thaw', Level.frozenSill, Level.threeChimneys),
       ('The Deepworks', Level.corkLift, Level.cathedral),
       ('The Wickworks', Level.plug, Level.conservatory),
-      ('The Kilns', Level.firstDraw, Level.dryWell),
+      ('The Kilns', Level.firstDraw, Level.rekindling),
     ]) {
       await tester.ensureVisible(find.text(heading));
       await tester.pumpAndSettle();

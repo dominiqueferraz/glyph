@@ -84,7 +84,8 @@ void main() {
     await tester.pumpAndSettle();
     await capture('home');
     expect(find.text('3 / 8'), findsOneWidget);
-    expect(find.text('0 / 30'), findsNWidgets(3));
+    expect(find.text('0 / 30'), findsNWidgets(2));
+    expect(find.text('0 / 38'), findsOneWidget);
     await tap(find.text('Tutorials'));
     expect(find.text('3 / 8'), findsOneWidget);
     await capture('tutorials');

@@ -19,7 +19,7 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | The Thaw | 05–14 The Frozen Sill through Three Chimneys | Can one change of property open a different route? |
 | [The Deepworks](04b-deepworks.md) | 15–28 The Cork Lift through The Cathedral | How do weight, release time and recoil affect which exit Pip reaches? |
 | [The Wickworks](04b-deepworks.md#2938--the-wickworks) | 29–38 The Plug through The Conservatory | Which path opens when water leaves one material and reaches another? |
-| [The Kilns](04d-kilns.md) | 39–48 First Draw through The Dry Well | How does one cast change what the next cast finds? |
+| [The Kilns](04d-kilns.md) | 39–50 First Draw through Rekindling | How does one cast change what the next cast finds? |
 | 2 | 05 Last Spark | Can order alone decide survival? |
 | 3 | 06 The Returning Pool, 07 Rain Shadow | Can someone read a temporary opening and its cost? |
 | 4 | 08 The Siphon revisited | Can a single program handle separated problems? |

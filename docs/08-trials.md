@@ -152,5 +152,7 @@ See the [Wickworks replays](04b-deepworks.md#2938--the-wickworks) after trying t
 - **44–45** Compare a short wait with a longer one. Which piece of wood needs to survive to heat the glass?
 - **46–47** Try a different direction. Can Pip leave through the lower opening in The Fork with the upper beam intact?
 - **48** Try adding a second transfer. Where did the heat go? Remove it and watch what catches.
+- **49** Which two obstacles can the same heat glyph melt? Try escaping with fewer glyphs, then with fewer scoops.
+- **50** Follow the two timbers. What happens if you burn the first? Can you open the summit with the upper knot intact?
 
 See the [Kilns replays](04d-kilns.md) after trying the rooms.

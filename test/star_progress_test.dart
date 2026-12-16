@@ -36,6 +36,24 @@ class _Store extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
+  test(
+    'the fourth star survives reload and a different escape only in the finale',
+    () {
+      for (final (level, first, other) in [
+        (Level.pendulum, 'Cz Mx Pr D Pl THM', 'Cz Mx Pr Pr 3 3 D THM'),
+        (Level.rekindling, 'Bd Bd THM Cr Cc D Kc B', 'Bd Bd THM Cr Cc D Be'),
+      ]) {
+        final saved = run(level, first).score(null)!.record.toJson();
+        final restored = StarRecord.fromJson(level, saved);
+        expect(restored.mastery, isTrue);
+        expect(StarRecord.fromJson(Level.dryWell, saved).mastery, isFalse);
+        final next = run(level, other).score(restored)!;
+        expect(next.goals.last.met, isFalse);
+        expect(next.record.count, 4);
+      }
+    },
+  );
+
   test('the star button clears every open cell and exit, including compact inspector layouts', () {
     for (final level in Level.values) {
       final cave = Cavern.forLevel(level);

@@ -113,6 +113,38 @@ void main() {
       (0, 1),
       5.5,
     ),
+    (
+      Level.pendulum,
+      null,
+      [
+        ['Pick up', 'Down left'],
+        ['Give', 'Meltable', 'Nearby'],
+        ['Push', 'Right'],
+        ['Push', 'Right'],
+        ['Wait 3'],
+        ['Wait 3'],
+        ['Drop'],
+        ['Transfer', 'Hot', 'Meltable', 'Ahead'],
+      ],
+      (0, -1),
+      44.5,
+    ),
+    (
+      Level.rekindling,
+      null,
+      [
+        ['Give', 'Flammable', 'Down'],
+        ['Give', 'Flammable', 'Down'],
+        ['Transfer', 'Hot', 'Meltable', 'Ahead'],
+        ['Pick up', 'Right'],
+        ['Pick up', 'Down right'],
+        ['Drop'],
+        ['Transfer', 'Hot', 'Flammable', 'Ahead'],
+        ['Give', 'Flammable', 'Ahead'],
+      ],
+      (0, -1),
+      5.5,
+    ),
   ]) {
     testWidgets('Play ${level.title} from Home', (tester) async {
       final settings = GameSettings(lastLevel: level.name);
@@ -133,6 +165,7 @@ void main() {
           converted = true;
           await tester.pump();
         }
+        await tester.pump(const Duration(milliseconds: 250));
         final bytes = await binding.takeScreenshot(name);
         await File('${Directory.systemTemp.path}/glyph-$name.png')
             .writeAsBytes(bytes, flush: true);
@@ -146,6 +179,7 @@ void main() {
       if (level == Level.firstDraw) await capture('flaxLesson');
       for (final (i, operation) in operations.indexed) {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
+        if (i == 7) await capture('${level.name}Draw');
         await tap(find.text('Assemble'));
         await tap(find.text(operation.first));
         for (var j = 1; j < operation.length - 1; j++) {
@@ -153,19 +187,35 @@ void main() {
         }
         if (operation.length > 1) {
           await tap(
-            operation.last == 'Ahead'
-                ? find.text('Ahead')
+            operation.last == 'Ahead' || operation.last == 'Nearby'
+                ? find.text(operation.last)
                 : find.bySemanticsLabel(operation.last),
           );
         }
+        if (i == 7) await capture('${level.name}Editor');
         await tap(find.byTooltip('Confirm spell'));
       }
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+      if (level.slotCount == 8) {
+        expect(run.program, hasLength(8));
+        final last = find.bySemanticsLabel(RegExp('Edit glyph 8'));
+        final bounds = tester.getRect(last);
+        await tap(last);
+        expect(
+          tester.getRect(find.bySemanticsLabel('Close glyph editor')),
+          bounds,
+        );
+        await tap(find.byTooltip('Erase glyph'));
+        await tap(find.byTooltip('Cancel changes'));
+        expect(tester.widget<Chamber>(find.byType(Chamber)).attempt, same(run));
+        await capture('${level.name}Ready');
+      }
       if (level == Level.conservatory) await capture('dryConservatory');
       await tester.tap(find.byTooltip('Release Pip'));
       for (final (beat, name) in [
         (captureBeat, level.name),
         if (level == Level.narrowLanding) (4.5, 'landed'),
+        if (level == Level.rekindling) (73.0, 'lastTimber'),
         if (level == Level.dryWell) (53.0, 'dryWellWater'),
       ]) {
         for (
@@ -198,6 +248,18 @@ void main() {
       expect((port.dx, port.dy), exit);
       expect(settings.completed, contains(level));
       await tester.pumpAndSettle();
+      if (level.slotCount == 8) {
+        expect(settings.record(level)!.count, 2);
+        expect(
+          find.text(
+            level == Level.pendulum
+                ? 'Escape without Wait'
+                : 'Take at least 10 heat',
+          ),
+          findsOneWidget,
+        );
+        await capture('${level.name}Stars');
+      }
     });
   }
 }

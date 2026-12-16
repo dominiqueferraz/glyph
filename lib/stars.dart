@@ -1,6 +1,6 @@
 part of 'shaft.dart';
 
-enum RoomStar { escape, ingenuity, discovery }
+enum RoomStar { escape, ingenuity, discovery, mastery }
 
 enum Mouth {
   left('Left'),
@@ -14,8 +14,11 @@ enum Mouth {
 }
 
 extension StarBook on Level {
-  int get starCount =>
-      this == Level.kindling || this == Level.thinGlass ? 1 : 3;
+  int get starCount => switch (this) {
+    Level.kindling || Level.thinGlass => 1,
+    Level.pendulum || Level.rekindling => 4,
+    _ => 3,
+  };
 
   // Column, row and accessible description for the replay marker.
   (int, int, String)? get starTarget => switch (this) {
@@ -39,13 +42,14 @@ class StarRecord {
   const StarRecord({
     this.ingenuity = false,
     this.discovery = false,
+    this.mastery = false,
     this.exits = const {},
     this.shortExits = const {},
     this.fewest,
     this.mostHeat,
   });
 
-  final bool ingenuity, discovery;
+  final bool ingenuity, discovery, mastery;
   final Set<Mouth> exits, shortExits;
   final int? fewest, mostHeat;
 
@@ -53,12 +57,14 @@ class StarRecord {
     RoomStar.escape => true,
     RoomStar.ingenuity => ingenuity,
     RoomStar.discovery => discovery,
+    RoomStar.mastery => mastery,
   };
-  int get count => 1 + (ingenuity ? 1 : 0) + (discovery ? 1 : 0);
+  int get count => RoomStar.values.where(earned).length;
 
   Map<String, Object?> toJson() => {
     'ingenuity': ingenuity,
     'discovery': discovery,
+    if (mastery) 'mastery': true,
     'exits': [for (final exit in exits) exit.name],
     'shortExits': [for (final exit in shortExits) exit.name],
     'fewest': fewest,
@@ -78,6 +84,7 @@ class StarRecord {
     return StarRecord(
       ingenuity: level.starCount > 1 && data['ingenuity'] == true,
       discovery: level.starCount > 1 && data['discovery'] == true,
+      mastery: level.starCount == 4 && data['mastery'] == true,
       exits: read('exits'),
       shortExits: read('shortExits'),
       fewest: best('fewest', level.slotCount),
@@ -178,7 +185,8 @@ extension StarScoring on Attempt {
     Level.spillway ||
     Level.firstDraw ||
     Level.hopper ||
-    Level.wetFuse => 'Scoops × ${_events.scoops}',
+    Level.wetFuse ||
+    Level.pendulum => 'Scoops × ${_events.scoops}',
     _ => null,
   };
 
@@ -197,6 +205,7 @@ extension StarScoring on Attempt {
     final record = StarRecord(
       ingenuity: old.ingenuity || goals.elementAtOrNull(1)?.met == true,
       discovery: old.discovery || goals.elementAtOrNull(2)?.met == true,
+      mastery: old.mastery || goals.elementAtOrNull(3)?.met == true,
       exits: Set.unmodifiable(exits),
       shortExits: Set.unmodifiable(short),
       fewest: glyphCount < (old.fewest ?? level.slotCount + 1)
@@ -500,6 +509,27 @@ extension StarScoring on Attempt {
       case Level.dryWell:
         compact(5);
         bonus('Leave water in the moss', only(Appearance.moss).boundWater > 0);
+      case Level.pendulum:
+        compact(6);
+        bonus('Take at most 8 scoops', _events.scoops <= 8, replayCounter!);
+        bonus(
+          'Escape without Wait',
+          program
+              .map((rule) => rule.action)
+              .whereType<PhysicalAction>()
+              .every((action) => action.beats == 0),
+        );
+      case Level.rekindling:
+        bonus('Leave the upper resin intact', spared(at(7, 1)));
+        final burned = art.keys
+            .where((b) => art[b] == Appearance.resin && !b.solid)
+            .length;
+        bonus('Burn both resin knots', burned == 2, '$burned of 2 burned');
+        bonus(
+          'Take at least 10 heat',
+          taken >= 10 * quanta,
+          '${taken ~/ quanta} heat taken',
+        );
     }
     return goals;
   }

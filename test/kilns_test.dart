@@ -15,6 +15,16 @@ const routes = {
   Level.wetFuse: ('THM THM Cr D Br', 'THM THM Bd', 'THM THM Br Br'),
   Level.fork: ('Br Br TFFe THF', 'Br Br TFFc TFFx', 'Br Br TFFe'),
   Level.dryWell: ('Bu Bu THM Cl D', 'Bu Bu THM Cz D', 'Bu Bu THM THM Cl D'),
+  Level.pendulum: (
+    'Cz Mx Pr Pr 3 3 D THM',
+    'Mx Cz 1 D Pr THM',
+    'Mx Cz Pr Pr 3 3 D THM',
+  ),
+  Level.rekindling: (
+    'Bd Bd THM Cr Cc D THF B',
+    'Bd Bd THM Cr Cc D Be',
+    'Bd Bd THM Cr Cc D THF',
+  ),
 };
 
 // Keep the whole strip and clock, but remove just the repeated action
@@ -44,13 +54,13 @@ Attempt limited(
 }
 
 void main() {
-  test('six slots and only two new material recipes', () {
-    expect(routes.keys, orderedEquals(Level.values.skip(38).take(10)));
+  test('only the finale expands to eight slots, with no new materials', () {
+    expect(routes.keys, orderedEquals(Level.values.skip(38).take(12)));
     final known = <Appearance>{};
-    for (final l in Level.values.take(48)) {
+    for (final l in Level.values.take(50)) {
       final cells = Attempt(l).art.values.toSet();
       if (l.index >= 38) {
-        expect(l.slotCount, 6);
+        expect(l.slotCount, l.index < Level.pendulum.index ? 6 : 8);
         expect(cells.difference(known), switch (l) {
           Level.firstDraw => {Appearance.flax},
           Level.returnFlame => {Appearance.resin},
@@ -125,15 +135,35 @@ void main() {
           exits.add(a.escapedThrough!);
           expect(limited(level, program, action).outcome, switch (level) {
             Level.pump => Outcome.loop,
-            Level.fork => Outcome.extinguished,
+            Level.fork || Level.pendulum => Outcome.extinguished,
             _ => Outcome.stalled,
           }, reason: program);
         }
         expect(exits, unorderedEquals(level.outlets));
-        expect(run(level, miss).outcome, anyOf(Outcome.stalled, Outcome.loop));
+        expect(
+          run(level, miss).outcome,
+          level == Level.pendulum
+              ? Outcome.extinguished
+              : anyOf(Outcome.stalled, Outcome.loop),
+        );
         expect(run(level, '').outcome, Outcome.stalled);
       },
     );
+  }
+  for (final level in [Level.pendulum, Level.rekindling]) {
+    test('${level.title} loses the long route without any one glyph', () {
+      final strip = marks(routes[level]!.$1);
+      expect(strip, hasLength(8));
+      for (var i = 0; i < strip.length; i++) {
+        final a = Attempt(level, [...strip]..removeAt(i));
+        advance(a, 250);
+        expect(
+          a.outcome,
+          isNot(Outcome.escaped),
+          reason: 'Removed slot ${i + 1}',
+        );
+      }
+    });
   }
   test('two loads open only the first upper rush, three let Pip through', () {
     const level = Level.pump;

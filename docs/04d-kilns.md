@@ -1,8 +1,8 @@
-# 39–48 · The Kilns
+# 39–50 · The Kilns
 
-**What does the same glyph find the second time?** Pip repeats a six-slot strip. Each cast can change the target or the supply available on the next beat. A pore empties and fills again, a beam cools enough to remain a donor, or an obstacle moves and changes the next reach.
+**What does the same glyph find the second time?** Pip repeats the strip in reading order. Each cast can change the target or the supply available on the next beat. A pore empties and fills again, a beam cools enough to remain a donor, or an obstacle moves and changes the next reach.
 
-These ten rooms are playable from Home. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Each room uses six slots and the existing glyphs.
+These twelve rooms are playable from Home. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Rooms 39–48 have six slots. The two rooms that close Flame Pip have eight slots in two rows of four.
 
 Start the playtest with **43**, **45** and **48**. Ask the player to point at the next target before the pulse. In 43 the answer moves one cell to the right. In 45 the answer depends on keeping a beam intact. In 48 the best move is to leave some heat where it leaked.
 
@@ -262,9 +262,64 @@ Pip starts with 10 heat. Each iron cell holds 20. With two transfers, Pip repeat
 
 A diagonal draw catches the water earlier. One delivery suffices on the leftward route. The necessary repetition is in the heat transfer. Replacing flax with wick or resin with moss breaks the primary escape.
 
+## 49 · The Pendulum
+
+**Can one glyph melt both obstacles?** A pair of pushes sends Pip back toward the ice. Pick up checks for water before Give heats the ice, so Pip returns for the first scoop on a later pass. The two waits let Pip drift back over the wick before releasing the load.
+
+```text
+#######^#
+#######.#
+#######G#
+#######.H
+##...PA.#
+###I#JJ##
+#########
+```
+
+Pip starts with 11 heat. The iron holds 24. On route A the ice melts at 4.40 s and the first drop lands on the wick after release at 8.40 s. The rush opens at 9.80 s. Transfer draws on the iron, then the same Nearby glyph that melted ice helps finish the glass. Pip has 0.24 heat when it clears at 17.00 s.
+
+| Run | Program | Result |
+|---|---|---|
+| A | Pick up ↙ / Give Meltable Nearby / Push → / Push → / Wait 3 / Wait 3 / Drop / Transfer Hot to Meltable | Escape · 23.49 s · 8 scoops |
+| B | Give Meltable Nearby / Pick up ↙ / Wait 1 / Drop / Push → / Transfer Hot to Meltable | Escape · 24.73 s · 16 scoops |
+| Mastery | Pick up ↙ / Give Meltable Nearby / Push → / Drop / Push ← / Transfer Hot to Meltable | Escape · 26.33 s · no Wait |
+| Compare | Swap the first two slots of A | Extinguished · 14.20 s |
+
+The opposing pushes in the Mastery route replace the delay. Route B earns the six-glyph star. Route A earns the scoop star. Count successful pickups from the fibres as well as the pool.
+
+## 50 · Rekindling
+
+**Which timber should burn?** Ignite the lower resin in one beat. Transfer draws first from iron, then repeatedly from the timber beside the burning knot. The timber stays intact and the glass opens at 1.80 s.
+
+```text
+######^##
+####S#BO#
+####S#.##
+##..N..H#
+##..S####
+##G######
+##P######
+#BO######
+##.######
+##H######
+#########
+```
+
+Pip starts with 11 heat. Each iron holds 8. Pick up ↘ removes the sand supporting the granite. Pick up → catches sand that falls into the passage as the granite sinks. Drop frees the pocket. On route A the upper iron supplies eight heat. Transfer also recovers heat leaking into the upper knot. At 14.40 s Give lights the last timber, just as in Kindling.
+
+| Run | Program | Result |
+|---|---|---|
+| A | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Pick up → / Pick up ↘ / Drop / Transfer Hot to Flammable / Give Flammable | Escape · 20.78 s · upper resin intact |
+| B | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Pick up → / Pick up ↘ / Drop / Give Flammable ↗ | Escape · 21.77 s · both knots burned |
+| Mastery | Replace slot seven of A with Take Hot ↘ | Escape · 21.33 s · 10.53 heat taken |
+| Compare | Omit the last Give in A | Loop · 16.00 s |
+
+Route B lights the upper knot to ignite the timber indirectly. Omitting only the seventh slot of A exhausts Pip at the timber.
+
 ## What the replays establish
 
-- The [simulation tests](../test/kilns_test.dart) replay all 20 escapes, the ten comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover both bonuses per room.
-- For each escape, keep the first successful beat of Pick up in 39 and 41–43, or Transfer in 40 and 44–48. Mute later occurrences of that action while preserving the program order and waits. All 20 lose the escape. The Pump loops, The Fork extinguishes Pip and the other rooms stall. A beat can include multiple slots. This limit applies only in the tests.
+- The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the two additional Mastery routes.
+- For each escape, keep the first successful beat of Pick up in 39 and 41–43, or Transfer in 40 and 44–50. Mute later occurrences of that action while preserving the program order and waits. All 24 lose the escape. The Pump loops, The Fork and The Pendulum extinguish Pip and the other rooms stall. A beat can include multiple slots. This limit applies only in the tests.
 - In The Pump, two loads open only the first upper rush. Three let Pip through. In The Dry Well the extra transfer leaves both flax and glass intact.
+- Removing any single glyph from either eight-glyph solution loses the escape within the 50 s test window. The shorter alternatives change the program.
 - These checks establish that repetition matters for the listed solutions. Other solutions may exist. On a phone, check whether players can see the cork dip and identify the change of heat donor in 48.

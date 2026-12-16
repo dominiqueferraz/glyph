@@ -126,7 +126,7 @@ void main() {
       target: null,
       source: null,
     ));
-    for (final level in [Level.drySpan, Level.cathedral]) {
+    for (final level in [Level.drySpan, Level.cathedral, Level.pendulum]) {
       final run = Attempt(level, [
         wait,
         for (var i = 1; i < level.slotCount - 1; i++) const Inscription.empty(),
@@ -516,6 +516,74 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(Editor), findsNothing);
     });
+  }
+
+  for (final size in const [Size(320, 568), Size(390, 844), Size(430, 932)]) {
+    testWidgets(
+      'eight slots stay readable and aligned in both editors at $size',
+      (tester) async {
+        screen(tester, size);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Room(
+              initial: Attempt(Level.rekindling),
+              settings: GameSettings(),
+              onAttempt: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final slots = [
+          for (var i = 1; i <= 8; i++)
+            find.bySemanticsLabel(RegExp('Edit glyph $i')),
+        ];
+        final bounds = slots.map(tester.getRect).toList();
+        final controls = [
+          find.byTooltip('Settings'),
+          find.bySemanticsLabel(RegExp('Playback speed')),
+          find.byTooltip('Release Pip'),
+        ];
+        for (final control in controls) {
+          expect(control.hitTestable(), findsOneWidget);
+          expect(bounds.any(tester.getRect(control).overlaps), isFalse);
+        }
+        for (final (i, slot) in slots.indexed) {
+          final rect = bounds[i];
+          expect(rect.width, greaterThanOrEqualTo(48));
+          expect(rect.height, greaterThanOrEqualTo(48));
+          expect(
+            rect.left,
+            closeTo(bounds.first.left + (i % 4) * rect.width, .01),
+          );
+          expect(
+            rect.top,
+            closeTo(bounds.first.top + (i ~/ 4) * rect.height, .01),
+          );
+          final mark = find.descendant(of: slot, matching: find.byType(Mark));
+          expect(tester.getSize(mark), const Size.square(40));
+          await tester.tap(slot);
+          await tester.pumpAndSettle();
+          final close = find.bySemanticsLabel('Close glyph editor');
+          expect(tester.getRect(close), rect);
+          expect(find.byType(DrawingPad), findsOneWidget);
+          final active = find.descendant(
+            of: close,
+            matching: find.byType(Mark),
+          );
+          expect(tester.widget<Mark>(active).ink, amber);
+          expect(
+            (tester.getCenter(active) - rect.center).distance,
+            lessThan(.01),
+          );
+          await tester.tap(find.text('Assemble'));
+          await tester.pumpAndSettle();
+          expect(tester.getRect(close), rect);
+          await tester.tap(close);
+          await tester.pumpAndSettle();
+          expect(find.byType(Editor), findsNothing);
+        }
+      },
+    );
   }
 
   for (final right in [true, false]) {
@@ -1553,7 +1621,7 @@ void main() {
             ? findsOneWidget
             : findsNothing,
       );
-      final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-6]'));
+      final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-8]'));
       expect(slots, findsNWidgets(level.slotCount));
       final bounds = tester.getRect(slots.first);
       final attempt = game(tester);

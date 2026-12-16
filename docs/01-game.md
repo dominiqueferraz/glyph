@@ -77,7 +77,7 @@ The important difference between these runs is the amount of water Pip met and t
 
 Let players compare **how** Pip escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
 
-The [140 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. From First Light on, the first escape reveals two more goals. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
+The [148 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. The first escape reveals two more goals in rooms 03–48 and three in 49–50. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
 
 First Light teaches a single transfer with two possible reaches. From The Siphon onward, aim for at least two distinct escapes per level. Aim for three in complex rooms. A distinct solution changes a cause somewhere in the escape. Swapping two instructions that never contend, waiting longer or grazing a different pixel on the same wall does not establish a second solution.
 

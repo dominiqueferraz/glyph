@@ -455,8 +455,59 @@ void main() {
     (e) => e.slots <= 5,
     (e) => e.only(Appearance.moss).boundWater > 0,
   );
+  room(Level.pendulum, (play) {
+    final compact = play('Mx Cz 1 D Pr THM');
+    final careful = play('Cz Mx Pr Pr 3 3 D THM');
+    final continuous = play('Cz Mx Pr D Pl THM');
+    expect([compact.slots, careful.slots, continuous.slots], [6, 8, 6]);
+    expect([compact.pickups, careful.pickups, continuous.pickups], [16, 8, 11]);
+    expect(compact.run.score(null)!.goals.map((g) => g.met), [
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(careful.run.score(null)!.goals.map((g) => g.met), [
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(continuous.run.score(null)!.goals.map((g) => g.met), [
+      true,
+      true,
+      false,
+      true,
+    ]);
+  });
+  room(Level.rekindling, (play) {
+    final direct = play('Bd Bd THM Cr Cc D THF B');
+    final indirect = play('Bd Bd THM Cr Cc D Be');
+    final refilled = play('Bd Bd THM Cr Cc D Kc B');
+    expect(direct.spared(direct.at(7, 1)), isTrue);
+    expect(indirect.at(2, 7).solid || indirect.at(7, 1).solid, isFalse);
+    expect(refilled.run.taken, greaterThanOrEqualTo(10 * quanta));
+    expect(direct.run.score(null)!.goals.map((g) => g.met), [
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(indirect.run.score(null)!.goals.map((g) => g.met), [
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(refilled.run.score(null)!.goals.map((g) => g.met), [
+      true,
+      true,
+      false,
+      true,
+    ]);
+  });
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 140);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 148);
   });
 }

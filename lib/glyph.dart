@@ -321,18 +321,19 @@ class Editor extends StatefulWidget {
     super.key,
     this.physical = false,
     this.example,
-    required this.original,
+    required this.marks,
     required this.lessons,
     required this.index,
-    required this.count,
     required this.restarting,
     required this.close,
   });
   final bool physical;
   final Composition? example;
-  final Inscription original;
+  final List<Inscription> marks;
+  Inscription get original => marks[index];
+  int get count => marks.length;
   final List<Rule> lessons;
-  final int index, count;
+  final int index;
   final bool restarting;
   final ValueChanged<Inscription?> close;
 
@@ -416,6 +417,17 @@ class _EditorState extends State<Editor> {
     size: size,
     ink: color,
   );
+
+  Widget get slotPreview {
+    if (!drawing) return preview(40, amber);
+    if (widget.count == 8 && lines.isEmpty) {
+      return const Mark(Spell.empty, ink: amber);
+    }
+    return SizedBox.square(
+      dimension: 40,
+      child: CustomPaint(painter: Handwriting.editor(lines)),
+    );
+  }
 
   Widget row(
     String text,
@@ -1161,6 +1173,7 @@ class _EditorState extends State<Editor> {
   @override
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
+    final cell = ControlBand.cellWidth(context, widget.count);
     final inset = ControlBand.inset(context) + 9;
     final switching = !original.isEmpty && drawing != (original.ink != null);
     final locked =
@@ -1226,7 +1239,7 @@ class _EditorState extends State<Editor> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: SizedBox(
-                      width: ControlBand.cellWidth(context),
+                      width: cell,
                       child: ActionButton(
                         'Cancel changes',
                         Icons.close,
@@ -1238,8 +1251,18 @@ class _EditorState extends State<Editor> {
                     for (int i = 0; i < widget.count; i++)
                       if (i != widget.index)
                         SizedBox(
-                          width: ControlBand.cellWidth(context),
+                          width: cell,
                           height: ControlBand.slotHeight(widget.count),
+                          child: widget.count == 8
+                              ? ExcludeSemantics(
+                                  child: Opacity(
+                                    opacity: .55,
+                                    child: Center(
+                                      child: thumbnail(widget.marks[i], 0),
+                                    ),
+                                  ),
+                                )
+                              : null,
                         )
                       else
                         Semantics(
@@ -1250,18 +1273,9 @@ class _EditorState extends State<Editor> {
                             child: SizedBox(
                               width: widget.count == 1
                                   ? ControlBand.slotWidth(context)
-                                  : ControlBand.cellWidth(context),
+                                  : cell,
                               height: ControlBand.slotHeight(widget.count),
-                              child: Center(
-                                child: drawing
-                                    ? SizedBox.square(
-                                        dimension: 40,
-                                        child: CustomPaint(
-                                          painter: Handwriting.editor(lines),
-                                        ),
-                                      )
-                                    : preview(40, amber),
-                              ),
+                              child: Center(child: slotPreview),
                             ),
                           ),
                         ),
@@ -1269,7 +1283,7 @@ class _EditorState extends State<Editor> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: SizedBox(
-                      width: ControlBand.cellWidth(context),
+                      width: cell,
                       child: Stack(
                         alignment: Alignment.center,
                         clipBehavior: Clip.none,
@@ -1367,28 +1381,34 @@ class ControlBand extends StatelessWidget {
   static double slotHeight(int count) =>
       count > 4 ? _doubleRowHeight : _singleRowHeight;
 
-  static double cellWidth(BuildContext context) =>
-      math.min(48, (MediaQuery.sizeOf(context).width - 2 * inset(context)) / 7);
+  // Stack speed above Play for eight slots. The four columns then have
+  // one control and a six-point gap on each side in the room and editors.
+  static double cellWidth(BuildContext context, int count) {
+    final available = MediaQuery.sizeOf(context).width - 2 * inset(context);
+    return count == 8
+        ? math.min(_doubleRowHeight, (available - 12) / 6)
+        : math.min(48, available / 7);
+  }
 
-  // Settings sits on the left and two playback buttons on the right.
-  // Reserve the extra cell on the right in both the room and editor.
   static Widget glyphStrip(
     BuildContext context,
     int count,
     List<Widget> slots, {
     CustomPainter? frame,
   }) => Padding(
-    padding: EdgeInsets.only(right: count == 1 ? 0 : cellWidth(context)),
+    padding: EdgeInsets.only(
+      right: count == 1 || count == 8 ? 0 : cellWidth(context, count),
+    ),
     child: CustomPaint(
       painter: count > 4 ? null : frame,
       child: count > 4
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (var i = 0; i < 2; i++)
+                for (var start = 0; start < count; start += count ~/ 2)
                   Row(
                     mainAxisSize: MainAxisSize.min,
-                    children: slots.sublist(i * 3, i * 3 + 3),
+                    children: slots.sublist(start, start + count ~/ 2),
                   ),
               ],
             )

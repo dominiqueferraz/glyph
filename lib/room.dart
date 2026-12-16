@@ -739,7 +739,7 @@ class _RoomState extends State<Room>
         child: SizedBox(
           width: a.marks.length == 1
               ? ControlBand.slotWidth(context)
-              : ControlBand.cellWidth(context),
+              : ControlBand.cellWidth(context, a.marks.length),
           height: ControlBand.slotHeight(a.marks.length),
           child: ExcludeSemantics(
             child: Stack(
@@ -786,7 +786,9 @@ class _RoomState extends State<Room>
   }
 
   Widget footer() {
-    final width = a.marks.length == 1 ? 48.0 : ControlBand.cellWidth(context);
+    final width = a.marks.length == 1
+        ? 48.0
+        : ControlBand.cellWidth(context, a.marks.length);
     Widget control(Widget child) =>
         SizedBox.square(dimension: width, child: child);
     final showCasts = a.outcome == null || finishing;
@@ -831,7 +833,8 @@ class _RoomState extends State<Room>
           ], frame: _GlyphBrackets(a.marks.length)),
           Align(
             alignment: Alignment.centerRight,
-            child: Row(
+            child: Flex(
+              direction: a.marks.length == 8 ? Axis.vertical : Axis.horizontal,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Semantics(
@@ -1023,10 +1026,9 @@ class _RoomState extends State<Room>
                             example: a.level.physicalExamples.elementAtOrNull(
                               editing!,
                             ),
-                            original: a.marks[editing!],
+                            marks: a.marks,
                             lessons: a.missingExamples(editing!).toList(),
                             index: editing!,
-                            count: a.marks.length,
                             restarting: a.step > 0,
                             close: close,
                           ),

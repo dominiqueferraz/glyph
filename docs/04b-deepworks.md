@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms 01–14](04-dungeons.md#the-thaw) · [Material library](03c-library.md)
 
-**Playable rooms 15–48 · Planned rooms 49–78.** The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart), [Wickworks replays](../test/wickworks_test.dart) and [Kilns replays](../test/kilns_test.dart) define the current layouts and demonstrate every opening.
+**Playable rooms 15–50.** The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart), [Wickworks replays](../test/wickworks_test.dart) and [Kilns replays](../test/kilns_test.dart) define the current layouts and demonstrate every opening.
 
 ## The rules a player can predict
 
@@ -52,7 +52,7 @@ The pocket starts with 0.54 measure so that braking under load puts the first re
 | 01–02 / 03–14 | 1 / 4 | Preserve existing levels, saved programs and timing. |
 | 15–22 | 4 | Introduce Push, Wait, Pull, Pick up and Drop through the layouts and glyph feedback. All physical glyphs are available from room 15. |
 | 23–48 | 6 | The Counterweight and The Shuttle both have six-slot deliveries. |
-| 49–78 | 6 by default, 8 on evidence | Test longer cycles at chapter finales. Expand from the first room that earns it and retain that capacity thereafter. Recheck at each later chapter finale if six still suffice. |
+| 49–50 | 8 | The Pendulum trades glyphs for fewer scoops. Rekindling can spare the upper resin. |
 
 **Decision rule.** Replay the longer route with each slot removed, then try shorter sequences, reordered actions, different reaches and different delays. Expand only if the smaller capacity loses a distinct, readable strategy. A shorter escape along another route is welcome. Never add empty steps to make a program look longer. The first group of rooms after an increase should still reward compact solutions.
 
@@ -170,14 +170,19 @@ Read each line from left to right and repeat it. The direction before each progr
 
 **Why six slots remain.** The Conservatory puts glass above a braid, sand behind timber and a wick beside a rush. A single timed delivery reaches the lower exit. Wait 3 in place of Wait 2 loses that escape. The proposed second crossing and its two braking glyphs were unnecessary. Revisit eight slots when a distinct route needs them.
 
-### 39–48 · The Kilns
+### 39–50 · The Kilns
 
-**What changes by the next beat?** [The Kilns](04d-kilns.md) keeps six slots. The same strip can draw water from a changing supply, feed a different cell after Pip moves or keep a beam cool enough to supply the next transfer.
+**What changes by the next beat?** [The Kilns](04d-kilns.md) uses six slots through 48 and eight for the finale. The same strip can draw water from a changing supply, feed a different cell after Pip moves or keep a beam cool enough to supply the next transfer.
 
 | Rooms | New material | What to watch |
 |---|---|---|
 | 39–43 | 39 · F1 · Flax thread stores ⅛ measure and burns in two batches. | Follow a scoop back to its source. In The Pump, compare where the second and third loads land. |
 | 44–48 | 44 · F2 · Resin knot releases 40 heat over 32 batches. | Watch the donor change in The Chimney. In The Dry Well, see what happens if a second transfer takes heat away too soon. |
+| 49–50 | No new material. | Watch one Give melt ice and glass, then use one timber to heat glass and burn the other to escape. |
+
+## Earlier chapter proposals
+
+The numbers below belong to the original plan. Rooms 49 and 50 now close The Kilns.
 
 ### 49–58 · Fault Lines
 
@@ -205,8 +210,6 @@ Read each line from left to right and repeat it. The direction before each progr
 |---|---|---|
 | 69–73 | 69 · H5 · Springy rind increases rebound. | Push off a Heavy wall to reach a side pocket on the rebound. In 73 compare one, two and three beats before a braking Pull, then repeat with a scoop of water. |
 | 74–78 | 74 · H6 · Rough tufa brakes a slide and retains water. | Stop at a wet bend or slide past it on basalt. In 78 time a glass release, rebound from the rind and brake on tufa to deliver water to a wick. Compare the loaded approach with an empty return. |
-
-If six slots still suffice through 77, test eight in 78 only if the route needs both intervals and a separate load decision. No chapter requires more than eight.
 
 ## Before a room joins the playable book
 

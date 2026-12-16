@@ -15,6 +15,7 @@ Inscription glyph(String code) {
   final transfer = code.startsWith('T');
   final GlyphAction op = switch (code[0]) {
     'T' => HeatAction.transfer,
+    'K' => HeatAction.take,
     'M' || 'B' => HeatAction.give,
     'P' => PhysicalAction.push,
     'L' => PhysicalAction.pull,
@@ -30,6 +31,7 @@ Inscription glyph(String code) {
     source: transfer ? heat[code[1]] : null,
     target: switch (code[0]) {
       'T' => heat[code[2]],
+      'K' => Property.hot,
       'M' => Property.meltable,
       'B' => Property.flammable,
       _ => null,
