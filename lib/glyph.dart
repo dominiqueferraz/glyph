@@ -878,6 +878,8 @@ class _EditorState extends State<Editor> {
             detail: action is PhysicalAction ? action.explanation : null,
             hint: switch (action) {
               PhysicalAction a => a.explanation,
+              HeatAction.give when widget.frost =>
+                'Give Liquid thaws ice before warming water',
               HeatAction.give => 'Send heat from Pip to the target',
               HeatAction.take when widget.frost =>
                 'Store heat · Take Liquid to freeze water',

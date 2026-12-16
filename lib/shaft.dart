@@ -216,7 +216,7 @@ enum Level {
     '#########',
     '##..#####',
     '#P.BB####',
-    '#_IA..###',
+    '__IA..###',
     '#####..##',
     '######.##',
     '#####..##',
@@ -312,10 +312,10 @@ enum Level {
       '#####.###',
       '#####.###',
       '##HKKP###',
-      '###.I_N.>',
-      '###.KKT##',
-      '###.#####',
-      '###.#####',
+      '##._I_N.>',
+      '##.#KKT##',
+      '##.######',
+      '##..#####',
       '###.QC.##',
       '###.WWW##',
       '###.#####',
@@ -969,7 +969,8 @@ extension PhysicalHint on PhysicalAction {
     PhysicalAction.pull =>
       'Pull a loose object closer or brake against a wall.',
     PhysicalAction.pickUp => 'Scoop up to ¼. Carry up to ½ mass and ½ volume.',
-    PhysicalAction.drop => 'Release at Pip’s velocity. Gravity takes over.',
+    PhysicalAction.drop =>
+      'Release at Pip’s velocity. Sand settles when Pip clears it.',
     _ => 'Pause casting for ${beats * 200} ms. Pip keeps moving.',
   };
 }

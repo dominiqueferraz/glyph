@@ -38,7 +38,7 @@ Each pair earns different bonuses. Times run from release. All ten empty strips 
 
 ## What to watch
 
-- **51 · First Rime.** Ahead takes Pip through the upper bend. Change only Ahead to Right to swim straight through the wall in 6.67 seconds. Both routes thaw the seal in the last column.
+- **51 · First Rime.** Ahead takes Pip through the upper bend. Change only Ahead to Right to swim straight through the wall in 6.67 seconds. Both routes thaw the seal in the last column. Try Give Liquid ↓ followed by Take Liquid → to see vapour trapped under a new shelf after 5.2 seconds.
 - **52 · A Cold Spark.** Try two Take Liquid ↑, two Give Liquid ↓ and four Wait 3. Bubbles rise to the new shelf and condense. A scoop at depth lowers the connected surface beneath the ceiling.
 - **53 · The Two Wells.** The fast strip leaves roughly 92% ice in each well. Two waits hold both shelves at 50%. The granite displaces liquid, so the remaining liquid need not fill the rest of the square.
 - **54 · A Foothold.** The timber opening floods from the surrounding water. The other route preserves the beam and goes over it.

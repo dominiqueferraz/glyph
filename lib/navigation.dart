@@ -72,6 +72,10 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
         continue;
       }
       if (impassable.contains(occupied[next])) continue;
+      if (dx != 0 && world.banks.isNotEmpty) {
+        final bank = world.banks[(math.max(x, nx), y)];
+        if (bank != null && 1 - bank < HeatEngine.minimumGap) continue;
+      }
       // A thin shelf leaves horizontal room above it, but no opening
       // through its underside. Do not steer a dive through the shelf.
       if (dy != 0 && shelves.contains(dy > 0 ? cell : next)) continue;
@@ -101,6 +105,10 @@ extension _Steering on HeatEngine {
   }
 
   void _replan() {
+    if (kinetic) {
+      _plannedX = x.floor();
+      _plannedY = y.floor();
+    }
     _legs = _plan(this);
     // A change anywhere in the room can replan a turn mid-step. Finish
     // lining up on the perpendicular axis if the core still spans two cells.
@@ -187,6 +195,10 @@ extension _Steering on HeatEngine {
         }
       }
     }
+    for (final bank in banks.entries) {
+      final (col, row) = bank.key;
+      face(col.toDouble(), row + 1 - bank.value, col.toDouble(), row + 1.0);
+    }
     for (final cell in _movingSources) {
       face(cell.column.toDouble(), cell.top, cell.column + 1.0, cell.bottom);
     }
@@ -216,15 +228,22 @@ extension _Steering on HeatEngine {
     return false;
   }
 
+  // Keep the trailing edge above the rim even after Pip's centre has
+  // reached the dry side of the seam.
+  bool _crossesBank(int row, double target) {
+    if (banks.isEmpty) return false;
+    final left = math.min(x, target) - HeatEngine.radius;
+    final right = math.max(x, target) + HeatEngine.radius;
+    for (final (col, y) in banks.keys) {
+      if (row == y && left < col && col < right) return true;
+    }
+    return false;
+  }
+
   // Thrust can oppose an impulse only at the available acceleration.
   // Recompute the next turn after a displacement across a cell boundary.
   void _steer() {
-    if (step == 0 ||
-        x.floor() != _plannedX ||
-        y.floor() != _plannedY ||
-        step % HeatEngine.beat == 0) {
-      _plannedX = x.floor();
-      _plannedY = y.floor();
+    if (x.floor() != _plannedX || y.floor() != _plannedY) {
       _replan();
     }
     double tx = x, ty = y;
@@ -249,11 +268,12 @@ extension _Steering on HeatEngine {
               e.column <= math.max(cx, col) &&
               canPass(e),
         );
-        if (line.any(
-          (e) =>
-              e.floorFill &&
-              (!frost || e.property != Property.liquid || e.iceDepth > 0),
-        )) {
+        if (_crossesBank(row, tx) ||
+            line.any(
+              (e) =>
+                  e.floorFill &&
+                  (!frost || e.property != Property.liquid || e.iceDepth > 0),
+            )) {
           ty = row + HeatEngine.crossingDepth;
         }
         if (line.any((e) => e.contraction > 0)) {
@@ -351,14 +371,16 @@ extension _Steering on HeatEngine {
       // A side passage can open while Pip is hovering below a different
       // gate. Line up with the new corridor before crossing its corner.
       if (horizontal && barrier == null) {
-        final water = bodies.any(
-          (b) =>
-              b.row == row &&
-              b.property == Property.liquid &&
-              b.inPlace &&
-              b.column >= math.min(x.floor(), column) &&
-              b.column <= math.max(x.floor(), column),
-        );
+        final water =
+            _crossesBank(row, goal) ||
+            bodies.any(
+              (b) =>
+                  b.row == row &&
+                  b.property == Property.liquid &&
+                  b.inPlace &&
+                  b.column >= math.min(x.floor(), column) &&
+                  b.column <= math.max(x.floor(), column),
+            );
         final centre = row + (water ? HeatEngine.crossingDepth : .5);
         if (water && y > centre + 1e-8) {
           vx = 0;

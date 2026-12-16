@@ -238,6 +238,17 @@ extension Mechanics on HeatEngine {
           store(kind, mass, mass, heat, b.drift, b._fallSpeed);
         } else {
           final mass = math.min(b.boundWater, amount);
+          // A dry rush unfolds downwards. Leave the water in its
+          // fibres while Pip is in the space the folds would occupy.
+          if (b.contraction > 0 &&
+              _overlapsPip(
+                b.left,
+                b.top,
+                b.left + b.faceWidth,
+                b.top + b.heightFor(b.boundWater - mass),
+              )) {
+            continue;
+          }
           b.boundWater -= mass;
           store(kind, mass, mass, 0, b.drift, b._fallSpeed);
         }
@@ -402,6 +413,15 @@ extension Mechanics on HeatEngine {
     }
   }
 
+  bool _overlapsPip(double left, double top, double right, double bottom) {
+    const r = HeatEngine.radius;
+    return outcome == null &&
+        x + r > left &&
+        x - r < right &&
+        y + r > top &&
+        y - r < bottom;
+  }
+
   void _transport() {
     for (final l in released.toList()) {
       l._previousX = l.x;
@@ -495,6 +515,21 @@ extension Mechanics on HeatEngine {
           contact.property == l.property &&
           ny + r >= contact.faceTop) {
         final v = math.min(l.volume, 1 - contact.bulk);
+        if (v > 0 &&
+            _overlapsPip(
+              contact.left,
+              contact.faceTop - v,
+              contact.left + contact.faceWidth,
+              contact.faceTop,
+            )) {
+          // Keep a falling scoop separate until it can settle without
+          // raising the surface through Pip.
+          l.y = contact.faceTop - r;
+          l.vy = 0;
+          l.vx = contact.drift;
+          l.settled = true;
+          continue;
+        }
         if (v > 0) {
           final m = l.mass * v / l.volume;
           final h = (l.heat * v / l.volume).round();

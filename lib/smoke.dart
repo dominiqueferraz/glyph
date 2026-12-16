@@ -87,9 +87,16 @@ extension _Smoke on HeatEngine {
     return 0;
   }
 
-  void _moveSmoke(Parcel p) {
+  void _moveSmoke(Parcel p, Set<Body> sealed) {
     if (p._emitter case final body?) {
+      // A cell's trapped puffs test the same four faces. Matter cannot
+      // move between parcels, so retry a closed emitter once per step.
+      if (sealed.contains(body)) {
+        p.previousY = p.y = body.top + Parcel.smokeRadius;
+        return;
+      }
       _releaseSmoke(body, p);
+      if (p.confined) sealed.add(body);
       return;
     }
     final nextY = p.y + p.rise / HeatEngine.hz;

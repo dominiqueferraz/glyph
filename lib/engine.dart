@@ -571,9 +571,9 @@ class HeatEngine {
   }
 
   late final _seaCells = bodies.where((b) => b.sea).toList();
-  void _linkBasins({bool measure = true}) {
+  void _linkBasins() {
     final water = bodies.where((b) => b.property == Property.liquid).toList();
-    if (measure && _seaCells.isNotEmpty) _occupancy(water);
+    if (_seaCells.isNotEmpty) _occupancy(water);
     for (final group in _components(water, _waterEdges(water))) {
       final region = group.any((b) => b.sea || b.row != group.first.row);
       group.sort(
@@ -586,6 +586,9 @@ class HeatEngine {
         b._region = region;
       }
       _levelPool(group.first);
+      // Thawing or sealing during redistribution can rebuild the entire
+      // graph. Do not overwrite the new links with the old components.
+      if (group.first._basin != group) return;
     }
   }
 
@@ -1332,11 +1335,13 @@ class HeatEngine {
       _supportsDeposits(pile.column, pile.row + 1);
 
   void _moveParcels() {
+    if (particles.isEmpty) return;
+    final sealed = <Body>{};
     particles.removeWhere((p) {
       p.previousX = p.x;
       p.previousY = p.y;
       if (p.buoyant) {
-        _moveSmoke(p);
+        _moveSmoke(p, sealed);
         if (p.y > -1) return false;
         exportedMass += p.mass;
         exportedEnergy += p.energy;

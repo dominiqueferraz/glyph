@@ -171,7 +171,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 24 | `Mx` drops granite through the pitch | `Pl 3 Mx` moves it aside first |
 | 25 | `D Cz` repeats the short delivery from 22 | `Br` burns a path to the right |
 | 26 | `Pl` exits left empty | `Cd Pl` exits left with sand and `Cd B` exits above with sand |
-| 27 | `Mc` melts the pitch alone | `Mx 2 P` exits below with 49 heat |
+| 27 | `Mc` melts the pitch alone | `Mx 2 P` exits below with 48 heat |
 | 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 Lu` for right and `Cz 2 D` for the bottom |
 | 29 | `Cu Bu` opens the braid and clears the timber | `Cq 2 D` waters the rush |
 | 30 | `Cz` takes water from the braid | `Bu Cr` opens the right path |

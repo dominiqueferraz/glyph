@@ -20,7 +20,7 @@ In The Siphon each water cell receives glyph heat separately and exchanges warmt
 
 In [The Frozen Coast](04f-frozen-coast.md), a bed can hold liquid and bottom ice simultaneously. The common waterline counts both. Only the liquid above the ice contributes to Wet, supplies pores, enters a scoop or floats a block. A shelf reaching the surface separates the two sides before the next interaction. Newly exposed ice keeps its depth, becomes Meltable and can support a load. Liquid deposited on a low shelf restores its water surface. A thaw rejoins neighbouring pools.
 
-**Accounting.** A full cold square releases 8 heat on freezing. Its ice depth is the stored fusion deficit divided by 8. A half-full bed releases 4 heat and becomes a half-height sheet. Reheating a mixed square pays that deficit before adding warmth. The same energy can neither flow into another cell as ordinary warmth nor count twice on successive thaws.
+**Accounting.** A full cold square releases 8 heat on freezing. Its ice depth is the stored fusion deficit divided by 8. A half-full bed releases 4 heat and becomes a half-height sheet. Reheating a mixed square pays that deficit before adding warmth. This includes heat carried by incoming water. A later Take Â· Hot can draw only the warmth left after thawing. The same energy can neither flow into another cell as ordinary warmth nor count twice on successive thaws.
 
 ### Swimming under the ice
 
@@ -34,7 +34,7 @@ Ice uses a relative density of 0.92 for motion. The volume and heat of a freezeâ
 
 Fill the lowest available row first. Divide the remaining volume across the open surface, accounting for ice and displacement. Scooping at depth lowers the shared surface. Water rises around sinking granite and refills the space it leaves. Moving liquid carries sensible heat. Ice keeps its own fusion cost. The solver balances volumes directly without simulating currents or pressure.
 
-**Boiling underwater.** Vapour displaces water as it rises. A cold ice ceiling can condense a bubble back into the local pool. The returning water raises the surface and can cover an exposed shelf. Check both liquid and vapour before concluding that the sea has lost water. Flat pools in Flame rooms retain their surface, steam and droplet rules.
+**Boiling underwater.** Vapour displaces water as it rises. A cold ice ceiling can condense a bubble back into the local pool. The returning water raises the surface and can cover an exposed shelf. Bubbles share the space available in their connected pool. If a new shelf cuts off that space, the excess stays in the bubble with its latent heat until room opens. Only the condensed share warms the ceiling. Check both liquid and vapour before concluding that the sea has lost water. Flat pools in Flame rooms retain their surface, steam and droplet rules.
 
 For Frost Pip the collision face starts at the top of the ice, beneath any liquid. A horizontal gap needs 0.56 square of clearance. Even a thin shelf blocks a dive through its floor. Flame Pip still needs clearance above the waterline. The same liquid quantities determine buoyancy, scooping and heat exchange for both forms.
 

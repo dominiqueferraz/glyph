@@ -303,13 +303,16 @@ extension _Phases on HeatEngine {
   }
 
   void _applyHeat(Map<Body, int> changes) {
-    final blocked = changes.keys.where((b) => !b.passable).toList();
+    final blocked = changes.keys.where((b) => !canPass(b)).toList();
     final released = <Body, int>{};
-    var shifted = false;
+    var shifted = false, reroute = false;
     changes.forEach((body, change) {
       if (frost && body.property == Property.liquid) {
+        final frozen = body._iceHeat > 0;
+        final clear = canPass(body);
         final rest = _exchangeIce(body, change);
         shifted |= rest != change;
+        reroute |= frozen != (body._iceHeat > 0) || clear != canPass(body);
         change = rest;
         if (change == 0) return;
       }
@@ -358,7 +361,7 @@ extension _Phases on HeatEngine {
     // sensible heat. Keep that energy in the rock, outside glyph reach.
     bodies.forEach(_storeBedHeat);
     // A full pool still blocks movement, but cannot support a joint.
-    final melted = blocked.any(
+    final melted = released.keys.any(
       (b) => b.property == Property.meltable && !b.solid,
     );
     released.forEach(_phaseChange);
@@ -366,9 +369,8 @@ extension _Phases on HeatEngine {
       _refreshDisplacement();
     }
     if (shifted) _linkBasins();
-    if (melted || shifted) _loose = _unsupported();
-    if (outcome == null &&
-        (shifted || melted || blocked.any((b) => b.passable))) {
+    if (melted) _loose = _unsupported();
+    if (outcome == null && (reroute || melted || blocked.any(canPass))) {
       _replan();
     }
   }
@@ -501,6 +503,37 @@ extension _Phases on HeatEngine {
   bool _immersed(double x, double y, double radius) =>
       bodies.any((pool) => pool._immerses(x, y, radius));
 
+  // Reserve space for all bubbles sharing a surface on this step.
+  // Ice can isolate a bubble from the space it left when it boiled.
+  bool _condense(Condensate p, Body here, Map<Body, int> returns) {
+    var left = p.latent;
+    void fill(Body target, int space) {
+      final amount = math.min(left, space - (returns[target] ?? 0));
+      if (amount <= 0) return;
+      returns[target] = (returns[target] ?? 0) + amount;
+      wallHeat += amount;
+      left -= amount;
+    }
+
+    var room = 0;
+    for (final bed in here.basin) {
+      room += bed.missing + bed.vaporised - bed.returned;
+      if (bed != here) room -= returns[bed] ?? 0;
+    }
+    fill(here, room);
+    if (left > 0) {
+      for (final shelf in _reachableShelves(here._basin)) {
+        fill(shelf, Body.waterLatent - 2 * shelf._iceHeat);
+        if (left == 0) break;
+      }
+    }
+    // Unaccepted mass keeps its latent heat and can condense later.
+    if (left == 0) return true;
+    p.latent = left;
+    p.vy = 0;
+    return false;
+  }
+
   Map<Body, int> _moveMist() {
     if (mist.isEmpty) return const {};
     const dt = 1 / HeatEngine.hz;
@@ -545,11 +578,7 @@ extension _Phases on HeatEngine {
                           b.property == Property.liquid,
                     )
                     .firstOrNull;
-                if (here != null) {
-                  returns[here] = (returns[here] ?? 0) + p.latent;
-                  wallHeat += p.latent;
-                  return true;
-                }
+                if (here != null) return _condense(p, here, returns);
               }
               p.y = next;
               p.evaporation = null;

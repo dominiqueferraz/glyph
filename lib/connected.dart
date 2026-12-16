@@ -142,11 +142,10 @@ extension ConnectedMatter on HeatEngine {
   /// Reserve only space actually occupied by solids or submerged bubbles.
   /// A moving block leaves its old volume available to the same body of
   /// water. Keep integer rounding at the group level for exact inventories.
-  bool _occupancy(List<Body> cells) {
+  void _occupancy(List<Body> cells, [Set<List<Body>>? changed]) {
     final solids = bodies
         .where((b) => b.solid && (b.free || b.detached))
         .toList();
-    var changed = false;
     double total = 0;
     for (final c in cells) {
       if (!c.sea || c.property != Property.liquid) continue;
@@ -169,17 +168,43 @@ extension ConnectedMatter on HeatEngine {
         }
       }
       units = math.min(units, Body.waterLatent - 2 * c._iceHeat);
-      changed |= c._occupied != units;
+      if (c._occupied != units) changed?.add(c._basin);
       c._occupied = units;
     }
-    return changed;
   }
 
   void _refreshDisplacement() {
     if (_seaCells.isEmpty) return;
     // Measuring again before the water settles would mistake a departing
     // bubble's old volume for air and remove its neighbours for one frame.
-    if (_occupancy(_seaCells)) _linkBasins(measure: false);
+    // Motion changes capacity, not connectivity. A shelf sealing or
+    // thawing during refill can replace the remaining groups.
+    final changed = <List<Body>>{};
+    _occupancy(_seaCells, changed);
+    for (final group in changed) {
+      if (group.first._basin == group) _fillRegion(group);
+    }
+  }
+
+  // A rising surface can cover an exposed shelf from the side or above.
+  Iterable<Body> _reachableShelves(List<Body> region) sync* {
+    for (final shelf in _seaCells) {
+      if (shelf.detached || !shelf.frozenBed || shelf.iceDepth >= 1) continue;
+      for (final b in region) {
+        final beside =
+            b.row == shelf.row &&
+            (b.column - shelf.column).abs() == 1 &&
+            !banks.containsKey((math.max(b.column, shelf.column), b.row));
+        final above =
+            b.column == shelf.column &&
+            b.row == shelf.row - 1 &&
+            b.iceDepth == 0;
+        if (beside || above) {
+          yield shelf;
+          break;
+        }
+      }
+    }
   }
 
   /// Fill low rows first. Within a row a high shelf has less available
@@ -203,25 +228,11 @@ extension ConnectedMatter on HeatEngine {
     // Condensation can raise the waterline over a previously exposed
     // shelf. Reopen its empty space before distributing the return.
     if (water > space) {
-      for (final shelf in bodies) {
-        if (shelf.detached || !shelf.frozenBed || shelf.iceDepth >= 1) continue;
-        final touches = region.any(
-          (b) =>
-              b.row == shelf.row &&
-                  (b.column - shelf.column).abs() == 1 &&
-                  !banks.containsKey((
-                    math.max(b.column, shelf.column),
-                    b.row,
-                  )) ||
-              b.column == shelf.column &&
-                  b.row == shelf.row - 1 &&
-                  b.iceDepth == 0,
-        );
-        if (touches) {
-          _unsealBed(shelf);
-          _linkBasins();
-          return;
-        }
+      final shelf = _reachableShelves(region).firstOrNull;
+      if (shelf != null) {
+        _unsealBed(shelf);
+        _linkBasins();
+        return;
       }
     }
     assert(water >= 0 && water <= space, 'step $step: $water vs $space');
@@ -263,32 +274,42 @@ extension ConnectedMatter on HeatEngine {
       transported += h;
       moved += out;
     }
+    var opened = false, reroute = false;
+    int warm(Body b, int share) {
+      final h = math.min(share, b._iceHeat + b.warmup - b.heat - b.bedHeat);
+      if (h <= 0) return 0;
+      final frozen = b._iceHeat > 0;
+      final clear = canPass(b);
+      b.received += frozen ? _exchangeIce(b, h) : h;
+      b.conducted += h;
+      opened |= frozen && b._iceHeat == 0;
+      reroute |= clear != canPass(b);
+      return h;
+    }
+
     for (final b in region) {
       final incoming = next[b]! - b.liquidUnits;
+      // Commit volume before thawing. Meltwater belongs to this bed.
+      b.missing = b.latentCapacity - 2 * b._iceHeat - next[b]!;
       if (incoming > 0 && moved > 0) {
-        final share = transported * incoming ~/ moved;
-        final h = math.min(share, b.warmup - b.heat);
-        b.received += h;
-        b.conducted += h;
-        transported -= h;
+        transported -= warm(b, transported * incoming ~/ moved);
         moved -= incoming;
       }
-      b.missing = b.latentCapacity - 2 * b._iceHeat - next[b]!;
     }
     // Keep residual heat in this region even if the incoming water
     // filled a warm bed. A dry face stores its remainder until refilled.
     if (transported > 0) {
       for (final b in region) {
-        final h = math.min(transported, b.warmup - b.heat);
-        b.received += h;
-        b.conducted += h;
-        transported -= h;
+        transported -= warm(b, transported);
         if (transported == 0) break;
       }
     }
     assert(transported == 0);
     region.forEach(_storeBedHeat);
     _restoreBedHeat(region);
+    if (opened) _linkBasins();
+    if ((opened || reroute) && outcome == null) _replan();
+    if (opened) return;
     for (final b in region) {
       if (b.liquidUnits == 0 && b._iceHeat > 0 && b._occupied == 0) {
         b._sealBed();

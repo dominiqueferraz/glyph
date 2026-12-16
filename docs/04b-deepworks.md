@@ -23,7 +23,9 @@ Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull
 
 **Small loads.** Pip has [empty mass 1](03-world.md#pips-body) and can hold 0.5 mass and 0.5 volume. Each scoop of loose matter takes at most 0.25 volume. A large light object can fail the size check and a small dense one can fail the weight check. Loose grains and water can divide. A solid must fit whole. Mix momentum on pickup. Drop releases cargo at Pip's position with Pip's velocity. It can miss, spill or land on a different surface. The same impulse produces 80% of the empty velocity change at 0.25 added mass and about 67% at 0.5, before other forces.
 
-**One carrying rule.** Pick up uses reach alone. All portions share one size and weight budget, even when Pip carries more than one material. Drop takes no arguments. When its slot runs, release the entire load here, even if Pip has barely moved. An empty Drop skips. No material, direction, opening or change of surroundings triggers release. Pick up followed immediately by Drop is a useful failed experiment.
+**One carrying rule.** Pick up uses reach alone. All portions share one size and weight budget, even when Pip carries more than one material. Drop takes no arguments. When its slot runs, Pip releases the entire load here, even after barely moving. An empty Drop skips. No material, direction, opening or change of surroundings triggers release. Pick up followed immediately by Drop is a useful failed experiment.
+
+Pick up skips a rush if removing water would unfold its fibres into Pip. A scoop that lands on a moving sand pile travels with it until the surface can rise clear of Pip.
 
 ## Timing a repeating program
 
@@ -111,10 +113,10 @@ Each sequence repeats in reading order. An unqualified Push or Pull can act on a
 ### Changes after simulation
 
 - With unit impulses and delays of 0.2–0.6 seconds, the second wall in the original long jumps was out of reach. Keep the faces close together. Let the player vary the interval without moving the exit lights. In room 19 Wait 2 exhausts Pip on the glass route, while Wait 3 gives enough time to get through. A timber bypass replaces the rope at the bend.
-- Room 20 has a timber bypass around the sand. Room 21 uses a short Pull across the ice and a timber bypass. Its rush contracts with absorbed meltwater. A single impulse cannot span the original wide gap.
+- Room 20 has a timber bypass around the sand. Room 21 uses a short Pull across the ice and a timber bypass. Its rush contracts with absorbed meltwater. The trough extends to the left edge so one thawed square spreads across three beds and Pip can clear the stone rim. A single impulse cannot span the original wide gap.
 - In room 23 sand sits to the right. Timber above it and under the granite lets the same heat action choose either route. Pitch first appears in 24. In 24 the granite can move before its support softens. The outlet depends on how the player approaches the shelf.
 - In room 25 the comb drips into a separate basin. Water carried from the left can reach the rush. A timber gate guards the high route above the cork. In room 26 the polished approach weakens braking. Neither room checks for a particular number of beats.
-- Room 27 has two copper branches around the ice bed and pitch support. Heating the support and opening the ice passage produce distinct escapes. In 28 the glass is above Pip, the sand and timber are to the left, and the water is diagonally below. Omitting Wait from the right-hand program sends Pip upward.
+- Room 27 has two copper branches around the ice bed and pitch support. Heating the support and opening the ice passage produce distinct escapes. The ice now sits between two empty beds. The lower passage bends left around the wider trough, leaving enough clearance over both rims. In 28 the glass is above Pip, the sand and timber are to the left, and the water is diagonally below. Omitting Wait from the right-hand program sends Pip upward.
 
 ### Material key
 

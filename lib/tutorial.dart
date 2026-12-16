@@ -66,7 +66,7 @@ extension Lesson on Level {
     ),
     Level.coldSpark => (
       title: 'Connected water',
-      detail: 'Thaw a way through. Loose ice rises in water.',
+      detail: 'Heat thaws ice before warming water. Loose ice rises.',
     ),
     Level.twoWells => (
       title: 'Sinking granite',

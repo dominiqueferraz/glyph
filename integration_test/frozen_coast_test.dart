@@ -16,6 +16,16 @@ void main() {
       Level.firstRime,
       'Frost Pip',
       [
+        ['Give', 'Liquid', 'Down'],
+        ['Take', 'Liquid', 'Right'],
+      ],
+      (0, 0),
+      27.1,
+    ),
+    (
+      Level.firstRime,
+      'Frost Pip',
+      [
         ['Take', 'Liquid', 'Up'],
         ['Give', 'Meltable', 'Ahead'],
       ],
@@ -154,11 +164,16 @@ void main() {
     ),
   ]) {
     final shortcut =
-        level == Level.firstRime && operations.lastOrNull?.last == 'Right';
+        level == Level.firstRime &&
+        exit == (1, 0) &&
+        operations.lastOrNull?.last == 'Right';
     final idle = operations.isEmpty;
+    final trapped = level == Level.firstRime && !idle && exit == (0, 0);
     final bubbles = level == Level.coldSpark && exit == (0, 0);
     testWidgets(
-      bubbles
+      trapped
+          ? 'Keep excess vapour under a new shelf in First Rime'
+          : bubbles
           ? 'Boil water under a shelf'
           : shortcut
           ? 'Cut through the wall in First Rime'
@@ -247,6 +262,15 @@ void main() {
           await tester.tap(find.byTooltip('Resume'));
         }
         await pauseAt(captureBeat);
+        if (trapped) {
+          expect(run.step, greaterThan(624));
+          expect(
+            run.mist.any((p) => p.phase == Phase.vapour && p.vy == 0),
+            isTrue,
+          );
+          await capture('trappedBubble');
+          return;
+        }
         if (idle) {
           expect(run.chilling, isNotNull);
           expect(run.outcome, isNull);
