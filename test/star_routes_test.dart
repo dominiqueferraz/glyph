@@ -446,7 +446,7 @@ void main() {
   pair(
     Level.dryWell,
     'Bu Bu THM Cl D',
-    'Lr Bu Bu THM Cl D',
+    'Lr Bu Bu THM Cd D',
     (e) => e.slots <= 5,
     (e) => e.only(Appearance.moss).boundWater > 0,
   );

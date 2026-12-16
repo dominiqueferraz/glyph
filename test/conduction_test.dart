@@ -181,9 +181,10 @@ void main() {
     expect(run.casts, isEmpty);
     expect(lava.supplied, 0);
     expect(lava.remaining, 28 * quanta);
-    // A sixteenth of a cell flows across the seam and mixes the heat.
+    // A sixteenth of a cell flows from the cold cell into the boiling one.
+    // Heat travels with that water, so none returns to the cold side.
     expect(left.heat + right.heat, 2 * quanta);
-    expect(right.received, 2 * quanta ~/ 16);
+    expect(right.received, 0);
     expect(left.vaporised, 2 * quanta);
     expect(run.mist.fold<int>(0, (sum, p) => sum + p.latent), 2 * quanta);
     expect(left.evaporating, isTrue);

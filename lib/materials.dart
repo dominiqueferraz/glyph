@@ -30,37 +30,25 @@ extension Materials on HeatEngine {
     // A quantum must represent the same volume across the bed.
     final unit = (cell.heatLimit - cell.warmup) ~/ cell.width;
     if (bed.any((b) => b.heatLimit - b.warmup != unit * b.width)) return;
-    var liquid = bed.fold<int>(0, (n, b) => n + b.latentCapacity - b.missing);
+    final before = {for (final b in bed) b: b.latentCapacity - b.missing};
+    var liquid = before.values.fold(0, (n, units) => n + units);
     var width = cell.basinWidth;
-    var flow = 0;
-    for (final (i, b) in bed.indexed) {
+    final after = <Body, int>{};
+    for (final b in bed) {
       final share = liquid * b.width ~/ width;
-      flow += b.latentCapacity - b.missing - share;
-      b.missing = b.latentCapacity - share;
+      after[b] = share;
       liquid -= share;
       width -= b.width;
-      if (flow == 0) continue;
-      // The net volume crossing this seam mixes the two temperatures.
-      // Move only sensible heat, never heat already spent on steam.
-      final next = bed[i + 1];
-      final diff = b.heat * next.width - next.heat * b.width;
-      if (diff == 0) continue;
-      final hot = diff > 0 ? b : next;
-      final cold = diff > 0 ? next : b;
-      final balance = diff.abs() ~/ (hot.width + cold.width);
-      final exchange =
-          diff.abs() * flow.abs() ~/ (unit * hot.width * cold.width);
-      final amount = math.min(
-        math.min(balance, exchange),
-        cold.warmup - cold.received + cold.vaporised,
-      );
-      if (amount <= 0) continue;
-      hot.received -= amount;
-      cold.received += cold._iceHeat > 0 ? _exchangeIce(cold, amount) : amount;
-      hot.conducted -= amount;
-      cold.conducted += amount;
     }
-    assert(flow == 0);
+    // Heat travels with the water that crosses each seam, as in a region.
+    final (:opened, :reroute) = _carryHeat(
+      bed,
+      before,
+      after,
+      (b) => b.missing = b.latentCapacity - after[b]!,
+    );
+    if (opened) _linkBasins();
+    if ((opened || reroute) && outcome == null) _replan();
   }
 
   void _storeBedHeat(Body b) {
@@ -212,6 +200,11 @@ extension Materials on HeatEngine {
       );
       final draw = math.min(pool._unitsWithin(volume), pool.liquidUnits);
       if (draw <= 0) continue;
+      // Liquid water carries its share of sensible heat into the pores,
+      // as a scoop does. Retained water then shares the host's warmth.
+      final heat = math.max(0, pool.heat) * draw ~/ pool.liquidUnits;
+      pool.received -= heat;
+      host.received += heat;
       host.boundWater += pool.volumeFor(draw);
       pool.missing += draw;
       _levelPool(pool);

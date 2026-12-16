@@ -162,7 +162,7 @@ void main() {
   );
 
   test(
-    'wicking the last water stores its heat until a thaw refills the bed',
+    'wicking the last water carries its heat into the moss',
     () {
       final moss = Body(
         0,
@@ -194,13 +194,17 @@ void main() {
       )..y = 1.5;
       run.walls[3].fillRange(0, 3, true);
       beat(run);
+      // The last water takes its sensible heat into the pores. No bed
+      // heat is left behind for the refill to reclaim.
       expect(pool.gap, 1);
       expect(pool.heat, 0);
-      expect(pool.bedHeat, 3 * quanta);
+      expect(pool.bedHeat, 0);
+      expect(moss.received, 3 * quanta);
+      expect(moss.boundWater, 1 / 16);
       beat(run);
       expect(pool.gap, .5);
-      expect(pool.heat, 2 * quanta);
-      expect(pool.bedHeat, quanta);
+      expect(pool.heat, 0);
+      expect(pool.bedHeat, 0);
     },
   );
 

@@ -263,48 +263,14 @@ extension ConnectedMatter on HeatEngine {
       }
       first = end;
     }
-    // Only sensible heat follows liquid. Ice and latent heat stay put.
-    var transported = 0, moved = 0;
-    for (final b in region) {
-      final out = b.liquidUnits - next[b]!;
-      if (out <= 0) continue;
-      final h = b.heat * out ~/ b.liquidUnits;
-      b.received -= h;
-      b.conducted -= h;
-      transported += h;
-      moved += out;
-    }
-    var opened = false, reroute = false;
-    int warm(Body b, int share) {
-      final h = math.min(share, b._iceHeat + b.warmup - b.heat - b.bedHeat);
-      if (h <= 0) return 0;
-      final frozen = b._iceHeat > 0;
-      final clear = canPass(b);
-      b.received += frozen ? _exchangeIce(b, h) : h;
-      b.conducted += h;
-      opened |= frozen && b._iceHeat == 0;
-      reroute |= clear != canPass(b);
-      return h;
-    }
-
-    for (final b in region) {
-      final incoming = next[b]! - b.liquidUnits;
+    final before = {for (final b in region) b: b.liquidUnits};
+    final (:opened, :reroute) = _carryHeat(
+      region,
+      before,
+      next,
       // Commit volume before thawing. Meltwater belongs to this bed.
-      b.missing = b.latentCapacity - 2 * b._iceHeat - next[b]!;
-      if (incoming > 0 && moved > 0) {
-        transported -= warm(b, transported * incoming ~/ moved);
-        moved -= incoming;
-      }
-    }
-    // Keep residual heat in this region even if the incoming water
-    // filled a warm bed. A dry face stores its remainder until refilled.
-    if (transported > 0) {
-      for (final b in region) {
-        transported -= warm(b, transported);
-        if (transported == 0) break;
-      }
-    }
-    assert(transported == 0);
+      (b) => b.missing = b.latentCapacity - 2 * b._iceHeat - next[b]!,
+    );
     region.forEach(_storeBedHeat);
     _restoreBedHeat(region);
     if (opened) _linkBasins();
@@ -319,5 +285,55 @@ extension ConnectedMatter on HeatEngine {
         return;
       }
     }
+  }
+
+  /// Only sensible heat follows liquid. Ice and latent heat stay put.
+  /// Each cell that loses water gives up the same share of its heat, and
+  /// the cells that gain water receive it in proportion to their inflow.
+  ({bool opened, bool reroute}) _carryHeat(
+    List<Body> bed,
+    Map<Body, int> before,
+    Map<Body, int> after,
+    void Function(Body) commit,
+  ) {
+    var transported = 0, moved = 0;
+    for (final b in bed) {
+      final out = before[b]! - after[b]!;
+      if (out <= 0) continue;
+      final h = b.heat * out ~/ before[b]!;
+      b.received -= h;
+      b.conducted -= h;
+      transported += h;
+      moved += out;
+    }
+    bed.forEach(commit);
+    var opened = false, reroute = false;
+    int warm(Body b, int share) {
+      final h = math.min(share, b._iceHeat + b.warmup - b.heat - b.bedHeat);
+      if (h <= 0) return 0;
+      final frozen = b._iceHeat > 0;
+      final clear = canPass(b);
+      b.received += frozen ? _exchangeIce(b, h) : h;
+      b.conducted += h;
+      opened |= frozen && b._iceHeat == 0;
+      reroute |= clear != canPass(b);
+      return h;
+    }
+
+    for (final b in bed) {
+      final incoming = after[b]! - before[b]!;
+      if (incoming > 0 && moved > 0) {
+        transported -= warm(b, transported * incoming ~/ moved);
+        moved -= incoming;
+      }
+    }
+    // Keep residual heat in this bed even if the incoming water filled a
+    // warm cell. A dry face stores its remainder until refilled.
+    for (final b in bed) {
+      if (transported == 0) break;
+      transported -= warm(b, transported);
+    }
+    assert(transported == 0);
+    return (opened: opened, reroute: reroute);
   }
 }

@@ -192,7 +192,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 45 | `Bd Bd THM` leaves heat in the iron | `Bd Bd THM THM` empties the iron |
 | 46 | `THM THM Cr D Br` keeps heat by drawing water | `THM THM Bd` leaves without scooping |
 | 47 | `Br Br TFFe THF` takes the upper exit | `Br Br TFFc TFFx` spares the upper beam and exits below |
-| 48 | `Bu Bu THM Cl D` uses five slots | `Lr Bu Bu THM Cl D` leaves water in the moss |
+| 48 | `Bu Bu THM Cl D` uses five slots | `Lr Bu Bu THM Cd D` scoops meltwater below and leaves half the moss’s water |
 | 49 | `Mx Cz 1 D Pr THM` uses six slots and takes 16 scoops | `Cz Mx Pr Pr 3 3 D THM` takes eight scoops |
 | 50 | `Bd Bd THM Cr Cc D THF B` spares the upper knot | `Bd Bd THM Cr Cc D Be` burns both knots |
 

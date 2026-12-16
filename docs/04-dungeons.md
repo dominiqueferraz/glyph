@@ -116,8 +116,8 @@ Pip travels under the ledge to the water. Both lava cells rest on stone one row 
 |---|---|---:|---:|---:|
 | Ahead | Ahead | 24.00 | 1 | 23.17 |
 | Ahead | Nearby | 24.00 | 2 | 9.72 |
-| Nearby | Ahead | 0.13 | 1 | 22.65 |
-| Nearby | Nearby | 0.13 | 2 | 9.20 |
+| Nearby | Ahead | 0.30 | 1 | 22.52 |
+| Nearby | Nearby | 0.30 | 2 | 9.07 |
 
 As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
 
