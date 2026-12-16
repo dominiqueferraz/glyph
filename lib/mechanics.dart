@@ -495,6 +495,14 @@ extension Mechanics on HeatEngine {
             l.volume,
             contact.poreCapacity - contact.boundWater,
           );
+          if (_wouldSwellIntoPip(contact, v)) {
+            // Keep the scoop intact and retry once Pip clears the gap.
+            l.y = math.max(l.y, contact.faceTop - r);
+            l.vy = 0;
+            l.vx = contact.drift;
+            l.settled = true;
+            continue;
+          }
           final h = (l.heat * v / l.volume).round();
           _soak(contact, v, h);
           l.mass -= v;

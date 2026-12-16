@@ -146,6 +146,16 @@ extension Materials on HeatEngine {
     return mask;
   }
 
+  // Check the whole proposed intake, including earlier transfers this beat.
+  bool _wouldSwellIntoPip(Body host, double volume) =>
+      host.swelling > 0 &&
+      _overlapsPip(
+        host.left + host.faceWidth,
+        host.faceTop,
+        host.left + host.widthFor(host.boundWater + volume),
+        host.faceBottom,
+      );
+
   // Pool draws and dropped scoops share their warmth with the host.
   // Heat above its dry limit must not bypass drying or overshoot ignition.
   void _soak(Body host, double volume, int heat) {
@@ -184,8 +194,10 @@ extension Materials on HeatEngine {
       );
       final amount = (volume * Body.waterLatent).floor() / Body.waterLatent;
       if (amount <= 0) continue;
+      final intake = (pending[to] ?? 0) + amount;
+      if (_wouldSwellIntoPip(to, intake)) continue;
       available[from] = available[from]! - amount;
-      pending[to] = (pending[to] ?? 0) + amount;
+      pending[to] = intake;
     }
     var reroute = false;
     for (final b in {...available.keys, ...pending.keys}) {
@@ -209,11 +221,13 @@ extension Materials on HeatEngine {
       );
       final draw = math.min(pool._unitsWithin(volume), pool.liquidUnits);
       if (draw <= 0) continue;
+      final intake = pool.volumeFor(draw);
+      if (_wouldSwellIntoPip(host, intake)) continue;
       // Liquid water carries its share of sensible heat into the pores,
       // as a scoop does. Retained water then shares the host's warmth.
       final heat = math.max(0, pool.heat) * draw ~/ pool.liquidUnits;
       pool.received -= heat;
-      _soak(host, pool.volumeFor(draw), heat);
+      _soak(host, intake, heat);
       pool.missing += draw;
       _levelPool(pool);
       if (pool.gap == 1) pool.basin.forEach(_storeBedHeat);

@@ -25,7 +25,7 @@ Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull
 
 **One carrying rule.** Pick up uses reach alone. All portions share one size and weight budget, even when Pip carries more than one material. Drop takes no arguments. When its slot runs, Pip releases the entire load here, even after barely moving. An empty Drop skips. No material, direction, opening or change of surroundings triggers release. Pick up followed immediately by Drop is a useful failed experiment.
 
-Pick up skips a rush if removing water would unfold its fibres into Pip. A scoop that lands on a moving sand pile travels with it until the surface can rise clear of Pip.
+Pick up skips a rush if removing water would unfold its fibres into Pip. A scoop that lands on a moving sand pile travels with it until the surface can rise clear of Pip. Water that would swell a braid into Pip waits in the scoop, pool or wick until there is room.
 
 ## Timing a repeating program
 

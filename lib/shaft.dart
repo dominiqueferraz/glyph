@@ -970,7 +970,7 @@ extension PhysicalHint on PhysicalAction {
       'Pull a loose object closer or brake against a wall.',
     PhysicalAction.pickUp => 'Scoop up to ¼. Carry up to ½ mass and ½ volume.',
     PhysicalAction.drop =>
-      'Release at Pip’s velocity. Sand settles when Pip clears it.',
+      'Release at Pip’s velocity. Sand and braids wait for Pip to pass.',
     _ => 'Pause casting for ${beats * 200} ms. Pip keeps moving.',
   };
 }

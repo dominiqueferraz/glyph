@@ -98,7 +98,7 @@ extension Lesson on Level {
     ),
     Level.plug => (
       title: 'Cork braid',
-      detail: 'Pick up water to narrow the braid.',
+      detail: 'Pick up water to open a gap. It stays open as Pip passes.',
     ),
     Level.overTheCrest => (
       title: 'Lamp wick',

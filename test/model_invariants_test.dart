@@ -71,14 +71,18 @@ void main() {
     expect(extracted, 0);
   });
 
-  for (final (level, program) in [
-    (Level.cathedral, 'Bl Cl 2 D'),
-    (Level.conservatory, 'Bl Ll Cl D'),
-    (Level.hopper, 'Cl Cz 2 D'),
-    (Level.drip, 'Cd Pr 1 D'),
+  for (final (level, program, outcome) in [
+    (Level.cathedral, 'Bl Cl 2 D', Outcome.escaped),
+    (Level.conservatory, 'Bl Ll Cl D', Outcome.escaped),
+    (Level.hopper, 'Cl Cz 2 D', Outcome.escaped),
+    (Level.drip, 'Cd Pr 1 D', Outcome.escaped),
+    (Level.drip, 'Cd 2 D', Outcome.escaped),
+    (Level.drip, 'Cd 1 D', Outcome.escaped),
+    (Level.conservatory, 'Cx 1 D', Outcome.loop),
   ]) {
-    test('${level.title} keeps solid material outside Pip', () {
+    test('${level.title} keeps solid material outside Pip with $program', () {
       final run = Attempt(level, marks(program));
+      final (energy, mass) = totals(run);
       const r = HeatEngine.radius;
       while (run.outcome == null && run.step < 4800) {
         run.advance();
@@ -96,7 +100,10 @@ void main() {
           }
         }
       }
-      expect(run.outcome, Outcome.escaped);
+      expect(run.outcome, outcome);
+      final finalTotals = totals(run);
+      expect(finalTotals.$1, closeTo(energy, 1e-7));
+      expect(finalTotals.$2, closeTo(mass, 1e-7));
     });
   }
 

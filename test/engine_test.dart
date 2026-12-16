@@ -275,6 +275,70 @@ void main() {
     expect(run.particles.single.mass, closeTo(.1, 1e-9));
   });
 
+  for (final (feed, volume) in [
+    ('wick', 1 / 32),
+    ('pool', 1 / 16),
+    ('drop', .25),
+  ]) {
+    test('a braid waits for Pip before accepting water from a $feed', () {
+      final braid = Body(
+        1,
+        2,
+        property: Property.porous,
+        heatLimit: 12,
+        poreCapacity: .75,
+        swelling: 1.1,
+        boundWater: .25,
+      );
+      final wick = Body(
+        2,
+        2,
+        property: Property.porous,
+        heatLimit: 12,
+        poreCapacity: .125,
+        boundWater: 1 / 32,
+        capillaryRate: 1 / 32,
+      );
+      final pool = Body(
+        2,
+        2,
+        property: Property.liquid,
+        heatLimit: 20,
+        warmup: 4,
+        missing: 15 * quanta,
+      );
+      final bodies = [
+        braid,
+        if (feed == 'wick') wick,
+        if (feed == 'pool') pool,
+      ];
+      final run = fixture(bodies, [])
+        ..x = 1.68
+        ..y = 2.5;
+      run.walls[3].fillRange(0, 3, true);
+      if (feed == 'drop') {
+        final drop = Load(Property.liquid, .25, .25, quanta)..x = 1.5;
+        drop.y = braid.top - drop.radius;
+        run.released.add(drop);
+      }
+      beat(run);
+      expect(braid.boundWater, .25);
+      if (feed == 'wick') expect(wick.boundWater, volume);
+      if (feed == 'pool') expect(pool.liquidDepth, volume);
+      if (feed == 'drop') {
+        expect(run.released.single.heat, quanta);
+        expect(run.released.single.mass, .25);
+      }
+      run.y = 1.5;
+      beat(run);
+      expect(braid.boundWater, .25 + volume);
+      if (feed == 'wick') expect(wick.boundWater, 0);
+      if (feed == 'pool') expect(pool.liquidUnits, 0);
+      expect(run.released, isEmpty);
+      if (feed == 'drop') expect(braid.heat, quanta);
+    });
+  }
+
   test('a thaw preserves volume across beds with different capacities', () {
     final shallow = Body(
       0,
