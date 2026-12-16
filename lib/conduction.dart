@@ -33,10 +33,23 @@ typedef _Contact = (ThermalCell, ThermalCell);
 List<_Contact> _thermalContacts(List<ThermalCell> cells) {
   // Keep the original contact graph for conservative stall checks.
   // A falling cell takes precedence over a spent body at its landing.
-  final grid = <_Cell, ThermalCell>{};
+  // Moving blocks rebuild this graph on every step, so index a flat grid
+  // in row-major order instead of hashing and sorting grid positions.
+  final contacts = <_Contact>[];
+  if (cells.isEmpty) return contacts;
+  var minX = cells.first.column, maxX = minX;
+  var minY = cells.first.row, maxY = minY;
+  for (final cell in cells) {
+    minX = math.min(minX, cell.column);
+    maxX = math.max(maxX, cell.column + cell.width - 1);
+    minY = math.min(minY, cell.row);
+    maxY = math.max(maxY, cell.row);
+  }
+  final columns = maxX - minX + 1;
+  final grid = List<ThermalCell?>.filled(columns * (maxY - minY + 1), null);
   for (final cell in cells) {
     for (var i = 0; i < cell.width; i++) {
-      final key = (cell.column + i, cell.row);
+      final key = (cell.row - minY) * columns + cell.column + i - minX;
       final present = grid[key];
       if (cell is Body &&
           cell.property == Property.liquid &&
@@ -45,30 +58,27 @@ List<_Contact> _thermalContacts(List<ThermalCell> cells) {
         continue;
       }
       if (cell is Body && !cell.solid && cell.property != Property.liquid) {
-        grid.putIfAbsent(key, () => cell);
+        grid[key] ??= cell;
       } else {
         grid[key] = cell;
       }
     }
   }
-  final contacts = <_Contact>[];
-  final positions = grid.keys.toList()
-    ..sort(
-      (a, b) => a.$2 == b.$2 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2),
-    );
-  for (final (x, y) in positions) {
-    final a = grid[(x, y)]!;
-    for (final neighbour in [(x + 1, y), (x, y + 1)]) {
-      final b = grid[neighbour];
-      if (b == null || a == b) continue;
-      // Rounded grid neighbours can still have air between their faces.
-      if (neighbour.$1 == x && b.top - a.bottom > 1e-9) continue;
-      if (neighbour.$2 == y) {
-        final left = a is Body ? a.left : a.column.toDouble();
-        final right = b is Body ? b.left : b.column.toDouble();
-        if (right - (left + a.width) > 1e-9) continue;
-      }
-      contacts.add((a, b));
+  for (var key = 0; key < grid.length; key++) {
+    final a = grid[key];
+    if (a == null) continue;
+    final x = key % columns;
+    // Right neighbour, then the one below. Faces still need to touch:
+    // rounded grid neighbours can have air between them.
+    final right = x + 1 < columns ? grid[key + 1] : null;
+    if (right != null && right != a) {
+      final left = a is Body ? a.left : a.column.toDouble();
+      final start = right is Body ? right.left : right.column.toDouble();
+      if (start - (left + a.width) <= 1e-9) contacts.add((a, right));
+    }
+    final below = key + columns < grid.length ? grid[key + columns] : null;
+    if (below != null && below != a && below.top - a.bottom <= 1e-9) {
+      contacts.add((a, below));
     }
   }
   return contacts;
@@ -125,13 +135,15 @@ extension _Conduction on HeatEngine {
     final changes = <ThermalCell, int>{};
     // Account for simultaneous heat leaving a nearly full cell before
     // capping incoming heat. Keep the original order at equal temperature.
-    final edges = _contacts.indexed.toList();
-    int sourceHeat(_Contact pair) => math.max(pair.$1.heat, pair.$2.heat);
-    edges.sort((a, b) {
-      final diff = sourceHeat(a.$2).compareTo(sourceHeat(b.$2));
-      return diff == 0 ? a.$1.compareTo(b.$1) : diff;
-    });
-    for (final (_, (a, b)) in edges) {
+    // Read each edge's starting heat once; the comparator runs many times.
+    final keys = [for (final (a, b) in _contacts) math.max(a.heat, b.heat)];
+    final order = List<int>.generate(_contacts.length, (i) => i)
+      ..sort((i, j) {
+        final diff = keys[i].compareTo(keys[j]);
+        return diff == 0 ? i.compareTo(j) : diff;
+      });
+    for (final index in order) {
+      final (a, b) = _contacts[index];
       if (!a.conductive || !b.conductive) continue;
       // At a water–ice interface the ice stays at its melting point.
       // Heat already absorbed towards fusion cannot flow back into the pool.
