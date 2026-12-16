@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/completion_mark.dart';
 import 'package:glyph/level_book.dart';
 import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,9 +36,10 @@ void main() {
     );
     expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
     expect(find.text('0 / 8'), findsOneWidget);
-    expect(find.text('0 / 30'), findsNWidgets(2));
-    expect(find.text('0 / 38'), findsOneWidget);
-    expect(find.text('0 / 42'), findsOneWidget);
+    expect(find.text('0 / 32'), findsOneWidget);
+    expect(find.text('0 / 44'), findsOneWidget);
+    expect(find.text('0 / 31'), findsOneWidget);
+    expect(find.text('0 / 39'), findsOneWidget);
     expect(find.byType(ExpansionTile), findsNothing);
     for (final (heading, first, last) in [
       ('Tutorials', Level.kindling, Level.siphon),
@@ -180,19 +182,24 @@ void main() {
       expect(find.text('3 / 8'), findsOneWidget);
       expect(find.bySemanticsLabel('Tutorials, 3 of 8 stars'), findsOneWidget);
       expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(5));
-      void checkOutlines() {
+      void checkStars() {
         final stars = tester.widgetList<Icon>(
-          find.byIcon(Icons.star_outline_rounded),
+          find.byWidgetPredicate(
+            (w) =>
+                w is Icon &&
+                (w.icon == Icons.star_outline_rounded ||
+                    w.icon == Icons.star_rounded),
+          ),
         );
-        expect(stars.map((star) => star.color), everyElement(Colors.white));
+        expect(stars.map((star) => star.color), everyElement(StarIcon.gold));
       }
 
-      checkOutlines();
+      checkStars();
       expect(find.byIcon(Icons.star_rounded), findsNothing);
       await tester.tap(find.text('Tutorials'));
       await tester.pumpAndSettle();
       expect(find.text('3 / 8'), findsOneWidget);
-      checkOutlines();
+      checkStars();
       expect(
         find.bySemanticsLabel('Level 1, Kindling, complete'),
         findsOneWidget,

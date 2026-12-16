@@ -4,6 +4,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:material_ui/material_ui.dart' hide Flow;
 
 import 'cavern.dart';
+import 'completion_mark.dart' show StarIcon;
 import 'shaft.dart';
 import 'phase_painter.dart';
 import 'inspection.dart';
@@ -791,14 +792,7 @@ class _ChamberState extends State<Chamber> {
                         ),
                         child: Align(
                           alignment: Alignment.topRight,
-                          child: Icon(
-                            Icons.star_rounded,
-                            color: amber,
-                            size: size * .32,
-                            shadows: const [
-                              Shadow(blurRadius: 3, color: basalt),
-                            ],
-                          ),
+                          child: StarIcon(filled: true, size: size * .32),
                         ),
                       ),
                     ),

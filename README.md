@@ -4,9 +4,9 @@ Pip of the Flame is a portrait puzzle game for iOS and Android. Pip, a small fla
 
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Home shows five groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. Paused climbs and glyphs last for the session.
+Home shows five groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. Beat your record for fewest glyphs or most heat left and the completion screen shows your new and previous bests. Paused climbs and glyphs last for the session.
 
-**Collect 148 stars.** Escape from Kindling and Thin Glass for one star each. The first escape reveals two bonus goals in rooms 03–48 and three in the two finale rooms. Earn them together or on separate runs. Tap the stars at the upper right of the chamber to pause and review the goals, exits and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
+**Collect 154 stars.** Kindling and Thin Glass give one star each. From First Light onwards, escaping reveals the bonus goals. Rooms 07, 14, 19, 28, 38 and 47 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49 and 50 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
 
 To replay the tutorials from scratch, open **Settings → Reset levels** from Home or any room. Confirm to clear all stars, records, glyphs and paused climbs and return to the top of Home. **Glyph lines** and **Debug mode** keep their settings. If the inspector is open, close it to see the tutorial prompts.
 
@@ -84,6 +84,9 @@ bin/flutter run --flavor 'Glyph' -d <ios-device-id>
 
 # Browse groups, reopen a room and reset progress
 bin/flutter test integration_test/home_test.dart --flavor Glyph -d <ios-device-id>
+
+# Earn all six variations on first escapes and check the Siphon bonuses
+bin/flutter test integration_test/stars_test.dart --flavor Glyph -d <ios-device-id>
 
 # Draw both opening glyphs from scratch and check the live explanations
 bin/flutter test integration_test/tutorial_test.dart --flavor Glyph -d <ios-device-id>

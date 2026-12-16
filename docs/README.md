@@ -26,6 +26,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04B · The Deepworks](04b-deepworks.md) | Playable rooms 15–50, timed Wait, Heavy walls, carrying, slot increases and two new materials per ten rooms from 29 onward |
 | [04C · Stars for replaying rooms](04c-stars.md) | Stars and replay goals for the playable rooms, with verified escapes in a separate solution key |
 | [04D · The Kilns](04d-kilns.md) | Playable rooms 39–50 with twelve layouts, two escape programs per room and a comparison that breaks each feedback loop |
+| [04E · Fourth stars](04e-fourth-star-study.md) | Six variations that can earn a star on the first escape, with tested programs and comparisons |
 | [05 · Playing on a phone](05-mobile.md) | Inspecting, composing, observing, rewinding, and reading the effects through art and sound |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | Eight independently playable deliveries, work order, checks and decisions |

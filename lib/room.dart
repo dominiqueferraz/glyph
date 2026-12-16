@@ -298,7 +298,6 @@ class _RoomState extends State<Room>
       builder: (context) => _ResultDialog(
         outcome: outcome,
         reason: a.explanation,
-        level: a.level,
         result: result,
       ),
     );
@@ -1143,10 +1142,8 @@ class _ResultDialog extends StatelessWidget {
   const _ResultDialog({
     required this.outcome,
     required this.reason,
-    required this.level,
     required this.result,
   });
-  final Level level;
   final StarResult? result;
   final String? reason;
   final Outcome outcome;
@@ -1205,7 +1202,7 @@ class _ResultDialog extends StatelessWidget {
                           CustomPaint(
                             foregroundPainter: _Sparks(won),
                             child: SizedBox.square(
-                              dimension: 66,
+                              dimension: won ? 52 : 66,
                               child: outcome != Outcome.extinguished
                                   ? Image.asset(
                                       pipArt,
@@ -1224,13 +1221,10 @@ class _ResultDialog extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: GameText.title,
                           ),
-                          if (result case final win?)
-                            StarList(
-                              win.record,
-                              win.goals,
-                              level: level,
-                              result: true,
-                            ),
+                          if (result case final win?) ...[
+                            PersonalBests(win.record, previous: win.previous),
+                            StarList(win.record, win.goals, result: true),
+                          ],
                           if (reason case final message?)
                             Text(
                               message,

@@ -33,17 +33,17 @@ Use tabular digits to keep readings steady as the numbers change. A room number 
 
 ## Choosing a room
 
-Arrange the five Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow white star beside the total on Home and on the group page. Fill it with gold only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
+Arrange the five Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
 
-Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Show a filled gold star for each earned goal and a white outline for each remaining goal. Give white outlines a dark shadow on paper. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
+Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Use the same gold star on every screen, filled for each earned goal and hollow for each remaining goal. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
 
 | Group | Rooms | Available stars |
 |---|---|---:|
 | Tutorials | 01–04 | 8 |
-| The Thaw | 05–14 | 30 |
-| The Deepworks | 15–28 | 42 |
-| The Wickworks | 29–38 | 30 |
-| The Kilns | 39–50 | 38 |
+| The Thaw | 05–14 | 32 |
+| The Deepworks | 15–28 | 44 |
+| The Wickworks | 29–38 | 31 |
+| The Kilns | 39–50 | 39 |
 
 Return from play to the same group, keeping the scroll position and refreshing the stars. Back from the group page returns to Home. Save the last room’s identifier and bring that room into view when its group next opens, even after a relaunch or a change in room order. Save stars as soon as Pip escapes and keep them through retries, edits, later losses and relaunches. Glyphs and paused climbs last only for the session.
 
@@ -82,7 +82,7 @@ The fine paper grain stays fixed to the rock, clear of Pip, the interactive cell
 
 Tap any sign to see [what its strokes mean](02a-composition.md#two-ways-to-play-the-siphon). Each successful sign turns amber. Debug mode shows the heat change below each sign.
 
-After the first escape, tap the stars at the upper right of the chamber to pause and review the goals. The result teaches that stars add up across escapes. Keep Retry and Levels visible while long results scroll. Reserve the corner before the first escape so the framing stays still when stars appear. Only rescale a board if a cell or an exit would overlap the button. The Rain Room has an exit in this corner. Keep the stars clear of the tutorial below the board and hide them during editing.
+On the first escape, show every earned star in its own slot. The fourth can light up while the second and third remain hollow. Reserve room for four stars in 07, 14, 19, 28, 38, 47, 49 and 50. After the first escape, tap the stars at the upper right of the chamber to pause and review the goals. Use one gold fill for all earned stars across escapes and a hollow star for each unfinished goal. Place any new personal bests below the completion heading, above the stars. Show the previous best followed by an arrow and the new value. Announce both to screen readers. Keep Retry and Levels visible while long results scroll. Reserve the corner before the first escape so the framing stays still when stars appear. Only rescale a board if a cell or an exit would overlap the button. The Rain Room has an exit in this corner. Keep the stars clear of the tutorial below the board and hide them during editing.
 
 Enclose heat, momentum and cargo in one pair of square brackets to the right of the title. Keep a separate 48 × 52 target for each reading. Both control bands and the glyph editor toolbar share the neutral charcoal base of the cave grain.
 
@@ -171,7 +171,7 @@ Long press a line to erase a single stroke. Highlight the closest stroke under t
 
 ### Playtest plan
 
-**First Light and The Siphon.** Use the same ruled control band during editing and play. Keep the toolbar and slots fixed as the paper grows upwards. Keep Assemble the same height as Draw. Let the parts and choices scroll separately for large text. Give Draw a compact, steady canvas while the prompt changes. Centre the slots and leave their targets unspecified. A small diamond marks each occupied slot. In debug mode the heat transferred replaces the active diamond. Use a fixed control height through play, inspection and either ending. After clearing the opening, Pip fades into the light. On extinction, let the last transfer finish before Pip’s eyes close. If progress stalls or repeats, leave Pip lit and offer **Edit glyph**. For an unreadable drawing, identify the slot and the missing sign or unrecognised line. Reopen that drawing with all its ink intact, even when an earlier slot is blank. Show the result dialog after the animation. On escape, show the remaining heat rounded as on the meter. Debug mode enables inspection. Tap the heat meter for recovery rate, capacity and spending and recovery totals. Tap timber, Pip or a settled ash pile for quantities. A selected grain follows its pile on landing.
+**First Light and The Siphon.** Use the same ruled control band during editing and play. Keep the toolbar and slots fixed as the paper grows upwards. Keep Assemble the same height as Draw. Let the parts and choices scroll separately for large text. Give Draw a compact, steady canvas while the prompt changes. Centre the slots and leave their targets unspecified. A small diamond marks each occupied slot. In debug mode the heat transferred replaces the active diamond. Use a fixed control height through play, inspection and either ending. After clearing the opening, Pip fades into the light. On extinction, let the last transfer finish before Pip’s eyes close. If progress stalls or repeats, leave Pip lit and offer **Edit glyph**. For an unreadable drawing, identify the slot and the missing sign or unrecognised line. Reopen that drawing with all its ink intact, even when an earlier slot is blank. Show the result dialog after the animation. On escape, give each star a single short description. Show any record improvements above the stars. Debug mode enables inspection. Tap the heat meter for recovery rate, capacity and spending and recovery totals. Tap timber, Pip or a settled ash pile for quantities. A selected grain follows its pile on landing.
 
 **Input study.** Compare selecting prepared meanings, assembling components and drawing. Give all candidates the same tasks and starting program. Check that players can revise a stroke and use the equivalent assembly controls independently.
 

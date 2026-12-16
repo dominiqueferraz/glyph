@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:glyph/cavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/chamber.dart';
+import 'package:glyph/completion_mark.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'deepworks_test.dart' show glyph, run;
+import 'star_programs.dart';
 import 'widget_test.dart' show screen;
 
 class _Store extends Fake implements SharedPreferencesAsync {
@@ -36,23 +38,20 @@ class _Store extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
-  test(
-    'the fourth star survives reload and a different escape only in the finale',
-    () {
-      for (final (level, first, other) in [
-        (Level.pendulum, 'Cz Mx Pr D Pl THM', 'Cz Mx Pr Pr 3 3 D THM'),
-        (Level.rekindling, 'Bd Bd THM Cr Cc D Kc B', 'Bd Bd THM Cr Cc D Be'),
-      ]) {
-        final saved = run(level, first).score(null)!.record.toJson();
-        final restored = StarRecord.fromJson(level, saved);
-        expect(restored.mastery, isTrue);
-        expect(StarRecord.fromJson(Level.dryWell, saved).mastery, isFalse);
-        final next = run(level, other).score(restored)!;
-        expect(next.goals.last.met, isFalse);
-        expect(next.record.count, 4);
-      }
-    },
-  );
+  test('finale stars survive reload and a different escape', () {
+    for (final (level, first, other) in [
+      (Level.pendulum, 'Cz Mx Pr D Pl THM', 'Cz Mx Pr Pr 3 3 D THM'),
+      (Level.rekindling, 'Bd Bd THM Cr Cc D Kc B', 'Bd Bd THM Cr Cc D Be'),
+    ]) {
+      final saved = run(level, first).score(null)!.record.toJson();
+      final restored = StarRecord.fromJson(level, saved);
+      expect(restored.mastery, isTrue);
+      expect(StarRecord.fromJson(Level.dryWell, saved).mastery, isFalse);
+      final next = run(level, other).score(restored)!;
+      expect(next.goals.last.met, isFalse);
+      expect(next.record.count, 4);
+    }
+  });
 
   test('the star button clears every open cell and exit, including compact inspector layouts', () {
     for (final level in Level.values) {
@@ -127,7 +126,7 @@ void main() {
       await tester.tap(find.byTooltip('Star goals'));
       await tester.pumpAndSettle();
       expect(find.text('23 · The Counterweight'), findsOneWidget);
-      expect(find.textContaining('scoop of sand'), findsOneWidget);
+      expect(find.text('1 sand scoop in pit, exit right'), findsOneWidget);
       expect(find.text('Personal bests'), findsNothing);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
@@ -161,6 +160,7 @@ void main() {
       expect(settings.finish(run(level, 'Bl Cl'))!.record.count, 2);
       final complete = settings.finish(run(level, 'Mx 2 Lu'))!.record;
       expect(complete.count, 3);
+      expect(complete.mastery, isFalse);
       expect(complete.exits, hasLength(4));
       expect(complete.fewest, 1);
       expect(complete.mostHeat, 40);
@@ -201,6 +201,209 @@ void main() {
     expect(next.record.fewest, 1);
   });
 
+  test(
+    'first-escape variations survive reload and reset with the other stars',
+    () async {
+      final store = _Store();
+      var settings = await GameSettings.load(store: store);
+      for (final entry in variations.entries) {
+        final a = Attempt(entry.key, starProgram(entry.value));
+        expect(settings.record(entry.key), isNull);
+        while (a.outcome == null && a.step < 40 * HeatEngine.hz) {
+          a.advance();
+        }
+        final result = settings.finish(a)!;
+        expect(result.record.earned(RoomStar.mastery), isTrue);
+        expect(result.record.count, entry.key == Level.fork ? 3 : 2);
+      }
+      await Future<void>.delayed(Duration.zero);
+      settings = await GameSettings.load(store: store);
+      for (final level in variations.keys) {
+        expect(settings.record(level)!.mastery, isTrue);
+      }
+      final next = settings.finish(run(Level.elbow, 'Bx'))!;
+      expect(next.record.count, 3);
+      expect(next.record.mastery, isTrue);
+      expect(next.goals.last.met, isFalse);
+      await settings.resetLevels();
+      expect((await GameSettings.load(store: store)).records, isEmpty);
+    },
+  );
+
+  test(
+    'legacy saves keep three stars and other rooms ignore variation data',
+    () {
+      final data = {'ingenuity': true, 'discovery': true};
+      expect(StarRecord.fromJson(Level.elbow, data).count, 3);
+      data['variation'] = true;
+      expect(StarRecord.fromJson(Level.siphon, data).count, 3);
+      expect(StarRecord.fromJson(Level.kindling, data).count, 1);
+      expect(StarRecord.fromJson(Level.elbow, data).count, 4);
+    },
+  );
+
+  test('lighting both exit timbers without escaping earns nothing', () {
+    final a = run(Level.fork, 'Br Br TFFe TFFc THF');
+    expect(a.outcome, Outcome.stalled);
+    expect(a.starGoals(const StarRecord()).last.met, isTrue);
+    expect(a.score(null), isNull);
+  });
+
+  testWidgets('every level has one complete line per star on a small phone', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    const record = StarRecord();
+    for (final level in Level.values) {
+      final goals = Attempt(level).starGoals(record);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: StarList(record, goals, result: true),
+            ),
+          ),
+        ),
+      );
+      final labels = tester.widgetList<Text>(
+        find.descendant(of: find.byType(StarList), matching: find.byType(Text)),
+      );
+      expect(
+        labels.map((label) => label.data),
+        goals.map((goal) => goal.title),
+        reason: level.title,
+      );
+      expect(labels.length, level.starCount);
+      expect(labels.first.data, 'Pip escaped');
+      for (final label in labels) {
+        expect(label.maxLines, 1, reason: label.data);
+        expect(label.softWrap, isFalse);
+        expect(
+          tester.getRect(find.byWidget(label)).width,
+          lessThanOrEqualTo(214.01),
+          reason: label.data,
+        );
+      }
+      expect(tester.takeException(), isNull, reason: level.title);
+    }
+  });
+
+  test('star gold contrasts with paper and the dark level cards', () {
+    final gold = StarIcon.gold.computeLuminance() + .05;
+    expect((paper.computeLuminance() + .05) / gold, greaterThanOrEqualTo(3));
+    expect(
+      gold / (const Color(0xff332926).computeLuminance() + .05),
+      greaterThanOrEqualTo(3),
+    );
+  });
+
+  testWidgets(
+    'old and new stars have the same fill and unmet goals stay hollow',
+    (tester) async {
+      final win = run(Level.elbow, '3 M');
+      final result = win.score(const StarRecord(mastery: true))!;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StarList(result.record, result.goals, result: true),
+          ),
+        ),
+      );
+      final filled = tester.widgetList<Icon>(find.byIcon(Icons.star_rounded));
+      expect(filled, hasLength(3));
+      expect(filled.map((icon) => icon.color), everyElement(StarIcon.gold));
+      expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+      expect(find.textContaining('Earned'), findsNothing);
+      expect(find.text('Pip escaped'), findsOneWidget);
+      expect(find.bySemanticsLabel('Pip escaped. Earned'), findsOneWidget);
+      expect(find.bySemanticsLabel('Use 1 glyph. Not earned'), findsOneWidget);
+    },
+  );
+
+  testWidgets('only improved records with a previous value are announced', (
+    tester,
+  ) async {
+    final win = run(Level.elbow, 'Bx');
+    Future<void> show(StarRecord? before) async {
+      final result = win.score(before)!;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PersonalBests(result.record, previous: result.previous),
+          ),
+        ),
+      );
+    }
+
+    for (final before in [
+      null,
+      const StarRecord(),
+      const StarRecord(fewest: 1, mostHeat: 30),
+      const StarRecord(fewest: 1, mostHeat: 36),
+    ]) {
+      await show(before);
+      expect(find.textContaining('New personal best'), findsNothing);
+      expect(find.byIcon(Icons.emoji_events_rounded), findsNothing);
+    }
+
+    await show(const StarRecord(fewest: 3, mostHeat: 32));
+    expect(find.text('New personal best'), findsOneWidget);
+    expect(find.textContaining('Heat '), findsNothing);
+    expect(find.text('Glyphs 3 → 1'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Fewest glyphs')).value,
+      '1, previous best 3',
+    );
+
+    await show(const StarRecord(mostHeat: 15));
+    expect(find.text('New personal best'), findsOneWidget);
+    expect(find.textContaining('Glyphs '), findsNothing);
+    expect(find.text('Heat 15 → 30'), findsOneWidget);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Most heat left')).value,
+      '30, previous best 15',
+    );
+  });
+
+  testWidgets(
+    'both new records fit a compact result and stay off the goals sheet',
+    (tester) async {
+      screen(tester, const Size(320, 568));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final settings = GameSettings();
+      settings.finish(run(Level.elbow, '3 M'));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            initial: Attempt(Level.elbow, [glyph('Bx')]),
+            settings: settings,
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.pumpAndSettle();
+      expect(find.text('New personal bests'), findsOneWidget);
+      expect(find.text('Pip escaped'), findsOneWidget);
+      expect(find.textContaining('glyph ·'), findsNothing);
+      expect(find.text('Glyphs 2 → 1'), findsOneWidget);
+      expect(find.text('Heat 16 → 30'), findsOneWidget);
+      expect(find.text('Levels').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Star goals'));
+      await tester.pumpAndSettle();
+      expect(find.text('Personal bests'), findsOneWidget);
+      expect(find.textContaining('→'), findsNothing);
+      expect(settings.record(Level.elbow)!.fewest, 1);
+      expect(settings.record(Level.elbow)!.mostHeat, 30);
+    },
+    variant: TargetPlatformVariant.mobile(),
+  );
+
   test('the Skating Hall counts only exits with a full load', () {
     final settings = GameSettings();
     for (final code in ['Pl', 'B', 'Cd B', 'Cd B']) {
@@ -226,14 +429,20 @@ void main() {
       expect(find.byTooltip('Star goals'), findsNothing);
       await tester.tap(find.byTooltip('Release Pip'));
       await tester.pumpAndSettle();
-      expect(find.text('Soak the rush with just one scoop'), findsOneWidget);
-      expect(find.text('Scoops × 4'), findsWidgets);
+      expect(find.text('Soak the rush in one scoop'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(StarList),
+          matching: find.textContaining('Scoops ×'),
+        ),
+        findsNothing,
+      );
       expect(settings.record(Level.spillway)!.count, 2);
       expect(
         tester
             .widget<Icon>(find.byIcon(Icons.star_outline_rounded).first)
             .color,
-        Colors.white,
+        StarIcon.gold,
       );
       await tester.ensureVisible(find.text('Retry'));
       await tester.tap(find.text('Retry'));
@@ -257,7 +466,7 @@ void main() {
     variant: TargetPlatformVariant.mobile(),
   );
 
-  testWidgets('Groups and large text goals show a partial collection', (
+  testWidgets('Large text shows the exit goals without progress captions', (
     tester,
   ) async {
     screen(tester, const Size(320, 568));
@@ -276,8 +485,10 @@ void main() {
     await tap(find.text('The Deepworks'));
     await tap(find.text('The Cathedral'));
     await tap(find.byTooltip('Star goals'));
-    expect(find.textContaining('1 of 4'), findsOneWidget);
-    expect(find.textContaining('1 of 2'), findsOneWidget);
+    expect(find.text('Use all four exits'), findsOneWidget);
+    expect(find.text('Two exits, ≤2 glyphs each'), findsOneWidget);
+    expect(find.textContaining('1 of 4'), findsNothing);
+    expect(find.textContaining('1 of 2'), findsNothing);
     final glyphs = find.bySemanticsLabel('Fewest glyphs');
     final heat = find.bySemanticsLabel('Most heat left');
     await tester.ensureVisible(heat);

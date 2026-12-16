@@ -2,25 +2,27 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–50 have 148 stars.** Every room has an Escape star. Rooms 03–48 have two optional stars each. The two finale rooms add a third optional star for Mastery. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–50 have 154 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49 and 50. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
-Let the first escape be a surprise. On the result, light every star earned on that run, including any bonuses. Reveal the other goals with the player's actual result beside each one. Here is one possible first result for The Siphon.
+Reveal the goals on the first escape. Use one line per star on the result and goals sheet. Label the Escape star **Pip escaped**. Keep record comparisons in the personal bests panel. Here is one possible first result for The Siphon.
 
 > ★ Pip escaped
 >
-> ★ Keep 20 heat · 23 left
+> ★ Keep 20 heat
 >
-> ☆ Melt both panes · 1 of 2
+> ☆ Melt both panes
 
-On a second run, melting both panes with 10 heat left completes the set. Keep the earlier heat star lit and distinguish stars earned this time from earlier ones. **Retry** keeps the program. **Levels** returns to the group page. Show the same stars on the group page and in the upper-right corner of the chamber. Use white outlines for unearned stars. Tapping the stars pauses the run and opens the goals and personal bests. Give each an accessible name with its goal, progress and earned state. Draw only one star in rooms 01 and 02.
+On a second run, melting both panes with 10 heat left completes the set. Fill every earned star with the same gold, regardless of when the player earned it. **Retry** keeps the program. **Levels** returns to the group page. Show the same stars on the group page and in the upper-right corner of the chamber. Use the same gold for hollow and filled stars throughout the game. Tapping the stars pauses the run and opens the goals and personal bests. Give each an accessible name with its goal and earned state. Draw only one star in rooms 01 and 02.
 
 A star never gates another room. A later failure, edit or less efficient solution never removes one. Credit existing completions with Escape when upgrading. An old completion contains no program, exit or final state from which to reconstruct bonuses. Reset levels clears stars, exit history and records with the rest of progress. Keep fewest glyphs and most heat as separate personal bests across successful runs.
 
+On the completion screen, show **New personal best** above the stars when Pip escapes with fewer occupied slots or more heat left than the previous best. Compare rounded heat exactly as shown on the meter. Show each improvement from previous best to new best, such as **Glyphs 2 → 1** or **Heat 16 → 30**. If both improve, show **New personal bests**. A first recorded value or a tie earns no announcement. The goals sheet always shows the current records.
+
 ## The goals
 
-Every entry below requires an escape. Each bonus stands on its own. A player can earn Discovery before Ingenuity. A single escape may satisfy both. Goals that mention several exits accumulate across successful runs.
+Every entry below requires an escape. Each bonus stands on its own. A player can earn Discovery before Ingenuity. A first escape can earn the fourth star even when both other bonuses remain unearned. Goals that mention several exits accumulate across successful runs.
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
@@ -81,28 +83,38 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 49 The Pendulum | Use at most 6 glyphs | Take at most 8 scoops |
 | 50 Rekindling | Leave the upper resin intact | Burn both resin knots |
 
-**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. Show whole units collected, rounding down. Like the other stars, Mastery can be earned on any successful run.
+**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. Like the other stars, Mastery can be earned on any successful run.
+
+| Room | ★ Variation |
+|---|---|
+| 07 The Foundry | Escape without Transfer |
+| 14 Three Chimneys | Use heat from water to melt the middle pane |
+| 19 The Elbow | Melt the glass and spare the timber |
+| 28 The Cathedral | Exit left with the sand pile restored |
+| 38 The Conservatory | Move all the sand above the rush and exit left |
+| 47 The Fork | Burn the timber at both exits |
 
 **Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
 
 ## How to judge a run
 
 - **When.** Read the board on the first step that reports escape, before the exit animation advances the room. Commit the earned stars and any partial exit sets together. A stalled, looping or extinguished attempt contributes nothing.
-- **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer.
+- **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer for Ingenuity. For Variation the program must contain no Transfer.
 - **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41, 46 and 49, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed.
-- **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. Show this total with the objective so no one needs debug mode. In 11 the well must hold its full 30 heat.
+- **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. In 11 the well must hold its full 30 heat.
 - **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
-- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set. Show which openings remain with named exit marks, for example “Left ✓ · Middle ○ · Right ✓”.
+- **Variations.** In 14 water must transfer positive heat to the middle pane and that pane must melt. In 19 the glass must melt and the timber must be spared. In 28 the pile must lose sand and regain its full 0.6 in its starting cell. In 38 all 0.6 must be in the marked cell directly above the rush. Both sand goals require the left exit. In 47 check the two outer timbers beside the exits. Both must finish burning in the same escape.
+- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set.
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **105 successful programs** against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay **111 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
 
-For 42 rooms the two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The final two rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+The six variation routes run first with no prior record. In those six rooms, the original solutions still earn their bonuses and miss the variation. In 42 rooms the original two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The final two rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
 
 <details>
-<summary>Show all 105 solutions and the physical results behind the goals</summary>
+<summary>Show the 105 other solutions and the physical results behind the goals</summary>
 
 Each space separates slots. Use **Ahead** unless a suffix changes the reach. The codes match the test file.
 

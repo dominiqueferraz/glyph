@@ -51,13 +51,7 @@ class LevelBook extends StatelessWidget {
             style: GameText.number.copyWith(color: paper),
           ),
           const SizedBox(width: 6),
-          Icon(
-            earned == available
-                ? Icons.star_rounded
-                : Icons.star_outline_rounded,
-            size: 24,
-            color: earned == available ? amber : Colors.white,
-          ),
+          StarIcon(filled: earned == available, size: 24),
         ],
       ),
     );

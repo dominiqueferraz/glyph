@@ -16,7 +16,14 @@ enum Mouth {
 extension StarBook on Level {
   int get starCount => switch (this) {
     Level.kindling || Level.thinGlass => 1,
-    Level.pendulum || Level.rekindling => 4,
+    Level.foundry ||
+    Level.threeChimneys ||
+    Level.elbow ||
+    Level.cathedral ||
+    Level.conservatory ||
+    Level.fork ||
+    Level.pendulum ||
+    Level.rekindling => 4,
     _ => 3,
   };
 
@@ -25,6 +32,7 @@ extension StarBook on Level {
     Level.interval => (5, 4, 'Far right of the pool'),
     Level.drawbridge => (2, 2, 'Cork starting cell'),
     Level.counterweight => (3, 10, 'Sand pit'),
+    Level.conservatory => (5, 3, 'Above the rush'),
     _ => null,
   };
 
@@ -84,7 +92,9 @@ class StarRecord {
     return StarRecord(
       ingenuity: level.starCount > 1 && data['ingenuity'] == true,
       discovery: level.starCount > 1 && data['discovery'] == true,
-      mastery: level.starCount == 4 && data['mastery'] == true,
+      mastery:
+          level.starCount == 4 &&
+          (data['mastery'] == true || data['variation'] == true),
       exits: read('exits'),
       shortExits: read('shortExits'),
       fewest: best('fewest', level.slotCount),
@@ -97,6 +107,7 @@ class StarRecord {
 class _StarEvents {
   int pushes = 0, scoops = 0, transfers = 0;
   bool dropAndPush = false;
+  bool waterHeatedPane = false, sandRemoved = false;
   bool wall = false, moved = false, heatedTimber = false;
 
   void observe(Attempt a) {
@@ -105,9 +116,24 @@ class _StarEvents {
       moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
     }
     if (a.step % HeatEngine.beat != 0) return;
+    if (a.level == Level.cathedral && !sandRemoved) {
+      final sand = a.art.keys.singleWhere((b) => a.art[b] == Appearance.sand);
+      sandRemoved = sand.mass < a.level.sandFill;
+    }
     for (final cast in a.casts) {
       if (cast.rule.action == HeatAction.transfer && cast.amount > 0) {
         transfers++;
+        final donor = cast.donor;
+        if (a.level == Level.threeChimneys &&
+            donor is Body &&
+            donor.property == Property.liquid) {
+          waterHeatedPane |= cast.transfers.entries.any(
+            (entry) =>
+                entry.value > 0 &&
+                entry.key.column == 2 &&
+                a.art[entry.key] == Appearance.glass,
+          );
+        }
       }
     }
     final previousPushes = pushes;
@@ -136,15 +162,15 @@ class _StarEvents {
 }
 
 class StarGoal {
-  const StarGoal(this.title, this.met, [this.detail = '']);
-  final String title, detail;
+  const StarGoal(this.title, this.met);
+  final String title;
   final bool met;
 }
 
 class StarResult {
-  const StarResult(this.goals, this.record);
+  const StarResult(this.goals, this.record, this.previous);
   final List<StarGoal> goals;
-  final StarRecord record;
+  final StarRecord record, previous;
 }
 
 extension StarScoring on Attempt {
@@ -202,10 +228,12 @@ extension StarScoring on Attempt {
       if (level == Level.cathedral && glyphCount <= 2) short.add(exit);
     }
     final goals = starGoals(StarRecord(exits: exits, shortExits: short));
+    bool earned(RoomStar star) =>
+        old.earned(star) || goals.elementAtOrNull(star.index)?.met == true;
     final record = StarRecord(
-      ingenuity: old.ingenuity || goals.elementAtOrNull(1)?.met == true,
-      discovery: old.discovery || goals.elementAtOrNull(2)?.met == true,
-      mastery: old.mastery || goals.elementAtOrNull(3)?.met == true,
+      ingenuity: earned(RoomStar.ingenuity),
+      discovery: earned(RoomStar.discovery),
+      mastery: earned(RoomStar.mastery),
       exits: Set.unmodifiable(exits),
       shortExits: Set.unmodifiable(short),
       fewest: glyphCount < (old.fewest ?? level.slotCount + 1)
@@ -215,22 +243,13 @@ extension StarScoring on Attempt {
           ? heat.round()
           : old.mostHeat,
     );
-    return StarResult(goals, record);
+    return StarResult(goals, record, old);
   }
 
   List<StarGoal> starGoals(StarRecord progress) {
     final n = glyphCount, h = heat.round(), exit = mouth;
-    final glyphs = '$n glyph${n == 1 ? '' : 's'}';
-    final route = exit == null ? '' : '${exit.label} · ';
-    final goals = [
-      StarGoal(
-        'Pip escaped',
-        outcome == Outcome.escaped,
-        '$route$glyphs · $h heat',
-      ),
-    ];
-    void bonus(String title, bool met, [String detail = '']) =>
-        goals.add(StarGoal(title, met, detail));
+    final goals = [StarGoal('Pip escaped', outcome == Outcome.escaped)];
+    void bonus(String title, bool met) => goals.add(StarGoal(title, met));
     void compact(int limit) => bonus(
       limit == 1 ? 'Use 1 glyph' : 'Use at most $limit glyphs',
       n <= limit,
@@ -240,11 +259,7 @@ extension StarScoring on Attempt {
       final left =
           (sources.fold<int>(0, (sum, s) => sum + s.remaining) / quanta)
               .round();
-      bonus(
-        'Leave $min heat in the $material',
-        left >= min,
-        '$left heat remaining',
-      );
+      bonus('Leave $min heat in the $material', left >= min);
     }
 
     Body only(Appearance kind) => art.keys.singleWhere((b) => art[b] == kind);
@@ -252,29 +267,18 @@ extension StarScoring on Attempt {
       (b) => b.initialColumn == col && b.initialRow == row,
     );
     bool spared(Body b) => b.solid && !b.lit && b.reacted == 0;
-    void collect(String title, Set<Mouth> set, int target) {
-      final names = [
-        for (final side in level.collection)
-          '${side.label} ${set.contains(side) ? '✓' : '○'}',
-      ];
-      bonus(
-        title,
-        set.length >= target,
-        '${set.length.clamp(0, target)} of $target · ${names.join('  ')}',
-      );
-    }
 
     switch (level) {
       case Level.kindling || Level.thinGlass:
         break;
       case Level.firstLight:
         final left = fuel.where(spared).length;
-        bonus('Leave two timbers standing', left == 2, '$left standing');
+        bonus('Spare two timbers', left == 2);
         bonus('Burn all three timbers', fuel.every((b) => !b.solid));
       case Level.siphon:
         keep(20);
         final melted = panes.where((p) => p.full).length;
-        bonus('Melt both panes', melted == 2, '$melted of 2 melted');
+        bonus('Melt both panes', melted == 2);
       case Level.frozenSill:
         keep(35);
         reserve(50, 'lava');
@@ -288,16 +292,20 @@ extension StarScoring on Attempt {
               program.every((r) => r.action == HeatAction.transfer),
         );
         reserve(40, 'iron');
+        bonus(
+          'Escape without Transfer',
+          !program.any((r) => r.action == HeatAction.transfer),
+        );
       case Level.coldShoulder:
         bonus('Spare the lower timber', spared(at(1, 6)));
         bonus('Spare the upper timber', spared(at(2, 5)));
       case Level.longFuse:
         compact(2);
-        bonus('Leave the lower pane intact', at(3, 4).solid);
+        bonus('Spare the lower pane', at(3, 4).solid);
       case Level.cistern:
         compact(2);
         bonus(
-          'Burn the divider and join the pools',
+          'Burn divider to join pools',
           !at(2, 6).solid && waters.length == 6,
         );
       case Level.thirstyBanks:
@@ -305,29 +313,26 @@ extension StarScoring on Attempt {
         bonus(
           'Leave the lava at full heat',
           sources.single.remaining == 30 * quanta,
-          '${(sources.single.remaining / quanta).round()} of 30 heat',
         );
       case Level.firebreak:
         bonus('Leave the moss wet', only(Appearance.moss).boundWater > 0);
         bonus('Leave the glass intact', only(Appearance.glass).solid);
       case Level.heatThief:
         bonus('Keep the ice solid', only(Appearance.ice).solid);
-        bonus(
-          'Flood the crossing and keep 20 heat',
-          waters.length == 6 && h >= 20,
-        );
+        bonus('Flood crossing, keep 20 heat', waters.length == 6 && h >= 20);
       case Level.threeChimneys:
         compact(3);
-        collect('Use all three chimneys', progress.exits, 3);
+        bonus('Use all three chimneys', progress.exits.length >= 3);
+        bonus(
+          'Melt middle pane with water',
+          _events.waterHeatedPane && at(2, 3).full,
+        );
       case Level.corkLift:
-        bonus('Push exactly once', _events.pushes == 1, replayCounter!);
+        bonus('Push exactly once', _events.pushes == 1);
         bonus('Lower the cork by one cell', only(Appearance.cork).row == 3);
       case Level.interval:
         compact(1);
-        bonus(
-          'Leave the cork at the far right of the pool',
-          only(Appearance.cork).column == 5,
-        );
+        bonus('Move cork to far right', only(Appearance.cork).column == 5);
       case Level.kickoff:
         compact(1);
         bonus('Spare the timber', spared(only(Appearance.timber)));
@@ -335,7 +340,7 @@ extension StarScoring on Attempt {
         bonus('Never Push or Pull a wall', !_events.wall);
         final cork = only(Appearance.cork);
         bonus(
-          'Move the cork and return it to its starting cell',
+          'Move the cork out and back',
           _events.moved &&
               cork.column == cork.initialColumn &&
               cork.row == cork.initialRow,
@@ -343,33 +348,30 @@ extension StarScoring on Attempt {
       case Level.elbow:
         compact(1);
         bonus(
-          'Burn the timber without casting heat on it',
+          'Burn the timber indirectly',
           !_events.heatedTimber && !only(Appearance.timber).solid,
         );
-      case Level.lastGrain:
-        bonus('Carry out a full load of sand', _fullSand);
         bonus(
-          'Leave all the sand in the pile',
-          only(Appearance.sand).mass == .6,
+          'Melt glass, spare timber',
+          only(Appearance.glass).full && spared(only(Appearance.timber)),
         );
+      case Level.lastGrain:
+        bonus('Exit with a full sand load', _fullSand);
+        bonus('Keep the sand pile intact', only(Appearance.sand).mass == .6);
       case Level.drySpan:
         compact(1);
         bonus('Spare both timbers', fuel.where(spared).length == 2);
       case Level.spillway:
         compact(2);
         bonus(
-          'Soak the rush with just one scoop',
+          'Soak the rush in one scoop',
           _events.scoops == 1 && only(Appearance.rush).boundWater == .25,
-          replayCounter!,
         );
       case Level.counterweight:
-        bonus(
-          'Exit at the top with at most 2 glyphs',
-          exit == Mouth.top && n <= 2,
-        );
+        bonus('Exit top with up to 2 glyphs', exit == Mouth.top && n <= 2);
         final sand = released.singleOrNull;
         bonus(
-          'Leave one scoop of sand in the pit and exit right',
+          '1 sand scoop in pit, exit right',
           exit == Mouth.right &&
               sand != null &&
               sand.property == Property.loose &&
@@ -380,56 +382,42 @@ extension StarScoring on Attempt {
       case Level.undercroft:
         bonus('Exit left with 1 glyph', exit == Mouth.left && n == 1);
         bonus(
-          'Take the bottom exit with the timber intact',
+          'Spare timber, exit below',
           exit == Mouth.bottom && spared(only(Appearance.timber)),
         );
       case Level.rainRoom:
-        bonus(
-          'Take the bottom exit with at most 2 glyphs',
-          exit == Mouth.bottom && n <= 2,
-        );
+        bonus('Exit below with up to 2 glyphs', exit == Mouth.bottom && n <= 2);
         bonus(
           'Exit right with the rush dry',
           exit == Mouth.right && only(Appearance.rush).boundWater == 0,
         );
       case Level.skatingHall:
         compact(1);
-        collect(
-          'Carry a full load of sand through each exit',
-          progress.exits,
-          2,
-        );
+        bonus('Full sand load at both exits', progress.exits.length >= 2);
       case Level.copperTree:
         bonus(
           'Exit right with the ice solid',
           exit == Mouth.right && only(Appearance.ice).solid,
         );
-        bonus(
-          'Take the bottom exit with 45 heat',
-          exit == Mouth.bottom && h >= 45,
-        );
+        bonus('Exit below with 45 heat', exit == Mouth.bottom && h >= 45);
       case Level.cathedral:
-        collect(
-          'Reach two exits with at most 2 glyphs each',
-          progress.shortExits,
-          2,
+        bonus('Two exits, ≤2 glyphs each', progress.shortExits.length >= 2);
+        bonus('Use all four exits', progress.exits.length >= 4);
+        final sand = only(Appearance.sand);
+        bonus(
+          'Restore sand pile, exit left',
+          exit == Mouth.left &&
+              _events.sandRemoved &&
+              sand.column == sand.initialColumn &&
+              sand.row == sand.initialRow &&
+              sand.mass == level.sandFill,
         );
-        collect('Escape through all four exits', progress.exits, 4);
       case Level.plug:
-        bonus(
-          'Exit at the top with at most 2 glyphs',
-          exit == Mouth.top && n <= 2,
-        );
-        bonus(
-          'Take the bottom exit with 24 heat',
-          exit == Mouth.bottom && h >= 24,
-        );
+        bonus('Exit top with up to 2 glyphs', exit == Mouth.top && n <= 2);
+        bonus('Exit below with 24 heat', exit == Mouth.bottom && h >= 24);
       case Level.leak:
         compact(1);
-        bonus(
-          'Exit right with at most 2 glyphs',
-          exit == Mouth.right && n <= 2,
-        );
+        bonus('Exit right with up to 2 glyphs', exit == Mouth.right && n <= 2);
       case Level.thawLine:
         bonus('Keep the ice solid', only(Appearance.ice).solid);
         bonus('Spare the timber', spared(only(Appearance.timber)));
@@ -437,9 +425,9 @@ extension StarScoring on Attempt {
         compact(1);
         bonus('Exit left with 28 heat', exit == Mouth.left && h >= 28);
       case Level.shuttle:
-        bonus('Exit left with at most 2 glyphs', exit == Mouth.left && n <= 2);
+        bonus('Exit left with up to 2 glyphs', exit == Mouth.left && n <= 2);
         bonus(
-          'Open both rushes and exit below',
+          'Open both rushes, exit below',
           exit == Mouth.bottom &&
               bodies.where((b) => b.contraction > 0 && b.passable).length == 2,
         );
@@ -457,27 +445,29 @@ extension StarScoring on Attempt {
               2,
         );
       case Level.narrowLanding:
-        bonus('Exit at the top with 1 glyph', exit == Mouth.top && n == 1);
-        bonus(
-          'Take the bottom exit with 64 heat',
-          exit == Mouth.bottom && h >= 64,
-        );
+        bonus('Exit top with 1 glyph', exit == Mouth.top && n == 1);
+        bonus('Exit below with 64 heat', exit == Mouth.bottom && h >= 64);
       case Level.conservatory:
         compact(2);
-        collect('Escape through all three exits', progress.exits, 3);
+        bonus('Use all three exits', progress.exits.length >= 3);
+        final sand = only(Appearance.sand);
+        final (col, row, _) = level.starTarget!;
+        bonus(
+          'All sand above rush, exit left',
+          exit == Mouth.left &&
+              sand.column == col &&
+              sand.row == row &&
+              sand.mass == level.sandFill,
+        );
       case Level.firstDraw:
         compact(2);
-        bonus('Take at most 4 scoops', _events.scoops <= 4, replayCounter!);
+        bonus('Take at most 4 scoops', _events.scoops <= 4);
       case Level.tap:
         compact(3);
-        bonus(
-          'Make at most 14 transfers',
-          _events.transfers <= 14,
-          replayCounter!,
-        );
+        bonus('Make at most 14 transfers', _events.transfers <= 14);
       case Level.hopper:
         compact(3);
-        bonus('Take at most 6 scoops', _events.scoops <= 6, replayCounter!);
+        bonus('Take at most 6 scoops', _events.scoops <= 6);
       case Level.lowTide:
         compact(2);
         bonus(
@@ -485,33 +475,31 @@ extension StarScoring on Attempt {
           cargo?.loads.any((l) => l.property == Property.liquid) == true,
         );
       case Level.pump:
-        bonus('Use at most 12 pushes', _events.pushes <= 12, replayCounter!);
-        bonus('Drop and push on the same beat', _events.dropAndPush);
+        bonus('Use at most 12 pushes', _events.pushes <= 12);
+        bonus('Drop and push in one beat', _events.dropAndPush);
       case Level.returnFlame:
         compact(3);
-        bonus(
-          'Make at most 2 transfers',
-          _events.transfers <= 2,
-          replayCounter!,
-        );
+        bonus('Make at most 2 transfers', _events.transfers <= 2);
       case Level.chimney:
         reserve(8, 'iron');
         bonus('Empty the iron', sources.single.remaining == 0);
       case Level.wetFuse:
         keep(8);
-        bonus('Escape without scooping', _events.scoops == 0, replayCounter!);
+        bonus('Escape without scooping', _events.scoops == 0);
       case Level.fork:
         bonus('Take the upper exit', exit == Mouth.top);
         bonus(
-          'Take the lower exit and spare the upper beam',
+          'Lower exit, spare upper beam',
           exit == Mouth.bottom && spared(at(3, 3)),
         );
+        final burned = [at(5, 2), at(5, 6)].where((b) => !b.solid).length;
+        bonus('Burn both exit timbers', burned == 2);
       case Level.dryWell:
         compact(5);
         bonus('Leave water in the moss', only(Appearance.moss).boundWater > 0);
       case Level.pendulum:
         compact(6);
-        bonus('Take at most 8 scoops', _events.scoops <= 8, replayCounter!);
+        bonus('Take at most 8 scoops', _events.scoops <= 8);
         bonus(
           'Escape without Wait',
           program
@@ -524,12 +512,8 @@ extension StarScoring on Attempt {
         final burned = art.keys
             .where((b) => art[b] == Appearance.resin && !b.solid)
             .length;
-        bonus('Burn both resin knots', burned == 2, '$burned of 2 burned');
-        bonus(
-          'Take at least 10 heat',
-          taken >= 10 * quanta,
-          '${taken ~/ quanta} heat taken',
-        );
+        bonus('Burn both resin knots', burned == 2);
+        bonus('Take at least 10 heat', taken >= 10 * quanta);
     }
     return goals;
   }

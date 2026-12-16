@@ -2,28 +2,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
-import 'deepworks_test.dart' show glyph;
-
-// Extend the existing Deepworks route notation with the heat-only rooms.
-Inscription _mark(String code) {
-  final target = switch (code) {
-    'F' || 'Fx' => Property.flammable,
-    'T' || 'Tx' => Property.meltable,
-    'H' || 'W' => Property.liquid,
-    _ => null,
-  };
-  if (target == null) return glyph(code);
-  return Inscription.assembled((
-    action: code == 'W' ? HeatAction.give : HeatAction.transfer,
-    source: code == 'W' ? null : Property.hot,
-    target: target,
-    reach: code.endsWith('x') ? Spell.nearby : Spell.ahead,
-  ));
-}
+import 'star_programs.dart';
 
 class _Escape {
-  _Escape(Level level, String code)
-    : run = Attempt(level, code.split(' ').map(_mark).toList()) {
+  _Escape(Level level, String code) : run = Attempt(level, starProgram(code)) {
     final reason = '${level.title} · $code';
     expect(run.program, hasLength(slots), reason: reason);
     final cork = level == Level.drawbridge ? only(Appearance.cork) : null;
@@ -87,10 +69,23 @@ void main() {
     covered.add(level);
     test('${level.index + 1} ${level.title} star routes', () {
       StarRecord? record;
+      final variation = variations[level];
+      if (variation != null) {
+        final first = _Escape(level, variation);
+        final result = first.run.score(null)!;
+        expect(result.goals, hasLength(4));
+        expect(result.goals.last.met, isTrue);
+        expect(result.record.mastery, isTrue);
+        record = result.record;
+      }
       check((program) {
         final escape = _Escape(level, program);
         final result = escape.run.score(record)!;
         expect(result.goals, hasLength(level.starCount));
+        if (variation != null) {
+          expect(result.goals.last.met, isFalse, reason: program);
+          expect(result.record.mastery, isTrue);
+        }
         record = result.record;
         return escape;
       });
@@ -506,8 +501,29 @@ void main() {
       true,
     ]);
   });
+  test('the middle pane needs both a water transfer and a completed melt', () {
+    for (final code in ['Tx M B', 'Tx TWM M Bx']) {
+      final e = _Escape(Level.threeChimneys, code);
+      expect(e.at(2, 3).full, code == 'Tx M B');
+      expect(e.run.score(null)!.record.mastery, isFalse);
+    }
+  });
+
+  test('timing and position matter even on successful left exits', () {
+    for (final (level, code, mass) in [
+      (Level.cathedral, 'Bl Cl 1 D', 0.0),
+      (Level.cathedral, 'Bl Ll Cl D', .6),
+      (Level.conservatory, 'Bl Ll Cl 1 D', .35),
+    ]) {
+      final e = _Escape(level, code);
+      expect(e.exit, left);
+      expect(e.only(Appearance.sand).mass, closeTo(mass, 1e-9));
+      expect(e.run.score(null)!.record.mastery, isFalse);
+    }
+  });
+
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 148);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 154);
   });
 }

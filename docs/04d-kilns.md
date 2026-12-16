@@ -318,7 +318,7 @@ Route B lights the upper knot to ignite the timber indirectly. Omitting only the
 
 ## What the replays establish
 
-- The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the two additional Mastery routes.
+- The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the fourth stars in The Fork, The Pendulum and Rekindling.
 - For each escape, keep the first successful beat of Pick up in 39 and 41–43, or Transfer in 40 and 44–50. Mute later occurrences of that action while preserving the program order and waits. All 24 lose the escape. The Pump loops, The Fork and The Pendulum extinguish Pip and the other rooms stall. A beat can include multiple slots. This limit applies only in the tests.
 - In The Pump, two loads open only the first upper rush. Three let Pip through. In The Dry Well the extra transfer leaves both flax and glass intact.
 - Removing any single glyph from either eight-glyph solution loses the escape within the 50 s test window. The shorter alternatives change the program.
