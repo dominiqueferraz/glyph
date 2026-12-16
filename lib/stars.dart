@@ -173,6 +173,9 @@ class StarResult {
   final StarRecord record, previous;
 }
 
+// Measured amounts pass through several float steps on their way back.
+bool _near(double a, double b) => (a - b).abs() < 1e-9;
+
 extension StarScoring on Attempt {
   int get glyphCount => marks.where((mark) => !mark.isEmpty).length;
 
@@ -203,7 +206,7 @@ extension StarScoring on Attempt {
 
   bool get _fullSand =>
       cargo?.loads.singleOrNull?.property == Property.loose &&
-      cargo?.mass == HeatEngine.payloadLimit;
+      _near(cargo?.mass ?? 0, HeatEngine.payloadLimit);
 
   String? get replayCounter => switch (level) {
     Level.tap || Level.returnFlame => 'Transfers × ${_events.transfers}',
@@ -357,7 +360,10 @@ extension StarScoring on Attempt {
         );
       case Level.lastGrain:
         bonus('Exit with a full sand load', _fullSand);
-        bonus('Keep the sand pile intact', only(Appearance.sand).mass == .6);
+        bonus(
+          'Keep the sand pile intact',
+          _near(only(Appearance.sand).mass, level.sandFill),
+        );
       case Level.drySpan:
         compact(1);
         bonus('Spare both timbers', fuel.where(spared).length == 2);
@@ -365,7 +371,7 @@ extension StarScoring on Attempt {
         compact(2);
         bonus(
           'Soak the rush in one scoop',
-          _events.scoops == 1 && only(Appearance.rush).boundWater == .25,
+          _events.scoops == 1 && _near(only(Appearance.rush).boundWater, .25),
         );
       case Level.counterweight:
         bonus('Exit top with up to 2 glyphs', exit == Mouth.top && n <= 2);
@@ -375,7 +381,7 @@ extension StarScoring on Attempt {
           exit == Mouth.right &&
               sand != null &&
               sand.property == Property.loose &&
-              sand.mass == .25 &&
+              _near(sand.mass, .25) &&
               sand.x.floor() == 3 &&
               sand.y.floor() == 10,
         );
@@ -410,7 +416,7 @@ extension StarScoring on Attempt {
               _events.sandRemoved &&
               sand.column == sand.initialColumn &&
               sand.row == sand.initialRow &&
-              sand.mass == level.sandFill,
+              _near(sand.mass, level.sandFill),
         );
       case Level.plug:
         bonus('Exit top with up to 2 glyphs', exit == Mouth.top && n <= 2);
@@ -457,7 +463,7 @@ extension StarScoring on Attempt {
           exit == Mouth.left &&
               sand.column == col &&
               sand.row == row &&
-              sand.mass == level.sandFill,
+              _near(sand.mass, level.sandFill),
         );
       case Level.firstDraw:
         compact(2);
@@ -527,7 +533,7 @@ extension StarScoring on Attempt {
         compact(4);
         bonus(
           'Freeze exactly half of each well',
-          at(3, 5).iceDepth == .5 && at(5, 5).iceDepth == .5,
+          _near(at(3, 5).iceDepth, .5) && _near(at(5, 5).iceDepth, .5),
         );
       case Level.foothold:
         bonus('Burn through the beam', !at(4, 5).solid);
