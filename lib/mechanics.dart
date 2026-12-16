@@ -490,14 +490,13 @@ extension Mechanics on HeatEngine {
             l.heat -= h;
             _replan();
           }
-        } else if (contact.porous && !contact.saturated) {
+        } else if (contact.porous && contact.inPlace && !contact.saturated) {
           final v = math.min(
             l.volume,
             contact.poreCapacity - contact.boundWater,
           );
           final h = (l.heat * v / l.volume).round();
-          contact.boundWater += v;
-          contact.received += h;
+          _soak(contact, v, h);
           l.mass -= v;
           l.volume -= v;
           l.heat -= h;

@@ -73,6 +73,8 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 
 **From a pool to a solid.** Each beat, each shared edge draws at most the solid’s absorption rate, the available water and the remaining pore space. Current porous materials default to 1/16 measure per edge. Zero disables that draw. The drawn water takes its share of the pool’s sensible heat into the solid, as a scoop would. Retained water shares its host’s temperature, so passing it along a wick, picking it up or letting it seep out moves no heat. Dropped water can still fill open pores directly. A glyph picking up retained water frees space for the next beat.
 
+Water from a pool or a dropped scoop warms the host up to its dry heat limit. Heat beyond that limit dries the fibres. The plume carries away the heat spent drying them and any surplus. Dry fuel at its limit ignites and stops taking up water.
+
 **Between solids.** Before the pool draw, a capillary solid passes stored water across each shared edge up to its own rate. Two capillary neighbours exchange up to half the difference in their stored water. Each donor spends only water present at the start of this step. A lamp wick passes up to 1/32 measure per edge. Moss stores water and draws from pools without passing it along.
 
 When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. It acquires Spillable and Liquid while water remains. The old support releases its ash on that step. A dry bed retains no free water. A film can still make a rigid surface Wet.

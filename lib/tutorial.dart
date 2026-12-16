@@ -90,7 +90,7 @@ extension Lesson on Level {
     ),
     Level.firstDraw => (
       title: 'Flax thread',
-      detail: 'Flax draws water like a wick. Dry flax burns quickly.',
+      detail: 'Flax draws water and its heat. Dry flax burns quickly.',
     ),
     Level.returnFlame => (
       title: 'Resin knot',

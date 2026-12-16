@@ -302,6 +302,29 @@ extension _Phases on HeatEngine {
     steam.contactSteps = 0;
   }
 
+  // Only the heat bill is rounded. A hot draw can exhaust the water
+  // before it exhausts the heat. The plume carries the surplus away.
+  void _dry(Body body, int heat) {
+    final cost = body.dryingCost;
+    final water = heat >= cost
+        ? body.boundWater
+        : body.boundWater * (heat / cost);
+    body.boundWater -= water;
+    _emitSmoke(
+      body,
+      Parcel(
+        ++_burnBatch,
+        body.column + .5,
+        body.top,
+        0,
+        -1.2,
+        buoyant: true,
+        mass: water,
+        energy: heat / quanta,
+      ),
+    );
+  }
+
   void _applyHeat(Map<Body, int> changes) {
     // Drying can close a rush as easily as melting opens a pane.
     final open = {for (final b in changes.keys) b: canPass(b)};
@@ -319,26 +342,7 @@ extension _Phases on HeatEngine {
       }
       final before = body.vaporised;
       final drying = math.min(math.max(0, change), body.dryingCost);
-      if (drying > 0) {
-        // Wicking and drying use different energy scales. Only the heat
-        // bill is rounded. Split the actual retained mass by the share paid.
-        final water = body.boundWater * (drying / body.dryingCost);
-        body.boundWater -= water;
-        // The drying plume rises with the same buoyant parcels as smoke.
-        _emitSmoke(
-          body,
-          Parcel(
-            ++_burnBatch,
-            body.column + .5,
-            body.top,
-            0,
-            -1.2,
-            buoyant: true,
-            mass: water,
-            energy: drying / quanta,
-          ),
-        );
-      }
+      if (drying > 0) _dry(body, drying);
       body.received += change - drying;
       if (change > 0) {
         released[body] = body.vaporised - before;

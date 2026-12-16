@@ -208,6 +208,73 @@ void main() {
     },
   );
 
+  test('the last hot draw dries and ignites moss without losing heat', () {
+    final moss = Body(
+      0,
+      2,
+      property: Property.flammable,
+      heatLimit: 8,
+      mass: 5,
+      batches: 12,
+      poreCapacity: 1,
+    );
+    final pool = Body(
+      1,
+      2,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+      missing: 14 * quanta,
+    );
+    final run = fixture(
+      [moss, pool],
+      const [
+        Rule(Property.flammable, Spell.nearby),
+        Rule(Property.flammable, Spell.nearby),
+        Rule(Property.liquid, Spell.nearby),
+      ],
+    )..y = 1.5;
+    run.walls[3].fillRange(0, 3, true);
+    beat(run);
+    expect(moss.heat, 6.75 * quanta);
+    expect(pool.liquidDepth, 1 / 16);
+    expect(pool.heat, 4 * quanta);
+    beat(run);
+    expect(moss.lit, isTrue);
+    expect(moss.boundWater, 0);
+    expect(moss.heat, moss.heatLimit);
+    expect(pool.liquidUnits, 0);
+    expect(pool.received, 0);
+    expect(run.casts, isEmpty);
+    expect(run.particles.fold(0.0, (n, p) => n + p.mass), 1 / 8);
+    expect(run.particles.fold(0.0, (n, p) => n + p.energy), 4);
+  });
+
+  test('a hot scoop can dry part of the fuel without overshooting', () {
+    final moss = Body(
+      1,
+      2,
+      property: Property.flammable,
+      heatLimit: 8,
+      mass: 5,
+      batches: 12,
+      poreCapacity: 1,
+    )..received = 7 * quanta;
+    final run = fixture([moss], [])..x = .5;
+    run.walls[3].fillRange(0, 3, true);
+    final drop = Load(Property.liquid, .25, .25, 3 * quanta)..x = 1.5;
+    drop.y = moss.top - drop.radius;
+    run.released.add(drop);
+    run.advance();
+    expect(run.released, isEmpty);
+    expect(moss.heat, moss.heatLimit);
+    expect(moss.boundWater, closeTo(.15, 1e-9));
+    expect(moss.headroom, 3 * quanta);
+    expect(moss.lit, isFalse);
+    expect(run.particles.single.energy, 2);
+    expect(run.particles.single.mass, closeTo(.1, 1e-9));
+  });
+
   test('a thaw preserves volume across beds with different capacities', () {
     final shallow = Body(
       0,

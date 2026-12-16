@@ -146,6 +146,15 @@ extension Materials on HeatEngine {
     return mask;
   }
 
+  // Pool draws and dropped scoops share their warmth with the host.
+  // Heat above its dry limit must not bypass drying or overshoot ignition.
+  void _soak(Body host, double volume, int heat) {
+    host.boundWater += volume;
+    final stored = math.min(heat, host.heatLimit - host.received);
+    host.received += stored;
+    if (heat > stored) _dry(host, heat - stored);
+  }
+
   // Draw along connected wick cells, even uphill. Reserve each donor's
   // starting water so a pulse advances at most one seam per beat. At a
   // dry end the receiving pores keep the water until Pip scoops it out.
@@ -164,7 +173,7 @@ extension Materials on HeatEngine {
       final (from, to) = b.capillary && (!both || b.boundWater > a.boundWater)
           ? (b, a)
           : (a, b);
-      if (!from.capillary) continue;
+      if (!from.capillary || !to.inPlace) continue;
       final room = to.poreCapacity - to.boundWater - (pending[to] ?? 0);
       final limit = both ? (from.boundWater - to.boundWater) / 2 : room;
       // Quantise at the same resolution as a water bed. Tiny tails
@@ -204,8 +213,7 @@ extension Materials on HeatEngine {
       // as a scoop does. Retained water then shares the host's warmth.
       final heat = math.max(0, pool.heat) * draw ~/ pool.liquidUnits;
       pool.received -= heat;
-      host.received += heat;
-      host.boundWater += pool.volumeFor(draw);
+      _soak(host, pool.volumeFor(draw), heat);
       pool.missing += draw;
       _levelPool(pool);
       if (pool.gap == 1) pool.basin.forEach(_storeBedHeat);
