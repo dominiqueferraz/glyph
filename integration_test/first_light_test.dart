@@ -80,6 +80,7 @@ void main() {
       await tap(find.byTooltip('Back'));
     }
     await capture('home');
+    await tap(find.text('Tutorials'));
     await tap(find.text(Level.firstLight.title));
     final frame = tester.getRect(find.byType(Chamber));
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
@@ -293,6 +294,7 @@ void main() {
           .writeAsBytes(bytes);
     }
 
+    await tap(find.text('Tutorials'));
     await tap(find.text(Level.firstLight.title));
     await tester.pump(const Duration(milliseconds: 400));
     await capture('wells');
@@ -340,6 +342,7 @@ void main() {
           .writeAsBytes(bytes);
     }
 
+    await tap(find.text('Tutorials'));
     await tap(find.text(Level.firstLight.title));
     await tester.pump(const Duration(milliseconds: 400));
     final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));

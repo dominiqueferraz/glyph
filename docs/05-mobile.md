@@ -4,21 +4,49 @@
 
 ## Opening Home
 
-Show **Pip** above **of the Flame** as a single accessible heading, **Pip of the Flame**. The launcher label is **Pip**. Use the bundled Alegreya serif for the title, level names, Settings and dialog headings. Keep the system sans serif for small controls, numbers and instructions. Test the title at the smallest supported width and check the descender in Pip clears the second line.
+Show **Pip** above **of the Flame** as a single accessible heading, **Pip of the Flame**. The launcher label is **Pip**. Test the title at the smallest supported width and check the descender in Pip clears the second line.
 
-Show the landscape, title and Pip on the dark background as soon as possible. Keep the artwork in place while the room previews and Settings fade in. Only show controls when they respond. Respect Reduce Motion and avoid a minimum display time.
+Show the landscape, title and Pip on the dark background as soon as possible. Keep the artwork in place while the groups and Settings fade in. Place the Settings gear at the top right of the cover inside the safe area. Only show controls when they respond. Respect Reduce Motion and avoid a minimum display time.
 
 The iOS launch storyboard and Flutter share the same two images. The hills fill the available width. The title and Pip keep their proportions. On Android, the system shows Pip on cream before Flutter draws the cover.
 
+## Typography
+
+Use bold [Alegreya](../assets/fonts/Alegreya.ttf) to name rooms, screens and sections. Use the platform’s sans serif for text players read while solving, including controls, instructions and numbers. The cover keeps its original two-line Alegreya artwork.
+
+| Role | Typeface and weight | Size before text scaling |
+|---|---|---|
+| Screen, dialog and sheet titles | Alegreya bold | 24 |
+| Room names and the inspector’s selected object | Alegreya bold | 22 |
+| Section headings, including Personal bests | Alegreya bold | 20 |
+| Body text and search fields | System regular | 16 |
+| Goals and settings labels | System semibold | 16 |
+| Buttons and primary prompts | System bold | 16 |
+| Supporting text and short captions | System regular or semibold | 14 |
+| Compact editor and inspector labels | System semibold, bold when active | 13 |
+| Secondary editor details | System regular | 12 |
+| Room numbers, group totals and playback speed | System bold | 16 |
+| Counters, heat and inspector readings | System semibold or bold | 13–14 for compact readings, 16 for details, 20 for main values |
+| Personal best values | System bold | 28 |
+
+Use tabular digits to keep readings steady as the numbers change. A room number keeps its sans-serif numerals even inside an Alegreya title. Use amber on dark surfaces and a darker ochre on paper. At large text sizes, allow labels to wrap and stack personal bests when they no longer fit side by side.
+
 ## Choosing a room
 
-Keep Home fixed vertically. Fit four rooms per page in reading order below the cover. Use two columns by default. On narrow screens or with large text, place each title beside its preview in a single column. Draw each miniature from the starting grid so the entrance, obstacles and exit match the room. Tapping the picture or its title opens the same room. Save completion on the device by room identifier as soon as Pip escapes. Show earned [stars](04c-stars.md) on the result, Home preview, **All levels** entry and above the chamber on the right. Keep them through retries, edits, later losses and relaunches. Show **Resume** as well when a replay is paused.
+Arrange the four Home groups in two rows of two rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow white star beside the total on Home and on the group page. Fill it with gold only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
 
-When there are more than four rooms, show the level numbers for the current page between two arrows. Swipe across the previews or tap an arrow to turn the page. Open **All levels** to search by part of a name or an exact number. For more than 25 rooms, group the index into expandable ranges of 25 and search across them all. Selecting a result opens the room and moves Home to its page. All rooms stay available.
+Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Show a filled gold star for each earned goal and a white outline for each remaining goal. Give white outlines a dark shadow on paper. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
 
-Keep the page when returning from play or Settings. Save the last room’s identifier on the device so the next launch opens Home on that page, even if the rooms have been reordered. Start on the first page if the room is gone. Glyphs and paused climbs still last only for the session.
+| Group | Rooms | Available stars |
+|---|---|---:|
+| Tutorials | 01–04 | 8 |
+| The Thaw | 05–14 | 30 |
+| The Deepworks | 15–28 | 42 |
+| The Wickworks | 29–38 | 30 |
 
-Offer **Reset levels** in Settings from Home and during play. Ask before clearing stars, exit history, personal bests, the last room, glyphs and paused climbs across all rooms. Cancel keeps progress intact. Confirm returns to the first page of Home with the opening tutorials ready to replay. Keep both display preferences.
+Return from play to the same group, keeping the scroll position and refreshing the stars. Back from the group page returns to Home. Save the last room’s identifier and bring that room into view when its group next opens, even after a relaunch or a change in room order. Save stars as soon as Pip escapes and keep them through retries, edits, later losses and relaunches. Glyphs and paused climbs last only for the session.
+
+Offer **Reset levels** in Settings from Home and during play. Ask before clearing stars, exit history, personal bests, the last room, glyphs and paused climbs across all rooms. Cancel keeps progress intact. Confirm returns to the top of Home with the opening tutorials ready to replay. Keep both display preferences.
 
 ## Protect the view of the dungeon
 
@@ -35,11 +63,11 @@ Use the portrait cutaway, cream interior, near-black stone and orange light alre
 
 Draw the chamber, paper panels and etched lines across the full width. Apply side insets to controls and text inside them. Centre the complete route between the two bars. Measure the outer edges of the playable cells and include the full exit light that Pip reaches. Ignore surrounding rows and columns of solid rock, the hillside and decorative hatching. Match the left and right gaps and the top and bottom gaps independently. Keep the frame fixed as materials move. Keep the same framing when a one-sided cutout changes the control insets. The grid, moving bodies, effects and inspection targets share a transform.
 
-Use the same amber number as on Home before the room name, including while editing. Include the level number in the accessible title and the star goals sheet. Keep the three indicators in a compact group at the right edge, aligned vertically with the title. Leave a little more space between the lower line and the paper edge. The footer needs extra space for the glyph marker. Reserve space for controls before fitting the chamber. On short screens, collapse descriptive text before shrinking playable objects. Let the glyph editor cover the lower part of the chamber without moving or rescaling it. Keep exit light and HUD symbols visually distinct.
+Use the same amber number as on the group page before the room name, including while editing. Include the level number in the accessible title and the star goals sheet. Keep the three indicators in a compact group at the right edge, aligned vertically with the title. Leave a little more space between the lower line and the paper edge. The footer needs extra space for the glyph marker. Reserve space for controls before fitting the chamber. On short screens, collapse descriptive text before shrinking playable objects. Let the glyph editor cover the lower part of the chamber without moving or rescaling it. Keep exit light and HUD symbols visually distinct.
 
 ## Control study · First Light and The Siphon
 
-**Etching with Grain** is the chosen design. These early studies show the visual direction. The controls in the current build are described [below](#what-a-touch-does). [View both rooms](../concepts/controls/preview.html) or [open one room](../concepts/controls/room.html). The back arrow and room title return to Home and pause the run. Reopening the room keeps Pip at the same point. The orange button below the chamber handles release, pause and resume.
+**Etching with Grain** is the chosen design. These early studies show the visual direction. The controls in the current build are described [below](#what-a-touch-does). [View both rooms](../concepts/controls/preview.html) or [open one room](../concepts/controls/room.html). The back arrow and room title pause the run and return to the list that opened it. Reopening the room keeps Pip at the same point. The orange button below the chamber handles release, pause and resume.
 
 ![Etching with Pip heating the timber in First Light and the water in The Siphon](../concepts/controls/live.png)
 

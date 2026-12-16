@@ -22,6 +22,9 @@ void main() {
         screen(tester, const Size(390, 844));
         await tester.pumpWidget(const GlyphApp());
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Tutorials'));
+        await tester.tap(find.text('Tutorials'));
+        await tester.pumpAndSettle();
         Future<void> tap(Finder finder) async {
           await tester.tap(finder);
           await tester.pumpAndSettle();
@@ -626,6 +629,9 @@ void main() {
     screen(tester, const Size(390, 844));
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tutorials'));
+    await tester.tap(find.text('Tutorials'));
+    await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
       await tester.tap(finder);
       await tester.pumpAndSettle();
@@ -666,6 +672,9 @@ void main() {
   testWidgets('either slot can hold the same target', (tester) async {
     screen(tester, const Size(390, 844));
     await tester.pumpWidget(const GlyphApp());
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tutorials'));
+    await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
       await tester.tap(finder);

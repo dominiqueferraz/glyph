@@ -8,6 +8,7 @@ import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/main.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/tutorial_bubble.dart';
 import 'package:glyph/glyph.dart';
@@ -65,6 +66,8 @@ Future<void> open(
   await tester.pumpWidget(GlyphApp(settings: GameSettings(debug: debug)));
   await tester.pumpAndSettle();
   expect(find.bySemanticsLabel('Pip of the Flame'), findsOneWidget);
+  await tester.tap(find.text('Tutorials'));
+  await tester.pumpAndSettle();
   await tester.ensureVisible(find.text(Level.firstLight.title));
   await tester.pumpAndSettle();
   await tester.tap(find.text(Level.firstLight.title));
@@ -414,6 +417,8 @@ void main() {
     screen(tester, const Size(320, 568));
     await tester.pumpWidget(GlyphApp(settings: GameSettings(debug: true)));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Tutorials'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(Level.siphon.title));
     await tester.pumpAndSettle();
     await tester.tap(find.text(Level.siphon.title));
@@ -732,6 +737,8 @@ void main() {
     }
 
     await roundTrip(find.byType(HomeCover));
+    await tester.tap(find.text('Tutorials'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(Level.firstLight.title));
     await tester.pumpAndSettle();
     await roundTrip(find.byType(Chamber));
@@ -779,7 +786,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text(Level.values.last.title), findsOneWidget);
+    expect(find.text('The Wickworks'), findsOneWidget);
     await tap(find.byTooltip('Settings'));
     expect(find.textContaining('Turn off Debug mode'), findsOneWidget);
     await tap(find.text('Reset levels'));
@@ -803,10 +810,12 @@ void main() {
     expect(settings.lastLevel, isNull);
     expect(settings.debug, isTrue);
     expect(settings.lines, isFalse);
-    expect(find.text('01–04'), findsOneWidget);
-    expect(find.byType(CompletionMark), findsNothing);
-    await tap(find.text('All levels'));
-    expect(find.byType(CompletionMark), findsNothing);
+    expect(find.text('Tutorials').hitTestable(), findsOneWidget);
+    expect(find.text('0 / 8'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) => w is CompletionMark && w.record != null),
+      findsNothing,
+    );
   }, variant: TargetPlatformVariant.mobile());
 
   testWidgets('reset from play discards the climb and restarts the lesson', (
@@ -824,6 +833,8 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Reset levels'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeCover), findsOneWidget);
+    await tester.tap(find.text('Tutorials'));
+    await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Resume First Light'), findsNothing);
     await tester.tap(find.text(Level.firstLight.title));
     await tester.pumpAndSettle();
@@ -851,6 +862,8 @@ void main() {
     expect(settings.showLines, isTrue);
     expect(settings.lines, isFalse);
     await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(Level.firstLight.title));
     await tester.pumpAndSettle();
@@ -1519,10 +1532,10 @@ void main() {
       screen(tester, const Size(390, 844));
       await tester.pumpWidget(const GlyphApp());
       await tester.pumpAndSettle();
-      for (int i = 0; i < level.index ~/ 4; i++) {
-        await tester.tap(find.byTooltip('Next levels'));
-        await tester.pumpAndSettle();
-      }
+      final group = find.text(LevelBook.group(level));
+      await tester.ensureVisible(group);
+      await tester.tap(group);
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(level.title));
       await tester.tap(find.text(level.title));
       await tester.pumpAndSettle();
@@ -1811,7 +1824,16 @@ void main() {
       expect(find.textContaining('heat left'), findsNothing);
       await tester.tap(find.text('Levels'));
       await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel('Level 3, First Light, complete'),
+        findsOneWidget,
+      );
+      final score = tester.widget<Text>(find.textContaining(' / 8')).data!;
+      expect(score, isNot('0 / 8'));
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Pip of the Flame'), findsOneWidget);
+      expect(find.text(score), findsOneWidget);
     });
   }
 
@@ -1871,7 +1893,7 @@ void main() {
   }
 
   testWidgets(
-    'quarter speed, Home and backgrounding preserve the same attempt',
+    'quarter speed, the level list and backgrounding preserve the same attempt',
     (tester) async {
       await open(tester);
       await cycleTo(tester, Speed.quarter);

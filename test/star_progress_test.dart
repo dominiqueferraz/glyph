@@ -110,6 +110,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('23 · The Counterweight'), findsOneWidget);
       expect(find.textContaining('scoop of sand'), findsOneWidget);
+      expect(find.text('Personal bests'), findsNothing);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -210,6 +211,12 @@ void main() {
       expect(find.text('Soak the rush with just one scoop'), findsOneWidget);
       expect(find.text('Scoops × 4'), findsWidgets);
       expect(settings.record(Level.spillway)!.count, 2);
+      expect(
+        tester
+            .widget<Icon>(find.byIcon(Icons.star_outline_rounded).first)
+            .color,
+        Colors.white,
+      );
       await tester.ensureVisible(find.text('Retry'));
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
@@ -232,14 +239,14 @@ void main() {
     variant: TargetPlatformVariant.mobile(),
   );
 
-  testWidgets('Home, search and large text goals show a partial collection', (
+  testWidgets('Groups and large text goals show a partial collection', (
     tester,
   ) async {
     screen(tester, const Size(320, 568));
     tester.platformDispatcher.textScaleFactorTestValue = 1.8;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final settings = GameSettings(lastLevel: Level.cathedral.name);
-    settings.finish(run(Level.cathedral, 'Mu'));
+    final record = settings.finish(run(Level.cathedral, 'Mu'))!.record;
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     Future<void> tap(Finder f) async {
@@ -248,13 +255,22 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.text('All levels'));
-    await tester.enterText(find.byType(TextField), 'Cathedral');
-    await tester.pumpAndSettle();
+    await tap(find.text('The Deepworks'));
     await tap(find.text('The Cathedral'));
     await tap(find.byTooltip('Star goals'));
     expect(find.textContaining('1 of 4'), findsOneWidget);
     expect(find.textContaining('1 of 2'), findsOneWidget);
+    final glyphs = find.bySemanticsLabel('Fewest glyphs');
+    final heat = find.bySemanticsLabel('Most heat left');
+    await tester.ensureVisible(heat);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(glyphs).value, '${record.fewest}');
+    expect(tester.getSemantics(heat).value, '${record.mostHeat}');
+    expect(
+      tester.getRect(heat).top,
+      greaterThan(tester.getRect(glyphs).bottom),
+    );
+    expect(find.text('Close').hitTestable(), findsOneWidget);
     await tap(find.text('Close'));
     expect(tester.takeException(), isNull);
   }, variant: TargetPlatformVariant.mobile());

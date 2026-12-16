@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'cavern.dart';
 import 'glyph.dart';
 import 'shaft.dart';
+import 'typography.dart';
 
 enum SettingsResult { resetLevels }
 
@@ -190,9 +191,8 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  static const subtitleStyle = TextStyle(
-    fontSize: 14,
-    color: Color(0xff6c5446),
+  static final subtitleStyle = GameText.detail.copyWith(
+    color: const Color(0xff6c5446),
   );
 
   @override
@@ -214,18 +214,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     Icons.arrow_back_rounded,
                     () => Navigator.pop(context),
                   ),
-                  const Expanded(
-                    child: Text(
-                      'Settings',
-                      style: TextStyle(
-                        color: paper,
-                        fontFamily: displayFont,
-                        fontFamilyFallback: ['serif'],
-                        fontWeight: FontWeight.bold,
-                        fontSize: 23,
-                      ),
-                    ),
-                  ),
+                  Expanded(child: Text('Settings', style: GameText.pageTitle)),
                 ],
               ),
             ),
@@ -260,13 +249,9 @@ class _SettingsPageState extends State<SettingsPage> {
                       const Divider(height: 26, color: Color(0xffdfd0bd)),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text(
+                        title: Text(
                           'Reset levels',
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: rust,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: GameText.label.copyWith(color: rust),
                         ),
                         subtitle: Text(
                           settings.debug
@@ -298,14 +283,7 @@ class _SettingsPageState extends State<SettingsPage> {
     ValueChanged<bool>? change,
   ) => SwitchListTile.adaptive(
     contentPadding: EdgeInsets.zero,
-    title: Text(
-      title,
-      style: const TextStyle(
-        fontSize: 18,
-        color: basalt,
-        fontWeight: FontWeight.w600,
-      ),
-    ),
+    title: Text(title, style: GameText.label.copyWith(color: basalt)),
     subtitle: Text(subtitle, style: subtitleStyle),
     value: value,
     onChanged: change,
@@ -347,21 +325,13 @@ class _ResetLevelsDialogState extends State<_ResetLevelsDialog> {
       scrollable: true,
       backgroundColor: paper,
       surfaceTintColor: Colors.transparent,
-      title: const Text(
-        'Reset all levels?',
-        style: TextStyle(
-          fontFamily: displayFont,
-          fontWeight: FontWeight.bold,
-          fontSize: 25,
-          color: basalt,
-        ),
-      ),
+      title: const Text('Reset all levels?', style: GameText.title),
       content: Text(
         failed
             ? 'Couldn’t reset levels. Please try again.'
             : 'This clears all stars, records, glyphs and paused climbs. '
                   'Your settings stay the same. This can’t be undone.',
-        style: const TextStyle(color: basalt, fontSize: 16),
+        style: GameText.body.copyWith(color: basalt),
       ),
       actionsOverflowButtonSpacing: 8,
       actions: [

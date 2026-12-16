@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'cavern.dart';
+import 'typography.dart';
 
 /// A single prompt attached to the current gesture or control. Its tail
 /// extends into the gap between the bubble and the target.
@@ -44,16 +45,14 @@ class TutorialBubble extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: TextStyle(
+                      style: GameText.action.copyWith(
                         color: detail == null ? paper : amber,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
                       ),
                     ),
                     if (detail != null)
                       Text(
                         detail!,
-                        style: const TextStyle(color: paper, fontSize: 15),
+                        style: GameText.detail.copyWith(color: paper),
                       ),
                   ],
                 ),

@@ -14,7 +14,7 @@ Let the first escape be a surprise. On the result, light every star earned on th
 >
 > ☆ Melt both panes · 1 of 2
 
-On a second run, melting both panes with 10 heat left completes the set. Keep the earlier heat star lit and distinguish stars earned this time from earlier ones. **Retry** keeps the program. **Levels** goes back to the book. Show the same stars on Home, All levels and in the upper-right corner of the chamber. Tapping the stars pauses the run and opens the goals and personal bests. Give each an accessible name with its goal, progress and earned state. Draw only one star in rooms 01 and 02.
+On a second run, melting both panes with 10 heat left completes the set. Keep the earlier heat star lit and distinguish stars earned this time from earlier ones. **Retry** keeps the program. **Levels** returns to the group page. Show the same stars on the group page and in the upper-right corner of the chamber. Use white outlines for unearned stars. Tapping the stars pauses the run and opens the goals and personal bests. Give each an accessible name with its goal, progress and earned state. Draw only one star in rooms 01 and 02.
 
 A star never gates another room. A later failure, edit or less efficient solution never removes one. Credit existing completions with Escape when upgrading. An old completion contains no program, exit or final state from which to reconstruct bonuses. Reset levels clears stars, exit history and records with the rest of progress. Keep fewest glyphs and most heat as separate personal bests across successful runs.
 

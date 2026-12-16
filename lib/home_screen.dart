@@ -3,10 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'glyph.dart' show ActionButton;
+
 const gameTitle = 'Pip of the Flame';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.child});
+  const HomeScreen({super.key, required this.child, required this.onSettings});
+  final VoidCallback onSettings;
   final Widget child;
 
   @override
@@ -17,31 +20,53 @@ class HomeScreen extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, box) {
             final large = MediaQuery.textScalerOf(context).scale(25) > 33;
-            return Column(
-              children: [
-                HomeCover(size: box.biggest, compact: large),
-                Expanded(
-                  child: TweenAnimationBuilder<double>(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 160),
-                    tween: Tween(begin: 0, end: 1),
-                    builder: (_, opacity, child) =>
-                        Opacity(opacity: opacity, child: child),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 560),
+            return TweenAnimationBuilder<double>(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 160),
+              tween: Tween(begin: 0, end: 1),
+              child: HomeCover(size: box.biggest, compact: large),
+              builder: (_, opacity, cover) => Column(
+                children: [
+                  Stack(
+                    children: [
+                      cover!,
+                      Positioned(
+                        top: 0,
+                        right: 12,
                         child: SafeArea(
-                          top: false,
-                          minimum: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                          child: child,
+                          left: false,
+                          bottom: false,
+                          child: Opacity(
+                            opacity: opacity,
+                            child: ActionButton(
+                              'Settings',
+                              Icons.settings_outlined,
+                              onSettings,
+                              onPaper: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Expanded(
+                    child: Opacity(
+                      opacity: opacity,
+                      child: SafeArea(
+                        top: false,
+                        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 528),
+                            child: child,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),

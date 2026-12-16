@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/shaft.dart';
@@ -9,7 +9,7 @@ void main() {
     (Size(320, 568), 1.0),
     (Size(320, 568), 2.0),
   ]) {
-    testWidgets('Home stays fixed and pages sideways on $size at $scale×', (
+    testWidgets('Home shows groups under the cover on $size at $scale×', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -25,6 +25,10 @@ void main() {
       final settings = find.byTooltip('Settings');
       final top = tester.getRect(cover);
       final button = tester.getRect(settings);
+      expect(find.byIcon(Icons.search_rounded), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(button.right, closeTo(size.width - 12, .01));
+      expect(button.bottom, lessThan(top.center.dy));
       for (final (target, dy) in [(settings, -100.0), (cover, 100.0)]) {
         final gesture = await tester.startGesture(tester.getCenter(target));
         await gesture.moveBy(Offset(0, dy));
@@ -36,18 +40,18 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      for (var i = 0; i < Level.values.length; i++) {
-        final title = find.text(Level.values[i].title);
+      for (final group in [
+        'Tutorials',
+        'The Thaw',
+        'The Deepworks',
+        'The Wickworks',
+      ]) {
+        final title = find.text(group);
+        await tester.ensureVisible(title);
+        await tester.pumpAndSettle();
         expect(title.hitTestable(), findsOneWidget);
-        expect(
-          tester.getBottomLeft(title).dy,
-          lessThanOrEqualTo(size.height - 34),
-        );
-        if (i % 4 == 3 && i + 1 < Level.values.length) {
-          await tester.drag(title, const Offset(-120, 0));
-          await tester.pumpAndSettle();
-          expect(tester.getRect(settings), button);
-        }
+        expect(tester.getRect(cover), top);
+        expect(tester.getRect(settings), button);
       }
     }, variant: TargetPlatformVariant.mobile());
   }
@@ -85,8 +89,12 @@ void main() {
       expect(tester.getRect(hills), background);
       expect(tester.getRect(mark), title);
       expect(find.bySemanticsLabel(gameTitle), findsOneWidget);
-      expect(find.text(Level.firstLight.title), findsOneWidget);
-      expect(find.byTooltip('Settings'), findsOneWidget);
+      expect(find.text(Level.firstLight.title), findsNothing);
+      expect(find.text('Tutorials'), findsOneWidget);
+      final settings = find.byTooltip('Settings');
+      expect(settings.hitTestable(), findsOneWidget);
+      expect(tester.getTopRight(settings).dy, greaterThanOrEqualTo(top));
+      expect(tester.getTopRight(settings).dx, closeTo(size.width - 12, .01));
     });
   }
 }

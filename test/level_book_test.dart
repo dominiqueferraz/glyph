@@ -4,127 +4,219 @@ import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets(
-    'search and browse 500 levels without paging through all of them',
-    (tester) async {
-      final levels = List.filled(500, Level.kindling)..[486] = Level.siphon;
-      Level? opened;
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ListView(
-              children: [
-                LevelBook(
-                  levels: levels,
-                  initialLevel: Level.siphon,
-                  attempts: const {},
-                  onOpen: (level) => opened = level,
-                  onSettings: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      Future<void> tap(Finder target) async {
-        await tester.tap(target);
-        await tester.pumpAndSettle();
-      }
-
-      Future<void> search(String text) async {
-        await tester.enterText(find.byType(TextField), text);
-        await tester.pumpAndSettle();
-      }
-
-      expect(find.text('485–488'), findsOneWidget);
-      await tap(find.text('All levels'));
-      await tap(find.text('01–25'));
-      expect(find.text('01'), findsOneWidget);
-      await search('no such name');
-      expect(find.text('No matching levels'), findsOneWidget);
-      await search('sIpHon');
-      await tap(find.text('487'));
-      expect(opened, Level.siphon);
-      expect(find.text('485–488'), findsOneWidget);
-      await tap(find.text('All levels'));
-      await search('500');
-      await tap(find.widgetWithText(ListTile, '500'));
-      expect(find.text('497–500'), findsOneWidget);
-      expect(opened, Level.kindling);
-    },
-    variant: TargetPlatformVariant.mobile(),
-  );
-
-  testWidgets('browse a longer book and open its final single room', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(320, 568);
-    addTearDown(tester.view.reset);
+  testWidgets('Home opens one separate page for each group', (tester) async {
     Level? opened;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            children: [
-              LevelBook(
-                levels: [
-                  for (int i = 0; i < 3; i++) ...Level.values.take(4),
-                  Level.siphon,
-                ],
-                attempts: const {},
-                records: const {Level.kindling: StarRecord()},
-                onOpen: (level) => opened = level,
-                onSettings: () {},
-              ),
-            ],
+          body: LevelBook(
+            levels: Level.values,
+            attempts: const {},
+            onOpen: (level) async => opened = level,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('All levels'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.byType(Card), findsNWidgets(4));
+    expect(find.byType(ListTile), findsNothing);
+    final cards = find.byType(Card);
+    for (final i in [0, 2]) {
+      final left = tester.getRect(cards.at(i));
+      final right = tester.getRect(cards.at(i + 1));
+      expect(left.top, right.top);
+      expect(left.bottom, right.bottom);
+      expect(left.right, lessThan(right.left));
+    }
+    expect(
+      tester.getBottomLeft(cards.first).dy,
+      lessThan(tester.getTopLeft(cards.at(2)).dy),
+    );
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(4));
+    expect(find.text('0 / 8'), findsOneWidget);
+    expect(find.text('0 / 30'), findsNWidgets(2));
+    expect(find.text('0 / 42'), findsOneWidget);
+    expect(find.byType(ExpansionTile), findsNothing);
+    for (final (heading, first, last) in [
+      ('Tutorials', Level.kindling, Level.siphon),
+      ('The Thaw', Level.frozenSill, Level.threeChimneys),
+      ('The Deepworks', Level.corkLift, Level.cathedral),
+      ('The Wickworks', Level.plug, Level.conservatory),
+    ]) {
+      await tester.ensureVisible(find.text(heading));
+      await tester.pumpAndSettle();
+      final box = find.ancestor(
+        of: find.text(heading),
+        matching: find.byType(Card),
+      );
+      expect(box, findsOneWidget);
+      await tester.tap(find.text(heading));
+      await tester.pumpAndSettle();
+      expect(find.byType(LevelBook), findsNothing);
+      expect(find.text(heading), findsOneWidget);
+      final rows = find.byType(ListTile);
+      final count = last.index - first.index + 1;
+      expect(rows, findsNWidgets(count));
+      for (var i = 0; i < count; i++) {
+        final title = Level.values[first.index + i].title;
+        expect(
+          find.descendant(of: rows.at(i), matching: find.text(title)),
+          findsOneWidget,
+        );
+        if (i > 0) {
+          final gap =
+              tester.getRect(rows.at(i)).top -
+              tester.getRect(rows.at(i - 1)).bottom;
+          expect(gap, closeTo(1, .01));
+        }
+      }
+      expect(find.text(first.title).hitTestable(), findsOneWidget);
+      final firstRoom = tester.getSemantics(find.text(first.title));
+      final nextRoom = tester.getSemantics(
+        find.text(Level.values[first.index + 1].title),
+      );
+      expect(firstRoom, isSemantics(hasTapAction: true));
+      expect(nextRoom, isSemantics(hasTapAction: true));
+      expect(firstRoom.id, isNot(nextRoom.id));
+      expect(
+        tester.getBottomLeft(find.text(heading)).dy,
+        lessThan(tester.getTopLeft(find.text(first.title)).dy),
+      );
+      await tester.tap(find.text(first.title));
+      await tester.pumpAndSettle();
+      expect(opened, first);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ListTile), findsNothing);
+    }
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('only a full group gets a filled star on its box and page', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LevelBook(
+            levels: Level.values,
+            attempts: const {},
+            record: (level) => level.index > Level.siphon.index
+                ? null
+                : level.starCount == 1
+                ? const StarRecord()
+                : const StarRecord(ingenuity: true, discovery: true),
+            onOpen: (_) async {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('8 / 8'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(3));
+    await tester.tap(find.text('Tutorials'));
+    await tester.pumpAndSettle();
+    expect(find.text('8 / 8'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(9));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNothing);
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('restore and open a room in a group of 500 levels', (
+    tester,
+  ) async {
+    final levels = List.filled(500, Level.kindling)..[486] = Level.siphon;
+    Level? opened;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LevelBook(
+            levels: levels,
+            initialLevel: Level.siphon,
+            attempts: const {},
+            onOpen: (level) async => opened = level,
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-
-    Future<void> tap(Finder target) async {
-      await tester.tap(target);
-      await tester.pumpAndSettle();
-    }
-
-    expect(find.text('01–04'), findsOneWidget);
-    expect(find.text('05'), findsNothing);
-    expect(
-      find.bySemanticsLabel('Level 1, Kindling, complete'),
-      findsOneWidget,
-    );
-    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
-    await tap(find.byTooltip('Next levels'));
-    expect(find.text('05–08'), findsOneWidget);
-    await tester.drag(find.text('First Light'), const Offset(-120, 0));
+    await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
-    expect(find.text('09–12'), findsOneWidget);
-    await tap(find.byTooltip('Previous levels'));
-    expect(find.text('05–08'), findsOneWidget);
-    await tap(find.text('All levels'));
-    await tester.enterText(find.byType(TextField), '13');
+    expect(find.text('487').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('487'));
     await tester.pumpAndSettle();
-    await tap(find.widgetWithText(ListTile, '13'));
-    expect(find.text('12'), findsNothing);
-    expect(find.text('14'), findsNothing);
     expect(opened, Level.siphon);
-    opened = null;
-    await tap(find.bySemanticsLabel('Level 13, The Siphon'));
-    expect(opened, Level.siphon);
-    await tap(find.byTooltip('Previous levels'));
-    expect(find.text('09–12'), findsOneWidget);
-
-    // Reflow without losing the current page.
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.ensureVisible(find.text('500'));
+    await tester.tap(find.text('500'));
     await tester.pumpAndSettle();
-    expect(find.text('09–12'), findsOneWidget);
-    final first = tester.getRect(find.text('Kindling'));
-    final second = tester.getRect(find.text('Thin Glass'));
-    expect(second.top, greaterThan(first.bottom));
+    expect(opened, Level.kindling);
   }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets(
+    'group totals and individual stars stay visible with large type',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 568);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: LevelBook(
+              levels: Level.values,
+              attempts: const {},
+              record: (level) => const {
+                Level.kindling: StarRecord(),
+                Level.siphon: StarRecord(discovery: true),
+              }[level],
+              onOpen: (_) async {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 8'), findsOneWidget);
+      expect(find.bySemanticsLabel('Tutorials, 3 of 8 stars'), findsOneWidget);
+      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(4));
+      void checkOutlines() {
+        final stars = tester.widgetList<Icon>(
+          find.byIcon(Icons.star_outline_rounded),
+        );
+        expect(stars.map((star) => star.color), everyElement(Colors.white));
+      }
+
+      checkOutlines();
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
+      await tester.tap(find.text('Tutorials'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 8'), findsOneWidget);
+      checkOutlines();
+      expect(
+        find.bySemanticsLabel('Level 1, Kindling, complete'),
+        findsOneWidget,
+      );
+      for (final (room, filled, empty) in [
+        (Level.kindling, 1, 0),
+        (Level.thinGlass, 0, 1),
+        (Level.firstLight, 0, 3),
+        (Level.siphon, 2, 1),
+      ]) {
+        final row = find.widgetWithText(ListTile, room.title);
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: row, matching: find.byIcon(Icons.star_rounded)),
+          findsNWidgets(filled),
+        );
+        expect(
+          find.descendant(
+            of: row,
+            matching: find.byIcon(Icons.star_outline_rounded),
+          ),
+          findsNWidgets(empty),
+        );
+      }
+    },
+    variant: TargetPlatformVariant.mobile(),
+  );
 }

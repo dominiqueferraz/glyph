@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'cavern.dart';
 import 'inspection_data.dart';
 import 'shaft.dart';
+import 'typography.dart';
 
 export 'inspection_data.dart';
 
@@ -20,7 +21,6 @@ enum Speed {
   Speed get next => values[(index + 1) % values.length];
 }
 
-const _figures = [FontFeature.tabularFigures()];
 const _secondary = Color(0xffd3c6b7);
 const _surface = Color(0xff302a2a);
 const _line = Color(0xff514743);
@@ -87,7 +87,7 @@ class Inspector extends StatelessWidget {
                   children: [
                     Text(
                       info.state,
-                      style: const TextStyle(color: _ink, fontSize: 15),
+                      style: GameText.body.copyWith(color: _ink),
                     ),
                     if (MediaQuery.textScalerOf(context).scale(14) > 19)
                       _Section(title: 'Overview', rows: info.metrics)
@@ -156,12 +156,7 @@ class Inspector extends StatelessWidget {
                             child: Text(
                               name,
                               semanticsLabel: 'Choose object, $name',
-                              style: const TextStyle(
-                                fontFamily: displayFont,
-                                color: paper,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: GameText.roomName,
                             ),
                           ),
                         ),
@@ -188,11 +183,7 @@ class Inspector extends StatelessWidget {
               info.state,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: _secondary,
-                fontSize: 14,
-                height: 1.2,
-              ),
+              style: GameText.detail.copyWith(color: _secondary),
             ),
             const SizedBox(height: 9),
             _Metrics(info.metrics),
@@ -290,11 +281,7 @@ class _Time extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: Text(
         'Tick ${run.step ~/ HeatEngine.beat}  ·  ${(run.step * 1000 / HeatEngine.hz).round()} ms',
-        style: TextStyle(
-          fontFeatures: _figures,
-          fontSize: 13,
-          color: dark ? _secondary : _ink,
-        ),
+        style: GameText.smallReading.copyWith(color: dark ? _secondary : _ink),
       ),
     ),
   );
@@ -342,20 +329,12 @@ class _Metrics extends StatelessWidget {
                         children: [
                           Text(
                             entry.key,
-                            style: const TextStyle(
-                              color: _secondary,
-                              fontSize: 13,
-                              height: 1.3,
-                            ),
+                            style: GameText.compact.copyWith(color: _secondary),
                           ),
                           Text(
                             entry.value,
-                            style: TextStyle(
+                            style: GameText.metric.copyWith(
                               color: _valueColor(entry.value, dark: true),
-                              fontSize: 19,
-                              height: 1.3,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: _figures,
                             ),
                           ),
                         ],
@@ -415,7 +394,7 @@ class _Controls extends StatelessWidget {
             children: [
               Icon(icon, size: 19),
               const SizedBox(width: 4),
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(label, style: GameText.action),
             ],
           ),
         ),
@@ -486,15 +465,7 @@ class _SheetHeader extends StatelessWidget {
                 children: [
                   Semantics(
                     header: true,
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontFamily: displayFont,
-                        color: basalt,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    child: Text(title, style: GameText.title),
                   ),
                   if (run != null) _Time(run!),
                 ],
@@ -520,14 +491,7 @@ class _Heading extends StatelessWidget {
     padding: const EdgeInsets.only(top: 15, bottom: 4),
     child: Semantics(
       header: true,
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: teal,
-          fontWeight: FontWeight.bold,
-          fontSize: 17,
-        ),
-      ),
+      child: Text(title, style: GameText.section.copyWith(color: teal)),
     ),
   );
 }
@@ -552,17 +516,11 @@ class _Section extends StatelessWidget {
               spacing: 10,
               runSpacing: 4,
               children: [
-                Text(
-                  entry.key,
-                  style: const TextStyle(color: _ink, fontSize: 15),
-                ),
+                Text(entry.key, style: GameText.body.copyWith(color: _ink)),
                 Text(
                   entry.value,
-                  style: TextStyle(
+                  style: GameText.reading.copyWith(
                     color: _valueColor(entry.value),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: _figures,
                   ),
                 ),
               ],
@@ -629,12 +587,12 @@ class _PickerState extends State<_Picker> {
                   controller: filter,
                   autocorrect: false,
                   keyboardAppearance: Brightness.light,
-                  style: const TextStyle(color: basalt),
+                  style: GameText.body.copyWith(color: basalt),
                   cursorColor: teal,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     hintText: 'Filter by name',
-                    hintStyle: const TextStyle(color: _ink),
+                    hintStyle: GameText.body.copyWith(color: _ink),
                     prefixIcon: const Icon(Icons.search, color: _ink),
                     suffixIcon: filter.text.isEmpty
                         ? null
@@ -664,10 +622,10 @@ class _PickerState extends State<_Picker> {
         ),
         Expanded(
           child: entries.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
                     'No matching objects',
-                    style: TextStyle(color: _ink),
+                    style: GameText.body.copyWith(color: _ink),
                   ),
                 )
               : ListView.builder(
@@ -702,12 +660,9 @@ class _PickerState extends State<_Picker> {
                         onTap: () => Navigator.pop(context, item),
                         title: Text(
                           nameOf(run, item),
-                          style: TextStyle(
-                            color: selected ? teal : basalt,
-                            fontWeight: selected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
+                          style: selected
+                              ? GameText.action.copyWith(color: teal)
+                              : GameText.body.copyWith(color: basalt),
                         ),
                         trailing: selected
                             ? const Icon(

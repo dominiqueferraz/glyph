@@ -47,6 +47,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    await tap(find.text('Tutorials'));
     await capture('levels');
     for (final level in [Level.kindling, Level.thinGlass, Level.firstLight]) {
       await tap(find.text(level.title));
@@ -130,6 +131,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
       await capture('${level.name}-reaction');
+      for (var i = 0; i < 250 && run.outcome == null; i++) {
+        await tester.pump(const Duration(milliseconds: 80));
+      }
       await tester.pumpAndSettle(const Duration(milliseconds: 50));
       expect(run.outcome, Outcome.escaped);
       await capture('won-${level.name}');
@@ -141,10 +145,14 @@ void main() {
         findsOneWidget,
       );
       if (level == Level.thinGlass) {
-        await capture('completed-home');
-        await tap(find.text('All levels'));
-        expect(find.byType(CompletionMark), findsNWidgets(2));
-        await capture('completed-index');
+        await capture('completed-group');
+        expect(find.text('2 / 8'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is CompletionMark && w.record != null,
+          ),
+          findsNWidgets(2),
+        );
         await tap(find.text(level.title));
         expect(find.byType(CompletionMark), findsOneWidget);
         await capture('completed-room');

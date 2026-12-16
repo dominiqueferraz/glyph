@@ -32,6 +32,9 @@ void main() {
   ) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tutorials'));
+    await tester.tap(find.text('Tutorials'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(Level.thinGlass.title));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
@@ -60,6 +63,9 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(GlyphApp(settings: GameSettings()));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Tutorials'));
+      await tester.tap(find.text('Tutorials'));
       await tester.pumpAndSettle();
       Future<void> tap(Finder target) async {
         await tester.tap(target);
@@ -184,6 +190,9 @@ void main() {
     (tester) async {
       await tester.pumpWidget(GlyphApp(settings: GameSettings()));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Tutorials'));
+      await tester.tap(find.text('Tutorials'));
+      await tester.pumpAndSettle();
       Future<void> tap(Finder target) async {
         await tester.tap(target);
         await tester.pumpAndSettle();
@@ -288,6 +297,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(GlyphApp(settings: GameSettings(lines: false)));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tutorials'));
+    await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
     Future<void> tap(Finder target) async {
       await tester.tap(target);

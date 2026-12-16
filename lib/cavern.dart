@@ -754,16 +754,6 @@ class ChamberView {
     );
   }
 
-  // Level cards have their own landscape and a bottom-aligned vignette.
-  factory ChamberView.preview(Size size, int columns) {
-    final scale = math.min(size.width / 940, size.height * .85 / 1540);
-    return ChamberView._(
-      columns,
-      scale,
-      size.bottomCenter(Offset.zero) - const Offset(470, 1604) * scale,
-    );
-  }
-
   const ChamberView._(this.columns, this.scale, this.origin);
   final int columns;
   final double scale;

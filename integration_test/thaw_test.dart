@@ -79,6 +79,9 @@ void main() {
   testWidgets('use four slots to enter the middle chimney', (tester) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('The Thaw'));
+    await tester.tap(find.text('The Thaw'));
+    await tester.pumpAndSettle();
     Future<void> tap(Finder f) async {
       await tester.ensureVisible(f);
       await tester.pumpAndSettle();
@@ -96,10 +99,6 @@ void main() {
           .writeAsBytes(bytes);
     }
 
-    for (int i = 0; i < 3; i++) {
-      await tap(find.byTooltip('Next levels'));
-      await capture('page-$i');
-    }
     await tap(find.text('Three Chimneys'));
     await capture('start');
     for (final (index, (source, target, reach)) in [

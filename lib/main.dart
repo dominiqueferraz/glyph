@@ -121,20 +121,23 @@ class _HomeState extends State<_Home> {
         ),
       ),
     );
+    if (mounted && result == SettingsResult.resetLevels) {
+      Navigator.popUntil(context, (route) => route.isFirst);
+    }
     refresh(result);
   }
 
   @override
   Widget build(BuildContext context) => HomeScreen(
+    onSettings: () async => refresh(await settings.open(context)),
     child: LevelBook(
-      // A fresh set of attempts also starts the book on its first page.
+      // A fresh set of attempts also returns Home to the top.
       key: ObjectKey(attempts),
       levels: Level.values,
       initialLevel: Level.values.asNameMap()[settings.lastLevel],
       attempts: attempts,
-      records: settings.records,
+      record: settings.record,
       onOpen: open,
-      onSettings: () async => refresh(await settings.open(context)),
     ),
   );
 }

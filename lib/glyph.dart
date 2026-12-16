@@ -9,6 +9,7 @@ import 'recognizer.dart';
 import 'shaft.dart';
 import 'tutorial.dart';
 import 'tutorial_bubble.dart';
+import 'typography.dart';
 
 const rust = Color(0xffbf440b);
 
@@ -269,7 +270,7 @@ ButtonStyle paperButtonStyle({required bool primary, bool compact = false}) =>
       foregroundColor: basalt,
       minimumSize: Size(compact ? 0 : 106, 46),
       padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 14),
-      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+      textStyle: GameText.action,
     );
 
 class ActionButton extends StatelessWidget {
@@ -444,16 +445,14 @@ class _EditorState extends State<Editor> {
               children: [
                 Text(
                   text,
-                  style: TextStyle(
-                    color: selected ? rust : basalt,
-                    fontWeight: FontWeight.w600,
-                    fontSize: screen.width < 365 ? 13 : 15,
-                  ),
+                  style:
+                      (screen.width < 365 ? GameText.compact : GameText.label)
+                          .copyWith(color: selected ? rust : basalt),
                 ),
                 if (detail != null)
                   Text(
                     detail,
-                    style: const TextStyle(color: basalt, fontSize: 12),
+                    style: GameText.smallDetail.copyWith(color: basalt),
                   ),
               ],
             ),
@@ -699,11 +698,11 @@ class _EditorState extends State<Editor> {
                 Expanded(
                   child: Text(
                     active ? role : value ?? role,
-                    style: TextStyle(
-                      color: color,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                      fontSize: compact ? 13 : 14,
-                    ),
+                    style: (compact ? GameText.compact : GameText.caption)
+                        .copyWith(
+                          color: color,
+                          fontWeight: active ? FontWeight.bold : null,
+                        ),
                   ),
                 ),
                 if (active)
@@ -801,11 +800,7 @@ class _EditorState extends State<Editor> {
                         : draft.action == HeatAction.transfer
                         ? transferDistance
                         : '1 cell',
-                    style: const TextStyle(
-                      color: basalt,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
+                    style: GameText.compact.copyWith(color: basalt),
                   ),
                 ),
               )
@@ -939,7 +934,7 @@ class _EditorState extends State<Editor> {
           Text(
             draft.action == HeatAction.transfer ? transferArrowHint : 'Draw an arrow in one stroke. Return to the tip between wings.',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: basalt),
+            style: GameText.detail.copyWith(color: basalt),
           ),
       ],
     };
@@ -1002,15 +997,11 @@ class _EditorState extends State<Editor> {
             children: [
               Text(
                 'Try ${mark.label}',
-                style: const TextStyle(
-                  color: basalt,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: GameText.action.copyWith(color: basalt),
               ),
               Text(
                 (example.action! as PhysicalAction).explanation,
-                style: const TextStyle(color: basalt, fontSize: 13),
+                style: GameText.detail.copyWith(color: basalt),
               ),
             ],
           ),
@@ -1209,9 +1200,9 @@ class _EditorState extends State<Editor> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (locked)
-                          const Text(
+                          Text(
                             'Physical glyphs open in room 15.',
-                            style: TextStyle(color: rust),
+                            style: GameText.detail.copyWith(color: rust),
                           ),
                         if (widget.example case final example?)
                           Padding(

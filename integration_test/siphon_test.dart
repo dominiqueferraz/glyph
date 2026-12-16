@@ -15,6 +15,9 @@ void main() {
     final settings = GameSettings(lines: false);
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tutorials'));
+    await tester.tap(find.text('Tutorials'));
+    await tester.pumpAndSettle();
 
     Chamber chamber() => tester.widget<Chamber>(find.byType(Chamber));
     Attempt run() => chamber().attempt;

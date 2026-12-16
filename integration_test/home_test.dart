@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/chamber.dart';
-import 'package:glyph/level_book.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
@@ -11,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('find a room and return to its page', (tester) async {
+  testWidgets('find a room and return to its group', (tester) async {
     Future<void> capture(String name) async {
       if (!const bool.fromEnvironment('GLYPH_CAPTURE')) return;
       await tester.pump(const Duration(milliseconds: 450));
@@ -27,7 +26,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    final settings = GameSettings();
+    final settings = GameSettings(
+      completed: [Level.kindling, Level.thinGlass, Level.firstLight],
+    );
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     final cover = find.byType(HomeCover);
@@ -37,78 +38,70 @@ void main() {
     await drag.moveBy(const Offset(0, 120));
     await tester.pump();
     expect(tester.getRect(cover), beforeDrag);
-    await capture('home');
     await drag.up();
     await tester.pumpAndSettle();
-    final theme = Theme.of(tester.element(find.byType(LevelBook)));
-    if (Level.values.length > 4) {
-      await tap(find.byTooltip('Next levels'));
-      await capture('browse');
-      final last = Level.values.last;
-      await tap(find.text('All levels'));
-      await capture('index');
-      await tester.enterText(find.byType(TextField), last.title);
-      await tester.pumpAndSettle();
-      await tap(find.widgetWithText(ListTile, last.title));
-      expect(tester.widget<Chamber>(find.byType(Chamber)).attempt.level, last);
-      await tap(find.text(last.title));
-      expect(settings.lastLevel, last.name);
-      expect(
-        find.bySemanticsLabel('Level ${Level.values.length}, ${last.title}'),
-        findsOneWidget,
-      );
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(GlyphApp(settings: settings));
-      await tester.pumpAndSettle();
-      expect(find.text(last.title), findsOneWidget);
-
-      await tap(find.byTooltip('Settings'));
-      await capture('settings');
-      await tap(find.text('Reset levels'));
-      await capture('reset');
-      await tap(find.widgetWithText(TextButton, 'Reset levels'));
-      expect(settings.lastLevel, isNull);
-      expect(find.text('01–04'), findsOneWidget);
-      await tap(find.text(Level.kindling.title));
-      expect(find.text('Add a glyph'), findsOneWidget);
-      await capture('tutorial');
-      await tap(find.text(Level.kindling.title));
-    }
-
-    // Stress the picker without adding placeholder rooms to the game.
-    final levels = List.generate(
-      500,
-      (index) => Level.values[index % Level.values.length],
+    await capture('home');
+    expect(find.byIcon(Icons.search_rounded), findsNothing);
+    final settingsButton = find.byTooltip('Settings');
+    final gear = tester.getRect(settingsButton);
+    expect(gear.right, closeTo(beforeDrag.right - 12, .01));
+    expect(gear.bottom, lessThan(beforeDrag.center.dy));
+    expect(find.text('3 / 8'), findsOneWidget);
+    final last = Level.values.last;
+    expect(find.text('Tutorials'), findsOneWidget);
+    expect(find.byType(ListTile), findsNothing);
+    await tap(find.text('Tutorials'));
+    expect(find.byType(HomeCover), findsNothing);
+    expect(find.byType(ListTile), findsNWidgets(4));
+    expect(find.text('3 / 8'), findsOneWidget);
+    await capture('tutorials');
+    await tap(find.text('Kindling'));
+    await tap(find.text('Kindling'));
+    expect(find.text('Tutorials'), findsOneWidget);
+    await tap(find.byTooltip('Back'));
+    expect(find.byType(ListTile), findsNothing);
+    await tap(find.text('The Wickworks'));
+    await tap(find.widgetWithText(ListTile, last.title));
+    expect(tester.widget<Chamber>(find.byType(Chamber)).attempt.level, last);
+    await tap(find.text(last.title));
+    expect(settings.lastLevel, last.name);
+    await capture('returned');
+    expect(find.text('The Wickworks'), findsOneWidget);
+    expect(
+      find.widgetWithText(ListTile, last.title).hitTestable(),
+      findsOneWidget,
     );
-    Level? selected;
-    await tester.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: theme,
-        home: HomeScreen(
-          child: LevelBook(
-            levels: levels,
-            attempts: const {},
-            onOpen: (level) => selected = level,
-            onSettings: () {},
-          ),
-        ),
-      ),
+    expect(
+      find.bySemanticsLabel('Level ${Level.values.length}, ${last.title}'),
+      findsOneWidget,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
-    double settingsX() => tester.getCenter(find.byTooltip('Settings')).dx;
-    final before = settingsX();
-    await tap(find.text('All levels'));
-    await capture('ranges');
-    await tester.enterText(find.byType(TextField), '487');
-    await tester.pumpAndSettle();
-    await capture('search');
-    await tap(find.widgetWithText(ListTile, '487'));
-    expect(selected, levels[486]);
-    expect(find.text('485–488'), findsOneWidget);
-    expect(settingsX(), before);
-    await capture('jump');
-    await tap(find.byTooltip('Next levels'));
-    expect(find.text('489–492'), findsOneWidget);
+    expect(find.text(last.title), findsNothing);
+    await tap(find.text('The Wickworks'));
+    expect(
+      find.widgetWithText(ListTile, last.title).hitTestable(),
+      findsOneWidget,
+    );
+    await capture('restored');
+    await tap(find.byTooltip('Back'));
+
+    await tap(find.byTooltip('Settings'));
+    await capture('settings');
+    await tap(find.text('Reset levels'));
+    await capture('reset');
+    await tap(find.widgetWithText(TextButton, 'Reset levels'));
+    expect(settings.lastLevel, isNull);
+    expect(find.text('0 / 8').hitTestable(), findsOneWidget);
+    await tap(find.text('Tutorials'));
+    await tap(find.text(Level.kindling.title));
+    expect(find.text('Add a glyph'), findsOneWidget);
+    await capture('tutorial');
+    await tap(find.text(Level.kindling.title));
+
+    await tap(find.byTooltip('Back'));
+    expect(tester.getRect(settingsButton), gear);
+    await capture('reset-home');
   });
 }

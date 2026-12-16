@@ -1,312 +1,288 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
 import 'completion_mark.dart';
 import 'glyph.dart';
 import 'shaft.dart';
+import 'typography.dart';
 
-part 'level_index.dart';
-part 'level_preview.dart';
+typedef _Group = MapEntry<String, List<int>>;
 
-class LevelBook extends StatefulWidget {
+class LevelBook extends StatelessWidget {
   const LevelBook({
     super.key,
     required this.levels,
     required this.attempts,
     required this.onOpen,
-    required this.onSettings,
     this.initialLevel,
-    this.records = const {},
+    this.record,
   });
 
-  final Map<Level, StarRecord> records;
+  final StarRecord? Function(Level)? record;
   final Level? initialLevel;
   final List<Level> levels;
   final Map<Level, Attempt> attempts;
-  final ValueChanged<Level> onOpen;
-  final VoidCallback onSettings;
+  final Future<void> Function(Level) onOpen;
 
-  @override
-  State<LevelBook> createState() => _LevelBookState();
-}
-
-class _LevelBookState extends State<LevelBook> {
-  static const pageSize = 4;
-  late int page = widget.initialLevel == null
-      ? 0
-      : widget.levels.indexOf(widget.initialLevel!) ~/ pageSize;
-  double drag = 0;
-  int get pages => (widget.levels.length / pageSize).ceil();
-
-  String range(int page) {
-    final start = page * pageSize;
-    final end = math.min(start + pageSize, widget.levels.length) - 1;
-    return start == end
-        ? levelNumber(start)
-        : '${levelNumber(start)}–${levelNumber(end)}';
+  static String group(Level level) {
+    if (level.index < Level.frozenSill.index) return 'Tutorials';
+    if (level.index < Level.corkLift.index) return 'The Thaw';
+    if (level.index < Level.plug.index) return 'The Deepworks';
+    return 'The Wickworks';
   }
 
-  void go(int target) {
-    if (target >= 0 && target < pages) setState(() => page = target);
-  }
-
-  Future<void> browse() async {
-    final index = await Navigator.push<int>(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            _LevelIndex(widget.levels, widget.attempts, widget.records),
+  Widget _summary(_Group group, {VoidCallback? onTap}) {
+    final title = group.key;
+    var earned = 0;
+    var available = 0;
+    for (final i in group.value) {
+      final level = levels[i];
+      earned += record?.call(level)?.count ?? 0;
+      available += level.starCount;
+    }
+    final total = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$earned / $available',
+            style: GameText.number.copyWith(color: paper),
+          ),
+          const SizedBox(width: 6),
+          Icon(
+            earned == available
+                ? Icons.star_rounded
+                : Icons.star_outline_rounded,
+            size: 24,
+            color: earned == available ? amber : Colors.white,
+          ),
+        ],
       ),
     );
-    if (!mounted || index == null) return;
-    go(index ~/ pageSize);
-    widget.onOpen(widget.levels[index]);
+    return Semantics(
+      header: onTap == null,
+      button: onTap != null,
+      onTap: onTap,
+      excludeSemantics: true,
+      label: '$title, $earned of $available stars',
+      child: onTap == null
+          ? Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                Text(title, style: GameText.pageTitle),
+                total,
+              ],
+            )
+          : Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: GameText.roomName,
+                ),
+                const SizedBox(height: 10),
+                total,
+              ],
+            ),
+    );
   }
 
-  Widget header() => Row(
-    children: [
-      if (pages == 1) ...[
-        const Text(
-          'LEVELS',
-          style: TextStyle(
-            fontSize: 13,
-            letterSpacing: 3,
-            fontWeight: FontWeight.w700,
-            color: Color(0xffe3cdb0),
-          ),
+  void _browse(BuildContext context, _Group group) {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _LevelsPage(book: this, group: group),
+      ),
+    );
+  }
+
+  Widget _groupBox(BuildContext context, _Group group) {
+    void open() => _browse(context, group);
+    return Card(
+      semanticContainer: false,
+      margin: EdgeInsets.zero,
+      color: const Color(0xff332926),
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xff58453b)),
+      ),
+      child: InkWell(
+        onTap: open,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 112),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+          child: _summary(group, onTap: open),
         ),
-        const Expanded(
-          child: Divider(indent: 12, endIndent: 8, color: Color(0x66e3cdb0)),
-        ),
-      ] else ...[
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: browse,
-              style: TextButton.styleFrom(
-                foregroundColor: amber,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                minimumSize: const Size(48, 48),
-              ),
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.manage_search_rounded, size: 24),
-                    SizedBox(width: 5),
-                    Text(
-                      'All levels',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        ActionButton(
-          'Previous levels',
-          Icons.chevron_left_rounded,
-          page == 0 ? null : () => go(page - 1),
-        ),
-        Expanded(
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                range(page),
-                style: const TextStyle(
-                  color: paper,
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-        ),
-        ActionButton(
-          'Next levels',
-          Icons.chevron_right_rounded,
-          page + 1 == pages ? null : () => go(page + 1),
-        ),
-      ],
-      ActionButton('Settings', Icons.settings_outlined, widget.onSettings),
-    ],
-  );
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final first = page * pageSize;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final single =
-            MediaQuery.textScalerOf(context).scale(22) > 29 ||
-            box.maxWidth < 280;
-        final width = single ? box.maxWidth : (box.maxWidth - 16) / 2;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 4),
-            header(),
-            const SizedBox(height: 6),
-            Flexible(
-              child: GestureDetector(
-                excludeFromSemantics: true,
-                behavior: HitTestBehavior.opaque,
-                onHorizontalDragStart: pages == 1 ? null : (_) => drag = 0,
-                onHorizontalDragUpdate: pages == 1
-                    ? null
-                    : (details) => drag += details.delta.dx,
-                onHorizontalDragEnd: pages == 1
-                    ? null
-                    : (details) {
-                        final speed = details.primaryVelocity ?? 0;
-                        if (drag.abs() > 48 || speed.abs() > 300) {
-                          go(
-                            page -
-                                (drag.abs() > 48 ? drag : speed).sign.toInt(),
-                          );
-                        }
-                      },
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.topCenter,
-                  child: SizedBox(
-                    width: box.maxWidth,
-                    child: Wrap(
-                      spacing: 16,
-                      runSpacing: 14,
-                      children: [
-                        for (
-                          int i = first;
-                          i < math.min(first + pageSize, widget.levels.length);
-                          i++
-                        )
-                          SizedBox(
-                            width: width,
-                            child: tile(i, widget.levels[i], single),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
+    final groups = <String, List<int>>{};
+    for (final (i, level) in levels.indexed) {
+      (groups[group(level)] ??= []).add(i);
+    }
+    final entries = groups.entries.toList();
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < entries.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: 12),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _groupBox(context, entries[i])),
+                  const SizedBox(width: 12),
+                  if (i + 1 < entries.length)
+                    Expanded(child: _groupBox(context, entries[i + 1]))
+                  else
+                    const Spacer(),
+                ],
               ),
             ),
           ],
-        );
-      },
-    );
-  }
-
-  Widget tile(int index, Level level, bool single) {
-    final attempt = widget.attempts[level];
-    final resume =
-        attempt != null && attempt.step > 0 && attempt.outcome == null;
-    final record = widget.records[level];
-    final complete = record != null;
-    void open() => widget.onOpen(level);
-    final preview = AspectRatio(
-      aspectRatio: 1.55,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _Miniature(level),
-            Positioned(
-              left: 10,
-              top: 20,
-              bottom: 0,
-              child: Center(
-                child: Text(
-                  levelNumber(index),
-                  textScaler: TextScaler.noScaling,
-                  style: const TextStyle(
-                    color: amber,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 7,
-              top: 20,
-              bottom: 0,
-              child: Center(
-                child: complete
-                    ? FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: CompletionMark(
-                          level,
-                          record,
-                          size: 19,
-                          vertical: true,
-                        ),
-                      )
-                    : Icon(
-                        Icons.play_arrow_rounded,
-                        color: resume ? silver : amber,
-                      ),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
-    final caption = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          level.title,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: displayFont,
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-            height: 1.15,
-            color: paper,
-          ),
-        ),
-        if (resume) const Text('Resume', style: TextStyle(color: silver)),
-      ],
-    );
+  }
+}
+
+class _LevelsPage extends StatefulWidget {
+  const _LevelsPage({required this.book, required this.group});
+  final LevelBook book;
+  final _Group group;
+
+  @override
+  State<_LevelsPage> createState() => _LevelsPageState();
+}
+
+class _LevelsPageState extends State<_LevelsPage> {
+  LevelBook get book => widget.book;
+  final target = GlobalKey();
+  int? initialIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    if (book.initialLevel != null) {
+      initialIndex = book.levels.indexOf(book.initialLevel!);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (target.currentContext case final row?) {
+          Scrollable.ensureVisible(row, alignment: .5);
+        }
+      });
+    }
+  }
+
+  Future<void> open(int index) async {
+    await book.onOpen(book.levels[index]);
+    if (mounted) setState(() {});
+  }
+
+  Widget room(int index) {
+    final level = book.levels[index];
+    final attempt = book.attempts[level];
+    final resume =
+        attempt != null && attempt.step > 0 && attempt.outcome == null;
+    final record = book.record?.call(level);
+    final label = resume
+        ? 'Resume ${level.title}'
+        : 'Level ${index + 1}, ${level.title}';
+    void choose() => open(index);
     return Semantics(
+      key: index == initialIndex ? target : null,
       container: true,
       button: true,
       excludeSemantics: true,
-      onTap: open,
-      value: complete ? '${record.count} of ${level.starCount} stars' : null,
-      label: resume
-          ? 'Resume ${level.title}${complete ? ', complete' : ''}'
-          : 'Level ${index + 1}, ${level.title}${complete ? ', complete' : ''}',
-      child: InkWell(
-        onTap: open,
-        borderRadius: BorderRadius.circular(12),
-        child: single
-            ? Row(
-                children: [
-                  Flexible(flex: 1, child: preview),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: caption,
-                    ),
-                  ),
-                ],
-              )
-            : Column(children: [preview, const SizedBox(height: 3), caption]),
+      label: record == null ? label : '$label, complete',
+      value:
+          '${record?.count ?? 0} of ${level.starCount} ${level.starCount == 1 ? 'star' : 'stars'}',
+      onTap: choose,
+      child: ListTile(
+        onTap: choose,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        minTileHeight: resume ? null : 52,
+        minLeadingWidth: 24,
+        horizontalTitleGap: 10,
+        leading: Text(levelNumber(index), style: GameText.levelNumber),
+        title: Text(level.title, style: GameText.roomName),
+        subtitle: resume
+            ? Text('Resume', style: GameText.detail.copyWith(color: silver))
+            : null,
+        trailing: CompletionMark(level, record),
       ),
     );
   }
+
+  Widget rooms() {
+    final indices = widget.group.value;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Card(
+        semanticContainer: false,
+        clipBehavior: Clip.antiAlias,
+        margin: EdgeInsets.zero,
+        color: const Color(0xff332926),
+        elevation: 0,
+        child: Column(
+          children: [
+            for (final (position, index) in indices.indexed) ...[
+              if (position > 0)
+                const Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: Color(0x26fdf1df),
+                ),
+              room(index),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Row(
+                    children: [
+                      ActionButton(
+                        'Back',
+                        Icons.arrow_back_rounded,
+                        () => Navigator.pop(context),
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(child: book._summary(widget.group)),
+                    ],
+                  ),
+                ),
+                Expanded(child: rooms()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

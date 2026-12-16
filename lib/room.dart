@@ -14,6 +14,7 @@ import 'inspection.dart';
 import 'settings.dart';
 import 'tutorial.dart';
 import 'tutorial_bubble.dart';
+import 'typography.dart';
 
 extension on Outcome {
   bool get needsEdit => this == Outcome.stalled || this == Outcome.loop;
@@ -376,18 +377,7 @@ class _RoomState extends State<Room>
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: basalt,
-                        fontSize: 24,
-                        fontFamily: displayFont,
-                        fontFamilyFallback: ['serif'],
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                  Expanded(child: Text(title, style: GameText.title)),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     tooltip: 'Close',
@@ -395,14 +385,7 @@ class _RoomState extends State<Room>
                   ),
                 ],
               ),
-              Text(
-                body,
-                style: const TextStyle(
-                  fontSize: 17,
-                  height: 1.55,
-                  color: basalt,
-                ),
-              ),
+              Text(body, style: GameText.body.copyWith(color: basalt)),
             ],
           ),
         ),
@@ -490,12 +473,7 @@ class _RoomState extends State<Room>
                       fit: BoxFit.scaleDown,
                       child: Text(
                         counter,
-                        style: const TextStyle(
-                          color: paper,
-                          fontSize: 12,
-                          height: 1.1,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: GameText.smallReading.copyWith(color: paper),
                       ),
                     ),
                 ],
@@ -556,23 +534,10 @@ class _RoomState extends State<Room>
                             children: [
                               Text(
                                 levelNumber(a.level.index),
-                                style: const TextStyle(
-                                  color: amber,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                                style: GameText.levelNumber,
                               ),
                               const SizedBox(width: 7),
-                              Text(
-                                title,
-                                style: const TextStyle(
-                                  fontFamily: displayFont,
-                                  fontFamilyFallback: ['serif'],
-                                  fontSize: 23,
-                                  color: paper,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                              Text(title, style: GameText.roomName),
                             ],
                           ),
                         ),
@@ -607,12 +572,7 @@ class _RoomState extends State<Room>
                       fit: BoxFit.scaleDown,
                       child: Text(
                         heat,
-                        style: const TextStyle(
-                          color: paper,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                        ),
+                        style: GameText.smallNumber.copyWith(color: paper),
                       ),
                     ),
                   ),
@@ -750,11 +710,7 @@ class _RoomState extends State<Room>
             a.step ~/ HeatEngine.beat,
             Text(
               '$prefix${amount(cast.amount / quanta)}',
-              style: const TextStyle(
-                color: amber,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
+              style: GameText.smallReading.copyWith(color: amber),
             ),
           ),
         );
@@ -891,10 +847,8 @@ class _RoomState extends State<Room>
                           child: FittedBox(
                             child: Text(
                               speed.label,
-                              style: TextStyle(
+                              style: GameText.number.copyWith(
                                 color: speed == Speed.normal ? paper : amber,
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
@@ -1231,13 +1185,7 @@ class _ResultDialog extends StatelessWidget {
                               Outcome.extinguished => 'Level failed',
                             },
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontFamily: displayFont,
-                              fontFamilyFallback: ['serif'],
-                              fontWeight: FontWeight.bold,
-                              fontSize: 25,
-                              color: basalt,
-                            ),
+                            style: GameText.title,
                           ),
                           if (result case final win?)
                             StarList(
@@ -1250,9 +1198,8 @@ class _ResultDialog extends StatelessWidget {
                             Text(
                               message,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Color(0xff6c5042),
-                                fontSize: 15,
+                              style: GameText.body.copyWith(
+                                color: const Color(0xff6c5042),
                               ),
                             ),
                         ],

@@ -26,6 +26,9 @@ void main() {
     final settings = GameSettings(lastLevel: level.name);
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('The Deepworks'));
+    await tester.tap(find.text('The Deepworks'));
+    await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
       await tester.tap(finder);
       await tester.pumpAndSettle();

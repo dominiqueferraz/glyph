@@ -83,9 +83,11 @@ void main() {
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     await capture('home');
-    await tap(find.text('All levels'));
-    await tester.enterText(find.byType(TextField), 'Siphon');
-    await tester.pumpAndSettle();
+    expect(find.text('3 / 8'), findsOneWidget);
+    expect(find.text('0 / 30'), findsNWidgets(2));
+    await tap(find.text('Tutorials'));
+    expect(find.text('3 / 8'), findsOneWidget);
+    await capture('tutorials');
     await tap(find.text('The Siphon'));
     await tap(find.byTooltip('Star goals'));
     expect(find.text('Melt both panes'), findsOneWidget);
@@ -99,6 +101,7 @@ void main() {
     );
     await tester.pumpWidget(GlyphApp(key: UniqueKey(), settings: rain));
     await tester.pumpAndSettle();
+    await tap(find.text('The Deepworks'));
     await tap(find.text(Level.rainRoom.title));
     await capture('rain');
     await tester.pump(const Duration(seconds: 1));

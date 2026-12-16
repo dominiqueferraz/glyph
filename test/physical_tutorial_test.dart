@@ -76,6 +76,9 @@ void main() {
     final settings = GameSettings(lastLevel: Level.corkLift.name);
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('The Deepworks'));
+    await tester.tap(find.text('The Deepworks'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(Level.corkLift.title));
     await tester.tap(find.text(Level.corkLift.title));
     await tester.pumpAndSettle();
