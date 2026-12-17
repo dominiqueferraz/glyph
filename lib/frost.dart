@@ -36,7 +36,7 @@ extension _Frost on HeatEngine {
     }
   }
 
-  // Only an explicit Take Liquid can extract latent heat by glyph. Hot, Transfer
+  // Only an explicit Give Liquid can extract latent heat by glyph. Hot, Transfer
   // and passive conduction still see just the available sensible heat.
   int _availableHeat(Rule rule, ThermalCell cell) {
     if (!frost || rule.target != Property.liquid || cell is! Body) {

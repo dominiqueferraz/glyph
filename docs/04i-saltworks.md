@@ -2,7 +2,7 @@
 
 [Campaign](04g-campaign.md) · [Room grids](../lib/shaft.dart) · [Simulation tests](../test/saltworks_test.dart) · [Solubility and saturation](03-world.md#physical-properties)
 
-**Playable rooms 71–80 · 31 stars.** Frost Nib starts with zero heat, has room for eight heat and repeats up to eight glyphs. Fresh water and brine both match Liquid. Reach decides which supply Nib uses. Pick up still takes only a reach.
+**Playable rooms 71–80 · 31 stars.** Frost Nib starts with eight cold and repeats up to eight glyphs. Fresh water and brine both match Liquid. Reach decides which supply Nib uses. Pick up still takes only a reach.
 
 ## Reading a room
 
@@ -18,23 +18,23 @@ The [shared rules](../lib/solution.dart) use one solute. One measure of fresh wa
 
 **74–77.** In First Wash the water can attack a joint directly. Compare the shelf left by scooping and dropping with the shelf left by keeping the water. In The Salt Wheel the circuit crosses the dissolved joint twice. White Mortar has two joints and a change of direction. Carrying water out leaves less in the upper brine. In Brine Lock, saturated water cannot wash out the dense joint until the adjacent ice opens.
 
-**78–80.** In Salt Marsh the former joint can freeze after it dissolves. In Double Wash a horizontal Give cuts a shortcut around the lower joint. Try a slower route through the second joint to leave with more heat. Mother Liquor offers a left and right passage and a lower shaft.
+**78–80.** In Salt Marsh the former joint can freeze after it dissolves. In Double Wash a horizontal Take cuts a shortcut around the lower joint. Try a slower route through the second joint to use up all cold. Mother Liquor offers a left and right passage and a lower shaft.
 
 ## Playtest key
 
-Read the glyphs from left to right. **K** takes from Liquid, **M** gives to Meltable, **B** gives to Flammable and **THM** transfers from Hot to Meltable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
+Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
 
 The first two escapes earn different [bonus stars](04c-stars.md). The comparison strip fails. [Campaign replays](../test/campaign_test.dart) cover every exit through the Release button.
 
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
-| 71 The Salt Line | `Kl M` | `Kq M` | `Kr M` | — |
-| 72 The Shallows | `Kr M Kl Cx` | `Kr M Kl Kd` | `Kd M` | — |
-| 73 Split Pan | `Kr M Kd Cx` | `Kl Mr` | `Kx Md` | — |
-| 74 First Wash | `Cr D Kr M` | `Kr Cx M` | `Kl M` | — |
-| 75 The Salt Wheel | `Kd M PHx LHe Cx` | `Kd M LHe` | `Kd M` | — |
-| 76 White Mortar | `Cl Cr D Kl M` | `Kl Cl M` | `Cr M` | — |
-| 77 Brine Lock | `Kl M Kq` | `Kl M Ku` | `Kl M` | — |
-| 78 Salt Marsh | `Kr M Ku` | `Kr M Cu` | `Kl M` | — |
-| 79 Double Wash | `Ku Mr` | `Kl M 2` | `Kr M` | — |
-| 80 Mother Liquor | `Kr Ml` | `Kl Mr` | `Kx M` | `Kq Ke Md` |
+| 71 The Salt Line | `GLl AM` | `GLq AM` | `GLr AM` | — |
+| 72 The Shallows | `GLr AM GLl Cx` | `GLr AM GLl GLd` | `GLd AM` | — |
+| 73 Split Pan | `GLr AM GLd Cx` | `GLl AMr` | `GLx AMd` | — |
+| 74 First Wash | `Cr D GLr AM` | `GLr Cx AM` | `GLl AM` | — |
+| 75 The Salt Wheel | `GLd AM PHx LHe Cx` | `GLd AM LHe` | `GLd AM` | — |
+| 76 White Mortar | `Cl Cr D GLl AM` | `GLl Cl AM` | `Cr AM` | — |
+| 77 Brine Lock | `GLl AM GLq` | `GLl AM GLu` | `GLl AM` | — |
+| 78 Salt Marsh | `GLr AM GLu` | `GLr AM Cu` | `GLl AM` | — |
+| 79 Double Wash | `GLu AMr` | `GLl AM 2` | `GLr AM` | — |
+| 80 Mother Liquor | `GLr AMl` | `GLl AMr` | `GLx AM` | `GLq GLe AMd` |

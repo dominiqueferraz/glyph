@@ -24,7 +24,7 @@ HeatEngine _scene(List<Body> bodies, {bool bank = false, bool thaw = false}) =>
       exitLeft: -1,
       exitRight: -1,
       bodies: bodies,
-      program: [if (thaw) marks('Mr').single.compile()!],
+      program: [if (thaw) marks('AMr').single.compile()!],
       sockets: {
         for (final b in bodies)
           if (b.solid) (b.column, b.row),

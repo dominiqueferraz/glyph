@@ -60,6 +60,44 @@ extension Lesson on Level {
   };
 
   Prompt? get materialLesson => switch (this) {
+    Level.openCircuit => (
+      title: 'Jumper',
+      detail: 'Push to line up its top and bottom contacts.',
+    ),
+    Level.shortBranch => (
+      title: 'Capacitor',
+      detail: 'Wait for the pulse. Give + Nearby refills the capacitor.',
+    ),
+    Level.passingContact => (
+      title: 'Heavy jumper',
+      detail: 'Two pushes can carry it farther.',
+    ),
+    Level.steelReturn => (
+      title: 'Steel',
+      detail: 'Steel conducts across shared edges. Purple mica insulates.',
+    ),
+    Level.breakBeforeMake => (
+      title: 'Two coils',
+      detail: 'An open coil still draws the shortest pulse.',
+    ),
+
+    Level.drawIn => (
+      title: 'Pull',
+      detail: 'Pull the jumper into the space Nib leaves behind.',
+    ),
+    Level.inSeries => (
+      title: 'Two gaps',
+      detail: 'Trace the route down to the floor and back up.',
+    ),
+    Level.priority => (
+      title: 'Changing routes',
+      detail: 'A pulse keeps the route it started on.',
+    ),
+    Level.followThrough => (
+      title: 'Stacked contacts',
+      detail: 'The pads of two jumpers can touch.',
+    ),
+
     Level.firstDrops => (
       title: 'Dripstone',
       detail: 'Freeze the water below the stone to stop the drip.',
@@ -107,7 +145,7 @@ extension Lesson on Level {
     ),
     Level.firstRime => (
       title: 'Frost Nib',
-      detail: 'Take Liquid ↑. Give Meltable Ahead. Any ice wall can melt.',
+      detail: 'Give Liquid ↑ to freeze. Take Meltable Ahead to thaw.',
     ),
     Level.coldSpark => (
       title: 'Connected water',
@@ -115,7 +153,7 @@ extension Lesson on Level {
     ),
     Level.twoWells => (
       title: 'Sinking granite',
-      detail: 'Sinking granite pushes water up. Draw from both wells.',
+      detail: 'Sinking granite pushes water up. Give cold to both wells.',
     ),
     Level.foothold => (
       title: 'Split hull',
@@ -127,7 +165,7 @@ extension Lesson on Level {
     ),
     Level.tradingPlaces => (
       title: 'Open water',
-      detail: 'Freeze one path. Give Meltable Ahead opens the other.',
+      detail: 'Freeze one path. Take Meltable Ahead opens the other.',
     ),
     Level.shortPool => (
       title: 'Hot channel',
@@ -316,7 +354,7 @@ extension GlyphLesson on Rule {
     _ => '${action.label} · ${target.label}',
   };
 
-  Prompt get meaning {
+  Prompt meaning(PipForm form) {
     if (action case PhysicalAction op) {
       return (title: op.label, detail: op.explanation);
     }
@@ -325,12 +363,14 @@ extension GlyphLesson on Rule {
       Property.liquid => 'liquid',
       Property.meltable => 'meltable material',
       Property.hot => 'hot material',
+      Property.chargeable => 'an empty capacitor',
       _ => throw StateError('Invalid heat target'),
     };
+    final resource = form.resource.toLowerCase();
     final title = switch (action) {
       PhysicalAction() => action.label,
-      HeatAction.give => 'Nib gives heat to $material',
-      HeatAction.take => 'Nib takes heat from $material',
+      HeatAction.give => 'Nib gives $resource to $material',
+      HeatAction.take => 'Nib takes $resource from $material',
       HeatAction.transfer =>
         'Move heat from ${source!.label} to ${target.label}',
     };
@@ -452,7 +492,7 @@ extension RunLesson on Attempt {
     }
     final rule = program.single;
     return (
-      title: rule.meaning.title,
+      title: rule.meaning(form).title,
       detail: level == Level.kindling
           ? 'Press play. Hold a cell to inspect it.'
           : 'Press play. The glyph repeats while it can.',
@@ -493,7 +533,7 @@ extension RunLesson on Attempt {
         detail: 'Nib senses matches through walls.',
       );
     }
-    if (rule != null && rule.reach.direction != null) return rule.meaning;
+    if (rule != null && rule.reach.direction != null) return rule.meaning(form);
     return (
       title: 'Ahead checks the next barrier',
       detail: 'The glyph waits until it’s adjacent.',
@@ -538,7 +578,6 @@ extension RunLesson on Attempt {
 
   String material(ThermalCell cell) => switch (cell) {
     HeatSource() when isCopper(cell) => 'copper',
-    HeatSource() when isCopper(cell) => 'copper',
     HeatSource() => isIron(cell) ? 'iron' : 'lava',
     Body() => appearance(cell).name,
   };
@@ -550,7 +589,7 @@ extension RunLesson on Attempt {
       String row(Iterable<GlyphCast> group) => group
           .map((cast) {
             final slot = instructions.indexOf(cast.rule) + 1;
-            return 'Glyph $slot · ${amount(cast.amount / quanta)} heat';
+            return 'Glyph $slot · ${_pulseAmount(cast)}';
           })
           .join('   ');
       return (title: row(casts.take(2)), detail: row(casts.skip(2)));
@@ -564,6 +603,10 @@ extension RunLesson on Attempt {
     final split = cast.transfers.length > 1;
     final title = _summary(cast);
     final detail = switch (first) {
+      _ when frost && rule.action == HeatAction.give =>
+        'Giving cold cools the target.',
+      _ when frost && rule.action == HeatAction.take =>
+        'Taking cold warms the target.',
       _ when rule.action == HeatAction.take =>
         'Nib refills by cooling the target.',
       _ when split => 'Nearby splits one pulse among them.',
@@ -594,6 +637,11 @@ extension RunLesson on Attempt {
     return (title: title, detail: detail);
   }
 
+  String _pulseAmount(GlyphCast cast) {
+    final unit = cast.donor == null ? form.resource.toLowerCase() : 'heat';
+    return '${amount(cast.amount / quanta)} $unit';
+  }
+
   String _summary(GlyphCast cast) {
     final rule = cast.rule;
     final transfers = cast.transfers;
@@ -608,12 +656,12 @@ extension RunLesson on Attempt {
               rule.target == Property.meltable
         ? 'ice'
         : material(first);
-    final heat = amount(cast.amount / quanta);
+    final quantity = _pulseAmount(cast);
     final title = switch (rule.action) {
       PhysicalAction() => rule.action.label,
-      HeatAction.give => 'Nib → $cells · $heat heat',
-      HeatAction.take => '$cells → Nib · $heat heat',
-      HeatAction.transfer => '${material(cast.donor!)} → $cells · $heat heat',
+      HeatAction.give => 'Nib → $cells · $quantity',
+      HeatAction.take => '$cells → Nib · $quantity',
+      HeatAction.transfer => '${material(cast.donor!)} → $cells · $quantity',
     };
     return '$prefix$title';
   }

@@ -20,7 +20,7 @@ In The Siphon each water cell receives glyph heat separately and exchanges warmt
 
 In [The Frozen Coast](04f-frozen-coast.md), a bed can hold liquid and bottom ice simultaneously. The common waterline counts both. Only the liquid above the ice contributes to Wet, supplies pores, enters a scoop or floats a block. A shelf reaching the surface separates the two sides before the next interaction. Newly exposed ice keeps its depth, becomes Meltable and can support a load. Liquid deposited on a low shelf restores its water surface. A thaw rejoins neighbouring pools.
 
-**Accounting.** A full cold square releases 8 heat on freezing. Its ice depth is the stored fusion deficit divided by 8. A half-full bed releases 4 heat and becomes a half-height sheet. Reheating a mixed square pays that deficit before adding warmth. This includes heat carried by incoming water. A later Take · Hot can draw only the warmth left after thawing. The same energy can neither flow into another cell as ordinary warmth nor count twice on successive thaws.
+**Accounting.** A full cold square releases 8 heat on freezing. Its ice depth is the stored fusion deficit divided by 8. A half-full bed releases 4 heat and becomes a half-height sheet. Reheating a mixed square pays that deficit before adding warmth. This includes heat carried by incoming water. A later Give · Hot by Frost can draw only the warmth left after thawing. The same energy can neither flow into another cell as ordinary warmth nor count twice on successive thaws.
 
 ### Swimming under the ice
 
@@ -38,7 +38,7 @@ Fill the lowest available row first. Divide the remaining volume across the open
 
 For Frost Nib the collision face starts at the top of the ice, beneath any liquid. A horizontal gap needs 0.56 square of clearance. Even a thin shelf blocks a dive through its floor. Flame Nib still needs clearance above the waterline. The same liquid quantities determine buoyancy, scooping and heat exchange for both forms.
 
-Nib can spend five consecutive beats in a water square before contact starts extracting ¼ heat per beat. Changing cells starts the count again. A cold square gains 1/32 ice per contact pulse. A warm square cools first. Contact follows glyphs, respects Nib’s body and credits the core up to capacity. The surroundings receive any excess. From the second contact pulse on, ice reaching the underside of Nib ends the attempt. A pause stops the simulation. Wait leaves Nib moving and the water changing.
+Nib can spend five consecutive beats in a water square before contact starts extracting ¼ heat per beat. Changing cells starts the count again. A cold square gains 1/32 ice per contact pulse. A warm square cools first. Contact follows glyphs, respects Nib’s body and spends any available cold. The surroundings receive any excess. From the second contact pulse on, ice reaching the underside of Nib ends the attempt. A pause stops the simulation. Wait leaves Nib moving and the water changing.
 
 ### When glass enters the pool
 

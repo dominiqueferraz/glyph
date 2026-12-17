@@ -53,7 +53,7 @@ void main() {
       run.advance();
     }
     expect(stone.boundWater, .75 - 1 / 16);
-    final frozen = replay(Level.firstDrops, 'Kx M', Outcome.escaped);
+    final frozen = replay(Level.firstDrops, 'GLx AM', Outcome.escaped);
     final bed = frozen.art.keys.singleWhere(
       (b) => b.initialColumn == 2 && b.initialRow == 2,
     );
@@ -91,7 +91,7 @@ void main() {
       expect(fuel(start, Appearance.resin).heatLimit, 8 * quanta);
       expect(coal.reacted, 48);
       expect(resin.reacted, 32);
-      expect(slow.taken, lessThan(fast.taken));
+      expect(slow.given, lessThan(fast.given));
       expect(slow.step, greaterThan(fast.step));
       expect(slow.escapedThrough!.dx, -1);
       expect(fast.escapedThrough!.dx, 1);
@@ -144,26 +144,27 @@ void main() {
     expect(resin.reacted, 32);
     expect(a.cargo?.mass, HeatEngine.payloadLimit);
     expect(a.score(null)!.record.discovery, isTrue);
-    final giveOnly = replay(Level.lastCrossing, 'Kl B M M Cx', Outcome.escaped);
-    expect(giveOnly.mouth, Mouth.bottom);
-    expect(giveOnly.taken, greaterThan(a.taken));
-    expect(giveOnly.score(null)!.record.discovery, isFalse);
+    final withoutTransfer = replay(
+      Level.lastCrossing,
+      'GLl AF AM AM Cx',
+      Outcome.escaped,
+    );
+    expect(withoutTransfer.mouth, Mouth.bottom);
+    expect(withoutTransfer.given, greaterThan(a.given));
+    expect(withoutTransfer.score(null)!.record.discovery, isFalse);
   });
 
-  test(
-    '100 · only the charcoal crossing earns Mastery with both reserves full',
-    () {
-      for (final code in [fullLoad, 'Ku M Cx']) {
-        final a = replay(Level.lastCrossing, code, Outcome.escaped);
-        final coal = a.art.keys.singleWhere(
-          (b) => a.art[b] == Appearance.charcoal,
-        );
-        expect(a.mouth, Mouth.left);
-        expect(coal.reacted, code == fullLoad ? 48 : 0);
-        expect(a.heat, 8);
-        expect(a.cargo?.mass, HeatEngine.payloadLimit);
-        expect(a.score(null)!.record.mastery, code == fullLoad);
-      }
-    },
-  );
+  test('100 · only the charcoal crossing earns Mastery with no cold and a full load', () {
+    for (final code in [fullLoad, 'GLu AM Cx']) {
+      final a = replay(Level.lastCrossing, code, Outcome.escaped);
+      final coal = a.art.keys.singleWhere(
+        (b) => a.art[b] == Appearance.charcoal,
+      );
+      expect(a.mouth, Mouth.left);
+      expect(coal.reacted, code == fullLoad ? 48 : 0);
+      expect(a.heat, 8);
+      expect(a.cargo?.mass, HeatEngine.payloadLimit);
+      expect(a.score(null)!.record.mastery, code == fullLoad);
+    }
+  });
 }

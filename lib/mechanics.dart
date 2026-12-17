@@ -141,11 +141,15 @@ extension Mechanics on HeatEngine {
         }
         continue;
       }
-      final fixed = hasProperty((col, row), Property.heavy);
+      // Spark's unmarked impulse selects Loose. Heavy includes the wall,
+      // so the same motion solver can give Nib recoil on the return pass.
+      final looseOnly = circuit != null && rule.target == Property.loose;
+      final fixed = !looseOnly && hasProperty((col, row), Property.heavy);
       final piece = at
           .where(
             (b) =>
                 b.solid &&
+                (!looseOnly || hasProperty(b, Property.loose)) &&
                 (rule.target != Property.heavy ||
                     hasProperty(b, Property.heavy)),
           )

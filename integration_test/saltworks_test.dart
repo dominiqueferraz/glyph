@@ -39,8 +39,8 @@ void main() {
           await tap(find.byTooltip('Confirm spell'));
         }
         for (final (slot, action, property) in [
-          (4, 'Take', 'Liquid'),
-          (5, 'Give', 'Meltable'),
+          (4, 'Give', 'Liquid'),
+          (5, 'Take', 'Meltable'),
         ]) {
           await tap(find.bySemanticsLabel(RegExp('Edit glyph $slot')));
           await tap(find.text('Assemble'));

@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Trial cards](08-trials.md)
 
-**Nib and the Living Script** is the game. The launcher label is **Nib**. **Nib** is the wisp. Flame and Frost are playable forms. A *glyph* is a mark the player makes. Keep glyphs unnamed so the strokes, their meaning and their effects stay connected.
+**Nib and the Living Script** is the game. The launcher label is **Nib**. **Nib** is the wisp. Flame and Frost are playable forms, with Spark in ten trial rooms. Give sends heat, cold or charge according to the form. Take recovers the same resource where available. A *glyph* is a mark the player makes. Keep glyphs unnamed so the strokes, their meaning and their effects stay connected.
 
 ## Give the player a prediction to test
 
@@ -35,7 +35,7 @@ A transfer needs two properties. Keep **From** and **To** visible after selectio
 
 ## Make the water part of the route
 
-In [First Rime](04f-frozen-coast.md), change Give · Meltable from Ahead to Right. Nib cuts through the ice wall and bypasses the long bend. Every square in that wall responds to the same glyph as the exit seal. The orange light tells the player where leaving the grid is possible.
+In [First Rime](04f-frozen-coast.md), change Take · Meltable from Ahead to Right. Nib cuts through the ice wall and bypasses the long bend. Every square in that wall responds to the same glyph as the exit seal. The orange light tells the player where leaving the grid is possible.
 
 In The Two Wells, draw heat diagonally from the two wells and spend it on the ice above. Adding two Wait 3 marks leaves each well exactly half frozen. Without the waits the same casts freeze about 92% of each well. Check the ice under the granite and how much water it displaces. A thin shelf already blocks a dive, even when Nib can swim over it.
 
@@ -61,12 +61,12 @@ Use faint square tracery inside irregular rock. Keep each square individually se
 
 In The Siphon, the low ledge turns left and leaves a route underneath. Judge the whole silhouette at phone size before refining the rock. Break up long straight edges and repeated one-cell outlines without moving a collision face. Use one element per cell. Seat both lava cells on rock one row above the water. The right well and the pool meet only at a corner so they cannot exchange heat directly. A drawn seam cannot support lava over an empty square.
 
-Keep the warm paper, etched controls and fine grain continuous across the width. Insets protect taps and text. Use a flame for Flame Nib’s heat and a snowflake with two storage segments for Frost. Check that rock, sky and ice meet the gold dividers at both control bands. Reserve the strongest motion for changes the player can act on.
+Keep the warm paper, etched controls and fine grain continuous across the width. Insets protect taps and text. Use the same symbol and count layout for every form. A flame marks heat, a snowflake marks cold and a gold bolt marks charge. Cut the passages out of a continuous sheet of steel. Keep each cell available for inspection and Heavy targeting. Check that rock, sky and ice meet the gold dividers at both control bands. Reserve the strongest motion for changes the player can act on.
 
 Before a trial, open and close Settings from Home and during a climb. Check for a flash, a shifted board or an unintended resume. Turn off **Glyph lines** with debug off and confirm the heat threads, physical action cues and target markers disappear together. In The Conservatory, try Pick up above and Push left on the same beat. Check that both slots light up with lines on or off. Tapping the room should leave play alone. Turn debug on to inspect a specific grain or surface, then turn it off and verify the original preference returns.
 
 ## What remains open
 
-The [room book](04-dungeons.md) covers 100 rooms. In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
+The [room book](04-dungeons.md) covers 100 Flame and Frost rooms. The [ten Spark rooms](04j-spark-trials.md) test whether a player can trace a pulse through a wall. In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
 
-Rewind and joined glyphs remain proposals. The [campaign plan](04g-campaign.md) explores further Frost rooms, Spark, Gale, Lodestone and mixed environments.
+Rewind and joined glyphs remain proposals. The [campaign plan](04g-campaign.md) explores further Frost and Spark rooms, Gale, Lodestone and mixed environments.

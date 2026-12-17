@@ -45,6 +45,16 @@ extension on Attempt {
     if (invalid >= 0) {
       return 'Nib couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
+    if (circuit case final c?) {
+      if (c.lost > 0) {
+        return 'Contact broke before the pulse crossed. Try Wait.';
+      }
+      if (c.stored) {
+        return 'Connect the capacitor to a coil. Steel conducts through shared edges.';
+      }
+      if (c.charge > 0) return 'Use Give near the empty capacitor.';
+      return 'An open coil still draws charge. Disconnect it first.';
+    }
     if (stallReason == StallReason.frozen) {
       return 'Nib froze in place. Open the route sooner.';
     }
@@ -55,8 +65,13 @@ extension on Attempt {
       if (barrier.contraction > 0) {
         return 'The rush needs more water to open.';
       }
-      if (coreLimited.isNotEmpty && remaining == capacity * quanta) {
-        return 'Storage is full. Give heat before taking more.';
+    }
+    if (frost && coreLimited.isNotEmpty) {
+      if (reserveUnits == 0) {
+        return 'Out of cold. Take cold before giving more.';
+      }
+      if (reserveUnits == capacity * quanta) {
+        return 'Cold reserve full. Give cold before taking more.';
       }
     }
     if (barrier != null && barrier.swelling > 0) {
@@ -337,7 +352,7 @@ class _RoomState extends State<Room>
       barrierColor: const Color(0x70201a19),
       builder: (context) => RoomDialog(
         child: _ResultDialog(
-          frost: a.frost,
+          form: a.form,
           outcome: outcome,
           reason: a.explanation,
           result: result,
@@ -628,10 +643,25 @@ class _RoomState extends State<Room>
 
   Widget indicators() {
     final speed = a.speed;
-    final heat = amount(a.heat);
-    final recovery = a.frost
-        ? 'Store up to ${a.capacity} heat · Give to make room'
-        : '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.level.capacity}';
+    final reserve = amount(a.reserve);
+    final (symbol, tint) = switch (a.form) {
+      PipForm.flame => (Icons.local_fire_department_rounded, amber),
+      PipForm.frost => (Icons.ac_unit_rounded, frostBlue),
+      PipForm.spark => (Icons.bolt_rounded, sparkGold),
+    };
+    final detail = switch (a.form) {
+      PipForm.flame =>
+        '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.capacity}\n'
+            '${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
+            '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
+            '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
+      PipForm.frost =>
+        'Give cold to freeze · Take cold to thaw · Max ${a.capacity}\n'
+            'Loose ice rises in water and falls in air · Lingering freezes Nib',
+      PipForm.spark =>
+        'Give charge to an empty capacitor · Max ${a.capacity}\n'
+            'A pulse moves one edge per beat.',
+    };
     final cargo = a.cargo;
     final fullness = cargo == null
         ? 0.0
@@ -651,60 +681,21 @@ class _RoomState extends State<Room>
         mainAxisSize: MainAxisSize.min,
         children: [
           meter(
-            'Heat · $heat',
-            a.frost
-                ? '$recovery\nLoose ice rises in water and falls in air · Lingering freezes Nib'
-                : '$recovery\n${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
-                      '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
-                      '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
+            '${a.form.resource} · $reserve',
+            detail,
             Row(
               children: [
-                // The flame's ink sits slightly above the numeral center.
-                if (a.frost)
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.ac_unit_rounded,
-                        size: 17,
-                        color: frostBlue,
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          for (final i in [0, 1])
-                            Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              width: 8,
-                              height: 2.5,
-                              color: silver.withValues(alpha: .25),
-                              alignment: Alignment.centerLeft,
-                              child: FractionallySizedBox(
-                                heightFactor: 1,
-                                widthFactor: (a.heat / 4 - i).clamp(0.0, 1.0),
-                                child: const ColoredBox(color: amber),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  )
-                else
-                  const Padding(
-                    padding: EdgeInsets.only(top: 1),
-                    child: Icon(
-                      Icons.local_fire_department_rounded,
-                      size: 19,
-                      color: amber,
-                    ),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(symbol, size: 19, color: tint),
+                ),
                 Expanded(
                   child: pulse(
-                    heat,
+                    reserve,
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        heat,
+                        reserve,
                         style: GameText.smallNumber.copyWith(color: paper),
                       ),
                     ),
@@ -743,7 +734,7 @@ class _RoomState extends State<Room>
                   ),
               ],
             ),
-            // Heat ends at its tap edge. Cargo starts 4 px inside its
+            // The reserve ends at its tap edge. Cargo starts 4 px inside its
             // edge, so shift the chevrons 2 px right to balance the gaps.
             padding: const EdgeInsets.only(left: 4),
           ),
@@ -1369,7 +1360,7 @@ class _RoomState extends State<Room>
                 child: Editor(
                   sidePanel: split,
                   physical: a.level.hasPhysicalGlyphs,
-                  frost: a.frost,
+                  form: a.form,
                   example: a.level.physicalExamples.elementAtOrNull(editing!),
                   marks: a.marks,
                   lessons: a.missingExamples(editing!).toList(),
@@ -1578,9 +1569,9 @@ class _Brackets extends CustomPainter {
 }
 
 class _ResultDialog extends StatelessWidget {
-  final bool frost;
+  final PipForm form;
   const _ResultDialog({
-    required this.frost,
+    required this.form,
     required this.outcome,
     required this.reason,
     required this.result,
@@ -1644,7 +1635,9 @@ class _ResultDialog extends StatelessWidget {
                             foregroundPainter: _Sparks(won),
                             child: SizedBox.square(
                               dimension: won ? 52 : 66,
-                              child: frost
+                              child: form == PipForm.spark
+                                  ? const SparkPip(size: 52)
+                                  : form == PipForm.frost
                                   ? const FrostPip()
                                   : outcome != Outcome.extinguished
                                   ? Image.asset(
@@ -1665,7 +1658,13 @@ class _ResultDialog extends StatelessWidget {
                             style: GameText.title,
                           ),
                           if (result case final win?) ...[
-                            PersonalBests(win.record, previous: win.previous),
+                            PersonalBests(
+                              win.record,
+                              previous: win.previous,
+                              coldCapacity: form == PipForm.frost
+                                  ? Level.coldCapacity
+                                  : null,
+                            ),
                             StarList(win.record, win.goals, result: true),
                           ],
                           if (reason case final message?)

@@ -12,6 +12,91 @@ List<Offset> trace(GlyphStroke symbol) {
 }
 
 void main() {
+  for (final form in PipForm.values) {
+    test(
+      '${form.name} uses the same action and reach in Draw and Assemble',
+      () {
+        void check(Composition expected, List<GlyphStroke> strokes) {
+          final drawn = Inscription.drawn(
+            strokes.map(trace).toList(),
+            form: form,
+          );
+          expect(drawn.parts, expected, reason: strokes.toString());
+          final actual = drawn.compile()!;
+          final assembled = Inscription.assembled(expected).compile()!;
+          expect(actual.action, assembled.action);
+          expect(actual.reach, assembled.reach);
+          expect(actual.target, assembled.target);
+          expect(actual.source, assembled.source);
+        }
+
+        for (final action in PhysicalAction.values) {
+          for (final reach in action.needsReach ? Spell.reaches : [null]) {
+            for (final target in <Property?>[
+              null,
+              if (action == PhysicalAction.push ||
+                  action == PhysicalAction.pull)
+                Property.heavy,
+            ]) {
+              check(
+                (action: action, reach: reach, source: null, target: target),
+                [
+                  action.stroke,
+                  if (target != null) GlyphStroke.heavy,
+                  if (reach != null) reach.stroke,
+                ],
+              );
+            }
+          }
+        }
+        for (final reach in Spell.reaches) {
+          if (form == PipForm.spark) {
+            check(
+              (
+                action: HeatAction.give,
+                source: null,
+                target: Property.chargeable,
+                reach: reach,
+              ),
+              [GlyphStroke.give, reach.stroke],
+            );
+            for (final action in [HeatAction.take, HeatAction.transfer]) {
+              expect(
+                parseGlyph([
+                  action.stroke,
+                  if (action == HeatAction.transfer) GlyphStroke.hot,
+                  GlyphStroke.liquid,
+                  reach.stroke,
+                ], form: form),
+                isNull,
+              );
+            }
+            continue;
+          }
+          for (final action in [HeatAction.give, HeatAction.take]) {
+            for (final target in Property.heatTargets) {
+              check(
+                (action: action, source: null, target: target, reach: reach),
+                [action.stroke, target.stroke, reach.stroke],
+              );
+            }
+          }
+          final transfer = parseGlyph([
+            GlyphStroke.transfer,
+            GlyphStroke.hot,
+            GlyphStroke.meltable,
+            reach.stroke,
+          ], form: form);
+          expect(transfer, (
+            action: HeatAction.transfer,
+            source: Property.hot,
+            target: Property.meltable,
+            reach: reach,
+          ));
+        }
+      },
+    );
+  }
   const heat = GlyphStroke.give;
   const peaks = GlyphStroke.flammable;
   const ring = GlyphStroke.nearby;

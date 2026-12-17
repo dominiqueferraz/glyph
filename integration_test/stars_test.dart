@@ -11,6 +11,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../test/star_programs.dart';
+import 'playback.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -34,14 +35,7 @@ void main() {
   Future<void> escape(WidgetTester tester, Attempt run) async {
     await tester.tap(find.byTooltip('Release Nib'));
     for (var i = 0; i < 250 && run.outcome == null; i++) {
-      final step = run.step;
-      await tester.pump(const Duration(milliseconds: 80));
-      // A frame gap over a second pauses the room on a busy simulator.
-      // Continue the same attempt without retrying a failed escape.
-      if (run.outcome == null && run.step == step) {
-        final resume = find.byTooltip(step == 0 ? 'Release Nib' : 'Resume');
-        if (resume.evaluate().isNotEmpty) await tester.tap(resume);
-      }
+      await pumpPlayback(tester, run, 80);
     }
     expect(
       run.outcome,

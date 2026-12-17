@@ -216,6 +216,18 @@ class _Symbol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (run.level.spark) {
+      if (item is Attempt) {
+        return SparkPip(size: 26, charged: run.remaining > 0);
+      }
+      if (run.circuit!.materialOf(item) case final material?) {
+        return Icon(
+          material.conducts ? Icons.bolt_rounded : Icons.block,
+          size: 26,
+          color: dark ? paper : basalt,
+        );
+      }
+    }
     if (item is (int, int) ||
         item is HeatSource && run.isCopper(item as HeatSource)) {
       return SizedBox.square(

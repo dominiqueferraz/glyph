@@ -12,11 +12,15 @@ Inscription glyph(String code) {
     'F': Property.flammable,
     'M': Property.meltable,
   };
+  // Two-letter resource codes name the actual glyph action and target.
+  // G gives, A takes, and L/M/F/H stand for Liquid/Meltable/Flammable/Hot.
+  final explicit = code.startsWith('G') || code.startsWith('A');
   final transfer = code.startsWith('T');
   final GlyphAction op = switch (code[0]) {
-    'K' || 'F' => HeatAction.take,
+    'K' || 'F' || 'A' => HeatAction.take,
+    'G' => HeatAction.give,
     'T' => HeatAction.transfer,
-    'M' || 'B' => HeatAction.give,
+    'M' || 'B' || 'Q' => HeatAction.give,
     'P' => PhysicalAction.push,
     'L' => PhysicalAction.pull,
     'C' => PhysicalAction.pickUp,
@@ -30,12 +34,14 @@ Inscription glyph(String code) {
     action: op,
     source: transfer ? heat[code[1]] : null,
     target: switch (code[0]) {
+      'G' || 'A' => code[1] == 'L' ? Property.liquid : heat[code[1]]!,
       'K' => code.startsWith('KH') ? Property.hot : Property.liquid,
       'F' => Property.meltable,
       'P' || 'L' when code.contains('H') => Property.heavy,
       'T' => heat[code[2]],
       'M' => Property.meltable,
       'B' => Property.flammable,
+      'Q' => Property.chargeable,
       _ => null,
     },
     reach: op is PhysicalAction && !op.needsReach
@@ -43,7 +49,7 @@ Inscription glyph(String code) {
         : switch (code.substring(
             transfer
                 ? 3
-                : code.contains('H')
+                : explicit || code.contains('H')
                 ? 2
                 : 1,
           )) {

@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart'
-    show CargoBead, Cavern, ChamberView, Specimen, paper, pipArt;
+    show CargoBead, Cavern, ChamberView, SparkPip, Specimen, paper, pipArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
@@ -15,6 +15,7 @@ import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' show advance, marks, run;
+import 'star_programs.dart' show sparkRoutes;
 import 'widget_test.dart' show cycleTo, screen;
 
 Future<ByteData> raster(
@@ -249,12 +250,28 @@ void main() {
         a.level,
         Cavern.forLevel(a.level),
       );
+      if (a.level.spark) {
+        final pip = find.byType(SparkPip);
+        final middle =
+            board.topLeft + view.position(a.x.floor() + .5, a.y.floor() + .5);
+        expect(tester.getSize(pip).width, closeTo(view.cell * .8, .01));
+        expect((tester.getCenter(pip) - middle).distance, lessThan(.01));
+        expect(
+          (tester.getCenter(find.bySemanticsLabel('Spark Nib')) - middle)
+              .distance,
+          lessThan(.01),
+        );
+      }
       for (final cell in <ThermalCell>[...a.sources, ...a.bodies]) {
         final name = nameOf(a, cell);
         final expected =
             board.topLeft +
             view.position(cell.leftAt(blend) + .5, cell.topAt(blend) + .5);
         final icon = find.bySemanticsLabel(name);
+        if (a.level.spark && cell is Body && !cell.solid) {
+          expect(icon, findsNothing, reason: 'Retracted $name');
+          continue;
+        }
         expect(icon, findsOneWidget, reason: '${a.level.title} / $name');
         expect(
           (tester.getCenter(icon) - expected).distance,
@@ -267,6 +284,10 @@ void main() {
     for (final level in Level.values) {
       await check(Attempt(level), 1);
     }
+    final relay = Attempt(Level.theRelay, marks(sparkRoutes[Level.theRelay]!));
+    advance(relay, 25);
+    expect(relay.y, greaterThan(5.6));
+    await check(relay, 1);
     final falling = Attempt(Level.narrowLanding, marks('Cd Pl 1 D'));
     advance(falling, 2);
     expect(falling.bodies.any((b) => b.falling), isTrue);

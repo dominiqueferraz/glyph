@@ -44,11 +44,18 @@ class CompletionMark extends StatelessWidget {
 }
 
 class StarList extends StatelessWidget {
-  const StarList(this.record, this.goals, {super.key, required this.result});
+  const StarList(
+    this.record,
+    this.goals, {
+    super.key,
+    required this.result,
+    this.coldCapacity,
+  });
 
   final StarRecord record;
   final List<StarGoal> goals;
   final bool result;
+  final int? coldCapacity;
 
   Widget row(int i) {
     final goal = goals[i];
@@ -93,14 +100,21 @@ class StarList extends StatelessWidget {
           row(i),
         ],
         const Divider(height: 1, color: Color(0xffdecbb3)),
-        if (!result) PersonalBests(record),
+        if (!result) PersonalBests(record, coldCapacity: coldCapacity),
       ],
     ),
   );
 }
 
 class PersonalBests extends StatelessWidget {
-  const PersonalBests(this.record, {super.key, this.previous});
+  const PersonalBests(
+    this.record, {
+    super.key,
+    this.previous,
+    this.coldCapacity,
+  });
+
+  final int? coldCapacity;
 
   final StarRecord record;
   // On the completion screen, show only records that beat an existing best.
@@ -157,7 +171,16 @@ class PersonalBests extends StatelessWidget {
           metric('Fewest glyphs', 'Glyphs', fewest, old?.fewest),
       if (record.mostHeat case final heat?)
         if (old == null || old.mostHeat != null && heat > old.mostHeat!)
-          metric('Most heat left', 'Heat', heat, old?.mostHeat),
+          // The saved maximum heat is exactly the minimum cold remaining.
+          if (coldCapacity case final capacity?)
+            metric(
+              'Least cold left',
+              'Cold',
+              capacity - heat,
+              old?.mostHeat == null ? null : capacity - old!.mostHeat!,
+            )
+          else
+            metric('Most heat left', 'Heat', heat, old?.mostHeat),
     ];
     if (metrics.isEmpty) return const SizedBox.shrink();
     final title = old == null
@@ -243,7 +266,12 @@ Future<void> showStarGoals(
         textAlign: TextAlign.center,
       ),
       contentPadding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-      content: StarList(record, run.starGoals(record), result: false),
+      content: StarList(
+        record,
+        run.starGoals(record),
+        result: false,
+        coldCapacity: run.frost ? run.capacity : null,
+      ),
       actionsAlignment: MainAxisAlignment.center,
       actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       actions: [

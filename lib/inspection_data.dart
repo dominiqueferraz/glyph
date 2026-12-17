@@ -3,6 +3,7 @@ import 'shaft.dart';
 enum Landmark { stone, exit }
 
 String nameOf(Attempt run, Object item) => switch (item) {
+  Attempt() when run.level.spark => 'Spark Nib',
   Attempt() => run.frost ? 'Frost Nib' : 'Nib',
   AirCell cell => 'Air (${cell.column}, ${cell.row})',
   HeatSource() when run.isCopper(item) =>
@@ -41,6 +42,8 @@ String nameOf(Attempt run, Object item) => switch (item) {
   },
   Parcel(:final buoyant, :final id) => '${buoyant ? 'Smoke' : 'Ash'} $id',
   Deposit(:final column, :final row) => 'Ash pile ($column, $row)',
+  (int x, int y) when run.level.spark =>
+    '${run.circuit!.fixed[item]!.label} ($x, $y)',
   (int x, int y) =>
     run.slip.containsKey(item) ? 'Polished basalt ($x, $y)' : 'Stone ($x, $y)',
   Landmark.stone => 'Stone',
@@ -114,6 +117,43 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       if (run.hasProperty(subject, property)) property.label,
   }.toList();
 
+  if (run.circuit case final circuit?) {
+    if (item is Attempt) {
+      return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
+        'Charge': '${circuit.charge}',
+        'Speed': '${_percent(run.speed)}/s',
+        'Cell': _cell(run.x, run.y),
+      });
+    }
+    if (circuit.materialOf(item) case final material?) {
+      final cell = item is Body ? (item.column, item.row) : item as (int, int);
+      return Inspection.states(
+        stateOf(item, [
+          'Solid',
+          if (item is! Body || run.attached(item)) 'Fixed',
+          if (!material.conducts) 'Insulated',
+          if (material.verticalOnly) 'Vertical pads',
+          if (material == SparkMaterial.capacitor && circuit.stored) 'Charged',
+          if (material == SparkMaterial.coil && !circuit.coils[cell]!.solid)
+            'Open',
+          for (final p in [
+            Property.loose,
+            Property.heavy,
+            Property.electrical,
+            Property.chargeable,
+          ])
+            if (run.hasProperty(item, p)) p.label,
+        ]),
+        {
+          'Cell': '${cell.$1}, ${cell.$2}',
+          if (item is Body) 'Mass': item.mass.toStringAsFixed(2),
+          if (material.conducts)
+            'Connected cells': '${circuit.contacts.component(cell).length}',
+        },
+      );
+    }
+  }
+
   Map<String, Readings> exchange(ThermalCell cell) {
     // Two slots can undo each other. Total before rounding any individual cast.
     var added = 0, removed = 0;
@@ -179,7 +219,10 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             ? 'At rest'
             : 'Moving',
         {
-          'Heat now': amount(run.heat),
+          if (run.frost)
+            'Cold now': amount(run.reserve)
+          else
+            'Heat now': amount(run.heat),
           'Capacity': '${run.capacity}',
           'Speed': '${_percent(run.speed)}/s',
         },
@@ -198,14 +241,21 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           },
         },
         heat: () => {
+          if (run.frost)
+            'Cold since start': {
+              'Give glyphs': _heat(run.given),
+              'Take glyphs': _heat(run.taken),
+              'Spent in water': _heat(run.waterContactHeat),
+            },
           'Heat gained since start': {
             'Recovery': amount(run.recoveredHeat),
-            'Take glyphs': _heat(run.taken),
+            if (!run.frost) 'Take glyphs': _heat(run.taken),
+            if (run.frost) 'Giving cold': _heat(run.given),
             if (run.frost) 'Water contact': _heat(run.waterContactHeat),
             'From slag': _heat(run.contactHeat),
           },
           'Heat spent since start': {
-            'Give glyphs': _heat(
+            (run.frost ? 'Taking cold' : 'Give glyphs'): _heat(
               (run.spentHeat * quanta).round() - run.evaporationHeat,
             ),
             'Evaporation': _heat(run.evaporationHeat),
@@ -525,7 +575,22 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         {
           'Slots': '${run.marks.length}',
           'Casts': '${run.casts.length + run.interactions.length}',
-          'Heat moved': _heat(run.pulseCost),
+          if (run.circuit != null)
+            'Charge given':
+                '${run.interactions.keys.where((r) => r.action == HeatAction.give).length}'
+          else if (run.frost) ...{
+            'Cold moved': _heat(
+              run.casts
+                  .where((c) => c.donor == null)
+                  .fold<int>(0, (n, c) => n + c.amount),
+            ),
+            'Heat transferred': _heat(
+              run.casts
+                  .where((c) => c.donor != null)
+                  .fold<int>(0, (n, c) => n + c.amount),
+            ),
+          } else
+            'Heat moved': _heat(run.pulseCost),
         },
         details: () => {
           for (final (index, mark) in run.marks.indexed)
@@ -542,7 +607,9 @@ Readings _slot(Attempt run, int index, Inscription mark) {
   final cast = run.casts.where((c) => c.rule == rule).firstOrNull;
   return {
     'Instruction': mark.label,
-    if (rule != null && rule.action is PhysicalAction) ...{
+    if (rule != null &&
+        (rule.action is PhysicalAction ||
+            rule.target == Property.chargeable)) ...{
       'This tick': run.waitingRule == rule
           ? '${run.beatsLeft} beats left'
           : run.interactions.containsKey(rule)
@@ -564,9 +631,11 @@ Readings _slot(Attempt run, int index, Inscription mark) {
         if (cast.donor case final donor?)
           nameOf(run, donor): _change(-cast.amount)
         else
-          'Nib': _change(-cast.coreCost),
+          (run.frost ? 'Nib · cold' : 'Nib'): _change(-cast.coreCost),
         for (final entry in cast.transfers.entries)
-          nameOf(run, entry.key): _change(entry.value),
+          nameOf(run, entry.key): _change(
+            run.frost && cast.donor == null ? -entry.value : entry.value,
+          ),
       },
     },
   };

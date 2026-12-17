@@ -68,7 +68,7 @@ void main() {
           water(3, 1),
         ],
         sockets: {(2, 0), (2, 1), (2, 2), (2, 3)},
-        rules: [for (final m in marks('Ku Ml 3 3')) m.compile()!],
+        rules: [for (final m in marks('GLu AMl 3 3')) m.compile()!],
       );
       expect(a.attached(piece), isTrue);
       advance(a, 1);
@@ -108,7 +108,7 @@ void main() {
     final a = tank(
       [upper, piece, water(2, 3), water(3, 1)],
       sockets: {(2, 2)},
-      rules: [for (final m in marks('Ku Ku Ml Ml 3')) m.compile()!],
+      rules: [for (final m in marks('GLu GLu AMl AMl 3')) m.compile()!],
     );
     for (var i = 0; i < HeatEngine.beat - 1; i++) {
       a.advance();
@@ -152,7 +152,7 @@ void main() {
   });
 
   test('Breakwater releases the central tongue while the ceiling holds', () {
-    final a = Attempt(Level.breakwater, marks('Kl Kx Mr Mu'));
+    final a = Attempt(Level.breakwater, marks('GLl GLx AMr AMu'));
     final tip = a.bodies.singleWhere((b) => b.column == 5 && b.row == 5);
     final ceiling = a.bodies.singleWhere((b) => b.column == 5 && b.row == 0);
     expect(a.attached(tip), isTrue);
@@ -262,9 +262,9 @@ void main() {
     final a = tank(
       stack,
       rules: [
-        const Rule(Property.liquid, Spell.down, action: HeatAction.take),
+        const Rule(Property.liquid, Spell.down, action: HeatAction.give),
         const Rule(Property.liquid, Spell.down, action: PhysicalAction.wait1),
-        const Rule(Property.liquid, Spell.down),
+        const Rule(Property.liquid, Spell.down, action: HeatAction.take),
       ],
     );
     expect(stack.first.basin, hasLength(5));
@@ -296,10 +296,10 @@ void main() {
 
   test('a rising bubble displaces water, hits an ice ceiling and condenses locally', () {
     final a = Attempt(Level.coldSpark, [
-      ...marks('Ku Ku'),
+      ...marks('GLu GLu'),
       for (var i = 0; i < 2; i++)
         const Inscription.assembled((
-          action: HeatAction.give,
+          action: HeatAction.take,
           source: null,
           target: Property.liquid,
           reach: Spell.down,
@@ -340,7 +340,7 @@ void main() {
   });
 
   test('granite displaces its volume and water fills the vacated bed', () {
-    final a = Attempt(Level.letItSink, marks('Kl Pr Mr Mr 2'));
+    final a = Attempt(Level.letItSink, marks('GLl Pr AMr AMr 2'));
     final initial = totals(a);
     final bed = a.waters.singleWhere((b) => b.column == 4 && b.row == 4);
     expect(bed.liquidDepth, 0);
@@ -403,7 +403,7 @@ void main() {
   });
 
   test('burning through the wreck opens a flooded shortcut under the arch', () {
-    final direct = Attempt(Level.foothold, marks('Ku Kl Br Br Mr PHl'));
+    final direct = Attempt(Level.foothold, marks('GLu GLl AFr AFr AMr PHl'));
     final beam = direct.bodies.singleWhere((b) => b.column == 4 && b.row == 5);
     final before = totals(direct);
     expect(beam.property, Property.flammable);
@@ -413,7 +413,7 @@ void main() {
     expect(beam.property, Property.liquid);
     expect(beam.liquidDepth, greaterThan(0));
     expect(totals(direct).$2, closeTo(before.$2, 1e-7));
-    final over = run(Level.foothold, 'Kl M');
+    final over = run(Level.foothold, 'GLl AM');
     expect(over.outcome, Outcome.escaped);
     expect(
       over.bodies.singleWhere((b) => b.column == 4 && b.row == 5).solid,
@@ -422,7 +422,7 @@ void main() {
   });
 
   test('the first freeze alone selects the other exit', () {
-    for (final (code, dx, dy) in [('Ku M', 1, 0), ('Kr M', 0, -1)]) {
+    for (final (code, dx, dy) in [('GLu AM', 1, 0), ('GLr AM', 0, -1)]) {
       final a = run(Level.tradingPlaces, code);
       expect(a.outcome, Outcome.escaped);
       expect((a.escapedThrough!.dx, a.escapedThrough!.dy), (dx, dy));

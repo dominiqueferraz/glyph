@@ -30,6 +30,9 @@ extension MaterialProperties on HeatEngine {
     Property.soluble => item is Body && item.soluble,
     Property.solutionSaturated => item is Solution && item.solutionSaturated,
     Property.saturated => item is Body && item.saturated,
+    Property.chargeable =>
+      circuit?.materialOf(item) == SparkMaterial.capacitor && !circuit!.stored,
+    Property.electrical => circuit?.materialOf(item)?.conducts ?? false,
     Property.conductive => item is ThermalCell && item.conductive,
     Property.liquid when item is Load =>
       item.property == Property.liquid && item.volume > 0,

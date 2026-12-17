@@ -3,18 +3,22 @@ import 'package:glyph/shaft.dart';
 
 import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 
-// Two escapes and a nearby miss. K draws from Liquid, F from Meltable.
+// Two escapes and a nearby miss. GL gives cold to Liquid, AM takes cold from Meltable.
 const routes = {
-  Level.firstRime: ('Ku M', 'Ku Mr Cx', 'Kd Mr'),
-  Level.coldSpark: ('Kd Mu', 'Kr M', 'Ku Mu'),
-  Level.twoWells: ('Kz Kc Mu Mu', 'Kz Kc Mu Mu 3 3', 'Kx Kx Mu Mu'),
-  Level.foothold: ('Ku Kl Br Br Mr PHl', 'Kl M', 'Kd Kl Br Mr'),
-  Level.fourthBeat: ('THMx Kx Mr Pl', 'THMx THMx 3 Kx Kx Mr Mr', 'THMx Kx Mr'),
-  Level.letItSink: ('Kx Mr', 'Kl Pr Mr Mr 2', 'Kl Mu'),
-  Level.tradingPlaces: ('Kr M', 'Ku M', 'Kl Mr'),
-  Level.shortPool: ('Kl Kl Kx Mr Mr', 'Kl Mr', 'Kl Mu'),
-  Level.borrowedFire: ('Kl M', 'THM', 'THMx'),
-  Level.breakwater: ('Kl Kx Mr Mu', 'Ku M', 'THMx'),
+  Level.firstRime: ('GLu AM', 'GLu AMr Cx', 'GLd AMr'),
+  Level.coldSpark: ('GLd AMu', 'GLr AM', 'GLu AMu'),
+  Level.twoWells: ('GLz GLc AMu AMu', 'GLz GLc AMu AMu 3 3', 'GLx GLx AMu AMu'),
+  Level.foothold: ('GLu GLl AFr AFr AMr PHl', 'GLl AM', 'GLd GLl AFr AMr'),
+  Level.fourthBeat: (
+    'THMx GLx AMr Pl',
+    'THMx THMx 3 GLx GLx AMr AMr',
+    'THMx GLx AMr',
+  ),
+  Level.letItSink: ('GLx AMr', 'GLl Pr AMr AMr 2', 'GLl AMu'),
+  Level.tradingPlaces: ('GLr AM', 'GLu AM', 'GLl AMr'),
+  Level.shortPool: ('GLl GLl GLx AMr AMr', 'GLl AMr', 'GLl AMu'),
+  Level.borrowedFire: ('GLl AM', 'THM', 'THMx'),
+  Level.breakwater: ('GLl GLx AMr AMu', 'GLu AM', 'THMx'),
 };
 
 HeatEngine wellBench(String code) => HeatEngine(
@@ -60,7 +64,7 @@ void main() {
   }
 
   test('Nib can swim into a melted border away from the exit', () {
-    final a = Attempt(Level.firstRime, marks('Kd Mr'));
+    final a = Attempt(Level.firstRime, marks('GLd AMr'));
     final edge = a.bodies.singleWhere((b) => b.column == 8 && b.row == 3);
     expect(a.canPass(edge), isFalse);
     for (var i = 0; i < 200 && a.x < 8 && a.outcome == null; i++) {
@@ -75,12 +79,25 @@ void main() {
     expect(a.escapedThrough, isNull);
   });
 
+  test('Give spends cold and Take restores it within the same beat', () {
+    final a = wellBench('ALl GLl ALl');
+    expect(a.reserve, 8);
+    advance(a, 1);
+    expect(a.coreLimited, contains(a.program.first));
+    expect(a.casts.map((cast) => cast.coreCost), [4 * quanta, -4 * quanta]);
+    expect(a.given, 4 * quanta);
+    expect(a.taken, a.given);
+    expect(a.reserve, 8);
+    expect(a.bodies.single.iceDepth, 0);
+  });
+
   test('the first pulse leaves a liquid surface and an ice floor', () {
-    final a = wellBench('Kl');
+    final a = wellBench('GLl');
     final well = a.bodies.single;
     expect(a.heat, 0);
     advance(a, 1);
     expect(a.heat, 4);
+    expect(a.reserve, 4);
     expect(well.gap, 0);
     expect(well.iceDepth, .5);
     expect(well.liquidDepth, .5);
@@ -88,6 +105,7 @@ void main() {
     expect(a.hasProperty(well, Property.liquid), isTrue);
     advance(a, 1);
     expect(a.heat, 8);
+    expect(a.reserve, 0);
     expect(well.iceDepth, 1);
     expect(well.liquidDepth, 0);
     expect(a.hasProperty(well, Property.heavy), isTrue);
@@ -153,7 +171,7 @@ void main() {
   });
 
   test('swimming clears liquid until a half-square of ice blocks it', () {
-    final a = Attempt(Level.firstRime, marks('Ku Mr'));
+    final a = Attempt(Level.firstRime, marks('GLu AMr'));
     final b = a.waters.firstWhere((b) => b.column == 3 && b.row == 4);
     expect(a.canPass(b), isTrue);
     expect(b.passable, isFalse);
@@ -207,7 +225,7 @@ void main() {
   });
 
   test('sensible heat first, then ice, then the storage limit', () {
-    final a = wellBench('Kl Kl Kl');
+    final a = wellBench('GLl GLl GLl');
     final well = a.bodies.single..received = 2 * quanta;
     advance(a, 1);
     expect(a.casts.map((c) => c.amount), [4 * quanta, 4 * quanta]);
@@ -217,7 +235,11 @@ void main() {
     expect(well.liquidDepth, .25);
     expect(a.heat, 8);
     expect(well.fusionHeat + a.remaining, 2 * quanta);
-    a.program[0] = const Rule(Property.liquid, Spell.left);
+    a.program[0] = const Rule(
+      Property.liquid,
+      Spell.left,
+      action: HeatAction.take,
+    );
     a.program.removeRange(1, 3);
     advance(a, 1);
     expect(well.iceDepth, .25);
@@ -231,7 +253,7 @@ void main() {
   });
 
   test('a half-full well thaws back to the same depth repeatedly', () {
-    final a = wellBench('Kl Ml');
+    final a = wellBench('GLl AMl');
     final well = a.bodies.single..missing = Body.waterLatent ~/ 2;
     advance(a, 1);
     expect(a.casts.map((c) => c.amount), [4 * quanta, 4 * quanta]);
@@ -272,7 +294,11 @@ void main() {
         exitRight: 0,
         bodies: [well, ice],
         program: [
-          const Rule(Property.hot, Spell.left, action: HeatAction.take),
+          Rule(
+            Property.hot,
+            Spell.left,
+            action: frost ? HeatAction.give : HeatAction.take,
+          ),
           const Rule(
             Property.meltable,
             Spell.nearby,
@@ -292,7 +318,7 @@ void main() {
   });
 
   test('only liquid can enter the pocket, even on the freezing beat', () {
-    final a = wellBench('Kl Cl Cl Cl');
+    final a = wellBench('GLl Cl Cl Cl');
     final well = a.bodies.single;
     advance(a, 1);
     expect(a.cargo!.mass, .5);
@@ -326,7 +352,7 @@ void main() {
       exitLeft: 0,
       exitRight: 0,
       bodies: wells,
-      program: [for (final m in marks('Kz Cz Cz')) m.compile()!],
+      program: [for (final m in marks('GLz Cz Cz')) m.compile()!],
     );
     final left = wells.first;
     advance(a, 1);
@@ -340,7 +366,7 @@ void main() {
   });
 
   test('a returning bead keeps its mass when the parent bed freezes', () {
-    final a = wellBench('Kl');
+    final a = wellBench('GLl');
     final well = a.bodies.single..missing = Body.waterLatent ~/ 2;
     final drop = Condensate(well, 1.5, 1.2, 0, 4 * quanta, 0);
     expect(drop.mass, .25);
@@ -363,7 +389,7 @@ void main() {
   });
 
   test('water dropped onto a low shelf melts only the heat it brings', () {
-    final a = wellBench('Kl');
+    final a = wellBench('GLl');
     final well = a.bodies.single..missing = Body.waterLatent ~/ 2;
     advance(a, 1);
     final load = Load(Property.liquid, .25, .25, quanta)
@@ -380,7 +406,7 @@ void main() {
   });
 
   test('Push Heavy can use the ice created in this same beat', () {
-    final a = Attempt(Level.firstRime, marks('Ku Ku PHu Mr'));
+    final a = Attempt(Level.firstRime, marks('GLu GLu PHu AMr'));
     advance(a, 1);
     expect(
       a.interactions.keys.map((r) => r.action),

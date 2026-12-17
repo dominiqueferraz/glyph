@@ -12,6 +12,8 @@ import 'phase_painter.dart';
 import 'inspection.dart';
 import 'tutorial.dart';
 
+part 'spark_painter.dart';
+
 // Interpolate only between confirmed poses. In particular, quarter speed
 // should stay smooth on a high refresh display without predicting a contact.
 Offset _parcel(ChamberView v, Parcel p, double t) => v.position(
@@ -196,7 +198,7 @@ class _ChamberState extends State<Chamber> {
     for (final cast in a.visibleCasts) {
       for (final entry in cast.transfers.entries) {
         final cell = entry.key;
-        final toPip = entry.value < 0;
+        final toPip = cast.rule.action == HeatAction.take;
         final surface = cell is Body && cell.property == Property.liquid
             ? cell.gap
             : cell is HeatSource
@@ -228,6 +230,20 @@ class _ChamberState extends State<Chamber> {
         );
   double get x => lerpDouble(a.previousX, a.x, widget.blend)!;
   double get y => lerpDouble(a.previousY, a.y, widget.blend)!;
+
+  // The core backs away from a shutter to cast. Keep the larger artwork
+  // centred against the opposite wall without snapping travel to the grid.
+  Offset sparkCentre(ChamberView view, double x, double y) {
+    final col = x.floor(), row = y.floor();
+    final walls = a.circuit!.fixed;
+    final dx = x < col + .5 ? -1 : 1;
+    final dy = y < row + .5 ? -1 : 1;
+    return view.position(
+      walls.containsKey((col + dx, row)) ? col + .5 : x,
+      walls.containsKey((col, row + dy)) ? row + .5 : y,
+    );
+  }
+
   double get sample => motionStep(a, widget.blend);
   Offset cellCentre(ChamberView view, ThermalCell cell) =>
       view.centreOf(cell, widget.blend);
@@ -290,6 +306,10 @@ class _ChamberState extends State<Chamber> {
         col >= 0 &&
         col < a.grid.first.length;
     // Debug taps can also select the decorative rock around Flame rooms.
+    if (a.level.spark) {
+      if (!inside) return null;
+      if (a.walls[row][col]) return (col, row);
+    }
     if (!inside && (!debugTap || a.frost)) return null;
     if (cave.rock.contains((point - view.at(0, 0)) / view.scale)) {
       return debugTap ? Landmark.stone : (col, row);
@@ -788,7 +808,7 @@ class _ChamberState extends State<Chamber> {
                 source.remainingAt(phase) / source.supply,
               ),
       ];
-      final spent = !a.frost && shownHeat == 0;
+      final spent = a.needsHeat && shownHeat == 0;
       final size = view.cell;
       // Follow the free strip above a pool only while the flame overlaps
       // it. Fade across either bank and blend adjoining cells at their seam.
@@ -815,8 +835,12 @@ class _ChamberState extends State<Chamber> {
       final escaped = a.outcome == Outcome.escaped;
       final centre = escaped
           ? view.position(a.previousX, a.previousY)
+          : a.level.spark
+          ? sparkCentre(view, px, py)
           : view.position(px, py + lift);
-      final flameSize = size * (a.frost ? .8 : 1 - .33 * tuck.clamp(0.0, 1.0));
+      final flameSize =
+          size *
+          (a.frost || a.level.spark ? .8 : 1 - .33 * tuck.clamp(0.0, 1.0));
       final strength = (shownHeat / a.capacity).clamp(0.0, 1.0);
       final motion = !MediaQuery.disableAnimationsOf(context);
       final pip = object(
@@ -828,7 +852,9 @@ class _ChamberState extends State<Chamber> {
           maxHeight: flameSize,
           minWidth: flameSize,
           minHeight: flameSize,
-          child: spent
+          child: a.level.spark
+              ? SparkPip(size: flameSize, charged: a.remaining > 0)
+              : spent
               ? const SpentPip()
               : a.frost
               ? CustomPaint(
@@ -873,6 +899,26 @@ class _ChamberState extends State<Chamber> {
                       },
               ),
             ),
+            if (a.circuit case final circuit?) ...[
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: _CircuitPainter(
+                    view,
+                    circuit,
+                    switch (widget.selected) {
+                      (int x, int y) => (x, y),
+                      Body b => (b.column, b.row),
+                      _ => null,
+                    },
+                  ),
+                ),
+              ),
+              for (final (x, y) in circuit.fixed.keys)
+                object(view.position(x + .5, y + .5), size, (
+                  x,
+                  y,
+                ), const SizedBox()),
+            ],
             for (final tile in a.slip.keys)
               object(
                 view.position(tile.$1 + .5, tile.$2 + .5),
@@ -944,7 +990,15 @@ class _ChamberState extends State<Chamber> {
             for (final b in a.bodies)
               if (b.solid && a.appearance(b) != Appearance.glass ||
                   b.divisible && animateMaterials && b.quantityAt(sample) > 0)
-                block(view, b),
+                if (a.level.spark)
+                  object(
+                    view.position(b.left + .5, b.top + .5),
+                    size,
+                    b,
+                    const SizedBox(),
+                  )
+                else
+                  block(view, b),
             if (!a.frost) ...siphonObjects(view, a, waters, motion),
             for (final pile in a.deposits.values)
               object(
@@ -1035,7 +1089,7 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
               ),
-            if (!a.frost)
+            if (a.needsHeat)
               IgnorePointer(
                 child: RepaintBoundary(
                   child: Grain(
@@ -1110,17 +1164,27 @@ class _ChamberState extends State<Chamber> {
             top: -scenery.top,
             bottom: -scenery.bottom,
             child: RepaintBoundary(
-              child: Grain(
-                seed: cave.seed,
-                builder: (grain) => CustomPaint(
-                  painter: CavernPainter(
-                    cave,
-                    view.shifted(Offset(0, scenery.top)),
-                    grain,
-                    coast: a.level.coast,
-                  ),
-                ),
-              ),
+              child: a.level.spark
+                  ? CustomPaint(
+                      painter: MetalWalls(
+                        view.shifted(Offset(0, scenery.top)),
+                        a.grid,
+                        view
+                            .at(cave.sunlight.dx, cave.sunlight.dy)
+                            .translate(0, scenery.top),
+                      ),
+                    )
+                  : Grain(
+                      seed: cave.seed,
+                      builder: (grain) => CustomPaint(
+                        painter: CavernPainter(
+                          cave,
+                          view.shifted(Offset(0, scenery.top)),
+                          grain,
+                          coast: a.level.coast,
+                        ),
+                      ),
+                    ),
             ),
           ),
           foreground,
@@ -1488,7 +1552,7 @@ class _Effects extends CustomPainter {
           pulse = Offset.lerp(
             origin,
             end,
-            cast.transfers[b]! < 0 ? 1 - progress : progress,
+            cast.rule.action == HeatAction.take ? 1 - progress : progress,
           )!;
         }
         _thread(canvas, line, 1.4 + power * (1 - .6 * phase), .8 + .2 * power);
@@ -1499,7 +1563,11 @@ class _Effects extends CustomPainter {
 
         if (donor != null) point(origin, 3.5, paper);
         point(end, 1.8 + 1.6 * power, paper);
-        point(pulse, 2 + 2 * power, amber);
+        point(
+          pulse,
+          2 + 2 * power,
+          a.frost && donor == null ? frostBlue : amber,
+        );
         canvas.drawCircle(pulse, 1.6 * power, paint..color = paper);
       }
     }

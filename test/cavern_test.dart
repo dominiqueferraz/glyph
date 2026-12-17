@@ -19,6 +19,78 @@ void main() {
     }
   });
 
+  test(
+    'steel reaches the chamber edges without extending the circuit',
+    () async {
+      const level = Level.breakBeforeMake;
+      final cave = Cavern.forLevel(level);
+      final circuit = Attempt(level).circuit!;
+      for (final size in [const Size(320, 640), const Size(480, 360)]) {
+        final view = ChamberView(size, level.grid);
+        final lamp = view.at(cave.sunlight.dx, cave.sunlight.dy);
+        final recorder = PictureRecorder();
+        MetalWalls(view, level.grid, lamp).paint(Canvas(recorder), size);
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(
+          size.width.toInt(),
+          size.height.toInt(),
+        );
+        final pixels = (await image.toByteData())!;
+        image.dispose();
+        picture.dispose();
+        int brightness(Offset point) {
+          final i =
+              (point.dy.floor() * size.width.toInt() + point.dx.floor()) * 4;
+          return pixels.getUint8(i) +
+              pixels.getUint8(i + 1) +
+              pixels.getUint8(i + 2);
+        }
+
+        final passage = brightness(view.position(4.5, 3.5));
+        expect(brightness(lamp), greaterThan(600));
+        // A run of steel shares one surface across both axes. An internal
+        // cell edge should have neither a black groove nor a bright bevel.
+        for (final (x, y) in [(2.0, 1.5), (1.5, 2.0)]) {
+          final at = brightness(view.position(x, y));
+          final beside = brightness(view.position(x + .15, y + .15));
+          expect((at - beside).abs(), lessThan(55));
+        }
+        // The electrical grid ends here, but the metal must look continuous.
+        final vertical = size.height > size.width;
+        final across = vertical ? const Offset(0, 1) : const Offset(1, 0);
+        for (final limit
+            in vertical
+                ? [
+                    view.position(1.5, 0),
+                    view.position(1.5, level.grid.length.toDouble()),
+                  ]
+                : [
+                    view.position(0, 1.5),
+                    view.position(level.grid.first.length.toDouble(), 1.5),
+                  ]) {
+          final jump = brightness(limit + across) - brightness(limit - across);
+          expect(jump.abs(), lessThan(12), reason: 'Grid edge at $limit');
+        }
+        final origin = view.position(0, 0);
+        for (final offset
+            in size.height > size.width
+                ? [const Offset(0, -1), const Offset(0, 1)]
+                : [const Offset(-1, 0), const Offset(1, 0)]) {
+          final edge =
+              size.center(Offset.zero) +
+              offset * (size.longestSide / 2 - view.cell / 2);
+          final location = (edge - origin) / view.cell;
+          final x = location.dx.floor(), y = location.dy.floor();
+          expect(
+            brightness(view.position(x + .5, y + .5)),
+            greaterThan(passage),
+          );
+          expect(circuit.contacts.contains((x, y)), isFalse);
+        }
+      }
+    },
+  );
+
   test('coastal lighting changes water and leaves the ice alone', () async {
     const size = Size(240, 360);
     final level = Level.firstRime;
@@ -226,7 +298,8 @@ void main() {
       final left = 470.0 - grid.first.length * 72;
       for (final cave in [
         Cavern.forLevel(level),
-        for (var seed = 0; seed < 32; seed++) Cavern(grid, seed),
+        for (var seed = 0; seed < 32; seed++)
+          Cavern(grid, seed, metal: level.spark),
       ]) {
         for (final (row, cells) in grid.indexed) {
           for (var col = 0; col < cells.length; col++) {

@@ -8,6 +8,8 @@ import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'playback.dart';
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final (level, lesson, operations, exit, captureBeat) in [
@@ -16,8 +18,8 @@ void main() {
       Level.firstRime,
       'Frost Nib',
       [
-        ['Give', 'Liquid', 'Down'],
-        ['Take', 'Liquid', 'Right'],
+        ['Take', 'Liquid', 'Down'],
+        ['Give', 'Liquid', 'Right'],
       ],
       (0, 0),
       27.1,
@@ -26,8 +28,8 @@ void main() {
       Level.firstRime,
       'Frost Nib',
       [
-        ['Take', 'Liquid', 'Up'],
-        ['Give', 'Meltable', 'Ahead'],
+        ['Give', 'Liquid', 'Up'],
+        ['Take', 'Meltable', 'Ahead'],
       ],
       (1, 0),
       30.5,
@@ -36,8 +38,8 @@ void main() {
       Level.firstRime,
       'Frost Nib',
       [
-        ['Take', 'Liquid', 'Up'],
-        ['Give', 'Meltable', 'Right'],
+        ['Give', 'Liquid', 'Up'],
+        ['Take', 'Meltable', 'Right'],
       ],
       (1, 0),
       12.5,
@@ -46,8 +48,8 @@ void main() {
       Level.coldSpark,
       'Connected water',
       [
-        ['Take', 'Liquid', 'Down'],
-        ['Give', 'Meltable', 'Up'],
+        ['Give', 'Liquid', 'Down'],
+        ['Take', 'Meltable', 'Up'],
       ],
       (0, -1),
       11.5,
@@ -56,10 +58,10 @@ void main() {
       Level.coldSpark,
       'Connected water',
       [
-        ['Take', 'Liquid', 'Up'],
-        ['Take', 'Liquid', 'Up'],
-        ['Give', 'Liquid', 'Down'],
-        ['Give', 'Liquid', 'Down'],
+        ['Give', 'Liquid', 'Up'],
+        ['Give', 'Liquid', 'Up'],
+        ['Take', 'Liquid', 'Down'],
+        ['Take', 'Liquid', 'Down'],
         ['Wait 3'],
         ['Wait 3'],
         ['Wait 3'],
@@ -72,10 +74,10 @@ void main() {
       Level.twoWells,
       'Sinking granite',
       [
-        ['Take', 'Liquid', 'Down left'],
-        ['Take', 'Liquid', 'Down right'],
-        ['Give', 'Meltable', 'Up'],
-        ['Give', 'Meltable', 'Up'],
+        ['Give', 'Liquid', 'Down left'],
+        ['Give', 'Liquid', 'Down right'],
+        ['Take', 'Meltable', 'Up'],
+        ['Take', 'Meltable', 'Up'],
         ['Wait 3'],
         ['Wait 3'],
       ],
@@ -86,11 +88,11 @@ void main() {
       Level.foothold,
       'Split hull',
       [
-        ['Take', 'Liquid', 'Up'],
-        ['Take', 'Liquid', 'Left'],
-        ['Give', 'Flammable', 'Right'],
-        ['Give', 'Flammable', 'Right'],
-        ['Give', 'Meltable', 'Right'],
+        ['Give', 'Liquid', 'Up'],
+        ['Give', 'Liquid', 'Left'],
+        ['Take', 'Flammable', 'Right'],
+        ['Take', 'Flammable', 'Right'],
+        ['Take', 'Meltable', 'Right'],
         ['Push', 'Optional', 'Heavy', 'Left'],
       ],
       (1, 0),
@@ -101,8 +103,8 @@ void main() {
       'Thin margin',
       [
         ['Transfer', 'Hot', 'Meltable', 'Nearby'],
-        ['Take', 'Liquid', 'Nearby'],
-        ['Give', 'Meltable', 'Right'],
+        ['Give', 'Liquid', 'Nearby'],
+        ['Take', 'Meltable', 'Right'],
         ['Push', 'Left'],
       ],
       (1, 0),
@@ -112,10 +114,10 @@ void main() {
       Level.letItSink,
       null,
       [
-        ['Take', 'Liquid', 'Left'],
+        ['Give', 'Liquid', 'Left'],
         ['Push', 'Right'],
-        ['Give', 'Meltable', 'Right'],
-        ['Give', 'Meltable', 'Right'],
+        ['Take', 'Meltable', 'Right'],
+        ['Take', 'Meltable', 'Right'],
         ['Wait 2'],
       ],
       (1, 0),
@@ -125,8 +127,8 @@ void main() {
       Level.tradingPlaces,
       'Open water',
       [
-        ['Take', 'Liquid', 'Up'],
-        ['Give', 'Meltable', 'Ahead'],
+        ['Give', 'Liquid', 'Up'],
+        ['Take', 'Meltable', 'Ahead'],
       ],
       (1, 0),
       7.3,
@@ -135,8 +137,8 @@ void main() {
       Level.shortPool,
       'Hot channel',
       [
-        ['Take', 'Liquid', 'Left'],
-        ['Give', 'Meltable', 'Right'],
+        ['Give', 'Liquid', 'Left'],
+        ['Take', 'Meltable', 'Right'],
       ],
       (1, 0),
       16.2,
@@ -154,10 +156,10 @@ void main() {
       Level.breakwater,
       null,
       [
-        ['Take', 'Liquid', 'Left'],
-        ['Take', 'Liquid', 'Nearby'],
-        ['Give', 'Meltable', 'Right'],
-        ['Give', 'Meltable', 'Up'],
+        ['Give', 'Liquid', 'Left'],
+        ['Give', 'Liquid', 'Nearby'],
+        ['Take', 'Meltable', 'Right'],
+        ['Take', 'Meltable', 'Up'],
       ],
       (1, 0),
       12.5,
@@ -235,7 +237,7 @@ void main() {
                 run.outcome == null;
             i++
           ) {
-            await tester.pump(const Duration(milliseconds: 20));
+            await pumpPlayback(tester, run, 20);
           }
           await tester.tap(find.byTooltip('Pause'));
           await tester.pumpAndSettle();
@@ -281,7 +283,7 @@ void main() {
           await capture('bubbles');
           await tester.tap(find.byTooltip('Resume'));
           for (var i = 0; i < 100 && run.mist.isNotEmpty; i++) {
-            await tester.pump(const Duration(milliseconds: 20));
+            await pumpPlayback(tester, run, 20);
           }
           expect(run.mist, isEmpty);
           expect(
@@ -316,7 +318,7 @@ void main() {
           await tester.tap(find.byTooltip('Resume'));
         }
         for (var i = 0; i < 400 && run.outcome == null; i++) {
-          await tester.pump(const Duration(milliseconds: 60));
+          await pumpPlayback(tester, run, 60);
         }
         if (idle) {
           expect(run.stallReason, StallReason.frozen);

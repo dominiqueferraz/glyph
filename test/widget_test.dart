@@ -5,6 +5,7 @@ import 'package:glyph/cavern.dart'
         Cavern,
         CavernPainter,
         ChamberView,
+        SparkPip,
         GlacierPainter,
         amber,
         paper,
@@ -904,7 +905,7 @@ void main() {
     screen(tester, const Size(320, 568));
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final run = Attempt(Level.foothold, marks('Ku Kl Br Br Mr PHl'));
+    final run = Attempt(Level.foothold, marks('GLu GLl AFr AFr AMr PHl'));
     final beam = run.bodies.singleWhere((b) => b.column == 4 && b.row == 5);
     final cell = CellSnapshot.capture(run, beam);
     while (beam.solid && run.step < 600 && run.outcome == null) {
@@ -1572,7 +1573,7 @@ void main() {
       );
       final run = Attempt(Level.firstRime, [
         const Inscription.assembled((
-          action: HeatAction.take,
+          action: HeatAction.give,
           source: null,
           target: Property.liquid,
           reach: Spell.up,
@@ -2074,6 +2075,15 @@ void main() {
                   Level.rainShadow,
                   Level.iceRaft,
                   Level.bankedFire,
+                  Level.openCircuit,
+                  Level.shortBranch,
+                  Level.passingContact,
+                  Level.steelReturn,
+                  Level.breakBeforeMake,
+                  Level.drawIn,
+                  Level.inSeries,
+                  Level.priority,
+                  Level.followThrough,
                 }.contains(level)
             ? findsOneWidget
             : findsNothing,
@@ -2114,7 +2124,15 @@ void main() {
         tester.getSemantics(back).value,
         'Level ${level.number}, ${level.title}',
       );
-      for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
+      for (final label in [
+        level.spark
+            ? 'Charge ·'
+            : level.frost
+            ? 'Cold ·'
+            : 'Heat ·',
+        'Momentum',
+        'Cargo',
+      ]) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
         expect(rect.top, tester.getRect(back).bottom + 5.5);
         expect(rect.size, const Size(48, 52));
@@ -2128,7 +2146,9 @@ void main() {
       }
       final pip = find.descendant(
         of: chamber,
-        matching: find.image(const AssetImage(pipArt)),
+        matching: level.spark
+            ? find.byType(SparkPip)
+            : find.image(const AssetImage(pipArt)),
       );
       final start = boundsOfRoom.topLeft + view.position(attempt.x, attempt.y);
       expect((tester.getCenter(pip) - start).distance, lessThan(.01));
@@ -2140,8 +2160,10 @@ void main() {
           'Assemble',
           'Action',
           'Give',
-          'Target',
-          level == Level.siphon ? 'Liquid' : 'Flammable',
+          if (!level.spark) ...[
+            'Target',
+            level == Level.siphon ? 'Liquid' : 'Flammable',
+          ],
           'Reach',
           'Ahead',
         ],

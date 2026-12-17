@@ -1,12 +1,14 @@
 # Nib and the Living Script
 
-Nib and the Living Script is a puzzle game for iOS and Android. You compose glyphs while Nib finds a way out. Play 50 rooms as Flame Nib, then swim through 50 more as Frost Nib.
+Nib and the Living Script is a puzzle game for iOS and Android. You compose glyphs while Nib finds a way out. Play 50 rooms as Flame Nib, swim through 50 as Frost Nib and test ten circuits as Spark Nib.
+
+**101–110 The Copper Orchard.** Open [the ten Spark rooms](docs/04g-campaign.md#the-copper-orchard-trial) from Home. In Open Circuit, use **Push →** to slide the jumper under the coil. Hold a cell to inspect its properties. A continuous sheet of steel surrounds the passages. Its cells conduct along shared edges. Striped mica insulates. Watch the gold route and the turquoise pulse. In The Short Branch, draw a Give wave and a Nearby ring together or choose **Give → Nearby** in Assemble. An empty capacitor accepts one charge. Later, pull a jumper into the space Nib leaves behind, connect two gaps in series and time a second pulse through the steel floor. See [how the wall changes the puzzle](docs/04j-spark-trials.md).
 
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Home shows ten groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. Beat your record for fewest glyphs or most heat left and the completion screen shows your new and previous bests. Paused climbs and glyphs last for the session.
+Home shows eleven groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. The completion screen compares each new record with your previous best. Every room tracks fewest glyphs. Flame also tracks most heat left and Frost tracks least cold left. Paused climbs and glyphs last for the session.
 
-**Collect 309 stars.** Kindling and Thin Glass give one star each. From First Light onwards, escaping reveals the bonus goals. Rooms 07, 14, 19, 28, 38 and 47 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 70, 80, 90, 99 and 100 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
+**Collect 319 stars.** Kindling, Thin Glass and the ten Spark rooms give one Escape star each. Rooms 03–100 reveal bonus goals on escape. Rooms 07, 14, 19, 28, 38 and 47 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 70, 80, 90, 99 and 100 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
 
 To replay the tutorials from scratch, open **Settings → Reset levels** from Home or any room. Confirm to clear all stars, records, glyphs and paused climbs and return to the top of Home. Your settings stay the same. If the inspector is open, close it to see the tutorial prompts.
 
@@ -32,9 +34,9 @@ The first **Push** (15), **Wait** (16), **Pull** (18), **Pick up** (20) and **Dr
 
 **51–60 [The Frozen Coast](docs/04f-frozen-coast.md)** keeps eight slots. Frost Nib swims through Beneath the Ice, The Frozen Wreck and The Volcanic Shelf. Every ice wall inside the grid can melt, right up to all four edges. Only the tunnels with orange lights lead out. Cut the last connection to the glacier and loose ice rises in water or falls in air.
 
-Frost Nib starts empty and can escape with zero heat. Each segment under the snowflake holds four heat. **Take · Liquid** draws warmth first. A full pulse freezes half a square of cold water from the bottom up. Water can still flow over the shelf. **Give · Liquid** melts the shelf and **Give · Meltable** opens solid ice. In **51 First Rime**, try **Take · Liquid · ↑** and **Give · Meltable · Ahead**. Watch Nib swim around the ice. Aim the second glyph right to cut through instead.
+Frost Nib starts with eight cold and can escape with none. The number beside the snowflake shows cold remaining. **Give · Liquid** removes warmth first. A full pulse freezes half a square of cold water from the bottom up. Water can still flow over the shelf. **Take · Liquid** melts the shelf and **Take · Meltable** opens solid ice. Transfer still moves heat between cells. In **51 First Rime**, try **Give · Liquid · ↑** and **Take · Meltable · Ahead**. Watch Nib swim around the ice. Aim the second glyph right to cut through instead.
 
-Watch the crystal ring. After five beats in the same water square, Nib starts cooling it even with a full core. Stay too long and the ice catches Nib. Moving to another square resets the count and leaves the ice behind. **Wait** lets the water keep freezing. Pausing stops the clock.
+Watch the crystal ring. After five beats in the same water square, Nib starts cooling it even with no cold left. Stay too long and the ice catches Nib. Moving to another square resets the count and leaves the ice behind. **Wait** lets the water keep freezing. Pausing stops the clock.
 
 **61–70 [The Tide Caves](docs/04h-tide-caves.md)** continues through flooded ice tunnels. Watch water fill the gold pores of a sponge. It can become Heavy before it sinks. In **62 Ballast**, try circling back after the sponge drops. In **70 Undertow**, find all three exits.
 
@@ -42,19 +44,19 @@ Watch the crystal ring. After five beats in the same water square, Nib starts co
 
 **81–90 [The Hanging Glacier](docs/04g-frost-finale.md#the-hanging-glacier)** begins under a dripstone. Watch its blue channels as you freeze the water below it. In **87 Ice Raft**, swim underneath the column or melt the middle block to free the one below.
 
-**91–100 [The Thermal Divide](docs/04g-frost-finale.md#the-thermal-divide)** brings fire back to Frost’s tunnels. Charcoal lights at four heat and burns for longer than resin. In **92 The Long Burn**, choose between a cheaper fire and a quicker one. Frost ends with two four-star rooms. In **99 The Undertide**, turn back from the lower seal or circle through a dissolved joint. In **100 The Last Crossing**, swim through the charcoal gate and escape with full heat and cargo.
+**91–100 [The Thermal Divide](docs/04g-frost-finale.md#the-thermal-divide)** brings fire back to Frost’s tunnels. Charcoal lights at four heat and burns for longer than resin. In **92 The Long Burn**, choose between a cheaper fire and a quicker one. Frost ends with two four-star rooms. In **99 The Undertide**, turn back from the lower seal or circle through a dissolved joint. In **100 The Last Crossing**, swim through the charcoal gate and escape with no cold left and a full load.
 
 Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
 
-In **Assemble**, pick an action on the right. The highlight moves to the next missing part. Tap any part on the left to change it or fill the glyph in another order. Check the finished preview and tap the check to save. **Give** (vertical wave) spends Nib’s heat. **Take** (V) draws available heat from the selected material until Nib is full. **Transfer** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell.
+In **Assemble**, pick an action on the right. The highlight moves to the next missing part. Tap any part on the left to change it or fill the glyph in another order. Check the finished preview and tap the check to save. **Give** (vertical wave) sends heat in Flame, cold in Frost or charge in Spark. Spark automatically selects Chargeable. In Flame and Frost, choose a target property. **Take** (V) draws heat in Flame or cold in Frost until Nib is full. **Transfer** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell.
 
 **Ahead** follows Nib’s route to the next barrier. An **arrow** (↑ ↗ → ↘ ↓ ↙ ← ↖) stays fixed when Nib turns. With **Give** and **Take**, it points from Nib to a neighbour. For **Transfer**, start at Nib and follow the arrow for three cells. Find the source first and the target farther along that same line. For ↘, go down one cell for every cell to the right. Draw the shaft to the tip, trace one wing, return to the tip and trace the other wing without lifting. You can also tap an arrow in **Assemble**.
 
-Nib can sense through walls. Count the neighbouring cell as 1, even diagonally. Empty cells and walls count. **Give** and **Take** reach that first cell. With **Ahead**, **Transfer** can draw from any side. Each end must be within three cells of Nib. **Nearby** shares across matches in Nib’s 3×3 square for every action. Its source must also be in that square.
+Nib can sense through walls. Count the neighbouring cell as 1, even diagonally. Empty cells and walls count. **Give** and **Take** reach that first cell. With **Ahead**, **Transfer** can draw from any side. Each end must be within three cells of Nib. **Nearby** checks Nib’s 3×3 square. Heat or cold is shared across matches. A Transfer source must also be in that square.
 
 In Draw, put the source sign on the left and the target sign on the right. A triangle means **Hot**. Any intact material with usable heat qualifies, including warm timber, glass or water. A cold cell loses Hot. Each endpoint can also select **Flammable**, **Liquid** or **Meltable** directly.
 
-Try a vertical wave and three connected peaks (`^^^`) for **Flammable**. Add an arch for **Ahead** to focus on the next obstruction. A single circle means **Nearby**. Draw also accepts a retraced circle or open-bottom bracket. It splits one pulse across all matches in Nib’s cell and its eight neighbours. Every slot accepts the same combinations. During play, the ink stays neutral. An amber halo surrounds each glyph when it fires. Small transfers give a fainter glow.
+Try a vertical wave and three connected peaks (`^^^`) for **Flammable**. Add an arch for **Ahead** to focus on the next obstruction. A single circle means **Nearby**. Draw also accepts a retraced circle or open-bottom bracket. For heat or cold it splits one pulse across all matches in Nib’s cell and its eight neighbours. Every slot in a room accepts the same combinations. During play, the ink stays neutral. An amber halo surrounds each glyph when it fires. Small transfers give a fainter glow.
 
 Long press a line to erase just that stroke. **Undo** reverses the last edit. The eraser clears the slot. Confirming a change restarts the attempt. Tap the bottom glyph again or use the cross to cancel. Each room keeps its own glyphs and paused climb for the session. See the [design index](docs/README.md) for the glyph language, physics and playtest notes.
 
@@ -129,6 +131,10 @@ bin/flutter test integration_test/saltworks_test.dart -d <android-device-id>
 # Play both final Frost chapters and assemble their opening solutions
 bin/flutter test integration_test/glacier_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/glacier_test.dart -d <android-device-id>
+
+# Play all ten Spark rooms from Home
+bin/flutter test integration_test/spark_test.dart --flavor Glyph -d <ios-device-id>
+bin/flutter test integration_test/spark_test.dart -d <android-device-id>
 
 # Draw and revise a mark on a test simulator
 bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-device-id>

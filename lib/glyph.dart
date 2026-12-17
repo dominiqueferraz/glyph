@@ -213,6 +213,16 @@ class _Strokes extends CustomPainter {
       return;
     }
 
+    if (target == Property.chargeable) {
+      sign(
+        action.stroke,
+        heatInk,
+        32,
+        ring || parts?.reach == null ? 32 : 41,
+        30,
+      );
+      return;
+    }
     if (target == null || target == Property.flammable) {
       if (showAction) {
         sign(action.stroke, heatInk, 32, arrow ? 36 : 24, arrow ? 17 : 20);
@@ -345,7 +355,7 @@ class Editor extends StatefulWidget {
     super.key,
     this.physical = false,
     this.sidePanel = false,
-    this.frost = false,
+    this.form = PipForm.flame,
     this.example,
     required this.marks,
     required this.lessons,
@@ -353,7 +363,8 @@ class Editor extends StatefulWidget {
     required this.restarting,
     required this.close,
   });
-  final bool physical, frost, sidePanel;
+  final bool physical, sidePanel;
+  final PipForm form;
   final Composition? example;
   final List<Inscription> marks;
   Inscription get original => marks[index];
@@ -373,6 +384,8 @@ enum _Cue { action, source, target, ahead, undo, save, back }
 
 class _EditorState extends State<Editor> {
   Inscription get original => widget.original;
+  Inscription get drawingMark =>
+      Inscription.fromStrokes(lines, form: widget.form);
   late bool drawing = original.ink != null || original.isEmpty;
   // Switching tools never translates the ink into answers in the palette.
   late InkLines lines = original.ink ?? const [];
@@ -404,9 +417,7 @@ class _EditorState extends State<Editor> {
 
   void confirm() {
     if (unchanged) return widget.close(original);
-    widget.close(
-      drawing ? Inscription.fromStrokes(lines) : Inscription.assembled(draft),
-    );
+    widget.close(drawing ? drawingMark : Inscription.assembled(draft));
   }
 
   void change(Composition value) => setState(() {
@@ -519,8 +530,7 @@ class _EditorState extends State<Editor> {
   Rule? get lesson => widget.lessons.forDraft(drawing ? lines : null, draft);
 
   Rule get completedRule =>
-      (drawing ? Inscription.fromStrokes(lines) : Inscription.assembled(draft))
-          .compile()!;
+      (drawing ? drawingMark : Inscription.assembled(draft)).compile()!;
 
   bool get earlierMiss =>
       lines.last.symbol != null && lines.any((line) => line.symbol == null);
@@ -599,9 +609,10 @@ class _EditorState extends State<Editor> {
     if (step == _Cue.save) {
       final rule = completedRule;
       final matches = rule.matchesExample(lesson!);
+      final meaning = rule.meaning(widget.form);
       return TutorialBubble(
-        rule.meaning.title,
-        detail: matches ? rule.meaning.detail : 'Try ${lesson!.suggestion}.',
+        meaning.title,
+        detail: matches ? meaning.detail : 'Try ${lesson!.suggestion}.',
       );
     }
     if (step == _Cue.undo) {
@@ -637,7 +648,7 @@ class _EditorState extends State<Editor> {
             : 'Draw a horizontal wave',
         suggested.label,
         suggested == HeatAction.give
-            ? 'Give · Nib supplies the heat.'
+            ? 'Give · Nib supplies the ${widget.form.resource.toLowerCase()}.'
             : drawing
             ? 'Four strokes in one slot. Lift after each.'
             : 'Transfer · Move heat between cells.',
@@ -795,7 +806,8 @@ class _EditorState extends State<Editor> {
               : actionIcon(draft.action!),
         ),
         if (transfer) material(true),
-        if (draft.action is! PhysicalAction ||
+        if (widget.form.implicitGiveTarget == null &&
+                draft.action is! PhysicalAction ||
             draft.action == PhysicalAction.push ||
             draft.action == PhysicalAction.pull)
           material(false),
@@ -894,20 +906,36 @@ class _EditorState extends State<Editor> {
       _Menu.actions => [
         for (final action in <GlyphAction>{
           ?widget.example?.action,
-          ...HeatAction.values,
+          ...widget.form.actions,
           if (widget.physical) ...PhysicalAction.values,
         })
           row(
             action.label,
             actionIcon(action),
-            detail: action is PhysicalAction ? action.explanation : null,
+            detail: switch (action) {
+              HeatAction.give when widget.form == PipForm.spark =>
+                'Charge an empty capacitor.',
+              HeatAction.give when widget.form == PipForm.frost =>
+                'Give cold to cool or freeze.',
+              HeatAction.take when widget.form == PipForm.frost =>
+                'Take cold to warm or thaw.',
+              HeatAction.transfer when widget.form == PipForm.frost =>
+                'Move heat between cells.',
+              PhysicalAction.push || PhysicalAction.pull
+                  when widget.form == PipForm.spark =>
+                'Loose by default. Add Heavy to target walls.',
+              PhysicalAction a => a.explanation,
+              _ => null,
+            },
             hint: switch (action) {
               PhysicalAction a => a.explanation,
-              HeatAction.give when widget.frost =>
-                'Give Liquid thaws ice before warming water',
+              HeatAction.give when widget.form == PipForm.spark =>
+                'Charge an empty capacitor',
+              HeatAction.give when widget.form == PipForm.frost =>
+                'Give cold to liquid to freeze it',
               HeatAction.give => 'Send heat from Nib to the target',
-              HeatAction.take when widget.frost =>
-                'Store heat · Take Liquid to freeze water',
+              HeatAction.take when widget.form == PipForm.frost =>
+                'Take cold to thaw ice or warm water',
               HeatAction.take => 'Draw heat into Nib from an adjacent cell',
               HeatAction.transfer =>
                 'Move heat between cells, even through walls',
@@ -917,7 +945,11 @@ class _EditorState extends State<Editor> {
             tap: () => change((
               action: action == draft.action ? null : action,
               source: null,
-              target: action is PhysicalAction || draft.action is PhysicalAction
+              target: widget.form.implicitGiveTarget != null
+                  ? action == HeatAction.give && draft.action != action
+                        ? widget.form.implicitGiveTarget
+                        : null
+                  : action is PhysicalAction || draft.action is PhysicalAction
                   ? null
                   : draft.target,
               reach: action is PhysicalAction && !action.needsReach
@@ -935,9 +967,9 @@ class _EditorState extends State<Editor> {
             property.label,
             Mark(Spell.ahead, layer: 1, size: 30, slot: property),
             hint:
-                widget.frost &&
+                widget.form == PipForm.frost &&
                     property == Property.liquid &&
-                    draft.action == HeatAction.take
+                    draft.action == HeatAction.give
                 ? 'Cool first, then freeze up to half a cell'
                 : property == Property.hot
                 ? 'Any material with stored heat'
@@ -964,6 +996,8 @@ class _EditorState extends State<Editor> {
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
             detail: switch ((reach, draft.action)) {
+              (Spell.nearby, _) when widget.form == PipForm.spark =>
+                'Nearest match · 3 × 3',
               (Spell.nearby, PhysicalAction()) => 'Nearest match · 3 × 3',
               (Spell.nearby, _) => 'Share · Nib’s 3 × 3',
               (_, HeatAction.transfer) => 'Next barrier · $transferDistance',
@@ -1031,8 +1065,7 @@ class _EditorState extends State<Editor> {
 
   Widget exampleStrip(Composition example) {
     final mark = Inscription.assembled(example);
-    final matches =
-        (drawing ? Inscription.fromStrokes(lines).parts : draft) == example;
+    final matches = (drawing ? drawingMark.parts : draft) == example;
     return Row(
       children: [
         Mark(mark.reach, parts: example, size: 44),
@@ -1214,7 +1247,7 @@ class _EditorState extends State<Editor> {
     final locked =
         !widget.physical &&
         drawing &&
-        Inscription.fromStrokes(lines).parts?.action is PhysicalAction;
+        drawingMark.parts?.action is PhysicalAction;
     final canConfirm =
         !locked &&
         (drawing || draft.program != null) &&

@@ -2,7 +2,7 @@
 
 [Room book](04-dungeons.md) · [Stars](04c-stars.md) · [Layouts](../lib/shaft.dart) · [Simulation replays](../test/tide_caves_test.dart)
 
-**Playable rooms 61–70.** Frost Nib starts with eight slots and no heat. Jade water fills passages in a continuous ice sheet. Gold pores fill with blue water as a sponge draws from its neighbours. Inspect it to compare mass and stored water. A sponge can block a path on one pass and clear it on the next.
+**Playable rooms 61–70.** Frost Nib starts with eight slots and eight cold. Jade water fills passages in a continuous ice sheet. Gold pores fill with blue water as a sponge draws from its neighbours. Inspect it to compare mass and stored water. A sponge can block a path on one pass and clear it on the next.
 
 ## What changes when a sponge gets wet?
 
@@ -16,7 +16,7 @@ In these layouts, `p` places Nib in water, `~` is water, `i` is meltable ice and
 
 ## 61 · Buoyancy
 
-Two wet edges supply a quarter measure on the first beat. Inspect the sponge as its mass crosses ½ on the second beat. Draw from the left to finish with a full reserve or draw from above to build a shelf over the start.
+Two wet edges supply a quarter measure on the first beat. Inspect the sponge as its mass crosses ½ on the second beat. Give cold to the left to empty the reserve or give cold upward to build a shelf over the start.
 
 ## 62 · Ballast
 
@@ -28,7 +28,7 @@ i~~~iiiii
 iiiiiiiii
 ```
 
-Take from below. The first Heavy push acts on the sponge. On the next beat it finds anchored ice. With Push and Pull together Nib circles the four squares immediately left and diagonally below the sponge’s starting cell. The sponge has sunk farther by the time Nib returns. Remove Push for the shorter crossing.
+Give cold downward. The first Heavy push acts on the sponge. On the next beat it finds anchored ice. With Push and Pull together Nib circles the four squares immediately left and diagonally below the sponge’s starting cell. The sponge has sunk farther by the time Nib returns. Remove Push for the shorter crossing.
 
 ## 63 · A Competing Supply
 
@@ -38,23 +38,23 @@ Pick up water while the ice thaws. A change in the water level can release the f
 
 - In **Cross Current** and **Twin Bells**, change which side freezes to choose an exit. In **Hot Spring**, a rock plug anchors hot iron. The rest of the passage can thaw.
 - In **Slipstream**, a loaded crossing and a pull on Heavy both get past the sponge. **The Keel** pairs sinking granite with rising cork. Follow either the upper shaft or the right passage.
-- In **The Loom**, two sponges and two rushes share the passage. Freeze the first feed or leave with water. **Undertow** has three exits. Look at the two opposing Take directions that lead to the upper and lower shafts.
+- In **The Loom**, two sponges and two rushes share the passage. Freeze the first feed or leave with water. **Undertow** has three exits. Look at the two opposing Give directions that lead to the upper and lower shafts.
 
 ## Playtest key
 
-Read the glyphs from left to right. **K** takes from Liquid, **M** gives to Meltable, **B** gives to Flammable and **THM** transfers from Hot to Meltable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
+Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
 
 The first two escapes earn different [bonus stars](04c-stars.md). The comparison strip fails. [Campaign replays](../test/campaign_test.dart) cover every exit through the Release button.
 
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
-| 61 Buoyancy | `Kl M` | `Ku M` | `Kr M` | — |
-| 62 Ballast | `Kd M PHx LHe` | `Kd M LHe` | `Kd M PHx LHr` | — |
-| 63 A Competing Supply | `Kl M` | `Kl M Cx` | `Kr M` | — |
-| 64 Cross Current | `Ku M` | `Kx M` | `Kd M` | — |
-| 65 Hot Spring | `Kr Ml` | `Kx Ml` | `THM` | — |
-| 66 Slipstream | `Kl M Cx` | `Kl M LHe` | `Kl M` | — |
-| 67 Twin Bells | `Kl Mr` | `Kr M` | `Ku M` | — |
-| 68 The Keel | `Kd Mu` | `Ku Mr` | `Kx Mu` | — |
-| 69 The Loom | `Kl Kz M` | `Kl M Cu` | `Kr M` | — |
-| 70 Undertow | `Ku Md` | `Kx Mr` | `Kx Md` | `Kd Mu` |
+| 61 Buoyancy | `GLl AM` | `GLu AM` | `GLr AM` | — |
+| 62 Ballast | `GLd AM PHx LHe` | `GLd AM LHe` | `GLd AM PHx LHr` | — |
+| 63 A Competing Supply | `GLl AM` | `GLl AM Cx` | `GLr AM` | — |
+| 64 Cross Current | `GLu AM` | `GLx AM` | `GLd AM` | — |
+| 65 Hot Spring | `GLr AMl` | `GLx AMl` | `THM` | — |
+| 66 Slipstream | `GLl AM Cx` | `GLl AM LHe` | `GLl AM` | — |
+| 67 Twin Bells | `GLl AMr` | `GLr AM` | `GLu AM` | — |
+| 68 The Keel | `GLd AMu` | `GLu AMr` | `GLx AMu` | — |
+| 69 The Loom | `GLl GLz AM` | `GLl AM Cu` | `GLr AM` | — |
+| 70 Undertow | `GLu AMd` | `GLx AMr` | `GLx AMd` | `GLd AMu` |

@@ -162,12 +162,12 @@ void main() {
     expect(fresh.saturation, closeTo(brine.saturation, 1 / Body.waterLatent));
     expect(_salt(a), salt);
     for (final (code, expected) in [
-      ('Kl M', Outcome.escaped),
-      ('Kr M', Outcome.stalled),
+      ('GLl AM', Outcome.escaped),
+      ('GLr AM', Outcome.stalled),
     ]) {
       final run = Attempt(_line, marks(code));
       advance(run, 1);
-      expect(run.taken, 4 * quanta);
+      expect(run.given, 4 * quanta);
       _replay(run, expected);
     }
   });

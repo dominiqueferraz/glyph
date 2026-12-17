@@ -1538,6 +1538,177 @@ enum Level {
     slots: 8,
     frost: true,
     ironHeat: 12,
+  ),
+  openCircuit(
+    'Open Circuit',
+    0,
+    [
+      '##.####',
+      '##..###',
+      '#..####',
+      '##.####',
+      '##GMMO#',
+      '#.PJ..M',
+      '##CKKK#',
+      '#######',
+    ],
+    seed: 17,
+    slots: 4,
+    jumperMass: 1,
+  ),
+  shortBranch(
+    'The Short Branch',
+    1,
+    [
+      '###.###',
+      '##..###',
+      '#KOG###',
+      '#K#.###',
+      '#K#GOM#',
+      '#K.PJ.M',
+      '#KKCK##',
+      '#######',
+    ],
+    seed: 17,
+    slots: 4,
+    jumperMass: 1,
+  ),
+  passingContact(
+    'Passing Contact',
+    1,
+    [
+      '##.#####',
+      '#..#####',
+      '##G##O##',
+      '##.##K##',
+      '##GOMKM#',
+      '#.PJ...M',
+      '###CKK##',
+      '########',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.65,
+  ),
+  steelReturn(
+    'The Steel Return',
+    0,
+    [
+      '####.####',
+      '###..####',
+      '##O#G####',
+      '####.####',
+      '#M#M.M###',
+      'M..JPJ..M',
+      '####C####',
+      '#########',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+  ),
+  breakBeforeMake(
+    'Break Before Make',
+    1,
+    [
+      '####.####',
+      '###..####',
+      '##O#G####',
+      '####.####',
+      '#M#MGOMM#',
+      'M..JPJ..M',
+      '####C####',
+      '#########',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+  ),
+  drawIn(
+    'Draw In',
+    1,
+    [
+      '#.#####',
+      '#..####',
+      '#GO####',
+      '#.#####',
+      '#G#KOM#',
+      'M.PJ..M',
+      '##CK###',
+      '#######',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+  ),
+  inSeries(
+    'In Series',
+    0,
+    [
+      '####.####',
+      '####..###',
+      '####G##O#',
+      '####.####',
+      '#MCM.M#M#',
+      'M..JPJ..M',
+      '##KKKKK##',
+      '#########',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+  ),
+  priority(
+    'Right of Way',
+    1,
+    [
+      '####.####',
+      '###..####',
+      '#O##G####',
+      '####.####',
+      '#M#MGMOM#',
+      'M..JPJ..M',
+      '####C####',
+      '#########',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+  ),
+  followThrough(
+    'Follow Through',
+    1,
+    [
+      '#####.###',
+      '####..###',
+      '#####G#O#',
+      '#####.###',
+      '#MMOMGKM#',
+      'M.PJ...MM',
+      '###KKCJMM',
+      '####KKK##',
+      '#########',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.65,
+  ),
+  theRelay(
+    'The Relay',
+    1,
+    [
+      '####.#####',
+      '####..####',
+      '#M#OG#####',
+      '#MMM.#####',
+      '#MKCGMMOM#',
+      '#..JPJ...M',
+      '##KMKKKKK#',
+      '##KKKKKKK#',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.65,
   );
 
   const Level(
@@ -1550,14 +1721,18 @@ enum Level {
     this.salinity = 0,
     this.slots = 4,
     this.frost = false,
+    this.jumperMass,
   });
-  Map<(int, int), double> get banks => frost ? const {} : containerWalls(grid);
+  Map<(int, int), double> get banks =>
+      frost || spark ? const {} : containerWalls(grid);
   final String title;
   final int startingHeat, ironHeat;
   final double sandFill, salinity;
   final List<String> grid;
   final int seed;
   final bool frost;
+  final double? jumperMass;
+  bool get spark => jumperMass != null;
   CoastSetting? get coast => switch (this) {
     firstRime || coldSpark || twoWells => CoastSetting.beneathTheIce,
     foothold || fourthBeat || letItSink => CoastSetting.frozenWreck,
@@ -1614,7 +1789,12 @@ enum Level {
       salinity > 0 ||
       grid.any((row) => row.contains('m') || row.contains('E'));
   bool get tide => coast == CoastSetting.tideCaves;
-  int get capacity => frost ? 8 : startingHeat;
+  static const coldCapacity = 8;
+  int get capacity => frost
+      ? coldCapacity
+      : spark
+      ? 1
+      : startingHeat;
   int get number => index + 1;
   String get numberLabel => levelNumber(index);
   final int slots;
@@ -1660,6 +1840,8 @@ extension PropertyLabel on Property {
     Property.absorbent => 'Absorbent',
     Property.capillary => 'Capillary',
     Property.conductive => 'Conductive',
+    Property.chargeable => 'Chargeable',
+    Property.electrical => 'Electrically conductive',
     Property.spillable => 'Spillable',
     Property.needsAttachment => 'Needs attachment',
     Property.needsCeiling => 'Needs ceiling',
@@ -1755,6 +1937,8 @@ enum Appearance {
   resin,
   dripstone,
   charcoal,
+  jumper,
+  shutter,
 }
 
 const timberMass = 42.0;
@@ -1778,6 +1962,22 @@ class Attempt extends HeatEngine {
     late double x, y;
     for (final (row, line) in grid.indexed) {
       for (var col = 0; col < line.length; col++) {
+        if (level.spark && line[col] != 'P') {
+          final jumper = line[col] == 'J';
+          if (jumper || line[col] == 'G') {
+            art[Body(
+              col,
+              row,
+              property: Property.loose,
+              heatLimit: 1,
+              free: jumper,
+              mass: jumper ? level.jumperMass! : 1,
+            )] = jumper
+                ? Appearance.jumper
+                : Appearance.shutter;
+          }
+          continue;
+        }
         switch (line[col]) {
           case 'P':
             x = col + .5;
@@ -2065,18 +2265,27 @@ class Attempt extends HeatEngine {
         exitRight: level.exitRight,
         walls: [
           for (final row in level.grid)
-            [for (final cell in row.split('')) '#HFKZ'.contains(cell)],
+            [
+              for (final cell in row.split(''))
+                level.spark
+                    ? SparkMaterial.byTile[cell]?.fixed ?? false
+                    : '#HFKZ'.contains(cell),
+            ],
         ],
         bodies: art.keys.toList(),
         sockets: {
           for (final (y, row) in level.grid.indexed)
             for (var x = 0; x < row.length; x++)
-              if (socketTiles.contains(row[x])) (x, y),
+              if (level.spark ? row[x] == 'G' : socketTiles.contains(row[x]))
+                (x, y),
         },
         banks: level.banks,
       ) {
     validateLayout(level.title);
   }
+
+  @override
+  late final Circuit? circuit = level.spark ? Circuit(this, level.grid) : null;
 
   @override
   void advance() {

@@ -2,16 +2,16 @@ import 'package:glyph/shaft.dart';
 
 // Ingenuity, Discovery and a near miss.
 const routes = {
-  Level.saltLine: ('Kl M', 'Kq M', 'Kr M'),
-  Level.shallows: ('Kr M Kl Cx', 'Kr M Kl Kd', 'Kd M'),
-  Level.splitPan: ('Kr M Kd Cx', 'Kl Mr', 'Kx Md'),
-  Level.firstWash: ('Cr D Kr M', 'Kr Cx M', 'Kl M'),
-  Level.saltWheel: ('Kd M PHx LHe Cx', 'Kd M LHe', 'Kd M'),
-  Level.whiteMortar: ('Cl Cr D Kl M', 'Kl Cl M', 'Cr M'),
-  Level.brineLock: ('Kl M Kq', 'Kl M Ku', 'Kl M'),
-  Level.saltMarsh: ('Kr M Ku', 'Kr M Cu', 'Kl M'),
-  Level.doubleWash: ('Ku Mr', 'Kl M 2', 'Kr M'),
-  Level.motherLiquor: ('Kr Ml', 'Kl Mr', 'Kx M'),
+  Level.saltLine: ('GLl AM', 'GLq AM', 'GLr AM'),
+  Level.shallows: ('GLr AM GLl Cx', 'GLr AM GLl GLd', 'GLd AM'),
+  Level.splitPan: ('GLr AM GLd Cx', 'GLl AMr', 'GLx AMd'),
+  Level.firstWash: ('Cr D GLr AM', 'GLr Cx AM', 'GLl AM'),
+  Level.saltWheel: ('GLd AM PHx LHe Cx', 'GLd AM LHe', 'GLd AM'),
+  Level.whiteMortar: ('Cl Cr D GLl AM', 'GLl Cl AM', 'Cr AM'),
+  Level.brineLock: ('GLl AM GLq', 'GLl AM GLu', 'GLl AM'),
+  Level.saltMarsh: ('GLr AM GLu', 'GLr AM Cu', 'GLl AM'),
+  Level.doubleWash: ('GLu AMr', 'GLl AM 2', 'GLr AM'),
+  Level.motherLiquor: ('GLr AMl', 'GLl AMr', 'GLx AM'),
 };
 
-const lower = 'Kq Ke Md';
+const lower = 'GLq GLe AMd';

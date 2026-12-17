@@ -59,7 +59,7 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 | Situation | Player sees | Recovery |
 |---|---|---|
 | Flame Nib would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
-| Ice catches Frost Nib | The crystal ring grows and the ice reaches Nib. “Nib froze in place. Open the route sooner.” | Aim Take away from Nib or open a passage sooner. Wait lets contact cooling continue. |
+| Ice catches Frost Nib | The crystal ring grows and the ice reaches Nib. “Nib froze in place. Open the route sooner.” | Aim Give away from Nib or open a passage sooner. Wait lets contact cooling continue. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
 | No route can open or the room stops changing | Nib stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
@@ -76,13 +76,13 @@ The important difference between these runs is the amount of water Nib met and t
 
 ## Playing as Frost
 
-From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Nib swims through flooded ice passages and can start and finish with no heat. On the sixth consecutive beat in one water square, Nib starts drawing heat from it. Warm water cools first. Cold water starts freezing under Nib. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
+From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Nib swims through flooded ice passages and starts with eight cold and can finish with none. On the sixth consecutive beat in one water square, Nib starts drawing heat from it. Warm water cools first. Cold water starts freezing under Nib. Crystals around the wisp warn that the opening is closing. Giving cold to Liquid freezes a chosen square much faster. Taking cold from Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Taking cold from Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
 
 ## Why replay a solved room?
 
 Let players compare **how** Nib escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
 
-The [309 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. From First Light on, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. Rooms 49, 50, 70, 80, 90, 99 and 100 each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
+The [319 stars](04c-stars.md) reward different discoveries. The first two rooms and ten Spark rooms give one star each. In rooms 03–100, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. Rooms 49, 50, 70, 80, 90, 99 and 100 each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots separately from most heat in Flame or least cold left in Frost. All rooms remain available.
 
 First Light teaches a single transfer with two possible reaches. From The Siphon onward, aim for at least two distinct escapes per level. Aim for three in complex rooms. A distinct solution changes a cause somewhere in the escape. Swapping two instructions that never contend, waiting longer or grazing a different pixel on the same wall does not establish a second solution.
 

@@ -2,16 +2,16 @@ import 'package:glyph/shaft.dart';
 
 // Ingenuity, Discovery and a near miss.
 const routes = {
-  Level.buoyancy: ('Kl M', 'Ku M', 'Kr M'),
-  Level.ballast: ('Kd M PHx LHe', 'Kd M LHe', 'Kd M PHx LHr'),
-  Level.competingSupply: ('Kl M', 'Kl M Cx', 'Kr M'),
-  Level.crossCurrent: ('Ku M', 'Kx M', 'Kd M'),
-  Level.hotSpring: ('Kr Ml', 'Kx Ml', 'THM'),
-  Level.slipstream: ('Kl M Cx', 'Kl M LHe', 'Kl M'),
-  Level.twinBells: ('Kl Mr', 'Kr M', 'Ku M'),
-  Level.theKeel: ('Kd Mu', 'Ku Mr', 'Kx Mu'),
-  Level.theLoom: ('Kl Kz M', 'Kl M Cu', 'Kr M'),
-  Level.undertow: ('Ku Md', 'Kx Mr', 'Kx Md'),
+  Level.buoyancy: ('GLl AM', 'GLu AM', 'GLr AM'),
+  Level.ballast: ('GLd AM PHx LHe', 'GLd AM LHe', 'GLd AM PHx LHr'),
+  Level.competingSupply: ('GLl AM', 'GLl AM Cx', 'GLr AM'),
+  Level.crossCurrent: ('GLu AM', 'GLx AM', 'GLd AM'),
+  Level.hotSpring: ('GLr AMl', 'GLx AMl', 'THM'),
+  Level.slipstream: ('GLl AM Cx', 'GLl AM LHe', 'GLl AM'),
+  Level.twinBells: ('GLl AMr', 'GLr AM', 'GLu AM'),
+  Level.theKeel: ('GLd AMu', 'GLu AMr', 'GLx AMu'),
+  Level.theLoom: ('GLl GLz AM', 'GLl AM Cu', 'GLr AM'),
+  Level.undertow: ('GLu AMd', 'GLx AMr', 'GLx AMd'),
 };
 
-const upper = 'Kd Mu';
+const upper = 'GLd AMu';

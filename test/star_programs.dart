@@ -5,6 +5,19 @@ import 'salt_routes.dart' as salt;
 import 'tide_routes.dart' as tide;
 import 'deepworks_test.dart' show glyph;
 
+const sparkRoutes = {
+  Level.openCircuit: 'Pr',
+  Level.shortBranch: '3 Pr 3 Qx',
+  Level.passingContact: '3 Pr Pr 3 Qx',
+  Level.steelReturn: 'Pl 3',
+  Level.breakBeforeMake: 'Pr 3 Pl 3 Qx',
+  Level.drawIn: '1 Lr Qd',
+  Level.inSeries: 'Pl Pr 3',
+  Level.priority: 'Pl 3 Pr Qx',
+  Level.followThrough: 'Pr 3 Qc',
+  Level.theRelay: 'Pl Pr 3 2 Pr Qq',
+};
+
 const variations = {
   Level.icefall: glacier.lower,
   Level.afterglow: glacier.circuit,

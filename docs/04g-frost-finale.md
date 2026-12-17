@@ -2,7 +2,7 @@
 
 [Campaign](04g-campaign.md) · [Room grids](../lib/shaft.dart) · [Star goals](04c-stars.md) · [Replays](../test/glacier_test.dart)
 
-**Rooms 81–100 · 63 stars.** Frost Nib starts empty, stores eight heat and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
+**Rooms 81–100 · 63 stars.** Frost Nib starts with eight cold and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
 
 ## The Hanging Glacier
 
@@ -14,43 +14,43 @@
 
 **91–95.** A submerged charcoal block (`a`) needs four heat to ignite. It burns for 48 batches over 2.4 seconds. Once it burns through, nearby water fills the opening. In The Long Burn the left route uses less heat. The right route through resin opens sooner, even though ignition costs eight. In Fire Tongue and Hot Coals, compare a burn with a route that leaves the charcoal intact. The Flue combines a dripstone, charcoal and an ice seal.
 
-**96–98.** The Kiln Mouth combines dissolving mortar with a charcoal gate. Choose a lower or right exit in Cinder Lake. In Ember Stair, an extra diagonal Take keeps water in the stone.
+**96–98.** The Kiln Mouth combines dissolving mortar with a charcoal gate. Choose a lower or right exit in Cinder Lake. In Ember Stair, an extra diagonal Give keeps water in the stone.
 
 ## Two-part finale
 
-**99 · The Undertide.** A sponge takes on water and sinks. Below the brine channel, fresh water dissolves a support and frees an ice block to rise. Take from above to open the lower seal. Take from below and the return route changes. Nib reaches the marked square above the seal, freezes the way down and swims back to the right exit. For Mastery, add Push and Pull. Nib circles four cells through the washed upper joint and returns to it with enough heat to finish. Adding a scoop changes the turn and breaks the circuit.
+**99 · The Undertide.** A sponge takes on water and sinks. Below the brine channel, fresh water dissolves a support and frees an ice block to rise. Give cold upward to open the lower seal. Give cold downward and the return route changes. Nib reaches the marked square above the seal, freezes the way down and swims back to the right exit. For Mastery, add Push and Pull. Nib circles four cells through the washed upper joint and returns with room to take the last cold from the seal. Adding a scoop changes the turn and breaks the circuit.
 
 **100 · The Last Crossing.** Each route uses a different passage.
 
 - Cut down through the left ice and leave both fuels intact.
-- Cross the upper channel, pass through the washed joint and transfer heat to the resin. Give finishes the job. With the same cargo, this route draws less heat from water than Give alone.
-- Aim Give down to light the central charcoal. Nib doubles back through the opening beside the iron footing. Mastery requires crossing that square and escaping with eight heat and half a measure of cargo. The left ice passage can fill both reserves while missing the charcoal.
+- Cross the upper channel, pass through the washed joint and transfer heat to the resin. Take cold from the resin to finish the job. With the same cargo, this route draws less heat from water than Take alone.
+- Aim Take down to light the central charcoal. Nib doubles back through the opening beside the iron footing. Mastery requires crossing that square and escaping with no cold left and half a measure of cargo. The left ice passage can empty the cold reserve and fill the cargo hold while missing the charcoal.
 
 ## Playtest key
 
-Read the glyphs from left to right. **K** takes from Liquid, **M** gives to Meltable, **B** gives to Flammable and **THM** transfers from Hot to Meltable. **THF** transfers from Hot to Flammable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
+Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **THF** transfers from Hot to Flammable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
 
 The first two escapes earn different [bonus stars](04c-stars.md). The comparison strip fails. [Campaign replays](../test/campaign_test.dart) cover every exit through the Release button.
 
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
-| 81 First Drops | `Kz M` | `Kz M Cl` | `Kz M 3 Cl` | — |
-| 82 Rain Shadow | `Kr M` | `Kc M` | `Kl M` | — |
-| 83 High Water | `Kz Mu` | `Kx Mr` | `Ku M` | — |
-| 84 The Catch Basin | `Kl M Cu` | `Cr D Kl M` | `Kr M` | — |
-| 85 Twin Falls | `Kr Kz M` | `Kr Cq D M` | `Kl M` | — |
-| 86 Thin Neck | `Kl M Kz` | `Kl M Ku` | `Kr M` | — |
-| 87 Ice Raft | `Kr M` | `Kx Ml` | `Kr Mu` | — |
-| 88 The Calving | `Ku M` | `Kd M` | `Kx Md` | — |
-| 89 Cold Storage | `Kr M Kz` | `Kr Cl M` | `Kl M` | — |
-| 90 The Icefall | `Kr Ml` | `Ku Kl Mr` | `Kx Mr` | `Kq Ke Md` |
-| 91 Banked Fire | `Kl B M` | `Ku B M` | `Kl M` | — |
-| 92 The Long Burn | `Kc Bl M` | `Ku Br M Kz` | `Kz Br M` | — |
-| 93 Fire Tongue | `Kl Br M` | `Kl M` | `Kr B M` | — |
-| 94 The Flue | `Kr B M Kz` | `Kz B M Cl` | `Kx B M` | — |
-| 95 Hot Coals | `Kl Bl Kx M` | `THM Kx M` | `THM` | — |
-| 96 The Kiln Mouth | `Kq B M` | `Kl B M Cx` | `Kr B M` | — |
-| 97 Cinder Lake | `Ku Md` | `Kl M` | `Kx M` | — |
-| 98 Ember Stair | `Kr B M Ku` | `Kr B M Ku Kq` | `Kr B M` | — |
-| 99 The Undertide | `Ku M` | `Kd M` | `Kx M` | `Kd M PHx LHe` |
-| 100 The Last Crossing | `Ku M` | `Kl THF B M M Cx` | `Kl THF M M Cx` | `Ke Bd M M Cx` |
+| 81 First Drops | `GLz AM` | `GLz AM Cl` | `GLz AM 3 Cl` | — |
+| 82 Rain Shadow | `GLr AM` | `GLc AM` | `GLl AM` | — |
+| 83 High Water | `GLz AMu` | `GLx AMr` | `GLu AM` | — |
+| 84 The Catch Basin | `GLl AM Cu` | `Cr D GLl AM` | `GLr AM` | — |
+| 85 Twin Falls | `GLr GLz AM` | `GLr Cq D AM` | `GLl AM` | — |
+| 86 Thin Neck | `GLl AM GLz` | `GLl AM GLu` | `GLr AM` | — |
+| 87 Ice Raft | `GLr AM` | `GLx AMl` | `GLr AMu` | — |
+| 88 The Calving | `GLu AM` | `GLd AM` | `GLx AMd` | — |
+| 89 Cold Storage | `GLr AM GLz` | `GLr Cl AM` | `GLl AM` | — |
+| 90 The Icefall | `GLr AMl` | `GLu GLl AMr` | `GLx AMr` | `GLq GLe AMd` |
+| 91 Banked Fire | `GLl AF AM` | `GLu AF AM` | `GLl AM` | — |
+| 92 The Long Burn | `GLc AFl AM` | `GLu AFr AM GLz` | `GLz AFr AM` | — |
+| 93 Fire Tongue | `GLl AFr AM` | `GLl AM` | `GLr AF AM` | — |
+| 94 The Flue | `GLr AF AM GLz` | `GLz AF AM Cl` | `GLx AF AM` | — |
+| 95 Hot Coals | `GLl AFl GLx AM` | `THM GLx AM` | `THM` | — |
+| 96 The Kiln Mouth | `GLq AF AM` | `GLl AF AM Cx` | `GLr AF AM` | — |
+| 97 Cinder Lake | `GLu AMd` | `GLl AM` | `GLx AM` | — |
+| 98 Ember Stair | `GLr AF AM GLu` | `GLr AF AM GLu GLq` | `GLr AF AM` | — |
+| 99 The Undertide | `GLu AM` | `GLd AM` | `GLx AM` | `GLd AM PHx LHe` |
+| 100 The Last Crossing | `GLu AM` | `GLl THF AF AM AM Cx` | `GLl THF AM AM Cx` | `GLe AFd AM AM Cx` |

@@ -1,0 +1,92 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/cavern.dart' show SparkPip;
+import 'package:glyph/chamber.dart';
+import 'package:glyph/main.dart';
+import 'package:glyph/settings.dart';
+import 'package:glyph/shaft.dart';
+import 'package:integration_test/integration_test.dart';
+
+import '../test/star_programs.dart';
+import 'playback.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  for (final route in sparkRoutes.entries) {
+    final level = route.key;
+    testWidgets('Program and escape ${level.title}', (tester) async {
+      final settings = GameSettings(lastLevel: level.name);
+      await tester.pumpWidget(GlyphApp(settings: settings));
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder target) async {
+        await tester.ensureVisible(target.first);
+        await tester.pumpAndSettle();
+        await tester.tap(target.first);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text('The Copper Orchard'));
+      await tap(find.text(level.title));
+      if (level == Level.steelReturn) {
+        for (final (name, trait) in [
+          ('Steel (2, 4)', 'Electrically conductive'),
+          ('Mica (3, 4)', 'Insulated'),
+        ]) {
+          await tester.longPress(find.bySemanticsLabel(name).hitTestable());
+          await tester.pumpAndSettle();
+          expect(find.text(name), findsOneWidget);
+          expect(find.text(trait), findsOneWidget);
+          await tap(find.byTooltip('Close'));
+        }
+      }
+      final marks = starProgram(route.value);
+      for (final (i, mark) in marks.indexed) {
+        await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
+        await tap(find.text('Assemble'));
+        await tap(find.text(mark.parts!.action!.label));
+        if (mark.reach != Spell.empty) {
+          await tap(
+            mark.reach == Spell.nearby
+                ? find.text('Nearby')
+                : find.bySemanticsLabel(mark.reach.reachLabel),
+          );
+        }
+        await tap(find.byTooltip('Confirm spell'));
+      }
+      final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
+      expect(run.level, level);
+      expect(
+        run.marks.take(marks.length).map((m) => m.parts),
+        marks.map((m) => m.parts),
+      );
+      await tester.tap(find.byTooltip('Release Nib'));
+      if (level == Level.breakBeforeMake || level == Level.theRelay) {
+        final relay = level == Level.theRelay;
+        final beat = relay ? 25 : 12;
+        for (
+          var i = 0;
+          i < 260 && run.step < beat * HeatEngine.beat && run.outcome == null;
+          i++
+        ) {
+          await pumpPlayback(tester, run, 30);
+        }
+        await tester.tap(find.byTooltip('Pause'));
+        await tester.pumpAndSettle();
+        expect(run.circuit!.pulse.last, relay ? (7, 4) : (2, 2));
+        if (relay) {
+          final spark = tester.getRect(find.byType(SparkPip));
+          final gate = tester.getRect(find.bySemanticsLabel('Shutter (4, 4)'));
+          expect(spark.width, closeTo(gate.width * .8, .01));
+          expect(spark.center.dx, closeTo(gate.center.dx, .1));
+          expect(spark.center.dy, closeTo(gate.center.dy + gate.height, .1));
+        }
+        await tester.tap(find.byTooltip('Resume'));
+      }
+      for (var i = 0; i < 350 && run.outcome == null; i++) {
+        await pumpPlayback(tester, run, 60);
+      }
+      expect(run.outcome, Outcome.escaped);
+      expect(settings.completed, contains(level));
+      await tester.pumpAndSettle();
+    });
+  }
+}

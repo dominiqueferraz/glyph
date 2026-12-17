@@ -6,11 +6,11 @@
 
 ## One target, two possible outcomes
 
-Fresh water and brine both match Liquid. In this trial the salt amount measures how much water must stay liquid. A full cold well with ¾ salt can freeze at most ¼ of a square. Freezing leaves the salt in the liquid. Evaporation leaves it in the bed. Once the remaining water is saturated, Take can still draw sensible heat.
+Fresh water and brine both match Liquid. In this trial the salt amount measures how much water must stay liquid. A full cold well with ¾ salt can freeze at most ¼ of a square. Freezing leaves the salt in the liquid. Evaporation leaves it in the bed. Once the remaining water is saturated, Give can still remove sensible heat.
 
-This is a puzzle rule. For a phone trial, show a crystalline rim as concentration rises and a distinct crust at saturation. Let the player inspect the freezable fraction before release. Keep the existing glyphs, eight slots and zero starting heat.
+This is a puzzle rule. For a phone trial, show a crystalline rim as concentration rises and a distinct crust at saturation. Let the player inspect the freezable fraction before release. Keep the existing glyphs, eight slots and eight starting cold.
 
-In the layouts, `#` is rock, `.` air, `P` Nib, `W` fresh water and `S` brine. Read the strips in order. Take targets Liquid, Give targets Meltable, Push targets Heavy and Pick up uses only a reach.
+In the layouts, `#` is rock, `.` air, `P` Nib, `W` fresh water and `S` brine. Read the strips in order. Give targets Liquid, Take targets Meltable, Push targets Heavy and Pick up uses only a reach.
 
 ## 71 · The Salt Line
 
@@ -22,11 +22,11 @@ In the layouts, `#` is rock, `.` air, `P` Nib, `W` fresh water and `S` brine. Re
 #########
 ```
 
-The wells are full. The left well holds fresh water and the right starts at ¾ saturation. A single Take from the left supplies four heat and builds a half-height shelf. The same pulse on the right supplies two heat and leaves a quarter-height shelf. Nib needs 0.56 square to swim across. Only the second shelf leaves that much clearance.
+The wells are full. The left well holds fresh water and the right starts at ¾ saturation. A single Give to the left spends four cold and builds a half-height shelf. The same pulse on the right spends two cold and leaves a quarter-height shelf. Nib needs 0.56 square to swim across. Only the second shelf leaves that much clearance.
 
-- **Take ← / Give Ahead** opens the ice under Nib, then follows the water to the right seal. Escape in 8.38 s.
-- **Take → / Give Ahead** stalls at the first ice. Changing only the left well to brine also defeats the first strip.
-- **Take Nearby / Give Ahead** reaches both wells, but does not get Nib out. Aim matters again once the floor melts.
+- **Give ← / Take Ahead** opens the ice under Nib, then follows the water to the right seal. Escape in 8.38 s.
+- **Give → / Take Ahead** stalls at the first ice. Changing only the left well to brine also defeats the first strip.
+- **Give Nearby / Take Ahead** reaches both wells, but does not get Nib out. Aim matters again once the floor melts.
 
 Keep the two readings visible. This layout tests fuel choice. A later room should make Nib swim directly over the thinner shelf.
 
@@ -42,12 +42,12 @@ Keep the two readings visible. This layout tests fuel choice. A later room shoul
 
 The iron below the well starts with 20 heat. The full well starts at ⅞ saturation. Four pitch plugs each need four heat. Nib can hold eight.
 
-**Take Nearby / Give Ahead / Push Nearby / Take Nearby** escapes in 10.95 s. Nib visits (3,2), (3,1), (4,1), (4,2) and (3,2), counting from the top left at zero. By the return, the first two plugs have opened, the well has reached saturation and Nib has eight heat for the last pair.
+**Give Nearby / Take Ahead / Push Nearby / Give Nearby** escapes in 10.95 s. Nib visits (3,2), (3,1), (4,1), (4,2) and (3,2), counting from the top left at zero. By the return, the first two plugs have opened, the well has reached saturation and Nib has room to take eight cold from the last pair.
 
 | Comparison | Result |
 |---|---|
-| Take Nearby / Give Ahead | Nib leaves the well too early and stalls after 13.40 s. |
-| Remove only the last Take | No escape or terminal failure within 180 s. |
+| Give Nearby / Take Ahead | Nib leaves the well too early and stalls after 13.40 s. |
+| Remove only the last Give | No escape or terminal failure within 180 s. |
 | Replace the brine with fresh water | The four-glyph strip still escapes. |
 
 Keep the circuit. Rework the final heat budget before shipping. A player should be able to see why the last plug stays shut. The present result is sensitive to small differences in heat transfer, and a forecast timeout is inconclusive.

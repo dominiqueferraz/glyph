@@ -14,6 +14,7 @@ part 'properties.dart';
 part 'smoke.dart';
 part 'suspension.dart';
 part 'stall.dart';
+part 'spark.dart';
 part 'solution.dart';
 
 enum Property {
@@ -35,7 +36,9 @@ enum Property {
   needsAttachment,
   needsCeiling,
   retainsLiquid,
-  supportsDeposits;
+  supportsDeposits,
+  chargeable,
+  electrical;
 
   static const heatTargets = [flammable, liquid, meltable, hot];
 }
@@ -432,6 +435,31 @@ sealed class GlyphAction {}
 
 enum HeatAction implements GlyphAction { give, take, transfer }
 
+/// Give is a single verb. The form supplies the resource, the property
+/// selects a recipient and the reach limits where Nib can send it.
+/// Only Give and Take involve Nib. Transfer always moves heat between cells.
+enum PipForm {
+  flame,
+  frost,
+  spark;
+
+  String get resource => switch (this) {
+    flame => 'Heat',
+    frost => 'Cold',
+    spark => 'Charge',
+  };
+
+  List<HeatAction> get actions => switch (this) {
+    flame || frost => HeatAction.values,
+    spark => const [HeatAction.give],
+  };
+
+  Property? get implicitGiveTarget => switch (this) {
+    flame || frost => null,
+    spark => Property.chargeable,
+  };
+}
+
 enum PhysicalAction implements GlyphAction {
   push,
   pull,
@@ -468,6 +496,7 @@ class Rule {
        ),
        assert(
          target == Property.flammable ||
+             target == Property.chargeable && action == HeatAction.give ||
              target == Property.liquid ||
              target == Property.meltable ||
              target == Property.hot ||
@@ -630,6 +659,13 @@ class HeatEngine {
 
   final int startingHeat, capacity, exitLeft, exitRight;
   final bool frost;
+  Circuit? get circuit => null;
+  PipForm get form => frost
+      ? PipForm.frost
+      : circuit != null
+      ? PipForm.spark
+      : PipForm.flame;
+  bool get needsHeat => form == PipForm.flame;
   final List<Outlet> outlets;
   final Map<(int, int), double> slip;
   Outlet? escapedThrough;
@@ -736,7 +772,7 @@ class HeatEngine {
   int evaporationHeat = 0;
   int get contactHeat => flows.fold(0, (sum, f) => sum + f.returned);
   final deposits = <(int, int), Deposit>{};
-  int taken = 0;
+  int taken = 0, given = 0;
   final _progress = ProgressMonitor();
   int _restSteps = 0, _quietBeats = 0;
   Body? blockedBy;
@@ -761,13 +797,17 @@ class HeatEngine {
 
   double get speed => math.sqrt(vx * vx + velocity * velocity);
   double get recoveredHeat => recovered / quanta;
+  // Keep one thermal ledger for contact, phase changes and conservation.
+  // Frost's available cold is the headroom in that ledger.
+  int get reserveUnits => frost ? capacity * quanta - remaining : remaining;
+  double get reserve => reserveUnits / quanta;
   double get heat => remaining / quanta;
   double get spentHeat =>
       (startingHeat * quanta +
           recovered +
           contactHeat +
           waterContactHeat +
-          taken -
+          (frost ? given : taken) -
           remaining) /
       quanta;
   int get pulseCost => casts.fold(0, (sum, cast) => sum + cast.amount);
@@ -936,11 +976,15 @@ class HeatEngine {
     yield* rest.where((cell) => _inRange(cell, rule.range));
   }
 
+  // Transfer bypasses the core, so its target always receives heat.
+  bool _cools(Rule rule) =>
+      rule.action == (frost ? HeatAction.give : HeatAction.take);
+
   List<ThermalCell> _matches(Rule rule) {
     final matches = <ThermalCell>[];
     for (final cell in _within(rule)) {
       if (!cell.inPlace || !hasProperty(cell, rule.target)) continue;
-      if (rule.action == HeatAction.take
+      if (_cools(rule)
           ? _availableHeat(rule, cell) <= 0
           : cell.headroom <= 0 || cell is Body && cell.boiled) {
         continue;
@@ -965,7 +1009,7 @@ class HeatEngine {
     // changes to heat, material properties and the route ahead.
     while (_cursor < program.length) {
       final rule = program[_cursor++];
-      if (!frost && remaining == 0) break;
+      if (needsHeat && remaining == 0) break;
       if (rule.action case PhysicalAction action) {
         if (action.beats > 0) {
           waitingRule = rule;
@@ -974,79 +1018,88 @@ class HeatEngine {
           return;
         }
         _act(rule, action);
-        if (rule.reach == Spell.nearby && interactions.containsKey(rule)) {
-          nearbyCentre = (x.floor(), y.floor());
-        }
+      } else if (form == PipForm.spark) {
+        if (rule.action == HeatAction.give) circuit!.give(rule);
+      } else {
+        _castHeat(rule);
         continue;
       }
-      var targets = _matches(rule);
-      if (targets.isEmpty) continue;
-      ThermalCell? source;
-      if (rule.action == HeatAction.transfer) {
-        final pair = _nearestSource(rule, targets);
-        if (pair == null) continue;
-        source = pair.donor;
-        if (pair.aimed case final target?) {
-          targets = [target];
-        } else {
-          targets.remove(source);
-        }
+      if (rule.reach == Spell.nearby && interactions.containsKey(rule)) {
+        nearbyCentre = (x.floor(), y.floor());
       }
-      final budget = switch (rule.action) {
-        HeatAction.give => remaining,
-        HeatAction.take => capacity * quanta - remaining,
-        HeatAction.transfer => source?.heat ?? 0,
-        PhysicalAction() => throw StateError('Expected a heat transfer'),
-      };
-      final pulse = math.min(maxPulse, budget);
-      if (pulse <= 0) {
-        if (frost && rule.action != HeatAction.transfer) coreLimited.add(rule);
-        continue;
-      }
-      // Allocate indivisible quanta in cell order. Leaving one behind
-      // every beat would let a depleted Nib survive on rounding alone.
-      final base = pulse ~/ targets.length;
-      final extra = pulse % targets.length;
-      final transfers = <ThermalCell, int>{};
-      final bodyDeltas = <Body, int>{};
-      for (final (index, cell) in targets.indexed) {
-        final share = base + (index < extra ? 1 : 0);
-        if (share == 0) break;
-        final delta = rule.action == HeatAction.take
-            ? -math.min(share, _availableHeat(rule, cell))
-            : math.min(share, cell.headroom);
-        transfers[cell] = delta;
-        switch (cell) {
-          case Body():
-            bodyDeltas[cell] = delta;
-          case HeatSource():
-            cell.supplied -= delta;
-        }
-      }
-      final cast = GlyphCast(rule, source, transfers);
-      final amount = cast.amount;
-      switch (rule.action) {
-        case PhysicalAction():
-          continue;
-        case HeatAction.give:
-          remaining -= amount;
-        case HeatAction.take:
-          remaining += amount;
-          taken += amount;
-        case HeatAction.transfer:
-          switch (source!) {
-            case Body body:
-              bodyDeltas[body] = -amount;
-            case HeatSource store:
-              store.supplied += amount;
-          }
-      }
-      _applyHeat(bodyDeltas);
-      _mixLava();
-      casts.add(cast);
-      if (rule.reach == Spell.nearby) nearbyCentre = (x.floor(), y.floor());
     }
     _cursor = 0;
+  }
+
+  void _castHeat(Rule rule) {
+    var targets = _matches(rule);
+    if (targets.isEmpty) return;
+    ThermalCell? source;
+    if (rule.action == HeatAction.transfer) {
+      final pair = _nearestSource(rule, targets);
+      if (pair == null) return;
+      source = pair.donor;
+      if (pair.aimed case final target?) {
+        targets = [target];
+      } else {
+        targets.remove(source);
+      }
+    }
+    final budget = switch (rule.action) {
+      HeatAction.give => reserveUnits,
+      HeatAction.take => capacity * quanta - reserveUnits,
+      HeatAction.transfer => source?.heat ?? 0,
+      PhysicalAction() => throw StateError('Expected a heat transfer'),
+    };
+    final pulse = math.min(maxPulse, budget);
+    if (pulse <= 0) {
+      if (frost && rule.action != HeatAction.transfer) coreLimited.add(rule);
+      return;
+    }
+    // Allocate indivisible quanta in cell order. Leaving one behind
+    // every beat would let a depleted Nib survive on rounding alone.
+    final base = pulse ~/ targets.length;
+    final extra = pulse % targets.length;
+    final transfers = <ThermalCell, int>{};
+    final bodyDeltas = <Body, int>{};
+    for (final (index, cell) in targets.indexed) {
+      final share = base + (index < extra ? 1 : 0);
+      if (share == 0) break;
+      final delta = _cools(rule)
+          ? -math.min(share, _availableHeat(rule, cell))
+          : math.min(share, cell.headroom);
+      transfers[cell] = delta;
+      switch (cell) {
+        case Body():
+          bodyDeltas[cell] = delta;
+        case HeatSource():
+          cell.supplied -= delta;
+      }
+    }
+    final cast = GlyphCast(rule, source, transfers);
+    final amount = cast.amount;
+    switch (rule.action) {
+      case PhysicalAction():
+        return;
+      case HeatAction.give || HeatAction.take:
+        remaining += _cools(rule) ? amount : -amount;
+        if (rule.action == HeatAction.give) {
+          given += amount;
+        } else {
+          taken += amount;
+        }
+      case HeatAction.transfer:
+        switch (source!) {
+          case Body body:
+            bodyDeltas[body] = -amount;
+          case HeatSource store:
+            store.supplied += amount;
+        }
+    }
+    _applyHeat(bodyDeltas);
+    _mixLava();
+    casts.add(cast);
+    if (rule.reach == Spell.nearby) nearbyCentre = (x.floor(), y.floor());
   }
 
   /// Check the first unavoidable barrier before starting the clock. This
@@ -1094,12 +1147,14 @@ class HeatEngine {
     // Every future schedule repeats on the cast boundary (24 is a
     // multiple of the burn period). Never retain intermediate poses.
     if (!boundary) return null;
+    if (circuit?.depleted ?? false) return Outcome.stalled;
     if (bodies.any((b) => b.evaporating)) _progress.clear();
     final failure = _progress.observe(
       phase: (_cursor, beatsLeft),
       changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),
+        if (circuit case final spark?) ...[spark.stored, ...spark.pulse],
         if (frost) (_immersedCell, math.min(_immersion, crossingBeats + 2)),
         if (cargo case final held?)
           for (final load in held.loads) ('carried', load.state),
@@ -1246,7 +1301,9 @@ class HeatEngine {
     _moveParcels();
     _moveFluids();
     step++;
-    final gain = frost ? 0 : math.min(_recovery, capacity * quanta - remaining);
+    final gain = needsHeat
+        ? math.min(_recovery, capacity * quanta - remaining)
+        : 0;
     remaining += gain;
     recovered += gain;
     _burnFuel();
@@ -1266,12 +1323,14 @@ class HeatEngine {
       _mixLava();
       _conductSlag();
       _warmCondensate();
+      circuit?.advancePulse();
       _cast();
+      circuit?.release();
       if (frost) _chillWater();
       tickCost = before - remaining;
     }
     _recordFills();
-    if (!frost && remaining == 0) {
+    if (needsHeat && remaining == 0) {
       outcome = Outcome.extinguished;
     } else if (outlets.isEmpty
         ? y + radius <= 0 && clear && _fitsOutlet

@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–100 have 309 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–110 have 319 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -16,9 +16,9 @@ Reveal the goals on the first escape. Use one line per star on the result and go
 
 On a second run, melting both panes with 10 heat left completes the set. Fill every earned star with the same gold, regardless of when the player earned it. **Retry** keeps the program. **Levels** returns to the group page. Show the same stars on the group page and in the upper-right corner of the chamber. Use the same gold for hollow and filled stars throughout the game. Tapping the stars pauses the run and opens the goals and personal bests. Give each an accessible name with its goal and earned state. Draw only one star in rooms 01 and 02.
 
-A star never gates another room. A later failure, edit or less efficient solution never removes one. Credit existing completions with Escape when upgrading. An old completion contains no program, exit or final state from which to reconstruct bonuses. Reset levels clears stars, exit history and records with the rest of progress. Keep fewest glyphs and most heat as separate personal bests across successful runs.
+A star never gates another room. A later failure, edit or less efficient solution never removes one. Credit existing completions with Escape when upgrading. An old completion contains no program, exit or final state from which to reconstruct bonuses. Reset levels clears stars, exit history and records with the rest of progress. Keep fewest glyphs as a separate personal best. Flame rewards most heat left and Frost rewards least cold left. Convert previous Frost records by subtracting the saved heat from eight. The same routes earn the same stars.
 
-On the completion screen, show **New personal best** above the stars when Nib escapes with fewer occupied slots or more heat left than the previous best. Compare rounded heat exactly as shown on the meter. Show each improvement from previous best to new best, such as **Glyphs 2 → 1** or **Heat 16 → 30**. If both improve, show **New personal bests**. A first recorded value or a tie earns no announcement. The goals sheet always shows the current records.
+On the completion screen, show **New personal best** above the stars when Nib escapes with fewer occupied slots, more Flame heat or less Frost cold than the previous best. Compare whole units of the current resource. Show each improvement from previous best to new best, such as **Glyphs 2 → 1** or **Heat 16 → 30**. If both improve, show **New personal bests**. A first recorded value or a tie earns no announcement. The goals sheet always shows the current records.
 
 ## The goals
 
@@ -83,16 +83,16 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 49 The Pendulum | Use at most 6 glyphs | Take at most 8 scoops |
 | 50 Rekindling | Leave the upper resin intact | Burn both resin knots |
 | 51 First Rime | Use at most 2 glyphs | Carry water out |
-| 52 A Cold Spark | Keep 8 heat | Leave the inner shelf intact |
+| 52 A Cold Spark | Use up all cold | Leave the inner shelf intact |
 | 53 The Two Wells | Use at most 4 glyphs | Freeze exactly half of each well |
 | 54 A Foothold | Burn through the beam | Keep the beam intact |
 | 55 The Last Degree | Use at most 4 glyphs | Escape without pushing |
 | 56 Let It Sink | Use at most 2 glyphs | Move the granite past the middle |
 | 57 Trading Places | Take the upper exit | Take the right exit |
 | 58 The Short Pool | Freeze the starting square solid | Leave liquid in the starting square |
-| 59 Borrowed Fire | Keep 8 heat | Escape without Take |
+| 59 Borrowed Fire | Use up all cold | Escape without Give |
 | 60 Breakwater | Take the right exit | Take the lower exit |
-| 61 Buoyancy | Keep 8 heat | Freeze above the start |
+| 61 Buoyancy | Use up all cold | Freeze above the start |
 | 62 Ballast | Circle four squares | Escape without pushing |
 | 63 A Competing Supply | Keep the rush attached | Free the rush |
 | 64 Cross Current | Take the lower exit | Take the right exit |
@@ -110,22 +110,22 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 76 White Mortar | Keep half the upper brine | Carry a full load out |
 | 77 Brine Lock | Freeze the upper left square | Freeze the upper right square |
 | 78 Salt Marsh | Refreeze the salt passage | Carry a full load out |
-| 79 Double Wash | Freeze ¾ of the right brine | Keep 8 heat |
+| 79 Double Wash | Freeze ¾ of the right brine | Use up all cold |
 | 80 Mother Liquor | Take the left exit | Take the right exit |
 | 81 First Drops | Use at most 2 glyphs | Carry a full load out |
-| 82 Rain Shadow | Keep 8 heat | Keep the shortcut over 90% liquid |
+| 82 Rain Shadow | Use up all cold | Keep the shortcut over 90% liquid |
 | 83 High Water | Take the upper exit | Take the right exit |
-| 84 The Catch Basin | Keep 8 heat | Freeze half a square under the stone |
+| 84 The Catch Basin | Use up all cold | Freeze half a square under the stone |
 | 85 Twin Falls | Keep the upper stone full | Drain half the upper stone |
 | 86 Thin Neck | Leave the brine liquid | Freeze ¾ of the lower bend |
 | 87 Ice Raft | Keep the hanging ice intact | Free the bottom block |
 | 88 The Calving | Take the lower exit | Take the right exit |
 | 89 Cold Storage | Freeze the brine solid | Drain the stone |
 | 90 The Icefall | Take the left exit | Take the right exit |
-| 91 Banked Fire | Keep 8 heat | Freeze the square above Nib |
+| 91 Banked Fire | Use up all cold | Freeze the square above Nib |
 | 92 The Long Burn | Take the left exit | Take the right exit |
 | 93 Fire Tongue | Burn the charcoal | Spare the charcoal |
-| 94 The Flue | Keep 8 heat | Carry a full load out |
+| 94 The Flue | Use up all cold | Carry a full load out |
 | 95 Hot Coals | Burn the charcoal | Spare the charcoal |
 | 96 The Kiln Mouth | Use at most 3 glyphs | Carry a full load out |
 | 97 Cinder Lake | Take the lower exit | Take the right exit |
@@ -133,7 +133,9 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 99 The Undertide | Take the lower exit | Visit the mark, exit right |
 | 100 The Last Crossing | Spare both fuels | Transfer heat to resin |
 
-**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. In 70, leave by the upper exit. In 80 and 90, leave by the lower exit. In 99, circle four cells at the upper joint. In 100, swim through the original charcoal square, then escape with eight heat and a full load. Like the other stars, Mastery can be earned on any successful run.
+**101–110 · The Copper Orchard.** The [ten Spark rooms](04g-campaign.md#the-copper-orchard-trial) each award one Escape star. Keep the fewest occupied slots. Omit the heat record because Spark carries charge.
+
+**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. In 70, leave by the upper exit. In 80 and 90, leave by the lower exit. In 99, circle four cells at the upper joint. In 100, swim through the original charcoal square, then escape with no cold left and a full load. Like the other stars, Mastery can be earned on any successful run.
 
 | Room | ★ Variation |
 |---|---|
@@ -150,8 +152,8 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 - **When.** Read the board on the first step that reports escape, before the exit animation advances the room. Commit the earned stars and any partial exit sets together. A stalled, looping or extinguished attempt contributes nothing.
 - **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer for Ingenuity. For Variation the program must contain no Transfer.
-- **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41, 46 and 49, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed. In 100, Discovery requires a Transfer that sends positive heat to the resin. Give alone can light it without earning the star.
-- **Heat.** All numeric goals are minimums. Round Nib's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. In 11 the well must hold its full 30 heat.
+- **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41, 46 and 49, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed. In 100, Discovery requires a Transfer that sends positive heat to the resin. Take alone can light it without earning the star.
+- **Heat.** Heat goals are minimums. For a Frost goal that asks for all cold to be used, round remaining cold to the nearest whole unit. Round Nib's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. In 11 the well must hold its full 30 heat.
 - **Circuit.** In Ballast, The Salt Wheel and The Undertide, enter four distinct squares in succession across shared edges and re-enter the first. In The Undertide the circuit must include the upper mortar square. Its separate Discovery goal requires entering the marked cell above the lower exit before escaping to the right. Crossing a boundary between casts counts. Reversing along a corridor cannot earn this goal.
 - **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand or water. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
@@ -160,7 +162,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **216 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay **221 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
 
 The six variation routes and the Mastery routes in 70, 80, 90, 99 and 100 run first with no prior record. In these eleven rooms the other reference solutions earn their bonuses and miss the fourth star. In 92 rooms two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The two Flame finale rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
 

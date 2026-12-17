@@ -39,6 +39,32 @@ class _Store extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
+  testWidgets('Frost compares existing heat records as cold remaining', (
+    tester,
+  ) async {
+    const record = StarRecord(mostHeat: 6);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PersonalBests(record, coldCapacity: Level.coldCapacity),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Least cold left')).value,
+      '2',
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PersonalBests(
+          StarRecord(mostHeat: 8),
+          previous: record,
+          coldCapacity: Level.coldCapacity,
+        ),
+      ),
+    );
+    expect(find.text('Cold 2 → 0'), findsOneWidget);
+    expect(find.textContaining('Heat'), findsNothing);
+  });
+
   test('failure timing survives reload and level reset', () async {
     final store = _Store();
     var settings = await GameSettings.load(store: store);
@@ -127,7 +153,7 @@ void main() {
       }
     }
   });
-  testWidgets('meter and star pills share the same margins in both chapters', (
+  testWidgets('all forms align the reserve symbol, count and star pill', (
     tester,
   ) async {
     screen(tester, const Size(390, 844));
@@ -136,6 +162,8 @@ void main() {
       Level.tap,
       Level.firstRime,
       Level.lastCrossing,
+      Level.openCircuit,
+      Level.breakBeforeMake,
     ]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -162,9 +190,28 @@ void main() {
         tester.getRect(find.byTooltip('Star goals')),
         controls.stars.shift(board.topLeft),
       );
-      final heat = tester.getRect(find.bySemanticsLabel(RegExp('^Heat ·')));
+      final (resource, symbol, count) = level.spark
+          ? ('Charge', Icons.bolt_rounded, level.startingHeat)
+          : level.frost
+          ? ('Cold', Icons.ac_unit_rounded, 8)
+          : ('Heat', Icons.local_fire_department_rounded, level.startingHeat);
+      final reserve = find.bySemanticsLabel('$resource · $count');
+      final bounds = tester.getRect(reserve);
+      final icon = tester.getRect(
+        find.descendant(of: reserve, matching: find.byIcon(symbol)),
+      );
+      final number = tester.getCenter(
+        find.descendant(of: reserve, matching: find.text('$count')),
+      );
+      expect(icon.size, const Size.square(19));
+      expect(icon.left, bounds.left + 10);
+      expect(icon.center.dy, meters.center.dy + .5);
+      expect(number, Offset((icon.right + bounds.right) / 2, meters.center.dy));
       final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
-      expect(heat.expandToInclude(cargo), controls.meters.shift(board.topLeft));
+      expect(
+        bounds.expandToInclude(cargo),
+        controls.meters.shift(board.topLeft),
+      );
     }
   });
 

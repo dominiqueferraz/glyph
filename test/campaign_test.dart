@@ -14,6 +14,7 @@ import 'thaw_test.dart' as thaw;
 import 'frost_test.dart' as frost;
 import 'kilns_test.dart' as kilns;
 import 'wickworks_test.dart' as wick;
+import 'star_programs.dart' show sparkRoutes;
 import 'widget_test.dart' show screen;
 
 // Replay the same solutions as the engine tests through the room's release
@@ -51,6 +52,7 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.motherLiquor) deep.marks(salt.lower),
       if (entry.key == Level.undertow) deep.marks(tide.upper),
     ],
+  for (final entry in sparkRoutes.entries) entry.key: [deep.marks(entry.value)],
 };
 
 void main() {
@@ -84,7 +86,7 @@ void main() {
         expect(a.outcome, Outcome.escaped, reason: reason);
         expect(
           a.remaining,
-          level.frost ? greaterThanOrEqualTo(0) : greaterThan(0),
+          !a.needsHeat ? greaterThanOrEqualTo(0) : greaterThan(0),
           reason: reason,
         );
         expect(settings.isComplete(level), isTrue, reason: reason);

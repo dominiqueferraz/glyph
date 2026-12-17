@@ -18,7 +18,7 @@ The quantities below are proposed game units for the first trials. They preserve
 | Cargo limit | 0.5 mass unit | Partial loads are possible. Full cargo stops further pickup. |
 | Flame capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
 | Flame recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
-| Frost capacity | 8 heat, starting at 0 | No passive recovery. A full core stops Take. Contact cooling continues and releases excess heat to the surroundings. |
+| Frost capacity | 8 cold, starting full | No passive recovery. A full core stops Take. An empty core stops Give. Contact cooling continues and releases excess heat to the surroundings. |
 | Propulsion limit | 2.25 force units | Empty Nib can change velocity by up to 2.25 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
@@ -27,7 +27,7 @@ The quantities below are proposed game units for the first trials. They preserve
 
 For Flame Nib, core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Nib's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Nib. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
 
-Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends a Flame attempt before the next step can restore heat. Frost starts at zero and holds eight. Neither limit ends the run. Lingering in water exchanges heat with that square and can trap Nib. There is no automatic drain in still air. A repeated physical state and schedule can end a run. Ice catching Frost Nib also ends a run. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Nib. Record losses separately from intentional transfers. Giving away the last unit is possible.
+Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends a Flame attempt before the next step can restore heat. Frost starts with eight cold and zero stored heat. Neither limit ends the run. Lingering in water exchanges heat with that square and can trap Nib. There is no automatic drain in still air. A repeated physical state and schedule can end a run. Ice catching Frost Nib also ends a run. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Nib. Record losses separately from intentional transfers. Giving away the last unit is possible.
 
 ## Motion and cargo
 

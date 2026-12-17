@@ -2,16 +2,18 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign proposal · 100 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–100 are playable. Later rooms, powers and environmental effects are proposals.
+**Campaign proposal · 110 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–110 are playable, including the first ten Spark circuits. Rooms 111–250 remain proposals.
 
 ## One player, five questions
 
 Nib still seeks an exit. The player still programs a repeating strip. A reach selects a place, a property selects a valid target, and a missed action skips. A change of form should let the player see a new use for something they already understand.
 
+**Give** sends heat as Flame, cold as Frost and charge as Spark. Take recovers the current resource where available. The property determines the eligible cell. Transfer moves heat directly between two cells. See the [glyph rules](02-glyphs.md#what-give-sends).
+
 | Rooms | Nib | What the player decides | A familiar object seen differently |
 |---|---|---|---|
 | 01–50 | Flame | Where can I afford to spend heat? | Melt the ice under a load so it falls. |
-| 51–100 | Frost | Where will I put the heat I remove? | Freeze a pool to catch that same load. |
+| 51–100 | Frost | Where can I take back the cold I give? | Freeze a pool to catch that same load. |
 | 101–150 | Spark | Which contacts should be joined when the pulse arrives? | A falling load can complete a circuit and then break it. |
 | 151–200 | Gale | What else will travel in the current I make? | Keep the load aloft while a second object passes beneath. |
 | 201–250 | Lodestone | What else will move if I pull this piece? | Move an iron load on the far side of a divider while keeping another in place. |
@@ -30,9 +32,9 @@ The first four rooms establish the strip. The Thaw (05–14) changes materials, 
 
 ## Frost · 51–100
 
-**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Draw heat from above, then follow the channel or melt through its wall. Ice, wreckage and lava shape the first ten rooms. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
+**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Give cold to water above Nib, then follow the channel or melt through its wall. Ice, wreckage and lava shape the first ten rooms. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
 
-Frost starts at zero. The snowflake shows two four-heat segments. Frost receives heat from freezing and gives it away to open a route. A full reserve prevents another Take. Contact continues cooling the water and excess heat leaves the room. Flame retains its existing recovery and cannot swim.
+Frost starts with eight cold. The number beside the snowflake falls by four on a full Give. Give cold to water to freeze it. Take cold from ice to thaw a passage. At zero, Give skips but Nib can keep swimming. Contact cooling continues and excess heat leaves the room. Flame retains its existing recovery and cannot swim.
 
 | Rooms | Place | Central challenge |
 |---|---|---|
@@ -40,7 +42,7 @@ Frost starts at zero. The snowflake shows two four-heat segments. Frost receives
 | 61–70 | [The Tide Caves](04h-tide-caves.md) | A sponge becomes Heavy while it still floats. Cross above it on a second pass, free a folded rush or choose among three exits in Undertow. |
 | 71–80 | [The Saltworks](04i-saltworks.md) | Watch fresh water mix with brine. Circle through a dissolved joint, wash out a salt joint with meltwater and reach three exits in Mother Liquor. |
 | 81–90 | [The Hanging Glacier](04g-frost-finale.md#the-hanging-glacier) | Scoop from a dripstone or freeze the water below. Cut the middle of a hanging glacier to release the block underneath. Find three exits in The Icefall. |
-| 91–100 | [The Thermal Divide](04g-frost-finale.md#the-thermal-divide) | **Glacier × Kilns.** Choose charcoal or resin and decide where to spend the heat from freezing. |
+| 91–100 | [The Thermal Divide](04g-frost-finale.md#the-thermal-divide) | **Glacier × Kilns.** Choose charcoal or resin and decide where to take cold back after freezing the water. |
 
 The earlier Flame study of sponge and black sand used retired room numbers. All ten Tide Caves rooms have [simulation replays](../test/tide_caves_test.dart). Keep targets property-based. Give occasional decoys a shared property and a different response, such as loose and fixed Heavy objects. Bring Nib back around a loop when a changing room gives the next pass a different outcome. Try a finite tidal inlet only after player-driven water movement has been explored.
 
@@ -48,7 +50,7 @@ The earlier Flame study of sponge and black sand used retired room numbers. All 
 
 [The Undertide and The Last Crossing](04g-frost-finale.md#two-part-finale) each have eight slots and four stars. The Undertide brings buoyancy, dissolving supports and freezing together. Compare a dive through the lower seal with a return trip from that same seal. For Mastery, circle back through the joint at the far end of the brine channel.
 
-The Last Crossing brings Flame’s two fuels into a flooded maze. Cut through the left ice without lighting either fuel, transfer heat into the resin on the far side, or swim through the charcoal gate and leave with both heat and cargo full.
+The Last Crossing brings Flame’s two fuels into a flooded maze. Cut through the left ice without lighting either fuel, transfer heat into the resin on the far side, or swim through the charcoal gate and leave with a full load and no cold left.
 
 ## Spark · 101–150
 
@@ -58,11 +60,38 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 
 | Rooms | Place | Central challenge |
 |---|---|---|
-| 101–110 | The Copper Orchard | Complete a broken branch with a loose contact. Then break the easy branch so the next pulse reaches the far fruit. |
+| 101–110 | The Copper Orchard | Complete a broken branch with a loose contact. Then break the easy branch so the next pulse reaches the far coil. |
 | 111–120 | The Thunder Reeds | Bending reeds touch briefly in a visible gust. Store a pulse for the next contact or spend it now to hold a nearer opening. |
 | 121–130 | The Glass Desert | Insulating crust cuts through buried copper. Shift a conductor onto a narrow exposed seam without joining the neighbouring drain. |
 | 131–140 | The Electric Reef | Wet paths conduct across a reef. Drain one sponge to isolate a branch while leaving enough water to carry charge to the other side. |
 | 141–150 | The Drowned Exchange | **Reef × Saltworks.** A falling waterline splits one circuit into two. In 150 charge the far store before the split and use the near store afterwards. |
+
+### The Copper Orchard trial
+
+**101–110 are playable prototypes in the level book.** They use the regular Draw and Assemble editor, physics, repeating strip, playback, inspector and completion screen. Each has an Escape star and a fewest-glyphs record. Each two-shutter room gives Nib one spare charge. Rooms 101, 104 and 107 have one shutter and rely on the capacitor alone. Unmarked Push and Pull in Spark target Loose. Add the existing Heavy sign to include walls. The jumper occupies one square and is too heavy to carry.
+
+- **Spark Nib.** A gold lightning crest distinguishes Spark in the chamber and on the result screen. A gold bolt marks the charge count. Two small sparks disappear when Nib gives away the spare charge.
+- **Walls.** One weathered steel sheet surrounds the passages. Steel is Heavy and conducts on all four edges. Striped mica is Heavy and insulates. Hold a steel cell for its properties and connected cell count. With the inspector enabled, select it to highlight the whole connected group. See the [wall experiments](04j-spark-trials.md).
+- **Contact.** Fixed copper runs along the walls. A jumper connects the panels above and below its centre through its exposed pads. Its sides are insulated. Only shared edges conduct. The gold line shows the shortest complete path to a coil. Equal paths prefer up, right, down, then left.
+- **Charge.** A capacitor starts full and holds one pulse. Give targets Chargeable. The wave alone names the action. Add a reach, such as the Nearby ring, to refill an empty capacitor in range. When no pulse is travelling, the capacitor releases its charge as soon as it has a complete path. It can hold a second charge while the first travels.
+- **Timing.** Every 0.2 seconds the pulse attempts the next edge of its original path. Losing either end of that edge consumes the pulse. Disconnecting behind it is safe. Arrival lifts the shutter on the same row for the rest of that attempt. An open coil still draws charge. The strip acts after the crossing and before the next launch.
+
+| Room | What to compare | One escape |
+|---|---|---|
+| 101 · Open Circuit | The capacitor waits until the moving jumper closes the gap. | Push → |
+| 102 · The Short Branch | Give alone feeds the lower coil twice. Moving the jumper too soon interrupts the first pulse. | Wait 3, Push →, Wait 3, Give Nearby |
+| 103 · Passing Contact | Steel side weights mark the heavier jumper. The second pulse must cross while the jumper slides past the far pad. | Wait 3, Push →, Push →, Wait 3, Give Nearby |
+| 104 · The Steel Return | Both jumpers move. Which one connects the floor to the wall with the coil? | Push ←, Wait 3 |
+| 105 · Break Before Make | Free the first shutter, break its connection and use the steel return for the second charge. | Push →, Wait 3, Push ←, Wait 3, Give Nearby |
+| 106 · Draw In | Pull the jumper into Nib’s old square as Nib moves left. The strip repeats before the next pulse leaves. | Wait 1, Pull →, Give ↓ |
+| 107 · In Series | Both gaps must close to carry one pulse across the floor. | Push ←, Push →, Wait 3 |
+| 108 · Right of Way | Start along the longer branch before the nearer coil comes into contact. | Push ←, Wait 3, Push →, Give Nearby |
+| 109 · Follow Through | Follow the jumper until the capacitor comes within reach. Stack the two contacts to complete the second path. | Push →, Wait 3, Give ↘ |
+| 110 · The Relay | Hold the left pad for both pulses. The first takes the steel return. The second crosses both jumpers. | Push ←, Push →, Wait 3, Wait 2, Push →, Give ↖ |
+
+The [replays](../test/spark_test.dart) also check a staggered double push in 103. Compare Wait 2 → Push → Wait 1 → Push → Wait 3 → Give with a first wait of three. The latter loses contact. The initial search in 102 and 103 used only Push Right, Give Nearby and the three Wait lengths. Five choices per slot give 5 + 25 + 125 + 625 = 780 strips per room. Six escape in 102 and nine in 103. Within that set both need at least four slots and no winning strip is shared. These are different programs, including different timings of the same manoeuvre. In 103, Push → Push → Give → Wait 2 skips Give while the capacitor is full and succeeds on a later pass.
+
+Each room uses one or two moving conductors and one capacitor. The experiment leaves electrical Take, Transfer and heat from electricity for later review.
 
 ## Gale · 151–200
 

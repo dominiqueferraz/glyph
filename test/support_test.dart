@@ -102,11 +102,13 @@ void main() {
         }
       }
     });
-    test('${level.title} has one rock mass and supported starting cells', () {
+    final wall = level.spark ? 'separate steel panels' : 'one rock mass';
+    test('${level.title} has $wall and supported starting cells', () {
       final run = Attempt(level);
       final grid = level.grid;
       final cave = Cavern.forLevel(level);
-      expect(cave.rock.computeMetrics().length, 1);
+      final outlines = level.spark ? '#'.allMatches(grid.join()).length : 1;
+      expect(cave.rock.computeMetrics().length, outlines);
       expect(run.spillRisks, isEmpty);
       for (final entry in run.banks.entries) {
         final (x, y) = entry.key;
@@ -160,6 +162,17 @@ void main() {
           if ('<>v^↑←→↓'.contains(cell)) {
             final p = level.outlets.singleWhere((p) => p.x == x && p.y == y);
             expect(cave.rock.contains(cave.openings[p]!), isFalse);
+            continue;
+          }
+          if (level.spark) {
+            final fixed = '#MCKO'.contains(cell);
+            expect(run.walls[y][x], fixed);
+            expect(run.hasProperty((x, y), Property.heavy), fixed);
+            expect(
+              run.hasProperty((x, y), Property.electrical),
+              '#CKO'.contains(cell),
+            );
+            if (cell == 'J') expect(run.walls[y + 1][x], isTrue);
             continue;
           }
           if ('.#P'.contains(cell)) continue;

@@ -10,6 +10,7 @@ import 'shaft.dart'
 
 part 'etched_stone.dart';
 part 'coast.dart';
+part 'spark_metal.dart';
 part 'specimen.dart';
 
 const displayFont = 'Alegreya';
@@ -153,10 +154,35 @@ class Cavern {
     : this(
         level.grid,
         level.seed,
+        metal: level.spark,
         stoneSeed: 17 * 3719 + (level.index + 1) * 149,
       );
 
-  Cavern(this.grid, this.seed, {int? stoneSeed}) {
+  Cavern(this.grid, this.seed, {int? stoneSeed, bool metal = false}) {
+    if (metal) {
+      _stoneSeed = stoneSeed ?? seed;
+      final exit = grid.first.indexOf('.');
+      sunlight = Offset(
+        470 + 144 * (exit + .5 - grid.first.length / 2),
+        sunlightY,
+      );
+      _lights[exit] = sunlight;
+      for (final (y, row) in grid.indexed) {
+        for (var x = 0; x < row.length; x++) {
+          if (row[x] == '#') {
+            rock.addRect(
+              Rect.fromLTWH(
+                470 + 144 * (x - row.length / 2),
+                gridTop + 144 * y,
+                144,
+                144,
+              ),
+            );
+          }
+        }
+      }
+      return;
+    }
     final banks = containerWalls(grid);
     // Rooms share paper textures. Mix in the layout so they can have
     // different silhouettes, even when their entrance spans match.

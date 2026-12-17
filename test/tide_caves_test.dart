@@ -90,7 +90,7 @@ void main() {
       timeout: const Timeout(Duration(minutes: 2)),
     );
   }
-  test('70 · changing the direction of Take opens opposite shafts', () {
+  test('70 · changing the direction of Give opens opposite shafts', () {
     final level = Level.undertow;
     final down = replay(level, routes[level]!.$1, Outcome.escaped);
     final up = replay(level, upper, Outcome.escaped);
@@ -137,7 +137,7 @@ void main() {
   });
 
   test('61 · Nearby shares the pulse between ice faces', () {
-    final a = cave(buoyancy, 'Kl Mx');
+    final a = cave(buoyancy, 'GLl AMx');
     advance(a, 1);
     final split = a.casts.last.transfers;
     expect(split.length, greaterThan(1));
@@ -146,13 +146,13 @@ void main() {
   });
 
   test('62 · Nib circles back as the sponge clears the upper passage', () {
-    const loop = 'Kd M PHx LHe';
+    const loop = 'GLd AM PHx LHe';
     final a = replay(ballast, loop, Outcome.escaped);
     expect(sponge(a).top, 2);
-    final direct = replay(ballast, 'Kd M LHe', Outcome.escaped);
+    final direct = replay(ballast, 'GLd AM LHe', Outcome.escaped);
     expect(direct.step, lessThan(a.step));
-    replay(ballast, 'Kd M', Outcome.stalled);
-    replay(ballast, 'Kd M PHx LHr', Outcome.stalled);
+    replay(ballast, 'GLd AM', Outcome.stalled);
+    replay(ballast, 'GLd AM PHx LHr', Outcome.stalled);
 
     // Follow the cell boundaries, including turns between casts. A return
     // to the same cell is productive only if the obstruction has changed.
@@ -181,7 +181,7 @@ void main() {
   });
 
   test('62 · the same Heavy push switches from sponge to anchored ice', () {
-    final a = cave(ballast, 'Kd M PHx LHe');
+    final a = cave(ballast, 'GLd AM PHx LHe');
     final push = a.program[2];
     advance(a, 1);
     expect(a.interactions[push], (4.5, 1.5));

@@ -40,6 +40,7 @@ FailureForecast? _simulate((Level, List<Composition>, Duration?) input) {
     if (run.step % HeatEngine.beat == 0 &&
         (run.casts.isNotEmpty ||
             run.interactions.isNotEmpty ||
+            (run.circuit?.pulse.isNotEmpty ?? false) ||
             run.waitingRule != null)) {
       lastCastStep = run.step;
     }

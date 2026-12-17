@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp, ThemeData;
 
 import '../test/deepworks_test.dart' show marks;
 import '../test/glacier_routes.dart';
+import 'playback.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +40,7 @@ void main() {
         for (var i = 0; i < (glacier ? 2 : 3); i++) {
           await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
           await tap(find.text('Assemble'));
-          await tap(find.text(i == 0 ? 'Take' : 'Give'));
+          await tap(find.text(i == 0 ? 'Give' : 'Take'));
           await tap(
             find.text(
               i == 0
@@ -93,7 +94,7 @@ void main() {
           i < 120 && run.step < 3 * HeatEngine.hz && run.outcome == null;
           i++
         ) {
-          await tester.pump(const Duration(milliseconds: 40));
+          await pumpPlayback(tester, run, 40);
         }
         await tester.tap(find.byTooltip('Pause'));
         await tester.pumpAndSettle();
@@ -103,10 +104,7 @@ void main() {
         await tester.tap(find.byTooltip('Resume'));
       }
       for (var i = 0; i < 650 && run.outcome == null; i++) {
-        await tester.pump(const Duration(milliseconds: 60));
-        if (find.byTooltip('Resume').evaluate().isNotEmpty) {
-          await tester.tap(find.byTooltip('Resume'));
-        }
+        await pumpPlayback(tester, run, 60);
       }
       expect(run.outcome, Outcome.escaped);
       if (level == Level.afterglow || level == Level.lastCrossing) {

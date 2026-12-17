@@ -527,71 +527,71 @@ void main() {
   });
   pair(
     Level.firstRime,
-    'Ku M',
-    'Ku Mr Cx',
+    'GLu AM',
+    'GLu AMr Cx',
     (e) => e.slots == 2,
     (e) => e.run.cargo != null,
   );
   pair(
     Level.coldSpark,
-    'Kd Mu',
-    'Kr M',
+    'GLd AMu',
+    'GLr AM',
     (e) => e.heat == 8,
     (e) => e.at(4, 3).solid && !e.at(4, 3).frozenBed,
   );
   pair(
     Level.twoWells,
-    'Kz Kc Mu Mu',
-    'Kz Kc Mu Mu 3 3',
+    'GLz GLc AMu AMu',
+    'GLz GLc AMu AMu 3 3',
     (e) => e.slots == 4,
     (e) => e.at(3, 5).iceDepth == .5 && e.at(5, 5).iceDepth == .5,
   );
   pair(
     Level.foothold,
-    'Ku Kl Br Br Mr PHl',
-    'Kl M',
+    'GLu GLl AFr AFr AMr PHl',
+    'GLl AM',
     (e) => !e.at(4, 5).solid,
     (e) => e.spared(e.at(4, 5)),
   );
   pair(
     Level.fourthBeat,
-    'THMx Kx Mr Pl',
-    'THMx THMx 3 Kx Kx Mr Mr',
+    'THMx GLx AMr Pl',
+    'THMx THMx 3 GLx GLx AMr AMr',
     (e) => e.slots <= 4,
     (e) => e.pushes == 0,
   );
   pair(
     Level.letItSink,
-    'Kx Mr',
-    'Kl Pr Mr Mr 2',
+    'GLx AMr',
+    'GLl Pr AMr AMr 2',
     (e) => e.slots == 2,
     (e) => e.only(Appearance.granite).column >= 5,
   );
   pair(
     Level.tradingPlaces,
-    'Kr M',
-    'Ku M',
+    'GLr AM',
+    'GLu AM',
     (e) => e.exit == up,
     (e) => e.exit == right,
   );
   pair(
     Level.shortPool,
-    'Kl Kl Kx Mr Mr',
-    'Kl Mr',
+    'GLl GLl GLx AMr AMr',
+    'GLl AMr',
     (e) => e.at(3, 9).iceDepth == 1,
     (e) => e.at(3, 9).liquidDepth > 0,
   );
   pair(
     Level.borrowedFire,
-    'Kl M',
+    'GLl AM',
     'THM',
     (e) => e.heat == 8,
-    (e) => e.run.taken == 0,
+    (e) => e.run.given == 0,
   );
   pair(
     Level.breakwater,
-    'Kl Kx Mr Mu',
-    'Ku M',
+    'GLl GLx AMr AMu',
+    'GLu AM',
     (e) => e.exit == right,
     (e) => e.exit == down,
   );
@@ -751,6 +751,11 @@ void main() {
         e.spared(e.only(Appearance.resin)),
     (e) => e.transferredToResin,
   );
+  for (final route in sparkRoutes.entries) {
+    room(route.key, (play) {
+      play(route.value);
+    });
+  }
   test('the middle pane needs both a water transfer and a completed melt', () {
     for (final code in ['Tx M B', 'Tx TWM M Bx']) {
       final e = _Escape(Level.threeChimneys, code);
@@ -774,6 +779,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 309);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 319);
   });
 }

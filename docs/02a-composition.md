@@ -4,7 +4,9 @@
 
 ## The design bet
 
-Give and Take use three signs. Transfer adds a fourth sign for the source. Keep the same strokes visible when a spell is edited, previewed or running. A player who recognises a glyph should be able to reuse it, change one part and predict the difference.
+Flame and Frost use three signs for Give and Take. Transfer adds a fourth sign for the source. Keep the same strokes visible when a spell is edited, previewed or running. A player who recognises a glyph should be able to reuse it, change one part and predict the difference.
+
+In [The Copper Orchard](04j-spark-trials.md), draw the same vertical Give wave and a reach. A circle around the wave gives charge nearby. Assemble also goes from Give straight to Reach. Both methods supply Chargeable automatically. Adding a heat property makes the mark unreadable in Spark. A wave and reach without a property remain incomplete in Flame and Frost.
 
 ### Drawing in each room
 
@@ -37,7 +39,7 @@ This study starts with a vertical wave, a droplet around it and a circle enclosi
 
 | Layer | Existing idea | Proposed extension |
 |---|---|---|
-| Inner stroke | A vertical wave gives, a valley takes, a horizontal wave transfers | The mark describes the change at the selected object. A wave adds heat to it. A valley takes heat from it. The direction of the hand drawing the stroke does not matter. |
+| Inner stroke | A vertical wave gives, a valley takes, a horizontal wave transfers | The wave sends Nib’s resource out. The valley brings it back. Flame uses heat, Frost uses cold and Spark gives charge. The direction of the hand drawing the stroke does not matter. |
 | Middle outline | Drop for liquid, diamond for meltable, three lobes for gas | The outline chooses a family. A simple open oval can mean any physical body when a property alone is sufficient. |
 | Outer boundary | Full ring for nearby, upper arch for ahead, lower bow for behind | Ahead follows Nib's intended route, including when it turns downward. Prototype contact with a pair of short inward-facing brackets. Leave behind out of the first rooms. |
 | Small additions | None needed for the simplest mark | A short property sign qualifies the middle outline. A single ring shares the pulse. Keep additions separable in the editor. |

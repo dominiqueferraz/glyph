@@ -20,7 +20,7 @@ void main() {
     );
     expect(find.text('All levels'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.byType(Card), findsNWidgets(10));
+    expect(find.byType(Card), findsNWidgets(11));
     expect(find.byType(ListTile), findsNothing);
     final cards = find.byType(Card);
     for (final i in [0, 2]) {
@@ -34,7 +34,8 @@ void main() {
       tester.getBottomLeft(cards.first).dy,
       lessThan(tester.getTopLeft(cards.at(2)).dy),
     );
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(10));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(11));
+    expect(find.text('0 / 10'), findsOneWidget);
     expect(find.text('0 / 8'), findsOneWidget);
     expect(find.text('0 / 32'), findsNWidgets(2));
     expect(find.text('0 / 44'), findsOneWidget);
@@ -53,6 +54,7 @@ void main() {
       ('The Saltworks', Level.saltLine, Level.motherLiquor),
       ('The Hanging Glacier', Level.firstDrops, Level.icefall),
       ('The Thermal Divide', Level.bankedFire, Level.lastCrossing),
+      ('The Copper Orchard', Level.openCircuit, Level.theRelay),
     ]) {
       await tester.ensureVisible(find.text(heading));
       await tester.pumpAndSettle();
@@ -134,7 +136,7 @@ void main() {
     );
     expect(find.text('8 / 8'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(9));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(10));
     await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
     expect(find.text('8 / 8'), findsOneWidget);
@@ -198,7 +200,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 8'), findsOneWidget);
       expect(find.bySemanticsLabel('Tutorials, 3 of 8 stars'), findsOneWidget);
-      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(10));
+      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(11));
       void checkStars() {
         final stars = tester.widgetList<Icon>(
           find.byWidgetPredicate(

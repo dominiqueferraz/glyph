@@ -31,6 +31,11 @@ extension Reading on Composition {
       }
       return reach == Spell.empty ? null : reach;
     }
+    if (action == HeatAction.give &&
+        target == Property.chargeable &&
+        source == null) {
+      return reach;
+    }
     if (action == null || !Property.heatTargets.contains(target)) return null;
     if (action == HeatAction.transfer) {
       if (!Property.heatTargets.contains(source)) return null;
@@ -85,7 +90,10 @@ extension GlyphProperty on Property {
 
 /// Read the roles in any order, with material signs sorted left to right. An unknown or
 /// conflicting symbol invalidates the whole mark, never just that symbol.
-Composition? parseGlyph(Iterable<GlyphStroke?> symbols) {
+Composition? parseGlyph(
+  Iterable<GlyphStroke?> symbols, {
+  PipForm form = PipForm.flame,
+}) {
   GlyphAction? action;
   Property? source, target;
   Spell? reach;
@@ -138,6 +146,12 @@ Composition? parseGlyph(Iterable<GlyphStroke?> symbols) {
     }
   }
   if (action == null) return null;
+  // An empty capacitor is the only recipient of Give in a circuit.
+  if (action is HeatAction && !form.actions.contains(action)) return null;
+  if (action == HeatAction.give && form.implicitGiveTarget != null) {
+    if (target != null) return null;
+    target = form.implicitGiveTarget;
+  }
   final Composition result = (
     action: action,
     source: source,
@@ -185,16 +199,24 @@ class Inscription {
   const Inscription.assembled(Composition composition)
     : parts = composition,
       ink = null;
-  factory Inscription.drawn(List<List<Offset>> lines) =>
-      Inscription.fromStrokes(lines.map(InkStroke.new).toList());
+  factory Inscription.drawn(
+    List<List<Offset>> lines, {
+    PipForm form = PipForm.flame,
+  }) => Inscription.fromStrokes(lines.map(InkStroke.new).toList(), form: form);
 
-  factory Inscription.fromStrokes(InkLines lines) {
+  factory Inscription.fromStrokes(
+    InkLines lines, {
+    PipForm form = PipForm.flame,
+  }) {
     if (lines.isEmpty) return const Inscription.empty();
     final ink = InkLines.unmodifiable(lines);
     // Preserve original ink order for undo and rendering. Only Transfer
     // assigns roles by position, independent of which stroke came first.
     if (!ink.any((line) => line.symbol == GlyphStroke.transfer)) {
-      return Inscription._(parseGlyph(ink.map((line) => line.symbol)), ink);
+      return Inscription._(
+        parseGlyph(ink.map((line) => line.symbol), form: form),
+        ink,
+      );
     }
     final materials = ink.transferSigns;
     if (materials == null) return Inscription._(null, ink);
@@ -203,7 +225,7 @@ class Inscription {
         for (final line in ink)
           if (!materials.contains(line)) line.symbol,
         for (final line in materials) line.symbol,
-      ]),
+      ], form: form),
       ink,
     );
   }

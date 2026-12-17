@@ -5,7 +5,7 @@ import 'package:glyph/shaft.dart';
 
 import 'connected_test.dart' show tank, water;
 import 'deepworks_test.dart' show marks;
-import 'thaw_test.dart' show give, totals;
+import 'thaw_test.dart' show totals;
 
 void main() {
   test(
@@ -34,10 +34,7 @@ void main() {
     test(
       '${level.title} conserves water when bubbles condense under new ice',
       () {
-        final run = Attempt(level, [
-          give(Property.liquid, Spell.down),
-          ...marks('Kr'),
-        ]);
+        final run = Attempt(level, [...marks('ALd'), ...marks('GLr')]);
         final (energy, mass) = totals(run);
         while (run.outcome == null && run.step < 1200) {
           run.advance();
@@ -50,12 +47,12 @@ void main() {
     );
   }
 
-  test('transported warmth melts a shelf before the next Take Hot', () {
+  test('transported warmth melts a shelf before the next Give Hot', () {
     final run = Attempt(Level.firstRime, [
-      ...marks('Kx Kx'),
-      give(Property.liquid, Spell.down),
-      give(Property.liquid, Spell.down),
-      ...marks('KHx'),
+      ...marks('GLx GLx'),
+      ...marks('ALd'),
+      ...marks('ALd'),
+      ...marks('GHx'),
     ]);
     for (var i = 0; i < HeatEngine.beat; i++) {
       run.advance();
