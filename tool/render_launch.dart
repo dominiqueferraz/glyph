@@ -35,7 +35,12 @@ void main() {
     const lines = ['Nib', 'and the', 'Living Script'];
     expect(lines.join(' '), gameTitle);
     final name = titleLine(lines[0], 77);
-    final join = titleLine(lines[1], 26, color: const Color(0xff915523));
+    final join = titleLine(
+      lines[1],
+      26,
+      tracking: .3,
+      color: const Color(0xff915523),
+    );
     final subtitle = titleLine(lines[2], 51);
     for (var scale = 1; scale <= 3; scale++) {
       Future<void> render(
@@ -63,8 +68,9 @@ void main() {
         // Reserve room for the status bar inside the artwork. The system and
         // Flutter can report different top insets during the launch animation.
         paintLine(canvas, name, 111);
-        paintLine(canvas, join, 141);
-        paintLine(canvas, subtitle, 187);
+        // Match the visible gaps above and below the smaller lettering.
+        paintLine(canvas, join, 140);
+        paintLine(canvas, subtitle, 185);
         paintHalo(canvas);
         // The native foreground has a 19% safe inset on all sides.
         final inset = wisp.width * .19;
@@ -92,6 +98,7 @@ void main() {
 TextPainter titleLine(
   String text,
   double size, {
+  double tracking = -.6,
   Color color = const Color(0xff163d46),
 }) {
   return TextPainter(
@@ -102,7 +109,7 @@ TextPainter titleLine(
         fontWeight: FontWeight.w800,
         color: color,
         fontSize: size,
-        letterSpacing: -.6,
+        letterSpacing: tracking,
       ),
     ),
     textDirection: TextDirection.ltr,

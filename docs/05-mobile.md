@@ -12,7 +12,7 @@ The iOS launch storyboard and Flutter share the same two images. The valley fill
 
 ## Typography
 
-Use bold [Alegreya](../assets/fonts/Alegreya.ttf) to name rooms, screens and sections. Use the platform’s sans serif for text players read while solving, including controls, instructions and numbers. The cover keeps its original two-line Alegreya artwork.
+Use bold [Alegreya](../assets/fonts/Alegreya.ttf) to name rooms, screens and sections. Use the platform’s sans serif for text players read while solving, including controls, instructions and numbers. The cover keeps its three-line Alegreya artwork.
 
 | Role | Typeface and weight | Size before text scaling |
 |---|---|---|
