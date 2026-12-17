@@ -436,7 +436,7 @@ class _RoomState extends State<Room>
     String label,
     String detail,
     Widget icon, {
-    EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 4),
+    required EdgeInsets padding,
   }) => Semantics(
     label: label,
     button: widget.settings.debug,
@@ -710,6 +710,9 @@ class _RoomState extends State<Room>
                   ),
               ],
             ),
+            // Heat ends at its tap edge. Cargo starts 4 px inside its
+            // edge, so shift the chevrons 2 px right to balance the gaps.
+            padding: const EdgeInsets.only(left: 4),
           ),
           meter(
             'Cargo',

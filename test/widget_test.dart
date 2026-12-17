@@ -2165,7 +2165,7 @@ void main() {
     });
   }
 
-  testWidgets('momentum lights up without shifting the chevrons', (
+  testWidgets('chevrons stay midway between heat and cargo as they light up', (
     tester,
   ) async {
     screen(tester, const Size(390, 844));
@@ -2175,7 +2175,17 @@ void main() {
       of: meter,
       matching: find.byType(CustomPaint),
     );
-    final centre = tester.getCenter(meter);
+    Rect artwork(String label) => tester.getRect(
+      find.descendant(
+        of: find.bySemanticsLabel(label),
+        matching: find.byType(Row),
+      ),
+    );
+    final heat = artwork('Heat · 10');
+    final momentum = artwork('Momentum');
+    final cargo = artwork('Cargo');
+    expect(momentum.left - heat.right, cargo.left - momentum.right);
+    final centre = momentum.center;
     await tester.tap(find.byTooltip('Release Pip'));
     await tester.pump();
     for (var i = 0; i < 12; i++) {
