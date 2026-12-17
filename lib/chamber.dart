@@ -240,7 +240,7 @@ class _ChamberState extends State<Chamber> {
     );
     final tile = a.grid[b.initialRow][b.initialColumn];
     final active = !widget.editing && a.visibleActivity(b) != 0 && phase < 1;
-    if (materialColors.containsKey(tile)) {
+    if (materialColors.containsKey(tile) && material != Appearance.ice) {
       return object(
         cellCentre(view, b),
         view.cell,
@@ -812,6 +812,7 @@ class _ChamberState extends State<Chamber> {
                       cave,
                       view,
                       iceDepths(),
+                      surroundedByIce: !a.level.tide,
                       loose: [
                         for (final b in a.bodies)
                           if (b.detached && b.solid && b.meltsToWater)
@@ -929,7 +930,7 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
               ),
-            if (!a.frost)
+            if (!a.frost || a.level.tide)
               IgnorePointer(
                 child: RepaintBoundary(
                   child: Grain(

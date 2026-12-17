@@ -16,7 +16,8 @@ String levelNumber(int index) => (index + 1).toString().padLeft(2, '0');
 enum CoastSetting {
   beneathTheIce('Beneath the Ice'),
   frozenWreck('The Frozen Wreck'),
-  volcanicShelf('The Volcanic Shelf');
+  volcanicShelf('The Volcanic Shelf'),
+  tideCaves('The Tide Caves');
 
   const CoastSetting(this.title);
   final String title;
@@ -869,6 +870,150 @@ enum Level {
     slots: 8,
     frost: true,
     ironHeat: 9,
+  ),
+  buoyancy(
+    'Buoyancy',
+    0,
+    ['###G#####', '##WPU####', '###i~~~~#', '###~~~~~→', '#########'],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  ballast(
+    'Ballast',
+    0,
+    ['#########', '#~~~U~~~→', '#~~p~####', '#~~~#####', '#########'],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  competingSupply(
+    'A Competing Supply',
+    0,
+    ['#########', '##uPW####', '##sA#####', '###..T..>', '#########'],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  crossCurrent(
+    'Cross Current',
+    0,
+    [
+      '#########',
+      '###~~####',
+      '#~~U~~ii→',
+      '#~p~~####',
+      '#~C~~####',
+      '###~~####',
+      '###~#####',
+      '###↓#####',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  hotSpring(
+    'Hot Spring',
+    0,
+    [
+      '#########',
+      '####UG###',
+      '###H~~###',
+      '←ii~p~###',
+      '####~~###',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  slipstream(
+    'Slipstream',
+    0,
+    [
+      '#########',
+      '#~~U~~~i→',
+      '#~p~#####',
+      '#~~N#####',
+      '#~~~#####',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  twinBells(
+    'Twin Bells',
+    0,
+    [
+      '#########',
+      '#~~U~~ii→',
+      '#~~p~####',
+      '###i#####',
+      '###~#####',
+      '←~~~U~~~#',
+      '###~~####',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  theKeel(
+    'The Keel',
+    0,
+    [
+      '####↑####',
+      '####~####',
+      '#iiHB~~~#',
+      '#~~~~U~~#',
+      '#~~~p~ii→',
+      '#~C~~~###',
+      '#~~~~~###',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  theLoom(
+    'The Loom',
+    0,
+    [
+      '#########',
+      '##uPW####',
+      '##sA#####',
+      '###.T.###',
+      '####..###',
+      '####.u###',
+      '####As###',
+      '####.####',
+      '####...T>',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+  ),
+  undertow(
+    'Undertow',
+    0,
+    [
+      '####↑####',
+      '####~####',
+      '#~~~i####',
+      '#~U~~~ii→',
+      '#~~~p~###',
+      '#~N~~~###',
+      '###~~~###',
+      '###~U~###',
+      '###~~~###',
+      '####~####',
+      '####↓####',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
   );
 
   const Level(
@@ -895,9 +1040,20 @@ enum Level {
     shortPool ||
     borrowedFire ||
     breakwater => CoastSetting.volcanicShelf,
+    buoyancy ||
+    ballast ||
+    competingSupply ||
+    crossCurrent ||
+    hotSpring ||
+    slipstream ||
+    twinBells ||
+    theKeel ||
+    theLoom ||
+    undertow => CoastSetting.tideCaves,
     _ => null,
   };
 
+  bool get tide => coast == CoastSetting.tideCaves;
   int get capacity => frost ? 8 : startingHeat;
   int get number => index + 1;
   String get numberLabel => levelNumber(index);
@@ -1029,6 +1185,7 @@ enum Appearance {
   granite,
   pitch,
   pumice,
+  sponge,
   braid,
   wick,
   flax,
@@ -1064,11 +1221,11 @@ class Attempt extends HeatEngine {
             sources.add(
               HeatSource(col, row, supply: 32, initial: 0, conductivity: 4),
             );
-          case 'C' || 'N':
-            final light = line[col] == 'C';
+          case 'C' || 'N' || 'U' || 'u':
+            final tile = line[col];
             // A submerged solid initially fills this entire square. Keep
             // its empty bed so water can follow the block when it moves.
-            if (level.frost) {
+            if (level.frost && tile != 'u') {
               art[Body(
                     col,
                     row,
@@ -1080,6 +1237,21 @@ class Attempt extends HeatEngine {
                   )] =
                   Appearance.water;
             }
+            if (tile == 'U' || tile == 'u') {
+              art[Body(
+                    col,
+                    row,
+                    property: Property.porous,
+                    free: true,
+                    mass: .25,
+                    heatLimit: 12,
+                    poreCapacity: 1,
+                    absorptionRate: .125,
+                  )] =
+                  Appearance.sponge;
+              break;
+            }
+            final light = tile == 'C';
             art[Body(
               col,
               row,

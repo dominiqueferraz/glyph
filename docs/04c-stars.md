@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–60 have 184 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49 and 50. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–70 have 215 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49, 50 and 70. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -92,8 +92,18 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 58 The Short Pool | Freeze the starting square solid | Leave liquid in the starting square |
 | 59 Borrowed Fire | Keep 8 heat | Escape without Take |
 | 60 Breakwater | Take the right exit | Take the lower exit |
+| 61 Buoyancy | Keep the sponge light | Fill the sponge |
+| 62 Ballast | Circle four squares | Escape without pushing |
+| 63 A Competing Supply | Keep 4 heat | Leave ¼ water in the sponge |
+| 64 Cross Current | Take the lower exit | Take the right exit |
+| 65 Hot Spring | Keep 8 heat | Escape without Take |
+| 66 Slipstream | Carry a full load out | Escape without a scoop |
+| 67 Twin Bells | Take the right exit | Take the left exit |
+| 68 The Keel | Burn through the beam | Keep the beam intact |
+| 69 The Loom | Drain both sponges | Empty the upper rush |
+| 70 Undertow | Take the lower exit | Take the right exit |
 
-**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. Like the other stars, Mastery can be earned on any successful run.
+**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. In 70, leave by the upper exit. Like the other stars, Mastery can be earned on any successful run.
 
 | Room | ★ Variation |
 |---|---|
@@ -112,6 +122,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 - **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer for Ingenuity. For Variation the program must contain no Transfer.
 - **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41, 46 and 49, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed.
 - **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. In 11 the well must hold its full 30 heat.
+- **Circuit.** In Ballast, enter four distinct squares in succession across shared edges and re-enter the first. Crossing a boundary between casts counts. Reversing along a corridor cannot earn this goal.
 - **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand or water. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
 - **Variations.** In 14 water must transfer positive heat to the middle pane and that pane must melt. In 19 the glass must melt and the timber must be spared. In 28 the pile must lose sand and regain its full 0.6 in its starting cell. In 38 all 0.6 must be in the marked cell directly above the rush. Both sand goals require the left exit. In 47 check the two outer timbers beside the exits. Both must finish burning in the same escape.
@@ -119,11 +130,11 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **131 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay **152 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
 
-The six variation routes run first with no prior record. In those six rooms, the original solutions still earn their bonuses and miss the variation. In 52 rooms the original two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The two Flame finale rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+The six variation routes and the upper exit in Undertow run first with no prior record. In these seven rooms the other solutions still earn their bonuses and miss the fourth star. In 62 rooms two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The two Flame finale rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
 
-The [Frozen Coast playtest key](04f-frozen-coast.md#playtest-key) lists the twenty additional solutions for 51–60. In each row the first program earns Ingenuity and the second earns Discovery.
+The [Frozen Coast playtest key](04f-frozen-coast.md#playtest-key) lists the twenty additional solutions for 51–60. In each row the first program earns Ingenuity and the second earns Discovery. The [Tide Caves key](04h-tide-caves.md#playtest-key) follows the same order and adds the upper exit in 70.
 
 <details>
 <summary>Show the 105 other Flame solutions and the physical results behind the goals</summary>

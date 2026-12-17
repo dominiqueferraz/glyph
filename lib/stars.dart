@@ -23,7 +23,8 @@ extension StarBook on Level {
     Level.conservatory ||
     Level.fork ||
     Level.pendulum ||
-    Level.rekindling => 4,
+    Level.rekindling ||
+    Level.undertow => 4,
     _ => 3,
   };
 
@@ -110,7 +111,25 @@ class _StarEvents {
   bool waterHeatedPane = false, sandRemoved = false;
   bool wall = false, moved = false, heatedTimber = false;
 
+  // The circuit goal follows actual cell entries, even between beats.
+  final _trail = <(int, int)>[];
+  bool circuit = false;
+
   void observe(Attempt a) {
+    if (a.level == Level.ballast && !circuit) {
+      final cell = (a.x.floor(), a.y.floor());
+      if (_trail.isNotEmpty && _trail.last != cell) {
+        final (x, y) = _trail.last;
+        if ((x - cell.$1).abs() + (y - cell.$2).abs() != 1) _trail.clear();
+      }
+      if (_trail.lastOrNull != cell) {
+        if (_trail.length == 4) {
+          circuit = cell == _trail.first && _trail.toSet().length == 4;
+          _trail.removeAt(0);
+        }
+        _trail.add(cell);
+      }
+    }
     if (a.level == Level.drawbridge && !moved) {
       final cork = a.bodies.single;
       moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
@@ -556,6 +575,49 @@ extension StarScoring on Attempt {
       case Level.borrowedFire:
         keep(8);
         bonus('Escape without Take', taken == 0);
+      case Level.buoyancy:
+        final sponge = only(Appearance.sponge);
+        bonus('Keep the sponge light', !hasProperty(sponge, Property.heavy));
+        bonus('Fill the sponge', sponge.saturated);
+      case Level.ballast:
+        bonus('Circle four squares', _events.circuit);
+        bonus('Escape without pushing', _events.pushes == 0);
+      case Level.competingSupply:
+        keep(4);
+        bonus(
+          'Leave ¼ water in the sponge',
+          _near(only(Appearance.sponge).boundWater, .25),
+        );
+      case Level.crossCurrent:
+        bonus('Take the lower exit', exit == Mouth.bottom);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.hotSpring:
+        keep(8);
+        bonus('Escape without Take', taken == 0);
+      case Level.slipstream:
+        bonus(
+          'Carry a full load out',
+          _near(cargo?.mass ?? 0, HeatEngine.payloadLimit),
+        );
+        bonus('Escape without a scoop', _events.scoops == 0);
+      case Level.twinBells:
+        bonus('Take the right exit', exit == Mouth.right);
+        bonus('Take the left exit', exit == Mouth.left);
+      case Level.theKeel:
+        bonus('Burn through the beam', !only(Appearance.timber).solid);
+        bonus('Keep the beam intact', spared(only(Appearance.timber)));
+      case Level.theLoom:
+        bonus(
+          'Drain both sponges',
+          art.keys
+              .where((b) => art[b] == Appearance.sponge)
+              .every((b) => _near(b.boundWater, 0)),
+        );
+        bonus('Empty the upper rush', _near(at(3, 2).boundWater, 0));
+      case Level.undertow:
+        bonus('Take the lower exit', exit == Mouth.bottom);
+        bonus('Take the right exit', exit == Mouth.right);
+        bonus('Take the upper exit', exit == Mouth.top);
       case Level.breakwater:
         bonus('Take the right exit', exit == Mouth.right);
         bonus('Take the lower exit', exit == Mouth.bottom);

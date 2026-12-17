@@ -67,6 +67,6 @@ Before a trial, open and close Settings from Home and during a climb. Check for 
 
 ## What remains open
 
-The [room book](04-dungeons.md) covers 60 rooms. In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
+The [room book](04-dungeons.md) covers 70 rooms. In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
 
 Rewind and joined glyphs remain proposals. The [campaign plan](04g-campaign.md) explores further Frost rooms, Spark, Gale, Lodestone and mixed environments.

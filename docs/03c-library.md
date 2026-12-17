@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04a-thaw-study.md)
 
-**Material library · 16 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. The [five-form proposal](04g-campaign.md) revisits six more in [three material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining thirty are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
+**Material library · 16 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. [The Tide Caves](04h-tide-caves.md) adds the sponge. The [five-form proposal](04g-campaign.md) revisits six more in [three material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining twenty-nine are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
 
 ## Which properties matter?
 
@@ -42,7 +42,7 @@ Codes are for designers. A player sees the object, its state and its effect on t
 
 | Specimen | Behaviour and visual clue | Puzzle use |
 |---|---|---|
-| B1 · Chalk sponge | Pale, deep pores darken from the contact edge. Holds a large, cool load. | Deposit before a climb or keep the load for a thirsty curtain. |
+| B1 · Sponge | Turquoise water fills the gold pores. A loose sponge can become Heavy while it still floats. | Freeze the feed, let it sink or scoop water for a folded rush. |
 | B2 · Pumice comb | Many open pores take water quickly and drain from the lowest tooth. | Clear a sill briefly, then watch the pool return below. |
 | B3 · Clay skin | Small pores fill slowly and retain water near a hot wall. | Use it as a lasting firebreak or pay to dry it. |
 | B4 · Lamp wick | Passes water along shared edges, even uphill. Wet fibres turn blue. | Draw water over a crest while keeping a neighbouring fuse dry. |

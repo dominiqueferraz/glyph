@@ -60,6 +60,18 @@ extension Lesson on Level {
   };
 
   Prompt? get materialLesson => switch (this) {
+    Level.buoyancy => (
+      title: 'Sponge',
+      detail: 'Freeze the feed to keep it light. A full sponge sinks.',
+    ),
+    Level.ballast => (
+      title: 'Heavy',
+      detail: 'A wet sponge can be Heavy while it still floats.',
+    ),
+    Level.competingSupply => (
+      title: 'Shared water',
+      detail: 'Scoop from wet pores. Drop water onto the folded rush.',
+    ),
     Level.firstRime => (
       title: 'Frost Pip',
       detail: 'Take Liquid ↑. Give Meltable Ahead. Any ice wall can melt.',

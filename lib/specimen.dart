@@ -1,6 +1,8 @@
 part of 'cavern.dart';
 
 const materialColors = {
+  'U': Color(0xffffb953),
+  'u': Color(0xffffb953),
   'C': Color(0xffbb7742),
   'S': Color(0xffdc9c4b),
   'A': Color(0xff568256),
@@ -149,7 +151,68 @@ class Specimen extends CustomPainter {
     }
 
     final rng = WallDice(37);
-    if (tile == 'Y' || tile == 'y') {
+    if (tile == 'U' || tile == 'u') {
+      final sponge = Path()
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            const Rect.fromLTWH(3, 3, 94, 94),
+            const Radius.circular(16),
+          ),
+        );
+      shape(sponge);
+      c.save();
+      c.clipPath(sponge);
+      // A wet edge climbs the face. Each pore catches a bright meniscus
+      // as the water rises, including partial scoops during playback.
+      final edge = 100 * (1 - moisture);
+      final water = Path()
+        ..moveTo(0, edge)
+        ..quadraticBezierTo(25, edge - 6, 50, edge)
+        ..quadraticBezierTo(75, edge + 6, 100, edge)
+        ..lineTo(100, 100)
+        ..lineTo(0, 100)
+        ..close();
+      if (moisture > 0) {
+        c.drawPath(
+          water,
+          ink
+            ..style = PaintingStyle.fill
+            ..color = const Color(0x99563724),
+        );
+        c.drawPath(
+          water,
+          ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = const Color(0xff8ef3ed),
+        );
+      }
+      for (final (x, y, r) in const [
+        (20.0, 23.0, 7.0),
+        (47.0, 18.0, 9.0),
+        (78.0, 27.0, 12.0),
+        (29.0, 50.0, 12.0),
+        (55.0, 45.0, 6.0),
+        (74.0, 57.0, 8.0),
+        (17.0, 77.0, 6.0),
+        (46.0, 76.0, 12.0),
+        (79.0, 82.0, 6.0),
+      ]) {
+        dot(x, y + 2, r + 1, light);
+        dot(x, y, r, dark);
+        final wet = ((y + r - edge) / (2 * r)).clamp(0.0, 1.0);
+        if (wet > 0) {
+          dot(x, y + r * (1 - wet), r * wet * .87, const Color(0xff178492));
+          dot(
+            x - r * .22,
+            y + r * (1 - wet) - r * .22,
+            r * wet * .36,
+            const Color(0xffb8fff4),
+          );
+        }
+      }
+      c.restore();
+    } else if (tile == 'Y' || tile == 'y') {
       // Slanted cork strands widen against a fixed pair of brass clamps.
       c.save();
       c.clipRect(Rect.fromLTWH(0, 0, fill * 100, 100));

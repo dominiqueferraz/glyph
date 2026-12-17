@@ -3,6 +3,7 @@ import 'package:glyph/shaft.dart';
 import 'deepworks_test.dart' show glyph;
 
 const variations = {
+  Level.undertow: 'Kx M M',
   Level.foundry: 'B M AHd',
   Level.threeChimneys: 'Tx TWM M B',
   Level.elbow: 'Md TFMx',

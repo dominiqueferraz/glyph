@@ -187,7 +187,7 @@ void main() {
   });
 
   test('meltable glacier walls enclose the ten flooded mazes', () {
-    final coast = Level.values.where((l) => l.coast != null);
+    final coast = Level.values.where((l) => l.frost && !l.tide);
     expect(coast, hasLength(10));
     for (final level in coast) {
       final layout = level.grid.join();

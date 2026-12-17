@@ -6,7 +6,7 @@
 
 Each numbered build ends with a **complete, repeatable game on a phone**. Give the player the new room, a way to win, a legible way to fail, pause, retry and access to previous rooms. Keep the last working version available while the next one is being developed. Do not spend a delivery on an engine demo, a disconnected editor or a collection of effects.
 
-**Playable today.** The [room book](04-dungeons.md) follows the current numbering. Rooms 01–50 cover Flame Pip, including momentum and cargo in [The Deepworks](04b-deepworks.md) and an eight-slot finale in [The Kilns](04d-kilns.md). Rooms 51–60 introduce Frost Pip in [The Frozen Coast](04f-frozen-coast.md). See [Five forms of Pip](04g-campaign.md) for proposed rooms beyond 60.
+**Playable today.** The [room book](04-dungeons.md) follows the current numbering. Rooms 01–50 cover Flame Pip, including momentum and cargo in [The Deepworks](04b-deepworks.md) and an eight-slot finale in [The Kilns](04d-kilns.md). Rooms 51–60 introduce Frost Pip in [The Frozen Coast](04f-frozen-coast.md). Rooms 61–70 use sponge buoyancy, shared water and return trips in [The Tide Caves](04h-tide-caves.md). See [Five forms of Pip](04g-campaign.md) for proposals beyond 70.
 
 ## Original delivery plan
 

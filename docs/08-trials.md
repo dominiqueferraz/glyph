@@ -166,3 +166,11 @@ See the [Kilns replays](04d-kilns.md) after trying the rooms.
 - **Readability.** Compare an exit in each setting. Can you tell which ice you can melt, which direction leads out and when a piece is loose? Check the sky in The Siphon and the ice in First Rime for gaps along both curved dividers.
 
 See the [Frozen Coast replays](04f-frozen-coast.md#playtest-key) after trying the rooms.
+
+## The Tide Caves
+
+- **61–63.** Can a Heavy sponge still float? Watch which object receives the second Push. Try escaping both with and without the circuit. Where does a scoop come from when the sponge and the rush touch the same well?
+- **64–67.** Compare the cork, sponge and granite. Try reaching the other exit in Cross Current and Twin Bells. In Hot Spring, can you escape without Take? In Slipstream, does a full scoop help?
+- **68–70.** Find a way past the beam with no fire. Can you fold two rushes using water from the first? In Undertow, can repeating one mark change the exit? Watch when Pip returns to the left pocket.
+
+See the [Tide Caves playtest key](04h-tide-caves.md#playtest-key) after trying the rooms.

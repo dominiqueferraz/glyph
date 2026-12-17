@@ -280,8 +280,12 @@ extension Mechanics on HeatEngine {
         left = 0.0,
         right = walls.first.length.toDouble();
     double buoyancy = 0;
+    // When a loose block moves diagonally, the vertical step can put
+    // a previously clear corner in the way of the horizontal step.
+    const eps = 1e-7;
+    final proposedX = b.left + b.drift * dt;
+    final corners = <(double, double, double, double)>[];
     void limit(double x0, double y0, double x1, double y1) {
-      const eps = 1e-7;
       if (b.left + width > x0 + eps && b.left < x1 - eps) {
         if (b.faceBottom <= y0 + eps) floor = math.min(floor, y0);
         if (b.faceTop >= y1 - eps) roof = math.max(roof, y1 - b.gap);
@@ -289,6 +293,9 @@ extension Mechanics on HeatEngine {
       if (b.faceBottom > y0 + eps && b.faceTop < y1 - eps) {
         if (b.left + width <= x0 + eps) right = math.min(right, x0);
         if (b.left >= x1 - eps) left = math.max(left, x1);
+      } else if ((b.left + width <= x0 + eps && proposedX + width > x0) ||
+          (b.left >= x1 - eps && proposedX < x1)) {
+        corners.add((x0, y0, x1, y1));
       }
     }
 
@@ -375,10 +382,12 @@ extension Mechanics on HeatEngine {
       math.max(roof, floor - height),
     );
     if (ny == floor - height || ny == roof) b._fallSpeed = 0;
-    final nx = (b.left + b.drift * dt).clamp(
-      left,
-      math.max(left, right - width),
-    );
+    for (final (x0, y0, x1, y1) in corners) {
+      if (ny + height <= y0 + eps || ny + b.gap >= y1 - eps) continue;
+      if (b.left + width <= x0 + eps) right = math.min(right, x0);
+      if (b.left >= x1 - eps) left = math.max(left, x1);
+    }
+    final nx = proposedX.clamp(left, math.max(left, right - width));
     if (nx == left || nx == right - width) b.drift = 0;
     final friction = slip[(b.column, b.row + 1)] ?? 1;
     final loss =

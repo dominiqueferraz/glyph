@@ -278,6 +278,8 @@ Inspection inspectItem(Attempt run, Object item) {
                 'Heat to dry': _heat(body.dryingCost)
               else
                 'Heat in': received
+            else if (body.free)
+              'Mass': body.movingMass.toStringAsFixed(2)
             else if (body.swelling > 0)
               'Side gap': _percent(1 - body.faceWidth)
             else if (body.capillary)

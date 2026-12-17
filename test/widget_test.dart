@@ -1788,6 +1788,9 @@ void main() {
                   Level.fourthBeat,
                   Level.tradingPlaces,
                   Level.shortPool,
+                  Level.buoyancy,
+                  Level.ballast,
+                  Level.competingSupply,
                 }.contains(level)
             ? findsOneWidget
             : findsNothing,

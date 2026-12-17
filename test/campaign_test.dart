@@ -7,6 +7,7 @@ import 'package:glyph/tutorial.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' as deep;
+import 'tide_routes.dart' as tide;
 import 'thaw_test.dart' as thaw;
 import 'frost_test.dart' as frost;
 import 'kilns_test.dart' as kilns;
@@ -32,8 +33,16 @@ final programs = <Level, List<List<Inscription>>>{
     entry.key: [for (final route in entry.value) route.$3],
   for (final entry in {...deep.routes, ...wick.routes}.entries)
     entry.key: entry.value.keys.map(deep.marks).toList(),
-  for (final entry in {...kilns.routes, ...frost.routes}.entries)
-    entry.key: [deep.marks(entry.value.$1), deep.marks(entry.value.$2)],
+  for (final entry in {
+    ...kilns.routes,
+    ...frost.routes,
+    ...tide.routes,
+  }.entries)
+    entry.key: [
+      deep.marks(entry.value.$1),
+      deep.marks(entry.value.$2),
+      if (entry.key == Level.undertow) deep.marks(tide.upper),
+    ],
 };
 
 void main() {

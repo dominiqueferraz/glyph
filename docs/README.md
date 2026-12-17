@@ -1,12 +1,12 @@
 # Pip of the Flame
 
-**Game design and playtest plan · Playable rooms 01–60 · 16 December 2026**
+**Game design and playtest plan · Playable rooms 01–70 · 16 December 2026**
 
 Pip wants to get out. You decide what Pip should do whenever the right things come within reach. The dungeon decides what follows.
 
 ![The Siphon with four slots, Rekindling with eight and Frost Pip beside the ice tunnel in First Rime](images/flame-and-frost.png)
 
-*The Siphon (04), Rekindling (50) and First Rime (51) in the iOS app. The snowflake shows Frost Pip’s stored heat. The gold lines frame the chamber in all six groups.*
+*The Siphon (04), Rekindling (50) and First Rime (51) in the iOS app. The snowflake shows Frost Pip’s stored heat. The gold lines frame the chamber in all seven groups.*
 
 ## Where to start
 
@@ -20,8 +20,8 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [03 · Pip and the physical world](03-world.md) | How navigation, collisions, energy, matter and different clocks interact |
 | [03A · The water cycle](03a-water.md) | Where the vapour goes, how it comes back, and how much heat Pip can lose on the way |
 | [03B · Material behaviour](03b-materials.md) | How ash, smoke, wet films and molten glass emerge from shared processes |
-| [03C · Material and property library](03c-library.md) | Twelve implemented materials, six candidates in later studies and thirty ideas in reserve |
-| [04 · Dungeon book](04-dungeons.md) | Fifty Flame rooms and ten Frost rooms, with layouts, budgets, alternative approaches and failure cases |
+| [03C · Material and property library](03c-library.md) | Thirteen implemented materials, six candidates in later studies and twenty-nine ideas in reserve |
+| [04 · Dungeon book](04-dungeons.md) | Fifty Flame rooms and twenty Frost rooms, with layouts, budgets, alternative approaches and failure cases |
 | [04A · Rethinking The Thaw](04a-thaw-study.md) | Proposed rooms 05–14, momentum and cargo tutorials, traps and a measured Three Chimneys sketch |
 | [04B · The Deepworks](04b-deepworks.md) | Playable rooms 15–50, timed Wait, Heavy walls, carrying, slot increases and two new materials per ten rooms from 29 onward |
 | [04C · Stars for replaying rooms](04c-stars.md) | Stars and replay goals for the playable rooms, with verified escapes in a separate solution key |
@@ -29,6 +29,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04E · Fourth stars](04e-fourth-star-study.md) | Six variations that can earn a star on the first escape, with tested programs and comparisons |
 | [04F · The Frozen Coast](04f-frozen-coast.md) | Playable rooms 51–60, partial freezing, two solutions per room and a comparison that fails |
 | [04G · Five forms of Pip](04g-campaign.md) | Flame and Frost, plus proposals for Spark, Gale, Lodestone and mixed environments |
+| [04H · The Tide Caves](04h-tide-caves.md) | Playable rooms 61–70, sponge buoyancy, shared properties, return trips and three exits in Undertow |
 | [05 · Playing on a phone](05-mobile.md) | Editing glyphs, reading the chamber, inspecting a run and comparing personal bests |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | The original eight-build proposal and how it relates to the playable campaign |
@@ -49,15 +50,15 @@ Use **Pip of the Flame** on the cover and in the accessible title. Use **Pip** b
 
 ## What works today
 
-The [six groups](05-mobile.md) contain **60 playable rooms and [184 stars](04c-stars.md)**. All rooms are open. Home keeps stars and records across launches. Each room keeps its glyphs and paused run for the session.
+The [seven groups](05-mobile.md) contain **70 playable rooms and [215 stars](04c-stars.md)**. All rooms are open. Home keeps stars and records across launches. Each room keeps its glyphs and paused run for the session.
 
 - **Flame · 01–50.** Learn heat transfer in the [tutorials and The Thaw](04-dungeons.md). Use momentum and cargo in [The Deepworks and The Wickworks](04b-deepworks.md). [The Kilns](04d-kilns.md) ends with two eight-slot puzzles, The Pendulum and Rekindling.
-- **Frost · 51–60.** Swim through [The Frozen Coast](04f-frozen-coast.md). Take heat from liquid to build a shelf and spend it to open a path. A long stay can freeze Pip in place. [Connected water](03a-water.md#swimming-under-the-ice) can refill a breach or carry a loose block up through it.
-- **Beyond 60.** [Five forms of Pip](04g-campaign.md) proposes more Frost rooms, three later forms and combinations of environments.
+- **Frost · 51–70.** Swim through [The Frozen Coast](04f-frozen-coast.md). Take heat from liquid to build a shelf and spend it to open a path. A long stay can freeze Pip in place. [Connected water](03a-water.md#swimming-under-the-ice) can refill a breach or carry a loose block up through it. In [The Tide Caves](04h-tide-caves.md), change a sponge’s weight by freezing its supply or taking water from its pores.
+- **Beyond 70.** [Five forms of Pip](04g-campaign.md) proposes more Frost rooms, three later forms and combinations of environments.
 
-Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–48 have six. Rooms 49–60 have eight. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29, 34, 39 and 44 introduce a material with a brief hint before the first glyph. Room 37 shows what happens when a wick loses its support. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
+Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–48 have six. Rooms 49–70 have eight. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29, 34, 39 and 44 introduce a material with a brief hint before the first glyph. Room 37 shows what happens when a wick loses its support. Rooms 61–63 introduce sponge weight and competing supplies. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
 
-The [Flutter app](../README.md) targets iOS and Android. All six groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Pip sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
+The [Flutter app](../README.md) targets iOS and Android. All seven groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Pip sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
 
 ## Decisions to make through play
 

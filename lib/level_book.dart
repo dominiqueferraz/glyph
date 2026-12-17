@@ -29,6 +29,7 @@ class LevelBook extends StatelessWidget {
     if (level.index < Level.corkLift.index) return 'The Thaw';
     if (level.index < Level.plug.index) return 'The Deepworks';
     if (level.index < Level.firstDraw.index) return 'The Wickworks';
+    if (level.tide) return CoastSetting.tideCaves.title;
     return level.frost ? 'The Frozen Coast' : 'The Kilns';
   }
 
@@ -240,8 +241,9 @@ class _LevelsPageState extends State<_LevelsPage> {
                   color: Color(0x26fdf1df),
                 ),
               if (book.levels[index].coast case final setting?)
-                if (position == 0 ||
-                    book.levels[indices[position - 1]].coast != setting)
+                if (setting.title != widget.group.key &&
+                    (position == 0 ||
+                        book.levels[indices[position - 1]].coast != setting))
                   Semantics(
                     header: true,
                     child: Padding(

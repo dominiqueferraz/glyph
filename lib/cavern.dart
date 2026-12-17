@@ -841,7 +841,16 @@ class CavernPainter extends CustomPainter {
   final ui.Image? grain;
   @override
   void paint(Canvas canvas, Size size) {
-    if (coast != null) return _tunnels(canvas, size);
+    if (coast != null) {
+      _tunnels(canvas, size);
+      if (coast == CoastSetting.tideCaves) {
+        canvas.save();
+        view.transform(canvas);
+        cave.paintRock(canvas, grain: grain);
+        canvas.restore();
+      }
+      return;
+    }
     const sky = paper;
     canvas.drawColor(sky, BlendMode.src);
     canvas.save();

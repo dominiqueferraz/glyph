@@ -9,8 +9,13 @@ class _Escape {
     final reason = '${level.title} · $code';
     expect(run.program, hasLength(slots), reason: reason);
     final cork = level == Level.drawbridge ? only(Appearance.cork) : null;
+    final visited = <(int, int)>{};
     while (run.outcome == null && run.step < 40 * HeatEngine.hz) {
       run.advance();
+      if (level == Level.ballast) {
+        visited.add((run.x.floor(), run.y.floor()));
+        circled = visited.containsAll([(3, 1), (2, 1), (2, 2), (3, 2)]);
+      }
       if (cork != null &&
           (cork.column != cork.initialColumn || cork.row != cork.initialRow)) {
         corkMoved = true;
@@ -45,6 +50,7 @@ class _Escape {
   final Attempt run;
   int pushes = 0, pickups = 0, transfers = 0;
   bool dropAndPush = false;
+  bool circled = false;
   bool targetedWall = false, corkMoved = false, heatedTimber = false;
 
   int get slots => run.marks.where((m) => !m.isEmpty).length;
@@ -571,6 +577,76 @@ void main() {
     (e) => e.exit == right,
     (e) => e.exit == down,
   );
+  pair(
+    Level.buoyancy,
+    'Kc Kl M',
+    'Kl M',
+    (e) => e.only(Appearance.sponge).movingMass <= .5,
+    (e) => e.only(Appearance.sponge).boundWater == 1,
+  );
+  pair(
+    Level.ballast,
+    'Kd M PHx LHe',
+    'Kd M LHe',
+    (e) => e.circled,
+    (e) => e.pushes == 0,
+  );
+  pair(
+    Level.competingSupply,
+    'Kr Cl D M',
+    'Kr Cr D M',
+    (e) => e.heat >= 4,
+    (e) => e.only(Appearance.sponge).boundWater == .25,
+  );
+  pair(
+    Level.crossCurrent,
+    'Ku M',
+    'Kx Mr',
+    (e) => e.exit == down,
+    (e) => e.exit == right,
+  );
+  pair(
+    Level.hotSpring,
+    'Kr Ml',
+    'THM Ml',
+    (e) => e.heat == 8,
+    (e) => e.run.taken == 0,
+  );
+  pair(
+    Level.slipstream,
+    'Kl M Cx',
+    'Kl M LHe',
+    (e) => e.run.cargo?.mass == .5,
+    (e) => e.pickups == 0,
+  );
+  pair(
+    Level.twinBells,
+    'Kl Mr',
+    'Kr M',
+    (e) => e.exit == right,
+    (e) => e.exit == left,
+  );
+  pair(
+    Level.theKeel,
+    'Kd THF THF B Mu',
+    'Ku Mr',
+    (e) => !e.only(Appearance.timber).solid,
+    (e) => e.spared(e.only(Appearance.timber)),
+  );
+  pair(
+    Level.theLoom,
+    'Kr Cl D M Cc D',
+    'Kr Cl D M Cq D',
+    (e) => e.at(2, 1).boundWater == 0 && e.at(5, 5).boundWater == 0,
+    (e) => e.at(3, 2).boundWater == 0,
+  );
+  pair(
+    Level.undertow,
+    'Ku Md',
+    'Kx Mr',
+    (e) => e.exit == down,
+    (e) => e.exit == right,
+  );
   test('the middle pane needs both a water transfer and a completed melt', () {
     for (final code in ['Tx M B', 'Tx TWM M Bx']) {
       final e = _Escape(Level.threeChimneys, code);
@@ -594,6 +670,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 184);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 215);
   });
 }

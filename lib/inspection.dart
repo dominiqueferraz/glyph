@@ -215,7 +215,22 @@ class _Symbol extends StatelessWidget {
     }
     if (item case Body b) {
       final tile = run.grid[b.initialRow][b.initialColumn];
-      if (materialColors.containsKey(tile)) {
+      if (run.appearance(b) == Appearance.sponge) {
+        return SizedBox.square(
+          dimension: 26,
+          child: CustomPaint(
+            painter: Specimen.cell(
+              run.grid,
+              b.initialColumn,
+              b.initialRow,
+              body: b,
+            ),
+          ),
+        );
+      }
+      if (materialColors.containsKey(tile) &&
+          !b.meltsToWater &&
+          b.property != Property.liquid) {
         return SizedBox.square(
           dimension: 26,
           child: CustomPaint(painter: Specimen(tile)),
