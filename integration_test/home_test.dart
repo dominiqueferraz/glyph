@@ -88,11 +88,17 @@ void main() {
     await tap(find.byTooltip('Back'));
 
     await tap(find.byTooltip('Settings'));
+    expect(settings.failureDelay, FailureDelay.oneSecond);
+    await tap(find.text('Immediately'));
+    expect(settings.failureDelay, FailureDelay.immediate);
+    await tap(find.text('After 5 s'));
+    expect(settings.failureDelay, FailureDelay.fiveSeconds);
     await capture('settings');
     await tap(find.text('Reset levels'));
     await capture('reset');
     await tap(find.widgetWithText(TextButton, 'Reset levels'));
     expect(settings.lastLevel, isNull);
+    expect(settings.failureDelay, FailureDelay.fiveSeconds);
     expect(find.text('0 / 8').hitTestable(), findsOneWidget);
     await tap(find.text('Tutorials'));
     await tap(find.text(Level.kindling.title));

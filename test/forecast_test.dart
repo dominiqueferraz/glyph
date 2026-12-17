@@ -25,6 +25,32 @@ void main() {
     expect(result.property, run.blockedBy!.property);
   });
 
+  test('a predicted stall allows the selected time for motion', () async {
+    for (final delay in [Duration.zero, const Duration(seconds: 5)]) {
+      final run = Attempt(Level.heatThief, [
+        transfer(Property.meltable, Spell.upLeft),
+      ]);
+      expect((await run.forecast)?.lastCastStep, 0);
+      void frame() =>
+          run.playFrame(const Duration(milliseconds: 100), delay, () {
+            for (var i = 0; i < HeatEngine.hz ~/ 10; i++) {
+              run.advance();
+            }
+          });
+
+      for (var i = 1; i < delay.inMilliseconds ~/ 100; i++) {
+        frame();
+        expect(run.outcome, isNull);
+      }
+      frame();
+      expect(run.outcome, Outcome.stalled);
+      expect(
+        run.step,
+        delay == Duration.zero ? HeatEngine.hz ~/ 10 : 5 * HeatEngine.hz,
+      );
+    }
+  });
+
   test('a timed-out prediction leaves the live attempt playable', () async {
     final run = Attempt(Level.heatThief, [
       transfer(Property.meltable, Spell.upLeft),
@@ -49,6 +75,20 @@ void main() {
     final forecast = run.forecast;
     expect(run.forecast, same(forecast));
     expect((await forecast)?.outcome, Outcome.loop);
+
+    // Play at 4× so the first repetition occurs well before the deadline.
+    const delay = Duration(seconds: 5);
+    for (var i = 1; i < 50; i++) {
+      run.playFrame(const Duration(milliseconds: 100), delay, () {
+        for (var j = 0; j < 2 * HeatEngine.beat && run.outcome == null; j++) {
+          run.advance();
+        }
+      });
+      expect(run.outcome, isNull);
+    }
+    expect(run.step, greaterThan(19 * HeatEngine.hz));
+    run.playFrame(const Duration(milliseconds: 100), delay, run.advance);
+    expect(run.outcome, Outcome.loop);
   });
 
   test(

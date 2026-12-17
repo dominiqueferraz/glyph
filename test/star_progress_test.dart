@@ -38,6 +38,23 @@ class _Store extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
+  test('failure timing survives reload and level reset', () async {
+    final store = _Store();
+    var settings = await GameSettings.load(store: store);
+    expect(settings.failureDelay, FailureDelay.oneSecond);
+    for (final delay in FailureDelay.values) {
+      settings.setFailureDelay(delay);
+      await settings.resetLevels();
+      settings = await GameSettings.load(store: store);
+      expect(settings.failureDelay, delay);
+    }
+    store.data['failureDelay'] = 'unknown';
+    expect(
+      (await GameSettings.load(store: store)).failureDelay,
+      FailureDelay.oneSecond,
+    );
+  });
+
   test('finale stars survive reload and a different escape', () {
     for (final (level, first, other) in [
       (Level.pendulum, 'Cz Mx Pr D Pl THM', 'Cz Mx Pr Pr 3 3 D THM'),

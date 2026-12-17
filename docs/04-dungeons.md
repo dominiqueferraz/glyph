@@ -89,7 +89,7 @@ The [playable shaft](../lib/shaft.dart) uses seed 17. All four slots start empty
 
 **Transfer · Hot → Flammable · Nearby.** One row below the gate Pip can sense all three timbers and both wells in the same 3×3. The left well supplies 30 heat. The right supplies the final 6. The whole gate burns, leaving 72 grains of ash. Pip keeps all 10 heat.
 
-**Empty slot.** The timber cannot ignite without a source of heat. **Path blocked** appears one second after release and offers **Edit glyph**. Pip stays at the start with all 10 heat.
+**Empty slot.** The timber cannot ignite without a source of heat. With the default delay, **Path blocked** appears one second after release and offers **Edit glyph**. Pip stays at the start with all 10 heat.
 
 
 ## 04 · The Siphon

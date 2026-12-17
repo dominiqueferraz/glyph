@@ -252,7 +252,7 @@ class _RoomState extends State<Room>
       return;
     }
     setState(() {
-      a.playFrame(dt, () {
+      a.playFrame(dt, widget.settings.failureDelay.duration, () {
         remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
         while (remainder >= stepUnits && a.outcome == null) {
           advance();

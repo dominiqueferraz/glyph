@@ -11,10 +11,21 @@ import 'typography.dart';
 
 enum SettingsResult { resetLevels }
 
+enum FailureDelay {
+  immediate('Immediately', Duration.zero),
+  oneSecond('After 1 s', Duration(seconds: 1)),
+  fiveSeconds('After 5 s', Duration(seconds: 5));
+
+  const FailureDelay(this.label, this.duration);
+  final String label;
+  final Duration duration;
+}
+
 class GameSettings {
   GameSettings({
     this.debug = false,
     this.lines = true,
+    this.failureDelay = FailureDelay.oneSecond,
     this.lastLevel,
     Iterable<Level> completed = const [],
     this._store,
@@ -31,12 +42,19 @@ class GameSettings {
   String? lastLevel;
   bool debug;
   bool lines;
+  FailureDelay failureDelay;
   bool get showLines => debug || lines;
 
   static Future<GameSettings> load({SharedPreferencesAsync? store}) async {
     store ??= SharedPreferencesAsync();
     final values = await store.getAll(
-      allowList: {'debug', 'glyphLines', 'lastLevel', 'roomStars'},
+      allowList: {
+        'debug',
+        'glyphLines',
+        'failureDelay',
+        'lastLevel',
+        'roomStars',
+      },
     );
     final names = Level.values.asNameMap();
     final last = values['lastLevel'];
@@ -51,6 +69,9 @@ class GameSettings {
       completed: completed,
       debug: values['debug'] == true,
       lines: values['glyphLines'] != false,
+      failureDelay:
+          FailureDelay.values.asNameMap()[values['failureDelay']] ??
+          FailureDelay.oneSecond,
       lastLevel: last is String ? last : null,
       store: store,
     );
@@ -127,6 +148,11 @@ class GameSettings {
   void setLines(bool value) {
     lines = value;
     _save((store) => store.setBool('glyphLines', value));
+  }
+
+  void setFailureDelay(FailureDelay value) {
+    failureDelay = value;
+    _save((store) => store.setString('failureDelay', value.name));
   }
 
   Future<SettingsResult?> open(BuildContext context) =>
@@ -240,6 +266,20 @@ class _SettingsPageState extends State<SettingsPage> {
                                   setState(() => settings.setLines(value)),
                       ),
                       const Divider(height: 26, color: Color(0xffdfd0bd)),
+                      Text(
+                        'Show loops and failures',
+                        style: GameText.label.copyWith(color: basalt),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          for (final delay in FailureDelay.values)
+                            delayButton(delay),
+                        ],
+                      ),
+                      const Divider(height: 26, color: Color(0xffdfd0bd)),
                       setting(
                         'Debug mode',
                         settings.debug,
@@ -272,6 +312,24 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget delayButton(FailureDelay delay) {
+    final selected = widget.settings.failureDelay == delay;
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: TextButton(
+        style: paperButtonStyle(primary: selected, compact: true).copyWith(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 12),
+          ),
+          textStyle: WidgetStatePropertyAll(GameText.caption),
+        ),
+        onPressed: () => setState(() => widget.settings.setFailureDelay(delay)),
+        child: Text(delay.label),
       ),
     );
   }

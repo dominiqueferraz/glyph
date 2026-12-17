@@ -1470,7 +1470,7 @@ class Attempt extends HeatEngine {
   @override
   void advance() {
     // A manual step can also reveal a live result held during playback.
-    if (_heldFailure != null) {
+    if (_heldFailure != null && !_deferLoops) {
       outcome = _heldFailure;
       _heldFailure = null;
       return;
@@ -1479,6 +1479,11 @@ class Attempt extends HeatEngine {
     if (outcome != null) return;
     super.advance();
     _events.observe(this);
+    // A proven loop can keep moving while the player watches it repeat.
+    if (_deferLoops && outcome == Outcome.loop) {
+      _heldFailure = outcome;
+      outcome = null;
+    }
   }
 
   final _events = _StarEvents();
@@ -1489,20 +1494,33 @@ class Attempt extends HeatEngine {
       .then((result) => _prediction = result);
   FailureForecast? _prediction;
   Outcome? _heldFailure;
+  bool _deferLoops = false;
   Duration _played = Duration.zero;
-  static const _minimumPlayback = Duration(seconds: 1);
 
   // Count only active playback, independent of speed. Keep the clock on the
   // attempt so leaving and reopening a paused room preserves the delay.
-  void playFrame(Duration elapsed, void Function() simulate) {
+  void playFrame(
+    Duration elapsed,
+    Duration minimumPlayback,
+    void Function() simulate,
+  ) {
     _played += elapsed;
+    final waiting = _played < minimumPlayback;
     if (_heldFailure != null) {
-      if (_played >= _minimumPlayback) advance();
-      return;
+      if (!waiting) {
+        advance();
+        return;
+      }
+      if (_heldFailure != Outcome.loop) return;
     }
 
-    simulate();
-    if (_played < _minimumPlayback) {
+    _deferLoops = waiting;
+    try {
+      simulate();
+    } finally {
+      _deferLoops = false;
+    }
+    if (waiting) {
       if (outcome != null && outcome != Outcome.escaped) {
         _heldFailure = outcome;
         outcome = null;

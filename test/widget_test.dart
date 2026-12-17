@@ -866,6 +866,7 @@ void main() {
 
     expect(find.text('The Kilns'), findsOneWidget);
     await tap(find.byTooltip('Settings'));
+    await tester.scrollUntilVisible(find.text('Reset levels'), 150);
     expect(find.textContaining('Turn off Debug mode'), findsOneWidget);
     await tap(find.text('Reset levels'));
     await tap(find.text('Cancel'));
@@ -1703,6 +1704,52 @@ void main() {
     final pile = game(tester).deposits[(2, 7)]!;
     expect(pile.grains, greaterThan(1));
     expect(find.bySemanticsLabel('Grains ${pile.grains}'), findsOneWidget);
+  });
+
+  testWidgets('the delay in Settings applies to a paused attempt', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    await open(tester, compose: false);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('After 5 s'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump(const Duration(milliseconds: 499));
+    expect(game(tester).outcome, isNull);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(game(tester).outcome, Outcome.stalled);
+    await tester.pumpAndSettle();
+    expect(find.text('Path blocked'), findsOneWidget);
+  });
+
+  testWidgets('immediate feedback shows a blocked release on the first step', (
+    tester,
+  ) async {
+    await open(tester, compose: false);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Immediately'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(game(tester).outcome, Outcome.stalled);
+    expect(game(tester).step, 0);
+    await tester.pumpAndSettle();
+    expect(find.text('Path blocked'), findsOneWidget);
   });
 
   testWidgets('pausing a blocked release preserves the real-time delay', (
