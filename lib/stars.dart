@@ -25,7 +25,10 @@ extension StarBook on Level {
     Level.pendulum ||
     Level.rekindling ||
     Level.undertow ||
-    Level.motherLiquor => 4,
+    Level.motherLiquor ||
+    Level.icefall ||
+    Level.afterglow ||
+    Level.lastCrossing => 4,
     _ => 3,
   };
 
@@ -35,7 +38,8 @@ extension StarBook on Level {
     Level.drawbridge => (2, 2, 'Cork starting cell'),
     Level.counterweight => (3, 10, 'Sand pit'),
     Level.conservatory => (5, 3, 'Above the rush'),
-    Level.shallows => (1, 2, 'Ice beside the exit'),
+    Level.shallows => (4, 2, 'Ice beside Pip'),
+    Level.afterglow => (2, 7, 'Above the lower exit'),
     _ => null,
   };
 
@@ -116,9 +120,21 @@ class _StarEvents {
   // The circuit goal follows actual cell entries, even between beats.
   final _trail = <(int, int)>[];
   bool circuit = false;
+  bool reachedMarker = false,
+      crossedCharcoal = false,
+      transferredToResin = false;
 
   void observe(Attempt a) {
-    if ((a.level == Level.ballast || a.level == Level.saltWheel) && !circuit) {
+    final undertide = a.level == Level.afterglow;
+    if (undertide && !reachedMarker) {
+      final (x, y, _) = a.level.starTarget!;
+      reachedMarker = a.x.floor() == x && a.y.floor() == y;
+    }
+    if (a.level == Level.lastCrossing && !crossedCharcoal) {
+      crossedCharcoal = a.x.floor() == 3 && a.y.floor() == 3;
+    }
+    if ((a.level == Level.ballast || a.level == Level.saltWheel || undertide) &&
+        !circuit) {
       final cell = (a.x.floor(), a.y.floor());
       if (_trail.isNotEmpty && _trail.last != cell) {
         final (x, y) = _trail.last;
@@ -126,7 +142,10 @@ class _StarEvents {
       }
       if (_trail.lastOrNull != cell) {
         if (_trail.length == 4) {
-          circuit = cell == _trail.first && _trail.toSet().length == 4;
+          circuit =
+              cell == _trail.first &&
+              _trail.toSet().length == 4 &&
+              (!undertide || _trail.contains((9, 1)));
           _trail.removeAt(0);
         }
         _trail.add(cell);
@@ -144,6 +163,11 @@ class _StarEvents {
     for (final cast in a.casts) {
       if (cast.rule.action == HeatAction.transfer && cast.amount > 0) {
         transfers++;
+        if (a.level == Level.lastCrossing) {
+          transferredToResin |= cast.transfers.entries.any(
+            (entry) => entry.value > 0 && a.art[entry.key] == Appearance.resin,
+          );
+        }
         final donor = cast.donor;
         if (a.level == Level.threeChimneys &&
             donor is Body &&
@@ -287,7 +311,9 @@ extension StarScoring on Attempt {
     }
 
     Body only(Appearance kind) => art.keys.singleWhere((b) => art[b] == kind);
-    Body at(int col, int row) => bodies.singleWhere(
+    // A detached ice block leaves a second bed at its original coordinates.
+    // Goals follow the authored body, even after it moves.
+    Body at(int col, int row) => art.keys.singleWhere(
       (b) => b.initialColumn == col && b.initialRow == row,
     );
     bool spared(Body b) => b.solid && !b.lit && b.reacted == 0;
@@ -578,85 +604,150 @@ extension StarScoring on Attempt {
         keep(8);
         bonus('Escape without Take', taken == 0);
       case Level.buoyancy:
-        final sponge = only(Appearance.sponge);
-        bonus('Keep the sponge light', !hasProperty(sponge, Property.heavy));
-        bonus('Fill the sponge', sponge.saturated);
+        keep(8);
+        bonus('Freeze above the start', at(3, 1).iceDepth >= .5);
       case Level.ballast:
         bonus('Circle four squares', _events.circuit);
         bonus('Escape without pushing', _events.pushes == 0);
       case Level.competingSupply:
-        keep(4);
-        bonus(
-          'Leave ¼ water in the sponge',
-          _near(only(Appearance.sponge).boundWater, .25),
-        );
+        bonus('Keep the rush attached', !only(Appearance.rush).detached);
+        bonus('Free the rush', only(Appearance.rush).detached);
       case Level.crossCurrent:
         bonus('Take the lower exit', exit == Mouth.bottom);
         bonus('Take the right exit', exit == Mouth.right);
       case Level.hotSpring:
-        keep(8);
-        bonus('Escape without Take', taken == 0);
+        bonus('Freeze the water on the right', at(5, 4).frozenBed);
+        bonus('Refreeze the exit', at(0, 4).iceDepth > 0);
       case Level.slipstream:
-        bonus(
-          'Carry a full load out',
-          _near(cargo?.mass ?? 0, HeatEngine.payloadLimit),
-        );
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
         bonus('Escape without a scoop', _events.scoops == 0);
       case Level.twinBells:
         bonus('Take the right exit', exit == Mouth.right);
         bonus('Take the left exit', exit == Mouth.left);
       case Level.theKeel:
-        bonus('Burn through the beam', !only(Appearance.timber).solid);
-        bonus('Keep the beam intact', spared(only(Appearance.timber)));
+        bonus('Take the upper exit', exit == Mouth.top);
+        bonus('Take the right exit', exit == Mouth.right);
       case Level.theLoom:
         bonus(
-          'Drain both sponges',
-          art.keys
-              .where((b) => art[b] == Appearance.sponge)
-              .every((b) => _near(b.boundWater, 0)),
+          'Freeze the water below the first sponge',
+          at(2, 2).iceDepth == 1,
         );
-        bonus('Empty the upper rush', _near(at(3, 2).boundWater, 0));
-      case Level.saltLine:
-        bonus('Keep the brine well full', at(4, 1).liquidDepth == 1);
-        bonus('Carry a full load out', cargo?.mass == .5);
-      case Level.shallows:
-        compact(2);
-        bonus('Refreeze half the marked square', at(1, 2).iceDepth >= .5);
-      case Level.splitPan:
-        bonus('Take the left exit', exit == Mouth.left);
-        bonus('Take the right exit', exit == Mouth.right);
-      case Level.firstWash:
-        bonus('Keep liquid in the left well', at(2, 1).liquidDepth > 0);
-        bonus('Freeze the right well solid', at(4, 1).frozenBed);
-      case Level.saltWheel:
-        bonus('Circle four squares', _events.circuit);
-        keep(2);
-      case Level.whiteMortar:
-        bonus('Carry water out', cargo != null);
-        keep(2);
-      case Level.brineLock:
-        bonus('Freeze the upper well solid', at(3, 1).frozenBed);
-        bonus('Leave liquid in the upper well', at(3, 1).liquidDepth > 0);
-      case Level.saltMarsh:
-        bonus('Leave the lower sponge wet', at(2, 6).boundWater > 0);
-        bonus(
-          'Drain both sponges',
-          at(2, 6).boundWater == 0 && at(6, 1).boundWater == 0,
-        );
-      case Level.doubleWash:
-        bonus('Keep liquid in the lower right well', at(6, 5).liquidDepth > 0);
-        bonus(
-          'Freeze both right wells solid',
-          at(4, 1).frozenBed && at(6, 5).frozenBed,
-        );
-      case Level.motherLiquor:
-        bonus('Take the left exit', exit == Mouth.left);
-        bonus('Take the right exit', exit == Mouth.right);
-        bonus('Take the lower exit', exit == Mouth.bottom);
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
       case Level.undertow:
         bonus('Take the lower exit', exit == Mouth.bottom);
         bonus('Take the right exit', exit == Mouth.right);
         bonus('Take the upper exit', exit == Mouth.top);
+      case Level.saltLine:
+        bonus('Freeze ¾ of the starting square', at(3, 2).iceDepth >= .75);
+        bonus('Freeze half the nearby brine', at(4, 2).iceDepth >= .5);
+      case Level.shallows:
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Melt the marked shortcut', !at(4, 2).solid);
+      case Level.splitPan:
+        bonus('Take the left exit', exit == Mouth.left);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.firstWash:
+        bonus('Freeze over half the brine', at(6, 1).iceDepth > .5);
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+      case Level.saltWheel:
+        bonus('Circle four squares', _events.circuit);
+        bonus('Escape without pushing', _events.pushes == 0);
+      case Level.whiteMortar:
+        bonus('Keep half the upper brine', at(4, 1).liquidDepth >= .5);
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+      case Level.brineLock:
+        bonus('Freeze the upper left square', at(3, 1).frozenBed);
+        bonus('Freeze the upper right square', at(4, 1).frozenBed);
+      case Level.saltMarsh:
+        bonus('Refreeze the salt passage', at(5, 2).iceDepth >= .5);
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+      case Level.doubleWash:
+        bonus('Freeze ¾ of the right brine', at(6, 5).iceDepth >= .75);
+        keep(8);
+      case Level.motherLiquor:
+        bonus('Take the left exit', exit == Mouth.left);
+        bonus('Take the right exit', exit == Mouth.right);
+        bonus('Take the lower exit', exit == Mouth.bottom);
+      case Level.firstDrops:
+        compact(2);
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+      case Level.rainShadow:
+        keep(8);
+        bonus('Keep the shortcut over 90% liquid', at(2, 4).liquidDepth > .9);
+      case Level.highWater:
+        bonus('Take the upper exit', exit == Mouth.top);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.catchBasin:
+        keep(8);
+        bonus('Freeze half a square under the stone', at(3, 2).iceDepth == .5);
+      case Level.twinFalls:
+        bonus('Keep the upper stone full', at(2, 1).boundWater == .75);
+        bonus('Drain half the upper stone', at(2, 1).boundWater <= .375);
+      case Level.thinNeck:
+        bonus('Leave the brine liquid', at(5, 1).iceDepth == 0);
+        bonus('Freeze ¾ of the lower bend', at(6, 3).iceDepth >= .75);
+      case Level.iceRaft:
+        bonus(
+          'Keep the hanging ice intact',
+          at(4, 2).solid && !at(4, 2).frozenBed,
+        );
+        bonus('Free the bottom block', at(4, 3).detached);
+      case Level.calving:
+        bonus('Take the lower exit', exit == Mouth.bottom);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.coldStorage:
+        bonus('Freeze the brine solid', at(5, 3).frozenBed);
+        bonus('Drain the stone', only(Appearance.dripstone).boundWater == 0);
+      case Level.icefall:
+        bonus('Take the left exit', exit == Mouth.left);
+        bonus('Take the right exit', exit == Mouth.right);
+        bonus('Take the lower exit', exit == Mouth.bottom);
+      case Level.bankedFire:
+        keep(8);
+        bonus('Freeze the square above Pip', at(3, 2).frozenBed);
+      case Level.longBurn:
+        bonus('Take the left exit', exit == Mouth.left);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.fireTongue:
+        bonus('Burn the charcoal', only(Appearance.charcoal).reacted > 0);
+        bonus('Spare the charcoal', spared(only(Appearance.charcoal)));
+      case Level.flue:
+        keep(8);
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+      case Level.hotCoals:
+        bonus('Burn the charcoal', only(Appearance.charcoal).reacted > 0);
+        bonus('Spare the charcoal', spared(only(Appearance.charcoal)));
+      case Level.kilnMouth:
+        compact(3);
+        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+      case Level.cinderLake:
+        bonus('Take the lower exit', exit == Mouth.bottom);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.emberStair:
+        bonus('Freeze half the start', at(3, 2).iceDepth >= .5);
+        bonus(
+          'Keep the stone full',
+          only(Appearance.dripstone).boundWater == .75,
+        );
+      case Level.afterglow:
+        bonus('Take the lower exit', exit == Mouth.bottom);
+        bonus(
+          'Visit the mark, exit right',
+          _events.reachedMarker && exit == Mouth.right,
+        );
+        bonus('Circle 4 cells at the top joint', _events.circuit);
+      case Level.lastCrossing:
+        bonus(
+          'Spare both fuels',
+          spared(only(Appearance.charcoal)) && spared(only(Appearance.resin)),
+        );
+        bonus('Transfer heat to resin', _events.transferredToResin);
+        bonus(
+          '8 heat + full load via charcoal',
+          _events.crossedCharcoal &&
+              h >= 8 &&
+              cargo?.mass == HeatEngine.payloadLimit,
+        );
       case Level.breakwater:
         bonus('Take the right exit', exit == Mouth.right);
         bonus('Take the lower exit', exit == Mouth.bottom);

@@ -843,8 +843,19 @@ class CavernPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (coast != null) {
       _tunnels(canvas, size);
-      if (coast == CoastSetting.tideCaves || coast == CoastSetting.saltworks) {
+      // Only the authored rock plugs belong inside the glacier. The rest
+      // of the cutout extends past the grid and would cover the exit light.
+      if (cave.grid.any((row) => row.contains('#'))) {
         canvas.save();
+        canvas.clipRect(
+          Rect.fromPoints(
+            view.position(0, 0),
+            view.position(
+              cave.grid.first.length.toDouble(),
+              cave.grid.length.toDouble(),
+            ),
+          ),
+        );
         view.transform(canvas);
         cave.paintRock(canvas, grain: grain);
         canvas.restore();

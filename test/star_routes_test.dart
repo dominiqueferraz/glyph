@@ -2,6 +2,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'glacier_routes.dart' as glacier;
+import 'salt_routes.dart' as salt;
+import 'tide_routes.dart' as tide;
 import 'star_programs.dart';
 
 class _Escape {
@@ -12,12 +15,17 @@ class _Escape {
     final visited = <(int, int)>{};
     while (run.outcome == null && run.step < 40 * HeatEngine.hz) {
       run.advance();
+      if (level == Level.afterglow &&
+          run.x.floor() == 2 &&
+          run.y.floor() == 7) {
+        visitedLowerSeal = true;
+      }
       if (level == Level.ballast || level == Level.saltWheel) {
         visited.add((run.x.floor(), run.y.floor()));
         if (level == Level.ballast) {
           circled = visited.containsAll([(3, 1), (2, 1), (2, 2), (3, 2)]);
-        } else if (run.x.floor() == 3 && run.y.floor() == 2) {
-          circled |= visited.containsAll([(3, 1), (4, 1), (4, 2)]);
+        } else if (run.x.floor() == 8 && run.y.floor() == 1) {
+          circled |= visited.containsAll([(8, 2), (7, 2), (7, 1)]);
         }
       }
       if (cork != null &&
@@ -42,6 +50,11 @@ class _Escape {
       for (final cast in run.casts) {
         if (cast.donor != null && cast.amount > 0) transfers++;
         for (final entry in cast.transfers.entries) {
+          if (cast.donor != null &&
+              entry.value > 0 &&
+              run.art[entry.key] == Appearance.resin) {
+            transferredToResin = true;
+          }
           if (entry.value > 0 && run.art[entry.key] == Appearance.timber) {
             heatedTimber = true;
           }
@@ -54,7 +67,7 @@ class _Escape {
   final Attempt run;
   int pushes = 0, pickups = 0, transfers = 0;
   bool dropAndPush = false;
-  bool circled = false;
+  bool circled = false, visitedLowerSeal = false, transferredToResin = false;
   bool targetedWall = false, corkMoved = false, heatedTimber = false;
 
   int get slots => run.marks.where((m) => !m.isEmpty).length;
@@ -64,8 +77,9 @@ class _Escape {
   (int, int) get exit => (run.escapedThrough!.dx, run.escapedThrough!.dy);
   Body only(Appearance kind) =>
       run.art.keys.singleWhere((b) => run.art[b] == kind);
-  Body at(int x, int y) =>
-      run.bodies.singleWhere((b) => b.initialColumn == x && b.initialRow == y);
+  Body at(int x, int y) => run.art.keys.singleWhere(
+    (b) => b.initialColumn == x && b.initialRow == y,
+  );
   bool spared(Body b) => b.solid && !b.lit && b.reacted == 0;
   bool get fullSand =>
       run.cargo?.loads.singleOrNull?.property == Property.loose &&
@@ -581,145 +595,161 @@ void main() {
     (e) => e.exit == right,
     (e) => e.exit == down,
   );
-  pair(
+  void frostPair(
+    Level level,
+    bool Function(_Escape) ingenuity,
+    bool Function(_Escape) discovery,
+  ) {
+    const routes = {...tide.routes, ...salt.routes, ...glacier.routes};
+    final (first, second, _) = routes[level]!;
+    pair(level, first, second, ingenuity, discovery);
+  }
+
+  frostPair(
     Level.buoyancy,
-    'Kc Kl M',
-    'Kl M',
-    (e) => e.only(Appearance.sponge).movingMass <= .5,
-    (e) => e.only(Appearance.sponge).boundWater == 1,
+    (e) => e.heat >= 8,
+    (e) => e.at(3, 1).iceDepth >= .5,
   );
-  pair(
-    Level.ballast,
-    'Kd M PHx LHe',
-    'Kd M LHe',
-    (e) => e.circled,
-    (e) => e.pushes == 0,
-  );
-  pair(
+  frostPair(Level.ballast, (e) => e.circled, (e) => e.pushes == 0);
+  frostPair(
     Level.competingSupply,
-    'Kr Cl D M',
-    'Kr Cr D M',
-    (e) => e.heat >= 4,
-    (e) => e.only(Appearance.sponge).boundWater == .25,
+    (e) => !e.only(Appearance.rush).detached,
+    (e) => e.only(Appearance.rush).detached,
   );
-  pair(
-    Level.crossCurrent,
-    'Ku M',
-    'Kx Mr',
-    (e) => e.exit == down,
-    (e) => e.exit == right,
-  );
-  pair(
+  frostPair(Level.crossCurrent, (e) => e.exit == down, (e) => e.exit == right);
+  frostPair(
     Level.hotSpring,
-    'Kr Ml',
-    'THM Ml',
-    (e) => e.heat == 8,
-    (e) => e.run.taken == 0,
+    (e) => e.at(5, 4).frozenBed,
+    (e) => e.at(0, 4).iceDepth > 0,
   );
-  pair(
+  frostPair(
     Level.slipstream,
-    'Kl M Cx',
-    'Kl M LHe',
-    (e) => e.run.cargo?.mass == .5,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
     (e) => e.pickups == 0,
   );
-  pair(
-    Level.twinBells,
-    'Kl Mr',
-    'Kr M',
-    (e) => e.exit == right,
-    (e) => e.exit == left,
-  );
-  pair(
-    Level.theKeel,
-    'Kd THF THF B Mu',
-    'Ku Mr',
-    (e) => !e.only(Appearance.timber).solid,
-    (e) => e.spared(e.only(Appearance.timber)),
-  );
-  pair(
+  frostPair(Level.twinBells, (e) => e.exit == right, (e) => e.exit == left);
+  frostPair(Level.theKeel, (e) => e.exit == up, (e) => e.exit == right);
+  frostPair(
     Level.theLoom,
-    'Kr Cl D M Cc D',
-    'Kr Cl D M Cq D',
-    (e) => e.at(2, 1).boundWater == 0 && e.at(5, 5).boundWater == 0,
-    (e) => e.at(3, 2).boundWater == 0,
+    (e) => e.at(2, 2).iceDepth == 1,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
   );
-  pair(
-    Level.undertow,
-    'Ku Md',
-    'Kx Mr',
-    (e) => e.exit == down,
-    (e) => e.exit == right,
-  );
-  pair(
+  frostPair(Level.undertow, (e) => e.exit == down, (e) => e.exit == right);
+  frostPair(
     Level.saltLine,
-    'Kl M',
-    'Kl M Cx',
-    (e) => e.at(4, 1).liquidDepth == 1,
-    (e) => e.run.cargo?.mass == .5,
+    (e) => e.at(3, 2).iceDepth >= .75,
+    (e) => e.at(4, 2).iceDepth >= .5,
   );
-  pair(
+  frostPair(
     Level.shallows,
-    'Kr M',
-    'Kr M 2',
-    (e) => e.slots <= 2,
-    (e) => e.at(1, 2).iceDepth >= .5,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
+    (e) => !e.at(4, 2).solid,
   );
-  pair(
-    Level.splitPan,
-    'Kz Ml',
-    'Kz Mr',
-    (e) => e.exit == left,
-    (e) => e.exit == right,
-  );
-  pair(
+  frostPair(Level.splitPan, (e) => e.exit == left, (e) => e.exit == right);
+  frostPair(
     Level.firstWash,
-    'Cr D Kl M',
-    'Cl D Kr M',
-    (e) => e.at(2, 1).liquidDepth > 0,
+    (e) => e.at(6, 1).iceDepth > .5,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
+  );
+  frostPair(Level.saltWheel, (e) => e.circled, (e) => e.pushes == 0);
+  frostPair(
+    Level.whiteMortar,
+    (e) => e.at(4, 1).liquidDepth >= .5,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
+  );
+  frostPair(
+    Level.brineLock,
+    (e) => e.at(3, 1).frozenBed,
     (e) => e.at(4, 1).frozenBed,
   );
-  pair(
-    Level.saltWheel,
-    'Kx M PHx Kx',
-    'Kx M PHq',
-    (e) => e.circled,
-    (e) => e.heat >= 2,
-  );
-  pair(
-    Level.whiteMortar,
-    'Cl Cr D Cl',
-    'Cl Cr D Kr',
-    (e) => e.run.cargo != null,
-    (e) => e.heat >= 2,
-  );
-  pair(
-    Level.brineLock,
-    'Kl M',
-    'THM Kx M',
-    (e) => e.at(3, 1).frozenBed,
-    (e) => e.at(3, 1).liquidDepth > 0,
-  );
-  pair(
+  frostPair(
     Level.saltMarsh,
-    'Kl Cr D M',
-    'Kl Cr D M Cz D',
-    (e) => e.at(2, 6).boundWater > 0,
-    (e) => e.at(2, 6).boundWater == 0 && e.at(6, 1).boundWater == 0,
+    (e) => e.at(5, 2).iceDepth >= .5,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
   );
-  pair(
+  frostPair(
     Level.doubleWash,
-    'Cl Cl D Kr M',
-    'Cl Cr D Kr M',
-    (e) => e.at(6, 5).liquidDepth > 0,
-    (e) => e.at(4, 1).frozenBed && e.at(6, 5).frozenBed,
+    (e) => e.at(6, 5).iceDepth >= .75,
+    (e) => e.heat >= 8,
   );
-  pair(
-    Level.motherLiquor,
-    'Cr Cr D Kr M',
-    'Cr D Kl M',
-    (e) => e.exit == left,
-    (e) => e.exit == right,
+  frostPair(Level.motherLiquor, (e) => e.exit == left, (e) => e.exit == right);
+  frostPair(
+    Level.firstDrops,
+    (e) => e.slots <= 2,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
+  );
+  frostPair(
+    Level.rainShadow,
+    (e) => e.heat >= 8,
+    (e) => e.at(2, 4).liquidDepth > .9,
+  );
+  frostPair(Level.highWater, (e) => e.exit == up, (e) => e.exit == right);
+  frostPair(
+    Level.catchBasin,
+    (e) => e.heat >= 8,
+    (e) => e.at(3, 2).iceDepth == .5,
+  );
+  frostPair(
+    Level.twinFalls,
+    (e) => e.at(2, 1).boundWater == .75,
+    (e) => e.at(2, 1).boundWater <= .375,
+  );
+  frostPair(
+    Level.thinNeck,
+    (e) => e.at(5, 1).iceDepth == 0,
+    (e) => e.at(6, 3).iceDepth >= .75,
+  );
+  frostPair(
+    Level.iceRaft,
+    (e) => e.at(4, 2).solid && !e.at(4, 2).frozenBed,
+    (e) => e.at(4, 3).detached,
+  );
+  frostPair(Level.calving, (e) => e.exit == down, (e) => e.exit == right);
+  frostPair(
+    Level.coldStorage,
+    (e) => e.at(5, 3).frozenBed,
+    (e) => e.only(Appearance.dripstone).boundWater == 0,
+  );
+  frostPair(Level.icefall, (e) => e.exit == left, (e) => e.exit == right);
+  frostPair(Level.bankedFire, (e) => e.heat >= 8, (e) => e.at(3, 2).frozenBed);
+  frostPair(Level.longBurn, (e) => e.exit == left, (e) => e.exit == right);
+  frostPair(
+    Level.fireTongue,
+    (e) => e.only(Appearance.charcoal).reacted > 0,
+    (e) => e.spared(e.only(Appearance.charcoal)),
+  );
+  frostPair(
+    Level.flue,
+    (e) => e.heat >= 8,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
+  );
+  frostPair(
+    Level.hotCoals,
+    (e) => e.only(Appearance.charcoal).reacted > 0,
+    (e) => e.spared(e.only(Appearance.charcoal)),
+  );
+  frostPair(
+    Level.kilnMouth,
+    (e) => e.slots <= 3,
+    (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
+  );
+  frostPair(Level.cinderLake, (e) => e.exit == down, (e) => e.exit == right);
+  frostPair(
+    Level.emberStair,
+    (e) => e.at(3, 2).iceDepth >= .5,
+    (e) => e.only(Appearance.dripstone).boundWater == .75,
+  );
+  frostPair(
+    Level.afterglow,
+    (e) => e.exit == down,
+    (e) => e.visitedLowerSeal && e.exit == right,
+  );
+  frostPair(
+    Level.lastCrossing,
+    (e) =>
+        e.spared(e.only(Appearance.charcoal)) &&
+        e.spared(e.only(Appearance.resin)),
+    (e) => e.transferredToResin,
   );
   test('the middle pane needs both a water transfer and a completed melt', () {
     for (final code in ['Tx M B', 'Tx TWM M Bx']) {
@@ -744,6 +774,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 246);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 309);
   });
 }

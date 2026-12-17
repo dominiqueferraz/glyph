@@ -2071,6 +2071,10 @@ void main() {
                   Level.firstWash,
                   Level.whiteMortar,
                   Level.brineLock,
+                  Level.firstDrops,
+                  Level.rainShadow,
+                  Level.iceRaft,
+                  Level.bankedFire,
                 }.contains(level)
             ? findsOneWidget
             : findsNothing,

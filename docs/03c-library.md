@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04a-thaw-study.md)
 
-**Material library · 16 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. [The Tide Caves](04h-tide-caves.md) adds the sponge. [The Saltworks](04i-saltworks.md) adds salt mortar and brine. The [five-form proposal](04g-campaign.md) revisits four more in [two material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining twenty-nine are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
+**Material library · 17 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. [The Tide Caves](04h-tide-caves.md) adds the sponge. [The Saltworks](04i-saltworks.md) adds salt mortar and brine. [The Thermal Divide](04g-frost-finale.md) adds F3 charcoal. Dripstone in The Hanging Glacier is a prefilled, faster-draining relative of B2 pumice comb, outside the original 48. The [five-form proposal](04g-campaign.md) revisits four more in [two material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining twenty-eight are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
 
 ## Which properties matter?
 
@@ -89,7 +89,7 @@ Codes are for designers. A player sees the object, its state and its effect on t
 |---|---|---|
 | F1 · Flax thread | A fine, quick flame passes little heat to a thick neighbour. | Cut a suspension without firing the whole bridge. |
 | F2 · Resin knot | A bright bead burns longer than the rope and heats both touching ends. | Light a second branch after the first has fallen. |
-| F3 · Charcoal | A slow glowing core keeps a current alive and sheds little ash. | Sustain a lift or divert the stored heat into a pane. |
+| F3 · Charcoal | A dark block with glowing seams ignites at four heat and burns for 2.4 seconds. | Choose a cheaper, slower fire or draw twice as much heat to light resin. |
 | F4 · Bark roll | Layers peel off in light curls during a burn. | Make a broad scatter of small impacts beside a narrow exit. |
 | F5 · Damp tow | Absorbs water quickly but dries at exposed ends first. | Decide which end of a connected fuse catches first. |
 | F6 · Ash felt | A porous residue remains on a ledge and catches returning droplets. | Burning creates a new sink for water intended for a lower gate. |

@@ -88,7 +88,7 @@ void main() {
   });
 
   test('the glacier fills the margins except for the carved exits', () {
-    for (final level in Level.values.where((l) => l.frost && !l.rocky)) {
+    for (final level in Level.values.where((l) => l.frost)) {
       final cave = Cavern.forLevel(level);
       for (final size in [
         const Size(320, 300),
@@ -141,32 +141,6 @@ void main() {
           sheet().contains(view.position(.5, .1)),
           isFalse,
           reason: reason,
-        );
-      }
-    }
-  });
-
-  test('Tide Caves keep rock at the edges and ice only at sealed exits', () {
-    const size = Size(390, 600);
-    for (final level in Level.values.where((l) => l.rocky)) {
-      final cave = Cavern.forLevel(level);
-      final view = ChamberView(size, level.grid, frost: true);
-      final seals = {
-        for (final p in cave.openings.keys)
-          if ('↑↓←→'.contains(level.grid[p.y][p.x])) (p.x, p.y): 1.0,
-      };
-      final ice = GlacierPainter(
-        cave,
-        view,
-        seals,
-        surroundedByIce: false,
-      ).surface(size: size);
-      expect(ice.contains(const Offset(1, 1)), isFalse);
-      for (final p in cave.openings.keys) {
-        expect(
-          ice.contains(view.position(p.x + .5, p.y + .5)),
-          seals.containsKey((p.x, p.y)),
-          reason: level.title,
         );
       }
     }

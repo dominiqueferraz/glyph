@@ -39,7 +39,7 @@ A cell keeps its identity when its contents change. The [material simulation](..
 
 - **Ice** absorbs 8 heat to become one cell of cold water. [Frost](04f-frozen-coast.md) can reverse the change in whole or partial cells at that same rate. The energy of fusion stays in the ledger. The new liquid shares a surface with adjoining beds. When a timber divider burns through between two pools, its empty square adds space to the joined bed.
 - **Sponge** in [The Tide Caves](04h-tide-caves.md) starts loose and dry at ¼ mass. It draws up to ⅛ water per wet edge per beat and holds one measure. Each draw raises its mass by the amount removed from the pool. It becomes Heavy above ½ mass and sinks in deep water above one. Pick up can remove water from its pores.
-- **Iron** starts with 0 or 28 heat, except for the partially charged 22-heat block in The Heat Thief. Its capacity is 28. An iron edge exchanges one quarter of the temperature difference per beat, twice the ordinary rate. Price outgoing exchanges at cooler edges first so a nearly full recipient can accept heat as it loses some to its neighbours.
+- **Iron** starts with 0 or 28 heat, with room-specific partial charges in The Heat Thief and Frost. Its capacity is 28. An iron edge exchanges one quarter of the temperature difference per beat, twice the ordinary rate. Price outgoing exchanges at cooler edges first so a nearly full recipient can accept heat as it loses some to its neighbours.
 - **Rope** ignites at 4 heat and burns in eight batches. **Moss** ignites at 8 after drying and burns in twelve batches. Each sends up to 70% of its 24 chemical heat to intact fuel on shared edges, split between recipients. A neighbour ignited by a batch starts burning in the next batch, regardless of the order of the cells. Smoke and ash carry the balance. Ordinary timber keeps its original burn behaviour.
 - A moss cell holds one measure of water. Each touching water cell can supply up to one sixteenth of a measure per beat. Drying costs 20 heat per measure. The Firebreak starts with 0.4 in its moss, so the first 8 heat dry it.
 
@@ -142,6 +142,8 @@ Store quantities on each instance. A material definition supplies the initial co
 | Moss | Pore volume, retained water, fuel | Removing water makes the same porous surface dry and easier to ignite. |
 | Flax | Pore volume, absorption rate, capillary rate, fuel | A scoop frees pore space. A pool in contact can refill it until the pool runs dry. |
 | Resin | Ignition heat, fuel, remaining batches | The knot heats a neighbour over several beats. A transfer can cool that neighbour enough to keep it intact. |
+| Dripstone | Pore capacity ¾, initial water ¾, seep 1/16 per beat | The stone can release up to twelve drops from its initial supply. Ice below can seal it. Scooping directly from the pores reduces the remaining supply. |
+| Charcoal | Ignition 4, chemical heat 32, 48 batches, 2.5% residue | It ignites for half the heat of resin and burns for 2.4 seconds. Touching fuel can ignite before the charcoal loses its last support. |
 | Pool | Liquid mass, energy, occupied volume | Warm water boils, loses liquid mass and leaves vapour. |
 | Glass | Thermal energy, strength, viscosity | A brittle solid softens, loses support and falls as a viscous liquid. |
 | Geothermal seam | Stored energy, accessible face, conductivity | A hot source cools as Pip draws from it. A vent exposes a face of the same reservoir. |

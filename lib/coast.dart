@@ -14,6 +14,16 @@ extension CoastWater on CoastSetting {
       Color(0xff0b655e),
       Color(0xff073638),
     ],
+    CoastSetting.glacier => const [
+      Color(0xff75e6ff),
+      Color(0xff287fb8),
+      Color(0xff173964),
+    ],
+    CoastSetting.divide => const [
+      Color(0xff72cced),
+      Color(0xff445493),
+      Color(0xff482a56),
+    ],
     CoastSetting.saltworks => const [
       Color(0xff46cbcb),
       Color(0xff146e92),
@@ -42,6 +52,16 @@ extension CoastWater on CoastSetting {
       Color(0xff09353a),
       Color(0xff051e27),
     ],
+    CoastSetting.glacier => const [
+      Color(0xff385782),
+      Color(0xff162d53),
+      Color(0xff0d152f),
+    ],
+    CoastSetting.divide => const [
+      Color(0xff5c2d40),
+      Color(0xff311f38),
+      Color(0xff16132d),
+    ],
     CoastSetting.saltworks => const [
       Color(0xff274c66),
       Color(0xff1a2a46),
@@ -62,6 +82,8 @@ extension CoastWater on CoastSetting {
   Color get sunlight => switch (this) {
     CoastSetting.beneathTheIce => const Color(0xff82edff),
     CoastSetting.frozenWreck => const Color(0xffffe9a0),
+    CoastSetting.glacier => const Color(0xffcbfffe),
+    CoastSetting.divide => const Color(0xffffbb67),
     CoastSetting.saltworks => const Color(0xffffbea0),
     CoastSetting.tideCaves => const Color(0xffffd389),
     CoastSetting.volcanicShelf => const Color(0xffada8ff),
@@ -135,11 +157,9 @@ class GlacierPainter extends CustomPainter {
     this.view,
     this.depths, {
     this.loose = const [],
-    this.surroundedByIce = true,
   });
   final Cavern cave;
   final ChamberView view;
-  final bool surroundedByIce;
   final Map<(int, int), double> depths;
   final List<(int, int, Offset, double)> loose;
 
@@ -189,7 +209,6 @@ class GlacierPainter extends CustomPainter {
   }
 
   Path surface({Size? size}) {
-    if (!surroundedByIce) size = null;
     final ice = Path();
     final u = view.cell;
     final origin = view.position(0, 0);
@@ -303,7 +322,6 @@ class GlacierPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(GlacierPainter old) =>
-      old.surroundedByIce != surroundedByIce ||
       old.cave != cave ||
       old.view.scale != view.scale ||
       old.view.origin != view.origin ||

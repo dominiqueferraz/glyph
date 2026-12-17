@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 // Tiles with a fitted rock socket. Use the same list to draw the tabs
 // and to trace supporting joints. A wick is laid on a surface, never pinned.
-const socketTiles = 'GBIiHFKTAmEQYyO↑←→↓';
+const socketTiles = 'GBIiHFKTAmEQYyOVa↑←→↓';
 
 /// Exposed vertical faces of a reservoir, keyed by the seam between
 /// (x - 1, y) and (x, y). Share the layout between physics and artwork.

@@ -169,14 +169,26 @@ See the [Frozen Coast replays](04f-frozen-coast.md#playtest-key) after trying th
 
 ## The Tide Caves
 
-- **61–63.** Can a Heavy sponge still float? Watch which object receives the second Push. Try escaping both with and without the circuit. Where does a scoop come from when the sponge and the rush touch the same well?
-- **64–67.** Compare the cork, sponge and granite. Try reaching the other exit in Cross Current and Twin Bells. In Hot Spring, can you escape without Take? In Slipstream, does a full scoop help?
-- **68–70.** Find a way past the beam with no fire. Can you fold two rushes using water from the first? In Undertow, can repeating one mark change the exit? Watch when Pip returns to the left pocket.
+- **61–63.** Can a Heavy sponge still float? Watch which object receives the second Push. Try escaping with and without the circuit. Can a scoop free the rush?
+- **64–67.** Compare the cork, sponge and granite. Try the other exit in Cross Current and Twin Bells. Can you refreeze the exit in Hot Spring? In Slipstream, does a full scoop help?
+- **68–70.** Compare the cork and granite as you change exits. In The Loom, can you freeze the first feed while the rushes fill? In Undertow, what happens when Take points away from the chosen exit?
 
 See the [Tide Caves playtest key](04h-tide-caves.md#playtest-key) after trying the rooms.
 
 ## The Saltworks
 
-- **71–74.** Try the same Take on both wells. Which one leaves a way through? Can each well serve as the solvent in First Wash?
-- **75–77.** Watch the heated well on each visit. When does it reach saturation? Where does the water go after the first joint dissolves? Try opening a joint without Drop.
-- **78–80.** Keep one sponge wet, then empty both. Find a use for the second pair of wells in Double Wash. Which two reaches close the side routes in Mother Liquor?
+- **71–74.** Inspect the brine before release and after one beat. Which side freezes first? Can a scoop change how much ice forms in First Wash?
+- **75–77.** Can you cross the same dissolved joint twice? Where does the water go after the first joint dissolves? Try opening a joint without Drop.
+- **78–80.** Can you freeze the new passage in Salt Marsh? Find a shortcut in Double Wash. Which reaches close the side routes in Mother Liquor?
+
+## The Hanging Glacier
+
+- **81–85.** Freeze the water below the stone. How much remains in its pores? Can you drain half the upper stone in Twin Falls?
+- **86–90.** Cross Ice Raft twice. Can you point to the block that will come loose before it moves? Which two reaches leave only the bottom passage open in The Icefall?
+
+## The Thermal Divide
+
+- **91–95.** In The Long Burn, predict which fire costs less and which route opens sooner. Can you leave the charcoal intact in Hot Coals?
+- **96–98.** Try using the same water to wash a joint and pay for a fire.
+- **99.** Watch the sponge and the ice when the lower support dissolves. What changes when you take heat from below instead of above? Can you return to the upper joint from a different side?
+- **100.** Try leaving both fuels intact. Then compare giving heat to the resin with transferring some of it. Can you cross the charcoal gate and leave with both reserves full?

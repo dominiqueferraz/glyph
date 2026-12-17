@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign proposal · 80 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–80 are playable. Later rooms, powers and environmental effects are proposals.
+**Campaign proposal · 100 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–100 are playable. Later rooms, powers and environmental effects are proposals.
 
 ## One player, five questions
 
@@ -30,19 +30,25 @@ The first four rooms establish the strip. The Thaw (05–14) changes materials, 
 
 ## Frost · 51–100
 
-**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Draw heat from above, then follow the channel or melt through its wall. Ice, wreckage and lava shape the first ten rooms. All ten are free of fixed rock.
+**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Draw heat from above, then follow the channel or melt through its wall. Ice, wreckage and lava shape the first ten rooms. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
 
 Frost starts at zero. The snowflake shows two four-heat segments. Frost receives heat from freezing and gives it away to open a route. A full reserve prevents another Take. Contact continues cooling the water and excess heat leaves the room. Flame retains its existing recovery and cannot swim.
 
 | Rooms | Place | Central challenge |
 |---|---|---|
 | 51–60 | The Frozen Coast | Beneath the Ice, split a freeze between two wells. In the Frozen Wreck, breach the hull or cross the hold. On the Volcanic Shelf, follow a warm channel or cut through ice. |
-| 61–70 | [The Tide Caves](04h-tide-caves.md) | A sponge becomes Heavy while it still floats. Cross above it on a second pass, reuse water from a folded rush or choose among three exits in Undertow. |
-| 71–80 | [The Saltworks](04i-saltworks.md) | Choose which well to freeze and which to pour. Return to a saturated well, wash out a salt joint with meltwater and reach three exits in Mother Liquor. |
-| 81–90 | The Hanging Glacier | Intercept a drip at a high ledge or let it collect below. A little ice in the right place can break a chain of falls. Test loose ice independently of fitted ice. |
-| 91–100 | The Thermal Divide | **Glacier × Kilns.** A resin fire supplies a steady thaw. Cool one support by passing heat into a second. In 100 the crossing must hold on the outward trip and give way on the return. |
+| 61–70 | [The Tide Caves](04h-tide-caves.md) | A sponge becomes Heavy while it still floats. Cross above it on a second pass, free a folded rush or choose among three exits in Undertow. |
+| 71–80 | [The Saltworks](04i-saltworks.md) | Watch fresh water mix with brine. Circle through a dissolved joint, wash out a salt joint with meltwater and reach three exits in Mother Liquor. |
+| 81–90 | [The Hanging Glacier](04g-frost-finale.md#the-hanging-glacier) | Scoop from a dripstone or freeze the water below. Cut the middle of a hanging glacier to release the block underneath. Find three exits in The Icefall. |
+| 91–100 | [The Thermal Divide](04g-frost-finale.md#the-thermal-divide) | **Glacier × Kilns.** Choose charcoal or resin and decide where to spend the heat from freezing. |
 
 The earlier Flame study of sponge and black sand used retired room numbers. All ten Tide Caves rooms have [simulation replays](../test/tide_caves_test.dart). Keep targets property-based. Give occasional decoys a shared property and a different response, such as loose and fixed Heavy objects. Bring Pip back around a loop when a changing room gives the next pass a different outcome. Try a finite tidal inlet only after player-driven water movement has been explored.
+
+### 99–100 · A two-part grand finale
+
+[The Undertide and The Last Crossing](04g-frost-finale.md#two-part-finale) each have eight slots and four stars. The Undertide brings buoyancy, dissolving supports and freezing together. Compare a dive through the lower seal with a return trip from that same seal. For Mastery, circle back through the joint at the far end of the brine channel.
+
+The Last Crossing brings Flame’s two fuels into a flooded maze. Cut through the left ice without lighting either fuel, transfer heat into the resin on the far side, or swim through the charcoal gate and leave with both heat and cargo full.
 
 ## Spark · 101–150
 
@@ -107,6 +113,6 @@ For a first trial, revisit [Ballast](04h-tide-caves.md#62--ballast) with a diffe
 ## What to test first
 
 1. **49 and 50.** Replay both endings with and without the last two slots. Check whether a player can explain the changed second pass before it happens.
-2. **51 and 91.** Compare opening a channel in cold water and beside a fire. Track heat, water and Pip’s position on every beat.
+2. **51 and 95.** Compare opening a channel in cold water and beside a fire. Track heat, water and Pip’s position on every beat.
 3. **101, 151 and 201.** Prototype the broken branch, the seed shaft and the paired iron pieces separately. Substitute a normal heat transfer or a single Push. If the same decision still solves the room, rethink the new power.
 4. **One mixed room.** Try the gust and the reeds with the contact held fixed, then with airflow held fixed. The full version should demand a decision about both systems. Verify the visual explanation at phone size with sound off.

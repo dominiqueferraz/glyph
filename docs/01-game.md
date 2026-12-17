@@ -76,13 +76,13 @@ The important difference between these runs is the amount of water Pip met and t
 
 ## Playing as Frost
 
-In [The Frozen Coast](04f-frozen-coast.md), Pip swims through liquid and can start and finish with no heat. On the sixth consecutive beat in one water square, Pip starts drawing heat from it. Warm water cools first. Cold water starts freezing under Pip. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
+From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Pip swims through flooded ice passages and can start and finish with no heat. On the sixth consecutive beat in one water square, Pip starts drawing heat from it. Warm water cools first. Cold water starts freezing under Pip. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
 
 ## Why replay a solved room?
 
 Let players compare **how** Pip escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
 
-The [246 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. From First Light on, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. Rooms 49, 50, 70 and 80 each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
+The [309 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. From First Light on, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. Rooms 49, 50, 70, 80, 90, 99 and 100 each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
 
 First Light teaches a single transfer with two possible reaches. From The Siphon onward, aim for at least two distinct escapes per level. Aim for three in complex rooms. A distinct solution changes a cause somewhere in the escape. Swapping two instructions that never contend, waiting longer or grazing a different pixel on the same wall does not establish a second solution.
 

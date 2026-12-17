@@ -38,6 +38,19 @@ void main() {
           if (reach.isNotEmpty) await tap(find.bySemanticsLabel(reach));
           await tap(find.byTooltip('Confirm spell'));
         }
+        for (final (slot, action, property) in [
+          (4, 'Take', 'Liquid'),
+          (5, 'Give', 'Meltable'),
+        ]) {
+          await tap(find.bySemanticsLabel(RegExp('Edit glyph $slot')));
+          await tap(find.text('Assemble'));
+          await tap(find.text(action));
+          await tap(find.text(property));
+          await tap(
+            slot == 4 ? find.bySemanticsLabel('Left') : find.text('Ahead'),
+          );
+          await tap(find.byTooltip('Confirm spell'));
+        }
         for (final (cell, reading) in [
           ('Brine (4, 1)', 'Solution saturation 100%'),
           ('Salt mortar (3, 2)', 'Dissolved 0%'),

@@ -866,7 +866,6 @@ class _ChamberState extends State<Chamber> {
                       cave,
                       view,
                       iceDepths(),
-                      surroundedByIce: !a.level.rocky,
                       loose: [
                         for (final b in a.bodies)
                           if (b.detached && b.solid && b.meltsToWater)
@@ -979,7 +978,7 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
               ),
-            if (!a.frost || a.level.rocky)
+            if (!a.frost)
               IgnorePointer(
                 child: RepaintBoundary(
                   child: Grain(

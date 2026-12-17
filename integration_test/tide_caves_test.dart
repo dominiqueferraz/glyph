@@ -28,12 +28,12 @@ void main() {
         await tester.pumpAndSettle();
         await tap(find.text(LevelBook.group(level)));
         await tap(find.text(level.title));
-        for (var i = 0; i < 3; i++) {
+        for (var i = 0; i < 2; i++) {
           await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
           await tap(find.text('Assemble'));
           await tap(find.text(i == 0 ? 'Take' : 'Give'));
           await tap(find.text(i == 0 ? 'Liquid' : 'Meltable'));
-          await tap(find.text(i == 0 ? 'Nearby' : 'Ahead'));
+          await tap(find.bySemanticsLabel(i == 0 ? 'Down' : 'Up'));
           await tap(find.byTooltip('Confirm spell'));
         }
       } else {

@@ -60,14 +60,30 @@ extension Lesson on Level {
   };
 
   Prompt? get materialLesson => switch (this) {
+    Level.firstDrops => (
+      title: 'Dripstone',
+      detail: 'Freeze the water below the stone to stop the drip.',
+    ),
+    Level.rainShadow => (
+      title: 'Wet rush',
+      detail:
+          'The rush folds as its pores fill. Leave a path through the water.',
+    ),
+    Level.iceRaft => (
+      title: 'Hanging ice',
+      detail: 'Melt the middle to free the block below.',
+    ),
+    Level.bankedFire => (
+      title: 'Charcoal',
+      detail: 'One pulse lights charcoal. It burns longer than resin.',
+    ),
     Level.saltLine => (
       title: 'Brine',
-      detail:
-          'Both wells are Liquid. Salt crystals mean less water can freeze.',
+      detail: 'Fresh water and brine are Liquid. Salt limits how much freezes.',
     ),
     Level.firstWash => (
       title: 'Salt mortar',
-      detail: 'Drop water on the crystals. Fresher water dissolves more.',
+      detail: 'Fresh water dissolves the joint faster than brine.',
     ),
     Level.whiteMortar => (
       title: 'Saturation',
@@ -79,7 +95,7 @@ extension Lesson on Level {
     ),
     Level.buoyancy => (
       title: 'Sponge',
-      detail: 'Freeze the feed to keep it light. A full sponge sinks.',
+      detail: 'Water fills the sponge. Watch it sink as it gets heavier.',
     ),
     Level.ballast => (
       title: 'Heavy',
@@ -87,7 +103,7 @@ extension Lesson on Level {
     ),
     Level.competingSupply => (
       title: 'Shared water',
-      detail: 'Scoop from wet pores. Drop water onto the folded rush.',
+      detail: 'Scoop water as you swim. Watch which joints come loose.',
     ),
     Level.firstRime => (
       title: 'Frost Pip',

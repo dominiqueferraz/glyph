@@ -220,7 +220,8 @@ class _Symbol extends StatelessWidget {
     }
     if (item case Body b) {
       final tile = run.grid[b.initialRow][b.initialColumn];
-      if (run.appearance(b) == Appearance.sponge) {
+      if (run.appearance(b) == Appearance.sponge ||
+          run.appearance(b) == Appearance.dripstone) {
         return SizedBox.square(
           dimension: 26,
           child: CustomPaint(

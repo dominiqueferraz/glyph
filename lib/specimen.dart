@@ -10,6 +10,8 @@ const materialColors = {
   'T': Color(0xff543346),
   'm': Color(0xffffb398),
   'E': Color(0xffffb398),
+  'V': Color(0xff65829e),
+  'a': Color(0xff564958),
   'Q': Color(0xff978675),
   'K': Color(0xffad542d),
   'Y': Color(0xffbd6739),
@@ -44,7 +46,11 @@ class Specimen extends CustomPainter {
     final amount = sample == null ? null : body?.quantityAt(sample);
     final water = amount ?? body?.boundWater ?? 0.0;
     final wet = body == null
-        ? (tile == 'Y' ? 2 / 3 : 0.0)
+        ? (tile == 'V'
+              ? 1.0
+              : tile == 'Y'
+              ? 2 / 3
+              : 0.0)
         : body.poreCapacity > 0
         ? (water / body.poreCapacity).clamp(0.0, 1.0)
         : 0.0;
@@ -451,6 +457,43 @@ class Specimen extends CustomPainter {
           ..close(),
       );
       switch (tile) {
+        case 'V':
+          // Three channels drain towards one bead. Their waterline tracks
+          // the remaining supply, including scoops taken directly from above.
+          for (final x in [23.0, 50.0, 77.0]) {
+            final to = 50 + (x - 50) * .55;
+            line(x, 16, to, 62, dark, 19);
+            line(x - 7, 14, to - 7, 62, light, 3);
+            line(to, 62, 50, 80, dark, 12);
+            if (moisture > 0) {
+              line(
+                to,
+                62,
+                to + (x - to) * moisture,
+                62 - 46 * moisture,
+                const Color(0xff74e9ff),
+                10,
+              );
+              line(to, 62, 50, 80, teal, 5);
+            }
+          }
+          dot(50, 82, 13, dark);
+          if (moisture > 0) {
+            dot(50, 82, 10, const Color(0xff59d7ff));
+            dot(47, 80, 3, paper);
+          }
+        case 'a':
+          // Coals brighten along their cracks as they approach ignition.
+          final ember = Color.lerp(const Color(0xffbc8065), amber, heat)!;
+          for (final x in [24.0, 52.0, 80.0]) {
+            final y = rng.range(35, 63);
+            for (final (w, color) in [(13.0, basalt), (4.0, ember)]) {
+              line(x - 6, 10, x + 4, y, color, w);
+              line(x + 4, y, x - 7, 90, color, w);
+              line(x + 4, y, x + 13, y - 10, color, w);
+            }
+            line(x - 13, 19, x - 8, y, light, 2);
+          }
         case 'O':
           // A translucent resin bead in the end grain of a fitted joint.
           for (final radius in [42.0, 34.0]) {

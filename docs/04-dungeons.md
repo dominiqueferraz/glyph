@@ -2,13 +2,13 @@
 
 [Design index](README.md) · [Next — Playing on a phone](05-mobile.md)
 
-**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md), [The Tide Caves](04h-tide-caves.md) and [The Saltworks](04i-saltworks.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
+**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md), [The Tide Caves](04h-tide-caves.md), [The Saltworks](04i-saltworks.md) and [the two final Frost chapters](04g-frost-finale.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
 
 ## How to read the rooms
 
-Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Pip is `P`, timber is `B`, an exposed vent is `V`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
+Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Pip is `P`, timber is `B`, dripstone is `V`, charcoal is `a`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
 
-In [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Pip in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Pip can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. In [The Tide Caves](04h-tide-caves.md), rock returns. A loose sponge starts submerged at `U` or in air at `u`.
+Throughout Frost (51–100), beginning with [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Pip in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Pip can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. Rock forms occasional fixed plugs. A loose sponge starts submerged at `U`. Brine (`b`) belongs to the same water bed.
 
 **Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that each intended source is in range when the glyph fires.
 
@@ -24,7 +24,9 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | [The Kilns](04d-kilns.md) | 39–50 First Draw through Rekindling | How does one cast change what the next cast finds? |
 | [The Frozen Coast](04f-frozen-coast.md) | 51–60 First Rime through Breakwater | How much water should remain liquid? |
 | [The Tide Caves](04h-tide-caves.md) | 61–70 Buoyancy through Undertow | When does a wet sponge change the route? |
-| [The Saltworks](04i-saltworks.md) | 71–80 The Salt Line through Mother Liquor | How much can each well freeze or dissolve? |
+| [The Saltworks](04i-saltworks.md) | 71–80 The Salt Line through Mother Liquor | How does mixing change what freezes or dissolves? |
+| [The Hanging Glacier](04g-frost-finale.md#the-hanging-glacier) | 81–90 First Drops through The Icefall | Can you stop a drip or free a hanging block? |
+| [The Thermal Divide](04g-frost-finale.md#the-thermal-divide) | 91–100 Banked Fire through The Last Crossing | Can you circle through a dissolved joint, then cross a charcoal gate with full heat and cargo? |
 | 2 | 05 Last Spark | Can order alone decide survival? |
 | 3 | 06 The Returning Pool, 07 Rain Shadow | Can someone read a temporary opening and its cost? |
 | 4 | 08 The Siphon revisited | Can a single program handle separated problems? |

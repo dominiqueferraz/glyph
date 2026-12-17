@@ -307,7 +307,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           if (body.soluteUnits > 0 && body.waterUnits == 0)
             'Dry residue': _volume(body.solute)
           else if (body.soluteUnits > 0 ||
-              run.level.salt && water && body.inPlace)
+              run.level.hasSolution && water && body.inPlace)
             'Solution saturation': _percent(body.saturation),
           if (body.soluble)
             'Dissolved': _percent(
@@ -319,6 +319,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             'Heat now': current,
           } else if (porous) ...{
             'Pores filled': _percent(body.boundWater / body.poreCapacity),
+            if (body.seep > 0) 'Drip per beat': _volume(body.seep),
             if (fuel) ...{
               'Heat now': current,
               if (drying)
@@ -348,7 +349,9 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           },
         },
         details: () => {
-          if (body.soluble || body.soluteUnits > 0 || run.level.salt && water)
+          if (body.soluble ||
+              body.soluteUnits > 0 ||
+              run.level.hasSolution && water)
             'Solution': {
               if (body.soluble)
                 'Dissolves per beat in fresh water': _volume(body.solubility),

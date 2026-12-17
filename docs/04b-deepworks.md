@@ -184,7 +184,7 @@ Read each line from left to right and repeat it. The direction before each progr
 
 ## Material studies for later forms
 
-[The Saltworks](04i-saltworks.md) brought G5 brine and C6 salt mortar into the playable campaign. Try the heated well in 75, then compare a falling scoop in 76 with meltwater against dense mortar in 77.
+[The Saltworks](04i-saltworks.md) brought G5 brine and C6 salt mortar into the playable campaign. Circle through a dissolved joint in 75, then compare a scoop in 76 with meltwater against dense mortar in 77.
 
 The [five-form campaign](04g-campaign.md) moves these earlier chapter ideas to places where a new power can change the outcome. Keep the following comparisons as design studies. Each would need approval and simulation before joining the playable book.
 

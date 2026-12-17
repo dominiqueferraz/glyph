@@ -1,10 +1,16 @@
 import 'package:glyph/shaft.dart';
 
+import 'glacier_routes.dart' as glacier;
+import 'salt_routes.dart' as salt;
+import 'tide_routes.dart' as tide;
 import 'deepworks_test.dart' show glyph;
 
 const variations = {
-  Level.motherLiquor: 'Cr D Kz Kc Md',
-  Level.undertow: 'Kx M M',
+  Level.icefall: glacier.lower,
+  Level.afterglow: glacier.circuit,
+  Level.lastCrossing: glacier.fullLoad,
+  Level.motherLiquor: salt.lower,
+  Level.undertow: tide.upper,
   Level.foundry: 'B M AHd',
   Level.threeChimneys: 'Tx TWM M B',
   Level.elbow: 'Md TFMx',

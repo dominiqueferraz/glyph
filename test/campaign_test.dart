@@ -7,6 +7,7 @@ import 'package:glyph/tutorial.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' as deep;
+import 'glacier_routes.dart' as glacier;
 import 'salt_routes.dart' as salt;
 import 'tide_routes.dart' as tide;
 import 'thaw_test.dart' as thaw;
@@ -39,10 +40,14 @@ final programs = <Level, List<List<Inscription>>>{
     ...frost.routes,
     ...tide.routes,
     ...salt.routes,
+    ...glacier.routes,
   }.entries)
     entry.key: [
       deep.marks(entry.value.$1),
       deep.marks(entry.value.$2),
+      if (entry.key == Level.icefall) deep.marks(glacier.lower),
+      if (entry.key == Level.afterglow) deep.marks(glacier.circuit),
+      if (entry.key == Level.lastCrossing) deep.marks(glacier.fullLoad),
       if (entry.key == Level.motherLiquor) deep.marks(salt.lower),
       if (entry.key == Level.undertow) deep.marks(tide.upper),
     ],

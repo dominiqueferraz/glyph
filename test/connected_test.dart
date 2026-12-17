@@ -186,19 +186,37 @@ void main() {
     }
   });
 
-  test('meltable glacier walls enclose the ten flooded mazes', () {
-    final coast = Level.values.where((l) => l.frost && !l.rocky);
-    expect(coast, hasLength(10));
+  test('meltable glacier walls enclose all flooded mazes', () {
+    final coast = Level.values.where((l) => l.frost);
+    expect(coast, hasLength(50));
     for (final level in coast) {
       final layout = level.grid.join();
-      expect(layout, isNot(contains(RegExp(r'[#.]'))), reason: level.title);
+      expect(
+        layout,
+        isNot(contains(RegExp(r'[.PWw_s^<>v]'))),
+        reason: level.title,
+      );
+      expect('p'.allMatches(layout), hasLength(1), reason: level.title);
+      expect(level.outlets, isNotEmpty);
+      expect(
+        level.outlets.every((p) => '↑↓←→'.contains(level.grid[p.y][p.x])),
+        isTrue,
+      );
+
+      expect(
+        'i'.allMatches(layout).length,
+        greaterThan('#'.allMatches(layout).length),
+        reason: level.title,
+      );
+      expect(level.banks, isEmpty);
       final run = Attempt(level);
+      expect(run.waters.every((b) => b.sea), isTrue, reason: level.title);
       final grid = level.grid;
       for (final (y, row) in grid.indexed) {
         for (var x = 0; x < row.length; x++) {
           if (y == 0 || y == grid.length - 1 || x == 0 || x == row.length - 1) {
             expect(
-              '~p'.contains(row[x]),
+              '~pb'.contains(row[x]),
               isFalse,
               reason: '${level.title} ($x,$y)',
             );
@@ -212,7 +230,9 @@ void main() {
           expect(run.canPass(wall), isFalse);
         }
       }
-      expect(layout.contains('B'), level.coast == CoastSetting.frozenWreck);
+      if (level.index < Level.buoyancy.index) {
+        expect(layout.contains('B'), level.coast == CoastSetting.frozenWreck);
+      }
       expect(layout.contains('LL'), level.coast == CoastSetting.volcanicShelf);
     }
   });

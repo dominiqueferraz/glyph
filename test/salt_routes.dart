@@ -1,16 +1,17 @@
 import 'package:glyph/shaft.dart';
 
-// Two distinct star routes and a failed comparison per room.
+// Ingenuity, Discovery and a near miss.
 const routes = {
-  Level.saltLine: ('Kl M', 'Kl M Cx', 'Kr M'),
-  Level.shallows: ('Kr M', 'Kr M 2', 'Kd M'),
-  Level.splitPan: ('Kz Ml', 'Kz Mr', 'Kc Ml'),
-  Level.firstWash: ('Cr D Kl M', 'Cl D Kr M', 'Cr D Kr M'),
-  Level.saltWheel: ('Kx M PHx Kx', 'Kx M PHq', 'Kx M'),
-  Level.whiteMortar: ('Cl Cr D Cl', 'Cl Cr D Kr', 'Cl Cl D'),
-  Level.brineLock: ('Kl M', 'THM Kx M', 'Kl Md'),
-  Level.saltMarsh: ('Kl Cr D M', 'Kl Cr D M Cz D', 'Cr D Kx M'),
-  Level.doubleWash: ('Cl Cl D Kr M', 'Cl Cr D Kr M', 'Cr D Kl M'),
-  Level.motherLiquor: ('Cr Cr D Kr M', 'Cr D Kl M', 'Cr D Kx M'),
+  Level.saltLine: ('Kl M', 'Kq M', 'Kr M'),
+  Level.shallows: ('Kr M Kl Cx', 'Kr M Kl Kd', 'Kd M'),
+  Level.splitPan: ('Kr M Kd Cx', 'Kl Mr', 'Kx Md'),
+  Level.firstWash: ('Cr D Kr M', 'Kr Cx M', 'Kl M'),
+  Level.saltWheel: ('Kd M PHx LHe Cx', 'Kd M LHe', 'Kd M'),
+  Level.whiteMortar: ('Cl Cr D Kl M', 'Kl Cl M', 'Cr M'),
+  Level.brineLock: ('Kl M Kq', 'Kl M Ku', 'Kl M'),
+  Level.saltMarsh: ('Kr M Ku', 'Kr M Cu', 'Kl M'),
+  Level.doubleWash: ('Ku Mr', 'Kl M 2', 'Kr M'),
+  Level.motherLiquor: ('Kr Ml', 'Kl Mr', 'Kx M'),
 };
-const lower = 'Cr D Kz Kc Md';
+
+const lower = 'Kq Ke Md';

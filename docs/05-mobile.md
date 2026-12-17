@@ -33,7 +33,7 @@ Use tabular digits to keep readings steady as the numbers change. A room number 
 
 ## Choosing a room
 
-Arrange the eight Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
+Arrange the ten Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
 
 Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Use the same gold star on every screen, filled for each earned goal and hollow for each remaining goal. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
 
@@ -47,8 +47,12 @@ Tap a box to open a separate page with the group name, star total and one contin
 | The Frozen Coast | 51–60 | 30 |
 | The Tide Caves | 61–70 | 31 |
 | The Saltworks | 71–80 | 31 |
+| The Hanging Glacier | 81–90 | 31 |
+| The Thermal Divide | 91–100 | 32 |
 
-In The Tide Caves, frame the jade water with rock and light each exit beyond the grid. Show water rising inside the sponge’s gold pores. Inspection shows its stored water and current mass.
+Three blue channels show the remaining water in dripstone. A bead at the bottom disappears as the last drop falls. On charcoal, look for cracks that brighten as the block warms. Hold either square to inspect it.
+
+Across Frost, frame flooded passages with continuous ice and light each exit beyond the grid. Draw fixed rock only in its authored cells. In The Tide Caves, use jade water. Show water rising inside the sponge’s gold pores. Inspection shows its stored water and current mass.
 
 In The Saltworks, the crystals at the surface show the solution’s concentration. Five mark saturation. The waist of each salt joint narrows as the binder dissolves. Three pores mark a joint that takes up water. Inspection distinguishes full pores from saturated brine.
 
@@ -97,7 +101,7 @@ The fine paper grain stays fixed to the rock, clear of Pip, the interactive cell
 
 Tap any sign to see [what its strokes mean](02a-composition.md#choosing-reach-in-the-siphon). Each successful sign turns amber. Debug mode shows the heat change below each sign.
 
-On the first escape, show every earned star in its own slot. The fourth can light up while the second and third remain hollow. Reserve room for four stars in 07, 14, 19, 28, 38, 47, 49, 50, 70 and 80. After the first escape, tap the stars at the upper right of the chamber to pause and review the goals. Use one gold fill for all earned stars across escapes and a hollow star for each unfinished goal. Place any new personal bests below the completion heading, above the stars. Show the previous best followed by an arrow and the new value. Announce both to screen readers. Keep Retry and Levels visible while long results scroll. Reserve the corner before the first escape so the framing stays still when stars appear. Only rescale a board if a cell or an exit would overlap the button. The Rain Room has an exit in this corner. Keep the stars clear of the tutorial below the board and hide them during editing.
+On the first escape, show every earned star in its own slot. The fourth can light up while the second and third remain hollow. Reserve room for four stars in 07, 14, 19, 28, 38, 47, 49, 50, 70, 80, 90, 99 and 100. After the first escape, tap the stars at the upper right of the chamber to pause and review the goals. Use one gold fill for all earned stars across escapes and a hollow star for each unfinished goal. Place any new personal bests below the completion heading, above the stars. Show the previous best followed by an arrow and the new value. Announce both to screen readers. Keep Retry and Levels visible while long results scroll. Reserve the corner before the first escape so the framing stays still when stars appear. Only rescale a board if a cell or an exit would overlap the button. The Rain Room has an exit in this corner. Keep the stars clear of the tutorial below the board and hide them during editing.
 
 Enclose heat, momentum and cargo in one pair of square brackets to the right of the title. Keep a separate 48 × 52 target for each reading. Both control bands and the glyph editor toolbar share the neutral charcoal base of the cave grain.
 
@@ -113,7 +117,7 @@ These visual studies use scripted paths and heat transfers from the [room propos
 
 ## What a touch does
 
-Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. Rooms 23–48 use two rows of three in reading order. Rooms 49–80 use two rows of four. Stack speed above Play on the right to keep the marks full size. While editing, dim the other slots and mark the active slot with an amber plus until the first stroke. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Centre each mark or empty plus on its tap target. Keep the dots, costs and pointers below it without shifting it. Use the same centre for the coloured drawing preview, the saved mark and the assembly preview. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with short material hints in selected rooms. Hide these hints while editing.
+Keep Settings, the glyphs, speed and Play in the lower control band. Rooms 03–22 have a single row of four glyphs. Rooms 23–48 use two rows of three in reading order. Rooms 49–100 use two rows of four. Stack speed above Play on the right to keep the marks full size. While editing, dim the other slots and mark the active slot with an amber plus until the first stroke. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Centre each mark or empty plus on its tap target. Keep the dots, costs and pointers below it without shifting it. Use the same centre for the coloured drawing preview, the saved mark and the assembly preview. The first four rooms show guidance while building and running a program. Later rooms keep the pulse, outcomes and optional inspection tools, with short material hints in selected rooms. Hide these hints while editing.
 
 In rooms 15, 16, 18, 20 and 22 place an amber pointer below the next suggested slot. Include the suggestion in the slot’s accessibility hint. Keep examples inside the editor. Show a check when the mark matches and allow any valid alternative. Treat these rooms like every other entry in the level list, including stars and replay.
 

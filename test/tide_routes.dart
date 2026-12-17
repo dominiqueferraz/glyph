@@ -1,16 +1,17 @@
 import 'package:glyph/shaft.dart';
 
-// Two escapes and a nearby miss. Undertow also has a third, upper exit.
+// Ingenuity, Discovery and a near miss.
 const routes = {
-  Level.buoyancy: ('Kc Kl M', 'Kl M', '2 Kc Kl M'),
+  Level.buoyancy: ('Kl M', 'Ku M', 'Kr M'),
   Level.ballast: ('Kd M PHx LHe', 'Kd M LHe', 'Kd M PHx LHr'),
-  Level.competingSupply: ('Kr Cl D M', 'Kr Cr D M', 'Kx Cl D M'),
-  Level.crossCurrent: ('Ku M', 'Kx Mr', 'Kd M'),
-  Level.hotSpring: ('Kr Ml', 'THM Ml', 'THM'),
+  Level.competingSupply: ('Kl M', 'Kl M Cx', 'Kr M'),
+  Level.crossCurrent: ('Ku M', 'Kx M', 'Kd M'),
+  Level.hotSpring: ('Kr Ml', 'Kx Ml', 'THM'),
   Level.slipstream: ('Kl M Cx', 'Kl M LHe', 'Kl M'),
-  Level.twinBells: ('Kl Mr', 'Kr M', 'Kl M'),
-  Level.theKeel: ('Kd THF THF B Mu', 'Ku Mr', 'Kd THF B Mu'),
-  Level.theLoom: ('Kr Cl D M Cc D', 'Kr Cl D M Cq D', 'Kr Cl D M'),
-  Level.undertow: ('Ku Md', 'Kx Mr', 'Kl Mr'),
+  Level.twinBells: ('Kl Mr', 'Kr M', 'Ku M'),
+  Level.theKeel: ('Kd Mu', 'Ku Mr', 'Kx Mu'),
+  Level.theLoom: ('Kl Kz M', 'Kl M Cu', 'Kr M'),
+  Level.undertow: ('Ku Md', 'Kx Mr', 'Kx Md'),
 };
-const upper = 'Kx M M';
+
+const upper = 'Kd Mu';

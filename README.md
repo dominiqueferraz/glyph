@@ -1,12 +1,12 @@
 # Pip of the Flame
 
-Pip of the Flame is a portrait puzzle game for iOS and Android. You compose glyphs while Pip finds a way out. Play 50 rooms as Flame Pip, then swim through 30 more as Frost Pip.
+Pip of the Flame is a portrait puzzle game for iOS and Android. You compose glyphs while Pip finds a way out. Play 50 rooms as Flame Pip, then swim through 50 more as Frost Pip.
 
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Home shows eight groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. Beat your record for fewest glyphs or most heat left and the completion screen shows your new and previous bests. Paused climbs and glyphs last for the session.
+Home shows ten groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. Beat your record for fewest glyphs or most heat left and the completion screen shows your new and previous bests. Paused climbs and glyphs last for the session.
 
-**Collect 246 stars.** Kindling and Thin Glass give one star each. From First Light onwards, escaping reveals the bonus goals. Rooms 07, 14, 19, 28, 38 and 47 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 70 and 80 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
+**Collect 309 stars.** Kindling and Thin Glass give one star each. From First Light onwards, escaping reveals the bonus goals. Rooms 07, 14, 19, 28, 38 and 47 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 70, 80, 90, 99 and 100 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
 
 To replay the tutorials from scratch, open **Settings → Reset levels** from Home or any room. Confirm to clear all stars, records, glyphs and paused climbs and return to the top of Home. Your settings stay the same. If the inspector is open, close it to see the tutorial prompts.
 
@@ -36,9 +36,13 @@ Frost Pip starts empty and can escape with zero heat. Each segment under the sno
 
 Watch the crystal ring. After five beats in the same water square, Pip starts cooling it even with a full core. Stay too long and the ice catches Pip. Moving to another square resets the count and leaves the ice behind. **Wait** lets the water keep freezing. Pausing stops the clock.
 
-**61–70 [The Tide Caves](docs/04h-tide-caves.md)** brings Frost Pip into rock tunnels. Watch water fill the gold pores of a sponge. It can become Heavy before it sinks. Freeze the supply to keep it light or scoop the water out to fold a rush. In **62 Ballast**, try circling back after the sponge drops. In **70 Undertow**, find all three exits.
+**61–70 [The Tide Caves](docs/04h-tide-caves.md)** continues through flooded ice tunnels. Watch water fill the gold pores of a sponge. It can become Heavy before it sinks. In **62 Ballast**, try circling back after the sponge drops. In **70 Undertow**, find all three exits.
 
-**71–80 [The Saltworks](docs/04i-saltworks.md)** gives Frost Pip two kinds of Liquid. Crystals on the waterline show how much salt the water carries. Five mean saturation. Fresher water can freeze more deeply or dissolve more mortar. Circle back to the heated well in **75 The Salt Wheel**, reuse a falling solution in **76 White Mortar** and find three exits in **80 Mother Liquor**.
+**71–80 [The Saltworks](docs/04i-saltworks.md)** brings brine into the flooded passages. Crystals show how much salt the water carries. Five mean saturation. Fresher water can freeze more deeply or dissolve more mortar. Circle through a dissolved joint in **75 The Salt Wheel** and find three exits in **80 Mother Liquor**.
+
+**81–90 [The Hanging Glacier](docs/04g-frost-finale.md#the-hanging-glacier)** begins under a dripstone. Watch its blue channels as you freeze the water below it. In **87 Ice Raft**, swim underneath the column or melt the middle block to free the one below.
+
+**91–100 [The Thermal Divide](docs/04g-frost-finale.md#the-thermal-divide)** brings fire back to Frost’s tunnels. Charcoal lights at four heat and burns for longer than resin. In **92 The Long Burn**, choose between a cheaper fire and a quicker one. Frost ends with two four-star rooms. In **99 The Undertide**, turn back from the lower seal or circle through a dissolved joint. In **100 The Last Crossing**, swim through the charcoal gate and escape with full heat and cargo.
 
 Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
 
@@ -97,7 +101,7 @@ bin/flutter run --flavor 'Glyph' -d <ios-device-id>
 # Browse groups, reopen a room and reset progress
 bin/flutter test integration_test/home_test.dart --flavor Glyph -d <ios-device-id>
 
-# Earn all six variations on first escapes and check the Siphon bonuses
+# Check first-escape variations, Frost Mastery and the Siphon bonuses
 bin/flutter test integration_test/stars_test.dart --flavor Glyph -d <ios-device-id>
 
 # Draw both opening glyphs from scratch and check the live explanations
@@ -121,6 +125,10 @@ bin/flutter test integration_test/tide_caves_test.dart --flavor Glyph -d <ios-de
 # Play The Saltworks and assemble White Mortar
 bin/flutter test integration_test/saltworks_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/saltworks_test.dart -d <android-device-id>
+
+# Play both final Frost chapters and assemble their opening solutions
+bin/flutter test integration_test/glacier_test.dart --flavor Glyph -d <ios-device-id>
+bin/flutter test integration_test/glacier_test.dart -d <android-device-id>
 
 # Draw and revise a mark on a test simulator
 bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-device-id>

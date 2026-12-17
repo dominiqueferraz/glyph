@@ -20,7 +20,7 @@ void main() {
     );
     expect(find.text('All levels'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.byType(Card), findsNWidgets(8));
+    expect(find.byType(Card), findsNWidgets(10));
     expect(find.byType(ListTile), findsNothing);
     final cards = find.byType(Card);
     for (final i in [0, 2]) {
@@ -34,11 +34,11 @@ void main() {
       tester.getBottomLeft(cards.first).dy,
       lessThan(tester.getTopLeft(cards.at(2)).dy),
     );
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(8));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(10));
     expect(find.text('0 / 8'), findsOneWidget);
-    expect(find.text('0 / 32'), findsOneWidget);
+    expect(find.text('0 / 32'), findsNWidgets(2));
     expect(find.text('0 / 44'), findsOneWidget);
-    expect(find.text('0 / 31'), findsNWidgets(3));
+    expect(find.text('0 / 31'), findsNWidgets(4));
     expect(find.text('0 / 39'), findsOneWidget);
     expect(find.text('0 / 30'), findsOneWidget);
     expect(find.byType(ExpansionTile), findsNothing);
@@ -51,6 +51,8 @@ void main() {
       ('The Frozen Coast', Level.firstRime, Level.breakwater),
       ('The Tide Caves', Level.buoyancy, Level.undertow),
       ('The Saltworks', Level.saltLine, Level.motherLiquor),
+      ('The Hanging Glacier', Level.firstDrops, Level.icefall),
+      ('The Thermal Divide', Level.bankedFire, Level.lastCrossing),
     ]) {
       await tester.ensureVisible(find.text(heading));
       await tester.pumpAndSettle();
@@ -132,7 +134,7 @@ void main() {
     );
     expect(find.text('8 / 8'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(7));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(9));
     await tester.tap(find.text('Tutorials'));
     await tester.pumpAndSettle();
     expect(find.text('8 / 8'), findsOneWidget);
@@ -196,7 +198,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 8'), findsOneWidget);
       expect(find.bySemanticsLabel('Tutorials, 3 of 8 stars'), findsOneWidget);
-      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(8));
+      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(10));
       void checkStars() {
         final stars = tester.widgetList<Icon>(
           find.byWidgetPredicate(
