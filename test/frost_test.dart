@@ -43,7 +43,7 @@ HeatEngine wellBench(String code) => HeatEngine(
 
 void main() {
   for (final e in routes.entries) {
-    test('${e.key.title} has two balanced escapes and traps an idle Pip', () {
+    test('${e.key.title} has two balanced escapes and traps an idle Nib', () {
       final (a, b, miss) = e.value;
       for (final code in [a, b, miss, '']) {
         final result = checkedRun(e.key, code);
@@ -59,7 +59,7 @@ void main() {
     });
   }
 
-  test('Pip can swim into a melted border away from the exit', () {
+  test('Nib can swim into a melted border away from the exit', () {
     final a = Attempt(Level.firstRime, marks('Kd Mr'));
     final edge = a.bodies.singleWhere((b) => b.column == 8 && b.row == 3);
     expect(a.canPass(edge), isFalse);
@@ -95,7 +95,7 @@ void main() {
     expect(a.hasProperty(well, Property.liquid), isFalse);
   });
 
-  test('contact builds gradually and holds Pip at the surface', () {
+  test('contact builds gradually and holds Nib at the surface', () {
     final a = Attempt(Level.firstRime);
     // Swim around the overhang before lingering at the exit.
     advance(a, 55 + HeatEngine.crossingBeats);

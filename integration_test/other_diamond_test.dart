@@ -76,7 +76,7 @@ void main() {
       debugPrint('Recording The Other Diamond');
       await tester.pump(const Duration(seconds: 2));
     }
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var i = 0; i < 400 && replay.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }

@@ -84,7 +84,7 @@ extension _Stalls on HeatEngine {
     return options;
   }
 
-  // Only un-aimed transfers can straddle Pip.
+  // Only un-aimed transfers can straddle Nib.
   bool _canShareReach(ThermalCell target, ThermalCell source, Rule rule) {
     if (rule.aimedTransfer) return rule._arrowDistance(source, target) != null;
     final span = 2 * rule.range;
@@ -261,8 +261,8 @@ extension _Stalls on HeatEngine {
         locked.first;
   }
 
-  // Pricing from Pip's current position is safe at the last gate if
-  // every route needs a solid to open. A pool changing level behind Pip
+  // Pricing from Nib's current position is safe at the last gate if
+  // every route needs a solid to open. A pool changing level behind Nib
   // cannot create a shorter path than the single step into the exit.
   bool _fixedApproach(List<Body> solids) {
     final atExit =

@@ -6,9 +6,9 @@
 
 ## How to read the rooms
 
-Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Pip is `P`, timber is `B`, dripstone is `V`, charcoal is `a`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
+Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Nib is `P`, timber is `B`, dripstone is `V`, charcoal is `a`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
 
-Throughout Frost (51–100), beginning with [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Pip in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Pip can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. Rock forms occasional fixed plugs. A loose sponge starts submerged at `U`. Brine (`b`) belongs to the same water bed.
+Throughout Frost (51–100), beginning with [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Nib in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Nib can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. Rock forms occasional fixed plugs. A loose sponge starts submerged at `U`. Brine (`b`) belongs to the same water bed.
 
 **Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that each intended source is in range when the glyph fires.
 
@@ -19,7 +19,7 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | 1 | 01 Kindling, 02 Thin Glass | Can the player build a glyph and predict what changing its target does? |
 | 1 | 03 First Light, 04 The Siphon | Which obstacle needs heat from another source? |
 | The Thaw | 05–14 The Frozen Sill through Three Chimneys | Can one change of property open a different route? |
-| [The Deepworks](04b-deepworks.md) | 15–28 The Cork Lift through The Cathedral | How do weight, release time and recoil affect which exit Pip reaches? |
+| [The Deepworks](04b-deepworks.md) | 15–28 The Cork Lift through The Cathedral | How do weight, release time and recoil affect which exit Nib reaches? |
 | [The Wickworks](04b-deepworks.md#2938--the-wickworks) | 29–38 The Plug through The Conservatory | Which path opens when water leaves one material and reaches another? |
 | [The Kilns](04d-kilns.md) | 39–50 First Draw through Rekindling | How does one cast change what the next cast finds? |
 | [The Frozen Coast](04f-frozen-coast.md) | 51–60 First Rime through Breakwater | How much water should remain liquid? |
@@ -65,7 +65,7 @@ A single timber blocks a straight climb. Start from blank paper. Combine Give (v
 ...##
 ~~~
 
-Build a new mark with Give and Ahead. Draw a diamond for Meltable in place of the peaks. The bend gives Pip room to approach the pane and recover after the falling glass makes contact. There is no lava to pay for the transfer.
+Build a new mark with Give and Ahead. Draw a diamond for Meltable in place of the peaks. The bend gives Nib room to approach the pane and recover after the falling glass makes contact. There is no lava to pay for the transfer.
 
 Both tutorials accept Ahead and Nearby because each has just one recipient. The [drawing playthrough](../integration_test/tutorial_test.dart) finishes them in order. First Light asks the player to find an external heat source.
 
@@ -84,15 +84,15 @@ Both tutorials accept Ahead and Nearby because each has just one recipient. The 
 #.P##
 ~~~
 
-The [playable shaft](../lib/shaft.dart) uses seed 17. All four slots start empty. Pip has 10 heat and each ordinary timber needs 12 to ignite. Only Flammable matches the cold timber. A warmed timber also qualifies as Hot until ignition.
+The [playable shaft](../lib/shaft.dart) uses seed 17. All four slots start empty. Nib has 10 heat and each ordinary timber needs 12 to ignite. Only Flammable matches the cold timber. A warmed timber also qualifies as Hot until ignition.
 
-**Transfer · Hot → Flammable · Ahead.** Two wells rest on stone ledges beside Pip’s approach. The left well wins the distance tie. Starting at 3.8 seconds, five pulses supply 18.9 heat. The side timbers conduct away 3.45 each. The centre ignites at 4.6 seconds and sheds 24 batches of smoke and ash over 1.2 seconds. Two grains settle on the right ledge and 22 reach the shaft floor. Pip escapes with 10 heat. The wells retain 11.1 and 30.
+**Transfer · Hot → Flammable · Ahead.** Two wells rest on stone ledges beside Nib’s approach. The left well wins the distance tie. Starting at 3.8 seconds, five pulses supply 18.9 heat. The side timbers conduct away 3.45 each. The centre ignites at 4.6 seconds and sheds 24 batches of smoke and ash over 1.2 seconds. Two grains settle on the right ledge and 22 reach the shaft floor. Nib escapes with 10 heat. The wells retain 11.1 and 30.
 
-**Give · Flammable.** Watch the heat meter during playback. Reusing the Kindling glyph sends the first pulse at 5.8 seconds and extinguishes Pip at 6.2 seconds. Nearby splits each pulse three ways with the same timing. In both cases Pip spends the initial 10 plus 0.24 recovered between pulses. No timber ignites.
+**Give · Flammable.** Watch the heat meter during playback. Reusing the Kindling glyph sends the first pulse at 5.8 seconds and extinguishes Nib at 6.2 seconds. Nearby splits each pulse three ways with the same timing. In both cases Nib spends the initial 10 plus 0.24 recovered between pulses. No timber ignites.
 
-**Transfer · Hot → Flammable · Nearby.** One row below the gate Pip can sense all three timbers and both wells in the same 3×3. The left well supplies 30 heat. The right supplies the final 6. The whole gate burns, leaving 72 grains of ash. Pip keeps all 10 heat.
+**Transfer · Hot → Flammable · Nearby.** One row below the gate Nib can sense all three timbers and both wells in the same 3×3. The left well supplies 30 heat. The right supplies the final 6. The whole gate burns, leaving 72 grains of ash. Nib keeps all 10 heat.
 
-**Empty slot.** The timber cannot ignite without a source of heat. With the default delay, **Path blocked** appears one second after release and offers **Edit glyph**. Pip stays at the start with all 10 heat.
+**Empty slot.** The timber cannot ignite without a source of heat. With the default delay, **Path blocked** appears one second after release and offers **Edit glyph**. Nib stays at the start with all 10 heat.
 
 
 ## 04 · The Siphon
@@ -110,28 +110,28 @@ P.###.
 ###WWW
 ~~~
 
-Pip travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
+Nib travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
-**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. As Pip crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Pip reaches the glass, both the pool and the lava are out of range.
+**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. As Nib crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Nib reaches the glass, both the pool and the lava are out of range.
 
-**Give · Meltable.** Pip gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Pip. It pulls Pip down about 2.4 cells before Pip recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Pip as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
+**Give · Meltable.** Nib gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Nib. It pulls Nib down about 2.4 cells before Nib recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Nib as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
-| Transfer to Liquid | Give to Meltable | Lava heat left | Panes released | Pip heat left |
+| Transfer to Liquid | Give to Meltable | Lava heat left | Panes released | Nib heat left |
 |---|---|---:|---:|---:|
 | Ahead | Ahead | 24.00 | 1 | 23.17 |
 | Ahead | Nearby | 24.00 | 2 | 9.72 |
 | Nearby | Ahead | 0.30 | 1 | 22.52 |
 | Nearby | Nearby | 0.30 | 2 | 9.07 |
 
-As Pip climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
+As Nib climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
 
-Measurements use the water glyph first and 120 physics steps per second. Reversing the slot order also works. Reversing which obstacle Pip pays for still strands Pip at the glass. Ahead can transfer 20 heat from the right well on the way up. Pip moves out of range before the pane can melt.
+Measurements use the water glyph first and 120 physics steps per second. Reversing the slot order also works. Reversing which obstacle Nib pays for still strands Nib at the glass. Ahead can transfer 20 heat from the right well on the way up. Nib moves out of range before the pane can melt.
 
 ## The Thaw
 
 Rooms 05–14 follow The Siphon. All have four slots. Tutorial bubbles stop here in both the chamber and the editor. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
 
-The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Pip. **Transfer** uses Hot as the source unless specified. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
+The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Nib. **Transfer** uses Hot as the source unless specified. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
 
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
@@ -141,14 +141,14 @@ The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 | 08 Cold Shoulder | 38 | Transfer to Flammable, give to Meltable. Cross the upper gate beside the cold iron. | Change the first reach to Nearby. The left timber opens a shorter way around the iron. |
 | 09 The Long Fuse | 44 | Give to Flammable Nearby twice, give to Meltable. Follow the fire past the intact lower pane. | Transfer to Meltable, give to Meltable. Pay for both panes and leave the rope intact. |
 | 10 The Cistern | 55 | Give to Flammable, give to Meltable. Leave the timber between the pools intact. | Give to Flammable Nearby, give to Liquid, give to Meltable. Burning the rope floods the crossing. |
-| 11 The Thirsty Banks | 28 | Transfer to Liquid, give to Flammable. The damp bank can absorb less water than the dry one. | Transfer to Liquid, give to Liquid, give to Flammable. Pip shares the cost of boiling and has less heat at the timber. |
+| 11 The Thirsty Banks | 28 | Transfer to Liquid, give to Flammable. The damp bank can absorb less water than the dry one. | Transfer to Liquid, give to Liquid, give to Flammable. Nib shares the cost of boiling and has less heat at the timber. |
 | 12 The Firebreak | 15 | Transfer to Flammable Nearby, give to Flammable. Dry the link, then light the upper timber. | Transfer to Meltable, give to Flammable. Leave the moss wet. |
-| 13 The Heat Thief | 55 | Transfer to Meltable, give to Meltable. Drawing from the 22 heat in the iron under Pip prevents the thaw even as warm water reaches the side of the ice. | Give to Meltable, give to Liquid. Let the flood spread across six cells and pay to get through it. |
-| 14 Three Chimneys | 37 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Pip doubles back to the left shaft after the rope catches. |
+| 13 The Heat Thief | 55 | Transfer to Meltable, give to Meltable. Drawing from the 22 heat in the iron under Nib prevents the thaw even as warm water reaches the side of the ice. | Give to Meltable, give to Liquid. Let the flood spread across six cells and pay to get through it. |
+| 14 Three Chimneys | 37 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Nib doubles back to the left shaft after the rope catches. |
 
-**The Frozen Sill.** Both lava cells lie to the left of Pip. A ↘ arrow misses them. Nearby alone boils away the water that would help melt the ice. Give to Meltable Ahead first, then transfer from Hot to Liquid Nearby. Watch the pool refill the heated cell. When returning drops raise the pool behind Pip, the climb still clears the last ledge before the turn.
+**The Frozen Sill.** Both lava cells lie to the left of Nib. A ↘ arrow misses them. Nearby alone boils away the water that would help melt the ice. Give to Meltable Ahead first, then transfer from Hot to Liquid Nearby. Watch the pool refill the heated cell. When returning drops raise the pool behind Nib, the climb still clears the last ledge before the turn.
 
-**Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Pip climbs while the ice is still solid. At 2.4 seconds the slag starts warming it. At 2.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Pip out of heat at the timber.
+**Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Nib climbs while the ice is still solid. At 2.4 seconds the slag starts warming it. At 2.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Nib out of heat at the timber.
 
 **Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 240 heat instructions in every room of The Thaw. No single glyph escapes in 05–14. The earlier pair sweep predates arrows and the revised ranges. The playthroughs check all three exits with both three and four glyphs. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
 
@@ -160,9 +160,9 @@ The following numbers belong to the original eight-build plan. The slot examples
 
 **Build 2 · Two slots · 4 starting heat · 20 available at the vent**
 
-Use a short vertical passage with an unlit timber gate directly above Pip and the accessible face of a geothermal seam beside Pip. Both must be within reach at release and throughout the first six pulses. Keep the seam behind a rock face with only its mouth exposed. Give the exit enough space above the gate for a visible final climb.
+Use a short vertical passage with an unlit timber gate directly above Nib and the accessible face of a geothermal seam beside Nib. Both must be within reach at release and throughout the first six pulses. Keep the seam behind a rock face with only its mouth exposed. Give the exit enough space above the gate for a visible final climb.
 
-**Expected discovery.** Drawing first, then giving, keeps a reserve. Three pairs light the gate. Check that the first decision happens at release if the trial requires giving first to spend the last 4. A delay allows passive recovery and can save Pip. Check that the player can explain why Take cannot rescue Pip after a fatal Give. After ignition the give rule skips. The exact finishing charge depends on the remaining time in reach.
+**Expected discovery.** Drawing first, then giving, keeps a reserve. Three pairs light the gate. Check that the first decision happens at release if the trial requires giving first to spend the last 4. A delay allows passive recovery and can save Nib. Check that the player can explain why Take cannot rescue Nib after a fatal Give. After ignition the give rule skips. The exact finishing charge depends on the remaining time in reach.
 
 **Second experiment.** Start empty, pause beside the gate, add only a draw, then add the give rule after charging. This escape counts. Compare it with a single uninterrupted program. Ensure a well-timed edit cannot cancel a debit that already occurred.
 
@@ -170,7 +170,7 @@ Use a short vertical passage with an unlit timber gate directly above Pip and th
 
 **Build 3 · Two slots · 12 starting heat · 32 available at the vent**
 
-Make a small U with a one-cell-long, one-cell-high flooded sill between two vertical wells. One unit of water fills the sill. A hot face on the entry side and the water are simultaneously visible from Pip's approach. A cold sloping ceiling in the starting well drains back to the inlet. Give the rising air sufficient headspace. Put the exit several cells up the far well so the return remains visible.
+Make a small U with a one-cell-long, one-cell-high flooded sill between two vertical wells. One unit of water fills the sill. A hot face on the entry side and the water are simultaneously visible from Nib's approach. A cold sloping ceiling in the starting well drains back to the inlet. Give the rising air sufficient headspace. Put the exit several cells up the far well so the return remains visible.
 
 **Routes to test.** A direct hot-to-liquid rule can boil away the obstruction without spending core heat. Drawing and then giving can store energy but delivers it more slowly. Compare an obstruction-only target with a broad rule that keeps heating as long as the water remains in range. First clearance in the ideal single cell costs 4 + 0.56 × 16 = 12.96. Full removal costs 20.
 
@@ -182,7 +182,7 @@ Make a small U with a one-cell-long, one-cell-high flooded sill between two vert
 
 Reuse the sill, add a standard dry timber gate above the far well and slope the cold lip towards the climbing line. Place the vent where it becomes hidden by the low rock after entry. A final charge of more than 12 is needed at the timber if no further heat is recovered.
 
-**Test the budget.** A direct transfer preserves 16 at the sill before exposure. One quarter unit of cold runoff fully evaporated on Pip could cost 5, leaving 11. A brief glancing encounter might cost less than 4. Drawing a reserve before the vent leaves reach, or changing the duration of the boil, can turn the same encounter into an escape. Offer a dry comparison with the lip draining back down the other well.
+**Test the budget.** A direct transfer preserves 16 at the sill before exposure. One quarter unit of cold runoff fully evaporated on Nib could cost 5, leaving 11. A brief glancing encounter might cost less than 4. Drawing a reserve before the vent leaves reach, or changing the duration of the boil, can turn the same encounter into an escape. Offer a dry comparison with the lip draining back down the other well.
 
 **Observe.** Confirm a genuine wet-contact loss in the history. A 5-unit debit is only valid if the actual drop, contact duration and available temperature justify it. Adjust the starting heat or lip if needed. Avoid a scripted damage zone. The player should distinguish spending on the water from losing heat to the weather it creates.
 
@@ -201,13 +201,13 @@ PV.#.#
 LLWWW#
 ~~~
 
-![Pip approaching the vent, crossing the temporarily cleared bend and reaching the glass](../concepts/pip/sequence.png)
+![Nib approaching the vent, crossing the temporarily cleared bend and reaching the glass](../concepts/pip/sequence.png)
 
 *Storyboard from the concept set. In play, the whole connected pool changes level. Stage 4 uses a catch lip. Stage 5 removes it for the falling-glass variation.*
 
-1. **Approach.** Pip initially travels right, then down despite the exit being above. At 20 heat per second, accessing the entire 40 requires two seconds of effective draw. Verify the exposed vent provides that opportunity. A seam can extend along the wall if the original mouth is too brief.
+1. **Approach.** Nib initially travels right, then down despite the exit being above. At 20 heat per second, accessing the entire 40 requires two seconds of effective draw. Verify the exposed vent provides that opportunity. A seam can extend along the wall if the original mouth is too brief.
 2. **Open the bend.** Use heat on liquid obstructing the route. The mixed pool model predicts first clearance near 39 heat. A broader instruction might spend as much as 60, or more if water returns during the boil.
-3. **Cross and climb.** Pip must enter, clear the underside of the central pillar and rise on the right. Track re-entry of condensed water and cooling from mist or drips. After crossing, the passage can flood behind Pip.
+3. **Cross and climb.** Nib must enter, clear the underside of the central pillar and rise on the right. Track re-entry of condensed water and cooling from mist or drips. After crossing, the passage can flood behind Nib.
 4. **Open one pane.** A brittle obstruction rule supplies 32 to the aligned pane. Give the released material a sloped catch lip returning it to a side pocket. Keep the other pane intact. Passing the exit with an ember counts.
 
 **Candidate budget.** With 88 available, 44 spent on water, 5 lost to returning droplets and 32 spent on glass, 7 remain. The amount of water heated in one run follows the program and flow. The [water ledger](03a-water.md#budget-the-passage-and-the-rain-together) explains why 44 is a useful comparison. Test whether 40 actually suffices and whether a broad liquid rule captures fresh drips.
@@ -220,11 +220,11 @@ LLWWW#
 
 Keep room 08 accessible. In this variation, remove the catch lip. Give the exit recess one full cell of lateral clearance beside the chosen pane, an angled rock shoulder and a narrow side channel that bends an updraft towards that shoulder. Leave room on the far side of the drop for recovery.
 
-**Intended interaction.** Heating begins within reach below the pane. A sustained plume or borrowed impulse changes the approach speed. A glancing rebound from the shoulder carries Pip sideways as the drop detaches. Pip's thrust then returns it to the open passage. A slower approach may instead let the drop fall clear before Pip arrives.
+**Intended interaction.** Heating begins within reach below the pane. A sustained plume or borrowed impulse changes the approach speed. A glancing rebound from the shoulder carries Nib sideways as the drop detaches. Nib's thrust then returns it to the open passage. A slower approach may instead let the drop fall clear before Nib arrives.
 
-**Contact variation.** Keep a replay in which Pip meets the falling material. A partially molten mass should carry Pip down, soften further if the energy exists, part around the core and drain. Compare the distance dragged with the ash shower in room 03. Provide an adequately heated case where Pip escapes through the flow even without a perfect dodge. The [material model](03b-materials.md) governs the outcome.
+**Contact variation.** Keep a replay in which Nib meets the falling material. A partially molten mass should carry Nib down, soften further if the energy exists, part around the core and drain. Compare the distance dragged with the ash shower in room 03. Provide an adequately heated case where Nib escapes through the flow even without a perfect dodge. The [material model](03b-materials.md) governs the outcome.
 
-**Prove before accepting.** Compare trajectories with and without the momentum rule. Mark impact normal, actual sideways clearance and the moment the falling mass passes Pip. Verify the shoulder never moves. If neither physical trajectory works reliably, change the channel or ledge geometry. Do not insert a dodge command. Keep the earlier protected exit as a control.
+**Prove before accepting.** Compare trajectories with and without the momentum rule. Mark impact normal, actual sideways clearance and the moment the falling mass passes Nib. Verify the shoulder never moves. If neither physical trajectory works reliably, change the channel or ledge geometry. Do not insert a dodge command. Keep the earlier protected exit as a control.
 
 ## 10 · The Hanging Garden
 
@@ -232,7 +232,7 @@ Keep room 08 accessible. In this variation, remove the catch lip. Give the exit 
 
 Place a wet porous mat across the route. Give the dry mat an ignition cost of 12 and a quarter measure of bound water. A porous, non-flammable chalk patch by the upper bend can accept that load. Put a weak updraft above the mat where cargo mass affects the height gained. A small off-axis hot seam can supply a second approach.
 
-**Routes to test.** Extract the quarter measure, carry it past the mat, ignite the dry fuel and deposit the load into the porous patch before the updraft. Alternatively, draw from the seam to pay the 5 drying cost and 12 ignition cost. The second route creates a plume. The first exposes Pip to a cool payload and extra weight.
+**Routes to test.** Extract the quarter measure, carry it past the mat, ignite the dry fuel and deposit the load into the porous patch before the updraft. Alternatively, draw from the seam to pay the 5 drying cost and 12 ignition cost. The second route creates a plume. The first exposes Nib to a cool payload and extra weight.
 
 **Watch for a trap.** The same mat can take its own water back. Use the condition “ahead” for extraction and “nearby” for deposition with a receiving surface that excludes fuel, or add the deposit rule after the mat burns. Check that pickup capacity is respected and that the wet patch actually gains what the carrier loses.
 
@@ -240,7 +240,7 @@ Place a wet porous mat across the route. Give the dry mat an ignition cost of 12
 
 **Build 7 · Four slots · Start from room 07**
 
-Expose a shallow, already molten glass channel near the water inlet. Keep it visible, closer to Pip than the water and still liquid during the initial decision. Its temperature and wetness differ from the pool's. Give it enough heat capacity to consume a meaningful amount if selected.
+Expose a shallow, already molten glass channel near the water inlet. Keep it visible, closer to Nib than the water and still liquid during the initial decision. Its temperature and wetness differ from the pool's. Give it enough heat capacity to consume a meaningful amount if selected.
 
 **Challenge.** A generic liquid rule finds the wrong recipient. A wet-liquid rule selects the pool. An obstruction rule may bypass both the channel and returning droplets but leave too little opening time. Allow both a prepared reference program and one built with the input method under test.
 
@@ -256,7 +256,7 @@ Set two staggered openings between ledges that grow from the cave walls. Bring b
 
 **Right approach.** Draw first and warm nearby fuel or extract moisture before ignition. Removing the fuel obstruction should make the longer route preferable because it becomes open. Drying and lighting cost 17 before exposure, or 12 plus the consequences of carrying a load. The common pane again costs 32.
 
-**Geometry check.** Verify Pip can interact with both near faces long enough to affect the fork. Keep the first approach short and allow the initially favoured barrier to hold Pip in reach of the other. Keep rock joined to the surrounding walls. Stagger the gates to give each a support.
+**Geometry check.** Verify Nib can interact with both near faces long enough to affect the fork. Keep the first approach short and allow the initially favoured barrier to hold Nib in reach of the other. Keep rock joined to the surrounding walls. Stagger the gates to give each a support.
 
 **Acceptance.** Record two escapes using different corridors. Give each a small timing margin. Preserve an attempt in which an apparently sensible broad rule diverts energy to the wrong destination. If one route always wins without a tradeoff, vary the cold return path or cargo cost before adding rules.
 

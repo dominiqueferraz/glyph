@@ -106,7 +106,7 @@ extension Lesson on Level {
       detail: 'Scoop water as you swim. Watch which joints come loose.',
     ),
     Level.firstRime => (
-      title: 'Frost Pip',
+      title: 'Frost Nib',
       detail: 'Take Liquid ↑. Give Meltable Ahead. Any ice wall can melt.',
     ),
     Level.coldSpark => (
@@ -143,7 +143,7 @@ extension Lesson on Level {
     ),
     Level.plug => (
       title: 'Cork braid',
-      detail: 'Pick up water to open a gap. It stays open as Pip passes.',
+      detail: 'Pick up water to open a gap. It stays open as Nib passes.',
     ),
     Level.overTheCrest => (
       title: 'Lamp wick',
@@ -185,8 +185,8 @@ extension Lesson on Level {
 
   Prompt get introduction {
     final detail = switch (this) {
-      Level.kindling => 'Light the timber to open Pip’s exit.',
-      Level.thinGlass => 'Melt the glass to clear Pip’s path.',
+      Level.kindling => 'Light the timber to open Nib’s exit.',
+      Level.thinGlass => 'Melt the glass to clear Nib’s path.',
       Level.firstLight =>
         'Timber needs 12 heat. Fire spreads to touching wood.',
       Level.siphon => 'Lava shares heat. Lower the pool, then melt the glass.',
@@ -329,8 +329,8 @@ extension GlyphLesson on Rule {
     };
     final title = switch (action) {
       PhysicalAction() => action.label,
-      HeatAction.give => 'Pip gives heat to $material',
-      HeatAction.take => 'Pip takes heat from $material',
+      HeatAction.give => 'Nib gives heat to $material',
+      HeatAction.take => 'Nib takes heat from $material',
       HeatAction.transfer =>
         'Move heat from ${source!.label} to ${target.label}',
     };
@@ -340,9 +340,9 @@ extension GlyphLesson on Rule {
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
           'Ahead checks the adjacent barrier.',
-        Spell.ahead => 'Ahead · Both ends within $transferDistance of Pip.',
+        Spell.ahead => 'Ahead · Both ends within $transferDistance of Nib.',
         _ when action == HeatAction.transfer =>
-          'From Pip · ${reach.reachLabel} · Source then target · $transferDistance.',
+          'From Nib · ${reach.reachLabel} · Source then target · $transferDistance.',
         _ => '${reach.reachLabel} checks the adjacent cell.',
       },
     );
@@ -446,8 +446,8 @@ extension RunLesson on Attempt {
     }
     if (program.length > 1) {
       return (
-        title: 'Pip tries glyphs from left to right',
-        detail: 'Pip checks each slot once per beat.',
+        title: 'Nib tries glyphs from left to right',
+        detail: 'Nib checks each slot once per beat.',
       );
     }
     final rule = program.single;
@@ -468,14 +468,14 @@ extension RunLesson on Attempt {
     }
     if (program.length > 1) {
       return (
-        title: 'Pip keeps checking from left to right',
-        detail: 'If a glyph can’t act, Pip skips it for free.',
+        title: 'Nib keeps checking from left to right',
+        detail: 'If a glyph can’t act, Nib skips it for free.',
       );
     }
     final rule = program.firstOrNull;
     if (rule != null && rule.aimedTransfer) {
       return (
-        title: 'Aim from Pip',
+        title: 'Aim from Nib',
         detail: 'Source then target in the next $transferDistance.',
       );
     }
@@ -483,14 +483,14 @@ extension RunLesson on Attempt {
       return (
         title: 'Waiting for a source and target',
         detail: rule?.reach == Spell.nearby
-            ? 'Both must be in Pip’s 3×3.'
+            ? 'Both must be in Nib’s 3×3.'
             : 'Within $transferDistance, even through walls.',
       );
     }
     if (rule?.reach == Spell.nearby) {
       return (
-        title: 'Nearby checks Pip’s 3×3',
-        detail: 'Pip senses matches through walls.',
+        title: 'Nearby checks Nib’s 3×3',
+        detail: 'Nib senses matches through walls.',
       );
     }
     if (rule != null && rule.reach.direction != null) return rule.meaning;
@@ -505,8 +505,8 @@ extension RunLesson on Attempt {
   Prompt? get reaction {
     if (carriedMass > 0) {
       return (
-        title: 'Melted glass weighs Pip down',
-        detail: 'Pip rises again as the glass drains.',
+        title: 'Melted glass weighs Nib down',
+        detail: 'Nib rises again as the glass drains.',
       );
     }
     if (level == Level.siphon && flows.any((f) => f.toWater > 0)) {
@@ -518,7 +518,7 @@ extension RunLesson on Attempt {
     if (level == Level.kindling && fuel.single.lit) {
       return (
         title: 'Three pulses lit the timber',
-        detail: 'Pip gave 4 heat each time, 12 in all.',
+        detail: 'Nib gave 4 heat each time, 12 in all.',
       );
     }
     if (level == Level.thinGlass && panes.single.full) {
@@ -530,7 +530,7 @@ extension RunLesson on Attempt {
     if (level == Level.firstLight && fuel.any((b) => b.lit)) {
       return (
         title: 'The timber caught fire',
-        detail: 'Lava supplied the heat. Pip kept the flame.',
+        detail: 'Lava supplied the heat. Nib kept the flame.',
       );
     }
     return null;
@@ -565,7 +565,7 @@ extension RunLesson on Attempt {
     final title = _summary(cast);
     final detail = switch (first) {
       _ when rule.action == HeatAction.take =>
-        'Pip refills by cooling the target.',
+        'Nib refills by cooling the target.',
       _ when split => 'Nearby splits one pulse among them.',
       HeatSource() => 'Stored heat makes this cell Hot.',
       Body()
@@ -611,8 +611,8 @@ extension RunLesson on Attempt {
     final heat = amount(cast.amount / quanta);
     final title = switch (rule.action) {
       PhysicalAction() => rule.action.label,
-      HeatAction.give => 'Pip → $cells · $heat heat',
-      HeatAction.take => '$cells → Pip · $heat heat',
+      HeatAction.give => 'Nib → $cells · $heat heat',
+      HeatAction.take => '$cells → Nib · $heat heat',
       HeatAction.transfer => '${material(cast.donor!)} → $cells · $heat heat',
     };
     return '$prefix$title';

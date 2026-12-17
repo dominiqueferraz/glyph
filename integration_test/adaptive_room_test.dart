@@ -56,8 +56,8 @@ void main() {
       await tester.pump(const Duration(seconds: 12));
     }
     await tap(find.byTooltip('Confirm spell'));
-    check(find.byTooltip('Release Pip'));
-    await tester.tap(find.byTooltip('Release Pip'));
+    check(find.byTooltip('Release Nib'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byTooltip('Pause'));

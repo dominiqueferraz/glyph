@@ -75,7 +75,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Release Pip'));
+        await tester.tap(find.byTooltip('Release Nib'));
         await tester.pump();
         const frames = forecastSteps ~/ (HeatEngine.hz ~/ 2);
         for (var i = 0; i < frames && a.outcome == null; i++) {

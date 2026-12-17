@@ -6,9 +6,9 @@
 
 ## What the player sees
 
-Reveal the goals on the first escape. Use one line per star on the result and goals sheet. Label the Escape star **Pip escaped**. Keep record comparisons in the personal bests panel. Here is one possible first result for The Siphon.
+Reveal the goals on the first escape. Use one line per star on the result and goals sheet. Label the Escape star **Nib escaped**. Keep record comparisons in the personal bests panel. Here is one possible first result for The Siphon.
 
-> ★ Pip escaped
+> ★ Nib escaped
 >
 > ★ Keep 20 heat
 >
@@ -18,7 +18,7 @@ On a second run, melting both panes with 10 heat left completes the set. Fill ev
 
 A star never gates another room. A later failure, edit or less efficient solution never removes one. Credit existing completions with Escape when upgrading. An old completion contains no program, exit or final state from which to reconstruct bonuses. Reset levels clears stars, exit history and records with the rest of progress. Keep fewest glyphs and most heat as separate personal bests across successful runs.
 
-On the completion screen, show **New personal best** above the stars when Pip escapes with fewer occupied slots or more heat left than the previous best. Compare rounded heat exactly as shown on the meter. Show each improvement from previous best to new best, such as **Glyphs 2 → 1** or **Heat 16 → 30**. If both improve, show **New personal bests**. A first recorded value or a tie earns no announcement. The goals sheet always shows the current records.
+On the completion screen, show **New personal best** above the stars when Nib escapes with fewer occupied slots or more heat left than the previous best. Compare rounded heat exactly as shown on the meter. Show each improvement from previous best to new best, such as **Glyphs 2 → 1** or **Heat 16 → 30**. If both improve, show **New personal bests**. A first recorded value or a tie earns no announcement. The goals sheet always shows the current records.
 
 ## The goals
 
@@ -122,7 +122,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 88 The Calving | Take the lower exit | Take the right exit |
 | 89 Cold Storage | Freeze the brine solid | Drain the stone |
 | 90 The Icefall | Take the left exit | Take the right exit |
-| 91 Banked Fire | Keep 8 heat | Freeze the square above Pip |
+| 91 Banked Fire | Keep 8 heat | Freeze the square above Nib |
 | 92 The Long Burn | Take the left exit | Take the right exit |
 | 93 Fire Tongue | Burn the charcoal | Spare the charcoal |
 | 94 The Flue | Keep 8 heat | Carry a full load out |
@@ -151,12 +151,12 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 - **When.** Read the board on the first step that reports escape, before the exit animation advances the room. Commit the earned stars and any partial exit sets together. A stalled, looping or extinguished attempt contributes nothing.
 - **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer for Ingenuity. For Variation the program must contain no Transfer.
 - **Actions.** Count successful interactions once on the beat they fire. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41, 46 and 49, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed. In 100, Discovery requires a Transfer that sends positive heat to the resin. Give alone can light it without earning the star.
-- **Heat.** All numeric goals are minimums. Round Pip's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. In 11 the well must hold its full 30 heat.
+- **Heat.** All numeric goals are minimums. Round Nib's heat as on the meter. For 05, 07 and 45 sum the remaining heat in the wells or iron cells before rounding. In 11 the well must hold its full 30 heat.
 - **Circuit.** In Ballast, The Salt Wheel and The Undertide, enter four distinct squares in succession across shared edges and re-enter the first. In The Undertide the circuit must include the upper mortar square. Its separate Discovery goal requires entering the marked cell above the lower exit before escaping to the right. Crossing a boundary between casts counts. Reversing along a corridor cannot earn this goal.
 - **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand or water. One scoop in 23 means a single released quarter measure of sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
 - **Variations.** In 14 water must transfer positive heat to the middle pane and that pane must melt. In 19 the glass must melt and the timber must be spared. In 28 the pile must lose sand and regain its full 0.6 in its starting cell. In 38 all 0.6 must be in the marked cell directly above the rush. Both sand goals require the left exit. In 47 check the two outer timbers beside the exits. Both must finish burning in the same escape.
-- **Exits.** Record the mouth Pip actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set.
+- **Exits.** Record the mouth Nib actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set.
 
 ## Verification and solutions
 
@@ -190,17 +190,17 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 02 | `M` opens the glass | — |
 | 03 | `F` opens the centre | `Fx` spreads heat across the row |
 | 04 | `H M` leaves 23 heat and one pane | `H Mx` melts both and leaves 10 heat |
-| 05 | `M H` leaves Pip 39 and the wells 24 | `T W` leaves Pip 12 and the wells 52 |
+| 05 | `M H` leaves Nib 39 and the wells 24 | `T W` leaves Nib 12 and the wells 52 |
 | 06 | `M B` goes through glass | `Tx B` thaws the ice below it |
 | 07 | `F T` leaves the iron 12 | `F M` leaves the iron 44 |
 | 08 | `F M` opens the upper timber | `Fx M` opens the lower timber |
 | 09 | `T M` opens both panes | `Bx Bx M` takes the burning rope route |
 | 10 | `B M` leaves the divider | `Bx W M` burns it and crosses the joined pools |
-| 11 | `H B` leaves Pip 23 and the well 6 | `W B` leaves Pip 7 and the well 30 |
+| 11 | `H B` leaves Nib 23 and the well 6 | `W B` leaves Nib 7 and the well 30 |
 | 12 | `T B` leaves 0.4 water in the moss | `Fx B` dries the link and bypasses the glass |
 | 13 | `T M` stops the thaw | `M W` crosses the flood with 25 heat |
 | 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `T T M B` for right. The four-slot escape still counts toward the set. |
-| 15 | `P` acts once on the cork | `Pr 2 Cd` lets Pip move before scooping water to lower the cork. The fixed arrow also pushes on walls. |
+| 15 | `P` acts once on the cork | `Pr 2 Cd` lets Nib move before scooping water to lower the cork. The fixed arrow also pushes on walls. |
 | 16 | `P` leaves the cork on the left | `P Lz` sends it back to the right |
 | 17 | `B` burns the timber | `Pr 3` moves the cork instead |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
@@ -220,7 +220,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 32 | `Cd` draws water out of the braid | `Cd Pr 1 D` waters the rush on the left |
 | 33 | `Bx Cl` opens the left path | `Cz Pl 3 D Pr 3` waters both rushes on different passes |
 | 34 | `Md` thaws the ice to feed the wick | `Br` burns the timber |
-| 35 | `Cu` draws water from the braid | `Md` melts the ice below Pip |
+| 35 | `Cu` draws water from the braid | `Md` melts the ice below Nib |
 | 36 | `Mc` melts the right ice cell | `Br` burns the timber |
 | 37 | `Mu` melts the upper pane | `Cd Pl 1 D` delivers water to the falling wick as it lands |
 | 38 | `Cu Mu` exits at the top | Add `Bl Ll Cl` for the left and `Cu Pl 2 D` for the bottom |

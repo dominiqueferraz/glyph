@@ -280,7 +280,7 @@ void main() {
     ('pool', 1 / 16),
     ('drop', .25),
   ]) {
-    test('a braid waits for Pip before accepting water from a $feed', () {
+    test('a braid waits for Nib before accepting water from a $feed', () {
       final braid = Body(
         1,
         2,
@@ -458,7 +458,7 @@ void main() {
     final pool = Body(0, 3, width: 3, property: Property.liquid, heatLimit: 48);
     final run = fixture([pane, pool], [give])..x = 1.7;
     run.walls[0][0] = true;
-    // Keep the control drop outside Pip’s radiant reach.
+    // Keep the control drop outside Nib’s radiant reach.
     final cold = Condensate(pool, .1, 1.08, -1, quanta, 200);
     final wet = Condensate(pool, 1.5, 1.08, -1, quanta, 200);
     final late = Condensate(pool, 1.6, 1.36, -1, quanta, 200);
@@ -684,7 +684,7 @@ void main() {
     expect(diagonal.received, 3 * quanta ~/ 2);
   });
 
-  test('Nearby waits until both ends are in Pip’s square', () {
+  test('Nearby waits until both ends are in Nib’s square', () {
     final gate = Body(1, 0, property: Property.meltable, heatLimit: 8);
     final lava = HeatSource(0, 2, supply: 12);
     final run = fixture(

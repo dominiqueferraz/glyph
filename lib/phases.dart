@@ -650,7 +650,7 @@ extension _Phases on HeatEngine {
     final returns = _moveMist();
     if (returns.isEmpty) _refreshDisplacement();
 
-    // Resolve contacts against one snapshot. A second hit sees Pip's
+    // Resolve contacts against one snapshot. A second hit sees Nib's
     // incoming velocity and the same free surface as the first hit.
     final movingMass = 1 + carriedMass;
     double addedMass = 0, momentum = 0;

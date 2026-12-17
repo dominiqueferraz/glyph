@@ -88,7 +88,7 @@ extension Suspension on HeatEngine {
 
   // Check every exposed face, even for a full well on a solid floor.
   // A connected water bed accepts more water, including into a dry square.
-  // Neither Pip nor a dangling rope can act as a retaining wall.
+  // Neither Nib nor a dangling rope can act as a retaining wall.
   Iterable<({int column, int row, String face})> get spillRisks sync* {
     for (final cell in _cells) {
       if (!hasProperty(cell, Property.spillable)) continue;

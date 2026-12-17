@@ -44,7 +44,8 @@ void main() {
     expect(find.byIcon(Icons.search_rounded), findsNothing);
     final settingsButton = find.byTooltip('Settings');
     final gear = tester.getRect(settingsButton);
-    expect(gear.right, closeTo(beforeDrag.right - 12, .01));
+    final inset = MediaQuery.paddingOf(tester.element(cover)).right;
+    expect(gear.right, closeTo(beforeDrag.right - inset - 12, .01));
     expect(gear.bottom, lessThan(beforeDrag.center.dy));
     expect(find.text('3 / 8'), findsOneWidget);
     final last = Level.values.last;

@@ -1688,8 +1688,8 @@ extension PhysicalHint on PhysicalAction {
       'Pull a loose object closer or brake against a wall.',
     PhysicalAction.pickUp => 'Scoop up to ¼. Carry up to ½ mass and ½ volume.',
     PhysicalAction.drop =>
-      'Release at Pip’s velocity. Sand and braids wait for Pip to pass.',
-    _ => 'Pause casting for ${beats * 200} ms. Pip keeps moving.',
+      'Release at Nib’s velocity. Sand and braids wait for Nib to pass.',
+    _ => 'Pause casting for ${beats * 200} ms. Nib keeps moving.',
   };
 }
 
@@ -1716,7 +1716,7 @@ extension InscriptionLabel on Inscription {
 const transferDistance = '${Rule.transferRange} cells';
 
 const transferArrowHint =
-    'From Pip, follow the arrow up to $transferDistance. Source first, then target.';
+    'From Nib, follow the arrow up to $transferDistance. Source first, then target.';
 
 extension SpellLabel on Spell {
   String get reachLabel => switch (this) {
@@ -2139,7 +2139,7 @@ class Attempt extends HeatEngine {
       return;
     }
     final result = _prediction;
-    // Show ice rising to Pip in real time, including the last contact.
+    // Show ice rising to Nib in real time, including the last contact.
     if (outcome != null ||
         result == null ||
         result.reason == StallReason.frozen) {

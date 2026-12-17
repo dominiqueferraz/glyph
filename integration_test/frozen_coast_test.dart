@@ -11,10 +11,10 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final (level, lesson, operations, exit, captureBeat) in [
-    (Level.firstRime, 'Frost Pip', <List<String>>[], (0, 0), 70.2),
+    (Level.firstRime, 'Frost Nib', <List<String>>[], (0, 0), 70.2),
     (
       Level.firstRime,
-      'Frost Pip',
+      'Frost Nib',
       [
         ['Give', 'Liquid', 'Down'],
         ['Take', 'Liquid', 'Right'],
@@ -24,7 +24,7 @@ void main() {
     ),
     (
       Level.firstRime,
-      'Frost Pip',
+      'Frost Nib',
       [
         ['Take', 'Liquid', 'Up'],
         ['Give', 'Meltable', 'Ahead'],
@@ -34,7 +34,7 @@ void main() {
     ),
     (
       Level.firstRime,
-      'Frost Pip',
+      'Frost Nib',
       [
         ['Take', 'Liquid', 'Up'],
         ['Give', 'Meltable', 'Right'],
@@ -249,7 +249,7 @@ void main() {
             await tap(find.text(speed));
           }
         }
-        await tester.tap(find.byTooltip('Release Pip'));
+        await tester.tap(find.byTooltip('Release Nib'));
         if (shortcut) {
           final wall = run.bodies.singleWhere(
             (b) => b.column == 5 && b.row == 5,
@@ -322,7 +322,7 @@ void main() {
           expect(run.stallReason, StallReason.frozen);
           expect(settings.completed, isNot(contains(level)));
           await tester.pumpAndSettle();
-          expect(find.textContaining('Pip froze in place'), findsWidgets);
+          expect(find.textContaining('Nib froze in place'), findsWidgets);
           await capture('trapped');
           await tap(find.text('Edit glyph'));
           final fresh = tester.widget<Chamber>(find.byType(Chamber)).attempt;

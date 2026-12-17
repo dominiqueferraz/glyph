@@ -86,7 +86,7 @@ void main() {
         await tap(find.text('1×'));
         await tap(find.text('2×'));
       }
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       if (capture) {
         for (
           var i = 0;

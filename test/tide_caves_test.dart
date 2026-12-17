@@ -145,7 +145,7 @@ void main() {
     expect(split.keys.whereType<Body>().every((b) => b.meltsToWater), isTrue);
   });
 
-  test('62 · Pip circles back as the sponge clears the upper passage', () {
+  test('62 · Nib circles back as the sponge clears the upper passage', () {
     const loop = 'Kd M PHx LHe';
     final a = replay(ballast, loop, Outcome.escaped);
     expect(sponge(a).top, 2);

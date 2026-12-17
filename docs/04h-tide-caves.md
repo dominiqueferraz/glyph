@@ -2,17 +2,17 @@
 
 [Room book](04-dungeons.md) · [Stars](04c-stars.md) · [Layouts](../lib/shaft.dart) · [Simulation replays](../test/tide_caves_test.dart)
 
-**Playable rooms 61–70.** Frost Pip starts with eight slots and no heat. Jade water fills passages in a continuous ice sheet. Gold pores fill with blue water as a sponge draws from its neighbours. Inspect it to compare mass and stored water. A sponge can block a path on one pass and clear it on the next.
+**Playable rooms 61–70.** Frost Nib starts with eight slots and no heat. Jade water fills passages in a continuous ice sheet. Gold pores fill with blue water as a sponge draws from its neighbours. Inspect it to compare mass and stored water. A sponge can block a path on one pass and clear it on the next.
 
 ## What changes when a sponge gets wet?
 
-A loose sponge occupies one square. Its dry mass is ¼ and its pores hold one measure. Each wet edge can supply ⅛ per beat before Pip casts. The water comes out of the pool. Pip can scoop it back out of the sponge.
+A loose sponge occupies one square. Its dry mass is ¼ and its pores hold one measure. Each wet edge can supply ⅛ per beat before Nib casts. The water comes out of the pool. Nib can scoop it back out of the sponge.
 
 - **Heavy** depends on mass. Two full draws bring the sponge to ½. The third puts it over the limit, even if all three happen on the same beat.
 - **Buoyancy** depends on displacement. A fully submerged sponge can displace one measure. At six full draws its mass equals that measure. At eight it weighs 1¼ and sinks.
 - **Targeting** stays property-based. The same Heavy glyph can act on the loose sponge, a fixed wall or a newly frozen bed. Pick up still takes only a reach. All ten rooms use the same glyphs as The Frozen Coast.
 
-In these layouts, `p` places Pip in water, `~` is water, `i` is meltable ice and arrows are sealed exits. The loose pieces are sponge (`U`), cork (`C`) and granite (`N`). Other cells include a rush (`A`), iron (`H`), timber (`B`) and occasional fixed rock (`#`).
+In these layouts, `p` places Nib in water, `~` is water, `i` is meltable ice and arrows are sealed exits. The loose pieces are sponge (`U`), cork (`C`) and granite (`N`). Other cells include a rush (`A`), iron (`H`), timber (`B`) and occasional fixed rock (`#`).
 
 ## 61 · Buoyancy
 
@@ -28,7 +28,7 @@ i~~~iiiii
 iiiiiiiii
 ```
 
-Take from below. The first Heavy push acts on the sponge. On the next beat it finds anchored ice. With Push and Pull together Pip circles the four squares immediately left and diagonally below the sponge’s starting cell. The sponge has sunk farther by the time Pip returns. Remove Push for the shorter crossing.
+Take from below. The first Heavy push acts on the sponge. On the next beat it finds anchored ice. With Push and Pull together Nib circles the four squares immediately left and diagonally below the sponge’s starting cell. The sponge has sunk farther by the time Nib returns. Remove Push for the shorter crossing.
 
 ## 63 · A Competing Supply
 

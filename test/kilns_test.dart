@@ -165,7 +165,7 @@ void main() {
       }
     });
   }
-  test('two loads open only the first upper rush, three let Pip through', () {
+  test('two loads open only the first upper rush, three let Nib through', () {
     const level = Level.pump;
     final program = routes[level]!.$1;
     final two = limited(level, program, PhysicalAction.pickUp, beats: 2);

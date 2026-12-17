@@ -42,7 +42,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('¼×'), findsOneWidget);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var n = 0; n < 120 && run.step < HeatEngine.beat + 4; n++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -116,7 +116,7 @@ void main() {
     }
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     expect(run.program, hasLength(3));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var n = 0; n < 80 && run.cargo == null; n++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -171,7 +171,7 @@ void main() {
       await tap(find.byTooltip('Confirm spell'));
     }
     expect(run.program, hasLength(6));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var n = 0; n < 100 && run.cargo == null; n++) {
       await tester.pump(const Duration(milliseconds: 20));
     }

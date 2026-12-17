@@ -59,7 +59,7 @@ void main() {
     await tester.tap(find.byTooltip('Confirm spell'));
     await tester.pumpAndSettle();
     expect(game(tester).spell, Spell.ahead);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byTooltip('Pause'));
@@ -92,7 +92,7 @@ void main() {
         expect(frame.overlaps(controls), isFalse);
         expect(controls.left < frame.left, right);
         final first = tester.getRect(slot());
-        final release = tester.getRect(find.byTooltip('Release Pip'));
+        final release = tester.getRect(find.byTooltip('Release Nib'));
         expect(first.left, closeTo(controls.left + 16, .01));
         expect(release.right, closeTo(controls.right - 16, .01));
         await tester.tap(slot());
@@ -120,7 +120,7 @@ void main() {
         expect(tester.getRect(board), frame);
         await tester.tap(find.byTooltip('Close'));
         await tester.pumpAndSettle();
-        expect(tester.getRect(find.byTooltip('Release Pip')), release);
+        expect(tester.getRect(find.byTooltip('Release Nib')), release);
       },
     );
   }
@@ -148,7 +148,7 @@ void main() {
     ];
     final before = geometry();
     expect(hint, findsOneWidget);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     expect(hint, findsNothing);
     expect(geometry(), before);
@@ -197,7 +197,7 @@ void main() {
         }
         for (final target in [
           find.byType(Inspector),
-          find.byTooltip('Release Pip'),
+          find.byTooltip('Release Nib'),
           find.byKey(const ValueKey('meter-pill')),
         ]) {
           final rect = tester.getRect(target);

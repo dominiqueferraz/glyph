@@ -482,7 +482,7 @@ class Rule {
       action == HeatAction.transfer && reach.direction != null;
 
   // Step one is the earliest possible donor, leaving at most two
-  // further steps to the target. Both must also lie on Pip's ray.
+  // further steps to the target. Both must also lie on Nib's ray.
   int? _arrowDistance(ThermalCell from, ThermalCell to) {
     final (dx, dy) = reach.direction!;
     for (var n = 1; n < range; n++) {
@@ -641,7 +641,7 @@ class HeatEngine {
   int get beatsLeft => math.max(0, (_resumeAt - step + beat - 1) ~/ beat);
   final Map<Rule, (double, double)> interactions = {};
   // Continuous steering is necessary when a velocity impulse can displace
-  // Pip from the current leg, or navigation can leave through another edge.
+  // Nib from the current leg, or navigation can leave through another edge.
   bool get kinetic =>
       frost || outlets.isNotEmpty || _hasFreeBlocks || _inertial;
   bool _inertial = false;
@@ -706,12 +706,12 @@ class HeatEngine {
   final casts = <GlyphCast>[];
   // Remember the limit at the slot itself. A later slot can undo it.
   final coreLimited = <Rule>{};
-  // Keep the display aligned with the cast even if Pip changes cells mid-beat.
+  // Keep the display aligned with the cast even if Nib changes cells mid-beat.
   (int, int)? nearbyCentre;
   int glyphDelta(ThermalCell cell) =>
       casts.fold(0, (sum, cast) => sum + cast.delta(cell));
   // A committed exchange remains in the inspector for the entire beat.
-  // Its thread and glow end as soon as Pip moves out of reach.
+  // Its thread and glow end as soon as Nib moves out of reach.
   bool castInReach(GlyphCast cast) {
     final rule = cast.rule;
     final donor = cast.donor;
@@ -1004,7 +1004,7 @@ class HeatEngine {
         continue;
       }
       // Allocate indivisible quanta in cell order. Leaving one behind
-      // every beat would let a depleted Pip survive on rounding alone.
+      // every beat would let a depleted Nib survive on rounding alone.
       final base = pulse ~/ targets.length;
       final extra = pulse % targets.length;
       final transfers = <ThermalCell, int>{};
@@ -1050,7 +1050,7 @@ class HeatEngine {
   }
 
   /// Check the first unavoidable barrier before starting the clock. This
-  /// never spends heat, moves Pip, or skips a viable approach to a target.
+  /// never spends heat, moves Nib, or skips a viable approach to a target.
   bool checkRelease() {
     if (_dynamic ||
         step != 0 ||
@@ -1182,7 +1182,7 @@ class HeatEngine {
   }
 
   // The exit locks the puzzle clock. Existing material keeps moving under
-  // the same fixed-step rules, without another cast, recovery or Pip contact.
+  // the same fixed-step rules, without another cast, recovery or Nib contact.
   void advanceFlightTo(int elapsedSteps) {
     if (outcome != Outcome.escaped) return;
     while (_flightSteps < elapsedSteps) {

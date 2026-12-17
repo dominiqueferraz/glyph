@@ -632,7 +632,7 @@ void main() {
     });
 
     test(
-      'ice can finish thawing during the exit flight without charging Pip',
+      'ice can finish thawing during the exit flight without charging Nib',
       () {
         slag
           ..settledAt = 0

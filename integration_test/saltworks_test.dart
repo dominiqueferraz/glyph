@@ -86,7 +86,7 @@ void main() {
       expect(a.level, level);
       await tap(find.text('1×'));
       await tap(find.text('2×'));
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       for (var i = 0; i < 500 && a.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 60));
       }

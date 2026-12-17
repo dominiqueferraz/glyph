@@ -512,7 +512,7 @@ class SeaSquare extends CustomPainter {
       time != old.time;
 }
 
-/// Crystals climb around Pip while it lingers in a single cell.
+/// Crystals climb around Nib while it lingers in a single cell.
 class IceWarning extends CustomPainter {
   const IceWarning(this.beats, this.trapped);
   final int beats;
@@ -1102,7 +1102,7 @@ class FlowPainter extends CustomPainter {
                 .35 * (1 - f.liquid) * settled;
       final c = v.position(px, y);
       // Only the clinging film moves with the visible flame. Released
-      // drops retain their world positions, even when Pip turns or tucks.
+      // drops retain their world positions, even when Nib turns or tucks.
       var offset = Offset.zero;
       if (contact && drain < 1) {
         final flame =

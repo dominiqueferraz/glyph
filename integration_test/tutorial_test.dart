@@ -111,7 +111,7 @@ void main() {
       expect(run.spell, Spell.ahead);
       expect(find.byType(TutorialBubble), findsOneWidget);
       await capture('${level.name}-ready');
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(TutorialBubble), findsOneWidget);
       await capture('${level.name}-climb');
@@ -119,7 +119,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 40));
       }
       expect(run.casts, isNotEmpty);
-      expect(find.textContaining('Pip →'), findsOneWidget);
+      expect(find.textContaining('Nib →'), findsOneWidget);
       if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
         await tester.pump(const Duration(milliseconds: 80));
         final name = '${level.name}-pulse';
@@ -157,7 +157,7 @@ void main() {
         expect(find.byType(CompletionMark), findsOneWidget);
         await capture('completed-room');
         expect(find.byTooltip('Retry'), findsNothing);
-        await tester.longPress(find.byTooltip('Release Pip'));
+        await tester.longPress(find.byTooltip('Release Nib'));
         await tester.pumpAndSettle();
         expect(find.byType(CompletionMark), findsOneWidget);
         await tap(find.text(level.title));

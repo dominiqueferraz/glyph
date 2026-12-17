@@ -720,7 +720,7 @@ class ChamberView {
         bottom = math.max(bottom, y + 1);
       }
     }
-    // Pip travels all the way to the light. The side exits sit lower
+    // Nib travels all the way to the light. The side exits sit lower
     // and inside the outer columns, so only the sky exit extends the box.
     final x0 = 470 - 72.0 * columns;
     final ports = gridOutlets(grid);

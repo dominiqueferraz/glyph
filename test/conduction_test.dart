@@ -3,7 +3,7 @@ import 'package:glyph/engine.dart';
 
 import 'engine_test.dart' show beat, fixture;
 
-// Close the exit so the attempt can settle without a glyph or moving Pip.
+// Close the exit so the attempt can settle without a glyph or moving Nib.
 HeatEngine sealedRoom(List<Body> bodies, List<HeatSource> sources) {
   final run = fixture(bodies, [], sources: sources);
   run.walls.first[1] = true;

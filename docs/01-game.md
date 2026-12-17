@@ -4,23 +4,23 @@
 
 ## The first minute
 
-Open **Kindling** from Home. One timber blocks the light. Tap **+** to open a blank sheet. Draw a vertical wave to send heat from Pip. Lift your finger, draw three connected peaks for flammable material, then add an arch to aim ahead. Read the combined instruction, save with the check mark and release Pip. Watch each pulse add 4 heat until the timber catches at 12.
+Open **Kindling** from Home. One timber blocks the light. Tap **+** to open a blank sheet. Draw a vertical wave to send heat from Nib. Lift your finger, draw three connected peaks for flammable material, then add an arch to aim ahead. Read the combined instruction, save with the check mark and release Nib. Watch each pulse add 4 heat until the timber catches at 12.
 
-In **Thin Glass**, draw all three parts again. Keep Give and Ahead, but replace the peaks with a diamond to select meltable material. Watch the pane soften and pull Pip down as it falls. Both **Draw** and **Assemble** start empty.
+In **Thin Glass**, draw all three parts again. Keep Give and Ahead, but replace the peaks with a diamond to select meltable material. Watch the pane soften and pull Nib down as it falls. Both **Draw** and **Assemble** start empty.
 
 ## Drawing heat from another cell
 
 Choose **First Light** from Home. The room opens on a cream shaft cut through dark stone. A small flame floats near the bottom. Its eyes follow the light above three heavy pieces of timber.
 
-To see why the Kindling glyph fails here, tap any of the four empty slots. Unused slots are skipped. Draw a vertical wave for **Give**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Pip.
+To see why the Kindling glyph fails here, tap any of the four empty slots. Unused slots are skipped. Draw a vertical wave for **Give**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Nib.
 
-Watch the glyph pulse three times. The last pulse uses the rest of Pip’s heat, then **Level failed** appears. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
+Watch the glyph pulse three times. The last pulse uses the rest of Nib’s heat, then **Level failed** appears. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
 
-Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Pip down before it parts around the flame. Pip climbs through the gap with all 10 heat.
+Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Nib down before it parts around the flame. Nib climbs through the gap with all 10 heat.
 
-Replace the arch with ↑. The wells sit to either side of Pip, so neither can supply this arrow. Draw from the tail to the tip and trace both wings, returning to the tip between them. Count the neighbour as step 1 in all eight directions. Give and Take reach that cell. For Transfer, start at Pip and follow the arrow for three steps. Both the source and the target must lie on that line, in that order. Walls and empty cells count.
+Replace the arch with ↑. The wells sit to either side of Nib, so neither can supply this arrow. Draw from the tail to the tip and trace both wings, returning to the tip between them. Count the neighbour as step 1 in all eight directions. Give and Take reach that cell. For Transfer, start at Nib and follow the arrow for three steps. Both the source and the target must lie on that line, in that order. Walls and empty cells count.
 
-Replace the arrow with a circle and play again. Once Pip reaches the row below the gate, both lava wells and all three timbers fit inside Pip’s 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
+Replace the arrow with a circle and play again. Once Nib reaches the row below the gate, both lava wells and all three timbers fit inside Nib’s 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
 
 Turn on **Glyph lines** to see where each glyph acts. Follow heat pulses between cells, arrows for Push and Pull, a bead for Pick up and a ripple for Drop.
 
@@ -30,10 +30,10 @@ Turn on **Glyph lines** to see where each glyph acts. Follow heat pulses between
 
 Read a room, make a prediction, express it as a rule and see how the prediction fares. The important question is often “What else matches this?” A broad rule that helped in one room might heat a puddle beside the path in the next.
 
-| The player decides | Pip decides | The world determines |
+| The player decides | Nib decides | The world determines |
 |---|---|---|
 | Which properties to look for | Which route has fewer obstructions, then the shorter distance | Whether the opening fits |
-| What to transfer and between which endpoints | Which way to accelerate | Where momentum actually carries Pip |
+| What to transfer and between which endpoints | Which way to accelerate | Where momentum actually carries Nib |
 | Which rule gets first opportunity | How to recover after impact | How much heat or mass can move |
 | Whether to pause, revise or retry | When to take a newly opened route | Whether matter burns, moves, changes phase or remains in the way |
 
@@ -41,46 +41,46 @@ A glyph describes a transfer between matching properties. A cell address, a mate
 
 ## A run
 
-1. **Look.** The world waits. The exit, Pip, obvious obstacles and initial heading are visible. Hold a material to see its current properties.
-2. **Prepare.** Choose or edit a short sequence. Pip tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. In the opening heat puzzles, an empty program on a blocked route opens the edit prompt after the delay chosen in Settings (one second by default). In Frost rooms, Pip can still swim and cool water on contact.
-3. **Release.** Check the first barrier. If it can open, the room begins advancing. Pip tries to escape from the first instant, even while casting. The player may watch at normal or reduced speed.
+1. **Look.** The world waits. The exit, Nib, obvious obstacles and initial heading are visible. Hold a material to see its current properties.
+2. **Prepare.** Choose or edit a short sequence. Nib tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. In the opening heat puzzles, an empty program on a blocked route opens the edit prompt after the delay chosen in Settings (one second by default). In Frost rooms, Nib can still swim and cool water on contact.
+3. **Release.** Check the first barrier. If it can open, the room begins advancing. Nib tries to escape from the first instant, even while casting. The player may watch at normal or reduced speed.
 4. **Intervene through rules.** Opening a slot pauses the room. Cancel to keep the current attempt or confirm a change to restart it. Retry keeps the glyphs. Applying an edit mid-run is a later proposal.
 5. **Understand the outcome.** Preserve the final state. Offer a short factual explanation and the last causal event. Retry with the current sequence, inspect the attempt, or continue after an escape.
 6. **Experiment.** The Build 4 proposal would let players revisit an earlier moment and try a different rule from there. Retain the earlier recording for comparison.
 
 ### What counts as an escape
 
-Pip must cross the marked exit plane alive with its entire collision shape inside the clear width of one opening. In Three Chimneys each shaft has its own light. Crossing happens when the trailing edge clears the plane. Reaching a square below the exit is insufficient. Pausing or changing speed leaves the escape conditions unchanged.
+Nib must cross the marked exit plane alive with its entire collision shape inside the clear width of one opening. In Three Chimneys each shaft has its own light. Crossing happens when the trailing edge clears the plane. Reaching a square below the exit is insufficient. Pausing or changing speed leaves the escape conditions unchanged.
 
-If a damaging contact happens at the crossing, resolve it before awarding the escape. After an escape, freeze the result while Pip flies into the light and fades away. Show a compact dialog after each outcome. Dismiss it to see the frozen room, retry with the current glyph or return to Levels.
+If a damaging contact happens at the crossing, resolve it before awarding the escape. After an escape, freeze the result while Nib flies into the light and fades away. Show a compact dialog after each outcome. Dismiss it to see the frozen room, retry with the current glyph or return to Levels.
 
 ### What can go wrong
 
 | Situation | Player sees | Recovery |
 |---|---|---|
-| Flame Pip would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
-| Ice catches Frost Pip | The crystal ring grows and the ice reaches Pip. “Pip froze in place. Open the route sooner.” | Aim Take away from Pip or open a passage sooner. Wait lets contact cooling continue. |
+| Flame Nib would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
+| Ice catches Frost Nib | The crystal ring grows and the ice reaches Nib. “Nib froze in place. Open the route sooner.” | Aim Take away from Nib or open a passage sooner. Wait lets contact cooling continue. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
-| No route can open or the room stops changing | Pip stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
-| The same state recurs after motion or other changes | **Level failed** explains that the glyphs would trap Pip in a loop. | Edit the glyph or return to Levels. |
+| No route can open or the room stops changing | Nib stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
+| The same state recurs after motion or other changes | **Level failed** explains that the glyphs would trap Nib in a loop. | Edit the glyph or return to Levels. |
 | The player backgrounds the app | The world stops immediately. | Return paused with the same program and state. |
 
-Check the entire room after every simulation step. A repeat at the same point in the schedule means the attempt cannot progress on its own. Compare the exact values driving play. A warming surface, a falling grain or recovering heat can keep the room changing even when Pip holds still. Pauses and display animation never count towards failure.
+Check the entire room after every simulation step. A repeat at the same point in the schedule means the attempt cannot progress on its own. Compare the exact values driving play. A warming surface, a falling grain or recovering heat can keep the room changing even when Nib holds still. Pauses and display animation never count towards failure.
 
-### The room keeps changing behind Pip
+### The room keeps changing behind Nib
 
-A pool boils low enough for Pip to pass. A faint plume curls into a cool recess. The underside of the stone darkens, beads grow, and the first drops strike the pool behind Pip. On the next run a smaller opening makes Pip linger under the drip. Its flame dims. It reaches the glass alive but too cold to finish melting it.
+A pool boils low enough for Nib to pass. A faint plume curls into a cool recess. The underside of the stone darkens, beads grow, and the first drops strike the pool behind Nib. On the next run a smaller opening makes Nib linger under the drip. Its flame dims. It reaches the glass alive but too cold to finish melting it.
 
-The important difference between these runs is the amount of water Pip met and the heat that changed hands. Pip crossing the passage never tells the water to return. Leave the camera on the room long enough to see the consequences. Allow the player to inspect the heat spent on the pool separately from the heat lost in transit.
+The important difference between these runs is the amount of water Nib met and the heat that changed hands. Nib crossing the passage never tells the water to return. Leave the camera on the room long enough to see the consequences. Allow the player to inspect the heat spent on the pool separately from the heat lost in transit.
 
 ## Playing as Frost
 
-From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Pip swims through flooded ice passages and can start and finish with no heat. On the sixth consecutive beat in one water square, Pip starts drawing heat from it. Warm water cools first. Cold water starts freezing under Pip. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
+From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Nib swims through flooded ice passages and can start and finish with no heat. On the sixth consecutive beat in one water square, Nib starts drawing heat from it. Warm water cools first. Cold water starts freezing under Nib. Crystals around the wisp warn that the opening is closing. Take from Liquid freezes a chosen square much faster. Give to Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Give to Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
 
 ## Why replay a solved room?
 
-Let players compare **how** Pip escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
+Let players compare **how** Nib escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
 
 The [309 stars](04c-stars.md) reward different discoveries. The first two rooms give one star each. From First Light on, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. Rooms 49, 50, 70, 80, 90, 99 and 100 each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots and most heat as separate records. All rooms remain available.
 
@@ -97,11 +97,11 @@ Early forgiveness comes from ample margins and readable consequences. Later diff
 
 ## Boundaries for the first collection
 
-Use a quiet, word-light presentation. Let Pip's behaviour supply the character. Defer dialogue, a world map, daily challenges, procedural puzzle generation, currencies, unlock economies and online services. Keep rules and attempts inspectable offline.
+Use a quiet, word-light presentation. Let Nib's behaviour supply the character. Defer dialogue, a world map, daily challenges, procedural puzzle generation, currencies, unlock economies and online services. Keep rules and attempts inspectable offline.
 
 A room should survive three questions during review.
 
-1. Can someone explain Pip's decision even when they dislike it?
+1. Can someone explain Nib's decision even when they dislike it?
 2. Can a failed attempt suggest a different action without revealing the solution?
 3. Does success follow from a reusable property or physical interaction that will still work elsewhere?
 

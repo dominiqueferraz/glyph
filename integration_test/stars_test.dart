@@ -32,14 +32,14 @@ void main() {
   }
 
   Future<void> escape(WidgetTester tester, Attempt run) async {
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var i = 0; i < 250 && run.outcome == null; i++) {
       final step = run.step;
       await tester.pump(const Duration(milliseconds: 80));
       // A frame gap over a second pauses the room on a busy simulator.
       // Continue the same attempt without retrying a failed escape.
       if (run.outcome == null && run.step == step) {
-        final resume = find.byTooltip(step == 0 ? 'Release Pip' : 'Resume');
+        final resume = find.byTooltip(step == 0 ? 'Release Nib' : 'Resume');
         if (resume.evaluate().isNotEmpty) await tester.tap(resume);
       }
     }
@@ -171,7 +171,7 @@ void main() {
       await tap(find.text('2×'));
       await escape(tester, run);
       expect(find.textContaining('glyphs ·'), findsNothing);
-      expect(find.text('Pip escaped'), findsOneWidget);
+      expect(find.text('Nib escaped'), findsOneWidget);
       expect(find.textContaining('of 2 melted'), findsNothing);
       expect(find.text('Keep 20 heat'), findsOneWidget);
       expect(find.text('Melt both panes'), findsOneWidget);

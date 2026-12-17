@@ -3,7 +3,7 @@ import 'shaft.dart';
 enum Landmark { stone, exit }
 
 String nameOf(Attempt run, Object item) => switch (item) {
-  Attempt() => run.frost ? 'Frost Pip' : 'Pip',
+  Attempt() => run.frost ? 'Frost Nib' : 'Nib',
   AirCell cell => 'Air (${cell.column}, ${cell.row})',
   HeatSource() when run.isCopper(item) =>
     'Copper (${item.column}, ${item.row})',
@@ -160,7 +160,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           'Row': '${cell.row}',
         },
         heat: () => {
-          'Pip since start': {
+          'Nib since start': {
             'Heat spent evaporating water': _heat(run.evaporationHeat),
           },
         },
@@ -249,7 +249,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         final state = flow.settled
             ? 'Settled'
             : flow.coating
-            ? 'Coating Pip'
+            ? 'Coating Nib'
             : 'Falling';
         return Inspection.states(
           stateOf(flow, [state]),
@@ -260,7 +260,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           },
           heat: () => {
             'Heat released': {
-              'To Pip': _heat(flow.returned),
+              'To Nib': _heat(flow.returned),
               'To ice': _heat(flow.toIce),
               'To water': _heat(flow.toWater),
             },
@@ -450,7 +450,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         Parcel(buoyant: true, vy: < 0) => 'Rising',
         Parcel(buoyant: true, vx: 0) => 'Trapped',
         Parcel(buoyant: true) => 'Drifting',
-        Parcel(touched: true) => 'Hit Pip',
+        Parcel(touched: true) => 'Hit Nib',
         _ => 'Falling',
       };
       return Inspection(
@@ -564,7 +564,7 @@ Readings _slot(Attempt run, int index, Inscription mark) {
         if (cast.donor case final donor?)
           nameOf(run, donor): _change(-cast.amount)
         else
-          'Pip': _change(-cast.coreCost),
+          'Nib': _change(-cast.coreCost),
         for (final entry in cast.transfers.entries)
           nameOf(run, entry.key): _change(entry.value),
       },

@@ -274,7 +274,7 @@ extension Mechanics on HeatEngine {
         } else {
           final mass = math.min(b.boundWater, amount);
           // A dry rush unfolds downwards. Leave the water in its
-          // fibres while Pip is in the space the folds would occupy.
+          // fibres while Nib is in the space the folds would occupy.
           if (b.contraction > 0 &&
               _overlapsPip(
                 b.left,
@@ -307,7 +307,7 @@ extension Mechanics on HeatEngine {
     return false;
   }
 
-  // Integrate loose squares against the same solid faces used by Pip.
+  // Integrate loose squares against the same solid faces used by Nib.
   void _translate(Body b) {
     final dt = 1 / HeatEngine.hz;
     final width = b.faceWidth, height = b.heightFor(b.boundWater);
@@ -548,7 +548,7 @@ extension Mechanics on HeatEngine {
             contact.poreCapacity - contact.boundWater,
           );
           if (_wouldSwellIntoPip(contact, v)) {
-            // Keep the scoop intact and retry once Pip clears the gap.
+            // Keep the scoop intact and retry once Nib clears the gap.
             l.y = math.max(l.y, contact.faceTop - r);
             l.vy = 0;
             l.vx = contact.drift;
@@ -583,7 +583,7 @@ extension Mechanics on HeatEngine {
               contact.faceTop,
             )) {
           // Keep a falling scoop separate until it can settle without
-          // raising the surface through Pip.
+          // raising the surface through Nib.
           l.y = contact.faceTop - r;
           l.vy = 0;
           l.vx = contact.drift;

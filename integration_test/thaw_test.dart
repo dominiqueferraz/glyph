@@ -120,7 +120,7 @@ void main() {
     }
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     await capture('ready');
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (int i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 55));
     }
@@ -176,7 +176,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       if (column == null) {
         await tester.pumpAndSettle();
         expect(find.text('Path blocked'), findsOneWidget);

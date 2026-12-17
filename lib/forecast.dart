@@ -20,7 +20,7 @@ Future<FailureForecast?> forecastFailure(
   final parts = [for (final mark in run.marks) mark.parts ?? emptySlot];
   try {
     final input = (run.level, parts, budget);
-    return await compute(_simulate, input, debugLabel: 'Pip failure forecast');
+    return await compute(_simulate, input, debugLabel: 'Nib failure forecast');
   } catch (error) {
     // The ordinary live progress monitor remains authoritative.
     debugPrint('Failure forecast unavailable: $error');

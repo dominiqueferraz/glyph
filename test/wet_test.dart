@@ -128,7 +128,7 @@ void main() {
     expect(Property.heatTargets, isNot(contains(Property.wet)));
   });
 
-  test('Pip dries a film without casting and moistens only connected air', () {
+  test('Nib dries a film without casting and moistens only connected air', () {
     final pane = Body(1, 0, property: Property.meltable, heatLimit: 16);
     final pool = Body(1, 3, property: Property.liquid, heatLimit: 16);
     final run = fixture([pane, pool], []);
@@ -214,7 +214,7 @@ void main() {
     expect(run.outcome, Outcome.escaped);
     expect(inspectItem(run, air).state, startsWith('Dry'));
     // The original film has cleared. The slag boiled the right cell
-    // after Pip passed, leaving a second plume farther down the shaft.
+    // after Nib passed, leaving a second plume farther down the shaft.
     expect(run.flows.single.toWater, greaterThan(0));
     expect(
       run.wetAir.keys.every(

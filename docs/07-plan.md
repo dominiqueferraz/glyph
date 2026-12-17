@@ -6,7 +6,7 @@
 
 Each numbered build ends with a **complete, repeatable game on a phone**. Give the player the new room, a way to win, a legible way to fail, pause, retry and access to previous rooms. Keep the last working version available while the next one is being developed. Do not spend a delivery on an engine demo, a disconnected editor or a collection of effects.
 
-**Playable today.** The [room book](04-dungeons.md) follows the current numbering. Rooms 01–50 cover Flame Pip, including momentum and cargo in [The Deepworks](04b-deepworks.md) and an eight-slot finale in [The Kilns](04d-kilns.md). Rooms 51–60 introduce Frost Pip in [The Frozen Coast](04f-frozen-coast.md). Rooms 61–70 use sponge buoyancy, shared water and return trips in [The Tide Caves](04h-tide-caves.md). Rooms 71–80 share liquid capacity between freezing and dissolving in [The Saltworks](04i-saltworks.md). Rooms 81–100 finish Frost with [The Hanging Glacier and The Thermal Divide](04g-frost-finale.md), including a [two-part finale](04g-frost-finale.md#two-part-finale) in 99–100. See [Five forms of Pip](04g-campaign.md) for proposals beyond 100.
+**Playable today.** The [room book](04-dungeons.md) follows the current numbering. Rooms 01–50 cover Flame Nib, including momentum and cargo in [The Deepworks](04b-deepworks.md) and an eight-slot finale in [The Kilns](04d-kilns.md). Rooms 51–60 introduce Frost Nib in [The Frozen Coast](04f-frozen-coast.md). Rooms 61–70 use sponge buoyancy, shared water and return trips in [The Tide Caves](04h-tide-caves.md). Rooms 71–80 share liquid capacity between freezing and dissolving in [The Saltworks](04i-saltworks.md). Rooms 81–100 finish Frost with [The Hanging Glacier and The Thermal Divide](04g-frost-finale.md), including a [two-part finale](04g-frost-finale.md#two-part-finale) in 99–100. See [Five forms of Nib](04g-campaign.md) for proposals beyond 100.
 
 ## Original delivery plan
 
@@ -14,8 +14,8 @@ Builds 2–8 keep their original proposal numbers. Some ideas, including carryin
 
 | Build | Playable change | Main dependency | What the player can decide |
 |---|---|---|---|
-| 1 | A timber gate and a flooded bend | First small mobile game loop | Is watching Pip make progress enjoyable? |
-| 2 | A sequence that can save or extinguish Pip | One reliable physical transfer | Can I predict the order? |
+| 1 | A timber gate and a flooded bend | First small mobile game loop | Is watching Nib make progress enjoyable? |
+| 2 | A sequence that can save or extinguish Nib | One reliable physical transfer | Can I predict the order? |
 | 3 | Two wet passages, joined glyphs, condensation and rain | A transferable heat budget and clear slot order | When should I channel heat and when should I store it? |
 | 4 | The entire Siphon and rewind | Predictable wet crossing | Can I diagnose a problem several steps upstream? |
 | 5 | Rebound, steam impulse and falling glass | Siphon recording and contact accounting | Can I influence movement without steering? |
@@ -29,8 +29,8 @@ Builds 2–8 keep their original proposal numbers. Some ideas, including carryin
 
 **Playable now.** All four rooms use the same editor, heat budget rules and left-to-right pass. Kindling and Thin Glass teach three strokes on blank paper. First Light adds a source. The Siphon combines two glyphs. Drawing, assembly, recovery, debug stepping, the returning water, wet films and falling glass arrived in the first playable build. Later milestones below describe experiments with that foundation. Read them as proposals. Changes to the rules still need approval.
 
-1. Release Pip with no mark in First Light. Check that the game explains the blocked timber and offers an edit before Pip moves.
-2. Try the Kindling glyph with Ahead and Nearby. Check that Pip runs out of heat each time. Transfer from Hot with Ahead and follow one grain from the burning timber to its resting place. Change only the reach and check that Nearby draws from both wells in turn.
+1. Release Nib with no mark in First Light. Check that the game explains the blocked timber and offers an edit before Nib moves.
+2. Try the Kindling glyph with Ahead and Nearby. Check that Nib runs out of heat each time. Transfer from Hot with Ahead and follow one grain from the burning timber to its resting place. Change only the reach and check that Nearby draws from both wells in turn.
 3. In The Siphon, compare the four Ahead and Nearby combinations for Hot → Liquid and Give to Meltable. Check that reversing the payments stalls when the glass is out of range of every heat source. Record the waterline, actual donors, remaining reserves, panes left standing and heat at escape.
 4. Check the two input methods with the same intended rule. Retry it, change one part and reopen the other room. Confirm each room keeps its own attempt for the session.
 
@@ -45,7 +45,7 @@ Builds 2–8 keep their original proposal numbers. Some ideas, including carryin
 1. Add a finite geothermal reservoir with an exposed hot face. Use the existing Take action and Hot property to test local reach and core capacity.
 2. Reuse the four slots and left-to-right pass from The Siphon. Show each successful transfer. Permit swapping, removing and restoring a rule. Surface the most recent skip reason.
 3. Extend pause-to-edit and debug stepping to support replay from the beginning with timed edits. Show when a change is pending and when it takes effect.
-4. Set up the simultaneous-match encounter. Show Pip trying to advance during both successful and failed scans.
+4. Set up the simultaneous-match encounter. Show Nib trying to advance during both successful and failed scans.
 
 **Prove it.** Reverse the order and reproduce the two different outcomes. Confirm every pass starts at the left, skips cost nothing and each debit and credit settles before the following slot. A full core must leave the donor unchanged. Check multiple pause edits do not duplicate a pulse.
 
@@ -56,11 +56,11 @@ Builds 2–8 keep their original proposal numbers. Some ideas, including carryin
 **Trial entry** — [06 The Returning Pool and 07 Rain Shadow](04-dungeons.md#06--the-returning-pool). This is the largest modelling risk. Deliver the two rooms as separate playable updates if useful.
 
 1. **First playable update, 3A.** Reuse the two heat signs in a one-cell sill. Allow joining and separating them. Isolate the existing water cycle on one cold collecting surface so that the effect of each returning drop is measurable. Keep the geometry small enough to follow one drop. Give the player an actual exit up the far well and time to see the refill.
-2. Show current clearance, donor and receiver in inspection. Provide the cold and warm ceiling variants as replayable room choices. Check the cycle in the absence of Pip by replaying the same supplied heat in a test fixture.
-3. **Second playable update, 3B.** Move the drainage lip over Pip's path, add the timber gate and expose the split between deliberate spending and contact cooling. Keep the dry comparison. Show beads attaching, evaporating or falling away.
+2. Show current clearance, donor and receiver in inspection. Provide the cold and warm ceiling variants as replayable room choices. Check the cycle in the absence of Nib by replaying the same supplied heat in a test fixture.
+3. **Second playable update, 3B.** Move the drainage lip over Nib's path, add the timber gate and expose the split between deliberate spending and contact cooling. Keep the dry comparison. Show beads attaching, evaporating or falling away.
 4. Tune the two crossings with the [water measurements](03a-water.md#measurements-for-every-water-trial). Where the early room looked forgiving, the new room should reveal the value of keeping a reserve.
 
-**Prove it.** Show a win with water returning behind Pip, a run in which it comes back too soon and a run where rain changes the outcome at the gate. Confirm mass and energy balance through repeated cycles. Compare the direct channel with separate marks under identical initial conditions. Changing Pip's location alone must never trigger a refill.
+**Prove it.** Show a win with water returning behind Nib, a run in which it comes back too soon and a run where rain changes the outcome at the gate. Confirm mass and energy balance through repeated cycles. Compare the direct channel with separate marks under identical initial conditions. Changing Nib's location alone must never trigger a refill.
 
 **Trial decision.** Can the player distinguish heating too little, waiting too long and losing heat in transit? If the three failures look identical, improve the film, drip and core feedback before adding the longer dungeon.
 

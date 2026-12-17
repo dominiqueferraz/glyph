@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'glyph.dart' show ActionButton;
 
-const gameTitle = 'Pip of the Flame';
+const gameTitle = 'Nib and the Living Script';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.child, required this.onSettings});
@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget {
 }
 
 /// Both native launch and Flutter use the exact same two pre-rendered layers.
-/// Only the hills stretch. The wordmark and Pip fit below the status bar.
+/// Only the hills stretch. The wordmark and Nib fit below the status bar.
 class HomeCover extends StatelessWidget {
   const HomeCover({super.key, required this.size, this.compact = false});
   final Size size;

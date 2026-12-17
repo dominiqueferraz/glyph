@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
 void main() {
-  test('a clinging pane pulls Pip farther down than the ash shower', () {
+  test('a clinging pane pulls Nib farther down than the ash shower', () {
     double descent(Level level) {
       final run = Attempt(level, [
         for (final target

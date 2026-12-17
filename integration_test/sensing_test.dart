@@ -41,7 +41,7 @@ void main() {
   });
 
   testWidgets(
-    'Down-right transfers along the first three cells from Pip in The Siphon',
+    'Down-right transfers along the first three cells from Nib in The Siphon',
     (tester) async {
       final run = Attempt(Level.siphon, const [
         Inscription.assembled((
@@ -58,7 +58,7 @@ void main() {
         )),
       ]);
       await open(tester, run);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       for (var i = 0; i < 90 && run.step < 30 && run.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -91,7 +91,7 @@ void main() {
     ]);
     await open(tester, run);
     final watch = Stopwatch()..start();
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var i = 0; i < 150 && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -122,7 +122,7 @@ void main() {
       )),
     ]);
     await open(tester, run);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
     expect(run.panes.single.solid, isFalse);
@@ -152,7 +152,7 @@ void main() {
           )),
       ]);
       await open(tester, run);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       for (
         var i = 0;
         i < 500 && run.casts.isEmpty && run.outcome == null;
@@ -196,7 +196,7 @@ void main() {
     final toggle = tester
         .widget<IconButton>(
           find.ancestor(
-            of: find.byTooltip('Release Pip'),
+            of: find.byTooltip('Release Nib'),
             matching: find.byType(IconButton),
           ),
         )
@@ -213,7 +213,7 @@ void main() {
     expect(find.text('Level failed'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Release Pip'), findsOneWidget);
+    expect(find.byTooltip('Release Nib'), findsOneWidget);
     expect(find.text('Level failed'), findsNothing);
   });
 }

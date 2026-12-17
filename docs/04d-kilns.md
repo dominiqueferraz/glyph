@@ -1,8 +1,8 @@
 # 39–50 · The Kilns
 
-**What does the same glyph find the second time?** Pip repeats the strip in reading order. Each cast can change the target or the supply available on the next beat. A pore empties and fills again, a beam cools enough to remain a donor, or an obstacle moves and changes the next reach.
+**What does the same glyph find the second time?** Nib repeats the strip in reading order. Each cast can change the target or the supply available on the next beat. A pore empties and fills again, a beam cools enough to remain a donor, or an obstacle moves and changes the next reach.
 
-These twelve rooms are playable from Home. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Rooms 39–48 have six slots. The two rooms that close Flame Pip have eight slots in two rows of four.
+These twelve rooms are playable from Home. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Rooms 39–48 have six slots. The two rooms that close Flame Nib have eight slots in two rows of four.
 
 Start the playtest with **43**, **45** and **48**. Ask the player to point at the next target before the pulse. In 43 the answer moves one cell to the right. In 45 the answer depends on keeping a beam intact. In 48 the best move is to leave some heat where it leaked.
 
@@ -28,13 +28,13 @@ The flax shows a wet edge across fine fibres. A bead in a timber joint marks the
 
 ## Reading the plans
 
-Each symbol occupies one cell. `#` rock, `.` air, `P` Pip, `< > ^ v` exits. `W` water, `J` lamp wick, `A` pleated rush, `C` cork, `S` sand, `N` granite, `I` ice, `G` glass, `H` hot iron, `K` copper, `B` timber, `M` moss, `X` flax, `O` resin. Sand starts at 0.6. Each iron cell starts with the listed iron heat. Seed 17 throughout.
+Each symbol occupies one cell. `#` rock, `.` air, `P` Nib, `< > ^ v` exits. `W` water, `J` lamp wick, `A` pleated rush, `C` cork, `S` sand, `N` granite, `I` ice, `G` glass, `H` hot iron, `K` copper, `B` timber, `M` moss, `X` flax, `O` resin. Sand starts at 0.6. Each iron cell starts with the listed iron heat. Seed 17 throughout.
 
 Read the slots in order, repeating the strip. A slash separates slots. In **Transfer**, the first property supplies the second. An omitted reach means Ahead. Wait numbers count 0.2 s beats. Times are simulation seconds from release. Most pairs are alternative programs for one exit. The two programs in 47 lead to different exits.
 
 ## 39 · First Draw
 
-**Can an empty fibre be useful?** Drawing water leaves room for the pool to refill the flax. Drop frees Pip’s pocket and wets the folded rush below. A full fibre holds one eighth of a measure. The rush needs a quarter to retract completely.
+**Can an empty fibre be useful?** Drawing water leaves room for the pool to refill the flax. Drop frees Nib’s pocket and wets the folded rush below. A full fibre holds one eighth of a measure. The rush needs a quarter to retract completely.
 
 ```text
 ########
@@ -45,7 +45,7 @@ Read the slots in order, repeating the strip. A slash separates slots. In **Tran
 #####v##
 ```
 
-Pip starts with 8 heat. Watch the fibre pale after each draw and darken again. Two immediate draws leave Pip stuck even though a gap has started to open. Nearby keeps picking up and returning water without escaping.
+Nib starts with 8 heat. Watch the fibre pale after each draw and darken again. Two immediate draws leave Nib stuck even though a gap has started to open. Nearby keeps picking up and returning water without escaping.
 
 | Run | Program | Result |
 |---|---|---|
@@ -57,7 +57,7 @@ The slower program lets the fibre fill between draws. A familiar wick works here
 
 ## 40 · The Tap
 
-**Why is the glass stuck?** The copper vein draws heat from two iron cells beyond Pip’s transfer range. The glass leaks heat into the flax. On the next beat that warm flax becomes the nearer Hot donor. One transfer keeps putting the leak back. A second can draw fresh heat from the copper.
+**Why is the glass stuck?** The copper vein draws heat from two iron cells beyond Nib’s transfer range. The glass leaks heat into the flax. On the next beat that warm flax becomes the nearer Hot donor. One transfer keeps putting the leak back. A second can draw fresh heat from the copper.
 
 ```text
 #########
@@ -66,7 +66,7 @@ HK..PGX.>
 #########
 ```
 
-Pip starts with 4 heat. Each iron cell holds 23. Watch the donor pulse switch sides. Glass clears at 1.60 s, then the same Ahead reach finds fuel and clears it at 2.10 s. Remove one transfer to the glass and the program loops.
+Nib starts with 4 heat. Each iron cell holds 23. Watch the donor pulse switch sides. Glass clears at 1.60 s, then the same Ahead reach finds fuel and clears it at 2.10 s. Remove one transfer to the glass and the program loops.
 
 | Run | Program | Result |
 |---|---|---|
@@ -78,7 +78,7 @@ The alternate explicitly drains Flammable first. Rope can replace flax here. A w
 
 ## 41 · The Hopper
 
-**What if the next load falls into reach?** A stone sits between three pockets of sand. Empty the lower pocket and the granite drops. Sand from above moves into the square where Pip was previously reaching for a stone too heavy to lift. Each scoop changes what gravity delivers next.
+**What if the next load falls into reach?** A stone sits between three pockets of sand. Empty the lower pocket and the granite drops. Sand from above moves into the square where Nib was previously reaching for a stone too heavy to lift. Each scoop changes what gravity delivers next.
 
 ```text
 ########
@@ -90,7 +90,7 @@ The alternate explicitly drains Flammable first. Rope can replace flax here. A w
 ########
 ```
 
-Pip starts with 6 heat. The first two leftward reaches find nothing Pip can carry. The first successful one comes on beat three. Diagonal alone removes the bottom support and stalls. Left alone never starts.
+Nib starts with 6 heat. The first two leftward reaches find nothing Nib can carry. The first successful one comes on beat three. Diagonal alone removes the bottom support and stalls. Left alone never starts.
 
 | Run | Program | Result |
 |---|---|---|
@@ -102,7 +102,7 @@ Both orders work. The decision is where to reach. Let the falling grains and the
 
 ## 42 · Low Tide
 
-**Can Pip move the cork without emptying the pool?** Pick up from below the cork and return water over the other side. The cork sinks while successive loads are in flight. It bottoms out on beat eight as Pip crosses above it, then rises again.
+**Can Nib move the cork without emptying the pool?** Pick up from below the cork and return water over the other side. The cork sinks while successive loads are in flight. It bottoms out on beat eight as Nib crosses above it, then rises again.
 
 ```text
 #####^##
@@ -111,7 +111,7 @@ Both orders work. The decision is where to reach. Let the falling grains and the
 ########
 ```
 
-Pip starts with 4 heat. Watch the waterline and the gap beside the cork. In the fast escape the pool crosses its passability threshold and reverses repeatedly from 0.80 s. Holding each scoop for one or two beats loops.
+Nib starts with 4 heat. Watch the waterline and the gap beside the cork. In the fast escape the pool crosses its passability threshold and reverses repeatedly from 0.80 s. Holding each scoop for one or two beats loops.
 
 | Run | Program | Result |
 |---|---|---|
@@ -123,7 +123,7 @@ The slower solution pushes the cork while loaded and waits before releasing. Use
 
 ## 43 · The Pump
 
-**When does a push change its target?** Pip pushes off the first rush to reach the pool, then drifts back with a quarter measure. The bottom rush takes part of each delivery away from the upper pair. As the first obstruction retracts, Pip travels farther. The very same Push now hits the far rush.
+**When does a push change its target?** Nib pushes off the first rush to reach the pool, then drifts back with a quarter measure. The bottom rush takes part of each delivery away from the upper pair. As the first obstruction retracts, Nib travels farther. The very same Push now hits the far rush.
 
 ```text
 ##########
@@ -134,7 +134,7 @@ The slower solution pushes the cork while loaded and waits before releasing. Use
 ##########
 ```
 
-Pip starts with 12 heat. The first three loaded drops land at 2.80, 5.60 and 8.40 s. The push changes targets at 8.60 s. The far rush clears at 9.80 s. Moving the pickup into the delay strands the water on the wrong side.
+Nib starts with 12 heat. The first three loaded drops land at 2.80, 5.60 and 8.40 s. The push changes targets at 8.60 s. The far rush clears at 9.80 s. Moving the pickup into the delay strands the water on the wrong side.
 
 | Run | Program | Result |
 |---|---|---|
@@ -155,7 +155,7 @@ Two water deliveries clear the first upper rush but give no escape within 50 s. 
 #########
 ```
 
-Pip starts with 9 heat. Follow the glow from above, across, then back into the near beam. The far timber lights on beat six. Stopping after two successful transfer beats leaves the second knot cold enough to block escape.
+Nib starts with 9 heat. Follow the glow from above, across, then back into the near beam. The far timber lights on beat six. Stopping after two successful transfer beats leaves the second knot cold enough to block escape.
 
 | Run | Program | Result |
 |---|---|---|
@@ -167,7 +167,7 @@ Wait 2 works and Wait 3 loops. Moss can stand in for both knots here. The next r
 
 ## 45 · The Chimney
 
-**What if the beam must survive?** The glass is above Pip. The first transfer draws from iron below. Once the knot catches, the timber beside it becomes the nearer Hot donor. Drawing from it keeps it below ignition, leaving it available for the next pulse of heat.
+**What if the beam must survive?** The glass is above Nib. The first transfer draws from iron below. Once the knot catches, the timber beside it becomes the nearer Hot donor. Drawing from it keeps it below ignition, leaving it available for the next pulse of heat.
 
 ```text
 ###^###
@@ -180,7 +180,7 @@ Wait 2 works and Wait 3 loops. Moss can stand in for both knots here. The next r
 #######
 ```
 
-Pip starts with 12 heat. Each iron cell holds 12. The beam sends 3½ heat per beat into the glass. With Wait 2 it burns away at 2.55 s, and the glass stays shut. Look for a beam that glows and cools without catching fire.
+Nib starts with 12 heat. Each iron cell holds 12. The beam sends 3½ heat per beat into the glass. With Wait 2 it burns away at 2.55 s, and the glass stays shut. Look for a beam that glows and cools without catching fire.
 
 | Run | Program | Result |
 |---|---|---|
@@ -192,7 +192,7 @@ Double the transfer to reach the glass threshold sooner. Moss runs out too early
 
 ## 46 · The Wet Fuse
 
-**Burn the flax here or follow it down?** As in The Tap, heat leaking from glass changes the next donor. The fibre also passes water to the folded rush below. Drain the fibre before firing sideways. As Pip advances, Pick up changes from the flax to the pool and the next Drop finishes the opening.
+**Burn the flax here or follow it down?** As in The Tap, heat leaking from glass changes the next donor. The fibre also passes water to the folded rush below. Drain the fibre before firing sideways. As Nib advances, Pick up changes from the flax to the pool and the next Drop finishes the opening.
 
 ```text
 #########
@@ -203,7 +203,7 @@ HK..PGXW#
 ######v##
 ```
 
-Pip starts with 9 heat. Each iron cell holds 28. Cut off the second pickup on the fast route and Pip stalls. Firing sideways without draining can extinguish Pip. Removing fire entirely leaves a wet obstruction.
+Nib starts with 9 heat. Each iron cell holds 28. Cut off the second pickup on the fast route and Nib stalls. Firing sideways without draining can extinguish Nib. Removing fire entirely leaves a wet obstruction.
 
 | Run | Program | Result |
 |---|---|---|
@@ -228,7 +228,7 @@ Or let the rush retract, follow the falling flax and fire down. This skips carry
 #######
 ```
 
-Pip starts with 9 heat. For the upper exit, heat comes back from the far upper timber on beat nine. For the lower exit, Nearby borrows from the upper beam and replenishes the lower one after each draw. Omit the last transfer and both routes stall.
+Nib starts with 9 heat. For the upper exit, heat comes back from the far upper timber on beat nine. For the lower exit, Nearby borrows from the upper beam and replenishes the lower one after each draw. Omit the last transfer and both routes stall.
 
 | Run | Program | Result |
 |---|---|---|
@@ -252,7 +252,7 @@ H..PGM.##
 ######v##
 ```
 
-Pip starts with 10 heat. Each iron cell holds 20. With two transfers, Pip repeatedly pulls heat back out of the moss. The flax wets instead of burning, and the glass never clears. With one, the flax clears at 2.30 s, the glass at 6.40 s and the rush at 10.81 s.
+Nib starts with 10 heat. Each iron cell holds 20. With two transfers, Nib repeatedly pulls heat back out of the moss. The flax wets instead of burning, and the glass never clears. With one, the flax clears at 2.30 s, the glass at 6.40 s and the rush at 10.81 s.
 
 | Run | Program | Result |
 |---|---|---|
@@ -264,7 +264,7 @@ A diagonal draw catches the water earlier. One delivery suffices on the leftward
 
 ## 49 · The Pendulum
 
-**Can one glyph melt both obstacles?** A pair of pushes sends Pip back toward the ice. Pick up checks for water before Give heats the ice, so Pip returns for the first scoop on a later pass. The two waits let Pip drift back over the wick before releasing the load.
+**Can one glyph melt both obstacles?** A pair of pushes sends Nib back toward the ice. Pick up checks for water before Give heats the ice, so Nib returns for the first scoop on a later pass. The two waits let Nib drift back over the wick before releasing the load.
 
 ```text
 #######^#
@@ -276,7 +276,7 @@ A diagonal draw catches the water earlier. One delivery suffices on the leftward
 #########
 ```
 
-Pip starts with 11 heat. The iron holds 24. On route A the ice melts at 4.40 s and the first drop lands on the wick after release at 8.40 s. The rush opens at 9.80 s. Transfer draws on the iron, then the same Nearby glyph that melted ice helps finish the glass. Pip has 0.24 heat when it clears at 17.00 s.
+Nib starts with 11 heat. The iron holds 24. On route A the ice melts at 4.40 s and the first drop lands on the wick after release at 8.40 s. The rush opens at 9.80 s. Transfer draws on the iron, then the same Nearby glyph that melted ice helps finish the glass. Nib has 0.24 heat when it clears at 17.00 s.
 
 | Run | Program | Result |
 |---|---|---|
@@ -305,7 +305,7 @@ The opposing pushes in the Mastery route replace the delay. Route B earns the si
 #########
 ```
 
-Pip starts with 11 heat. Each iron holds 8. Pick up ↘ removes the sand supporting the granite. Pick up → catches sand that falls into the passage as the granite sinks. Drop frees the pocket. On route A the upper iron supplies eight heat. Transfer also recovers heat leaking into the upper knot. At 14.40 s Give lights the last timber, just as in Kindling.
+Nib starts with 11 heat. Each iron holds 8. Pick up ↘ removes the sand supporting the granite. Pick up → catches sand that falls into the passage as the granite sinks. Drop frees the pocket. On route A the upper iron supplies eight heat. Transfer also recovers heat leaking into the upper knot. At 14.40 s Give lights the last timber, just as in Kindling.
 
 | Run | Program | Result |
 |---|---|---|
@@ -314,12 +314,12 @@ Pip starts with 11 heat. Each iron holds 8. Pick up ↘ removes the sand support
 | Mastery | Replace slot seven of A with Take Hot ↘ | Escape · 21.33 s · 10.53 heat taken |
 | Compare | Omit the last Give in A | Loop · 16.00 s |
 
-Route B lights the upper knot to ignite the timber indirectly. Omitting only the seventh slot of A exhausts Pip at the timber.
+Route B lights the upper knot to ignite the timber indirectly. Omitting only the seventh slot of A exhausts Nib at the timber.
 
 ## What the replays establish
 
 - The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the fourth stars in The Fork, The Pendulum and Rekindling.
-- For each escape, keep the first successful beat of Pick up in 39 and 41–43, or Transfer in 40 and 44–50. Mute later occurrences of that action while preserving the program order and waits. All 24 lose the escape. The Pump loops, The Fork and The Pendulum extinguish Pip and the other rooms stall. A beat can include multiple slots. This limit applies only in the tests.
-- In The Pump, two loads open only the first upper rush. Three let Pip through. In The Dry Well the extra transfer leaves both flax and glass intact.
+- For each escape, keep the first successful beat of Pick up in 39 and 41–43, or Transfer in 40 and 44–50. Mute later occurrences of that action while preserving the program order and waits. All 24 lose the escape. The Pump loops, The Fork and The Pendulum extinguish Nib and the other rooms stall. A beat can include multiple slots. This limit applies only in the tests.
+- In The Pump, two loads open only the first upper rush. Three let Nib through. In The Dry Well the extra transfer leaves both flax and glass intact.
 - Removing any single glyph from either eight-glyph solution loses the escape within the 50 s test window. The shorter alternatives change the program.
 - These checks establish that repetition matters for the listed solutions. Other solutions may exist. On a phone, check whether players can see the cork dip and identify the change of heat donor in 48.

@@ -273,7 +273,7 @@ void main() {
     expect(a.released, isEmpty);
   });
 
-  test('Pip prefers clear detours, then the shortest open route', () {
+  test('Nib prefers clear detours, then the shortest open route', () {
     const near = (x: 0, y: 2, dx: -1, dy: 0);
     const far = (x: 7, y: 2, dx: 1, dy: 0);
     for (final obstructed in [false, true]) {

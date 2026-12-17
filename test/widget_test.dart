@@ -74,7 +74,7 @@ Future<void> open(
 }) async {
   await tester.pumpWidget(GlyphApp(settings: GameSettings(debug: debug)));
   await tester.pumpAndSettle();
-  expect(find.bySemanticsLabel('Pip of the Flame'), findsOneWidget);
+  expect(find.bySemanticsLabel('Nib and the Living Script'), findsOneWidget);
   await tester.tap(find.text('Tutorials'));
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text(Level.firstLight.title));
@@ -119,7 +119,7 @@ Future<void> cycleTo(WidgetTester tester, Speed target) async {
 }
 
 Future<void> play(WidgetTester tester, int seconds) async {
-  await tester.tap(find.byTooltip('Release Pip'));
+  await tester.tap(find.byTooltip('Release Nib'));
   await tester.pump();
   for (var i = 0; i < seconds * 2; i++) {
     await tester.pump(const Duration(milliseconds: 500));
@@ -415,7 +415,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(game(tester).step, 0);
     expect(game(tester).marks, second.marks);
-    expect(find.byTooltip('Release Pip'), findsOneWidget);
+    expect(find.byTooltip('Release Nib'), findsOneWidget);
     expect(game(tester).heat, 64);
     expect(game(tester).level, Level.siphon);
   });
@@ -504,7 +504,7 @@ void main() {
         for (int i = 1; i <= 4; i++)
           find.bySemanticsLabel(RegExp('Edit glyph $i')),
         find.bySemanticsLabel(RegExp('Playback speed')),
-        find.byTooltip('Release Pip'),
+        find.byTooltip('Release Nib'),
       ];
       final centre = tester.getCenter(cells.first).dy;
       double right = 0;
@@ -550,7 +550,7 @@ void main() {
         final controls = [
           find.byTooltip('Settings'),
           find.bySemanticsLabel(RegExp('Playback speed')),
-          find.byTooltip('Release Pip'),
+          find.byTooltip('Release Nib'),
         ];
         for (final control in controls) {
           expect(control.hitTestable(), findsOneWidget);
@@ -627,9 +627,9 @@ void main() {
         tester.getSize(find.byType(Chamber)),
         Level.firstLight.grid,
       );
-      // First Light has an extra open column on the right of Pip.
+      // First Light has an extra open column on the right of Nib.
       expect(
-        tester.getCenter(find.bySemanticsLabel('Pip')).dx,
+        tester.getCenter(find.bySemanticsLabel('Nib')).dx,
         closeTo(size.width / 2 - view.cell / 2, .01),
       );
       final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
@@ -638,7 +638,7 @@ void main() {
         tester.getCenter(slot).dx + tester.getCenter(last).dx,
         closeTo(size.width - tester.getSize(slot).width, .01),
       );
-      reachable(find.byTooltip('Release Pip'));
+      reachable(find.byTooltip('Release Nib'));
       reachable(find.byTooltip('Settings'));
       reachable(find.bySemanticsLabel('Cargo'));
       await tester.tap(slot);
@@ -778,7 +778,7 @@ void main() {
       'Heat · 10',
       'Momentum',
       'Cargo',
-      'Pip',
+      'Nib',
       'Middle timber',
       'Exit',
     ]) {
@@ -866,7 +866,7 @@ void main() {
       await open(tester);
       await play(tester, 1);
       final finger = await tester.startGesture(
-        tester.getCenter(find.bySemanticsLabel('Pip')),
+        tester.getCenter(find.bySemanticsLabel('Nib')),
       );
       await finger.moveBy(const Offset(80, 0));
       await tester.pump(const Duration(milliseconds: 600));
@@ -948,7 +948,7 @@ void main() {
       expect(find.widgetWithText(Tab, 'Details'), findsNothing);
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Release Pip'), findsOneWidget);
+      expect(find.byTooltip('Release Nib'), findsOneWidget);
     }
   });
 
@@ -1168,7 +1168,7 @@ void main() {
     }
   });
 
-  testWidgets('Pip stays centred in both Siphon openings', (tester) async {
+  testWidgets('Nib stays centred in both Siphon openings', (tester) async {
     screen(tester, const Size(390, 640));
     for (final reach in [Spell.ahead, Spell.nearby]) {
       final run = Attempt(Level.siphon, [
@@ -1207,7 +1207,7 @@ void main() {
         );
         final bounds = tester.getRect(find.byType(Chamber));
         final view = ChamberView(bounds.size, run.grid);
-        // The last pulse can still be animating as Pip crosses. Every tile
+        // The last pulse can still be animating as Nib crosses. Every tile
         // must follow the same interpolated level, including cells outside glyph reach.
         final phase = run.step % HeatEngine.beat / HeatEngine.beat;
         final gap = run.waters[1].surfaceGap(phase: phase);
@@ -1223,7 +1223,7 @@ void main() {
         expect(tester.getSize(flame).height, closeTo(view.cell * .67, .01));
         expect((tester.getCenter(flame) - middle).distance, lessThan(.01));
         expect(
-          (tester.getCenter(find.bySemanticsLabel('Pip')) - middle).distance,
+          (tester.getCenter(find.bySemanticsLabel('Nib')) - middle).distance,
           lessThan(.01),
         );
       }
@@ -1285,7 +1285,7 @@ void main() {
           : level == Level.firstLight
           ? [run.fuel[1]]
           : [run.waters[1], run.panes.last];
-      // Place Pip in reach of each synthetic flash. The panes and
+      // Place Nib in reach of each synthetic flash. The panes and
       // the pool are too far apart to be highlighted by the same cast.
       for (final target in targets) {
         run.x = target.column + .5;
@@ -1384,7 +1384,7 @@ void main() {
     for (final b in timber) {
       b.received = b.heatLimit;
     }
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     checkRow(true);
     await tester.tap(find.byTooltip('Pause'));
@@ -1455,7 +1455,7 @@ void main() {
             ),
           )
           .ink!;
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump();
 
       // The first frame arrives near the end of the cast.
@@ -1684,7 +1684,7 @@ void main() {
       screen(tester, const Size(390, 844));
       await open(tester, transfer: true);
       await cycleTo(tester, speed);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump();
       var remaining = 15200000 ~/ speed.quarters;
       while (remaining > 0) {
@@ -1730,10 +1730,10 @@ void main() {
     screen(tester, const Size(320, 568));
     await open(tester, transfer: true, debug: true);
     final board = tester.getRect(find.byType(Chamber));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Pip'));
+    await tester.tap(find.text('Nib'));
     await tester.pumpAndSettle();
     final run = game(tester);
     final paused = run.step;
@@ -1857,7 +1857,7 @@ void main() {
     final glyphs = inspectItem(run, run.spell).details!();
     final readings = inspectItem(run, cell).heat!();
     expect(glyphs['Glyph 1']![nameOf(run, first.donor!)], '−4');
-    expect(glyphs['Glyph 2']!['Pip'], '−4');
+    expect(glyphs['Glyph 2']!['Nib'], '−4');
     expect(glyphs['Glyph 2']![nameOf(run, cell)], '+4');
     expect(glyphs['Glyph 3']!['Instruction'], 'Empty slot');
     expect(readings['By glyph this beat']!['Glyph 1'], '+4');
@@ -1922,7 +1922,7 @@ void main() {
     await tester.tap(find.text('Next tick'));
     await tester.pumpAndSettle();
     expect(find.text('Ash 1'), findsOneWidget);
-    expect(find.textContaining('Hit Pip'), findsOneWidget);
+    expect(find.textContaining('Hit Nib'), findsOneWidget);
     for (var i = 0; i < 16; i++) {
       await tester.tap(find.text('Next tick'));
       await tester.pump();
@@ -1939,7 +1939,7 @@ void main() {
   ) async {
     screen(tester, const Size(320, 568));
     await open(tester, compose: false);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Settings'));
@@ -1948,7 +1948,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(seconds: 1));
@@ -1971,7 +1971,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
     expect(game(tester).outcome, Outcome.stalled);
@@ -1985,14 +1985,14 @@ void main() {
   ) async {
     await open(tester, compose: false);
     await cycleTo(tester, Speed.quadruple);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 2));
     expect(game(tester).outcome, isNull);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 499));
     expect(game(tester).outcome, isNull);
@@ -2002,10 +2002,10 @@ void main() {
     expect(find.text('Path blocked'), findsOneWidget);
   });
 
-  testWidgets('a stall keeps Pip lit and offers a fresh edit', (tester) async {
+  testWidgets('a stall keeps Nib lit and offers a fresh edit', (tester) async {
     await open(tester, compose: false);
     // The outer padding of the smaller play circle still accepts a tap.
-    final playCenter = tester.getCenter(find.byTooltip('Release Pip'));
+    final playCenter = tester.getCenter(find.byTooltip('Release Nib'));
     await tester.tapAt(playCenter + const Offset(23, 0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 999));
@@ -2021,7 +2021,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Path blocked'), findsOneWidget);
     expect(
-      find.text('The timber blocks Pip. Add a glyph to open a path.'),
+      find.text('The timber blocks Nib. Add a glyph to open a path.'),
       findsOneWidget,
     );
     expect(find.byType(SpentPip), findsNothing);
@@ -2189,7 +2189,7 @@ void main() {
     final cargo = artwork('Cargo');
     expect(momentum.left - heat.right, cargo.left - momentum.right);
     final centre = momentum.center;
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 50));
@@ -2222,7 +2222,7 @@ void main() {
       expect(meter.size, const Size(48, 52));
       expect(heat, meter.shift(const Offset(-48, 0)));
       expect(cargo, meter.shift(const Offset(48, 0)));
-      final play = find.byTooltip('Release Pip');
+      final play = find.byTooltip('Release Nib');
       final target = find.ancestor(of: play, matching: find.byType(IconButton));
       expect(tester.getSize(play), const Size.square(42));
       expect(
@@ -2379,18 +2379,18 @@ void main() {
       expect(score, isNot('0 / 8'));
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Pip of the Flame'), findsOneWidget);
+      expect(find.bySemanticsLabel('Nib and the Living Script'), findsOneWidget);
       expect(find.text(score), findsOneWidget);
     });
   }
 
   for (final speed in Speed.values) {
-    testWidgets('Pip keeps rising through the exit at ${speed.label}', (
+    testWidgets('Nib keeps rising through the exit at ${speed.label}', (
       tester,
     ) async {
       await open(tester, transfer: true);
       await cycleTo(tester, speed);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump();
       final run = game(tester);
       while (run.y > -.19 && run.outcome == null && run.step < 1800) {

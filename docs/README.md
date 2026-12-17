@@ -1,12 +1,12 @@
-# Pip of the Flame
+# Nib and the Living Script
 
 **Game design and playtest plan · Playable rooms 01–100 · 17 December 2026**
 
-Pip wants to get out. You decide what Pip should do whenever the right things come within reach. The dungeon decides what follows.
+Nib wants to get out. You decide what Nib should do whenever the right things come within reach. The dungeon decides what follows.
 
-![The Siphon with four slots, Rekindling with eight and Frost Pip beside the ice tunnel in First Rime](images/flame-and-frost.png)
+![The Siphon with four slots, Rekindling with eight and Frost Nib beside the ice tunnel in First Rime](images/flame-and-frost.png)
 
-*The Siphon (04), Rekindling (50) and First Rime (51) in the iOS app. The snowflake shows Frost Pip’s stored heat. The gold lines frame the chamber in all ten groups.*
+*The Siphon (04), Rekindling (50) and First Rime (51) in the iOS app. The snowflake shows Frost Nib’s stored heat. The gold lines frame the chamber in all ten groups.*
 
 ## Where to start
 
@@ -14,11 +14,11 @@ For a summary of what changed through play, start with [Lessons from the playabl
 
 | Document | Decision it supports |
 |---|---|
-| [01 · The game](01-game.md) | What players control, what Pip wants, how a run ends and why to retry |
+| [01 · The game](01-game.md) | What players control, what Nib wants, how a run ends and why to retry |
 | [02 · Glyph behaviour](02-glyphs.md) | What a rule means, when it runs, how it chooses and why it skips |
 | [02A · Drawing and combining glyphs](02a-composition.md) | How drawing and assembly express the same rule, plus proposed joins and extensions |
-| [03 · Pip and the physical world](03-world.md) | How navigation, collisions, energy, matter and different clocks interact |
-| [03A · The water cycle](03a-water.md) | Where the vapour goes, how it comes back, and how much heat Pip can lose on the way |
+| [03 · Nib and the physical world](03-world.md) | How navigation, collisions, energy, matter and different clocks interact |
+| [03A · The water cycle](03a-water.md) | Where the vapour goes, how it comes back, and how much heat Nib can lose on the way |
 | [03B · Material behaviour](03b-materials.md) | How ash, smoke, wet films and molten glass emerge from shared processes |
 | [03C · Material and property library](03c-library.md) | Sixteen implemented studies plus dripstone, four candidates for later forms and twenty-eight ideas in reserve |
 | [04 · Dungeon book](04-dungeons.md) | Fifty Flame rooms and fifty Frost rooms, with layouts, budgets, alternative approaches and failure cases |
@@ -28,7 +28,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04D · The Kilns](04d-kilns.md) | Playable rooms 39–50 with twelve layouts, two escape programs per room and a comparison that breaks each feedback loop |
 | [04E · Fourth stars](04e-fourth-star-study.md) | Six variations that can earn a star on the first escape, with tested programs and comparisons |
 | [04F · The Frozen Coast](04f-frozen-coast.md) | Playable rooms 51–60, partial freezing, two solutions per room and a comparison that fails |
-| [04G · Five forms of Pip](04g-campaign.md) | Flame and Frost, proposed forms and mixed environments, and retuned puzzles for the [Journey campaign](04g-campaign.md#journey-campaign) |
+| [04G · Five forms of Nib](04g-campaign.md) | Flame and Frost, proposed forms and mixed environments, and retuned puzzles for the [Journey campaign](04g-campaign.md#journey-campaign) |
 | [04G.1 · Frost finale](04g-frost-finale.md) | Playable rooms 81–100, dripstone, loose ice, charcoal and the last crossing |
 | [04H · The Tide Caves](04h-tide-caves.md) | Playable rooms 61–70, sponge buoyancy, shared properties, return trips and three exits in Undertow |
 | [04I · The Saltworks](04i-saltworks.md) | Playable rooms 71–80, brine, salt mortar, the circuit through a dissolved joint and three exits in Mother Liquor |
@@ -40,14 +40,14 @@ For a summary of what changed through play, start with [Lessons from the playabl
 
 ## What is settled
 
-Use **Pip of the Flame** on the cover and in the accessible title. Use **Pip** below the icon. The internal project name remains `glyph`.
+Use **Nib and the Living Script** on the cover and in the accessible title. Use **Nib** below the icon. The internal project name remains `glyph`.
 
-- Pip always tries to reach the exit. The player cannot steer, drag, stop or aim Pip. The whole simulation may be paused.
-- Glyphs operate on properties. Transfer selects a source and a target. Any intact cell with available heat can be Hot. A finite sequence is evaluated repeatedly while Pip moves. Unmatched instructions skip.
-- Combustion products carry heat away. Ash can strike and part around Pip. Partly molten glass can drag Pip down and flow around the core as it melts. Derive these effects from shared physical properties wherever possible.
-- Pip has finite heat, momentum and carrying capacity. Push and Pull act on both Pip and the selected face. A fixed wall stays put.
+- Nib always tries to reach the exit. The player cannot steer, drag, stop or aim Nib. The whole simulation may be paused.
+- Glyphs operate on properties. Transfer selects a source and a target. Any intact cell with available heat can be Hot. A finite sequence is evaluated repeatedly while Nib moves. Unmatched instructions skip.
+- Combustion products carry heat away. Ash can strike and part around Nib. Partly molten glass can drag Nib down and flow around the core as it melts. Derive these effects from shared physical properties wherever possible.
+- Nib has finite heat, momentum and carrying capacity. Push and Pull act on both Nib and the selected face. A fixed wall stays put.
 - Physical motion and glyph evaluation run at different rates. An interaction has a measurable cost, duration and effect.
-- Water remains in circulation. Vapour can cool, condense and refill a passage. Cool mist and falling drops can draw heat from Pip. The same rules apply before and after Pip passes.
+- Water remains in circulation. Vapour can cool, condense and refill a passage. Cool mist and falling drops can draw heat from Nib. The same rules apply before and after Nib passes.
 - Each development stage must give the player something complete to try on a phone, with earlier trials still available.
 
 ## What works today
@@ -55,18 +55,18 @@ Use **Pip of the Flame** on the cover and in the accessible title. Use **Pip** b
 The [ten groups](05-mobile.md) contain **100 playable rooms and [309 stars](04c-stars.md)**. All rooms are open. Home keeps stars and records across launches. Each room keeps its glyphs and paused run for the session.
 
 - **Flame · 01–50.** Learn heat transfer in the [tutorials and The Thaw](04-dungeons.md). Use momentum and cargo in [The Deepworks and The Wickworks](04b-deepworks.md). [The Kilns](04d-kilns.md) ends with two eight-slot puzzles, The Pendulum and Rekindling.
-- **Frost · 51–100.** Swim through [The Frozen Coast](04f-frozen-coast.md). Take heat from liquid to build a shelf and spend it to open a path. A long stay can freeze Pip in place. [Connected water](03a-water.md#swimming-under-the-ice) can refill a breach or carry a loose block up through it. In [The Tide Caves](04h-tide-caves.md), change a sponge’s weight by freezing its supply or taking water from its pores. In [The Saltworks](04i-saltworks.md), compare the heat and dissolving capacity of two liquids. In [the final Frost chapters](04g-frost-finale.md), control the dripstone, free hanging ice and light charcoal.
-- **Beyond 100.** [Five forms of Pip](04g-campaign.md) proposes three later forms and combinations of environments.
+- **Frost · 51–100.** Swim through [The Frozen Coast](04f-frozen-coast.md). Take heat from liquid to build a shelf and spend it to open a path. A long stay can freeze Nib in place. [Connected water](03a-water.md#swimming-under-the-ice) can refill a breach or carry a loose block up through it. In [The Tide Caves](04h-tide-caves.md), change a sponge’s weight by freezing its supply or taking water from its pores. In [The Saltworks](04i-saltworks.md), compare the heat and dissolving capacity of two liquids. In [the final Frost chapters](04g-frost-finale.md), control the dripstone, free hanging ice and light charcoal.
+- **Beyond 100.** [Five forms of Nib](04g-campaign.md) proposes three later forms and combinations of environments.
 
 Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–48 have six. Rooms 49–100 have eight. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29, 34, 39 and 44 introduce a material with a brief hint before the first glyph. Room 37 shows what happens when a wick loses its support. Rooms 61–63 introduce sponge weight and competing supplies. Rooms 81, 82, 87 and 91 give hints about dripstone, wet rushes, hanging ice and charcoal. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
 
-The [Flutter app](../README.md) targets iOS and Android. All ten groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Pip sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
+The [Flutter app](../README.md) targets iOS and Android. All ten groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Nib sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
 
 ## Decisions to make through play
 
 | After | Question | Consequence |
 |---|---|---|
-| 1 | Does Pip feel autonomous and understandable? | Adjust propulsion and intent cues before adding another rule. |
+| 1 | Does Nib feel autonomous and understandable? | Adjust propulsion and intent cues before adding another rule. |
 | 2 | Can a player predict which rule acts next? | Choose how much of the running program to show. |
 | 3 | Can a player read a temporary opening and the cost of getting wet? | Tune the cooling surfaces, drainage and exposure, then compare direct transfer with storing heat. |
 | 4 | Can a player explain the entire Siphon escape? | Set the baseline for room length, energy margin and replay tools. |

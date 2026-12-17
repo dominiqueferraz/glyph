@@ -447,7 +447,7 @@ void main() {
     expect(run.heat, Level.firstLight.startingHeat);
   });
 
-  test('a stationary Pip can still recover heat or wait for falling ash', () {
+  test('a stationary Nib can still recover heat or wait for falling ash', () {
     final run = Attempt(Level.firstLight)
       ..y = HeatEngine.waitingY
       ..remaining -= quanta;
@@ -491,7 +491,7 @@ void main() {
     expect(a.heat, 2.12);
   });
 
-  test('recovery stops at capacity and cannot revive an extinguished Pip', () {
+  test('recovery stops at capacity and cannot revive an extinguished Nib', () {
     final run = Attempt(Level.firstLight, [
       glyph(Property.flammable, Spell.ahead),
     ])..remaining -= quanta;
@@ -613,7 +613,7 @@ void main() {
     }
   });
 
-  test('ash pushes Pip down before parting and resting on the rock', () {
+  test('ash pushes Nib down before parting and resting on the rock', () {
     final run = Attempt(Level.firstLight, [transferTimber]);
     var highest = 7.5, drop = 0.0, falling = 0;
     while (run.step < 14 * HeatEngine.hz && run.outcome == null) {

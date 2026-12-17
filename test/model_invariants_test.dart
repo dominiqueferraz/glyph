@@ -80,7 +80,7 @@ void main() {
     (Level.drip, 'Cd 1 D', Outcome.escaped),
     (Level.conservatory, 'Cx 1 D', Outcome.loop),
   ]) {
-    test('${level.title} keeps solid material outside Pip with $program', () {
+    test('${level.title} keeps solid material outside Nib with $program', () {
       final run = Attempt(level, marks(program));
       final (energy, mass) = totals(run);
       const r = HeatEngine.radius;
@@ -151,7 +151,7 @@ void main() {
           if ((run.x - x).abs() < r - 1e-6 &&
               run.y + r > y + 1 - bank.value + 1e-6 &&
               run.y - r < y + 1 - 1e-6) {
-            fail('Step ${run.step}, $bank, Pip at ${run.x}, ${run.y}');
+            fail('Step ${run.step}, $bank, Nib at ${run.x}, ${run.y}');
           }
         }
       }

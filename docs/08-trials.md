@@ -4,27 +4,27 @@
 
 Card 1 and the chapter trials cover the playable rooms. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
 
-**Always available** — Release Pip, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
+**Always available** — Release Nib, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
 
 ## 1 · From Kindling to The Siphon
 
 **Tutorials.** Start with Kindling. What does each stroke do? Predict how many pulses the timber will need. In Thin Glass, which part did you change and why? Try the other editor tool. In First Light and The Siphon, follow the heat from its source to the barrier. Which glyph acted first?
 
-**First pass, about two minutes.** With the default delay, release Pip in First Light without a rule. Check that Pip stays in place for one second before the result explains what is missing. Choose **Edit glyph**. Try the Kindling glyph and watch the heat drop over three pulses. Can you open a gap while keeping Pip at full heat? Watch which well cools. Change only the reach and compare. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
+**First pass, about two minutes.** With the default delay, release Nib in First Light without a rule. Check that Nib stays in place for one second before the result explains what is missing. Choose **Edit glyph**. Try the Kindling glyph and watch the heat drop over three pulses. Can you open a gap while keeping Nib at full heat? Watch which well cools. Change only the reach and compare. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
 
-**Second pass with the inspector.** Choose **Give** and then **Liquid**. Check that the action stays selected. Switch to **Transfer** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give · Meltable** in another slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Pip sense a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Pip down. Inspect Pip's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
+**Second pass with the inspector.** Choose **Give** and then **Liquid**. Check that the action stays selected. Switch to **Transfer** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give · Meltable** in another slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Nib sense a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Nib down. Inspect Nib's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
 
 - Before release, which piece do you think will change first?
 - Can you tell where the energy went and what happened to the remains?
 - Would you try The Siphon again after the first escape?
 
-Now swap who pays. Give to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Pip sense a source inside the 3×3 or within three steps? Try Transfer from Hot to Liquid with ↘ in The Siphon. Count the three steps from Pip, including empty cells. Which step supplies heat? Which receives it?
+Now swap who pays. Give to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Nib sense a source inside the 3×3 or within three steps? Try Transfer from Hot to Liquid with ↘ in The Siphon. Count the three steps from Nib, including empty cells. Which step supplies heat? Which receives it?
 
-Use Nearby for the water. On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Pip's warmth dries the pane. Select the air below it and follow **Wet** until the vapour escapes. If Pip covers the square, tap the selected object’s name and choose the cell under **Wet air**. Repeat without a melt glyph to see which change depends on Pip's warmth alone.
+Use Nearby for the water. On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Nib's warmth dries the pane. Select the air below it and follow **Wet** until the vapour escapes. If Nib covers the square, tap the selected object’s name and choose the cell under **Wet air**. Repeat without a melt glyph to see which change depends on Nib's warmth alone.
 
 On the way out, follow a drop of slag into the rightmost water cell. Watch it slow down and spread on the bed. Does the second plume appear only after the water heats up? Step through the transfer and compare the heat lost by the glass with the heat credited to water and steam.
 
-To review a contact, tap the **Settings** gear at the left of the bottom bar and turn on **Debug mode**. Select Pip and step with **Next tick**. Watch the vertical velocity change as ash lands. Select a grain by name and use **Step** to follow it past Pip.
+To review a contact, tap the **Settings** gear at the left of the bottom bar and turn on **Debug mode**. Select Nib and step with **Next tick**. Watch the vertical velocity change as ash lands. Select a grain by name and use **Step** to follow it past Nib.
 
 **Check the editor.** Draw a mark. Add an unfamiliar line and save. Does the original ink survive? Can you correct just that line and get the same result using Assemble? For Transfer, keep the two material signs in place while changing their drawing order, then swap their positions and predict which end pays.
 
@@ -32,13 +32,13 @@ To review a contact, tap the **Settings** gear at the left of the bottom bar and
 
 ## The Thaw
 
-Try the rooms in pairs. Predict the first recipient and the route before releasing Pip. On a retry, change one part of the glyph and watch the same square.
+Try the rooms in pairs. Predict the first recipient and the route before releasing Nib. On a retry, change one part of the glyph and watch the same square.
 
-- **05–06** Which side of Pip holds the lava? Compare ↘ with Nearby in The Frozen Sill. Give heat to the ice and watch for droplets. Which cell keeps receiving heat as the pool levels out?
+- **05–06** Which side of Nib holds the lava? Compare ↘ with Nearby in The Frozen Sill. Give heat to the ice and watch for droplets. Which cell keeps receiving heat as the pool levels out?
 - **07–08** Which piece of iron supplied the heat? Was it already hot at release?
 - **09–10** Where did the glyph act, and how far did the fire travel on its own?
 - **11–12** Where did the water go? What happened to the first heat the moss received?
-- **13–14** Can the same transfer open one passage and keep another sealed? Can you get Pip to use all three openings on separate attempts? Can you make the slag melt the ice after Pip starts climbing? Check which material supplied those 8 heat. Can changing the reach of just one glyph turn Pip around after the crossing?
+- **13–14** Can the same transfer open one passage and keep another sealed? Can you get Nib to use all three openings on separate attempts? Can you make the slag melt the ice after Nib starts climbing? Check which material supplied those 8 heat. Can changing the reach of just one glyph turn Nib around after the crossing?
 
 ## 2 · Last Spark
 
@@ -52,18 +52,18 @@ Keep the first beat whose result differed from your prediction.
 
 ## 3A · The Returning Pool
 
-**About three minutes.** Watch the ceiling as well as the pool. Compare separate marks with a joined pair. Try the same program in both ceiling conditions. Keep watching the water after Pip crosses.
+**About three minutes.** Watch the ceiling as well as the pool. Compare separate marks with a joined pair. Try the same program in both ceiling conditions. Keep watching the water after Nib crosses.
 
 - Where did the missing water go?
-- What was available to Pip once the source was behind it?
+- What was available to Nib once the source was behind it?
 - Could you tell whether the opening would last?
 
 ## 3B · Rain Shadow
 
-**About three minutes.** Keep your program fixed for the first comparison between the two drainage paths. Inspect Pip at the final gate, then try changing the program.
+**About three minutes.** Keep your program fixed for the first comparison between the two drainage paths. Inspect Nib at the final gate, then try changing the program.
 
 - Which loss of heat did you intend? Which one surprised you?
-- Could you tell whether the mist warmed Pip or cooled it?
+- Could you tell whether the mist warmed Nib or cooled it?
 - Did the sound or the picture explain the contact better? Try one muted run.
 
 Save two attempts that reach roughly the same position with different amounts of heat.
@@ -72,7 +72,7 @@ Save two attempts that reach roughly the same position with different amounts of
 
 **About five minutes.** Set up a three-cell spell. Run it end to end. Rewind to the moment you think mattered most, change just one thing and compare both journeys.
 
-- Did Pip turn the way you expected at the bottom?
+- Did Nib turn the way you expected at the bottom?
 - Could you identify an earlier decision that mattered at the exit?
 - Did rewind preserve the event you wanted to study?
 
@@ -80,21 +80,21 @@ Save the pair, even if both attempts failed.
 
 ## 5 · The Falling Pane
 
-**About four minutes.** Compare the new exit with the protected version. Try to pass cleanly. Then investigate what happens when Pip actually touches the falling material. Revisit the first room for comparison.
+**About four minutes.** Compare the new exit with the protected version. Try to pass cleanly. Then investigate what happens when Nib actually touches the falling material. Revisit the first room for comparison.
 
-- What determined Pip's sideways motion?
+- What determined Nib's sideways motion?
 - How did the two falling materials differ on contact?
-- Could you tell what was keeping Pip down and what let it rise again?
+- Could you tell what was keeping Nib down and what let it rise again?
 
 Save a slow replay covering the instant before contact through release.
 
 ## 6 · The Hanging Garden
 
-**About four minutes.** Inspect what Pip carries before and after the first obstacle. Try to escape with a different load. Revisit a water room.
+**About four minutes.** Inspect what Nib carries before and after the first obstacle. Try to escape with a different load. Revisit a water room.
 
-- Could you distinguish cargo from water that landed on Pip?
+- Could you distinguish cargo from water that landed on Nib?
 - How did the payload change the climb?
-- What did the room gain or lose when Pip's load changed?
+- What did the room gain or lose when Nib's load changed?
 
 ## 7 · Two Kinds of Liquid
 
@@ -110,7 +110,7 @@ Keep one rejected mark and one recognised mark that did something unexpected.
 
 **About ten minutes.** Play the fork once without hints. Try to escape through the other corridor. Choose an earlier room and bring back an idea from the finale.
 
-- Which decision changed Pip's route?
+- Which decision changed Nib's route?
 - Did the second route require a different idea or just different timing?
 - Which earlier room would you most like to see expanded?
 
@@ -129,7 +129,7 @@ A useful report can be as short as “In Rain Shadow I reached the gate with a d
 
 ## The Deepworks
 
-- **15–21** Compare a wall and a floating slab. Can you brake with a Pull, carry the crest of the mound, and see Pip move during Wait?
+- **15–21** Compare a wall and a floating slab. Can you brake with a Pull, carry the crest of the mound, and see Nib move during Wait?
 - **22–25** Try releasing first, then waiting before release. Where does the load settle? Change just one beat. Compare a fixed wall with loose granite. Watch the comb drain.
 - **26–28** Follow the glide on polished stone and watch heat move through copper. Escape The Cathedral through each edge. Try a different Wait with the other glyphs unchanged.
 
@@ -137,7 +137,7 @@ See the [reference replays](04b-deepworks.md#replayed-routes) after trying the r
 
 ## The Wickworks
 
-- **29–32** Watch the gap beside the braid. Where does the water go when Pip takes a scoop? Can that load open a different exit?
+- **29–32** Watch the gap beside the braid. Where does the water go when Nib takes a scoop? Can that load open a different exit?
 - **33** Follow the first release through two program passes. Does the second load reach the same rush?
 - **34–36** Trace the blue thread from the thaw to its destination. Compare heating a single ice cell with heating every nearby match.
 - **37** At quarter speed follow the wick as it falls onto the ledge. Watch where the first drop lands. Compare Wait 1 and Wait 3.
@@ -150,7 +150,7 @@ See the [Wickworks replays](04b-deepworks.md#2938--the-wickworks) after trying t
 - **39–41** Pause after a scoop or transfer. Which cell will supply the next one? Watch the blue edge in First Draw and the glow in The Tap.
 - **42–43** Follow the second and third loads. What moved between drops? Try pushing on the same beat as a drop.
 - **44–45** Compare a short wait with a longer one. Which piece of wood needs to survive to heat the glass?
-- **46–47** Try a different direction. Can Pip leave through the lower opening in The Fork with the upper beam intact?
+- **46–47** Try a different direction. Can Nib leave through the lower opening in The Fork with the upper beam intact?
 - **48** Try adding a second transfer. Where did the heat go? Remove it and watch what catches.
 - **49** Which two obstacles can the same heat glyph melt? Try escaping with fewer glyphs, then with fewer scoops.
 - **50** Follow the two timbers. What happens if you burn the first? Can you open the summit with the upper knot intact?
@@ -159,9 +159,9 @@ See the [Kilns replays](04d-kilns.md) after trying the rooms.
 
 ## The Frozen Coast
 
-- **Contact.** Start First Rime with an empty strip. Watch the crystal ring and the ice under Pip. Pause, resume and compare with Wait. Can you make Pip leave the square before the ice catches up?
-- **51–53 · Beneath the Ice.** In First Rime, aim Ahead to follow the upper bend, then right to cut through. Can Pip swim into the outer ice above the exit? In A Cold Spark, can Pip pass the shelf without melting it? How long can the two granite blocks rest on half-height ice?
-- **54–56 · The Frozen Wreck.** After the timber burns, can Pip cross the opening instead of climbing over the hull? Try leaving the granite to sink, then push it. Change the wait by one beat.
+- **Contact.** Start First Rime with an empty strip. Watch the crystal ring and the ice under Nib. Pause, resume and compare with Wait. Can you make Nib leave the square before the ice catches up?
+- **51–53 · Beneath the Ice.** In First Rime, aim Ahead to follow the upper bend, then right to cut through. Can Nib swim into the outer ice above the exit? In A Cold Spark, can Nib pass the shelf without melting it? How long can the two granite blocks rest on half-height ice?
+- **54–56 · The Frozen Wreck.** After the timber burns, can Nib cross the opening instead of climbing over the hull? Try leaving the granite to sink, then push it. Change the wait by one beat.
 - **57–60 · The Volcanic Shelf.** Can you change exits by aiming only the first Take elsewhere? Watch the warm channel in 58. Can the lava pay the full cost of an escape in 59? Compare both exits in Breakwater. Can you cut underneath the central tongue and see it rise?
 - **Readability.** Compare an exit in each setting. Can you tell which ice you can melt, which direction leads out and when a piece is loose? Check the sky in The Siphon and the ice in First Rime for gaps along both curved dividers.
 

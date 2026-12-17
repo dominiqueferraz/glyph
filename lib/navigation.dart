@@ -228,7 +228,7 @@ extension _Steering on HeatEngine {
     return false;
   }
 
-  // Keep the trailing edge above the rim even after Pip's centre has
+  // Keep the trailing edge above the rim even after Nib's centre has
   // reached the dry side of the seam.
   bool _crossesBank(int row, double target) {
     if (banks.isEmpty) return false;
@@ -368,7 +368,7 @@ extension _Steering on HeatEngine {
         );
         goal = row + (surface ? HeatEngine.crossingDepth : .5);
       }
-      // A side passage can open while Pip is hovering below a different
+      // A side passage can open while Nib is hovering below a different
       // gate. Line up with the new corridor before crossing its corner.
       if (horizontal && barrier == null) {
         final water =

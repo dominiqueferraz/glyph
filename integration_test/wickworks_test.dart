@@ -211,7 +211,7 @@ void main() {
         await capture('${level.name}Ready');
       }
       if (level == Level.conservatory) await capture('dryConservatory');
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       for (final (beat, name) in [
         (captureBeat, level.name),
         if (level == Level.narrowLanding) (4.5, 'landed'),

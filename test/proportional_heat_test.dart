@@ -32,7 +32,7 @@ void main() {
     expect(gas.every((p) => p.condensedAt == null), isTrue);
   });
 
-  test('a rock film dries near Pip and reforms when the heat leaves', () {
+  test('a rock film dries near Nib and reforms when the heat leaves', () {
     final pool = Body(1, 3, property: Property.liquid, heatLimit: 16);
     final run = fixture([pool], []);
     run.walls[0][1] = true;

@@ -105,7 +105,7 @@ void main() {
     expect(motionStep(run, .5), run.step - .5);
   });
 
-  test('only the film follows Pip when the flame moves and tucks', () async {
+  test('only the film follows Nib when the flame moves and tucks', () async {
     final shaders = await MaterialShaders.load();
     addTearDown(shaders.dispose);
     final run = fixture(

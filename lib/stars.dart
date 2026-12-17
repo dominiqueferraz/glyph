@@ -38,7 +38,7 @@ extension StarBook on Level {
     Level.drawbridge => (2, 2, 'Cork starting cell'),
     Level.counterweight => (3, 10, 'Sand pit'),
     Level.conservatory => (5, 3, 'Above the rush'),
-    Level.shallows => (4, 2, 'Ice beside Pip'),
+    Level.shallows => (4, 2, 'Ice beside Nib'),
     Level.afterglow => (2, 7, 'Above the lower exit'),
     _ => null,
   };
@@ -296,7 +296,7 @@ extension StarScoring on Attempt {
 
   List<StarGoal> starGoals(StarRecord progress) {
     final n = glyphCount, h = heat.round(), exit = mouth;
-    final goals = [StarGoal('Pip escaped', outcome == Outcome.escaped)];
+    final goals = [StarGoal('Nib escaped', outcome == Outcome.escaped)];
     void bonus(String title, bool met) => goals.add(StarGoal(title, met));
     void compact(int limit) => bonus(
       limit == 1 ? 'Use 1 glyph' : 'Use at most $limit glyphs',
@@ -704,7 +704,7 @@ extension StarScoring on Attempt {
         bonus('Take the lower exit', exit == Mouth.bottom);
       case Level.bankedFire:
         keep(8);
-        bonus('Freeze the square above Pip', at(3, 2).frozenBed);
+        bonus('Freeze the square above Nib', at(3, 2).frozenBed);
       case Level.longBurn:
         bonus('Take the left exit', exit == Mouth.left);
         bonus('Take the right exit', exit == Mouth.right);

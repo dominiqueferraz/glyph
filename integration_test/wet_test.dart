@@ -78,8 +78,8 @@ void main() {
       await tick();
     }
     expect(pane.solid, isTrue);
-    // Pip crosses the centre of this square as the film evaporates.
-    // Select the air by name so the tap cannot land on Pip.
+    // Nib crosses the centre of this square as the film evaporates.
+    // Select the air by name so the tap cannot land on Nib.
     expect(run.hasProperty(air, Property.wet), isTrue);
     final name = 'Air (${air.column}, ${air.row})';
     await tester.tap(find.text('Right glass'));

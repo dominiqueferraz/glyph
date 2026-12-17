@@ -167,7 +167,7 @@ extension Materials on HeatEngine {
 
   // Draw along connected wick cells, even uphill. Reserve each donor's
   // starting water so a pulse advances at most one seam per beat. At a
-  // dry end the receiving pores keep the water until Pip scoops it out.
+  // dry end the receiving pores keep the water until Nib scoops it out.
   void _feedFibres() {
     if (!_hasFibres) return;
     final available = {

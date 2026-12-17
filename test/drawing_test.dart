@@ -71,7 +71,7 @@ void main() {
         await tap(find.byTooltip('Confirm spell'));
         expect(find.text('Check glyph 4'), findsOneWidget);
         expect(find.textContaining('triangle on the left'), findsOneWidget);
-        await tap(find.byTooltip('Release Pip'));
+        await tap(find.byTooltip('Release Nib'));
         expect(game(tester).step, 0);
         expect(find.textContaining('couldn’t read glyph 4'), findsOneWidget);
         await tap(find.text('Edit glyph'));
@@ -82,7 +82,7 @@ void main() {
         final run = game(tester);
         expect(run.instructions.last!.source, Property.hot);
         expect(run.instructions.last!.reach, Spell.ahead);
-        await tap(find.byTooltip('Release Pip'));
+        await tap(find.byTooltip('Release Nib'));
         expect(run.outcome, Outcome.escaped);
       },
       variant: TargetPlatformVariant.mobile(),
@@ -125,7 +125,7 @@ void main() {
     await tester.tap(find.byTooltip('Confirm spell'));
     await tester.pumpAndSettle();
     expect(game(tester).program.single.action, HeatAction.transfer);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pumpAndSettle();
     expect(game(tester).outcome, Outcome.escaped);
   }, variant: TargetPlatformVariant.mobile());
@@ -493,7 +493,7 @@ void main() {
       expect(game(tester).program, isEmpty);
       await tester.pumpAndSettle();
       expect(glowing, findsNothing);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(glowing, findsNothing);
@@ -714,7 +714,7 @@ void main() {
     screen(tester, const Size(390, 844));
     await open(tester);
     Chamber chamber() => tester.widget<Chamber>(find.byType(Chamber));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     for (var i = 0; i < 80 && game(tester).casts.isEmpty; i++) {
       expect(chamber().highlight, 0);

@@ -13,7 +13,7 @@ const _line = Level.saltLine,
     _joints = Level.whiteMortar;
 
 // Keep the independent-well experiment separate from the flooded campaign.
-// Here the only solvent a joint can receive is what Pip carries to it.
+// Here the only solvent a joint can receive is what Nib carries to it.
 HeatEngine _washBench(
   String code, {
   required double concentration,
@@ -172,7 +172,7 @@ void main() {
     }
   });
 
-  test('75 · a second visit takes Pip through the dissolved joint', () {
+  test('75 · a second visit takes Nib through the dissolved joint', () {
     final run = Attempt(_wheel, marks(routes[_wheel]!.$1));
     final joint = run.bodies.singleWhere((b) => b.soluble);
     final cells = <(int, int)>[];

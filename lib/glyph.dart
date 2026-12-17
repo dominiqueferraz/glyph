@@ -616,8 +616,8 @@ class _EditorState extends State<Editor> {
           'Aim ${draft.reach!.reachLabel.toLowerCase()}',
           detail: switch (draft.action) {
             HeatAction.transfer =>
-              'From Pip, find the source first, then the target.',
-            null => 'The arrow stays fixed when Pip turns.',
+              'From Nib, find the source first, then the target.',
+            null => 'The arrow stays fixed when Nib turns.',
             _ => 'Only the neighbouring cell counts.',
           },
         );
@@ -637,7 +637,7 @@ class _EditorState extends State<Editor> {
             : 'Draw a horizontal wave',
         suggested.label,
         suggested == HeatAction.give
-            ? 'Give · Pip supplies the heat.'
+            ? 'Give · Nib supplies the heat.'
             : drawing
             ? 'Four strokes in one slot. Lift after each.'
             : 'Transfer · Move heat between cells.',
@@ -687,7 +687,7 @@ class _EditorState extends State<Editor> {
         'Draw an arch above',
         'Ahead',
         transfer
-            ? 'Ahead · Both ends within $transferDistance of Pip.'
+            ? 'Ahead · Both ends within $transferDistance of Nib.'
             : 'Ahead · Aim at the adjacent barrier.',
         const Mark(Spell.ahead, layer: 2, size: 33, ink: amber),
       ),
@@ -834,7 +834,7 @@ class _EditorState extends State<Editor> {
                 child: FittedBox(
                   child: Text(
                     draft.action == null
-                        ? 'Pip'
+                        ? 'Nib'
                         : draft.action == HeatAction.transfer
                         ? transferDistance
                         : '1 cell',
@@ -905,10 +905,10 @@ class _EditorState extends State<Editor> {
               PhysicalAction a => a.explanation,
               HeatAction.give when widget.frost =>
                 'Give Liquid thaws ice before warming water',
-              HeatAction.give => 'Send heat from Pip to the target',
+              HeatAction.give => 'Send heat from Nib to the target',
               HeatAction.take when widget.frost =>
                 'Store heat · Take Liquid to freeze water',
-              HeatAction.take => 'Draw heat into Pip from an adjacent cell',
+              HeatAction.take => 'Draw heat into Nib from an adjacent cell',
               HeatAction.transfer =>
                 'Move heat between cells, even through walls',
             },
@@ -965,7 +965,7 @@ class _EditorState extends State<Editor> {
             Mark(reach, layer: 2, size: 30),
             detail: switch ((reach, draft.action)) {
               (Spell.nearby, PhysicalAction()) => 'Nearest match · 3 × 3',
-              (Spell.nearby, _) => 'Share · Pip’s 3 × 3',
+              (Spell.nearby, _) => 'Share · Nib’s 3 × 3',
               (_, HeatAction.transfer) => 'Next barrier · $transferDistance',
               (_, null) => 'Next barrier',
               _ => 'Next barrier · adjacent',

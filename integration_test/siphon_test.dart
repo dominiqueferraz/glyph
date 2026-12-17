@@ -83,7 +83,7 @@ void main() {
     await capture('ready');
     await compose('Liquid', 'Ahead');
     await compose('Meltable', 'Ahead');
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await until(145);
     await capture('climb');
     await until(900);
@@ -137,13 +137,13 @@ void main() {
     await tap(find.text('2×'));
     expect(find.text('4×'), findsOneWidget);
     await compose('Meltable', 'Nearby', 'Ahead');
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await finish(Outcome.escaped);
     expect(run().heat, closeTo(9.72, .01));
     await tap(find.text('Retry'));
     settings.setLines(true);
     await compose('Liquid', 'Nearby', 'Ahead');
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await finish(Outcome.escaped);
     expect(run().sources.first.supplied, 0);
     expect(run().sources.last.supplied / quanta, closeTo(59.87, .01));
@@ -165,7 +165,7 @@ void main() {
       );
     }
     await tap(find.byTooltip('Confirm spell'));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await finish(Outcome.extinguished);
     expect(run().step, 31 * HeatEngine.beat);
     expect(find.textContaining('ran out of heat'), findsOneWidget);

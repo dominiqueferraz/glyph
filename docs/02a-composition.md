@@ -1,6 +1,6 @@
 # 02A · Drawing and combining glyphs
 
-[Design index](README.md) · [Next — Pip and the physical world](03-world.md)
+[Design index](README.md) · [Next — Nib and the physical world](03-world.md)
 
 ## The design bet
 
@@ -14,7 +14,7 @@ In First Light and The Siphon, show the direction as soon as the player reverses
 
 **Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
 
-The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give**. It can be narrow, lean to either side or have an extra bend. A V means **Take**. A horizontal wave means **Transfer**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. A single arrow points along a fixed row, column or diagonal. For Transfer it selects the next three cells from Pip, with the source before the target. For Give and Take it points from Pip to the selected cell. Draw the shaft and both wings in one stroke, returning to the tip between wings. The tip determines direction even when drawn in reverse. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer place two distinct signs side by side, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
+The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give**. It can be narrow, lean to either side or have an extra bend. A V means **Take**. A horizontal wave means **Transfer**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. A single arrow points along a fixed row, column or diagonal. For Transfer it selects the next three cells from Nib, with the source before the target. For Give and Take it points from Nib to the selected cell. Draw the shaft and both wings in one stroke, returning to the tip between wings. The tip determines direction even when drawn in reverse. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer place two distinct signs side by side, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
 
 Allow small backtracks, off-centre Vs and small gaps or overlaps where an outline closes. The ends can cross slightly. Compare the stroke as drawn so an extra line joining the ends cannot distort the corners. Leave a stroke plain if it fits two signs, a wave has no clear axis or an arrow points midway between two directions. The room and the other strokes never break a tie.
 
@@ -32,24 +32,24 @@ This study starts with a vertical wave, a droplet around it and a circle enclosi
             S                  droplet                 circle
         give heat          to a liquid             within reach
 
-      Read together       Split heat among liquid cells in Pip’s 3×3 area.
+      Read together       Split heat among liquid cells in Nib’s 3×3 area.
 ~~~
 
 | Layer | Existing idea | Proposed extension |
 |---|---|---|
 | Inner stroke | A vertical wave gives, a valley takes, a horizontal wave transfers | The mark describes the change at the selected object. A wave adds heat to it. A valley takes heat from it. The direction of the hand drawing the stroke does not matter. |
 | Middle outline | Drop for liquid, diamond for meltable, three lobes for gas | The outline chooses a family. A simple open oval can mean any physical body when a property alone is sufficient. |
-| Outer boundary | Full ring for nearby, upper arch for ahead, lower bow for behind | Ahead follows Pip's intended route, including when it turns downward. Prototype contact with a pair of short inward-facing brackets. Leave behind out of the first rooms. |
+| Outer boundary | Full ring for nearby, upper arch for ahead, lower bow for behind | Ahead follows Nib's intended route, including when it turns downward. Prototype contact with a pair of short inward-facing brackets. Leave behind out of the first rooms. |
 | Small additions | None needed for the simplest mark | A short property sign qualifies the middle outline. A single ring shares the pulse. Keep additions separable in the editor. |
 
-The vertical wave and valley are complementary. Pip pays for heating and receives the energy removed by cooling. A full Pip cannot cool an object by drawing more energy. An empty store cannot warm one. Show the recognised result before release.
+The vertical wave and valley are complementary. Nib pays for heating and receives the energy removed by cooling. A full Nib cannot cool an object by drawing more energy. An empty store cannot warm one. Show the recognised result before release.
 
 ### Changing one part
 
 | Inner | Middle | Outer | Result |
 |---|---|---|---|
 | Wave | Drop | Ring | Share heat among nearby liquid cells. |
-| Valley | Drop | Ring | Draw heat from liquid cells in the 3×3 square until Pip is full. |
+| Valley | Drop | Ring | Draw heat from liquid cells in the 3×3 square until Nib is full. |
 | Wave | Diamond | Ring | Share heat among nearby meltable solids. |
 | Wave | Diamond with a split | Arch | Heat a brittle solid blocking the route. |
 | Wave | Three peaks | Arch | Heat the first flammable obstruction ahead. |
@@ -59,7 +59,7 @@ Flammability and ignition are separate. Burning timber has already received all 
 
 ### Read the silhouette
 
-These enlarged text sketches show how little has to change. Look for the wave or valley, the droplet and the enclosing line. You can draw them in any order. In the right-hand mark, the lower half of the outside ring is open. The point of the drop stays upright even while Pip travels down.
+These enlarged text sketches show how little has to change. Look for the wave or valley, the droplet and the enclosing line. You can draw them in any order. In the right-hand mark, the lower half of the outside ring is open. The point of the drop stays upright even while Nib travels down.
 
 ~~~text
      Heat nearby liquid       Cool nearby liquid       Heat liquid ahead
@@ -86,14 +86,14 @@ Start with one added property per outline. Allow a second in the expanded editor
 
 ## Proposed joins and separate steps
 
-Give and Take use Pip as the other endpoint. The playable Transfer already links two property signs in one slot. A later experiment would let a player lift two complementary marks into one shared cell and join them with a continuous line. The join replaces the two implicit Pip endpoints with one direct channel through Pip.
+Give and Take use Nib as the other endpoint. The playable Transfer already links two property signs in one slot. A later experiment would let a player lift two complementary marks into one shared cell and join them with a continuous line. The join replaces the two implicit Nib endpoints with one direct channel through Nib.
 
 ~~~text
 A   Separate cells, two opportunities to act
 
     [ ∨  hot  nearby ]       [ S  liquid  nearby ]
              1                          2
-         hot → Pip                  Pip → liquid
+         hot → Nib                  Nib → liquid
 
 B   Joined in one cell, one opportunity to act
 
@@ -106,13 +106,13 @@ These diagrams spell the outlines out in words for legibility. On the phone, eac
 
 | Situation | Separate marks | Joined pair |
 |---|---|---|
-| Only a vent is near | Pip charges and can carry heat away. | The pair skips because no recipient matches. |
-| Only a liquid is near | Flame Pip can spend its own heat, down to extinction. | The pair skips because no donor matches. |
-| Both stay near for one second, Pip starts half full, draw first | Five draws and five gives. The pool receives 20 and Pip’s heat stays level. | Five pulses pass 20 directly. Pip's core is unchanged by the spell. |
+| Only a vent is near | Nib charges and can carry heat away. | The pair skips because no recipient matches. |
+| Only a liquid is near | Flame Nib can spend its own heat, down to extinction. | The pair skips because no donor matches. |
+| Both stay near for one second, Nib starts half full, draw first | Five draws and five gives. The pool receives 20 and Nib’s heat stays level. | Five pulses pass 20 directly. Nib's core is unchanged by the spell. |
 | The vent moves out of range | Stored energy is still available for the next instruction. | The active channel breaks. Any undelivered heat stays at the source. |
-| Pip's core is already full | Drawing skips. Giving may create room for the next draw. | The channel still works because it needs no storage. |
+| Nib's core is already full | Drawing skips. Giving may create room for the next draw. | The channel still works because it needs no storage. |
 
-The one-second comparison assumes uninterrupted full pulses, a sufficiently large pool and donor, and no passive exchanges. A nearby drip could still cool Pip during either program.
+The one-second comparison assumes uninterrupted full pulses, a sufficiently large pool and donor, and no passive exchanges. A nearby drip could still cool Nib during either program.
 
 ### Rules for joining
 
@@ -128,19 +128,19 @@ Each pass runs left to right. Each successful mark lights up in the [compact pho
 
 ### Choosing reach in The Siphon
 
-Draw a horizontal wave above a triangle on the left and a drop on the right for **Transfer · Hot → Liquid**. Draw a vertical wave inside a diamond for **Give · Meltable**. Pip pays for the glass.
+Draw a horizontal wave above a triangle on the left and a drop on the right for **Transfer · Hot → Liquid**. Draw a vertical wave inside a diamond for **Give · Meltable**. Nib pays for the glass.
 
-Try an arch or a circle on each mark. The arch selects the next obstruction. The circle shares the pulse across matching neighbours. With Ahead, Transfer needs both ends within three cells of Pip. Nearby keeps both in Pip’s 3×3. An arrow checks the next three cells from Pip in order, source before target. Ahead reaches the lava on the approach. Nearby reaches it at the pool. At the glass it is too far away, so Pip supplies the heat.
+Try an arch or a circle on each mark. The arch selects the next obstruction. The circle shares the pulse across matching neighbours. With Ahead, Transfer needs both ends within three cells of Nib. Nearby keeps both in Nib’s 3×3. An arrow checks the next three cells from Nib in order, source before target. Ahead reaches the lava on the approach. Nearby reaches it at the pool. At the glass it is too far away, so Nib supplies the heat.
 
 ### Later study · The Siphon as three marks
 
 | Cell | Reading | When it becomes useful | When it falls quiet |
 |---|---|---|---|
-| 1 | Valley · Hot body · Nearby | Pip enters reach of the exposed vent. | No qualifying donor can give more or the core is full. |
+| 1 | Valley · Hot body · Nearby | Nib enters reach of the exposed vent. | No qualifying donor can give more or the core is full. |
 | 2 | Wave · Liquid · Ahead | The pool obstructs the intended passage. | A continuous gap has opened or the pool is out of reach. |
 | 3 | Wave · Brittle solid · Ahead | The glass is the next obstruction. | The pane loses the qualifying structure or a clear route opens. |
 
-At the vent only **1** acts while Pip has room. Where the vent and pool overlap, **1** can draw and **2** can give in the same pass. Around the corner only 2 acts. On the climb the whole sequence can go quiet. Near the pane 3 acts repeatedly.
+At the vent only **1** acts while Nib has room. Where the vent and pool overlap, **1** can draw and **2** can give in the same pass. Around the corner only 2 acts. On the climb the whole sequence can go quiet. Near the pane 3 acts repeatedly.
 
 If cell 1 also matches hot mist, the same rule may harvest heat the player just spent. That changes the plume's energy and can encourage earlier condensation. Narrowing the donor to a hot solid face avoids that interaction if the vent surface qualifies. A third option is to join 1 and 2, leaving a slot free but losing the ability to store heat at the vent. The geometry determines which trade is worthwhile.
 
@@ -149,10 +149,10 @@ If cell 1 also matches hot mist, the same rule may harvest heat the player just 
 | First action | Physical consequence | Second action made possible or less useful |
 |---|---|---|
 | Heat wet fuel | Moisture leaves as vapour and the remaining fibres dry. | Heat dry fuel to ignite it, or take momentum from rising gas. |
-| Extract pore water | The mat dries and Pip gains mass. | A heat glyph targeting flammable material can ignite the mat. A weak updraft now provides less acceleration. |
+| Extract pore water | The mat dries and Nib gains mass. | A heat glyph targeting flammable material can ignite the mat. A weak updraft now provides less acceleration. |
 | Draw heat from vapour | Vapour can condense against a cooler surface. | A wet-surface rule may acquire a new target. Runoff may close the route. |
 | Soften a pane | A brittle obstruction becomes a moving viscous mass. | A brittle rule stops. A broad liquid rule may keep heating the coating until it drains. |
-| Share heat across several bodies | Several surfaces approach their thresholds together. | A different rule can finish one. Pip may also run out of heat before any changes phase. |
+| Share heat across several bodies | Several surfaces approach their thresholds together. | A different rule can finish one. Nib may also run out of heat before any changes phase. |
 
 These interactions arise even if the spell never explicitly refers to the earlier cell. The dungeon itself holds the intermediate state.
 
@@ -160,7 +160,7 @@ These interactions arise even if the spell never explicitly refers to the earlie
 
 Keep the wave and valley for heat. Test a cup-shaped stroke with a bead for taking water into cargo and an overturned cup for giving it back. The medium being moved is water mass, while the enclosing outline describes its host. A wet, porous solid can therefore supply water without being a liquid.
 
-For momentum, test a curling stroke gathering into the centre for borrowing motion. Preserve the source's actual vector. The player cannot rotate the stroke to invent a favourable direction. The earlier Stir sketch is a possible visual root. Defer any outward counterpart until a room establishes a legitimate recipient and a useful effect within Pip's limited strength.
+For momentum, test a curling stroke gathering into the centre for borrowing motion. Preserve the source's actual vector. The player cannot rotate the stroke to invent a favourable direction. The earlier Stir sketch is a possible visual root. Defer any outward counterpart until a room establishes a legitimate recipient and a useful effect within Nib's limited strength.
 
 A single quantity should have the same visual root on both sides of a join. If water and heat are confused in a recognition trial, keep the words visible and revise the inner sign before introducing another family.
 
@@ -175,7 +175,7 @@ Compare three experiences using the same meanings. Prepared examples establish w
 
 ## What to test early
 
-- In First Light, begin with an empty slot. Try an incomplete drawing, confirm it and verify it stays visible without acting. Add the missing stroke and try again. After a win ask which layer would change if Pip should heat a different kind of thing.
+- In First Light, begin with an empty slot. Try an incomplete drawing, confirm it and verify it stays visible without acting. Add the missing stroke and try again. After a win ask which layer would change if Nib should heat a different kind of thing.
 - In Build 2, ask which cell acts first and which is checked next after a success. Show one complete skipped scan in slow motion.
 - In Build 3, permit joining and separating the prepared heat marks. Predict what happens while only the source is present. Let a player actually see the stored charge difference.
 - In Build 7, give someone an unseen target description, such as “cool the nearest wet solid.” Ask them to compose it, reverse its direction, then change only the scope. Compare recognition, correction effort and prediction of the resulting transfer.

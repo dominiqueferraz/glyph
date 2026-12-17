@@ -1,7 +1,8 @@
 // Run from the project root with swift bin/render-icons.swift.
 import AppKit
 
-let wisp = NSImage(contentsOfFile: "concepts/sprites/svg/wisp.svg")!
+// The cover represents one character across forms. Gameplay keeps its distinct sprites.
+let wisp = NSImage(contentsOfFile: "tool/cover-wisp.svg")!
 let android = "android/app/src/main/res"
 let appIcon = "ios/Glyph/Assets.xcassets/AppIcon.appiconset"
 let rock = NSColor(srgbRed: 31/255, green: 26/255, blue: 25/255, alpha: 1)
@@ -45,7 +46,7 @@ for icon in Set(catalog.images) {
 for (density, scale) in ["mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4] {
     let folder = "\(android)/mipmap-\(density)"
     try render("\(folder)/ic_launcher.png", pixels: Int(48 * scale), padding: 0.05)
-    // Android masks the 108 dp foreground. Keep Pip and both sparks in the centre.
+    // Android masks the 108 dp foreground. Keep Nib and both sparks in the centre.
     try render("\(folder)/ic_launcher_foreground.png", pixels: Int(108 * scale),
                padding: 0.19, background: nil)
 }

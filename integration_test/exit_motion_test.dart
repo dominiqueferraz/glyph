@@ -11,7 +11,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Rising vapour and falling slag during escape', (tester) async {
-    // The usual solutions vent the steam before Pip reaches the sill.
+    // The usual solutions vent the steam before Nib reaches the sill.
     // Start just below it with a fresh plume and a newly released pane.
     final run = Attempt(Level.siphon)
       ..x = 5.5
@@ -52,7 +52,7 @@ void main() {
     while (glass.evaluate().isEmpty) {
       await tester.pump();
     }
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     final flight = tester.widget<Chamber>(find.byType(Chamber)).ending;
     while (run.outcome == null) {
       await tester.pump();

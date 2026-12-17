@@ -27,7 +27,7 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
       a.contactHeat / quanta +
       a.wallHeat / quanta;
   // The original pane records all the heat it absorbed. Remove the
-  // energy now counted in ice, water or steam, just as we remove the return to Pip.
+  // energy now counted in ice, water or steam, just as we remove the return to Nib.
   for (final flow in a.flows) {
     energy -= flow.conducted / quanta;
   }
@@ -159,7 +159,7 @@ void main() {
     },
   );
 
-  test('Pip clears the Frozen Sill ledge when the pool rises mid-climb', () {
+  test('Nib clears the Frozen Sill ledge when the pool rises mid-climb', () {
     final run = Attempt(Level.frozenSill, [
       melt,
       transfer(Property.liquid, Spell.nearby),
@@ -179,7 +179,7 @@ void main() {
     expect(run.outcome, Outcome.escaped);
   });
 
-  test('the Frozen Sill lava is left of Pip, outside the down-right ray', () {
+  test('the Frozen Sill lava is left of Nib, outside the down-right ray', () {
     final run = Attempt(Level.frozenSill, [
       give(Property.meltable),
       transfer(Property.liquid, Spell.downRight),

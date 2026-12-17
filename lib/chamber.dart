@@ -1261,8 +1261,8 @@ class InteractionLines extends CustomPainter {
       final pickup = actions.contains(PhysicalAction.pickUp);
       final drop = actions.contains(PhysicalAction.drop);
 
-      // A release happens at Pip's position. Leave its ripple there as Pip
-      // moves on. A scoop at Pip's feet closes in instead of drawing a ray.
+      // A release happens at Nib's position. Leave its ripple there as Nib
+      // moves on. A scoop at Nib's feet closes in instead of drawing a ray.
       if (drop || length < cell * .42) {
         final t = drop ? progress : 1 - progress;
         final ring = Rect.fromCircle(

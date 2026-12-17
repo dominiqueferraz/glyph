@@ -90,7 +90,7 @@ extension CoastWater on CoastSetting {
   };
 }
 
-/// The same light anchors the tunnel, the inspection target and Pip's flight.
+/// The same light anchors the tunnel, the inspection target and Nib's flight.
 extension _Tunnels on CavernPainter {
   void _tunnels(Canvas canvas, Size size) {
     final setting = coast!;

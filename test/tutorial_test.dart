@@ -83,7 +83,7 @@ void main() {
       );
       await tap(find.byTooltip('Confirm spell'));
       expect(bubble, findsOneWidget);
-      expect(find.byTooltip('Release Pip').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Release Nib').hitTestable(), findsOneWidget);
       final run = game(tester);
       expect(run.marks.single.parts, (
         action: HeatAction.give,
@@ -97,18 +97,18 @@ void main() {
       expect(find.byType(DrawingPad), findsOneWidget);
       await tap(find.byTooltip('Cancel changes'));
       expect(game(tester), same(run));
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump();
       prompt('Ahead checks the next barrier');
       for (var i = 0; i < 150 && run.casts.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       final material = level == Level.kindling ? 'timber' : 'glass';
-      prompt('Pip → $material · 4 heat');
+      prompt('Nib → $material · 4 heat');
       expect(find.textContaining('4 of '), findsOneWidget);
       await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
-      prompt('Pip → $material · 4 heat');
+      prompt('Nib → $material · 4 heat');
       await tester.tap(find.byTooltip('Resume'));
       await tester.pump();
       for (var i = 0; i < 40 && run.casts.isNotEmpty; i++) {
@@ -126,7 +126,7 @@ void main() {
       expect(bubble, findsOneWidget);
       expect(game(tester).marks.single, same(run.marks.single));
       expect(find.byType(CompletionMark), findsOneWidget);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(find.text(level.title));
@@ -184,7 +184,7 @@ void main() {
     }
     expect(find.textContaining('Nearby shares'), findsOneWidget);
     await tap(find.byTooltip('Confirm spell'));
-    expect(find.text('Pip tries glyphs from left to right'), findsOneWidget);
+    expect(find.text('Nib tries glyphs from left to right'), findsOneWidget);
   });
 
   testWidgets('The Siphon points back to the reversed slot', (tester) async {
@@ -220,7 +220,7 @@ void main() {
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
     expect(find.text('Draw a vertical wave'), findsOneWidget);
     await tap(find.byTooltip('Cancel changes'));
-    await tap(find.byTooltip('Release Pip'));
+    await tap(find.byTooltip('Release Nib'));
     expect(game(tester).step, 0);
     expect(find.textContaining('Glyph 1 reads Liquid → Hot'), findsOneWidget);
     await tap(find.text('Edit glyph'));
@@ -337,7 +337,7 @@ void main() {
         expect(events, contains('lava → timber · 4 heat'));
       } else {
         expect(events.first, 'Glyph 2 · lava → water · 4 heat');
-        expect(events, contains('Glyph 1 · Pip → glass · 4 heat'));
+        expect(events, contains('Glyph 1 · Nib → glass · 4 heat'));
       }
     });
   }

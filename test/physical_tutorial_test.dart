@@ -112,7 +112,7 @@ void main() {
     await tester.tap(find.byTooltip('Confirm spell'));
     await tester.pumpAndSettle();
     expect(game(tester).marks.first.ink, hasLength(2));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(settings.completed, {Level.corkLift});
     expect(find.text('Level complete!'), findsOneWidget);
@@ -166,7 +166,7 @@ void main() {
         expect(cached, same(game(tester)));
       }
       expect(game(tester).program, hasLength(3));
-      await tap(find.byTooltip('Release Pip'));
+      await tap(find.byTooltip('Release Nib'));
       expect(settings.completed, {Level.spillway});
       expect(find.text('Level complete!'), findsOneWidget);
     },

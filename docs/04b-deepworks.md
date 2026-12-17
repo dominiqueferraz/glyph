@@ -6,26 +6,26 @@
 
 ## The rules a player can predict
 
-Pip seeks a marked exit on any edge. Prefer fewer obstructions, then the shorter path. Reconsider the route when a gap changes. **Ahead** follows that route and arrows stay fixed in the room. A bottom exit leaves gravity pointing down and steam rising. Draw daylight beyond each real opening. An ordinary pool bed stays closed.
+Nib seeks a marked exit on any edge. Prefer fewer obstructions, then the shorter path. Reconsider the route when a gap changes. **Ahead** follows that route and arrows stay fixed in the room. A bottom exit leaves gravity pointing down and steam rising. Draw daylight beyond each real opening. An ordinary pool bed stays closed.
 
-Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull**. Carrying uses **Pick up** and **Drop**. **Wait** is the sole control glyph. The player programs the sequence and Pip flies autonomously.
+Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull**. Carrying uses **Pick up** and **Drop**. **Wait** is the sole control glyph. The player programs the sequence and Nib flies autonomously.
 
 | Target | Push | Pull | Pick up |
 |---|---|---|---|
-| Fixed wall, Heavy | Pip recoils away from the selected face. | Pip accelerates toward that face. | The attachment prevents pickup. |
-| Loose granite, Heavy | The block and Pip separate if there is room. Pip usually moves farther. | Both approach. A socket or floor can restrict the block. | A whole block exceeds the weight limit. |
-| Broad cork stone | Slides away across water. | Follows Pip until it meets a bank. | A whole slab is too bulky even when light. |
-| Released load | Scatters or shifts in the direction of the impulse. | Draws closer but stays outside Pip. | Each scoop still takes at most ¼ volume of water or grains. Whole solids must fit both limits. |
+| Fixed wall, Heavy | Nib recoils away from the selected face. | Nib accelerates toward that face. | The attachment prevents pickup. |
+| Loose granite, Heavy | The block and Nib separate if there is room. Nib usually moves farther. | Both approach. A socket or floor can restrict the block. | A whole block exceeds the weight limit. |
+| Broad cork stone | Slides away across water. | Follows Nib until it meets a bank. | A whole slab is too bulky even when light. |
+| Released load | Scatters or shifts in the direction of the impulse. | Draws closer but stays outside Nib. | Each scoop still takes at most ¼ volume of water or grains. Whole solids must fit both limits. |
 
-**Heavy and fixed are independent.** A wall can win the same Heavy match as a loose block. Highlight the selected face, including when it is behind Pip. A left wall gives a rightward reaction to Push and a leftward reaction to Pull. Use the floor to rise or the ceiling to descend. A Pull can brake an approach. An opening has no face to push against.
+**Heavy and fixed are independent.** A wall can win the same Heavy match as a loose block. Highlight the selected face, including when it is behind Nib. A left wall gives a rightward reaction to Push and a leftward reaction to Pull. Use the floor to rise or the ceiling to descend. A Pull can brake an approach. An opening has no face to push against.
 
-**Proportional response.** Default momentum is 1 per Push or Pull. Resolve the interaction along the line between Pip and the selected target. Give the two sides opposite impulses. A fixed face passes its share to the terrain. For each free body, the change in velocity equals impulse divided by moving mass. Add it to the velocity already present. Size affects fit, contact and available clearance. Weight affects carrying and the response to an impulse. Respect support, friction and collisions. No glyph moves a target a guaranteed number of squares.
+**Proportional response.** Default momentum is 1 per Push or Pull. Resolve the interaction along the line between Nib and the selected target. Give the two sides opposite impulses. A fixed face passes its share to the terrain. For each free body, the change in velocity equals impulse divided by moving mass. Add it to the velocity already present. Size affects fit, contact and available clearance. Weight affects carrying and the response to an impulse. Respect support, friction and collisions. No glyph moves a target a guaranteed number of squares.
 
-**Small loads.** Pip has [empty mass 1](03-world.md#pips-body) and can hold 0.5 mass and 0.5 volume. Each scoop of loose matter takes at most 0.25 volume. A large light object can fail the size check and a small dense one can fail the weight check. Loose grains and water can divide. A solid must fit whole. Mix momentum on pickup. Drop releases cargo at Pip's position with Pip's velocity. It can miss, spill or land on a different surface. The same impulse produces 80% of the empty velocity change at 0.25 added mass and about 67% at 0.5, before other forces.
+**Small loads.** Nib has [empty mass 1](03-world.md#nibs-body) and can hold 0.5 mass and 0.5 volume. Each scoop of loose matter takes at most 0.25 volume. A large light object can fail the size check and a small dense one can fail the weight check. Loose grains and water can divide. A solid must fit whole. Mix momentum on pickup. Drop releases cargo at Nib's position with Nib's velocity. It can miss, spill or land on a different surface. The same impulse produces 80% of the empty velocity change at 0.25 added mass and about 67% at 0.5, before other forces.
 
-**One carrying rule.** Pick up uses reach alone. All portions share one size and weight budget, even when Pip carries more than one material. Drop takes no arguments. When its slot runs, Pip releases the entire load here, even after barely moving. An empty Drop skips. No material, direction, opening or change of surroundings triggers release. Pick up followed immediately by Drop is a useful failed experiment.
+**One carrying rule.** Pick up uses reach alone. All portions share one size and weight budget, even when Nib carries more than one material. Drop takes no arguments. When its slot runs, Nib releases the entire load here, even after barely moving. An empty Drop skips. No material, direction, opening or change of surroundings triggers release. Pick up followed immediately by Drop is a useful failed experiment.
 
-Pick up skips a rush if removing water would unfold its fibres into Pip. A scoop that lands on a moving sand pile travels with it until the surface can rise clear of Pip. Water that would swell a braid into Pip waits in the scoop, pool or wick until there is room.
+Pick up skips a rush if removing water would unfold its fibres into Nib. A scoop that lands on a moving sand pile travels with it until the surface can rise clear of Nib. Water that would swell a braid into Nib waits in the scoop, pool or wick until there is room.
 
 ## Timing a repeating program
 
@@ -33,7 +33,7 @@ Use the [existing 200 ms beat](02-glyphs.md#execution-order). Programs without W
 
 - **Wait 1, Wait 2 and Wait 3** occupy one slot each and last 0.2, 0.4 and 0.6 seconds of game time respectively. Show one to three beat marks in Draw and Assemble. Below the glyph, fill one dot per remaining beat. Empty dots show the programmed duration when idle. Keep the chamber free of text prompts. A longer delay costs another slot.
 - When a Wait runs on beat *b*, suspend the sequence and resume at the next occupied slot on beat *b + duration*. No earlier slot repeats during the delay. Consecutive waits add. If Wait is last, the next slot is the first occupied slot of the next pass. Otherwise, after finishing the resumed pass, start the next pass on the following beat. Extra empty slots never lengthen a cycle.
-- Wait always runs, even after a missed pickup or a skipped Push. It has no target and never checks the environment. While it runs, Pip steers, objects move, water flows, heat conducts and fires spread. Escape or extinction ends the run immediately. Pausing freezes both clocks.
+- Wait always runs, even after a missed pickup or a skipped Push. It has no target and never checks the environment. While it runs, Nib steers, objects move, water flows, heat conducts and fires spread. Escape or extinction ends the run immediately. Pausing freezes both clocks.
 - Keep the next slot and remaining beats in saved attempts, forecasts and loop comparisons. A running countdown alone cannot establish a stall. Retry starts at slot one with no outstanding delay. A repeating program of only waits must still allow a genuine stall to be detected.
 
 **Worked example.** In room 23 try `Pick up → | Push ← | Wait 2 | Pull ← | Drop | Give Flammable ↘`.
@@ -41,11 +41,11 @@ Use the [existing 200 ms beat](02-glyphs.md#execution-order). Programs without W
 | Beat | Time | What happens |
 |---|---|---|
 | 1 | 0.2 s | Take a quarter measure of sand. Push off the left wall and start Wait 2. |
-| 2 | 0.4 s | Pip travels with the sand. One beat remains. |
-| 3 | 0.6 s | Pull back and release. The load inherits Pip’s velocity after braking. The final slot checks for fuel. |
+| 2 | 0.4 s | Nib travels with the sand. One beat remains. |
+| 3 | 0.6 s | Pull back and release. The load inherits Nib’s velocity after braking. The final slot checks for fuel. |
 | 4 | 0.8 s | Restart at Pick up. A missed pickup still leads to the next timed pass. |
 
-The pocket starts with 0.54 measure so that braking under load puts the first release over the pit. Across the run one quarter measure reaches the pit and Pip escapes to the right. Removing Wait leaves the sand near the start. Dropping before Pull or waiting three beats returns it to the pile. Removing any one of the six slots loses the single-portion delivery or the escape. Two slots suffice to escape without that delivery.
+The pocket starts with 0.54 measure so that braking under load puts the first release over the pit. Across the run one quarter measure reaches the pit and Nib escapes to the right. Removing Wait leaves the sand near the start. Dropping before Pull or waiting three beats returns it to the pile. Removing any one of the six slots loses the single-portion delivery or the escape. Two slots suffice to escape without that delivery.
 
 ## When to add slots
 
@@ -64,9 +64,9 @@ Show six as two rows of three and eight as two rows of four in reading order. Ch
 
 Five numbered rooms teach the new glyphs. Each starts empty, accepts any escape and awards the Escape star and any [bonus stars](04c-stars.md) earned on that run. The [tutorial tests](../test/physical_tutorial_test.dart) run each suggested program and remove one instruction at a time. The first four glyph slots stay available throughout these lessons.
 
-- **15 and 16.** Move the cork with a single Push. In The Interval, reverse the aim and leave two beats between impulses. Push Ahead can also clear The Interval because Pip changes aim as the route turns. Both ideas come back in The Kickoff.
-- **18.** Pull the cork toward Pip to clear a rightward passage. The Elbow then uses the same action on an attached face.
-- **20.** The Last Grain already has a one-glyph solution. Pick up only as much sand as Pip can carry.
+- **15 and 16.** Move the cork with a single Push. In The Interval, reverse the aim and leave two beats between impulses. Push Ahead can also clear The Interval because Nib changes aim as the route turns. Both ideas come back in The Kickoff.
+- **18.** Pull the cork toward Nib to clear a rightward passage. The Elbow then uses the same action on an attached face.
+- **20.** The Last Grain already has a one-glyph solution. Pick up only as much sand as Nib can carry.
 - **22.** Carry water to a rush. An immediate Drop leaves the exit blocked. Combine Pick up, Wait 2 and Drop before adding recoil, braking and heat in The Counterweight.
 
 Dimensions are columns × rows of square cells. Each material has its own cell and state. A run of adjacent cells can form one continuous surface. Arrows in the overview mark exits. In the program sketches below, arrows choose a reach. Slashes separate slots in the route table. The table shows the available slots, including any left empty.
@@ -112,11 +112,11 @@ Each sequence repeats in reading order. An unqualified Push or Pull can act on a
 
 ### Changes after simulation
 
-- With unit impulses and delays of 0.2–0.6 seconds, the second wall in the original long jumps was out of reach. Keep the faces close together. Let the player vary the interval without moving the exit lights. In room 19 Wait 2 exhausts Pip on the glass route, while Wait 3 gives enough time to get through. A timber bypass replaces the rope at the bend.
-- Room 20 has a timber bypass around the sand. Room 21 uses a short Pull across the ice and a timber bypass. Its rush contracts with absorbed meltwater. The trough extends to the left edge so one thawed square spreads across three beds and Pip can clear the stone rim. A single impulse cannot span the original wide gap.
+- With unit impulses and delays of 0.2–0.6 seconds, the second wall in the original long jumps was out of reach. Keep the faces close together. Let the player vary the interval without moving the exit lights. In room 19 Wait 2 exhausts Nib on the glass route, while Wait 3 gives enough time to get through. A timber bypass replaces the rope at the bend.
+- Room 20 has a timber bypass around the sand. Room 21 uses a short Pull across the ice and a timber bypass. Its rush contracts with absorbed meltwater. The trough extends to the left edge so one thawed square spreads across three beds and Nib can clear the stone rim. A single impulse cannot span the original wide gap.
 - In room 23 sand sits to the right. Timber above it and under the granite lets the same heat action choose either route. Pitch first appears in 24. In 24 the granite can move before its support softens. The outlet depends on how the player approaches the shelf.
 - In room 25 the comb drips into a separate basin. Water carried from the left can reach the rush. A timber gate guards the high route above the cork. In room 26 the polished approach weakens braking. Neither room checks for a particular number of beats.
-- Room 27 has two copper branches around the ice bed and pitch support. Heating the support and opening the ice passage produce distinct escapes. The ice now sits between two empty beds. The lower passage bends left around the wider trough, leaving enough clearance over both rims. In 28 the glass is above Pip, the sand and timber are to the left, and the water is diagonally below. Omitting Wait from the right-hand program sends Pip upward.
+- Room 27 has two copper branches around the ice bed and pitch support. Heating the support and opening the ice passage produce distinct escapes. The ice now sits between two empty beds. The lower passage bends left around the wider trough, leaving enough clearance over both rims. In 28 the glass is above Nib, the sand and timber are to the left, and the water is diagonally below. Omitting Wait from the right-hand program sends Nib upward.
 
 ### Material key
 
@@ -147,10 +147,10 @@ The checkpoints below test fixed delays. Each time window must tolerate small ch
 
 | Cell | Behaviour |
 |---|---|
-| Y / y · Cork braid | Introduced in 29. Holds 0.75 measure. Y starts with 0.5 and y starts dry. The left edge stays put. Width in cells is 0.14 plus 1.1 times the water held. One scoop from Y leaves a gap of 0.585, enough for Pip to pass on the right. |
+| Y / y · Cork braid | Introduced in 29. Holds 0.75 measure. Y starts with 0.5 and y starts dry. The left edge stays put. Width in cells is 0.14 plus 1.1 times the water held. One scoop from Y leaves a gap of 0.585, enough for Nib to pass on the right. |
 | J · Lamp wick | Introduced in 34. The wick falls unless supported and connects where it lands. Each cell holds 0.125 measure and passes up to 1/32 per beat along a shared edge. Wetter fibres supply drier ones. Adjacent absorbent material takes water until its pores fill. A newly received portion can cross the next seam on the following beat. |
 
-Read each line from left to right and repeat it. The direction before each program is the exit Pip reaches. Arrows inside a program are fixed reaches.
+Read each line from left to right and repeat it. The direction before each program is the exit Nib reaches. Arrows inside a program are fixed reaches.
 
 | Room | First escape | Another escape |
 |---|---|---|
@@ -166,15 +166,15 @@ Read each line from left to right and repeat it. The direction before each progr
 | 38 · The Conservatory | Up · Pick up ↑ / Give Meltable ↑ | Left · Give Flammable ← / Pull ← / Pick up ← |
 | 38 · The Conservatory | Down · Pick up ↑ / Push ← / Wait 2 / Drop | |
 
-**29–33 · Moving the same water twice.** Start by taking water out of a braid. In The Leak the comb draws from the cork pool and drips into a second braid. The Thaw Line returns to ice and timber. In The Drip a wall Push changes where the load falls. The Shuttle splits the descent between two successive rushes. Watch for two separate releases six beats apart. The short gap also allows Pick up ↙ / Drop once Pip can reach diagonally. The other exit revisits sand behind timber.
+**29–33 · Moving the same water twice.** Start by taking water out of a braid. In The Leak the comb draws from the cork pool and drips into a second braid. The Thaw Line returns to ice and timber. In The Drip a wall Push changes where the load falls. The Shuttle splits the descent between two successive rushes. Watch for two separate releases six beats apart. The short gap also allows Pick up ↙ / Drop once Nib can reach diagonally. The other exit revisits sand behind timber.
 
-**34–38 · Following a wet seam.** In Over the Crest, melt the ice under Pip. Watch the colour travel left across two wick cells and up into the rush. In The Wrong Bank, heating the ice on the right feeds the braid, while the ice below supplies the rush. In The Copper Fork, compare a directed thaw with Nearby and watch the heat meter. In The Narrow Landing, a loose wick falls one cell onto the ledge beside the rush. Use recoil to carry a small load over it. Wait 1 works on the lower route and Wait 3 misses it.
+**34–38 · Following a wet seam.** In Over the Crest, melt the ice under Nib. Watch the colour travel left across two wick cells and up into the rush. In The Wrong Bank, heating the ice on the right feeds the braid, while the ice below supplies the rush. In The Copper Fork, compare a directed thaw with Nearby and watch the heat meter. In The Narrow Landing, a loose wick falls one cell onto the ledge beside the rush. Use recoil to carry a small load over it. Wait 1 works on the lower route and Wait 3 misses it.
 
 **Why six slots remain.** The Conservatory puts glass above a braid, sand behind timber and a wick beside a rush. A single timed delivery reaches the lower exit. Wait 3 in place of Wait 2 loses that escape. The proposed second crossing and its two braking glyphs were unnecessary. Revisit eight slots when a distinct route needs them.
 
 ### 39–50 · The Kilns
 
-**What changes by the next beat?** [The Kilns](04d-kilns.md) uses six slots through 48 and eight for the finale. The same strip can draw water from a changing supply, feed a different cell after Pip moves or keep a beam cool enough to supply the next transfer.
+**What changes by the next beat?** [The Kilns](04d-kilns.md) uses six slots through 48 and eight for the finale. The same strip can draw water from a changing supply, feed a different cell after Nib moves or keep a beam cool enough to supply the next transfer.
 
 | Rooms | New material | What to watch |
 |---|---|---|

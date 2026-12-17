@@ -341,7 +341,7 @@ void main() {
         reason: level.title,
       );
       expect(labels.length, level.starCount);
-      expect(labels.first.data, 'Pip escaped');
+      expect(labels.first.data, 'Nib escaped');
       for (final label in labels) {
         expect(label.maxLines, 1, reason: label.data);
         expect(label.softWrap, isFalse);
@@ -381,8 +381,8 @@ void main() {
       expect(filled.map((icon) => icon.color), everyElement(StarIcon.gold));
       expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
       expect(find.textContaining('Earned'), findsNothing);
-      expect(find.text('Pip escaped'), findsOneWidget);
-      expect(find.bySemanticsLabel('Pip escaped. Earned'), findsOneWidget);
+      expect(find.text('Nib escaped'), findsOneWidget);
+      expect(find.bySemanticsLabel('Nib escaped. Earned'), findsOneWidget);
       expect(find.bySemanticsLabel('Use 1 glyph. Not earned'), findsOneWidget);
     },
   );
@@ -450,10 +450,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pumpAndSettle();
       expect(find.text('New personal bests'), findsOneWidget);
-      expect(find.text('Pip escaped'), findsOneWidget);
+      expect(find.text('Nib escaped'), findsOneWidget);
       expect(find.textContaining('glyph ·'), findsNothing);
       expect(find.text('Glyphs 2 → 1'), findsOneWidget);
       expect(find.text('Heat 16 → 30'), findsOneWidget);
@@ -493,7 +493,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byTooltip('Star goals'), findsNothing);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       await tester.pumpAndSettle();
       expect(find.text('Soak the rush in one scoop'), findsOneWidget);
       expect(

@@ -102,7 +102,7 @@ void main() {
     );
     final fullSize = tester.getSize(flame);
     final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     expect(room().step, 0);
     await tester.pumpAndSettle();
     expect(room().outcome, Outcome.stalled);
@@ -145,7 +145,7 @@ void main() {
     checkEditor();
     await capture('shared');
     await tap(find.byTooltip('Confirm spell'));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await until(29 * HeatEngine.beat);
     expect(room().outcome, isNull);
     expect(room().casts.single.transfers.keys, room().fuel);
@@ -168,7 +168,7 @@ void main() {
       await tap(find.text(label));
     }
     await tap(find.byTooltip('Confirm spell'));
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await until(464);
     expect(room().casts.single.donor, same(room().sources.first));
     expect(room().heat, 10);
@@ -319,7 +319,7 @@ void main() {
     }
     await tap(find.byTooltip('Confirm spell'));
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var i = 0; i < 500 && run.step < 750 && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 25));
     }
@@ -407,7 +407,7 @@ void main() {
     await tap(find.byTooltip('Confirm spell'));
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     expect(run.program.single.reach, Spell.up);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     for (var i = 0; i < 400 && run.casts.isEmpty && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 25));
     }
@@ -415,7 +415,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
     expect(run.sources.every((s) => s.supplied == 0), isTrue);
-    expect(find.textContaining('From Pip'), findsOneWidget);
+    expect(find.textContaining('From Nib'), findsOneWidget);
     await capture('up-blocked');
   });
 }

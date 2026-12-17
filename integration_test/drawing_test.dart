@@ -99,7 +99,7 @@ void main() {
         await drawStroke(tester, transferAhead[GlyphStroke.ahead]!);
         await tap(find.byTooltip('Confirm spell'));
         expect(find.text('Glyph 2 · Liquid → Hot'), findsOneWidget);
-        await tap(find.byTooltip('Release Pip'));
+        await tap(find.byTooltip('Release Nib'));
         expect(
           find.textContaining('Glyph 2 reads Liquid → Hot'),
           findsOneWidget,
@@ -159,13 +159,13 @@ void main() {
         await drawStroke(tester, liquidAhead[GlyphStroke.ahead]!);
         await tap(find.byTooltip('Confirm spell'));
         expect(
-          find.text('Pip tries glyphs from left to right'),
+          find.text('Nib tries glyphs from left to right'),
           findsOneWidget,
         );
         await capture('ready');
       }
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       for (
         var i = 0;
         i < 400 && run.casts.isEmpty && run.outcome == null;
@@ -277,7 +277,7 @@ void main() {
       await tap(find.byTooltip('Confirm spell'));
       final run = room();
       expect(run.marks.first.ink, isNotNull);
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       for (
         var i = 0;
         i < 400 && run.outcome == null && run.waters.first.received == 0;
@@ -395,7 +395,7 @@ void main() {
     await tester.pump();
     expect(room().attempt.program, isEmpty);
     expect(glow(), 0);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(glow(), 0);
@@ -459,7 +459,7 @@ void main() {
     }
     expect(find.text('½×'), findsOneWidget);
     await capture('idle');
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(glow(), 0);

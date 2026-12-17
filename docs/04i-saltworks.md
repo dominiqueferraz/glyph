@@ -2,11 +2,11 @@
 
 [Campaign](04g-campaign.md) · [Room grids](../lib/shaft.dart) · [Simulation tests](../test/saltworks_test.dart) · [Solubility and saturation](03-world.md#physical-properties)
 
-**Playable rooms 71–80 · 31 stars.** Frost Pip starts with zero heat, has room for eight heat and repeats up to eight glyphs. Fresh water and brine both match Liquid. Reach decides which supply Pip uses. Pick up still takes only a reach.
+**Playable rooms 71–80 · 31 stars.** Frost Nib starts with zero heat, has room for eight heat and repeats up to eight glyphs. Fresh water and brine both match Liquid. Reach decides which supply Nib uses. Pick up still takes only a reach.
 
 ## Reading a room
 
-The grid uses `~` for fresh water, `b` for brine and `p` for Pip in water. Salt mixes across open wet faces. Ice can separate two supplies. Thawing it can change the concentration on both sides. The number of crystals on the waterline rises with saturation. Five means no further uptake. Press and hold a pool to see the current percentage. Details show how much can freeze or dissolve.
+The grid uses `~` for fresh water, `b` for brine and `p` for Nib in water. Salt mixes across open wet faces. Ice can separate two supplies. Thawing it can change the concentration on both sides. The number of crystals on the waterline rises with saturation. Five means no further uptake. Press and hold a pool to see the current percentage. Details show how much can freeze or dissolve.
 
 Salt mortar has a soluble binder. The porous joint `m` has three visible pores. The dense joint `E` has a line across its face. Both lose binder on contact with water. The middle narrows as the joint dissolves. Water inside the pores falls free when the joint opens. It can still carry dissolved salt to another joint.
 
@@ -14,7 +14,7 @@ The [shared rules](../lib/solution.dart) use one solute. One measure of fresh wa
 
 ## What to watch
 
-**71–73.** Inspect the brine to the right of Pip in The Salt Line. It starts at 75% saturation. Connected water dilutes it before the first cast. Both directions now supply a full pulse, but the new ice blocks different routes. In The Shallows, turn through the marked ice or swim underneath with cargo. Split Pan opens in both directions.
+**71–73.** Inspect the brine to the right of Nib in The Salt Line. It starts at 75% saturation. Connected water dilutes it before the first cast. Both directions now supply a full pulse, but the new ice blocks different routes. In The Shallows, turn through the marked ice or swim underneath with cargo. Split Pan opens in both directions.
 
 **74–77.** In First Wash the water can attack a joint directly. Compare the shelf left by scooping and dropping with the shelf left by keeping the water. In The Salt Wheel the circuit crosses the dissolved joint twice. White Mortar has two joints and a change of direction. Carrying water out leaves less in the upper brine. In Brine Lock, saturated water cannot wash out the dense joint until the adjacent ice opens.
 

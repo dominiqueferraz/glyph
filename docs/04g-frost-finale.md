@@ -2,13 +2,13 @@
 
 [Campaign](04g-campaign.md) · [Room grids](../lib/shaft.dart) · [Star goals](04c-stars.md) · [Replays](../test/glacier_test.dart)
 
-**Rooms 81–100 · 63 stars.** Frost Pip starts empty, stores eight heat and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
+**Rooms 81–100 · 63 stars.** Frost Nib starts empty, stores eight heat and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
 
 ## The Hanging Glacier
 
 **81–85.** First Drops begins in a flooded chamber. Dripstone (`V`) holds ¾ measure. Its underside releases 1/16 per beat while open. Freeze the water under the stone to interrupt the flow. Compare a direct escape with one carrying a full load. Rain Shadow adds a folding rush. High Water splits the path between upper and right exits. The Catch Basin joins the water through a salt joint. In Twin Falls the upper and lower stones share the Porous property. See how much the upper one holds after each escape.
 
-**86–90.** Thin Neck links a brine pocket and a sponge. In Ice Raft, swim under the hanging column or melt its middle to release the bottom block. The Calving places sinking granite below the overhang. Cold Storage lets Pip freeze the brine or drain the stone. In The Icefall, follow the lower passage straight out or turn back to reach one of the two side exits.
+**86–90.** Thin Neck links a brine pocket and a sponge. In Ice Raft, swim under the hanging column or melt its middle to release the bottom block. The Calving places sinking granite below the overhang. Cold Storage lets Nib freeze the brine or drain the stone. In The Icefall, follow the lower passage straight out or turn back to reach one of the two side exits.
 
 ## The Thermal Divide
 
@@ -18,13 +18,13 @@
 
 ## Two-part finale
 
-**99 · The Undertide.** A sponge takes on water and sinks. Below the brine channel, fresh water dissolves a support and frees an ice block to rise. Take from above to open the lower seal. Take from below and the return route changes. Pip reaches the marked square above the seal, freezes the way down and swims back to the right exit. For Mastery, add Push and Pull. Pip circles four cells through the washed upper joint and returns to it with enough heat to finish. Adding a scoop changes the turn and breaks the circuit.
+**99 · The Undertide.** A sponge takes on water and sinks. Below the brine channel, fresh water dissolves a support and frees an ice block to rise. Take from above to open the lower seal. Take from below and the return route changes. Nib reaches the marked square above the seal, freezes the way down and swims back to the right exit. For Mastery, add Push and Pull. Nib circles four cells through the washed upper joint and returns to it with enough heat to finish. Adding a scoop changes the turn and breaks the circuit.
 
 **100 · The Last Crossing.** Each route uses a different passage.
 
 - Cut down through the left ice and leave both fuels intact.
 - Cross the upper channel, pass through the washed joint and transfer heat to the resin. Give finishes the job. With the same cargo, this route draws less heat from water than Give alone.
-- Aim Give down to light the central charcoal. Pip doubles back through the opening beside the iron footing. Mastery requires crossing that square and escaping with eight heat and half a measure of cargo. The left ice passage can fill both reserves while missing the charcoal.
+- Aim Give down to light the central charcoal. Nib doubles back through the opening beside the iron footing. Mastery requires crossing that square and escaping with eight heat and half a measure of cargo. The left ice passage can fill both reserves while missing the charcoal.
 
 ## Playtest key
 

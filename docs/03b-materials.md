@@ -4,9 +4,9 @@
 
 ## What the first rooms established
 
-The [contact tests](../test/conduction_test.dart) cover heat exchange across shared edges, including between different materials. The [wet film tests](../test/wet_test.dart) show why a surface needs more than one property. A pane can lose Wet while remaining Meltable. The [timing tests](../test/phase_timing_test.dart) cover multiple panes falling, touching Pip and draining on separate schedules.
+The [contact tests](../test/conduction_test.dart) cover heat exchange across shared edges, including between different materials. The [wet film tests](../test/wet_test.dart) show why a surface needs more than one property. A pane can lose Wet while remaining Meltable. The [timing tests](../test/phase_timing_test.dart) cover multiple panes falling, touching Nib and draining on separate schedules.
 
-Keep the quantities proportional. Splitting material into several parcels must preserve its total mass and heat. Compare ash with glass at the point of contact and while they separate. A heavy coating changes Pip’s motion for as long as it stays attached. A visual effect ending must never decide when that mass leaves.
+Keep the quantities proportional. Splitting material into several parcels must preserve its total mass and heat. Compare ash with glass at the point of contact and while they separate. A heavy coating changes Nib’s motion for as long as it stays attached. A visual effect ending must never decide when that mass leaves.
 
 The rest of this chapter is the proposed general model. Its worked fixtures are for testing materials. Use the [room book](04-dungeons.md) for measured values in the playable game.
 
@@ -35,7 +35,7 @@ Two pieces with the same composition can act differently. A thin chip has more e
 3. **React.** Exposed combustible material consumes available fuel at a temperature- and exposure-dependent rate. Moisture absorbs heat. A shared combustion model partitions reacted mass into retained char, loose mineral residue and gas containing suspended soot. The constituent yields and available chemical energy are data.
 4. **Lose support.** Re-evaluate remaining solid bonds under load. Burnt fibres and soft glass both lose strength. A connected rigid fragment can drop as a body. Weakly bound grains disperse. A mobile fraction begins to flow. All products inherit the appropriate mass, energy and momentum.
 5. **Move.** Gravity, buoyancy, pressure, collisions and resistance act on the products. Fine particles are easily entrained by air. A dense mass resists acceleration. Hot gases rise when less dense than their surroundings.
-6. **Make contact.** Resolve normal impulse, friction, displacement of mobile material, thermal exchange and any adhering film. Pip is a moving body with a hot surface, finite force and a small collision core. The contacts need no special knowledge of a wisp.
+6. **Make contact.** Resolve normal impulse, friction, displacement of mobile material, thermal exchange and any adhering film. Nib is a moving body with a hot surface, finite force and a small collision core. The contacts need no special knowledge of a wisp.
 7. **Separate or remain attached.** Compare adhesion and cohesion with gravity, relative motion and shear. Material may slide around a body, remain attached, run down it or detach. Recompute carried inertia and the heat path while contact lasts.
 
 Only the relevant processes act on a given region. A substance without fuel never enters combustion. A cold rigid body with no mobile surface has no viscous drag layer. Supply coefficients through reusable ingredient families and override only measured differences.
@@ -50,7 +50,7 @@ Some facts need authoring. The amount of mineral residue in wood, the heat relea
 
 **As the opening forms.** Strength falls with the fraction of load-bearing fibres left. Loose residue detaches. Coarse ash falls. Finer ash can initially rise with the smoke and settle as the gas cools. The atmosphere and the falling grains keep their own temperatures.
 
-**When Pip meets the shower.** Each grain contacts the curved moving core. Its inward motion is blocked and its tangential motion can continue. Grains slide or rebound to either side and exchange small impulses with Pip. Several impacts add up. Fine, dry, weakly adhesive ash usually parts around Pip. Damp, clumped ash can stick and weigh more. Either can give or take heat depending on temperature.
+**When Nib meets the shower.** Each grain contacts the curved moving core. Its inward motion is blocked and its tangential motion can continue. Grains slide or rebound to either side and exchange small impulses with Nib. Several impacts add up. Fine, dry, weakly adhesive ash usually parts around Nib. Damp, clumped ash can stick and weigh more. Either can give or take heat depending on temperature.
 
 **Afterwards.** At first contact with a floor or ledge, a grain joins the ash element in the cell above it. Create the element with the first grain. Transfer the mass and energy once and remove the airborne grain. The pile grows as more grains settle. Use accumulated mass and depth where it can affect later play. If a vent exports smoke, credit the boundary with its mass and heat. Never erase a burning cell and separately spawn a cosmetic shower that duplicates the matter.
 
@@ -60,19 +60,19 @@ Start with one dry unit of a fictional fuel mixture. For a reduced first model, 
 
 For a test with 12 supplied heat and 24 chemical energy released, one possible final account is 4 in residue, 20 in the escaping plume, 8 conducted into the surroundings and 4 radiated to the room boundary. The sum is 36. Use this as an accounting example, never as a fixed per-burn heat split. Temperatures, contact and flow determine the actual split. A later oxygen-limited room would need to include the mass of consumed oxygen and its products explicitly.
 
-## Worked case 2 · A pane softens around Pip
+## Worked case 2 · A pane softens around Nib
 
 Heat first softens a layer while the interior still supports a load. The mobile fraction grows, bonds weaken and the hanging material stretches under gravity. When support fails, a dense, partly molten lump can still contain cooler solid fragments.
 
-| What Pip encounters | Predicted motion under the same propulsion |
+| What Nib encounters | Predicted motion under the same propulsion |
 |---|---|
-| A spray of dry ash | Light impacts separate around the core. Pip loses little upward speed. |
-| A coherent glass fragment | A hard contact can knock Pip away. Only a genuinely trapped and compressed core suffers a crush. |
-| A partially molten mass | The heavy moving material transfers downward momentum. Viscous shear and adhesion keep some moving with Pip. Pip can be dragged well below the impact point. |
-| A hot, fully mobile layer | The layer flows around the curved surface. As viscosity falls and shear overcomes adhesion, material drains or separates. Pip gradually regains speed. |
-| A cooling coating | A layer that loses heat can stiffen again, prolonging the load. The same contact might warm a chilled Pip. |
+| A spray of dry ash | Light impacts separate around the core. Nib loses little upward speed. |
+| A coherent glass fragment | A hard contact can knock Nib away. Only a genuinely trapped and compressed core suffers a crush. |
+| A partially molten mass | The heavy moving material transfers downward momentum. Viscous shear and adhesion keep some moving with Nib. Nib can be dragged well below the impact point. |
+| A hot, fully mobile layer | The layer flows around the curved surface. As viscosity falls and shear overcomes adhesion, material drains or separates. Nib gradually regains speed. |
+| A cooling coating | A layer that loses heat can stiffen again, prolonging the load. The same contact might warm a chilled Nib. |
 
-Continue solving heat exchange while the lump moves. If the interior receives enough energy from its own hot outer layer, a nearby source, Pip or an active transfer, the last solid fraction can melt while surrounding Pip. If energy runs out, it may stay thick or solidify. Complete melting does not guarantee immediate release. The remaining film has to drain. This gives the player a choice between avoiding a fall and supplying enough heat to change how the material flows.
+Continue solving heat exchange while the lump moves. If the interior receives enough energy from its own hot outer layer, a nearby source, Nib or an active transfer, the last solid fraction can melt while surrounding Nib. If energy runs out, it may stay thick or solidify. Complete melting does not guarantee immediate release. The remaining film has to drain. This gives the player a choice between avoiding a fall and supplying enough heat to change how the material flows.
 
 For the reference pane, begin softening at 24 and calibrate support loss near 32 under its own weight. Keep a further mobile-fraction curve beyond detachment. A glyph selecting a brittle obstruction can stop before the last fraction melts. A rule addressing hot viscous matter may continue the process when that distinction becomes useful.
 
@@ -90,10 +90,10 @@ For the reference pane, begin softening at 24 and calibrate support loss near 32
 | Rename timber and replace its art | Identical ignition, debris, heat history and path. |
 | Set mineral residue to zero while reallocating the mass to gas | No ash falls. The smoke and gas account changes by the same mass. |
 | Bind water into the original timber | The burn is delayed and moisture contributes to the water cycle. |
-| Replace Pip with a moving test body of identical geometry, temperature, surface and mass following the same thrust | The shower parts and transfers heat identically. |
+| Replace Nib with a moving test body of identical geometry, temperature, surface and mass following the same thrust | The shower parts and transfers heat identically. |
 | Increase the mass of otherwise identical falling parcels at fixed incoming speed | The available downward impulse increases. |
 | Reduce slag viscosity or adhesion at the same mass and initial velocity | Initial impact remains comparable. Contact duration or retained load decreases in the controlled slide test. |
 | Remove the heat supply from a partly molten coating | It cannot finish melting without sufficient energy already present. |
 | Give a new unnamed porous fuel the same constituents as moss in different proportions | Existing extraction, drying, burning, debris, glyphs and inspection work without a new interaction rule. |
 
-A new material earns its place when it produces a useful consequence through these existing processes. If it seems to need a special collision with Pip, first try to reproduce the effect on a second body and identify the missing physical property.
+A new material earns its place when it produces a useful consequence through these existing processes. If it seems to need a special collision with Nib, first try to reproduce the effect on a second body and identify the missing physical property.

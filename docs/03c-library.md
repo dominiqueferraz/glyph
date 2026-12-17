@@ -15,14 +15,14 @@ Heat glyphs match Flammable, Meltable, Liquid and Hot. Push and Pull can filter 
 | Conductivity and contact area | A visible seam with heat travelling along it | Can the pulse stay in the first gate until it opens? |
 | Softening, fusion and latent cost | Sag, clear rim or retreating frost | When will a support stop bearing weight? What remains? |
 | Ignition cost, burn duration and heat passed on | The advancing char line and sparking tips | Will the next link catch before the first one separates? |
-| Pore volume, uptake rate and water retention | Darkening front, bead size and drip rate | Can one bank starve the other? Can Pip extract enough? |
+| Pore volume, uptake rate and water retention | Darkening front, bead size and drip rate | Can one bank starve the other? Can Nib extract enough? |
 | Change in length or width with moisture | Pleats gather or seams bulge against fixed reference edges | Does wetting create clearance or consume it? |
 | Yield strength, viscosity and adhesion | Bowed shelf, length of a hanging neck, trailing film | Where does the released mass go and how long does it cling? |
 | Bond strength and support direction | Pins in the roof, sockets in a wall, separated toes at the floor | Which continuous load path survives removal of one cell? |
-| Mass, friction and restitution | Depth of a landing dent and length of the rebound trail | Does the same impact stop, slide or reverse Pip? |
+| Mass, friction and restitution | Depth of a landing dent and length of the rebound trail | Does the same impact stop, slide or reverse Nib? |
 | Gas speed, direction, density and cooling | Spacing and curve of suspended motes | Is the next moving parcel useful to borrow from? |
 | Surface wetting, condensation and drainage | Beading, a dark underside and a growing drop | Which pool will refill, and when? |
-| Permeability to water, gas or loose grains | Pores at a scale distinct from an open tunnel | What crosses a wall that Pip cannot cross? |
+| Permeability to water, gas or loose grains | Pores at a scale distinct from an open tunnel | What crosses a wall that Nib cannot cross? |
 
 ## Forty-eight variations
 
@@ -101,7 +101,7 @@ Codes are for designers. A player sees the object, its state and its effect on t
 | G1 · Thin glaze | A slight film releases early and drains quickly. | Accept a small hit that makes a large change to the next surface. |
 | G2 · Thick bottle glass | A heavy centre stays stiff as the rim softens. | Price the downward impulse as well as the heat needed to release it. |
 | G3 · Bubble glass | Enclosed gas reduces density. Expanding bubbles break a hanging neck early. | Obtain an early gap at the cost of a wider shower. |
-| G4 · Slush | A liquid edge communicates with the pool while a solid core still blocks Pip. | Drain the edge first to limit the final flood. |
+| G4 · Slush | A liquid edge communicates with the pool while a solid core still blocks Nib. | Drain the edge first to limit the final flood. |
 | G5 · Brine | A visible salt line marks concentration. Evaporation leaves the dissolved material behind. | Repeated boiling narrows the bed and changes the next crossing. |
 | G6 · Oil film | A thin buoyant fuel layer travels with the water surface. | Connect two otherwise separated fire paths by raising the waterline. |
 
@@ -110,7 +110,7 @@ Codes are for designers. A player sees the object, its state and its effect on t
 | Specimen | Behaviour and visual clue | Puzzle use |
 |---|---|---|
 | H1 · Cold flue | A chilled lining collects beads and weakens a rising plume. | Borrow early or heat the lining to preserve a later lift. |
-| H2 · Perforated stone | Small channels admit gas and stop Pip. Motes converge into a visible jet. | Borrow sideways motion across a gap from a source beyond a wall. |
+| H2 · Perforated stone | Small channels admit gas and stop Nib. Motes converge into a visible jet. | Borrow sideways motion across a gap from a source beyond a wall. |
 | H3 · Reed screen | Fine stems slow a current and collect suspended mist. | Trade a weaker lift for fewer cold contacts. |
 | H4 · Polished basalt | Low friction preserves sideways speed on a glancing contact. | Use a corner to slide beneath the return drip. |
 | H5 · Springy rind | An elastic lining returns more of an impact along the surface normal. | Enter a side pocket on the rebound or miss a sheltered bend. |
@@ -123,7 +123,7 @@ These experiments include unscheduled materials. The [campaign proposal](04g-cam
 - **A1 + A2** · One stream shortens a curtain and widens a plug. Compare the gap between them before and after a second dose.
 - **B2 + C2 + D1** · A bank saves the first crossing. Its delayed discharge undermines the next one. Keep the drip and the prop in the same view.
 - **E1 + C1 + F1** · A fine fuse cuts an unwanted heat path before the hot seam can release the stone.
-- **D2 + B1** · Carrying water away makes Pip heavier and lowers the floating gate. Giving it back changes both bodies again.
+- **D2 + B1** · Carrying water away makes Nib heavier and lowers the floating gate. Giving it back changes both bodies again.
 - **F3 + H1** · A sustained slow burn competes with a fast boil. Count useful moving gas at the bend, not just heat spent below.
 - **G2 + H4** · A heavy fall changes the incoming direction. A glancing contact can turn the lost height into a useful approach.
 - **A1 + F6** · The residue of an easy burn drinks the only water that would have opened the upper route.

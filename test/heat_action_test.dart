@@ -80,7 +80,7 @@ void main() {
     }
 
     test(
-      '${direction.name} rejects an aligned pair when Pip is off the line',
+      '${direction.name} rejects an aligned pair when Nib is off the line',
       () {
         final source = HeatSource(4 - dy, 4 + dx, supply: 12);
         final nearer = HeatSource(4, 4, supply: 12);
@@ -116,7 +116,7 @@ void main() {
     );
 
     test(
-      '${direction.name} rejects a target ahead of Pip when heat would flow backwards',
+      '${direction.name} rejects a target ahead of Nib when heat would flow backwards',
       () {
         expect(cast(HeatAction.transfer, 1, sourceDistance: 2).casts, isEmpty);
       },
@@ -137,7 +137,7 @@ void main() {
     );
 
     test(
-      '${direction.name} keeps both ends in the first three cells from Pip',
+      '${direction.name} keeps both ends in the first three cells from Nib',
       () {
         const move = HeatAction.transfer;
         final run = cast(move, 3);
@@ -306,7 +306,7 @@ void main() {
     expect(cold.received, 0);
   });
 
-  test('Ahead reaches lava through rock before Pip climbs out of range', () {
+  test('Ahead reaches lava through rock before Nib climbs out of range', () {
     for (final water in [Spell.ahead, Spell.nearby]) {
       for (final glass in [Spell.ahead, Spell.nearby]) {
         final marks = [
@@ -374,7 +374,7 @@ void main() {
     );
   }
 
-  test('a split Give cannot keep Pip alive on a rounding remainder', () {
+  test('a split Give cannot keep Nib alive on a rounding remainder', () {
     final cells = [
       for (final x in [0, 2])
         Body(x, 0, property: Property.meltable, heatLimit: 20),
@@ -406,7 +406,7 @@ void main() {
     expect(run.taken, 2 * quanta);
   });
 
-  test('Take splits the available space and stops when Pip is full', () {
+  test('Take splits the available space and stops when Nib is full', () {
     final left = HeatSource(0, 2, supply: 30);
     final right = HeatSource(2, 2, supply: 30);
     final far = HeatSource(2, 4, supply: 30);
@@ -425,7 +425,7 @@ void main() {
     expect(run.casts, isEmpty);
   });
 
-  test('Take waits for the next barrier to enter Pip’s 3 × 3', () {
+  test('Take waits for the next barrier to enter Nib’s 3 × 3', () {
     final glass = Body(1, 0, property: Property.meltable, heatLimit: 16)
       ..received = 5 * quanta;
     final run = scene(

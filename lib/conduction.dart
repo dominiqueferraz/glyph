@@ -14,7 +14,7 @@ sealed class ThermalCell {
   double get top => initialRow + _drop;
   double get bottom => top + 1;
 
-  // Use the same pair of confirmed poses as Pip and the particles.
+  // Use the same pair of confirmed poses as Nib and the particles.
   double? _previousTop;
   double topAt(double blend) =>
       top + ((_previousTop ?? top) - top) * (1 - blend);

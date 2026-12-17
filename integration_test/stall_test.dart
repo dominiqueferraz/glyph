@@ -35,7 +35,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(run.outcome, isNull);
     expect(find.text('Path blocked'), findsNothing);
@@ -90,7 +90,7 @@ void main() {
             .writeAsBytes(bytes);
       }
 
-      await tester.tap(find.byTooltip('Release Pip'));
+      await tester.tap(find.byTooltip('Release Nib'));
       for (var i = 0; i < 1200 && run.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }

@@ -308,7 +308,7 @@ void main() {
     }
   });
 
-  testWidgets('a pool above Pip does not displace or shrink the flame', (
+  testWidgets('a pool above Nib does not displace or shrink the flame', (
     tester,
   ) async {
     final a = Attempt(Level.siphon);
@@ -398,7 +398,7 @@ void main() {
         if (pulse.strength > 0) index + 1,
     };
     expect(glowing(), isEmpty);
-    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 210));
     expect(glowing(), {1, 2, 3});
@@ -504,7 +504,7 @@ void main() {
             ),
         ];
         final idle = slots();
-        await tester.tap(find.byTooltip('Release Pip'));
+        await tester.tap(find.byTooltip('Release Nib'));
         await tester.pump();
         await tester.pump(Duration(microseconds: 840000 ~/ speed.quarters));
         expect(a.interactions, isNotEmpty);

@@ -24,12 +24,12 @@ extension on Outcome {
 extension on Attempt {
   String? get explanation {
     if (outcome == Outcome.loop) {
-      return 'These glyphs would trap Pip in a loop. Try a different glyph.';
+      return 'These glyphs would trap Nib in a loop. Try a different glyph.';
     }
     if (outcome == Outcome.extinguished) {
       final reason = remaining > 0
-          ? 'Pip would run out of heat.'
-          : 'Pip ran out of heat.';
+          ? 'Nib would run out of heat.'
+          : 'Nib ran out of heat.';
       return level == Level.firstLight
           ? '$reason Try transferring heat from lava.'
           : reason;
@@ -43,10 +43,10 @@ extension on Attempt {
     };
     final invalid = unreadable;
     if (invalid >= 0) {
-      return 'Pip couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
+      return 'Nib couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
     if (stallReason == StallReason.frozen) {
-      return 'Pip froze in place. Open the route sooner.';
+      return 'Nib froze in place. Open the route sooner.';
     }
     if (frost && barrier != null) {
       if (barrier.swelling > 0) {
@@ -85,7 +85,7 @@ extension on Attempt {
     final advice = hint == null ? '' : ' Try $hint.';
     return switch (stallReason) {
       StallReason.empty =>
-        'The $material blocks Pip. Add a glyph to open a path.',
+        'The $material blocks Nib. Add a glyph to open a path.',
       StallReason.noMatch =>
         'No glyph can heat the $material.${hint == null ? ' Check the action and target.' : advice}',
       StallReason.noSource =>
@@ -100,11 +100,11 @@ extension on Attempt {
                   r.reach != Spell.nearby &&
                   r.target == property,
             )
-            ? 'Both ends must be within $transferDistance of Pip.'
-            : 'Pip needs a heat source in the surrounding 3 × 3.',
+            ? 'Both ends must be within $transferDistance of Nib.'
+            : 'Nib needs a heat source in the surrounding 3 × 3.',
       StallReason.noHeat =>
         'The selected sources can’t supply enough heat for the $material.',
-      _ => 'The $material still blocks Pip. Try another target or reach.',
+      _ => 'The $material still blocks Nib. Try another target or reach.',
     };
   }
 }
@@ -653,7 +653,7 @@ class _RoomState extends State<Room>
           meter(
             'Heat · $heat',
             a.frost
-                ? '$recovery\nLoose ice rises in water and falls in air · Lingering freezes Pip'
+                ? '$recovery\nLoose ice rises in water and falls in air · Lingering freezes Nib'
                 : '$recovery\n${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
                       '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
                       '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
@@ -750,7 +750,7 @@ class _RoomState extends State<Room>
           meter(
             'Cargo',
             cargo == null
-                ? 'Pip is carrying nothing.'
+                ? 'Nib is carrying nothing.'
                 : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5 · Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -1059,16 +1059,16 @@ class _RoomState extends State<Room>
         SizedBox.square(dimension: width, child: child);
 
     final status = a.outcome == Outcome.escaped
-        ? 'Pip escaped.'
+        ? 'Nib escaped.'
         : a.chilling != null && a.outcome == null
-        ? 'Ice is forming around Pip.'
+        ? 'Ice is forming around Nib.'
         : a.explanation ?? '';
     final action = playing
         ? 'Pause'
         : a.outcome != null
         ? 'Play again'
         : a.step == 0
-        ? 'Release Pip'
+        ? 'Release Nib'
         : 'Resume';
     final announcement = Semantics(
       liveRegion: true,
