@@ -4,6 +4,7 @@ import 'package:glyph/cavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/completion_mark.dart';
+import 'package:glyph/glyph.dart' show ControlBand;
 import 'package:glyph/main.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
@@ -70,7 +71,7 @@ void main() {
     }
   });
 
-  test('the star button clears every open cell and exit, including compact inspector layouts', () {
+  test('both controls clear every cell and exit, even with the inspector', () {
     for (final level in Level.values) {
       final cave = Cavern.forLevel(level);
       for (final viewport in const [
@@ -83,23 +84,35 @@ void main() {
       ]) {
         final size = Size(
           viewport.width,
-          viewport.height - 85 - (level.slotCount > 4 ? 138 : 84),
+          viewport.height -
+              (level.frost ? 50 : 85) -
+              (level.slotCount > 4 ? 138 : 84),
         );
-        final corner = Chamber.starBounds(size, level, 0);
-        final base = Chamber.baseView(size, level);
-        final view = base.clearCorner(size, cave, corner.inflate(3));
+        final controls = RoomControls.bounds(size, level, EdgeInsets.zero);
+        final view = Chamber.viewFor(size, level, cave);
         final reason = '${level.title} at $viewport';
-        expect(corner.right, size.width - 6, reason: reason);
-        expect(corner.height, greaterThanOrEqualTo(48), reason: reason);
+        expect(controls.meters.left, 6, reason: reason);
+        expect(controls.stars.right, size.width - 6, reason: reason);
+        expect(controls.stars.height, greaterThanOrEqualTo(48), reason: reason);
+        expect(controls.stars.top, controls.meters.top, reason: reason);
+        expect(
+          controls.stars.overlaps(controls.meters),
+          isFalse,
+          reason: reason,
+        );
         if (viewport == const Size(390, 766) && level == Level.siphon) {
-          expect(view, same(base));
+          final base = Chamber.baseView(size, level);
+          expect(view.origin, base.origin);
+          expect(view.cell, base.cell);
         }
+        bool covered(Rect rect) =>
+            controls.stars.overlaps(rect) || controls.meters.overlaps(rect);
         for (final light in cave.lights) {
           final rect = Rect.fromCircle(
             center: view.at(light.dx, light.dy),
             radius: math.max(24, view.cell / 2),
           );
-          expect(corner.overlaps(rect), isFalse, reason: reason);
+          expect(covered(rect), isFalse, reason: reason);
         }
         for (final (y, line) in level.grid.indexed) {
           for (var x = 0; x < line.length; x++) {
@@ -108,12 +121,53 @@ void main() {
               view.position(x.toDouble(), y.toDouble()),
               view.position(x + 1.0, y + 1.0),
             );
-            expect(corner.overlaps(square), isFalse, reason: '$reason ($x,$y)');
+            expect(covered(square), isFalse, reason: '$reason ($x,$y)');
           }
         }
       }
     }
   });
+  testWidgets('meter and star pills share the same margins in both chapters', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    for (final level in [
+      Level.kindling,
+      Level.tap,
+      Level.firstRime,
+      Level.lastCrossing,
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: UniqueKey(),
+            initial: Attempt(level),
+            settings: GameSettings(completed: [level]),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final header = tester.getRect(find.byType(ControlBand).first);
+      final rule = header.bottom - (level.frost ? 5 : 20);
+      final meters = tester.getRect(find.byKey(const ValueKey('meter-pill')));
+      final stars = tester.getRect(find.byKey(const ValueKey('star-pill')));
+      expect(meters.top, rule + 6);
+      expect(stars.top, meters.top);
+      expect(meters.left, 6);
+      expect(header.right - stars.right, 6);
+      final board = tester.getRect(find.byType(Chamber));
+      final controls = RoomControls.bounds(board.size, level, EdgeInsets.zero);
+      expect(
+        tester.getRect(find.byTooltip('Star goals')),
+        controls.stars.shift(board.topLeft),
+      );
+      final heat = tester.getRect(find.bySemanticsLabel(RegExp('^Heat ·')));
+      final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
+      expect(heat.expandToInclude(cargo), controls.meters.shift(board.topLeft));
+    }
+  });
+
   testWidgets(
     'the longest completed title keeps its width, stars sit above the board at right',
     (tester) async {
@@ -131,15 +185,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       final stars = tester.getRect(find.byTooltip('Star goals'));
-      final board = tester.getRect(find.byType(Chamber));
       final title = tester.getRect(find.text(level.title));
-      expect(stars.top, board.top);
-      expect(stars.right, board.right - 6);
+      expect(stars.right, 314);
       expect(stars.top, greaterThan(title.bottom));
-      expect(
-        title.right,
-        lessThan(tester.getRect(find.bySemanticsLabel('Heat · 42')).left),
-      );
+      expect(tester.getRect(find.bySemanticsLabel('Heat · 42')).top, stars.top);
       await tester.tap(find.byTooltip('Star goals'));
       await tester.pumpAndSettle();
       expect(find.text('23 · The Counterweight'), findsOneWidget);

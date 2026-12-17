@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' hide Flow;
 
 import 'cavern.dart';
 import 'completion_mark.dart' show StarIcon;
+import 'glyph.dart' show ControlBand, Etching;
 import 'shaft.dart';
 import 'phase_painter.dart';
 import 'inspection.dart';
@@ -31,6 +32,43 @@ extension on Attempt {
       visibleCasts.fold(0, (sum, cast) => sum + cast.delta(cell).abs());
 }
 
+// Both groups share the header rule as their vertical reference. Their
+// hit targets extend beyond the visible pills, clear of the Back button.
+abstract final class RoomControls {
+  static const gap = 6.0;
+  static const inkInset = 4.5;
+  static const top =
+      ControlBand.headerHeight - Etching.ruleInset + gap - inkInset;
+  static const meterWidth = 48.0;
+  static const meterHeight = 52.0;
+  static const starHeight = 48.0;
+  static double starWidth(Level level) =>
+      level.starCount == 1 ? 48.0 : 19.0 + 21 * level.starCount;
+
+  // The glacier extends under the divider. Flame's board starts below
+  // the decorative paper edge. Convert both targets to board coordinates.
+  static ({Rect meters, Rect stars}) bounds(
+    Size size,
+    Level level,
+    EdgeInsets safe,
+  ) {
+    final y =
+        top -
+        ControlBand.headerHeight +
+        (level.frost ? Chamber.controlOverlap : -Etching.paperEdge);
+    final width = starWidth(level);
+    return (
+      meters: Rect.fromLTWH(safe.left + gap, y, 3 * meterWidth, meterHeight),
+      stars: Rect.fromLTWH(
+        size.width - safe.right - gap - width,
+        y,
+        width,
+        starHeight,
+      ),
+    );
+  }
+}
+
 class Chamber extends StatefulWidget {
   const Chamber({
     super.key,
@@ -46,7 +84,7 @@ class Chamber extends StatefulWidget {
     this.selected,
     this.ending = kAlwaysCompleteAnimation,
     this.editing = false,
-    this.stars,
+    this.showStarTarget = false,
   });
   final Attempt attempt;
   final EdgeInsets scenery;
@@ -60,7 +98,7 @@ class Chamber extends StatefulWidget {
   final ValueChanged<Object> onSelect;
   final ValueChanged<CellSnapshot>? onInspect;
   final bool editing;
-  final Widget? stars;
+  final bool showStarTarget;
 
   static const controlOverlap = 10.0;
   static ChamberView baseView(Size size, Level level) => ChamberView(
@@ -71,13 +109,20 @@ class Chamber extends StatefulWidget {
     reservePrompt: level.frost && level.materialLesson != null,
   );
 
-  static Rect starBounds(Size size, Level level, double safeRight) {
-    final width = level.starCount == 1 ? 48.0 : 19.0 + 21 * level.starCount;
-    return Rect.fromLTWH(
-      size.width - safeRight - 6 - width,
-      level.frost ? controlOverlap : 0,
-      width,
-      48,
+  // Reserve both corners even before the first escape and while editing.
+  static ChamberView viewFor(
+    Size size,
+    Level level,
+    Cavern cave, {
+    EdgeInsets safe = EdgeInsets.zero,
+  }) {
+    final controls = RoomControls.bounds(size, level, safe);
+    return baseView(size, level).clearControls(
+      size,
+      cave,
+      controls.meters.inflate(3),
+      controls.stars.inflate(3),
+      bottomInset: level.frost ? 16 : 10,
     );
   }
 
@@ -711,16 +756,12 @@ class _ChamberState extends State<Chamber> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final corner = Chamber.starBounds(
+      final view = Chamber.viewFor(
         box.biggest,
         a.level,
-        MediaQuery.paddingOf(context).right,
+        cave,
+        safe: MediaQuery.paddingOf(context),
       );
-      // Frame the first attempt and every replay identically.
-      final view = Chamber.baseView(
-        box.biggest,
-        a.level,
-      ).clearCorner(box.biggest, cave, corner.inflate(3));
       final waters = {for (final b in a.waters) b: poolPainter(b)};
       final lava = [
         if (a.frost)
@@ -992,7 +1033,7 @@ class _ChamberState extends State<Chamber> {
             for (final f in a.flows)
               for (final rect in flowTargets(view, f))
                 object(rect.center, rect.width, f.parent, const SizedBox()),
-            if (widget.stars != null &&
+            if (widget.showStarTarget &&
                 !widget.editing &&
                 widget.selected == null &&
                 !escaped)
@@ -1041,8 +1082,6 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
             ],
-            if (!widget.editing && widget.stars != null)
-              Positioned.fromRect(rect: corner, child: widget.stars!),
           ],
         ),
       );

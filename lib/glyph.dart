@@ -1411,6 +1411,9 @@ class ControlBand extends StatelessWidget {
   final bool top, paperAbove, paperBelow;
   // Leave a half-line below the centred 40 px mark for the status.
   // The room and both editors share this geometry.
+  static const _verticalPadding = 9.0;
+  static const _titleHeight = 52.0;
+  static const headerHeight = _titleHeight + 2 * _verticalPadding;
   static const _doubleRowHeight = 60.0;
   static const _singleRowHeight = 66.0;
   static double slotHeight(int count) =>
@@ -1473,14 +1476,18 @@ class ControlBand extends StatelessWidget {
   Widget build(BuildContext context) => CustomPaint(
     painter: Etching(top: top, paperAbove: paperAbove, paperBelow: paperBelow),
     child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: inset(context), vertical: 9)
-          .copyWith(
+      padding:
+          EdgeInsets.symmetric(
+            horizontal: inset(context),
+            vertical: _verticalPadding,
+          ).copyWith(
             left: top ? MediaQuery.paddingOf(context).left : null,
-            bottom: 9 + (top && paperBelow ? Etching.paperEdge : 0),
+            bottom:
+                _verticalPadding + (top && paperBelow ? Etching.paperEdge : 0),
           ),
       child: SizedBox(
         height: top
-            ? 52
+            ? _titleHeight
             : rows > 1
             ? 2 * _doubleRowHeight
             : _singleRowHeight,
@@ -1498,6 +1505,7 @@ class Etching extends CustomPainter {
   });
   // Space outside the lower rule, including the uneven edge of the paper.
   static const paperEdge = 15.0;
+  static const ruleInset = 5.0;
   static const ruleWidth = 2.5;
   static const ruleEdge = 1.0;
   static const ruleColor = Color(0xffe9bc79);
@@ -1558,7 +1566,7 @@ class Etching extends CustomPainter {
     } else {
       rule(upper);
     }
-    final y = h - 5 - (top && paperBelow ? paperEdge : 0);
+    final y = h - ruleInset - (top && paperBelow ? paperEdge : 0);
     rule(lowerRule(y, top: top));
     canvas.restore();
   }

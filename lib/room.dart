@@ -432,6 +432,13 @@ class _RoomState extends State<Room>
     );
   }
 
+  static const _pillHeight = 30.0;
+  static BoxDecoration pill({bool counter = false}) => BoxDecoration(
+    color: rockBase,
+    borderRadius: BorderRadius.circular(counter ? 14 : 22),
+    border: Border.all(color: const Color(0xff886d52)),
+  );
+
   Widget meter(
     String label,
     String detail,
@@ -443,10 +450,16 @@ class _RoomState extends State<Room>
     child: InkWell(
       onTap: widget.settings.debug ? () => inspectMeter(label, detail) : null,
       child: SizedBox(
-        width: 48,
-        height: 52,
+        width: RoomControls.meterWidth,
+        height: RoomControls.meterHeight,
         child: Padding(
-          padding: padding,
+          // Centre the ink in the pill without reducing the tap target.
+          padding: padding.copyWith(
+            bottom:
+                RoomControls.meterHeight -
+                _pillHeight -
+                2 * RoomControls.inkInset,
+          ),
           child: Center(child: ExcludeSemantics(child: icon)),
         ),
       ),
@@ -488,34 +501,34 @@ class _RoomState extends State<Room>
           behavior: HitTestBehavior.opaque,
           onTap: review,
           child: Align(
-            alignment: const Alignment(0, -.5),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 7,
-                vertical: counter == null ? 3 : 2,
-              ),
-              decoration: BoxDecoration(
-                color: rockBase,
-                borderRadius: BorderRadius.circular(counter == null ? 22 : 14),
-                border: Border.all(color: const Color(0xff886d52)),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CompletionMark(
-                    a.level,
-                    record,
-                    size: counter == null ? 21 : 19,
-                  ),
-                  if (counter != null)
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        counter,
-                        style: GameText.smallReading.copyWith(color: paper),
-                      ),
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.only(top: RoomControls.inkInset),
+              child: Container(
+                key: const ValueKey('star-pill'),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: counter == null ? 3.5 : 2,
+                ),
+                decoration: pill(counter: counter != null),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CompletionMark(
+                      a.level,
+                      record,
+                      size: counter == null ? 21 : 19,
                     ),
-                ],
+                    if (counter != null)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          counter,
+                          style: GameText.smallReading.copyWith(color: paper),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -585,8 +598,6 @@ class _RoomState extends State<Room>
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          indicators(),
         ],
       ),
     );
@@ -612,8 +623,7 @@ class _RoomState extends State<Room>
         : speed < .82
         ? 2
         : 3;
-    return CustomPaint(
-      painter: const _Brackets.indicators(),
+    return meterPill(
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -633,17 +643,17 @@ class _RoomState extends State<Room>
                     children: [
                       const Icon(
                         Icons.ac_unit_rounded,
-                        size: 21,
+                        size: 17,
                         color: frostBlue,
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Row(
                         children: [
                           for (final i in [0, 1])
                             Container(
                               margin: const EdgeInsets.symmetric(horizontal: 1),
-                              width: 9,
-                              height: 3,
+                              width: 8,
+                              height: 2.5,
                               color: silver.withValues(alpha: .25),
                               alignment: Alignment.centerLeft,
                               child: FractionallySizedBox(
@@ -679,7 +689,7 @@ class _RoomState extends State<Room>
                 ),
               ],
             ),
-            // Inset the artwork inside the brackets, keeping the full tap area.
+            // Inset the artwork inside the pill, keeping the full tap area.
             padding: const EdgeInsets.only(left: 10),
           ),
           meter(
@@ -747,6 +757,22 @@ class _RoomState extends State<Room>
       ),
     );
   }
+
+  Widget meterPill({required Widget child}) => Stack(
+    children: [
+      Positioned(
+        top: RoomControls.inkInset,
+        left: 0,
+        right: 0,
+        height: _pillHeight,
+        child: DecoratedBox(
+          key: const ValueKey('meter-pill'),
+          decoration: pill(),
+        ),
+      ),
+      child,
+    ],
+  );
 
   Widget glyphInk(Inscription mark, Rule? rule, GlyphCast? cast) {
     // Water can accept a tiny fraction of a pulse as heat spreads.
@@ -935,7 +961,7 @@ class _RoomState extends State<Room>
                           .firstOrNull
                     : null,
               ),
-          ], frame: _Brackets.glyphs(a.marks.length)),
+          ], frame: _Brackets(a.marks.length)),
           Align(
             alignment: Alignment.centerRight,
             child: Flex(
@@ -1035,6 +1061,8 @@ class _RoomState extends State<Room>
   @override
   Widget build(BuildContext context) {
     final inspected = trackedItem(selected);
+    final record = widget.settings.record(a.level);
+    final safe = MediaQuery.paddingOf(context);
     return PopScope(
       canPop: editing == null,
       onPopInvokedWithResult: (popped, result) {
@@ -1074,12 +1102,7 @@ class _RoomState extends State<Room>
                                 builder: (context, _) => Chamber(
                                   scenery: scenery,
                                   attempt: a,
-                                  stars: switch (widget.settings.record(
-                                    a.level,
-                                  )) {
-                                    final record? => starButton(record),
-                                    null => null,
-                                  },
+                                  showStarTarget: record != null,
                                   highlight: highlight,
                                   editing: editing != null,
                                   showLines: widget.settings.showLines,
@@ -1131,6 +1154,25 @@ class _RoomState extends State<Room>
                       ],
                     ),
                   ),
+                  if (editing == null)
+                    Positioned(
+                      top: RoomControls.top,
+                      left: safe.left + RoomControls.gap,
+                      right: safe.right + RoomControls.gap,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          indicators(),
+                          if (record != null)
+                            SizedBox(
+                              width: RoomControls.starWidth(a.level),
+                              height: RoomControls.starHeight,
+                              child: starButton(record),
+                            ),
+                        ],
+                      ),
+                    ),
                   if (editing != null) ...[
                     Positioned.fill(
                       child: GestureDetector(
@@ -1209,7 +1251,10 @@ class _ChamberTrim extends CustomClipper<Path> {
     // The footer paints last and already covers the edge of the scene.
     const outerEdge = Etching.ruleWidth / 2 + Etching.ruleEdge;
     final top =
-        Etching.lowerRule(Chamber.controlOverlap - 5 + outerEdge, top: true)
+        Etching.lowerRule(
+            Chamber.controlOverlap - Etching.ruleInset + outerEdge,
+            top: true,
+          )
           ..lineTo(400, h)
           ..lineTo(0, h)
           ..close();
@@ -1233,23 +1278,16 @@ class _ChamberTrim extends CustomClipper<Path> {
 }
 
 class _Brackets extends CustomPainter {
-  const _Brackets.glyphs(this.count);
-  const _Brackets.indicators() : count = null;
-  final int? count;
+  const _Brackets(this.count);
+  final int count;
 
   @override
   void paint(Canvas canvas, Size size) {
     // Frame just the ink within the taller tap targets.
-    final compact = count == null;
-    final inset = compact
-        ? 1.0
-        : count == 1
-        ? math.max(0.0, (size.width - 64) / 2)
-        : 0.0;
+    final inset = count == 1 ? math.max(0.0, (size.width - 64) / 2) : 0.0;
     final right = size.width - inset;
-    final top = compact ? (size.height - 24) / 2 : 8.0;
+    const top = 8.0, arm = 8.0;
     final bottom = size.height - top;
-    final arm = compact ? 5.0 : 8.0;
     canvas.drawPath(
       Path()
         ..moveTo(inset + arm, top)
@@ -1264,7 +1302,7 @@ class _Brackets extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = compact ? 1.6 : 2
+        ..strokeWidth = 2
         ..color = paper.withValues(alpha: .68),
     );
   }

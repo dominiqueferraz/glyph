@@ -244,10 +244,10 @@ void main() {
         ),
       );
       final board = tester.getRect(find.byType(Chamber));
-      final view = Chamber.baseView(board.size, a.level).clearCorner(
+      final view = Chamber.viewFor(
         board.size,
+        a.level,
         Cavern.forLevel(a.level),
-        Chamber.starBounds(board.size, a.level, 0).inflate(3),
       );
       for (final cell in <ThermalCell>[...a.sources, ...a.bodies]) {
         final name = nameOf(a, cell);

@@ -785,35 +785,71 @@ class ChamberView {
     );
   }
 
-  // Scale towards the bottom centre only when the top-right control
-  // would cover a playable square or the hit target of an exit light.
-  ChamberView clearCorner(Size size, Cavern cave, Rect corner) {
-    var fraction = 1.0;
-    final anchor = size.bottomCenter(Offset.zero);
-    void protect(Offset point, double radius) {
-      if (point.dy - radius >= corner.bottom ||
-          math.max(point.dx, anchor.dx) + radius <= corner.left) {
-        return;
+  // Use spare space below the puzzle first. Only shrink if sliding the
+  // board down would put a playable square or exit through the footer.
+  ChamberView clearControls(
+    Size size,
+    Cavern cave,
+    Rect left,
+    Rect right, {
+    required double bottomInset,
+  }) {
+    final middle = size.width / 2;
+    final open = RegExp('[^#]');
+    final lastRow = cave.grid.lastIndexWhere(open.hasMatch);
+    var anchor = position(0, lastRow + 1.0).dy;
+    var bottom = anchor;
+    final lights = cave.lights.map((p) => at(p.dx, p.dy)).toList();
+    final radius = math.max(24.0, cell / 2);
+    for (final light in lights) {
+      anchor = math.max(anchor, light.dy);
+      bottom = math.max(bottom, light.dy + radius);
+    }
+    final spare = math.max(0.0, size.height - bottomInset - bottom);
+    var shift = 0.0, fraction = 1.0;
+    // Scaling about the lowest row or light moves points towards the
+    // centre. Include that path and keep the full exit tap radius clear.
+    void protect(double x0, double x1, double y, double r) {
+      void clear(double edge, bool overlaps) {
+        final needed = edge + r - y;
+        if (needed <= 0) return;
+        if (overlaps) shift = math.max(shift, needed);
+        if (needed > spare && anchor > y) {
+          final fit = (anchor + spare - edge - r) / (anchor - y);
+          if (fit > 0) fraction = math.min(fraction, fit);
+        }
       }
-      final available = anchor.dy - corner.bottom - radius;
-      if (available > 0) {
-        fraction = math.min(fraction, available / (anchor.dy - point.dy));
+
+      if (math.min(x0, middle) - r < left.right) {
+        clear(left.bottom, x0 - r < left.right);
+      }
+      if (math.max(x1, middle) + r > right.left) {
+        clear(right.bottom, x1 + r > right.left);
       }
     }
 
-    for (final light in cave.lights) {
-      protect(at(light.dx, light.dy), math.max(24, cell / 2));
+    for (final light in lights) {
+      protect(light.dx, light.dx, light.dy, radius);
     }
     for (final (y, line) in cave.grid.indexed) {
-      if (position(0, y.toDouble()).dy >= corner.bottom) break;
-      final last = line.lastIndexOf(RegExp('[^#]'));
-      if (last >= 0) protect(position(last + 1.0, y.toDouble()), 0);
+      final row = position(0, y.toDouble());
+      if (row.dy >= math.max(left.bottom, right.bottom)) break;
+      final first = line.indexOf(open);
+      if (first < 0) continue;
+      protect(
+        row.dx + first * cell,
+        row.dx + (line.lastIndexOf(open) + 1) * cell,
+        row.dy,
+        0,
+      );
     }
-    if (fraction == 1) return this;
+    if (shift == 0) return this;
+    if (shift <= spare) return shifted(Offset(0, shift));
+    final pivot = Offset(middle, anchor);
     return ChamberView._(
       columns,
       scale * fraction,
-      anchor + (origin - anchor) * fraction,
+      pivot + (origin - pivot) * fraction + Offset(0, spare),
     );
   }
 

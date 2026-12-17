@@ -712,8 +712,11 @@ void main() {
     final countCenter = tester.getCenter(
       find.descendant(of: meter, matching: find.text('10')),
     );
-    expect(flameBounds.center.dy, bounds.center.dy + .5);
-    expect(countCenter.dy, bounds.center.dy);
+    expect(flameBounds.center.dy, countCenter.dy + .5);
+    expect(
+      countCenter.dy,
+      tester.getCenter(find.byKey(const ValueKey('meter-pill'))).dy,
+    );
     await play(tester, 5);
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump();
@@ -1504,11 +1507,7 @@ void main() {
         final footer = tester.getRect(find.byType(ControlBand).last);
         expect(bounds.top, lessThan(header.bottom - Etching.paperEdge - 8));
         expect(bounds.bottom, greaterThan(footer.top + 8));
-        final view = Chamber.baseView(chamber.size, level).clearCorner(
-          chamber.size,
-          sky.cave,
-          Chamber.starBounds(chamber.size, level, 0).inflate(3),
-        );
+        final view = Chamber.viewFor(chamber.size, level, sky.cave);
         expect(
           bounds.topLeft + sky.view.position(0, 0),
           chamber.topLeft + view.position(0, 0),
@@ -2085,10 +2084,10 @@ void main() {
       final attempt = game(tester);
       final chamber = find.byType(Chamber);
       final boundsOfRoom = tester.getRect(chamber);
-      final view = Chamber.baseView(boundsOfRoom.size, level).clearCorner(
+      final view = Chamber.viewFor(
         boundsOfRoom.size,
+        level,
         Cavern.forLevel(level),
-        Chamber.starBounds(boundsOfRoom.size, level, 0).inflate(3),
       );
       if (level.frost && find.byType(TutorialBubble).evaluate().isNotEmpty) {
         final top = tester.getTopLeft(find.byType(TutorialBubble)).dy;
@@ -2117,7 +2116,7 @@ void main() {
       );
       for (final label in ['Heat ·', 'Momentum', 'Cargo']) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
-        expect(rect.center.dy, closeTo(title.dy, .01));
+        expect(rect.top, tester.getRect(back).bottom + 5.5);
         expect(rect.size, const Size(48, 52));
       }
       if (guided) {
@@ -2219,7 +2218,7 @@ void main() {
       final number = tester.getRect(find.text('03'));
       expect(number.left, lessThanOrEqualTo(49));
       expect(number.right, lessThan(title.left));
-      expect(title.right, lessThan(heat.left));
+      expect(title.bottom, lessThan(heat.top));
       expect(meter.size, const Size(48, 52));
       expect(heat, meter.shift(const Offset(-48, 0)));
       expect(cargo, meter.shift(const Offset(48, 0)));
@@ -2230,16 +2229,16 @@ void main() {
         tester.getSize(target),
         tester.getSize(find.byTooltip('Settings')),
       );
-      expect(meter.top - header.top, 9);
-      expect(header.bottom - Etching.paperEdge - meter.bottom, 9);
+      expect(heat.left, 6);
+      expect(meter.top - header.top, 66.5);
       expect(header.height, 85);
       expect(controls.height, 84);
       final chamber = tester.getRect(find.byType(Chamber));
       expect(chamber.top, header.bottom);
       expect(chamber.bottom, controls.top);
-      expect(meter.height, 52);
       await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Momentum'), findsNothing);
       final editor = tester.getRect(find.byType(Editor));
       Rect modeBounds(String name) => tester.getRect(
         find.ancestor(of: find.text(name), matching: find.byType(TextButton)),
