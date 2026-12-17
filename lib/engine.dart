@@ -1372,12 +1372,12 @@ class HeatEngine {
 
   void _moveParcels() {
     if (particles.isEmpty) return;
-    final sealed = <Body>{};
+    final faces = _ParcelFaces(this);
     particles.removeWhere((p) {
       p.previousX = p.x;
       p.previousY = p.y;
       if (p.buoyant) {
-        _moveSmoke(p, sealed);
+        _moveSmoke(p, faces);
         if (p.y > -1) return false;
         exportedMass += p.mass;
         exportedEnergy += p.energy;
@@ -1419,10 +1419,10 @@ class HeatEngine {
       final y0 = p.previousY.floor().clamp(0, walls.length - 1);
       var left = p.previousX.floor().clamp(0, walls[y0].length - 1);
       var right = left + 1;
-      while (left > 0 && !_supportsDeposits(left - 1, y0)) {
+      while (left > 0 && !faces.supported(left - 1, y0)) {
         left--;
       }
-      while (right < walls[y0].length && !_supportsDeposits(right, y0)) {
+      while (right < walls[y0].length && !faces.supported(right, y0)) {
         right++;
       }
       if (p.x < left + .03 || p.x > right - .03) {
@@ -1431,7 +1431,7 @@ class HeatEngine {
       }
       final below = (p.y + .03).floor();
       final column = p.x.floor();
-      if (below >= 1 && _supportsDeposits(column, below)) {
+      if (below >= 1 && faces.supported(column, below)) {
         deposits
             .putIfAbsent((column, below - 1), () => Deposit(column, below - 1))
             .absorb(p);

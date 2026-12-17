@@ -1,24 +1,69 @@
 part of 'engine.dart';
 
+// Parcels move after all the solids, so the same faces apply to every
+// particle in one step. Keep fractional positions and waterlines exact.
+class _ParcelFaces {
+  _ParcelFaces(HeatEngine engine)
+    : walls = engine.walls,
+      width = engine.walls.first.length {
+    for (final cell in engine._cells) {
+      if (cell is Body && !cell.solid && cell.property != Property.liquid) {
+        continue;
+      }
+      if (cell.top != cell.row ||
+          cell is Body && cell.property == Property.liquid ||
+          cell.row < 0 ||
+          cell.row >= walls.length ||
+          cell.column < 0 ||
+          cell.column + cell.width > width) {
+        partial.add(cell);
+        continue;
+      }
+      final catches = engine.hasProperty(cell, Property.supportsDeposits);
+      for (var x = cell.column; x < cell.column + cell.width; x++) {
+        final index = cell.row * width + x;
+        blocked[index] = true;
+        if (catches) ledge[index] = true;
+      }
+    }
+  }
+
+  final List<List<bool>> walls;
+  final int width;
+  late final blocked = List<bool>.filled(width * walls.length, false);
+  late final ledge = List<bool>.filled(width * walls.length, false);
+  final partial = <ThermalCell>[];
+  final sealed = <Body>{};
+
+  bool supported(int x, int y) =>
+      y >= walls.length || y >= 0 && (walls[y][x] || ledge[y * width + x]);
+}
+
 extension _Smoke on HeatEngine {
   // Test the whole puff, including both sides of a corner. Use actual faces
   // for falling bodies and the current waterline for partially filled cells.
-  bool _smokeFits(double x, double y) {
+  bool _smokeFits(double x, double y, _ParcelFaces? faces) {
     const r = Parcel.smokeRadius - 1e-9;
     final left = (x - r).floor(), right = (x + r).floor();
-    if (left < 0 || right >= walls.first.length || y + r > walls.length) {
+    if (left < 0 || right >= walls.first.length || y + r >= walls.length) {
       return false;
     }
     for (var row = (y - r).floor(); row <= (y + r).floor(); row++) {
       for (var col = left; col <= right; col++) {
         if (row < 0 ? !isOutlet(col) : _fixedWall(col, row)) return false;
+        if (faces != null &&
+            row >= 0 &&
+            row < y + r &&
+            faces.blocked[row * faces.width + col]) {
+          return false;
+        }
       }
       if (left != right) {
         final bank = banks[(right, row)];
         if (bank != null && y + r > row + 1 - bank) return false;
       }
     }
-    for (final cell in _cells) {
+    for (final cell in faces?.partial ?? _cells) {
       if (cell.column > right ||
           cell.column + cell.width <= left ||
           cell.bottom <= y - r ||
@@ -57,7 +102,7 @@ extension _Smoke on HeatEngine {
         final bank = banks[(edge, y.floor())];
         if (bank != null && y + r > y.floor() + 1 - bank) continue;
       }
-      if (!_smokeFits(x, y)) continue;
+      if (!_smokeFits(x, y, null)) continue;
       p._emitter = null;
       p.previousX = p.x = x;
       p.previousY = p.y = y;
@@ -74,42 +119,42 @@ extension _Smoke on HeatEngine {
 
   // Look along the underside of the ledge, stopping at the first wall
   // on each side. A sealed pocket retains its mass until a face opens.
-  double _alongLedge(Parcel p, double nextY) {
+  double _alongLedge(Parcel p, double nextY, _ParcelFaces faces) {
     var left = true, right = true;
     for (var d = .5; left || right; d += .5) {
-      left = left && _smokeFits(p.x - d, p.y);
-      right = right && _smokeFits(p.x + d, p.y);
-      final upLeft = left && _smokeFits(p.x - d, nextY);
-      final upRight = right && _smokeFits(p.x + d, nextY);
+      left = left && _smokeFits(p.x - d, p.y, faces);
+      right = right && _smokeFits(p.x + d, p.y, faces);
+      final upLeft = left && _smokeFits(p.x - d, nextY, faces);
+      final upRight = right && _smokeFits(p.x + d, nextY, faces);
       if (upLeft && (!upRight || p.drift < 0)) return -.8;
       if (upRight) return .8;
     }
     return 0;
   }
 
-  void _moveSmoke(Parcel p, Set<Body> sealed) {
+  void _moveSmoke(Parcel p, _ParcelFaces faces) {
     if (p._emitter case final body?) {
       // A cell's trapped puffs test the same four faces. Matter cannot
       // move between parcels, so retry a closed emitter once per step.
-      if (sealed.contains(body)) {
+      if (faces.sealed.contains(body)) {
         p.previousY = p.y = body.top + Parcel.smokeRadius;
         return;
       }
       _releaseSmoke(body, p);
-      if (p.confined) sealed.add(body);
+      if (p.confined) faces.sealed.add(body);
       return;
     }
     final nextY = p.y + p.rise / HeatEngine.hz;
-    if (_smokeFits(p.x, nextY)) {
+    if (_smokeFits(p.x, nextY, faces)) {
       p.y = nextY;
       p.vy = p.rise;
       p.vx = p.drift;
     } else {
       p.vy = 0;
-      p.vx = _alongLedge(p, nextY);
+      p.vx = _alongLedge(p, nextY, faces);
     }
     final nextX = p.x + p.vx / HeatEngine.hz;
-    if (p.vx != 0 && _smokeFits(nextX, p.y)) {
+    if (p.vx != 0 && _smokeFits(nextX, p.y, faces)) {
       p.x = nextX;
     } else {
       p.vx = 0;
