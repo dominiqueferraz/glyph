@@ -28,7 +28,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04D · The Kilns](04d-kilns.md) | Playable rooms 39–50 with twelve layouts, two escape programs per room and a comparison that breaks each feedback loop |
 | [04E · Fourth stars](04e-fourth-star-study.md) | Six variations that can earn a star on the first escape, with tested programs and comparisons |
 | [04F · The Frozen Coast](04f-frozen-coast.md) | Playable rooms 51–60, partial freezing, two solutions per room and a comparison that fails |
-| [04G · Five forms of Pip](04g-campaign.md) | Flame and Frost, plus proposals for Spark, Gale, Lodestone and mixed environments |
+| [04G · Five forms of Pip](04g-campaign.md) | Flame and Frost, proposed forms and mixed environments, and retuned puzzles for the [Journey campaign](04g-campaign.md#journey-campaign) |
 | [04H · The Tide Caves](04h-tide-caves.md) | Playable rooms 61–70, sponge buoyancy, shared properties, return trips and three exits in Undertow |
 | [05 · Playing on a phone](05-mobile.md) | Editing glyphs, reading the chamber, inspecting a run and comparing personal bests |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |

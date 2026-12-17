@@ -94,6 +94,16 @@ Lodestone attracts or repels susceptible bodies within a visible field. A magnet
 
 **A later experiment with form choice.** Replay one mixed room with a choice of two starting forms. At the Thermal Divide, Flame could deliberately melt a support while Frost preserves it and sends the extracted heat elsewhere. Count the room once. Consider switching during a run only if two starting forms leave an interesting decision unexplored.
 
+## Journey campaign
+
+Reserve retuned versions of familiar puzzles for a future Journey campaign. Keep the original rooms available as designed. On a return visit, let the player recognise the layout and spot what has changed before releasing Pip.
+
+- **Reversed roles.** Change the starting water level or how much water a sponge holds. A target that helped on the first visit could now draw a cast away from the intended path.
+- **Delayed consequences.** Opening a shortcut could free a block that settles across the return route. Give Pip an occasional reason to circle back and show the block moving while Pip is away.
+- **Changing targets.** Keep glyphs property-based. A sponge could become Heavy during the circuit, so the same Push that used a fixed wall on the way out moves the sponge on the way back.
+
+For a first trial, revisit [Ballast](04h-tide-caves.md#62--ballast) with a different water level. Replay the original strip and see whether the player can tell which cast needs to change and why.
+
 ## What to test first
 
 1. **49 and 50.** Replay both endings with and without the last two slots. Check whether a player can explain the changed second pass before it happens.
