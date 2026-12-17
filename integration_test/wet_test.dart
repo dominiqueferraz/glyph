@@ -49,7 +49,9 @@ void main() {
 
     Future<void> tapCell(int x, int y) async {
       final board = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(board.size, run.grid);
+      final view = tester
+          .widget<Chamber>(find.byType(Chamber))
+          .view(board.size, EdgeInsets.zero);
       await tester.tapAt(board.topLeft + view.position(x + .5, y + .5));
       await tester.pumpAndSettle();
     }
@@ -120,7 +122,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     final board = tester.getRect(find.byType(Chamber));
-    final view = ChamberView(board.size, run.grid);
+    final view = tester
+        .widget<Chamber>(find.byType(Chamber))
+        .view(board.size, EdgeInsets.zero);
     await tester.tapAt(board.topLeft + view.position(.5, 6.5));
     await tester.pumpAndSettle();
     expect(find.textContaining('Flammable · Porous'), findsOneWidget);

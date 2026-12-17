@@ -1,6 +1,6 @@
 # Pip of the Flame
 
-Pip of the Flame is a portrait puzzle game for iOS and Android. You compose glyphs while Pip finds a way out. Play 50 rooms as Flame Pip, then swim through 50 more as Frost Pip.
+Pip of the Flame is a puzzle game for iOS and Android. You compose glyphs while Pip finds a way out. Play 50 rooms as Flame Pip, then swim through 50 more as Frost Pip.
 
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
@@ -135,6 +135,8 @@ bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-devic
 
 # Replay the blocked, extinguished and successful attempts, including the lava wells
 bin/flutter test integration_test/first_light_test.dart --flavor Glyph -d <ios-device-id>
+bin/flutter test integration_test/adaptive_room_test.dart --flavor Glyph -d <ios-device-id>
+bin/flutter test integration_test/adaptive_room_test.dart -d <android-device-id>
 bin/flutter test integration_test/stall_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/siphon_test.dart --flavor Glyph -d <ios-device-id>
 
@@ -149,7 +151,7 @@ bin/flutter run -d <android-device-id>
 bin/storage apk
 ```
 
-Both apps start in portrait orientation. Run `swift bin/render-icons.swift` on macOS to rebuild the iOS and Android launcher icons from [Pip's sprite](concepts/sprites/svg/wisp.svg). Configure an Android release keystore before distributing a release APK or app bundle.
+Phones use portrait. Tablets support rotation. Rooms switch to side-by-side play when the safe area is at least 600 × 500 logical pixels, including on an unfolded iPhone Duo. Run `swift bin/render-icons.swift` on macOS to rebuild the iOS and Android launcher icons from [Pip's sprite](concepts/sprites/svg/wisp.svg). Configure an Android release keystore before distributing a release APK or app bundle.
 
 ## Local storage
 

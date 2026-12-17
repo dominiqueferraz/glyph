@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'cavern.dart';
 import 'glyph.dart' show Mark;
 import 'inspection_data.dart';
+import 'room_layout.dart';
 import 'shaft.dart';
 import 'typography.dart';
 
@@ -39,7 +40,9 @@ class Inspector extends StatelessWidget {
     required this.onStep,
     required this.pause,
     required this.onClose,
+    this.sidePanel = false,
   });
+  final bool sidePanel;
   final Attempt run;
   final Object selection;
   final ValueChanged<Object> onSelect;
@@ -50,17 +53,19 @@ class Inspector extends StatelessWidget {
 
   Future<T?> _sheet<T>(BuildContext context, Widget child) {
     pause();
-    return showModalBottomSheet<T>(
+    return showRoomSheet<T>(
       context: context,
-      isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: paper,
       builder: (context) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: FractionallySizedBox(
-          heightFactor: MediaQuery.viewInsetsOf(context).bottom > 0 ? 1 : .82,
+          heightFactor: MediaQuery.viewInsetsOf(context).bottom > 0
+              ? 1
+              : sidePanel
+              ? 1 - 70 / MediaQuery.sizeOf(context).height
+              : .82,
           child: SafeArea(top: false, child: child),
         ),
       ),
@@ -134,7 +139,7 @@ class Inspector extends StatelessWidget {
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.25,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: EdgeInsets.symmetric(horizontal: sidePanel ? 16 : 14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

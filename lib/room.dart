@@ -11,6 +11,7 @@ import 'completion_mark.dart';
 import 'shaft.dart';
 import 'glyph.dart';
 import 'inspection.dart';
+import 'room_layout.dart';
 import 'settings.dart';
 import 'tutorial.dart';
 import 'tutorial_bubble.dart';
@@ -334,11 +335,13 @@ class _RoomState extends State<Room>
       context: context,
       useSafeArea: false,
       barrierColor: const Color(0x70201a19),
-      builder: (context) => _ResultDialog(
-        frost: a.frost,
-        outcome: outcome,
-        reason: a.explanation,
-        result: result,
+      builder: (context) => RoomDialog(
+        child: _ResultDialog(
+          frost: a.frost,
+          outcome: outcome,
+          reason: a.explanation,
+          result: result,
+        ),
       ),
     );
     if (!mounted || replay == null) return;
@@ -402,10 +405,8 @@ class _RoomState extends State<Room>
 
   void inspectMeter(String title, String body) {
     pause();
-    showModalBottomSheet<void>(
+    showRoomSheet<void>(
       context: context,
-      backgroundColor: paper,
-      isScrollControlled: true,
       builder: (context) => SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -537,13 +538,14 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget header() {
+  Widget header({required bool split}) {
     final complete = widget.settings.isComplete(a.level);
     final title = a.level.title;
     final description = 'Level ${a.level.number}, $title';
     return ControlBand(
       top: true,
-      paperBelow: !a.frost,
+      sidePanel: split,
+      paperBelow: !split && !a.frost,
       child: Row(
         children: [
           Expanded(
@@ -556,14 +558,19 @@ class _RoomState extends State<Room>
                 child: ExcludeSemantics(
                   child: Row(
                     children: [
-                      const SizedBox(
-                        width: 42,
+                      SizedBox(
+                        width: split ? 48 : 42,
                         height: 52,
-                        child: Icon(Icons.arrow_back_rounded, color: paper),
+                        child: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: paper,
+                        ),
                       ),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
+                      Expanded(
+                        child: Align(
+                          alignment: split
+                              ? Alignment.center
+                              : Alignment.centerLeft,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -587,7 +594,12 @@ class _RoomState extends State<Room>
                                 ),
                               ),
                               const SizedBox(width: 7),
-                              Text(title, style: GameText.roomName),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(title, style: GameText.roomName),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -598,6 +610,17 @@ class _RoomState extends State<Room>
               ),
             ),
           ),
+          if (split)
+            SizedBox.square(
+              dimension: 48,
+              child: editing == null
+                  ? ActionButton(
+                      'Settings',
+                      Icons.settings_outlined,
+                      openSettings,
+                    )
+                  : null,
+            ),
         ],
       ),
     );
@@ -787,7 +810,11 @@ class _RoomState extends State<Room>
     return GlyphPulse(mark: mark, strength: glow);
   }
 
-  Widget glyphSlot(int index, Inscription mark, GlyphCast? cast) {
+  Widget glyphSlot(BuildContext context, int index, {Size? tile}) {
+    final mark = a.marks[index];
+    final cast = a.outcome == null || finishing
+        ? a.casts.where((c) => c.rule == a.instructions[index]).firstOrNull
+        : null;
     final example =
         mark.isEmpty &&
             !playing &&
@@ -863,22 +890,58 @@ class _RoomState extends State<Room>
       child: InkWell(
         onTap: () => edit(index),
         child: SizedBox(
-          width: a.marks.length == 1
-              ? ControlBand.slotWidth(context)
-              : ControlBand.cellWidth(context, a.marks.length),
-          height: ControlBand.slotHeight(a.marks.length),
+          width:
+              tile?.width ??
+              (a.marks.length == 1
+                  ? ControlBand.slotWidth(context)
+                  : ControlBand.cellWidth(context, a.marks.length)),
+          height: tile?.height ?? ControlBand.slotHeight(a.marks.length),
           child: ExcludeSemantics(
             child: Stack(
               alignment: Alignment.center,
               children: [
+                if (tile != null)
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: mark.isEmpty
+                            ? const Color(0xff272220)
+                            : const Color(0xff3a2b20),
+                        border: Border.all(
+                          color: mark.isEmpty
+                              ? const Color(0xff58483b)
+                              : Etching.ruleColor,
+                          width: mark.isEmpty ? 1 : 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
                 SizedBox.square(
-                  dimension: 40,
-                  child: glyphInk(mark, rule, cast),
+                  dimension: tile == null
+                      ? 40
+                      : (tile.shortestSide - 28).clamp(
+                          30.0,
+                          mark.isEmpty ? 44.0 : 84.0,
+                        ),
+                  child: tile == null
+                      ? glyphInk(mark, rule, cast)
+                      : mark.isEmpty
+                      ? const Icon(
+                          Icons.add_rounded,
+                          color: Color(0xffc4af99),
+                          size: 30,
+                        )
+                      : FittedBox(child: glyphInk(mark, rule, cast)),
                 ),
                 if (status() case final indicator?)
                   Positioned(
-                    bottom: 0,
-                    height: a.marks.length > 4 ? 10 : 13,
+                    bottom: tile == null ? 0 : 4,
+                    height: tile != null
+                        ? 16
+                        : a.marks.length > 4
+                        ? 10
+                        : 13,
                     left: 0,
                     right: 0,
                     child: Center(child: indicator),
@@ -914,13 +977,87 @@ class _RoomState extends State<Room>
     return a.waiting;
   }
 
-  Widget footer() {
-    final width = a.marks.length == 1
+  Widget program(bool inspecting) {
+    final count = a.marks.length;
+    final prompt = guidance;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, RoomControls.meterHeight, 16, 0),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final compact = inspecting && box.maxHeight < 180;
+          final columns = count == 1 || (compact && count == 4)
+              ? count
+              : count ~/ 2;
+          final rows = count ~/ columns;
+          const gap = 10.0;
+          final width = (box.maxWidth - gap * (columns - 1)) / columns;
+          final space = box.maxHeight - gap * (rows - 1);
+          final margin = inspecting
+              ? (space - rows * 48).clamp(0.0, 48.0)
+              : 94.0;
+          final height = math.min(
+            count == 1 ? 184.0 : width,
+            (space - margin) / rows,
+          );
+          final tile = Size(count == 1 ? height : width, height);
+          return Stack(
+            clipBehavior: Clip.none,
+            fit: StackFit.expand,
+            children: [
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.only(top: inspecting ? 0 : 48),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (int row = 0; row < rows; row++) ...[
+                        if (row > 0) const SizedBox(height: gap),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (int col = 0; col < columns; col++) ...[
+                              if (col > 0) const SizedBox(width: gap),
+                              glyphSlot(
+                                context,
+                                row * columns + col,
+                                tile: tile,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              // Prompts float over the panel. Their presence never sizes the grid.
+              if (prompt != null)
+                Positioned(
+                  bottom:
+                      (box.maxHeight - 48 + height * rows + gap * (rows - 1)) /
+                          2 +
+                      12,
+                  height: 56,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: TutorialBubble(prompt.title, detail: prompt.detail),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget footer(BuildContext context, {required bool split}) {
+    final width = split || a.marks.length == 1
         ? 48.0
         : ControlBand.cellWidth(context, a.marks.length);
     Widget control(Widget child) =>
         SizedBox.square(dimension: width, child: child);
-    final showCasts = a.outcome == null || finishing;
+
     final status = a.outcome == Outcome.escaped
         ? 'Pip escaped.'
         : a.chilling != null && a.outcome == null
@@ -933,17 +1070,97 @@ class _RoomState extends State<Room>
         : a.step == 0
         ? 'Release Pip'
         : 'Resume';
+    final announcement = Semantics(
+      liveRegion: true,
+      label: status,
+      child: const SizedBox.shrink(),
+    );
+    final changeSpeed = Semantics(
+      button: true,
+      label: 'Playback speed, ${speed.label}',
+      hint: 'Change to ${speed.next.label}',
+      child: InkWell(
+        onTap: () => setState(() => speed = speed.next),
+        child: SizedBox.square(
+          dimension: width,
+          child: Center(
+            child: ExcludeSemantics(
+              child: FittedBox(
+                child: Text(
+                  speed.label,
+                  style: GameText.number.copyWith(
+                    color: speed == Speed.normal ? paper : amber,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (split) {
+      return ControlBand(
+        sidePanel: true,
+        child: Row(
+          children: [
+            announcement,
+            Container(
+              width: 76,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xff302a2a),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: changeSpeed,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Tooltip(
+                message: action,
+                child: Semantics(
+                  onLongPressHint: 'Restart with the same glyphs',
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: amber,
+                      foregroundColor: basalt,
+                      minimumSize: const Size(48, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: toggle,
+                    onLongPress: reset,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            playing
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 26,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(action, style: GameText.action),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return ControlBand(
       rows: a.marks.length > 4 ? 2 : 1,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          Semantics(
-            liveRegion: true,
-            label: status,
-            child: const SizedBox.shrink(),
-          ),
+          announcement,
           Align(
             alignment: Alignment.centerLeft,
             child: control(
@@ -951,16 +1168,7 @@ class _RoomState extends State<Room>
             ),
           ),
           ControlBand.glyphStrip(context, a.marks.length, [
-            for (final (index, mark) in a.marks.indexed)
-              glyphSlot(
-                index,
-                mark,
-                showCasts
-                    ? a.casts
-                          .where((c) => c.rule == a.instructions[index])
-                          .firstOrNull
-                    : null,
-              ),
+            for (var i = 0; i < a.marks.length; i++) glyphSlot(context, i),
           ], frame: _Brackets(a.marks.length)),
           Align(
             alignment: Alignment.centerRight,
@@ -968,29 +1176,7 @@ class _RoomState extends State<Room>
               direction: a.marks.length == 8 ? Axis.vertical : Axis.horizontal,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Semantics(
-                  button: true,
-                  label: 'Playback speed, ${speed.label}',
-                  hint: 'Change to ${speed.next.label}',
-                  child: InkWell(
-                    onTap: () => setState(() => speed = speed.next),
-                    child: SizedBox.square(
-                      dimension: width,
-                      child: Center(
-                        child: ExcludeSemantics(
-                          child: FittedBox(
-                            child: Text(
-                              speed.label,
-                              style: GameText.number.copyWith(
-                                color: speed == Speed.normal ? paper : amber,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                changeSpeed,
                 control(
                   Center(
                     child: Semantics(
@@ -1058,11 +1244,152 @@ class _RoomState extends State<Room>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final inspected = trackedItem(selected);
+  Widget chamber(EdgeInsets scenery, {EdgeInsets? boardInsets}) =>
+      IgnorePointer(
+        ignoring: editing != null,
+        child: AnimatedBuilder(
+          animation: ending,
+          builder: (context, _) => Chamber(
+            boardInsets: boardInsets,
+            scenery: scenery,
+            attempt: a,
+            showStarTarget: widget.settings.record(a.level) != null,
+            highlight: highlight,
+            editing: editing != null,
+            showLines: widget.settings.showLines,
+            selected: trackedItem(selected),
+            onSelect: select,
+            onInspect: inspect,
+            frame: finishing ? finalBeat * HeatEngine.beat : frame,
+            ending: ending.view,
+            blend: a.outcome == Outcome.escaped
+                ? flightBlend
+                : interpolating && a.outcome == null
+                ? frame
+                : 1,
+            finishing: finishing,
+          ),
+        ),
+      );
+
+  Widget inspector(bool split) => SafeArea(
+    child: Inspector(
+      sidePanel: split,
+      run: a,
+      selection: selected!,
+      onSelect: select,
+      onStep: step,
+      pause: pause,
+      onClose: () => setState(() {
+        widget.settings.setDebug(false);
+        selected = null;
+      }),
+    ),
+  );
+
+  Widget panel(BuildContext context, bool split) {
     final record = widget.settings.record(a.level);
     final safe = MediaQuery.paddingOf(context);
+    final inspecting = trackedItem(selected) != null;
+
+    return Stack(
+      children: [
+        ExcludeSemantics(
+          excluding: editing != null,
+          child: Column(
+            children: [
+              IgnorePointer(
+                ignoring: editing != null,
+                child: header(split: split),
+              ),
+              if (split)
+                Expanded(
+                  child: editing == null
+                      ? program(inspecting)
+                      : const SizedBox.shrink(),
+                )
+              else
+                Expanded(child: board((scenery) => chamber(scenery))),
+              if (inspecting)
+                Visibility(
+                  visible: editing == null,
+                  maintainSize: true,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  child: inspector(split),
+                ),
+              Visibility(
+                visible: editing == null,
+                maintainSize: true,
+                maintainState: true,
+                maintainAnimation: true,
+                child: footer(context, split: split),
+              ),
+            ],
+          ),
+        ),
+        if (editing == null)
+          Positioned(
+            top: split ? ControlBand.headerHeight + 6 : RoomControls.top,
+            left: split ? 16 : safe.left + RoomControls.gap,
+            right: split ? 16 : safe.right + RoomControls.gap,
+            child: Row(
+              mainAxisAlignment: split && record == null
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                indicators(),
+                if (record != null)
+                  SizedBox(
+                    width: RoomControls.starWidth(a.level),
+                    height: RoomControls.starHeight,
+                    child: starButton(record),
+                  ),
+              ],
+            ),
+          ),
+        if (editing != null) ...[
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: () => close(null),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: FractionallySizedBox(
+              heightFactor: split
+                  ? 1 - 140 / MediaQuery.sizeOf(context).height
+                  : .78,
+              alignment: Alignment.bottomCenter,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Editor(
+                  sidePanel: split,
+                  physical: a.level.hasPhysicalGlyphs,
+                  frost: a.frost,
+                  example: a.level.physicalExamples.elementAtOrNull(editing!),
+                  marks: a.marks,
+                  lessons: a.missingExamples(editing!).toList(),
+                  index: editing!,
+                  restarting: a.step > 0,
+                  close: close,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final layout = RoomLayout(media);
+    final split = layout.split;
     return PopScope(
       canPop: editing == null,
       onPopInvokedWithResult: (popped, result) {
@@ -1076,134 +1403,73 @@ class _RoomState extends State<Room>
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
           backgroundColor: rockBase,
-          // The object picker handles its own keyboard insets above the board.
           resizeToAvoidBottomInset: false,
           body: AbsorbPointer(
             absorbing: ending.isAnimating,
             child: SafeArea(
-              left: false,
-              right: false,
-              child: Stack(
+              top: !split,
+              bottom: !split,
+              left: split && layout.panelFirst,
+              right: split && !layout.panelFirst,
+              child: Row(
+                textDirection: layout.panelFirst
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ExcludeSemantics(
-                    excluding: editing != null,
-                    child: Column(
-                      children: [
-                        IgnorePointer(
-                          ignoring: editing != null,
-                          child: header(),
-                        ),
-                        Expanded(
-                          child: IgnorePointer(
-                            ignoring: editing != null,
-                            child: board(
-                              (scenery) => AnimatedBuilder(
-                                animation: ending,
-                                builder: (context, _) => Chamber(
-                                  scenery: scenery,
-                                  attempt: a,
-                                  showStarTarget: record != null,
-                                  highlight: highlight,
-                                  editing: editing != null,
-                                  showLines: widget.settings.showLines,
-                                  selected: inspected,
-                                  onSelect: select,
-                                  onInspect: inspect,
-                                  frame: finishing
-                                      ? finalBeat * HeatEngine.beat
-                                      : frame,
-                                  ending: ending.view,
-                                  blend: a.outcome == Outcome.escaped
-                                      ? flightBlend
-                                      : interpolating && a.outcome == null
-                                      ? frame
-                                      : 1,
-                                  finishing: finishing,
-                                ),
-                              ),
+                  if (split) ...[
+                    Expanded(
+                      child: ClipRect(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
+                          onTap: editing == null ? null : () => close(null),
+                          child: ExcludeSemantics(
+                            excluding: editing != null,
+                            child: chamber(
+                              EdgeInsets.zero,
+                              boardInsets: layout.boardInsets,
                             ),
                           ),
                         ),
-                        if (inspected != null)
-                          Visibility(
-                            visible: editing == null,
-                            maintainSize: true,
-                            maintainState: true,
-                            maintainAnimation: true,
-                            child: SafeArea(
-                              child: Inspector(
-                                run: a,
-                                selection: selected!,
-                                onSelect: select,
-                                onStep: step,
-                                pause: pause,
-                                onClose: () => setState(() {
-                                  widget.settings.setDebug(false);
-                                  selected = null;
-                                }),
-                              ),
-                            ),
-                          ),
-                        Visibility(
-                          visible: editing == null,
-                          maintainSize: true,
-                          maintainState: true,
-                          maintainAnimation: true,
-                          child: footer(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (editing == null)
-                    Positioned(
-                      top: RoomControls.top,
-                      left: safe.left + RoomControls.gap,
-                      right: safe.right + RoomControls.gap,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          indicators(),
-                          if (record != null)
-                            SizedBox(
-                              width: RoomControls.starWidth(a.level),
-                              height: RoomControls.starHeight,
-                              child: starButton(record),
-                            ),
-                        ],
                       ),
                     ),
-                  if (editing != null) ...[
-                    Positioned.fill(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        excludeFromSemantics: true,
-                        onTap: () => close(null),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: FractionallySizedBox(
-                        heightFactor: .78,
-                        alignment: Alignment.bottomCenter,
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: Editor(
-                            physical: a.level.hasPhysicalGlyphs,
-                            frost: a.frost,
-                            example: a.level.physicalExamples.elementAtOrNull(
-                              editing!,
-                            ),
-                            marks: a.marks,
-                            lessons: a.missingExamples(editing!).toList(),
-                            index: editing!,
-                            restarting: a.step > 0,
-                            close: close,
-                          ),
-                        ),
-                      ),
+                    const VerticalDivider(
+                      width: 3,
+                      thickness: 2,
+                      color: Etching.ruleColor,
                     ),
                   ],
+                  // Keep the same element (and unsaved drawing) across resizes.
+                  SizedBox(
+                    key: const ValueKey('room-panel'),
+                    width: split ? layout.panelWidth : media.size.width,
+                    child: SafeArea(
+                      left: false,
+                      right: false,
+                      child: Builder(
+                        builder: (context) => MediaQuery(
+                          // Only the board extends under the side inset.
+                          data: split
+                              ? MediaQuery.of(context)
+                                    .removePadding(
+                                      removeLeft: true,
+                                      removeRight: true,
+                                    )
+                                    .copyWith(
+                                      size: Size(
+                                        layout.panelWidth,
+                                        layout.size.height,
+                                      ),
+                                    )
+                              : MediaQuery.of(context),
+                          child: Builder(
+                            builder: (context) => panel(context, split),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

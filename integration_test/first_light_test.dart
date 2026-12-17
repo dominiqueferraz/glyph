@@ -84,11 +84,18 @@ void main() {
     await tap(find.text(Level.firstLight.title));
     final frame = tester.getRect(find.byType(Chamber));
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    expect(frame.left, 0);
-    expect(frame.right, closeTo(width, .01));
+    final split = frame.width < width - 1;
+    if (split) {
+      expect(frame.width, greaterThan(260));
+      final controls = tester.getRect(find.byType(ControlBand).last);
+      expect(controls.overlaps(frame), isFalse);
+    } else {
+      expect(frame.left, 0);
+      expect(frame.right, closeTo(width, .01));
+    }
     await capture('ready');
     final band = tester.getRect(find.byType(ControlBand).last);
-    expect(band.width, closeTo(width, .01));
+    expect(band.width, split ? greaterThanOrEqualTo(320) : closeTo(width, .01));
     final flame = find.descendant(
       of: find.byType(Chamber),
       matching: find.image(const AssetImage(pipArt)),
@@ -110,12 +117,12 @@ void main() {
     await tester.pumpAndSettle();
     final toggle = tester.getCenter(slot);
     await tap(slot);
-    await tester.tapAt(toggle);
+    await tester.tapAt(split ? frame.center : toggle);
     await tester.pumpAndSettle();
     expect(find.byType(Editor), findsNothing);
     await tap(slot);
     final designer = tester.getRect(find.byType(Editor));
-    expect(designer.width, closeTo(width, .01));
+    expect(designer.width, closeTo(band.width, .01));
     void checkEditor() {
       // Assemble can use less paper than Draw. The controls stay anchored.
       final panel = tester.getRect(find.byType(Editor));
@@ -207,7 +214,9 @@ void main() {
     expect(ash, findsNWidgets(2));
     void checkAshCells() {
       final bounds = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(bounds.size, room().grid);
+      final view = tester
+          .widget<Chamber>(find.byType(Chamber))
+          .view(bounds.size, EdgeInsets.zero);
       for (final (column, row) in room().deposits.keys) {
         final tile = tester.getRect(
           find.descendant(

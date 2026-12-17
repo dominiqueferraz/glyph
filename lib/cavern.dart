@@ -705,6 +705,7 @@ class ChamberView {
     Size size,
     List<String> grid, {
     bool reservePrompt = false,
+    bool separateControls = false,
     bool frost = false,
     double verticalInset = 0,
   }) {
@@ -771,9 +772,8 @@ class ChamberView {
       x0 + 144 * right,
       Cavern.gridTop + 144 * bottom,
     );
-    // Keep a stone rim on both sides and room for a 56 px teaching
-    // bubble and its tail below. Leave the same clearance above the light.
-    final inset = math.min(70.0, size.height * .18);
+    // With guidance in the panel only the stone rim needs clearance.
+    final inset = separateControls ? 24.0 : math.min(70.0, size.height * .18);
     final scale = math.min(
       size.width / (bounds.width + 2 * 38),
       (size.height - 2 * inset) / bounds.height,

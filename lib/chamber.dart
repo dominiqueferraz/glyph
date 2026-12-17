@@ -84,6 +84,7 @@ class Chamber extends StatefulWidget {
     this.selected,
     this.ending = kAlwaysCompleteAnimation,
     this.editing = false,
+    this.boardInsets,
     this.showStarTarget = false,
   });
   final Attempt attempt;
@@ -98,6 +99,22 @@ class Chamber extends StatefulWidget {
   final ValueChanged<Object> onSelect;
   final ValueChanged<CellSnapshot>? onInspect;
   final bool editing;
+  final EdgeInsets? boardInsets;
+
+  ChamberView view(Size size, EdgeInsets safe, {Cavern? cave}) {
+    final level = attempt.level;
+    final insets = boardInsets;
+    if (insets == null) {
+      return viewFor(size, level, cave ?? Cavern.forLevel(level), safe: safe);
+    }
+    return ChamberView(
+      insets.deflateSize(size),
+      level.grid,
+      frost: level.frost,
+      separateControls: true,
+    ).shifted(insets.topLeft);
+  }
+
   final bool showStarTarget;
 
   static const controlOverlap = 10.0;
@@ -756,11 +773,10 @@ class _ChamberState extends State<Chamber> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final view = Chamber.viewFor(
+      final view = widget.view(
         box.biggest,
-        a.level,
-        cave,
-        safe: MediaQuery.paddingOf(context),
+        MediaQuery.paddingOf(context),
+        cave: cave,
       );
       final waters = {for (final b in a.waters) b: poolPainter(b)};
       final lava = [

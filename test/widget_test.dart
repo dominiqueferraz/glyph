@@ -2401,7 +2401,10 @@ void main() {
         of: find.byType(Chamber),
         matching: find.image(const AssetImage(pipArt)),
       );
-      final view = ChamberView(tester.getSize(find.byType(Chamber)), run.grid);
+      final board = find.byType(Chamber);
+      final view = tester
+          .widget<Chamber>(board)
+          .view(tester.getSize(board), EdgeInsets.zero);
       const frame = Duration(microseconds: 8333);
       final rise = view.cell * speed.quarters / 4 * frame.inMicroseconds / 1e6;
       var last = tester.getCenter(flame).dy;

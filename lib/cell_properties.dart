@@ -20,11 +20,9 @@ class CellSnapshot {
 }
 
 void showCellProperties(BuildContext context, CellSnapshot cell) {
-  showModalBottomSheet<void>(
+  showRoomSheet<void>(
     context: context,
-    isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: paper,
     barrierColor: const Color(0x70201a19),
     builder: (context) {
       final large = MediaQuery.textScalerOf(context).scale(14) > 19;

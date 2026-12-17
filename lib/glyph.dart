@@ -344,6 +344,7 @@ class Editor extends StatefulWidget {
   const Editor({
     super.key,
     this.physical = false,
+    this.sidePanel = false,
     this.frost = false,
     this.example,
     required this.marks,
@@ -352,7 +353,7 @@ class Editor extends StatefulWidget {
     required this.restarting,
     required this.close,
   });
-  final bool physical, frost;
+  final bool physical, frost, sidePanel;
   final Composition? example;
   final List<Inscription> marks;
   Inscription get original => marks[index];
@@ -1208,7 +1209,7 @@ class _EditorState extends State<Editor> {
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     final cell = ControlBand.cellWidth(context, widget.count);
-    final inset = ControlBand.inset(context) + 9;
+    final inset = widget.sidePanel ? 16.0 : ControlBand.inset(context) + 9;
     final switching = !original.isEmpty && drawing != (original.ink != null);
     final locked =
         !widget.physical &&
@@ -1220,7 +1221,9 @@ class _EditorState extends State<Editor> {
         (!switching || canErase);
     final height = math.min(
       screen.width - 2 * inset,
-      (screen.height * .30).clamp(200.0, 256.0),
+      widget.sidePanel
+          ? screen.height * .50
+          : (screen.height * .30).clamp(200.0, 256.0),
     );
     final panel = ClipPath(
       clipper: const _Ridge(),
@@ -1265,6 +1268,7 @@ class _EditorState extends State<Editor> {
               ),
             ),
             ControlBand(
+              sidePanel: widget.sidePanel,
               paperAbove: true,
               rows: widget.count > 4 ? 2 : 1,
               child: Stack(
@@ -1404,11 +1408,12 @@ class ControlBand extends StatelessWidget {
     required this.child,
     this.rows = 1,
     this.top = false,
+    this.sidePanel = false,
     this.paperAbove = false,
     this.paperBelow = true,
   });
   final int rows;
-  final bool top, paperAbove, paperBelow;
+  final bool top, sidePanel, paperAbove, paperBelow;
   // Leave a half-line below the centred 40 px mark for the status.
   // The room and both editors share this geometry.
   static const _verticalPadding = 9.0;
@@ -1474,14 +1479,19 @@ class ControlBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: Etching(top: top, paperAbove: paperAbove, paperBelow: paperBelow),
+    painter: Etching(
+      sidePanel: sidePanel,
+      top: top,
+      paperAbove: paperAbove,
+      paperBelow: paperBelow,
+    ),
     child: Padding(
       padding:
           EdgeInsets.symmetric(
-            horizontal: inset(context),
+            horizontal: sidePanel && !paperAbove ? 16 : inset(context),
             vertical: _verticalPadding,
           ).copyWith(
-            left: top ? MediaQuery.paddingOf(context).left : null,
+            left: top && !sidePanel ? MediaQuery.paddingOf(context).left : null,
             bottom:
                 _verticalPadding + (top && paperBelow ? Etching.paperEdge : 0),
           ),
@@ -1500,6 +1510,7 @@ class ControlBand extends StatelessWidget {
 class Etching extends CustomPainter {
   const Etching({
     this.top = false,
+    this.sidePanel = false,
     this.paperAbove = false,
     this.paperBelow = true,
   });
@@ -1509,7 +1520,7 @@ class Etching extends CustomPainter {
   static const ruleWidth = 2.5;
   static const ruleEdge = 1.0;
   static const ruleColor = Color(0xffe9bc79);
-  final bool top, paperAbove, paperBelow;
+  final bool top, sidePanel, paperAbove, paperBelow;
   static Path upperRule() => Path()
     ..moveTo(0, 6)
     ..quadraticBezierTo(85, 1, 185, 6)
@@ -1563,16 +1574,17 @@ class Etching extends CustomPainter {
           ..close(),
         Paint()..color = paper,
       );
-    } else {
+    } else if (!sidePanel || !top) {
       rule(upper);
     }
     final y = h - ruleInset - (top && paperBelow ? paperEdge : 0);
-    rule(lowerRule(y, top: top));
+    if (!sidePanel || top) rule(lowerRule(y, top: top));
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(Etching old) =>
+      old.sidePanel != sidePanel ||
       old.top != top ||
       old.paperAbove != paperAbove ||
       old.paperBelow != paperBelow;

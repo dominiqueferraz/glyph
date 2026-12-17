@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
 import 'glyph.dart' show paperButtonStyle;
+import 'room_layout.dart';
 import 'shaft.dart';
 import 'typography.dart';
 
@@ -219,36 +220,39 @@ Future<void> showStarGoals(
   StarRecord record,
 ) => showDialog<void>(
   context: context,
-  builder: (context) => AlertDialog(
-    scrollable: true,
-    constraints: const BoxConstraints.tightFor(width: 342),
-    insetPadding: const EdgeInsets.all(16),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(23)),
-    titlePadding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-    backgroundColor: paper,
-    surfaceTintColor: Colors.transparent,
-    title: Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: run.level.numberLabel,
-            style: GameText.number.copyWith(color: const Color(0xff97510d)),
-          ),
-          TextSpan(text: ' · ${run.level.title}', style: GameText.title),
-        ],
+  useSafeArea: false,
+  builder: (context) => RoomDialog(
+    child: AlertDialog(
+      scrollable: true,
+      constraints: const BoxConstraints.tightFor(width: 342),
+      insetPadding: const EdgeInsets.all(16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(23)),
+      titlePadding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+      backgroundColor: paper,
+      surfaceTintColor: Colors.transparent,
+      title: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: run.level.numberLabel,
+              style: GameText.number.copyWith(color: const Color(0xff97510d)),
+            ),
+            TextSpan(text: ' · ${run.level.title}', style: GameText.title),
+          ],
+        ),
+        textAlign: TextAlign.center,
       ),
-      textAlign: TextAlign.center,
+      contentPadding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+      content: StarList(record, run.starGoals(record), result: false),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          style: paperButtonStyle(primary: true),
+          child: const Text('Close'),
+        ),
+      ],
     ),
-    contentPadding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-    content: StarList(record, run.starGoals(record), result: false),
-    actionsAlignment: MainAxisAlignment.center,
-    actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        style: paperButtonStyle(primary: true),
-        child: const Text('Close'),
-      ),
-    ],
   ),
 );

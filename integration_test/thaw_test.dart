@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glyph/cavern.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/room.dart';
@@ -307,14 +306,18 @@ void main() {
       expect(tester.widget<Chamber>(find.byType(Chamber)).attempt, same(run));
       expect(run.bodies.where((b) => b.solid).every(run.attached), isTrue);
       final board = tester.getRect(find.byType(Chamber));
-      final view = ChamberView(board.size, level.grid);
+      final view = tester
+          .widget<Chamber>(find.byType(Chamber))
+          .view(board.size, EdgeInsets.zero);
       final floor = view.position(0, level.grid.length.toDouble());
       if (!level.guided) {
         expect(find.byType(TutorialBubble), findsNothing);
       } else {
         final prompt = tester.getRect(find.byType(TutorialBubble));
         expect(
-          prompt.bottom <= board.top + view.position(0, 0).dy ||
+          prompt.right <= board.left ||
+              prompt.left >= board.right ||
+              prompt.bottom <= board.top + view.position(0, 0).dy ||
               prompt.top >= board.top + floor.dy,
           isTrue,
           reason: level.title,
