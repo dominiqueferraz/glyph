@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
+import 'glyph.dart' show Mark;
 import 'inspection_data.dart';
 import 'shaft.dart';
 import 'typography.dart';
 
 export 'inspection_data.dart';
+
+part 'cell_properties.dart';
 
 enum Speed {
   quarter(1, '¼×'),
@@ -95,9 +98,11 @@ class Inspector extends StatelessWidget {
                       const SizedBox(height: 14),
                       _Metrics(info.metrics),
                     ],
-                    if (info.details case final more?)
-                      for (final group in more().entries)
-                        _Section(title: group.key, rows: group.value),
+                    for (final group in [
+                      ...?info.details?.call().entries,
+                      ...?info.heat?.call().entries,
+                    ])
+                      _Section(title: group.key, rows: group.value),
                   ],
                 ),
               ),
@@ -165,7 +170,7 @@ class Inspector extends StatelessWidget {
                     ),
                   ),
                 ),
-                _Time(run, dark: true),
+                _Time(run.step, dark: true),
                 IconButton(
                   tooltip: 'Close debug mode',
                   onPressed: onClose,
@@ -289,8 +294,8 @@ class _Symbol extends StatelessWidget {
 }
 
 class _Time extends StatelessWidget {
-  const _Time(this.run, {this.dark = false});
-  final Attempt run;
+  const _Time(this.step, {this.dark = false});
+  final int step;
   final bool dark;
 
   @override
@@ -301,7 +306,7 @@ class _Time extends StatelessWidget {
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
-        'Tick ${run.step ~/ HeatEngine.beat}  ·  ${(run.step * 1000 / HeatEngine.hz).round()} ms',
+        'Tick ${step ~/ HeatEngine.beat}  ·  ${(step * 1000 / HeatEngine.hz).round()} ms',
         style: GameText.smallReading.copyWith(color: dark ? _secondary : _ink),
       ),
     ),
@@ -453,7 +458,8 @@ class _Controls extends StatelessWidget {
 }
 
 class _SheetHeader extends StatelessWidget {
-  const _SheetHeader({required this.title, this.run, this.item});
+  const _SheetHeader({required this.title, this.run, this.item, this.step});
+  final int? step;
   final String title;
   final Attempt? run;
   final Object? item;
@@ -488,7 +494,7 @@ class _SheetHeader extends StatelessWidget {
                     header: true,
                     child: Text(title, style: GameText.title),
                   ),
-                  if (run != null) _Time(run!),
+                  if (step ?? run?.step case final tick?) _Time(tick),
                 ],
               ),
             ),

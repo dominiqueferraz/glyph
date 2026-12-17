@@ -38,7 +38,8 @@ String nameOf(Attempt run, Object item) => switch (item) {
   },
   Parcel(:final buoyant, :final id) => '${buoyant ? 'Smoke' : 'Ash'} $id',
   Deposit(:final column, :final row) => 'Ash pile ($column, $row)',
-  (int x, int y) => 'Polished basalt ($x, $y)',
+  (int x, int y) =>
+    run.slip.containsKey(item) ? 'Polished basalt ($x, $y)' : 'Stone ($x, $y)',
   Landmark.stone => 'Stone',
   Landmark.exit => 'Exit',
   Spell() => 'Glyph',
@@ -54,11 +55,14 @@ String amount(double value) =>
 typedef Readings = Map<String, String>;
 
 class Inspection {
-  const Inspection(this.state, this.metrics, [this.details]);
+  Inspection(String state, this.metrics, {this.details, this.heat})
+    : states = [state];
+  const Inspection.states(this.states, this.metrics, {this.details, this.heat});
 
-  final String state;
+  final List<String> states;
+  String get state => states.join(' · ');
   final Readings metrics;
-  final Map<String, Readings> Function()? details;
+  final Map<String, Readings> Function()? details, heat;
 }
 
 String _heat(int value) => amount(value / quanta);
@@ -92,32 +96,48 @@ Object? trackedItem(Object? selection) => switch (selection) {
   _ => selection,
 };
 
-Inspection inspectItem(Attempt run, Object item) {
-  String stateOf(Object subject, String state) => [
-    state,
-    for (final property in [
-      Property.wet,
-      Property.saturated,
-      Property.hot,
-      Property.spillable,
-    ])
+Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
+  const overview = [
+    Property.wet,
+    Property.saturated,
+    Property.hot,
+    Property.spillable,
+  ];
+  List<String> stateOf(Object subject, List<String> states) => {
+    ...states,
+    for (final property in allProperties ? Property.values : overview)
       if (run.hasProperty(subject, property)) property.label,
-  ].join(' · ');
+  }.toList();
 
-  Map<String, Readings> exchange(ThermalCell cell) => {
-    'Heat this tick': {
-      'Net from glyphs': _change(run.glyphDelta(cell)),
-      for (final cast in run.casts)
-        if (cast.delta(cell) != 0)
-          'Glyph ${run.instructions.indexOf(cast.rule) + 1}': _change(
-            cast.delta(cell),
-          ),
-    },
-    'Net heat since start': {
-      'Contact with neighbours': _change(cell.conducted),
-      if (cell is HeatSource) 'Glyphs': _change(-cell.supplied),
-    },
-  };
+  Map<String, Readings> exchange(ThermalCell cell) {
+    // Two slots can undo each other. Total before rounding any individual cast.
+    var added = 0, removed = 0;
+    final slots = <String, String>{};
+    for (final cast in run.casts) {
+      final change = cast.delta(cell);
+      if (change == 0) continue;
+      if (change > 0) {
+        added += change;
+      } else {
+        removed -= change;
+      }
+      slots['Glyph ${run.instructions.indexOf(cast.rule) + 1}'] = _change(
+        change,
+      );
+    }
+    return {
+      'Glyphs this beat': {
+        'Heat added': _heat(added),
+        'Heat removed': _heat(removed),
+        'Net change': _change(added - removed),
+      },
+      if (slots.isNotEmpty) 'By glyph this beat': slots,
+      'Net heat since start': {
+        'Contact with neighbours': _change(cell.conducted),
+        if (cell is HeatSource) 'Glyphs': _change(-cell.supplied),
+      },
+    };
+  }
 
   switch (item) {
     case AirCell cell:
@@ -134,7 +154,7 @@ Inspection inspectItem(Attempt run, Object item) {
           'Column': '${cell.column}',
           'Row': '${cell.row}',
         },
-        () => {
+        heat: () => {
           'Pip since start': {
             'Heat spent evaporating water': _heat(run.evaporationHeat),
           },
@@ -154,34 +174,44 @@ Inspection inspectItem(Attempt run, Object item) {
             ? 'At rest'
             : 'Moving',
         {
-          'Heat': '${amount(run.heat)}/${run.capacity}',
-          'Cell': _cell(run.x, run.y),
-          if (run.immersion > 0) 'Beats in water cell': '${run.immersion}',
+          'Heat now': amount(run.heat),
+          'Capacity': '${run.capacity}',
           'Speed': '${_percent(run.speed)}/s',
         },
-        () => {
+        details: () => {
+          'Position': {
+            'Cell': _cell(run.x, run.y),
+            if (run.immersion > 0)
+              'Beats in this water cell': '${run.immersion}',
+          },
           'Motion · % of a cell per second': _motion(run.vx, run.velocity),
           'Body': {
             'Mass': '1',
-            'Slag load': amount(run.carriedMass - (run.cargo?.mass ?? 0)),
-            'Cargo': run.cargo?.mass.toStringAsFixed(2) ?? '0',
+            'Slag mass': amount(run.carriedMass - (run.cargo?.mass ?? 0)),
+            'Cargo mass': run.cargo?.mass.toStringAsFixed(2) ?? '0',
             'Radius': '${_percent(HeatEngine.radius)} of a cell',
           },
-          'Heat since start': {
-            'Spent': amount(run.spentHeat),
+        },
+        heat: () => {
+          'Heat gained since start': {
+            'Recovery': amount(run.recoveredHeat),
+            'Take glyphs': _heat(run.taken),
+            if (run.frost) 'Water contact': _heat(run.waterContactHeat),
+            'From slag': _heat(run.contactHeat),
+          },
+          'Heat spent since start': {
+            'Give glyphs': _heat(
+              (run.spentHeat * quanta).round() - run.evaporationHeat,
+            ),
             'Evaporation': _heat(run.evaporationHeat),
-            'Recovered': amount(run.recoveredHeat),
-            'Taken by glyph': _heat(run.taken),
-            if (run.frost) 'From water contact': _heat(run.waterContactHeat),
-            'Returned by slag': _heat(run.contactHeat),
+            'Total spent': amount(run.spentHeat),
           },
         },
       );
     case HeatSource source:
       final pool = run.connectedTo(source);
-      return Inspection(
-        stateOf(
-          source,
+      return Inspection.states(
+        stateOf(source, [
           source.falling
               ? source.isLava
                     ? 'Flowing'
@@ -189,25 +219,24 @@ Inspection inspectItem(Attempt run, Object item) {
               : source.heat == 0
               ? 'Cooled'
               : 'In place',
-        ),
+        ]),
         {
-          'Heat left': _heat(source.remaining),
+          'Heat now': _heat(source.remaining),
           'Capacity': _heat(source.supply),
-          'Glyph net': _change(run.glyphDelta(source)),
+          'Starting heat': _heat(source.initialHeat),
         },
-        () => {
+        details: () => {
           if (pool.length > 1)
             'Lava pool': {
               'Connected squares': '${pool.length}',
-              'Heat left': _heat(pool.fold<int>(0, (n, s) => n + s.heat)),
+              'Total heat': _heat(pool.fold<int>(0, (n, s) => n + s.heat)),
             },
           'Source': {
             'Cell': _cell(source.column, source.row),
-            'Initial heat': _heat(source.initialHeat),
             if (source.conductive) 'Conductivity': '${source.conductivity}×',
           },
-          ...exchange(source),
         },
+        heat: () => exchange(source),
       );
     case Body body:
       final flow = run.flows.where((f) => f.parent == body).firstOrNull;
@@ -217,14 +246,14 @@ Inspection inspectItem(Attempt run, Object item) {
             : flow.coating
             ? 'Coating Pip'
             : 'Falling';
-        return Inspection(
-          stateOf(flow, state),
+        return Inspection.states(
+          stateOf(flow, [state]),
           {
-            'Heat left': _heat(flow.heat),
-            'Molten': _percent(flow.liquid),
+            'Heat now': _heat(flow.heat),
+            'Still molten': _percent(flow.liquid),
             'Cell': _cell(flow.x, flow.y),
           },
-          () => {
+          heat: () => {
             'Heat released': {
               'To Pip': _heat(flow.returned),
               'To ice': _heat(flow.toIce),
@@ -262,23 +291,25 @@ Inspection inspectItem(Attempt run, Object item) {
           if (body.full) 'Melted' else 'Meltable',
         ],
         if (porous) Property.porous.label,
-      ].join(' · ');
-      final received =
-          '${_heat(body.received - body.returned)}/${_heat(body.heatLimit - body.missing)}';
-      return Inspection(
+      ];
+      final current = _heat(body.heat);
+      final limit = _heat(body.heatLimit);
+      return Inspection.states(
         stateOf(body, state),
         {
           if (body.property == Property.loose) ...{
             'Mass': body.mass.toStringAsFixed(2),
             'Volume': body.bulk.toStringAsFixed(2),
+            'Heat now': current,
           } else if (porous) ...{
-            'Pores': _percent(body.boundWater / body.poreCapacity),
-            if (fuel)
+            'Pores filled': _percent(body.boundWater / body.poreCapacity),
+            if (fuel) ...{
+              'Heat now': current,
               if (drying)
                 'Heat to dry': _heat(body.dryingCost)
               else
-                'Heat in': received
-            else if (body.free)
+                'Ignites at': limit,
+            } else if (body.free)
               'Mass': body.movingMass.toStringAsFixed(2)
             else if (body.swelling > 0)
               'Side gap': _percent(1 - body.faceWidth)
@@ -287,41 +318,42 @@ Inspection inspectItem(Attempt run, Object item) {
             else
               'Passable': body.passable ? 'Yes' : 'No',
           } else ...{
-            'Heat in': received,
-            if (body.iceDepth > 0) 'Ice': _percent(body.iceDepth),
-            if (water && body.iceDepth > 0)
-              'Liquid': _percent(body.liquidDepth)
-            else if (water)
-              'Pool': _percent(body.liquidDepth)
-            else if (fuel)
-              'Fuel': _percent(body.fraction)
-            else
-              'To melt': _heat(body.headroom),
+            'Heat now': current,
+            if (water) ...{
+              'Water depth': _percent(body.liquidDepth),
+              'Ice depth': _percent(body.iceDepth),
+            } else if (fuel) ...{
+              'Ignites at': limit,
+              'Fuel left': _percent(body.fraction),
+            } else ...{
+              'Melts at': limit,
+              'Heat needed': _heat(body.headroom),
+            },
           },
-          'Glyph net': _change(run.glyphDelta(body)),
         },
-        () => {
+        details: () => {
           if (water)
             'Connected water': {
-              'Squares': '${body.basin.length}',
+              'Connected squares': '${body.basin.length}',
               'Liquid volume': _volume(
                 body.basin.fold<double>(0, (n, c) => n + c.liquidDepth),
               ),
-              if (body.displaced > 0) 'Displaced here': _volume(body.displaced),
+              if (body.displaced > 0)
+                'Water displaced here': _volume(body.displaced),
             },
           if (fuel && body.solid)
             'Fuel': {
               'Connected squares': '${run.connectedTo(body).length}',
-              'Burning':
+              'Burning squares':
                   '${run.connectedTo(body).whereType<Body>().where((b) => b.lit).length}',
             },
           if (porous)
             'Water': {
               'Pore capacity': _volume(body.poreCapacity),
-              'Pool uptake per beat': body.absorbent
+              'Absorbed per beat': body.absorbent
                   ? _volume(body.absorptionRate)
                   : 'None',
-              'Fibre flow per beat': body.capillary
+              'Through fibres per beat': body.capillary
                   ? _volume(body.capillaryRate)
                   : 'None',
             },
@@ -338,13 +370,30 @@ Inspection inspectItem(Attempt run, Object item) {
               'Mass': amount(body.fraction * body.mass),
               'Energy': amount(body.energy),
             },
-            if (drying) 'Heat in': received,
-            if (water) 'Stored in bed': _heat(body.bedHeat),
-            if (!water && !fuel) 'State': body.full ? 'Melted' : 'Solid',
+            if (body.property == Property.meltable)
+              'State': body.full ? 'Melted' : 'Solid',
             if (body.conductive) 'Conductivity': '${body.conductivity}×',
-            'Usable heat': _heat(body.heat),
           },
+        },
+        heat: () => {
           ...exchange(body),
+          if (water)
+            'Water and ice': {
+              'Heat stored in the bed': _heat(body.bedHeat),
+              'Heat used for evaporation': _heat(body.vaporised),
+              if (body.inPlace)
+                (body.iceDepth > 0
+                    ? 'Heat to thaw and evaporate'
+                    : 'Heat to evaporate'): _heat(
+                  body.headroom,
+                ),
+            },
+          if (porous)
+            'Material': {
+              'Heat now': current,
+              if (fuel) 'Ignites at': limit,
+              if (drying) 'Heat to dry': _heat(body.dryingCost),
+            },
         },
       );
     case Deposit():
@@ -365,7 +414,7 @@ Inspection inspectItem(Attempt run, Object item) {
       return Inspection(resting, {
         'Grains': '${item.grains}',
         'Mass': amount(item.mass),
-        'Heat': amount(item.energy),
+        'Heat now': amount(item.energy),
       });
     case Parcel():
       final state = switch (item) {
@@ -376,32 +425,44 @@ Inspection inspectItem(Attempt run, Object item) {
         Parcel(touched: true) => 'Hit Pip',
         _ => 'Falling',
       };
-      return Inspection(state, {
-        'Cell': _cell(item.x, item.y),
-        'Mass': amount(item.mass),
-        'Heat': amount(item.energy),
-      }, () => {'Motion · % of a cell per second': _motion(item.vx, item.vy)});
+      return Inspection(
+        state,
+        {
+          'Cell': _cell(item.x, item.y),
+          'Mass': amount(item.mass),
+          'Heat now': amount(item.energy),
+        },
+        details: () => {
+          'Motion · % of a cell per second': _motion(item.vx, item.vy),
+        },
+      );
     case (int x, int y):
-      return Inspection('Solid · Fixed · Heavy', {
-        'Cell': '$x, $y',
-        'Braking': _percent(run.slip[(x, y)]!),
-      });
+      return Inspection.states(
+        const ['Solid', 'Fixed', 'Heavy'],
+        {
+          'Cell': '$x, $y',
+          if (run.slip[(x, y)] case final slip?) 'Braking': _percent(slip),
+        },
+      );
     case Landmark.stone:
-      return Inspection('Solid · Fixed · Heavy', {
-        'Grid': '${run.grid.first.length} × ${run.grid.length}',
-        'Seed': '${run.level.seed}',
-        'Restitution': '65%',
-      });
+      return Inspection.states(
+        const ['Solid', 'Fixed', 'Heavy'],
+        {
+          'Grid': '${run.grid.first.length} × ${run.grid.length}',
+          'Seed': '${run.level.seed}',
+          'Restitution': '65%',
+        },
+      );
     case Landmark.exit:
       if (run.outlets.isNotEmpty) {
         return Inspection(
           run.clear ? 'Clear' : 'Blocked',
           {
             'Openings': '${run.outlets.length}',
-            'Mass out': amount(run.exportedMass),
-            'Heat out': amount(run.exportedEnergy),
+            'Mass escaped': amount(run.exportedMass),
+            'Heat escaped': amount(run.exportedEnergy),
           },
-          () => {
+          details: () => {
             'Exits': {
               for (final p in run.outlets)
                 '${p.x}, ${p.y}': p.dx < 0
@@ -423,10 +484,10 @@ Inspection inspectItem(Attempt run, Object item) {
         run.clear ? 'Clear' : 'Blocked',
         {
           'Columns': columns,
-          'Mass out': amount(run.exportedMass),
-          'Heat out': amount(run.exportedEnergy),
+          'Mass escaped': amount(run.exportedMass),
+          'Heat escaped': amount(run.exportedEnergy),
         },
-        () => {
+        details: () => {
           'Opening': {'Row': '0'},
         },
       );
@@ -438,7 +499,7 @@ Inspection inspectItem(Attempt run, Object item) {
           'Casts': '${run.casts.length + run.interactions.length}',
           'Heat moved': _heat(run.pulseCost),
         },
-        () => {
+        details: () => {
           for (final (index, mark) in run.marks.indexed)
             'Glyph ${index + 1}': _slot(run, index, mark),
         },

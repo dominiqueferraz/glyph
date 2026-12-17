@@ -283,7 +283,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       setting(
                         'Debug mode',
                         settings.debug,
-                        'Inspect heat and step through ticks. Cells sharing an edge exchange heat.',
+                        'Hold a cell in either mode to see its properties. Debug mode adds live readings and stepping.',
                         (value) => setState(() => settings.setDebug(value)),
                       ),
                       const Divider(height: 26, color: Color(0xffdfd0bd)),

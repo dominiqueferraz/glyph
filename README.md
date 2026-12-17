@@ -58,7 +58,9 @@ Tap the speed button to cycle through **1× → 2× → 4× → ¼× → ½× �
 
 ### Inspecting a run
 
-In debug mode, tap an object to pause and see its state and three live readings. Tap the object name to browse by group or filter by name. Choose **Glyph** to inspect the whole program. The panel follows the selection during playback and shows committed values while the scene animates each transfer.
+**Hold any cell** to pause and see its properties. The sheet shows the instant you first touched the cell, even if it moved or changed while you held it. Properties with glyphs show their signs from Assemble. Compare **Heat now** with **Ignites at** or **Melts at**. The **Heat** tab separates what glyphs added and removed this beat from heat exchanged with neighbours since the start. Close the sheet and tap **Resume** to continue from where the run paused. This works with debug mode on or off.
+
+In debug mode, tap an object to pause and see its state and live readings. Tap the object name to browse by group or filter by name. Choose **Glyph** to inspect the whole program. The panel follows the selection during playback and shows committed values while the scene animates each transfer.
 
 Open **Details** to see each glyph’s contribution this tick and the net heat exchanged with neighbours since the run began. A plus sign means heat gained and a minus sign means heat lost. Use **Next tick** to reach the next 200 ms boundary or **Step** to advance one physics step, even with **Details** open.
 
@@ -121,6 +123,9 @@ bin/flutter test integration_test/drawing_test.dart --flavor Glyph -d <ios-devic
 bin/flutter test integration_test/first_light_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/stall_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/siphon_test.dart --flavor Glyph -d <ios-device-id>
+
+# Hold a cell during playback and check the captured readings
+bin/flutter test integration_test/cell_inspection_test.dart --flavor Glyph -d <ios-device-id>
 
 # Inspect both lava sources and the individual water cells during a Nearby pulse
 bin/flutter test integration_test/nearby_test.dart --flavor Glyph -d <ios-device-id>

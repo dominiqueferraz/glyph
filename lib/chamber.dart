@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/gestures.dart' show LongPressGestureRecognizer;
 import 'package:material_ui/material_ui.dart' hide Flow;
 
 import 'cavern.dart';
@@ -41,6 +42,7 @@ class Chamber extends StatefulWidget {
     required this.finishing,
     required this.showLines,
     required this.onSelect,
+    this.onInspect,
     this.selected,
     this.ending = kAlwaysCompleteAnimation,
     this.editing = false,
@@ -56,6 +58,7 @@ class Chamber extends StatefulWidget {
   bool get showTargets => showLines && !editing && highlight > 0;
   final Object? selected;
   final ValueChanged<Object> onSelect;
+  final ValueChanged<CellSnapshot>? onInspect;
   final bool editing;
   final Widget? stars;
 
@@ -103,6 +106,7 @@ class _ChamberState extends State<Chamber> {
 
   @override
   void dispose() {
+    hold.dispose();
     shaders?.dispose();
     super.dispose();
   }
@@ -170,6 +174,7 @@ class _ChamberState extends State<Chamber> {
   @override
   void didUpdateWidget(Chamber oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (a != oldWidget.attempt || widget.editing) pending = null;
     if (a != oldWidget.attempt) {
       _glows.clear();
       _lastCast = null;
@@ -179,6 +184,48 @@ class _ChamberState extends State<Chamber> {
       cave = Cavern.forLevel(a.level);
       if (needsShaders && shaders == null) loadShaders();
     }
+  }
+
+  // The chamber owns the gesture. The touched widget can move, melt or
+  // disappear entirely before the long press wins against a debug tap.
+  CellSnapshot? pending;
+  late final hold = LongPressGestureRecognizer(debugOwner: this)
+    ..onLongPressCancel = () {
+      pending = null;
+    }
+    ..onLongPress = () {
+      final cell = pending;
+      pending = null;
+      if (cell != null) widget.onInspect?.call(cell);
+    };
+
+  void touch(PointerDownEvent event, Object? item) {
+    if (item == null || widget.onInspect == null || widget.editing) return;
+    hold.gestureSettings = MediaQuery.gestureSettingsOf(context);
+    hold.addPointer(event);
+    if (hold.primaryPointer == event.pointer) {
+      pending = CellSnapshot.capture(a, item);
+    }
+  }
+
+  Object? backgroundAt(
+    ChamberView view,
+    Offset point, {
+    bool debugTap = false,
+  }) {
+    final cell = (point - view.position(0, 0)) / view.cell;
+    final col = cell.dx.floor(), row = cell.dy.floor();
+    final inside =
+        row >= 0 &&
+        row < a.grid.length &&
+        col >= 0 &&
+        col < a.grid.first.length;
+    // Debug taps can also select the decorative rock around Flame rooms.
+    if (!inside && (!debugTap || a.frost)) return null;
+    if (cave.rock.contains((point - view.at(0, 0)) / view.scale)) {
+      return debugTap ? Landmark.stone : (col, row);
+    }
+    return a.openAir(col, row) ? (column: col, row: row) : null;
   }
 
   Widget object(Offset centre, double size, Object item, Widget child) =>
@@ -194,10 +241,18 @@ class _ChamberState extends State<Chamber> {
               ? heatRole(item)
               : null,
           button: widget.selected != null,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.selected == null ? null : () => widget.onSelect(item),
-            child: ExcludeSemantics(child: child),
+          onLongPress: widget.onInspect == null || widget.editing
+              ? null
+              : () => widget.onInspect!(CellSnapshot.capture(a, item)),
+          child: Listener(
+            onPointerDown: (event) => touch(event, item),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.selected == null
+                  ? null
+                  : () => widget.onSelect(item),
+              child: ExcludeSemantics(child: child),
+            ),
           ),
         ),
       );
@@ -734,34 +789,24 @@ class _ChamberState extends State<Chamber> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (widget.selected != null)
-              GestureDetector(
+            Listener(
+              onPointerDown: (event) =>
+                  touch(event, backgroundAt(view, event.localPosition)),
+              child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
-                onTapUp: (event) {
-                  final pt = (event.localPosition - view.at(0, 0)) / view.scale;
-                  if (a.frost &&
-                      !Rect.fromPoints(
-                        view.position(0, 0),
-                        view.position(
-                          a.grid.first.length.toDouble(),
-                          a.grid.length.toDouble(),
-                        ),
-                      ).contains(event.localPosition)) {
-                    return;
-                  }
-                  if (cave.rock.contains(pt)) {
-                    widget.onSelect(Landmark.stone);
-                    return;
-                  }
-                  final cell =
-                      (event.localPosition - view.position(0, 0)) / view.cell;
-                  final col = cell.dx.floor(), row = cell.dy.floor();
-                  if (a.openAir(col, row)) {
-                    widget.onSelect((column: col, row: row));
-                  }
-                },
+                onTapUp: widget.selected == null
+                    ? null
+                    : (event) {
+                        final item = backgroundAt(
+                          view,
+                          event.localPosition,
+                          debugTap: true,
+                        );
+                        if (item != null) widget.onSelect(item);
+                      },
               ),
+            ),
             for (final tile in a.slip.keys)
               object(
                 view.position(tile.$1 + .5, tile.$2 + .5),

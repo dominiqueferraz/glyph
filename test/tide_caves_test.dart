@@ -133,7 +133,7 @@ void main() {
     expect(inspectItem(run, body).metrics['Mass'], '0.25');
     advance(run, 2);
     final light = inspectItem(run, body);
-    expect(light.metrics['Pores'], '25%');
+    expect(light.metrics['Pores filled'], '25%');
     expect(light.metrics['Mass'], '0.50');
     expect(light.state, isNot(contains('Heavy')));
     advance(run, 1);

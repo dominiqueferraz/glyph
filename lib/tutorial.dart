@@ -420,7 +420,9 @@ extension RunLesson on Attempt {
     final rule = program.single;
     return (
       title: rule.meaning.title,
-      detail: 'Press play. The glyph repeats while it can.',
+      detail: level == Level.kindling
+          ? 'Press play. Hold a cell to inspect it.'
+          : 'Press play. The glyph repeats while it can.',
     );
   }
 

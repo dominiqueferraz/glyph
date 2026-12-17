@@ -1,0 +1,181 @@
+part of 'inspection.dart';
+
+/// Read even the lazy detail rows at pointer down, before another physics step.
+class CellSnapshot {
+  CellSnapshot.capture(Attempt run, Object item)
+    : name = nameOf(run, item),
+      step = run.step {
+    final info = inspectItem(run, item, allProperties: true);
+    states = info.states;
+    metrics = info.metrics;
+    details = info.details?.call() ?? const {};
+    heat = info.heat?.call() ?? const {};
+  }
+
+  final String name;
+  final int step;
+  late final List<String> states;
+  late final Readings metrics;
+  late final Map<String, Readings> details, heat;
+}
+
+void showCellProperties(BuildContext context, CellSnapshot cell) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: paper,
+    barrierColor: const Color(0x70201a19),
+    builder: (context) {
+      final large = MediaQuery.textScalerOf(context).scale(14) > 19;
+      final pages = {
+        'Properties': _Properties(cell, large: large),
+        if (cell.details.isNotEmpty) 'Details': _Groups(cell.details),
+        if (cell.heat.isNotEmpty) 'Heat': _Groups(cell.heat),
+      };
+      return SafeArea(
+        top: false,
+        child: DefaultTabController(
+          length: pages.length,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight:
+                  MediaQuery.sizeOf(context).height * (large ? .82 : .46),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _SheetHeader(title: cell.name, step: cell.step),
+                if (pages.length == 1)
+                  Flexible(child: pages.values.single)
+                else ...[
+                  TabBar(
+                    isScrollable: large,
+                    tabAlignment: large
+                        ? TabAlignment.start
+                        : TabAlignment.fill,
+                    labelPadding: EdgeInsets.symmetric(
+                      horizontal: large ? 12 : 4,
+                    ),
+                    indicatorColor: teal,
+                    dividerColor: const Color(0xffdfcdb6),
+                    labelColor: teal,
+                    unselectedLabelColor: _ink,
+                    labelStyle: GameText.label,
+                    tabs: [for (final label in pages.keys) Tab(text: label)],
+                  ),
+                  Expanded(child: TabBarView(children: pages.values.toList())),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _Properties extends StatelessWidget {
+  const _Properties(this.cell, {required this.large});
+  final CellSnapshot cell;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final state in cell.states) _Trait(state)],
+        ),
+        if (large)
+          _Section(title: 'Overview', rows: cell.metrics)
+        else ...[
+          const SizedBox(height: 18),
+          _Metrics(cell.metrics),
+        ],
+      ],
+    ),
+  );
+}
+
+class _Groups extends StatelessWidget {
+  const _Groups(this.groups);
+  final Map<String, Readings> groups;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+    child: Column(
+      children: [
+        for (final group in groups.entries)
+          Container(
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+            decoration: BoxDecoration(
+              color: const Color(0xfffff9ef),
+              border: Border.all(color: const Color(0xffe5d2b7)),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: _Section(title: group.key, rows: group.value),
+          ),
+      ],
+    ),
+  );
+}
+
+class _Trait extends StatelessWidget {
+  const _Trait(this.label);
+  final String label;
+
+  static final signs = {
+    for (final property in [...Property.heatTargets, Property.heavy])
+      property.label: property,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = switch (label) {
+      'Flammable' ||
+      'Burning' ||
+      'Hot' ||
+      'Conductive' => const Color(0xff9c4118),
+      'Meltable' ||
+      'Partly frozen' ||
+      'Freezing' ||
+      'Wet' ||
+      'Liquid' ||
+      'Retains liquid' ||
+      'Saturated' ||
+      'Spillable' ||
+      'Flowing' ||
+      'Capillary' ||
+      'Porous' ||
+      'Absorbent' ||
+      'Rising' => teal,
+      _ => _ink,
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: ink.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (signs[label] case final property?) ...[
+            Mark(Spell.ahead, layer: 1, slot: property, size: 20, ink: ink),
+            const SizedBox(width: 5),
+          ],
+          Flexible(
+            child: Text(label, style: GameText.caption.copyWith(color: ink)),
+          ),
+        ],
+      ),
+    );
+  }
+}

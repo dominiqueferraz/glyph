@@ -94,16 +94,16 @@ void main() {
     expect(run.hasProperty(moss, Property.loose), isTrue);
     expect(run.hasProperty(moss, Property.heavy), isTrue);
     expect(inspectItem(run, moss).state, contains('Flammable · Porous'));
-    expect(inspectItem(run, moss).metrics['Pores'], '0%');
+    expect(inspectItem(run, moss).metrics['Pores filled'], '0%');
     beat(run);
     final wet = inspectItem(run, moss);
     expect(wet.state, contains('Flammable · Porous · Wet'));
-    expect(wet.details!()['Water']!['Pool uptake per beat'], '1/16 cell');
-    expect(wet.details!()['Water']!['Fibre flow per beat'], 'None');
+    expect(wet.details!()['Water']!['Absorbed per beat'], '1/16 cell');
+    expect(wet.details!()['Water']!['Through fibres per beat'], 'None');
     final other = Attempt(Level.overTheCrest);
     final wick = other.bodies.firstWhere((b) => b.capillary);
     expect(
-      inspectItem(other, wick).details!()['Water']!['Fibre flow per beat'],
+      inspectItem(other, wick).details!()['Water']!['Through fibres per beat'],
       '1/32 cell',
     );
     expect(other.hasProperty(wick, Property.flammable), isFalse);
@@ -205,7 +205,7 @@ void main() {
     expect(pane.solid, isTrue);
     expect(inspectItem(run, air).state, startsWith('Wet'));
     expect(
-      inspectItem(run, run).details!()['Heat since start'],
+      inspectItem(run, run).heat!()['Heat spent since start'],
       contains('Evaporation'),
     );
     while (run.outcome == null) {

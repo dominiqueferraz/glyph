@@ -157,6 +157,16 @@ class _RoomState extends State<Room>
     setState(() => selected = widget.settings.debug ? selected ?? a : null);
   }
 
+  void inspect(CellSnapshot cell) {
+    if (editing != null ||
+        ending.isAnimating ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    pause();
+    showCellProperties(context, cell);
+  }
+
   void select(Object item) {
     pause();
     setState(() => selected = item);
@@ -1072,6 +1082,7 @@ class _RoomState extends State<Room>
                                   showLines: widget.settings.showLines,
                                   selected: inspected,
                                   onSelect: select,
+                                  onInspect: inspect,
                                   frame: finishing
                                       ? finalBeat * HeatEngine.beat
                                       : frame,

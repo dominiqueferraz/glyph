@@ -56,18 +56,18 @@ void main() {
     }
 
     for (final (name, detail) in [
-      ('Left lava', 'Heat left 30'),
-      ('Right lava', 'Heat left 30'),
-      ('Right water', 'Heat in 2/15'),
-      ('Left water', 'Heat in 12/23'),
-      ('Middle water', 'Heat in 10/21'),
+      ('Left lava', 'Heat now 30'),
+      ('Right lava', 'Heat now 30'),
+      ('Right water', 'Heat now 2'),
+      ('Left water', 'Heat now 4'),
+      ('Middle water', 'Heat now 4'),
     ]) {
       await tester.tap(find.bySemanticsLabel(name));
       await tester.pumpAndSettle();
       expect(find.text(name), findsOneWidget);
       expect(find.bySemanticsLabel(detail), findsOneWidget);
       if (name.endsWith('water')) {
-        expect(find.bySemanticsLabel('Pool 71%'), findsOneWidget);
+        expect(find.bySemanticsLabel('Water depth 70%'), findsOneWidget);
       }
     }
     await capture('inspection');
