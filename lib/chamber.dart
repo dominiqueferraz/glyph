@@ -189,15 +189,22 @@ class _ChamberState extends State<Chamber> {
   // The chamber owns the gesture. The touched widget can move, melt or
   // disappear entirely before the long press wins against a debug tap.
   CellSnapshot? pending;
-  late final hold = LongPressGestureRecognizer(debugOwner: this)
-    ..onLongPressCancel = () {
-      pending = null;
-    }
-    ..onLongPress = () {
-      final cell = pending;
-      pending = null;
-      if (cell != null) widget.onInspect?.call(cell);
-    };
+  late LongPressGestureRecognizer hold = newHold();
+
+  LongPressGestureRecognizer newHold() =>
+      LongPressGestureRecognizer(debugOwner: this)
+        ..onLongPressCancel = () {
+          pending = null;
+        }
+        ..onLongPress = () {
+          final cell = pending;
+          pending = null;
+          // The modal sheet can intercept the release of this pointer.
+          // Finish tracking now so the next cell can be inspected immediately.
+          hold.dispose();
+          hold = newHold();
+          if (cell != null) widget.onInspect?.call(cell);
+        };
 
   void touch(PointerDownEvent event, Object? item) {
     if (item == null || widget.onInspect == null || widget.editing) return;
@@ -553,6 +560,8 @@ class _ChamberState extends State<Chamber> {
                       )
                     : water,
               ),
+            if (pool.soluteUnits > 0)
+              CustomPaint(painter: BrineRim(water.depth, pool.saturation)),
             if (pool.thaw case final thaw?
                 when !pool.sea &&
                     animateMaterials &&
@@ -857,7 +866,7 @@ class _ChamberState extends State<Chamber> {
                       cave,
                       view,
                       iceDepths(),
-                      surroundedByIce: !a.level.tide,
+                      surroundedByIce: !a.level.rocky,
                       loose: [
                         for (final b in a.bodies)
                           if (b.detached && b.solid && b.meltsToWater)
@@ -970,7 +979,7 @@ class _ChamberState extends State<Chamber> {
                   ),
                 ),
               ),
-            if (!a.frost || a.level.tide)
+            if (!a.frost || a.level.rocky)
               IgnorePointer(
                 child: RepaintBoundary(
                   child: Grain(

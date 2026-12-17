@@ -287,7 +287,7 @@ extension ConnectedMatter on HeatEngine {
     }
   }
 
-  /// Only sensible heat follows liquid. Ice and latent heat stay put.
+  /// Sensible heat and dissolved material follow the liquid. Ice stays put.
   /// Each cell that loses water gives up the same share of its heat, and
   /// the cells that gain water receive it in proportion to their inflow.
   ({bool opened, bool reroute}) _carryHeat(
@@ -296,7 +296,7 @@ extension ConnectedMatter on HeatEngine {
     Map<Body, int> after,
     void Function(Body) commit,
   ) {
-    var transported = 0, moved = 0;
+    var transported = 0, moved = 0, salt = 0;
     for (final b in bed) {
       final out = before[b]! - after[b]!;
       if (out <= 0) continue;
@@ -304,6 +304,9 @@ extension ConnectedMatter on HeatEngine {
       b.received -= h;
       b.conducted -= h;
       transported += h;
+      if (b.soluteUnits > 0) {
+        salt += b._withdraw((b.volumeFor(out) * Body.waterLatent).round());
+      }
       moved += out;
     }
     bed.forEach(commit);
@@ -323,6 +326,11 @@ extension ConnectedMatter on HeatEngine {
     for (final b in bed) {
       final incoming = after[b]! - before[b]!;
       if (incoming > 0 && moved > 0) {
+        if (salt > 0) {
+          final share = salt * incoming ~/ moved;
+          b.soluteUnits += share;
+          salt -= share;
+        }
         transported -= warm(b, transported * incoming ~/ moved);
         moved -= incoming;
       }
@@ -333,7 +341,7 @@ extension ConnectedMatter on HeatEngine {
       if (transported == 0) break;
       transported -= warm(b, transported);
     }
-    assert(transported == 0);
+    assert(transported == 0 && salt == 0);
     return (opened: opened, reroute: reroute);
   }
 }

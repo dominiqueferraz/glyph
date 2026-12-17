@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Next — Playing on a phone](05-mobile.md)
 
-**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md) and [The Tide Caves](04h-tide-caves.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
+**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md), [The Tide Caves](04h-tide-caves.md) and [The Saltworks](04i-saltworks.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
 
 ## How to read the rooms
 
@@ -24,6 +24,7 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | [The Kilns](04d-kilns.md) | 39–50 First Draw through Rekindling | How does one cast change what the next cast finds? |
 | [The Frozen Coast](04f-frozen-coast.md) | 51–60 First Rime through Breakwater | How much water should remain liquid? |
 | [The Tide Caves](04h-tide-caves.md) | 61–70 Buoyancy through Undertow | When does a wet sponge change the route? |
+| [The Saltworks](04i-saltworks.md) | 71–80 The Salt Line through Mother Liquor | How much can each well freeze or dissolve? |
 | 2 | 05 Last Spark | Can order alone decide survival? |
 | 3 | 06 The Returning Pool, 07 Rain Shadow | Can someone read a temporary opening and its cost? |
 | 4 | 08 The Siphon revisited | Can a single program handle separated problems? |

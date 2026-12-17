@@ -19,7 +19,7 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
 
 // Include the heat of fusion and the moisture that left the fibres, even
 // when their original square now contains a different material.
-(double, double) totals(Attempt a) {
+(double, double) totals(HeatEngine a) {
   var energy =
       a.heat -
       a.recoveredHeat +

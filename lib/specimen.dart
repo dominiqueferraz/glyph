@@ -8,6 +8,8 @@ const materialColors = {
   'A': Color(0xff568256),
   'N': Color(0xff636273),
   'T': Color(0xff543346),
+  'm': Color(0xffffb398),
+  'E': Color(0xffffb398),
   'Q': Color(0xff978675),
   'K': Color(0xffad542d),
   'Y': Color(0xffbd6739),
@@ -75,6 +77,8 @@ class Specimen extends CustomPainter {
               'y' => .14,
               _ => 1,
             }
+          : body.soluble
+          ? body.binderUnits / body.initialBinderUnits
           : body.divisible
           ? amount ?? body.bulk
           : body.swelling > 0
@@ -151,7 +155,48 @@ class Specimen extends CustomPainter {
     }
 
     final rng = WallDice(37);
-    if (tile == 'U' || tile == 'u') {
+    if (tile == 'm' || tile == 'E') {
+      // The centre erodes first. Keep the two fitted ends visible until
+      // the last bridge of crystals breaks.
+      final waist = 6 + 40 * fill;
+      final seam = Path()
+        ..moveTo(2, 6)
+        ..lineTo(24, 3)
+        ..lineTo(37, 50 - waist)
+        ..lineTo(53, 54 - waist)
+        ..lineTo(72, 50 - waist)
+        ..lineTo(79, 4)
+        ..lineTo(98, 6)
+        ..lineTo(98, 94)
+        ..lineTo(79, 98)
+        ..lineTo(66, 50 + waist)
+        ..lineTo(44, 47 + waist)
+        ..lineTo(31, 50 + waist)
+        ..lineTo(22, 97)
+        ..lineTo(2, 94)
+        ..close();
+      shape(seam);
+      c.save();
+      c.clipPath(seam);
+      for (var row = 0; row < 3; row++) {
+        for (var col = 0; col < 4; col++) {
+          final x = col * 29.0 + (row.isOdd ? 4 : 17), y = row * 33.0 + 16;
+          _saltCrystal(c, x, y, 18 + rng.range(-3, 3));
+        }
+      }
+      if (tile == 'm') {
+        for (final x in [17.0, 50.0, 83.0]) {
+          dot(x, 50, 8, dark);
+          if (moisture > 0) {
+            dot(x, 50, 6 * math.sqrt(moisture), const Color(0xff40ecff));
+          }
+        }
+      } else {
+        line(8, 50, 92, 50, dark, 4);
+        line(8, 48, 92, 48, paper, 2);
+      }
+      c.restore();
+    } else if (tile == 'U' || tile == 'u') {
       final sponge = Path()
         ..addRRect(
           RRect.fromRectAndRadius(
@@ -553,6 +598,79 @@ class Specimen extends CustomPainter {
       moisture != old.moisture;
 }
 
+// A pale top and two differently lit faces keep each grain legible
+// at chamber scale. The same shape marks mortar and dissolved salt.
+void _saltCrystal(Canvas canvas, double x, double y, double radius) {
+  final p = Paint();
+  final top = Offset(x, y - radius),
+      left = Offset(x - radius, y - radius * .35),
+      right = Offset(x + radius, y - radius * .35);
+  final middle = Offset(x, y + radius * .15), foot = Offset(x, y + radius);
+  void face(Color color, List<Offset> points) {
+    canvas.drawPath(Path()..addPolygon(points, true), p..color = color);
+  }
+
+  face(const Color(0xffb15f62), [
+    right,
+    middle,
+    foot,
+    Offset(x + radius, y + radius * .5),
+  ]);
+  face(const Color(0xffffb699), [
+    left,
+    middle,
+    foot,
+    Offset(x - radius, y + radius * .5),
+  ]);
+  face(const Color(0xfffff1d9), [top, left, middle, right]);
+}
+
+class BrineRim extends CustomPainter {
+  const BrineRim(this.depth, this.saturation);
+  final double depth, saturation;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+    canvas.clipRect(const Rect.fromLTWH(0, 0, 100, 100));
+    final y = (1 - depth) * 100;
+    if (depth > 0) {
+      canvas.drawRect(
+        Rect.fromLTRB(0, y, 100, 100),
+        Paint()
+          ..shader = ui.Gradient.linear(Offset(0, y), const Offset(0, 100), [
+            const Color(0xfff597b1).withValues(alpha: .28 + saturation * .45),
+            const Color(0xff783982).withValues(alpha: .6 * saturation),
+          ]),
+      );
+    }
+    final rim = y.clamp(7.0, 93.0);
+    if (saturation >= 1 || depth == 0) {
+      canvas.drawLine(
+        Offset(0, rim),
+        Offset(100, rim),
+        Paint()
+          ..strokeWidth = 7
+          ..color = paper,
+      );
+    }
+    final count = depth == 0 ? 5 : 1 + (saturation * 4).floor();
+    for (var i = 0; i < count; i++) {
+      _saltCrystal(
+        canvas,
+        const [12.0, 88.0, 50.0, 31.0, 69.0][i],
+        rim + (i.isEven ? 2 : -2),
+        6 + 5 * saturation,
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(BrineRim old) =>
+      old.depth != depth || old.saturation != saturation;
+}
+
 class CargoBead extends StatelessWidget {
   const CargoBead(this.load, {super.key});
   final Load load;
@@ -568,7 +686,11 @@ class CargoBead extends StatelessWidget {
           colors: [
             paper,
             load.property == Property.liquid
-                ? const Color(0xff238ca3)
+                ? Color.lerp(
+                    const Color(0xff238ca3),
+                    const Color(0xffee866e),
+                    load.saturation,
+                  )!
                 : materialColors['S']!,
           ],
         ),

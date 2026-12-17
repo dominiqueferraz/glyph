@@ -53,6 +53,7 @@ extension Humidity on HeatEngine {
   // existing water, never a second store or a flag that can go stale.
   double moistureOf(Object item) => switch (item) {
     AirCell cell => wetAir[cell] ?? 0,
+    Load(property: Property.liquid, :final volume) => volume,
     Body b =>
       b.boundWater +
           b.liquidDepth +

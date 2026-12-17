@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign proposal · 70 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–70 are playable. Later rooms, powers and environmental effects are proposals.
+**Campaign proposal · 80 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–80 are playable. Later rooms, powers and environmental effects are proposals.
 
 ## One player, five questions
 
@@ -38,7 +38,7 @@ Frost starts at zero. The snowflake shows two four-heat segments. Frost receives
 |---|---|---|
 | 51–60 | The Frozen Coast | Beneath the Ice, split a freeze between two wells. In the Frozen Wreck, breach the hull or cross the hold. On the Volcanic Shelf, follow a warm channel or cut through ice. |
 | 61–70 | [The Tide Caves](04h-tide-caves.md) | A sponge becomes Heavy while it still floats. Cross above it on a second pass, reuse water from a folded rush or choose among three exits in Undertow. |
-| 71–80 | The Saltworks | Separate fresh meltwater from brine. Freeze the fresh channel while the saltier one stays open. Try salt mortar only if choosing which water reaches a seam changes the route. |
+| 71–80 | [The Saltworks](04i-saltworks.md) | Choose which well to freeze and which to pour. Return to a saturated well, wash out a salt joint with meltwater and reach three exits in Mother Liquor. |
 | 81–90 | The Hanging Glacier | Intercept a drip at a high ledge or let it collect below. A little ice in the right place can break a chain of falls. Test loose ice independently of fitted ice. |
 | 91–100 | The Thermal Divide | **Glacier × Kilns.** A resin fire supplies a steady thaw. Cool one support by passing heat into a second. In 100 the crossing must hold on the outward trip and give way on the return. |
 

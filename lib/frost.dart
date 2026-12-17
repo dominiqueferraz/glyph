@@ -76,7 +76,7 @@ extension _Frost on HeatEngine {
       }
     }
     final clear = ((cell.bottom - roof) * Body.fusion).floor() - cell._iceHeat;
-    return cell.heat + math.max(0, math.min(cell.liquidUnits ~/ 2, clear));
+    return cell.heat + math.max(0, math.min(cell.freezableUnits ~/ 2, clear));
   }
 
   // Ice occupies part of the same bed. Freezing changes neither total
@@ -123,6 +123,7 @@ extension _Frost on HeatEngine {
         if (cell == other) continue;
         final space = other.missing + other.vaporised - other.returned;
         final moved = math.min(excess, math.max(0, space));
+        other.soluteUnits += cell._withdraw(moved, available: excess);
         other.missing -= moved;
         excess -= moved;
       }

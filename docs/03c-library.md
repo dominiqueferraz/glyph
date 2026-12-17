@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04a-thaw-study.md)
 
-**Material library · 16 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. [The Tide Caves](04h-tide-caves.md) adds the sponge. The [five-form proposal](04g-campaign.md) revisits six more in [three material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining twenty-nine are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
+**Material library · 16 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. [The Tide Caves](04h-tide-caves.md) adds the sponge. [The Saltworks](04i-saltworks.md) adds salt mortar and brine. The [five-form proposal](04g-campaign.md) revisits four more in [two material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining twenty-nine are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
 
 ## Which properties matter?
 
@@ -10,6 +10,7 @@ Heat glyphs match Flammable, Meltable, Liquid and Hot. Push and Pull can filter 
 
 | Property to vary | Read it in the room | What to compare |
 |---|---|---|
+| Solubility and saturation | Mortar narrows as its binder dissolves. Crystals mark the concentration of the water. | Can this scoop dissolve the joint? How much of the same water can still freeze? |
 | Heat capacity and stored heat | Depth of glow inside the same silhouette | How much of the second gate can this body pay for? |
 | Conductivity and contact area | A visible seam with heat travelling along it | Can the pulse stay in the first gate until it opens? |
 | Softening, fusion and latent cost | Sag, clear rim or retreating frost | When will a support stop bearing weight? What remains? |

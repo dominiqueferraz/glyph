@@ -2067,6 +2067,10 @@ void main() {
                   Level.buoyancy,
                   Level.ballast,
                   Level.competingSupply,
+                  Level.saltLine,
+                  Level.firstWash,
+                  Level.whiteMortar,
+                  Level.brineLock,
                 }.contains(level)
             ? findsOneWidget
             : findsNothing,

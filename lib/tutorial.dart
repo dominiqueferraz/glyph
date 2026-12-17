@@ -60,6 +60,23 @@ extension Lesson on Level {
   };
 
   Prompt? get materialLesson => switch (this) {
+    Level.saltLine => (
+      title: 'Brine',
+      detail:
+          'Both wells are Liquid. Salt crystals mean less water can freeze.',
+    ),
+    Level.firstWash => (
+      title: 'Salt mortar',
+      detail: 'Drop water on the crystals. Fresher water dissolves more.',
+    ),
+    Level.whiteMortar => (
+      title: 'Saturation',
+      detail: 'Five crystals mean saturated brine. Fresh water dissolves more.',
+    ),
+    Level.brineLock => (
+      title: 'Meltwater',
+      detail: 'Water can dissolve a salt joint from the side.',
+    ),
     Level.buoyancy => (
       title: 'Sponge',
       detail: 'Freeze the feed to keep it light. A full sponge sinks.',

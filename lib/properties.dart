@@ -27,8 +27,12 @@ extension MaterialProperties on HeatEngine {
     Property.porous => item is Body && item.porous,
     Property.absorbent => item is Body && item.absorbent,
     Property.capillary => item is Body && item.capillary,
+    Property.soluble => item is Body && item.soluble,
+    Property.solutionSaturated => item is Solution && item.solutionSaturated,
     Property.saturated => item is Body && item.saturated,
     Property.conductive => item is ThermalCell && item.conductive,
+    Property.liquid when item is Load =>
+      item.property == Property.liquid && item.volume > 0,
     Property.wet => moistureOf(item) > 0,
     Property.hot => switch (item) {
       ThermalCell cell => cell.inPlace && cell.heat > 0,

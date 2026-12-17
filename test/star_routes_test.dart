@@ -12,9 +12,13 @@ class _Escape {
     final visited = <(int, int)>{};
     while (run.outcome == null && run.step < 40 * HeatEngine.hz) {
       run.advance();
-      if (level == Level.ballast) {
+      if (level == Level.ballast || level == Level.saltWheel) {
         visited.add((run.x.floor(), run.y.floor()));
-        circled = visited.containsAll([(3, 1), (2, 1), (2, 2), (3, 2)]);
+        if (level == Level.ballast) {
+          circled = visited.containsAll([(3, 1), (2, 1), (2, 2), (3, 2)]);
+        } else if (run.x.floor() == 3 && run.y.floor() == 2) {
+          circled |= visited.containsAll([(3, 1), (4, 1), (4, 2)]);
+        }
       }
       if (cork != null &&
           (cork.column != cork.initialColumn || cork.row != cork.initialRow)) {
@@ -647,6 +651,76 @@ void main() {
     (e) => e.exit == down,
     (e) => e.exit == right,
   );
+  pair(
+    Level.saltLine,
+    'Kl M',
+    'Kl M Cx',
+    (e) => e.at(4, 1).liquidDepth == 1,
+    (e) => e.run.cargo?.mass == .5,
+  );
+  pair(
+    Level.shallows,
+    'Kr M',
+    'Kr M 2',
+    (e) => e.slots <= 2,
+    (e) => e.at(1, 2).iceDepth >= .5,
+  );
+  pair(
+    Level.splitPan,
+    'Kz Ml',
+    'Kz Mr',
+    (e) => e.exit == left,
+    (e) => e.exit == right,
+  );
+  pair(
+    Level.firstWash,
+    'Cr D Kl M',
+    'Cl D Kr M',
+    (e) => e.at(2, 1).liquidDepth > 0,
+    (e) => e.at(4, 1).frozenBed,
+  );
+  pair(
+    Level.saltWheel,
+    'Kx M PHx Kx',
+    'Kx M PHq',
+    (e) => e.circled,
+    (e) => e.heat >= 2,
+  );
+  pair(
+    Level.whiteMortar,
+    'Cl Cr D Cl',
+    'Cl Cr D Kr',
+    (e) => e.run.cargo != null,
+    (e) => e.heat >= 2,
+  );
+  pair(
+    Level.brineLock,
+    'Kl M',
+    'THM Kx M',
+    (e) => e.at(3, 1).frozenBed,
+    (e) => e.at(3, 1).liquidDepth > 0,
+  );
+  pair(
+    Level.saltMarsh,
+    'Kl Cr D M',
+    'Kl Cr D M Cz D',
+    (e) => e.at(2, 6).boundWater > 0,
+    (e) => e.at(2, 6).boundWater == 0 && e.at(6, 1).boundWater == 0,
+  );
+  pair(
+    Level.doubleWash,
+    'Cl Cl D Kr M',
+    'Cl Cr D Kr M',
+    (e) => e.at(6, 5).liquidDepth > 0,
+    (e) => e.at(4, 1).frozenBed && e.at(6, 5).frozenBed,
+  );
+  pair(
+    Level.motherLiquor,
+    'Cr Cr D Kr M',
+    'Cr D Kl M',
+    (e) => e.exit == left,
+    (e) => e.exit == right,
+  );
   test('the middle pane needs both a water transfer and a completed melt', () {
     for (final code in ['Tx M B', 'Tx TWM M Bx']) {
       final e = _Escape(Level.threeChimneys, code);
@@ -670,6 +744,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 215);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 246);
   });
 }

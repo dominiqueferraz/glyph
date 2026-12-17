@@ -174,3 +174,9 @@ See the [Frozen Coast replays](04f-frozen-coast.md#playtest-key) after trying th
 - **68–70.** Find a way past the beam with no fire. Can you fold two rushes using water from the first? In Undertow, can repeating one mark change the exit? Watch when Pip returns to the left pocket.
 
 See the [Tide Caves playtest key](04h-tide-caves.md#playtest-key) after trying the rooms.
+
+## The Saltworks
+
+- **71–74.** Try the same Take on both wells. Which one leaves a way through? Can each well serve as the solvent in First Wash?
+- **75–77.** Watch the heated well on each visit. When does it reach saturation? Where does the water go after the first joint dissolves? Try opening a joint without Drop.
+- **78–80.** Keep one sponge wet, then empty both. Find a use for the second pair of wells in Double Wash. Which two reaches close the side routes in Mother Liquor?

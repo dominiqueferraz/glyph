@@ -184,11 +184,12 @@ Read each line from left to right and repeat it. The direction before each progr
 
 ## Material studies for later forms
 
+[The Saltworks](04i-saltworks.md) brought G5 brine and C6 salt mortar into the playable campaign. Try the heated well in 75, then compare a falling scoop in 76 with meltwater against dense mortar in 77.
+
 The [five-form campaign](04g-campaign.md) moves these earlier chapter ideas to places where a new power can change the outcome. Keep the following comparisons as design studies. Each would need approval and simulation before joining the playable book.
 
 | Proposed setting | First comparison | Combined challenge |
 |---|---|---|
-| The Saltworks · Frost | Compare removing fresh water from beneath cork with concentrating G5 brine by evaporation near a hot seam. Deposits could leave the cork too high. | C6 salt mortar holds a prop. Move Wait across Drop so fresh meltwater reaches the seam before concentrated brine, then try diverting the water to a different support. |
 | The High Vents · Gale | Push off a Heavy wall and rebound from H5 springy rind. Delay a braking Pull by one, two or three beats, then repeat under load. | H6 rough tufa brakes a slide and retains water. Compare the same approach on basalt. Time a glass release, rebound and brake to deliver water to a wick. |
 | Fault Lines · Lodestone | Drips from pumice dilute C2 silt paste beneath a granite stack. Compare melting the ice before and after a flax suspension burns through. | A4 felt compresses under wet weight. A small Drop lowers a stone. A second scoop spills onto the silt beneath the landing. Try a wall Pull to clear the fall, then repeat with iron in the field. |
 

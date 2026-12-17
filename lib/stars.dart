@@ -24,7 +24,8 @@ extension StarBook on Level {
     Level.fork ||
     Level.pendulum ||
     Level.rekindling ||
-    Level.undertow => 4,
+    Level.undertow ||
+    Level.motherLiquor => 4,
     _ => 3,
   };
 
@@ -34,6 +35,7 @@ extension StarBook on Level {
     Level.drawbridge => (2, 2, 'Cork starting cell'),
     Level.counterweight => (3, 10, 'Sand pit'),
     Level.conservatory => (5, 3, 'Above the rush'),
+    Level.shallows => (1, 2, 'Ice beside the exit'),
     _ => null,
   };
 
@@ -116,7 +118,7 @@ class _StarEvents {
   bool circuit = false;
 
   void observe(Attempt a) {
-    if (a.level == Level.ballast && !circuit) {
+    if ((a.level == Level.ballast || a.level == Level.saltWheel) && !circuit) {
       final cell = (a.x.floor(), a.y.floor());
       if (_trail.isNotEmpty && _trail.last != cell) {
         final (x, y) = _trail.last;
@@ -614,6 +616,43 @@ extension StarScoring on Attempt {
               .every((b) => _near(b.boundWater, 0)),
         );
         bonus('Empty the upper rush', _near(at(3, 2).boundWater, 0));
+      case Level.saltLine:
+        bonus('Keep the brine well full', at(4, 1).liquidDepth == 1);
+        bonus('Carry a full load out', cargo?.mass == .5);
+      case Level.shallows:
+        compact(2);
+        bonus('Refreeze half the marked square', at(1, 2).iceDepth >= .5);
+      case Level.splitPan:
+        bonus('Take the left exit', exit == Mouth.left);
+        bonus('Take the right exit', exit == Mouth.right);
+      case Level.firstWash:
+        bonus('Keep liquid in the left well', at(2, 1).liquidDepth > 0);
+        bonus('Freeze the right well solid', at(4, 1).frozenBed);
+      case Level.saltWheel:
+        bonus('Circle four squares', _events.circuit);
+        keep(2);
+      case Level.whiteMortar:
+        bonus('Carry water out', cargo != null);
+        keep(2);
+      case Level.brineLock:
+        bonus('Freeze the upper well solid', at(3, 1).frozenBed);
+        bonus('Leave liquid in the upper well', at(3, 1).liquidDepth > 0);
+      case Level.saltMarsh:
+        bonus('Leave the lower sponge wet', at(2, 6).boundWater > 0);
+        bonus(
+          'Drain both sponges',
+          at(2, 6).boundWater == 0 && at(6, 1).boundWater == 0,
+        );
+      case Level.doubleWash:
+        bonus('Keep liquid in the lower right well', at(6, 5).liquidDepth > 0);
+        bonus(
+          'Freeze both right wells solid',
+          at(4, 1).frozenBed && at(6, 5).frozenBed,
+        );
+      case Level.motherLiquor:
+        bonus('Take the left exit', exit == Mouth.left);
+        bonus('Take the right exit', exit == Mouth.right);
+        bonus('Take the lower exit', exit == Mouth.bottom);
       case Level.undertow:
         bonus('Take the lower exit', exit == Mouth.bottom);
         bonus('Take the right exit', exit == Mouth.right);

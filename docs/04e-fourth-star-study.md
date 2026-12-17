@@ -1,6 +1,6 @@
 # 04E · Fourth stars
 
-Six rooms join rooms 49, 50 and 70 in offering a fourth star. It can light up on the first escape, even if the second and third stars stay hollow. Each counts towards the [215 stars](04c-stars.md). Earlier saves keep all earned stars. Only a qualifying escape earns the new one.
+Six rooms join rooms 49, 50, 70 and 80 in offering a fourth star. It can light up on the first escape, even if the second and third stars stay hollow. Each counts towards the [246 stars](04c-stars.md). Earlier saves keep all earned stars. Only a qualifying escape earns the new one.
 
 ## The six goals
 

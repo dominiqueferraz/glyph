@@ -2,13 +2,13 @@ import 'dart:math' as math;
 
 // Tiles with a fitted rock socket. Use the same list to draw the tabs
 // and to trace supporting joints. A wick is laid on a surface, never pinned.
-const socketTiles = 'GBIiHFKTAQYyO↑←→↓';
+const socketTiles = 'GBIiHFKTAmEQYyO↑←→↓';
 
 /// Exposed vertical faces of a reservoir, keyed by the seam between
 /// (x - 1, y) and (x, y). Share the layout between physics and artwork.
 Map<(int, int), double> containerWalls(List<String> grid) {
   final banks = <(int, int), double>{};
-  final pools = RegExp(r'L+|[WIs_]+');
+  final pools = RegExp(r'L+|[WIs_bhw]+');
   for (var y = grid.length - 1; y >= 0; y--) {
     final row = grid[y];
     for (final pool in pools.allMatches(row)) {
@@ -21,7 +21,7 @@ Map<(int, int), double> containerWalls(List<String> grid) {
         // already close the well. Air, rope and low moss cannot.
         if (outside < 0 ||
             outside == row.length ||
-            !'.PRMDCXAQNSYyJ<>v^'.contains(row[outside])) {
+            !'.PRMDCXAmQNSYyJ<>v^'.contains(row[outside])) {
           continue;
         }
         // Only build on a solid bed or the next section of wall below.
@@ -40,6 +40,7 @@ Map<(int, int), double> containerWalls(List<String> grid) {
           volume += switch (row[x]) {
             '_' => 0.0,
             's' => 1 / 3,
+            'h' || 'w' => .5,
             _ => 1.0,
           };
           if (i + 1 == right - left || row[x + direction] == 'I') {

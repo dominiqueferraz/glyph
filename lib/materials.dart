@@ -175,6 +175,7 @@ extension Materials on HeatEngine {
         if (b.capillary) b: b.boundWater,
     };
     final pending = <Body, double>{};
+    final incomingSalt = <Body, int>{};
     for (final (a, b) in _contacts) {
       if (a is! Body || b is! Body || !a.porous || !b.porous) {
         continue;
@@ -196,12 +197,20 @@ extension Materials on HeatEngine {
       if (amount <= 0) continue;
       final intake = (pending[to] ?? 0) + amount;
       if (_wouldSwellIntoPip(to, intake)) continue;
+      if (from.soluteUnits > 0) {
+        final salt = from._withdraw(
+          (amount * Body.waterLatent).round(),
+          available: (available[from]! * Body.waterLatent).round(),
+        );
+        incomingSalt[to] = (incomingSalt[to] ?? 0) + salt;
+      }
       available[from] = available[from]! - amount;
       pending[to] = intake;
     }
     var reroute = false;
     for (final b in {...available.keys, ...pending.keys}) {
       final before = b.passable;
+      b.soluteUnits += incomingSalt[b] ?? 0;
       b.boundWater = (available[b] ?? b.boundWater) + (pending[b] ?? 0);
       reroute |= before != b.passable;
     }
@@ -227,6 +236,7 @@ extension Materials on HeatEngine {
       // as a scoop does. Retained water then shares the host's warmth.
       final heat = math.max(0, pool.heat) * draw ~/ pool.liquidUnits;
       pool.received -= heat;
+      host.soluteUnits += pool._withdraw((intake * Body.waterLatent).round());
       _soak(host, intake, heat);
       pool.missing += draw;
       _levelPool(pool);

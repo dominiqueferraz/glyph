@@ -63,6 +63,8 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 | Porous | Any solid with pore space, including flammable moss | Capacity is positive. A wet film alone adds no pores. |
 | Wet | Moist air, surface films, free and retained water | The current moisture is positive. |
 | Saturated | Porous solids | Retained water fills the pores. Removing water clears this state immediately. |
+| Soluble | Solids with soluble binder | Some binder remains. Water can remove it on contact, at the material’s solubility rate. |
+| Solution saturated | Water in pools, pores, cargo or drops | The dissolved material has used up all the liquid’s capacity. Even half-full pores can hold a saturated solution. |
 | Absorbent | Porous material able to draw from pools | The material is in place and its absorption rate is positive. Full pores pause uptake. |
 | Capillary | Porous solids with connected fibres | A positive capillary rate lets retained water pass to adjacent pores. |
 | Conductive | Thermal cells in place | An ordinary shared edge uses the larger conductivity. Ordinary cells use 1, iron 2 and copper 4. Water touching ice follows the phase rule below. |
@@ -71,6 +73,10 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 | Retains liquid | Solid timber, panes, ice and fixed iron | A closed side can form the end of a pool. Rope and low porous moss leave an opening. Stone and the outer boundary also close a side. |
 | Spillable | Lava, water, liquid condensate and mobile molten glass | A reservoir needs a bed and both ends closed up to its surface. Mobile drops and runoff use their own motion checks. |
 | Supports deposits | Intact ice and glass, iron and the top of a lava column | Ash and drained glass land on the first supporting face, including stone. A deposit occupies the open cell immediately above it. |
+
+**Dissolving a solid.** In [The Saltworks](04i-saltworks.md), one measure of fresh water can dissolve one measure of binder. Each beat, multiply the solid’s solubility by the fraction of capacity still available. Each wet face and the water inside the pores can contribute. Drops on the same face share one uptake rate, weighted by their remaining capacity. Round down to a water quantum, with a minimum of one while capacity remains. Uptake stops when either the binder or the capacity runs out. Losing the last binder removes the support and releases its pore water.
+
+**Following the salt.** Touching pools mix in proportion to their water volumes each beat. Scooping, pouring, wicking and dripping carry the same share of dissolved material as water. Freezing and evaporation leave it behind. Any excess stays as residue until more water arrives. Only water beyond the amount required to hold the solute can freeze. Heat glyphs still see Liquid in both fresh and salty water.
 
 **From a pool to a solid.** Each beat, each shared edge draws at most the solid’s absorption rate, the available water and the remaining pore space. Current porous materials default to 1/16 measure per edge. Zero disables that draw. The drawn water takes its share of the pool’s sensible heat into the solid, as a scoop would. Retained water shares its host’s temperature, so passing it along a wick, picking it up or letting it seep out moves no heat. Dropped water can still fill open pores directly. A glyph picking up retained water frees space for the next beat.
 

@@ -843,7 +843,7 @@ class CavernPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (coast != null) {
       _tunnels(canvas, size);
-      if (coast == CoastSetting.tideCaves) {
+      if (coast == CoastSetting.tideCaves || coast == CoastSetting.saltworks) {
         canvas.save();
         view.transform(canvas);
         cave.paintRock(canvas, grain: grain);

@@ -21,6 +21,9 @@ String nameOf(Attempt run, Object item) => switch (item) {
     Appearance.flax => 'Flax thread ($column, $row)',
     Appearance.resin => 'Resin knot ($column, $row)',
     Appearance.wick => 'Lamp wick ($column, $row)',
+    Appearance.water when item.soluteUnits > 0 && item.inPlace =>
+      'Brine ($column, $row)',
+    Appearance.mortar => 'Salt mortar ($column, $row)',
     Appearance.water => 'Water ($column, $row)',
     Appearance.ice => 'Ice ($column, $row)',
     Appearance.rope => 'Rope ($column, $row)',
@@ -100,6 +103,8 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   const overview = [
     Property.wet,
     Property.saturated,
+    Property.soluble,
+    Property.solutionSaturated,
     Property.hot,
     Property.spillable,
   ];
@@ -297,7 +302,18 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       return Inspection.states(
         stateOf(body, state),
         {
-          if (body.property == Property.loose) ...{
+          if (body.soluble)
+            'Binder left': _volume(body.binderUnits / Body.waterLatent),
+          if (body.soluteUnits > 0 && body.waterUnits == 0)
+            'Dry residue': _volume(body.solute)
+          else if (body.soluteUnits > 0 ||
+              run.level.salt && water && body.inPlace)
+            'Solution saturation': _percent(body.saturation),
+          if (body.soluble)
+            'Dissolved': _percent(
+              1 - body.binderUnits / body.initialBinderUnits,
+            )
+          else if (body.property == Property.loose) ...{
             'Mass': body.mass.toStringAsFixed(2),
             'Volume': body.bulk.toStringAsFixed(2),
             'Heat now': current,
@@ -332,6 +348,15 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           },
         },
         details: () => {
+          if (body.soluble || body.soluteUnits > 0 || run.level.salt && water)
+            'Solution': {
+              if (body.soluble)
+                'Dissolves per beat in fresh water': _volume(body.solubility),
+              if (body.waterUnits > 0)
+                'Can dissolve': _volume(body.solventUnits / Body.waterLatent),
+              if (water)
+                'Freezable': _volume(body.volumeFor(body.freezableUnits)),
+            },
           if (water)
             'Connected water': {
               'Connected squares': '${body.basin.length}',

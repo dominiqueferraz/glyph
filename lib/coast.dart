@@ -14,6 +14,11 @@ extension CoastWater on CoastSetting {
       Color(0xff0b655e),
       Color(0xff073638),
     ],
+    CoastSetting.saltworks => const [
+      Color(0xff46cbcb),
+      Color(0xff146e92),
+      Color(0xff123353),
+    ],
     CoastSetting.tideCaves => const [
       Color(0xff28c3b6),
       Color(0xff117984),
@@ -37,6 +42,11 @@ extension CoastWater on CoastSetting {
       Color(0xff09353a),
       Color(0xff051e27),
     ],
+    CoastSetting.saltworks => const [
+      Color(0xff274c66),
+      Color(0xff1a2a46),
+      Color(0xff11152b),
+    ],
     CoastSetting.tideCaves => const [
       Color(0xff175560),
       Color(0xff11313f),
@@ -52,6 +62,7 @@ extension CoastWater on CoastSetting {
   Color get sunlight => switch (this) {
     CoastSetting.beneathTheIce => const Color(0xff82edff),
     CoastSetting.frozenWreck => const Color(0xffffe9a0),
+    CoastSetting.saltworks => const Color(0xffffbea0),
     CoastSetting.tideCaves => const Color(0xffffd389),
     CoastSetting.volcanicShelf => const Color(0xffada8ff),
   };

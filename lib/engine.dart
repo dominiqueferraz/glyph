@@ -14,6 +14,7 @@ part 'properties.dart';
 part 'smoke.dart';
 part 'suspension.dart';
 part 'stall.dart';
+part 'solution.dart';
 
 enum Property {
   flammable,
@@ -25,6 +26,8 @@ enum Property {
   porous,
   wet,
   saturated,
+  soluble,
+  solutionSaturated,
   absorbent,
   capillary,
   conductive,
@@ -82,7 +85,7 @@ const quanta = 1800;
 
 /// Physical state only. The same coefficients have the same effects for
 /// every placement, regardless of the catalogue entry used to draw it.
-class Body extends ThermalCell {
+class Body extends ThermalCell with Solution {
   Body(
     this.initialColumn,
     this.initialRow, {
@@ -92,6 +95,9 @@ class Body extends ThermalCell {
     this.width = 1,
     this.mass = 0,
     this.boundWater = 0,
+    double solute = 0,
+    this.solubility = 0,
+    double binder = 1,
     this.chemicalHeat = 0,
     this.batches = 0,
     this.residue = 0,
@@ -111,7 +117,14 @@ class Body extends ThermalCell {
     this.swelling = 0,
     this.capillaryRate = 0,
     this.seep = 0,
-  }) : assert(!free || mass > 0),
+  }) : assert(solute.isFinite && solute >= 0),
+       assert(solubility.isFinite && solubility >= 0),
+       assert(
+         solubility == 0 ||
+             binder.isFinite && (binder * waterLatent).round() > 0,
+       ),
+       initialBinderUnits = solubility > 0 ? (binder * waterLatent).round() : 0,
+       assert(!free || mass > 0),
        assert(poreCapacity >= 0 && poreCapacity.isFinite),
        assert(
          absorptionRate == null ||
@@ -134,7 +147,18 @@ class Body extends ThermalCell {
        assert(property != Property.flammable || batches > 0 && mass > 0),
        _ice = meltsToWater,
        heatLimit = heatLimit * quanta,
-       warmup = warmup * quanta;
+       warmup = warmup * quanta {
+    soluteUnits = (solute * waterLatent).round();
+  }
+
+  final double solubility;
+  final int initialBinderUnits;
+  late int binderUnits = initialBinderUnits;
+  bool get soluble => solid && binderUnits > 0;
+  @override
+  int get waterUnits => property == Property.liquid
+      ? (volumeFor(liquidUnits) * waterLatent).round()
+      : (boundWater * waterLatent).round();
 
   static const waterWarmup = 4, waterLimit = 20;
   static const waterLatent = (waterLimit - waterWarmup) * quanta;
@@ -176,6 +200,8 @@ class Body extends ThermalCell {
   // Two units of the water volume ledger correspond to one unit of fusion.
   int get liquidUnits =>
       property == Property.liquid ? latentCapacity - missing - 2 * _iceHeat : 0;
+  // A dissolved load can keep part of a liquid bed from forming ice.
+  int get freezableUnits => math.max(0, liquidUnits - soluteUnits);
   double get liquidDepth => property == Property.liquid
       ? _region
             ? volumeFor(liquidUnits)
@@ -621,6 +647,7 @@ class HeatEngine {
   bool _inertial = false;
   late final bool _dynamic =
       frost ||
+      _hasSolutions ||
       kinetic ||
       program.any((r) => r.action is PhysicalAction) ||
       bodies.any(
@@ -630,6 +657,9 @@ class HeatEngine {
             b.swelling > 0 ||
             b.capillaryRate > 0,
       );
+  late final bool _hasSolutions = bodies.any(
+    (b) => b.solubility > 0 || b.soluteUnits > 0,
+  );
   late final bool _hasFibres = bodies.any((b) => b.capillaryRate > 0);
   late final _changingFill = bodies
       .where((b) => b.divisible || b.poreCapacity > 0)
@@ -1075,6 +1105,8 @@ class HeatEngine {
           for (final load in held.loads) ('carried', load.state),
         for (final load in released) load.state,
         for (final b in bodies) (b.offset, b.drift, b.mass, b.bulk),
+        if (_hasSolutions)
+          for (final b in bodies) (b.soluteUnits, b.binderUnits),
         for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
         for (final source in sources)
           (source.remaining, source._drop, source._fallSpeed),
@@ -1228,6 +1260,7 @@ class HeatEngine {
       final before = remaining;
       _feedFibres();
       _absorbFromPools();
+      _dissolve();
       _drainPores();
       _conduct();
       _mixLava();

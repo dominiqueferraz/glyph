@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–70 have 215 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49, 50 and 70. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–80 have 246 stars.** Every room has an Escape star. From First Light onward there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49, 50, 70 and 80. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -102,8 +102,18 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 68 The Keel | Burn through the beam | Keep the beam intact |
 | 69 The Loom | Drain both sponges | Empty the upper rush |
 | 70 Undertow | Take the lower exit | Take the right exit |
+| 71 The Salt Line | Keep the brine well full | Carry a full load out |
+| 72 The Shallows | Use at most 2 glyphs | Refreeze half the marked square |
+| 73 Split Pan | Take the left exit | Take the right exit |
+| 74 First Wash | Keep liquid in the left well | Freeze the right well solid |
+| 75 The Salt Wheel | Circle four squares | Keep 2 heat |
+| 76 White Mortar | Carry water out | Keep 2 heat |
+| 77 Brine Lock | Freeze the upper well solid | Leave liquid in the upper well |
+| 78 Salt Marsh | Leave the lower sponge wet | Drain both sponges |
+| 79 Double Wash | Keep liquid in the lower right well | Freeze both right wells solid |
+| 80 Mother Liquor | Take the left exit | Take the right exit |
 
-**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. In 70, leave by the upper exit. Like the other stars, Mastery can be earned on any successful run.
+**Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. In 70, leave by the upper exit. In 80, leave by the lower exit. Like the other stars, Mastery can be earned on any successful run.
 
 | Room | ★ Variation |
 |---|---|
@@ -130,11 +140,11 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **152 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay **173 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
 
-The six variation routes and the upper exit in Undertow run first with no prior record. In these seven rooms the other solutions still earn their bonuses and miss the fourth star. In 62 rooms two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The two Flame finale rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+The six variation routes, the upper exit in Undertow and the lower exit in Mother Liquor run first with no prior record. In these eight rooms the other solutions still earn their bonuses and miss the fourth star. In 72 rooms two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The two Flame finale rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
 
-The [Frozen Coast playtest key](04f-frozen-coast.md#playtest-key) lists the twenty additional solutions for 51–60. In each row the first program earns Ingenuity and the second earns Discovery. The [Tide Caves key](04h-tide-caves.md#playtest-key) follows the same order and adds the upper exit in 70.
+The [Frozen Coast playtest key](04f-frozen-coast.md#playtest-key) lists the twenty additional solutions for 51–60. In each row the first program earns Ingenuity and the second earns Discovery. The [Tide Caves key](04h-tide-caves.md#playtest-key) follows the same order and adds the upper exit in 70. The [Saltworks key](04i-saltworks.md#playtest-key) adds 21 solutions for 71–80, including the lower exit in 80.
 
 <details>
 <summary>Show the 105 other Flame solutions and the physical results behind the goals</summary>

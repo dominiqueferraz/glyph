@@ -88,7 +88,7 @@ void main() {
   });
 
   test('the glacier fills the margins except for the carved exits', () {
-    for (final level in Level.values.where((l) => l.frost && !l.tide)) {
+    for (final level in Level.values.where((l) => l.frost && !l.rocky)) {
       final cave = Cavern.forLevel(level);
       for (final size in [
         const Size(320, 300),
@@ -148,7 +148,7 @@ void main() {
 
   test('Tide Caves keep rock at the edges and ice only at sealed exits', () {
     const size = Size(390, 600);
-    for (final level in Level.values.where((l) => l.tide)) {
+    for (final level in Level.values.where((l) => l.rocky)) {
       final cave = Cavern.forLevel(level);
       final view = ChamberView(size, level.grid, frost: true);
       final seals = {

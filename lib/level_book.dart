@@ -29,7 +29,7 @@ class LevelBook extends StatelessWidget {
     if (level.index < Level.corkLift.index) return 'The Thaw';
     if (level.index < Level.plug.index) return 'The Deepworks';
     if (level.index < Level.firstDraw.index) return 'The Wickworks';
-    if (level.tide) return CoastSetting.tideCaves.title;
+    if (level.rocky) return level.coast!.title;
     return level.frost ? 'The Frozen Coast' : 'The Kilns';
   }
 

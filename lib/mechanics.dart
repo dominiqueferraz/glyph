@@ -2,7 +2,7 @@ part of 'engine.dart';
 
 /// Moving quantity, measured in units of mass, cell volume and heat quanta.
 /// Once released it remains a physical part of the room.
-class Load {
+class Load with Solution {
   Load(
     this.property,
     this.mass,
@@ -10,6 +10,9 @@ class Load {
     this.heat, {
     bool divisible = false,
   }) : divisible = divisible || property == Property.liquid;
+  @override
+  int get waterUnits =>
+      property == Property.liquid ? (volume * Body.waterLatent).round() : 0;
   final bool divisible;
   final Property property;
   double mass, volume;
@@ -20,8 +23,19 @@ class Load {
   double yAt(double blend) => y + ((_previousY ?? y) - y) * (1 - blend);
   bool settled = false;
   double get radius => math.sqrt(volume) * .38;
-  Object get state =>
-      (property, divisible, mass, volume, heat, x, y, vx, vy, settled);
+  Object get state => (
+    property,
+    divisible,
+    mass,
+    volume,
+    heat,
+    soluteUnits,
+    x,
+    y,
+    vx,
+    vy,
+    settled,
+  );
 }
 
 /// Matter shares a single weight and volume budget. Keep the constituents
@@ -31,18 +45,28 @@ class Cargo {
   Iterable<Load> get loads => _parts;
   double get mass => loads.fold(0.0, (sum, l) => sum + l.mass);
   double get volume => loads.fold(0.0, (sum, l) => sum + l.volume);
-  void _add(Property kind, double m, double v, int heat, bool divisible) {
+  void _add(
+    Property kind,
+    double m,
+    double v,
+    int heat,
+    bool divisible,
+    int solute,
+  ) {
     // Merge scoops, but keep each whole solid intact through Drop.
     final load = divisible
         ? _parts.where((l) => l.divisible && l.property == kind).firstOrNull
         : null;
     if (load == null) {
-      _parts.add(Load(kind, m, v, heat, divisible: divisible));
+      _parts.add(
+        Load(kind, m, v, heat, divisible: divisible)..soluteUnits = solute,
+      );
       return;
     }
     load.mass += m;
     load.volume += v;
     load.heat += heat;
+    load.soluteUnits += solute;
   }
 }
 
@@ -187,11 +211,12 @@ extension Mechanics on HeatEngine {
       double dx,
       double dy, {
       bool divisible = true,
+      int solute = 0,
     }) {
       final before = 1 + carriedMass;
       vx = (vx * before + dx * m) / (before + m);
       velocity = (velocity * before + dy * m) / (before + m);
-      (cargo ??= Cargo())._add(kind, m, v, heat, divisible);
+      (cargo ??= Cargo())._add(kind, m, v, heat, divisible, solute);
     }
 
     for (final l in released) {
@@ -208,7 +233,16 @@ extension Mechanics on HeatEngine {
       }
       final m = l.mass * fraction, v = l.volume * fraction;
       final heat = (l.heat * fraction).round();
-      store(l.property, m, v, heat, l.vx, l.vy, divisible: l.divisible);
+      store(
+        l.property,
+        m,
+        v,
+        heat,
+        l.vx,
+        l.vy,
+        divisible: l.divisible,
+        solute: l._withdraw((v * Body.waterLatent).round()),
+      );
       if (fraction == 1) {
         released.remove(l);
       } else {
@@ -232,10 +266,11 @@ extension Mechanics on HeatEngine {
           if (units <= 0) continue;
           final mass = b.volumeFor(units);
           final heat = (b.heat * units / available).round();
+          final solute = b._withdraw((mass * Body.waterLatent).round());
           b.received -= heat;
           b.missing += units;
           _levelPool(b);
-          store(kind, mass, mass, heat, b.drift, b._fallSpeed);
+          store(kind, mass, mass, heat, b.drift, b._fallSpeed, solute: solute);
         } else {
           final mass = math.min(b.boundWater, amount);
           // A dry rush unfolds downwards. Leave the water in its
@@ -249,8 +284,9 @@ extension Mechanics on HeatEngine {
               )) {
             continue;
           }
+          final solute = b._withdraw((mass * Body.waterLatent).round());
           b.boundWater -= mass;
-          store(kind, mass, mass, 0, b.drift, b._fallSpeed);
+          store(kind, mass, mass, 0, b.drift, b._fallSpeed, solute: solute);
         }
         return true;
       }
@@ -411,15 +447,21 @@ extension Mechanics on HeatEngine {
         continue;
       }
       final amount = math.min(b.boundWater, b.seep);
-      b.boundWater -= amount;
-      released.add(
-        Load(Property.liquid, amount, amount, 0)
-          ..x = b.left + .5
-          ..vx = b.drift
-          ..vy = b._fallSpeed
-          ..y = b.bottom + math.sqrt(amount) * .38,
-      );
+      _drip(b, amount, b.bottom + math.sqrt(amount) * .38);
     }
+  }
+
+  void _drip(Body b, double amount, double y) {
+    final solute = b._withdraw((amount * Body.waterLatent).round());
+    b.boundWater -= amount;
+    released.add(
+      Load(Property.liquid, amount, amount, 0)
+        ..soluteUnits = solute
+        ..x = b.left + .5
+        ..vx = b.drift
+        ..vy = b._fallSpeed
+        ..y = y,
+    );
   }
 
   bool _overlapsPip(double left, double top, double right, double bottom) {
@@ -486,6 +528,7 @@ extension Mechanics on HeatEngine {
           if (units > 0) {
             final v = contact.volumeFor(units);
             final h = (l.heat * v / l.volume).round();
+            contact.soluteUnits += l._withdraw((v * Body.waterLatent).round());
             contact.missing -= units;
             if (contact.iceDepth > 0) {
               _linkBasins();
@@ -513,6 +556,7 @@ extension Mechanics on HeatEngine {
             continue;
           }
           final h = (l.heat * v / l.volume).round();
+          contact.soluteUnits += l._withdraw((v * Body.waterLatent).round());
           _soak(contact, v, h);
           l.mass -= v;
           l.volume -= v;

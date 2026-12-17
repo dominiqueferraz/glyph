@@ -17,7 +17,8 @@ enum CoastSetting {
   beneathTheIce('Beneath the Ice'),
   frozenWreck('The Frozen Wreck'),
   volcanicShelf('The Volcanic Shelf'),
-  tideCaves('The Tide Caves');
+  tideCaves('The Tide Caves'),
+  saltworks('The Saltworks');
 
   const CoastSetting(this.title);
   final String title;
@@ -1014,6 +1015,157 @@ enum Level {
     seed: 17,
     slots: 8,
     frost: true,
+  ),
+  saltLine(
+    'The Salt Line',
+    0,
+    ['#########', '##WPb####', '###i#####', '###~~~~~→', '#########'],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: .75,
+  ),
+  shallows(
+    'The Shallows',
+    0,
+    ['#########', '#####PW##', '←iibbb###', '#########'],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: .75,
+  ),
+  splitPan(
+    'Split Pan',
+    0,
+    ['#########', '<.TTPTT.>', '###W#b###', '#########'],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: .75,
+  ),
+  firstWash(
+    'First Wash',
+    0,
+    [
+      '#########',
+      '##bPw####',
+      '###m#####',
+      '###.#####',
+      '###...T.>',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: .5,
+  ),
+  saltWheel(
+    'The Salt Wheel',
+    0,
+    [
+      '##########',
+      '#...TT...#',
+      '#..P.###.#',
+      '####b###.#',
+      '####H###.#',
+      '########T#',
+      '########T#',
+      '########v#',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: .875,
+    ironHeat: 20,
+  ),
+  whiteMortar(
+    'White Mortar',
+    0,
+    [
+      '#########',
+      '##wPh####',
+      '###m#####',
+      '###..####',
+      '####.####',
+      '###h.w###',
+      '####m####',
+      '####....>',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: 1,
+  ),
+  brineLock(
+    'Brine Lock',
+    0,
+    ['#########', '###WP####', '####IEbb→', '####H####', '#########'],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: 1,
+    ironHeat: 6,
+  ),
+  saltMarsh(
+    'Salt Marsh',
+    0,
+    [
+      '#########',
+      '####bPu##',
+      '#####ms##',
+      '#####.###',
+      '###...###',
+      '###.#####',
+      '##u.#####',
+      '##sA#####',
+      '###.#####',
+      '<T..#####',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: .5,
+  ),
+  doubleWash(
+    'Double Wash',
+    0,
+    [
+      '#########',
+      '##bPW####',
+      '###m#####',
+      '###.T.###',
+      '#####.###',
+      '####w.h##',
+      '#####m###',
+      '#####...>',
+      '#########',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: .625,
+  ),
+  motherLiquor(
+    'Mother Liquor',
+    0,
+    [
+      '#########',
+      '###bPw###',
+      '####m####',
+      '####.####',
+      '####~####',
+      '←~~~~~~~→',
+      '####~####',
+      '####~####',
+      '####~####',
+      '####↓####',
+    ],
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: 1,
   );
 
   const Level(
@@ -1023,13 +1175,14 @@ enum Level {
     required this.seed,
     this.ironHeat = 28,
     this.sandFill = .6,
+    this.salinity = 0,
     this.slots = 4,
     this.frost = false,
   });
   Map<(int, int), double> get banks => containerWalls(grid);
   final String title;
   final int startingHeat, ironHeat;
-  final double sandFill;
+  final double sandFill, salinity;
   final List<String> grid;
   final int seed;
   final bool frost;
@@ -1050,10 +1203,22 @@ enum Level {
     theKeel ||
     theLoom ||
     undertow => CoastSetting.tideCaves,
+    saltLine ||
+    shallows ||
+    splitPan ||
+    firstWash ||
+    saltWheel ||
+    whiteMortar ||
+    brineLock ||
+    saltMarsh ||
+    doubleWash ||
+    motherLiquor => CoastSetting.saltworks,
     _ => null,
   };
 
+  bool get salt => coast == CoastSetting.saltworks;
   bool get tide => coast == CoastSetting.tideCaves;
+  bool get rocky => tide || salt;
   int get capacity => frost ? 8 : startingHeat;
   int get number => index + 1;
   String get numberLabel => levelNumber(index);
@@ -1095,6 +1260,8 @@ extension PropertyLabel on Property {
     Property.porous => 'Porous',
     Property.wet => 'Wet',
     Property.saturated => 'Saturated',
+    Property.soluble => 'Soluble',
+    Property.solutionSaturated => 'Solution saturated',
     Property.absorbent => 'Absorbent',
     Property.capillary => 'Capillary',
     Property.conductive => 'Conductive',
@@ -1185,6 +1352,7 @@ enum Appearance {
   granite,
   pitch,
   pumice,
+  mortar,
   sponge,
   braid,
   wick,
@@ -1296,6 +1464,17 @@ class Attempt extends HeatEngine {
                   capillaryRate: 1 / 32,
                 )] =
                 Appearance.wick;
+          case 'm' || 'E':
+            art[Body(
+                  col,
+                  row,
+                  property: Property.porous,
+                  heatLimit: 12,
+                  poreCapacity: line[col] == 'm' ? .5 : 0,
+                  solubility: 1 / 8,
+                  binder: 5 / 16,
+                )] =
+                Appearance.mortar;
           case 'A' || 'Q':
             final folds = line[col] == 'A';
             art[Body(
@@ -1401,7 +1580,7 @@ class Attempt extends HeatEngine {
                   mass: 3,
                 )] =
                 Appearance.glass;
-          case 'W' || 's' || '_' || '~' || 'p':
+          case 'b' || 'h' || 'w' || 'W' || 's' || '_' || '~' || 'p':
             if (line[col] == 'p') {
               x = col + .5;
               y = row + .5;
@@ -1413,7 +1592,13 @@ class Attempt extends HeatEngine {
                   sea: '~p'.contains(line[col]),
                   warmup: Body.waterWarmup,
                   heatLimit: Body.waterLimit,
+                  solute: switch (line[col]) {
+                    'b' => level.salinity,
+                    'h' => level.salinity / 2,
+                    _ => 0,
+                  },
                   missing: switch (line[col]) {
+                    'h' || 'w' => Body.waterLatent ~/ 2,
                     's' => Body.waterLatent * 2 ~/ 3,
                     '_' => Body.waterLatent,
                     _ => 0,

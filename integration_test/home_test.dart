@@ -60,13 +60,13 @@ void main() {
     expect(find.text('Tutorials'), findsOneWidget);
     await tap(find.byTooltip('Back'));
     expect(find.byType(ListTile), findsNothing);
-    await tap(find.text('The Tide Caves'));
+    await tap(find.text('The Saltworks'));
     await tap(find.widgetWithText(ListTile, last.title));
     expect(tester.widget<Chamber>(find.byType(Chamber)).attempt.level, last);
     await tap(find.text(last.title));
     expect(settings.lastLevel, last.name);
     await capture('returned');
-    expect(find.text('The Tide Caves'), findsOneWidget);
+    expect(find.text('The Saltworks'), findsOneWidget);
     expect(
       find.widgetWithText(ListTile, last.title).hitTestable(),
       findsOneWidget,
@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     expect(find.text(last.title), findsNothing);
-    await tap(find.text('The Tide Caves'));
+    await tap(find.text('The Saltworks'));
     expect(
       find.widgetWithText(ListTile, last.title).hitTestable(),
       findsOneWidget,
