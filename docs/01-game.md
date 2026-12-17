@@ -22,7 +22,7 @@ Replace the arch with ↑. The wells sit to either side of Pip, so neither can s
 
 Replace the arrow with a circle and play again. Once Pip reaches the row below the gate, both lava wells and all three timbers fit inside Pip’s 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
 
-Turn on **Glyph lines** to see which squares qualify. Follow the glowing borders as each pulse lands.
+Turn on **Glyph lines** to see where each glyph acts. Follow heat pulses between cells, arrows for Push and Pull, a bead for Pick up and a ripple for Drop.
 
 **The first discovery is where the heat comes from.** The second is how reach determines which materials can exchange heat.
 

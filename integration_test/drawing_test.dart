@@ -7,6 +7,7 @@ import 'package:glyph/chamber.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/recognizer.dart';
+import 'package:glyph/glyph.dart' show GlyphPulse;
 import 'package:glyph/settings.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/shaft.dart';
@@ -350,6 +351,11 @@ void main() {
       return tester.widget<CustomPaint>(canvas).painter! as Handwriting;
     }
 
+    double glow() => tester
+        .widget<GlyphPulse>(
+          find.descendant(of: slot, matching: find.byType(GlyphPulse)),
+        )
+        .strength;
     expect(find.text('Reach'), findsNothing);
     const wave = [
       Offset(0, 4),
@@ -388,11 +394,11 @@ void main() {
     await tester.tap(find.byTooltip('Confirm spell'));
     await tester.pump();
     expect(room().attempt.program, isEmpty);
-    expect(ink(slot).highlight, 0);
+    expect(glow(), 0);
     await tester.tap(find.byTooltip('Release Pip'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
-    expect(ink(slot).highlight, 0);
+    expect(glow(), 0);
     expect(room().attempt.casts, isEmpty);
     await tester.pumpAndSettle();
     expect(find.textContaining('couldn’t read'), findsOneWidget);
@@ -439,7 +445,7 @@ void main() {
     await capture('reordered');
     await tap(find.byTooltip('Confirm spell'));
     expect(room().attempt.spell, Spell.ahead);
-    expect(ink(slot).highlight, 0);
+    expect(glow(), 0);
     // Keep the handwritten Give alive for consecutive pulses. Without
     // replenishment the forecast ends the attempt before the first hit.
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
@@ -456,7 +462,7 @@ void main() {
     await tester.tap(find.byTooltip('Release Pip'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(ink(slot).highlight, 0);
+    expect(glow(), 0);
     // Observe the fade between consecutive hits on the very same block.
     for (var hit = 1; hit <= 2; hit++) {
       for (var i = 0; i < 600 && room().highlight == 0; i++) {
@@ -464,7 +470,9 @@ void main() {
       }
       expect(room().showLines, isFalse);
       expect(room().highlight, greaterThan(0));
-      expect(ink(slot).highlight, room().highlight);
+      expect(glow(), room().highlight);
+      final saved = ink(slot);
+      expect(saved.lines.map(saved.strokeColor), everyElement(paper));
       final run = room().attempt;
       expect(run.casts.first.transfers.keys, [run.fuel[1]]);
       final middle = run.fuel[1];
@@ -481,13 +489,13 @@ void main() {
         for (var i = 0; i < 30 && room().highlight > 0; i++) {
           await tester.pump(const Duration(milliseconds: 18));
         }
-        expect(ink(slot).highlight, 0);
+        expect(glow(), 0);
       }
     }
     await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();
     expect(room().highlight, 0);
-    expect(ink(slot).highlight, 0);
+    expect(glow(), 0);
     await tester.tap(find.byTooltip('Resume'));
     await tester.pumpAndSettle();
     expect(room().attempt.outcome, Outcome.escaped);

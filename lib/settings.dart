@@ -259,7 +259,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         settings.showLines,
                         settings.debug
                             ? 'Always on in debug mode'
-                            : 'Show heat transfer lines and targets',
+                            : 'Show where each glyph acts',
                         settings.debug
                             ? null
                             : (value) =>

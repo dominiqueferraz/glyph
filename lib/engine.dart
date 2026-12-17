@@ -944,6 +944,9 @@ class HeatEngine {
           return;
         }
         _act(rule, action);
+        if (rule.reach == Spell.nearby && interactions.containsKey(rule)) {
+          nearbyCentre = (x.floor(), y.floor());
+        }
         continue;
       }
       var targets = _matches(rule);

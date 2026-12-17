@@ -160,12 +160,11 @@ class _DrawingPadState extends State<DrawingPad> {
   );
 }
 
-/// The editor shows every stroke reading. Only a transfer colours a saved slot.
+/// Recognised strokes keep their colours only in the editor and its preview.
 class Handwriting extends CustomPainter {
   const Handwriting.editor(this.lines, {this.live, this.candidate})
-    : editing = true,
-      highlight = 0;
-  const Handwriting.slot(this.lines, this.highlight)
+    : editing = true;
+  const Handwriting.slot(this.lines)
     : editing = false,
       candidate = null,
       live = null;
@@ -174,13 +173,13 @@ class Handwriting extends CustomPainter {
   final bool editing;
   final InkStroke? candidate;
   final List<Offset>? live;
-  final double highlight;
 
   Color get color => live == null ? paper : basalt;
 
   Color strokeColor(InkStroke line) {
+    if (!editing) return paper;
     final small = live == null;
-    final accent = switch (line.symbol) {
+    return switch (line.symbol) {
       GlyphStroke.heavy => small ? const Color(0xff7fe6d3) : teal,
       GlyphStroke.push ||
       GlyphStroke.pull ||
@@ -210,7 +209,6 @@ class Handwriting extends CustomPainter {
         small ? const Color(0xffb7bcff) : const Color(0xff5356ac),
       null => color,
     };
-    return editing ? accent : Color.lerp(color, accent, highlight)!;
   }
 
   @override
@@ -245,12 +243,12 @@ class Handwriting extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    void draw(List<Offset> points, Color ink, double emphasis) {
+    void draw(List<Offset> points, Color ink) {
       if (points.isEmpty) return;
       final path = Path()..addPolygon(points, false);
       pen
         ..color = ink
-        ..strokeWidth = width * (1 + .14 * emphasis);
+        ..strokeWidth = width;
       canvas.drawPath(path, pen);
       if (points.every((p) => p == points.first)) {
         canvas.drawCircle(points.first, width / 2, Paint()..color = ink);
@@ -267,9 +265,9 @@ class Handwriting extends CustomPainter {
       canvas.drawPath(Path()..addPolygon(selected.points, false), cue);
     }
     for (final line in lines) {
-      draw(line.points, strokeColor(line), line.symbol == null ? 0 : highlight);
+      draw(line.points, strokeColor(line));
     }
-    if (live != null && candidate == null) draw(live!, color, 0);
+    if (live != null && candidate == null) draw(live!, color);
   }
 
   @override
@@ -277,8 +275,7 @@ class Handwriting extends CustomPainter {
       lines != old.lines ||
       editing != old.editing ||
       candidate != old.candidate ||
-      live != old.live ||
-      highlight != old.highlight;
+      live != old.live;
 }
 
 /// Trace the same paths as the recognizer. The guide never adds ink.

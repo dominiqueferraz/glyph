@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/cavern.dart' show paper;
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
@@ -9,6 +10,8 @@ import 'package:glyph/glyph.dart';
 import 'package:glyph/main.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../test/deepworks_test.dart' show marks;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +23,66 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     }
   }
+
+  testWidgets('Push and Pick up share a beat in The Conservatory', (
+    tester,
+  ) async {
+    final run = Attempt(Level.conservatory, marks('Cu Pl 2 D'));
+    final settings = GameSettings();
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData.dark(),
+        home: Room(settings: settings, initial: run, onAttempt: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var n = 0; n < 3; n++) {
+      await tester.tap(find.bySemanticsLabel(RegExp('Playback speed')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('¼×'), findsOneWidget);
+    await tester.tap(find.byTooltip('Release Pip'));
+    for (var n = 0; n < 120 && run.step < HeatEngine.beat + 4; n++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    final cues = find.byWidgetPredicate(
+      (widget) => widget is CustomPaint && widget.painter is InteractionLines,
+    );
+    final lines = tester.widget<CustomPaint>(cues).painter! as InteractionLines;
+    expect(
+      lines.targets.values.expand((v) => v),
+      unorderedEquals([PhysicalAction.pickUp, PhysicalAction.push]),
+    );
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Glyph lines'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Resume'));
+    for (var n = 0; n < 120 && run.step < 3 * HeatEngine.beat + 2; n++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(
+      run.interactions.keys.map((r) => r.action),
+      contains(PhysicalAction.drop),
+    );
+    expect(cues, findsNothing);
+    final drop = find.descendant(
+      of: find.bySemanticsLabel(RegExp('Edit glyph 4')),
+      matching: find.byType(GlyphPulse),
+    );
+    expect(tester.widget<GlyphPulse>(drop).strength, greaterThan(0));
+    expect(
+      tester
+          .widget<Mark>(find.descendant(of: drop, matching: find.byType(Mark)))
+          .ink,
+      paper,
+    );
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('deliver water and complete The Spillway', (tester) async {
     const level = Level.spillway;

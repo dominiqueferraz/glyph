@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart'
-    show CargoBead, Cavern, ChamberView, Specimen, pipArt;
+    show CargoBead, Cavern, ChamberView, Specimen, paper, pipArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
@@ -145,7 +145,7 @@ void main() {
     final painters = [
       for (final p in tester.widgetList<CustomPaint>(find.byType(CustomPaint)))
         p.painter!,
-      Handwriting.slot(sample, 0),
+      Handwriting.slot(sample),
       Handwriting.editor(sample),
     ];
     expect(painters.length, icons.length + 2);
@@ -336,6 +336,148 @@ void main() {
       lessThan(.01),
     );
   });
+
+  testWidgets(
+    'glyph lines keep a bright centre and dark edge across materials',
+    (tester) async {
+      const size = Size(100, 24);
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      const backgrounds = [
+        paper,
+        Color(0xff111111),
+        Color(0xffffa11b),
+        Color(0xff91e9ff),
+      ];
+      for (final (i, color) in backgrounds.indexed) {
+        canvas.drawRect(
+          Rect.fromLTWH(i * 20.0, 0, 20, size.height),
+          Paint()..color = color,
+        );
+      }
+      final view = ChamberView(size, Level.corkLift.grid);
+      const push = Rule(
+        Property.heavy,
+        Spell.right,
+        action: PhysicalAction.push,
+      );
+      InteractionLines(
+        view.shifted(const Offset(96, 12) - view.position(2.5, 2.5)),
+        const Offset(0, 12),
+        {push: (2.5, 2.5)},
+        progress: .25,
+        strength: 1,
+      ).paint(canvas, size);
+      final pixels = await raster(tester, recorder, 100, 24);
+      for (final x in [10, 30, 50, 70]) {
+        int red(int y) => pixels.getUint8(4 * (100 * y + x));
+        expect(red(12), greaterThan(235));
+        expect(red(10), lessThan(85));
+      }
+    },
+  );
+
+  testWidgets('normal play lights only firing slots with glyph lines off', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    final a = Attempt(Level.conservatory, marks('Cu Pl 2 D'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(
+          initial: a,
+          settings: GameSettings(lines: false),
+          onAttempt: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Set<int> glowing() => {
+      for (final (index, pulse)
+          in tester.widgetList<GlyphPulse>(find.byType(GlyphPulse)).indexed)
+        if (pulse.strength > 0) index + 1,
+    };
+    expect(glowing(), isEmpty);
+    await tester.tap(find.byTooltip('Release Pip'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 210));
+    expect(glowing(), {1, 2, 3});
+    expect(
+      tester.widgetList<Mark>(find.byType(Mark)).map((m) => m.ink),
+      everyElement(paper),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(a.beatsLeft, 1);
+    expect(glowing(), isEmpty);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(glowing(), {4});
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    expect(glowing(), isEmpty);
+  });
+
+  testWidgets(
+    'physical lines share a contact and follow the glyph line preference',
+    (tester) async {
+      final a = Attempt(Level.corkLift, marks('Pl Pl Ll'));
+      advance(a, 1);
+      expect(a.interactions, hasLength(3));
+      final lines = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is InteractionLines,
+      );
+      Future<void> render(
+        Attempt run, {
+        bool visible = true,
+        bool editing = false,
+      }) async {
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Chamber(
+              attempt: run,
+              frame: 0,
+              blend: 1,
+              finishing: false,
+              showLines: visible,
+              editing: editing,
+              highlight: 1,
+              onSelect: (_) {},
+            ),
+          ),
+        );
+      }
+
+      Set<GlyphAction> actions() =>
+          (tester.widget<CustomPaint>(lines).painter! as InteractionLines)
+              .targets
+              .values
+              .single;
+
+      await render(a);
+      expect(actions(), {PhysicalAction.push, PhysicalAction.pull});
+      await render(a, visible: false);
+      expect(lines, findsNothing);
+      await render(a, editing: true);
+      expect(lines, findsNothing);
+
+      final nearby = Attempt(Level.corkLift, marks('Px'));
+      advance(nearby, 1);
+      await render(nearby);
+      expect(nearby.nearbyCentre, (nearby.x.floor(), nearby.y.floor()));
+      expect(actions(), {PhysicalAction.push});
+
+      final cargo = Attempt(Level.conservatory, marks('Cu 2 D'));
+      advance(cargo, 1);
+      await render(cargo);
+      expect(actions(), {PhysicalAction.pickUp});
+      advance(cargo, 1);
+      await render(cargo);
+      expect(lines, findsNothing);
+      advance(cargo, 1);
+      await render(cargo);
+      expect(actions(), {PhysicalAction.drop});
+    },
+  );
 
   for (final speed in Speed.values) {
     testWidgets(

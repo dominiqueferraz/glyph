@@ -1274,6 +1274,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      double halo() => tester
+          .widget<GlyphPulse>(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is GlyphPulse && widget.mark.reach == Spell.downRight,
+            ),
+          )
+          .strength;
       Color ink() => tester
           .widget<Mark>(
             find.byWidgetPredicate(
@@ -1287,9 +1295,11 @@ void main() {
       // The first frame arrives near the end of the cast.
       await tester.pump(const Duration(milliseconds: 380));
       expect(run.pulseCost, HeatEngine.maxPulse);
+      expect(halo(), 0);
       expect(ink(), paper);
       await tester.pump(const Duration(milliseconds: 20));
-      expect(ink(), amber);
+      expect(ink(), paper);
+      expect(halo(), 1);
 
       final cast = run.casts.single;
       expect(run.visibleCasts, [cast]);
@@ -1297,6 +1307,7 @@ void main() {
       await tester.pump();
       expect(run.casts, [cast]);
       expect(run.visibleCasts, isEmpty);
+      expect(halo(), 0);
       expect(ink(), paper);
       await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();

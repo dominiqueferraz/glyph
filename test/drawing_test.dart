@@ -471,8 +471,11 @@ void main() {
         return tester.widget<CustomPaint>(canvas).painter! as Handwriting;
       }
 
+      final glowing = find.byWidgetPredicate(
+        (w) => w is GlyphPulse && w.strength > 0,
+      );
       expect(painter().lines, hasLength(1));
-      expect(painter().highlight, 0);
+      expect(glowing, findsNothing);
       await pen.up();
       await tester.pump();
       final drawing = painter();
@@ -480,7 +483,7 @@ void main() {
       expect(drawing.strokeColor(drawing.lines.first), basalt);
       expect(drawing.strokeColor(drawing.lines.last), flammableInk);
       await tester.pump(const Duration(seconds: 3));
-      expect(painter().highlight, 0);
+      expect(glowing, findsNothing);
       expect(painter().strokeColor(painter().lines.last), flammableInk);
       await tester.tap(find.byTooltip('Confirm spell'));
       await tester.pump();
@@ -489,11 +492,11 @@ void main() {
       expect(saved.strokeColor(saved.lines.last), paper);
       expect(game(tester).program, isEmpty);
       await tester.pumpAndSettle();
-      expect(painter().highlight, 0);
+      expect(glowing, findsNothing);
       await tester.tap(find.byTooltip('Release Pip'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(painter().highlight, 0);
+      expect(glowing, findsNothing);
       expect(painter().strokeColor(painter().lines.last), paper);
       expect(game(tester).casts, isEmpty);
       expect(tester.widget<Chamber>(find.byType(Chamber)).highlight, 0);

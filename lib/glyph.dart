@@ -304,16 +304,40 @@ class ActionButton extends StatelessWidget {
   );
 }
 
-Widget thumbnail(Inscription mark, double highlight) => mark.ink == null
+/// Drawn and assembled glyphs keep the same ink throughout a pulse.
+class GlyphPulse extends StatelessWidget {
+  const GlyphPulse({super.key, required this.mark, required this.strength});
+
+  final Inscription mark;
+  final double strength;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      boxShadow: [
+        if (strength > 0)
+          BoxShadow(
+            color: const Color(0xffffbf35).withValues(alpha: .46 * strength),
+            spreadRadius: 2,
+            blurRadius: 12,
+          ),
+      ],
+    ),
+    child: thumbnail(mark),
+  );
+}
+
+Widget thumbnail(Inscription mark) => mark.ink == null
     ? Mark(
         mark.reach,
         parts: mark.parts,
         slot: mark.parts?.target ?? Property.flammable,
-        ink: Color.lerp(paper, amber, highlight),
+        ink: paper,
       )
     : SizedBox.square(
         dimension: 40,
-        child: CustomPaint(painter: Handwriting.slot(mark.ink!, highlight)),
+        child: CustomPaint(painter: Handwriting.slot(mark.ink!)),
       );
 
 class Editor extends StatefulWidget {
@@ -1268,7 +1292,7 @@ class _EditorState extends State<Editor> {
                                   child: Opacity(
                                     opacity: .55,
                                     child: Center(
-                                      child: thumbnail(widget.marks[i], 0),
+                                      child: thumbnail(widget.marks[i]),
                                     ),
                                   ),
                                 )

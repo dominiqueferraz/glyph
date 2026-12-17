@@ -185,10 +185,22 @@ class _RoomState extends State<Room>
     animationBehavior: AnimationBehavior.preserve,
   )..addListener(() => setState(() {}));
 
+  // Wait fires once. The dots alone count down its remaining beats.
+  Rule? get startingWait {
+    final rule = a.waitingRule;
+    if (rule?.action case PhysicalAction action
+        when action.beats == a.beatsLeft) {
+      return rule;
+    }
+    return null;
+  }
+
   void advance() {
     a.advance();
     if (a.step % HeatEngine.beat == 0 &&
-        (a.casts.isNotEmpty || a.interactions.isNotEmpty)) {
+        (a.casts.isNotEmpty ||
+            a.interactions.isNotEmpty ||
+            startingWait != null)) {
       if (a.level.guided) lastPulse = a.pulseLesson;
       lastPulseStep = a.step;
       flash.value = 1;
@@ -199,7 +211,10 @@ class _RoomState extends State<Room>
   // A frame can land anywhere in a beat. Follow the transfer line's
   // phase, leaving a short gap even when the same glyph fires again.
   double get flashLevel {
-    if (flash.value == 0 || a.visibleCasts.isEmpty && a.interactions.isEmpty) {
+    if (flash.value == 0 ||
+        a.visibleCasts.isEmpty &&
+            a.interactions.isEmpty &&
+            startingWait == null) {
       return 0;
     }
     if (MediaQuery.disableAnimationsOf(context)) return flash.value;
@@ -720,24 +735,17 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget glyphInk(Inscription mark, GlyphCast? cast) {
+  Widget glyphInk(Inscription mark, Rule? rule, GlyphCast? cast) {
     // Water can accept a tiny fraction of a pulse as heat spreads.
-    final glow = cast == null || !a.castInReach(cast)
-        ? 0.0
-        : highlight * math.sqrt(cast.amount / HeatEngine.maxPulse);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          if (glow > 0)
-            BoxShadow(
-              color: amber.withValues(alpha: .20 * glow),
-              blurRadius: 10,
-            ),
-        ],
-      ),
-      child: thumbnail(mark, glow),
-    );
+    final fired =
+        rule != null &&
+        (a.interactions.containsKey(rule) || rule == startingWait);
+    final glow = fired
+        ? highlight
+        : cast != null && a.castInReach(cast)
+        ? highlight * math.sqrt(cast.amount / HeatEngine.maxPulse)
+        : 0.0;
+    return GlyphPulse(mark: mark, strength: glow);
   }
 
   Widget glyphSlot(int index, Inscription mark, GlyphCast? cast) {
@@ -769,9 +777,6 @@ class _RoomState extends State<Room>
               ),
           ],
         );
-      }
-      if (a.interactions.containsKey(rule)) {
-        return const Icon(Icons.bolt, size: 12, color: amber);
       }
       if (cast != null && widget.settings.debug) {
         final prefix = cast.coreCost < 0
@@ -827,7 +832,10 @@ class _RoomState extends State<Room>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                SizedBox.square(dimension: 40, child: glyphInk(mark, cast)),
+                SizedBox.square(
+                  dimension: 40,
+                  child: glyphInk(mark, rule, cast),
+                ),
                 if (status() case final indicator?)
                   Positioned(
                     bottom: 0,

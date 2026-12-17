@@ -881,23 +881,18 @@ class _ChamberState extends State<Chamber> {
                 ),
                 child: CargoBead(drop),
               ),
-            if (widget.showTargets)
-              for (final point in a.interactions.values)
-                Positioned.fromRect(
-                  rect: Rect.fromCenter(
-                    center: view.position(point.$1, point.$2),
-                    width: view.cell,
-                    height: view.cell,
-                  ),
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: amber, width: 2),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                    ),
+            if (widget.showTargets && a.interactions.isNotEmpty)
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: InteractionLines(
+                    view,
+                    centre,
+                    a.interactions,
+                    progress: motion ? phase : .5,
+                    strength: widget.highlight,
                   ),
                 ),
+              ),
             if (escaped) flight(view, pip) else pip,
             if (a.cargo case final held? when !escaped)
               for (final (index, load) in held.loads.indexed)
@@ -1097,6 +1092,107 @@ class _SpentPainter extends CustomPainter {
 double _power(int amount) =>
     .28 + .72 * math.sqrt((amount.abs() / HeatEngine.maxPulse).clamp(0.0, 1.0));
 
+// Keep a dark edge against paper and ice, and a bright core over rock.
+void _thread(
+  Canvas canvas,
+  Path path,
+  double width,
+  double strength, {
+  Color color = const Color(0xffffcf48),
+}) {
+  final pen = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeJoin = StrokeJoin.round
+    ..strokeCap = StrokeCap.round;
+  canvas.drawPath(
+    path,
+    pen
+      ..color = basalt.withValues(alpha: .96 * strength)
+      ..strokeWidth = width + 2.4,
+  );
+  canvas.drawPath(
+    path,
+    pen
+      ..color = color.withValues(alpha: strength)
+      ..strokeWidth = width,
+  );
+}
+
+/// One thread per contact, even when several slots act on the same face.
+class InteractionLines extends CustomPainter {
+  InteractionLines(
+    this.view,
+    this.pip,
+    Map<Rule, (double, double)> interactions, {
+    required this.progress,
+    required this.strength,
+  }) {
+    for (final entry in interactions.entries) {
+      final (x, y) = entry.value;
+      final contact = view.position(x, y);
+      (targets[contact] ??= {}).add(entry.key.action);
+    }
+  }
+
+  final ChamberView view;
+  final Offset pip;
+  final double progress, strength;
+  final targets = <Offset, Set<GlyphAction>>{};
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cell = view.cell;
+    final unit = (cell * .095).clamp(3.5, 7.0);
+    final lines = Path();
+    final markers = Path();
+    for (final entry in targets.entries) {
+      final target = entry.key;
+      final actions = entry.value;
+      final delta = target - pip;
+      final length = delta.distance;
+      final pickup = actions.contains(PhysicalAction.pickUp);
+      final drop = actions.contains(PhysicalAction.drop);
+
+      // A release happens at Pip's position. Leave its ripple there as Pip
+      // moves on. A scoop at Pip's feet closes in instead of drawing a ray.
+      if (drop || length < cell * .42) {
+        final t = drop ? progress : 1 - progress;
+        final ring = Rect.fromCircle(
+          center: target,
+          radius: cell * (.37 + .2 * t),
+        );
+        for (final angle in [0.0, math.pi]) {
+          markers.addArc(ring, angle - .85, 1.7);
+        }
+        if (actions.length == 1 || length < cell * .42) continue;
+      }
+
+      final direction = delta / length;
+      final across = Offset(-direction.dy, direction.dx) * unit;
+      lines.moveTo(pip.dx, pip.dy);
+      lines.lineTo(target.dx, target.dy);
+      void arrow(double fraction, double sign) {
+        final tip = pip + delta * fraction;
+        final back = tip - direction * (sign * unit);
+        markers.addPolygon([back + across, tip, back - across], false);
+      }
+
+      if (actions.contains(PhysicalAction.push)) arrow(.90, 1);
+      if (actions.contains(PhysicalAction.pull)) arrow(.50, -1);
+      if (pickup) {
+        final bead = Offset.lerp(target, pip, .65 * progress)!;
+        markers.addOval(Rect.fromCircle(center: bead, radius: unit * .65));
+      }
+    }
+
+    _thread(canvas, lines, 2.2, strength);
+    _thread(canvas, markers, 2.5, strength, color: paper);
+  }
+
+  @override
+  bool shouldRepaint(InteractionLines oldDelegate) => true;
+}
+
 class _Effects extends CustomPainter {
   const _Effects(
     this.v,
@@ -1230,7 +1326,8 @@ class _Effects extends CustomPainter {
     if (showLines &&
         phase < 1 &&
         a.nearbyCentre != null &&
-        a.visibleCasts.any((c) => c.rule.reach == Spell.nearby)) {
+        (a.visibleCasts.any((c) => c.rule.reach == Spell.nearby) ||
+            a.interactions.keys.any((r) => r.reach == Spell.nearby))) {
       final (column, row) = a.nearbyCentre!;
       _nearby(canvas, v, column, row);
     }
@@ -1255,16 +1352,6 @@ class _Effects extends CustomPainter {
         final origin = donor == null ? pip : endpoint(donor);
         final line = Path()..moveTo(origin.dx, origin.dy);
         final Offset pulse;
-        if (donor != null) {
-          canvas.drawCircle(
-            origin,
-            4,
-            paint
-              ..style = PaintingStyle.fill
-              ..color = amber,
-          );
-          canvas.drawCircle(origin, 2, paint..color = paper);
-        }
         if (!cast.rule.aimedTransfer &&
             donor is HeatSource &&
             water != null &&
@@ -1296,20 +1383,15 @@ class _Effects extends CustomPainter {
             cast.transfers[b]! < 0 ? 1 - progress : progress,
           )!;
         }
-        canvas.drawPath(
-          line,
-          paint
-            ..style = PaintingStyle.stroke
-            ..color = amber.withValues(alpha: .82 * power)
-            ..strokeWidth = (1 + 1.1 * power) * (1 - .55 * phase),
-        );
-        canvas.drawCircle(
-          end,
-          1.8 + 2 * power,
-          paint..style = PaintingStyle.fill,
-        );
-        canvas.drawCircle(end, 1.1 + 1.6 * power, paint..color = paper);
-        canvas.drawCircle(pulse, 1.2 + 2 * power, paint..color = amber);
+        _thread(canvas, line, 1.4 + power * (1 - .6 * phase), .8 + .2 * power);
+        void point(Offset at, double radius, Color core) {
+          canvas.drawCircle(at, radius + 1.1, paint..color = basalt);
+          canvas.drawCircle(at, radius, paint..color = core);
+        }
+
+        if (donor != null) point(origin, 3.5, paper);
+        point(end, 1.8 + 1.6 * power, paper);
+        point(pulse, 2 + 2 * power, amber);
         canvas.drawCircle(pulse, 1.6 * power, paint..color = paper);
       }
     }

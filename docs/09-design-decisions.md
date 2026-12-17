@@ -19,7 +19,7 @@ The Siphon asks which obstacle Pip should pay for. Ahead can draw from the left 
 ## Let the player invent the mark
 
 - Start each new glyph on blank paper. Show each suggested shape above the pad with its purpose. Explain the combined mark before saving, then show where heat actually moves on each pulse. Keep the player’s original line, including a line the recogniser cannot read.
-- Colour each recognised stroke throughout editing. A player can then distinguish a badly read shape from a valid part in an incomplete combination. In play, pulse the mark only when something moves between endpoints.
+- Colour each recognised stroke throughout editing. A player can then distinguish a badly read shape from a valid part in an incomplete combination. In play, show an amber halo only when the glyph fires. Keep the ink still.
 - Test the same drawing with the strokes entered in reverse order. For a direct transfer, keep the source on the left and the target on the right. Exchanging their positions changes the meaning.
 - Keep **Draw** and **Assemble** independent. Switching tools should preserve the experiment in each. Overlay the editor on the room so Pip stays in place. Leave enough paper around the complete drawing and keep solution cues within the tutorials.
 
@@ -63,7 +63,7 @@ In The Siphon, the low ledge turns left and leaves a route underneath. Judge the
 
 Keep the warm paper, etched controls and fine grain continuous across the width. Insets protect taps and text. Use a flame for Flame Pip’s heat and a snowflake with two storage segments for Frost. Check that rock, sky and ice meet the gold dividers at both control bands. Reserve the strongest motion for changes the player can act on.
 
-Before a trial, open and close Settings from Home and during a climb. Check for a flash, a shifted board or an unintended resume. Turn off **Glyph lines** with debug off and confirm the path, outlines and source marker disappear together. Tapping the room should leave play alone. Turn debug on to inspect a specific grain or surface, then turn it off and verify the original preference returns.
+Before a trial, open and close Settings from Home and during a climb. Check for a flash, a shifted board or an unintended resume. Turn off **Glyph lines** with debug off and confirm the heat threads, physical action cues and target markers disappear together. In The Conservatory, try Pick up above and Push left on the same beat. Check that both slots light up with lines on or off. Tapping the room should leave play alone. Turn debug on to inspect a specific grain or surface, then turn it off and verify the original preference returns.
 
 ## What remains open
 
