@@ -42,7 +42,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
     expect(run.step, 0);
-    expect(find.textContaining('No matching source'), findsOneWidget);
+    expect(find.text('Nib can’t get through.'), findsOneWidget);
     if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
       await tester.pump(const Duration(milliseconds: 200));
       final bytes = await binding.takeScreenshot('release');
@@ -52,7 +52,7 @@ void main() {
   });
 
   testWidgets(
-    'A futile exchange names the blocked gate and preserves both glyphs',
+    'A futile exchange reports a blocked path and preserves both glyphs',
     (tester) async {
       final run = Attempt(Level.siphon, const [
         Inscription.assembled((
@@ -98,10 +98,7 @@ void main() {
       expect(run.outcome, Outcome.stalled);
       expect(run.step, lessThan(10 * HeatEngine.hz));
       expect(find.text('Path blocked'), findsOneWidget);
-      expect(
-        find.textContaining('No glyph can heat the glass'),
-        findsOneWidget,
-      );
+      expect(find.text('Nib can’t get through.'), findsOneWidget);
       await capture('blocked');
 
       await tester.tap(find.text('Edit glyph'));

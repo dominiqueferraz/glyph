@@ -103,7 +103,7 @@ void main() {
     expect(run.step, lessThan(3 * HeatEngine.hz));
     await tester.pumpAndSettle();
     expect(find.text('Path blocked'), findsOneWidget);
-    expect(find.textContaining('arrow to the glass'), findsOneWidget);
+    expect(find.text('Nib can’t get through.'), findsOneWidget);
     await capture('forecast');
     await tester.tap(find.text('Edit glyph'));
     await tester.pumpAndSettle();
@@ -174,7 +174,9 @@ void main() {
       expect(run.heat, loop ? 10 : 0);
       expect(find.text('Level failed'), findsOneWidget);
       expect(
-        find.textContaining(loop ? 'in a loop' : 'ran out of heat'),
+        find.text(
+          loop ? 'Nib would get stuck in a loop.' : 'Nib ran out of heat.',
+        ),
         findsOneWidget,
       );
       await capture(loop ? 'loop' : 'exhaustion');

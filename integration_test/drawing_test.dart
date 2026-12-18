@@ -101,10 +101,7 @@ void main() {
         await tap(find.byTooltip('Confirm spell'));
         expect(find.text('Glyph 2 · Liquid → Hot'), findsOneWidget);
         await tap(find.byTooltip('Release Nib'));
-        expect(
-          find.textContaining('Glyph 2 reads Liquid → Hot'),
-          findsOneWidget,
-        );
+        expect(find.text('Nib can’t get through.'), findsOneWidget);
         await tap(find.text('Edit glyph'));
         expect(find.text('Liquid → Hot is reversed'), findsOneWidget);
         await capture('reversed');

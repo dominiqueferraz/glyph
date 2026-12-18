@@ -24,110 +24,17 @@ extension on Outcome {
 
 extension on Attempt {
   String? get explanation {
-    if (outcome == Outcome.loop) {
-      return 'These glyphs would trap Nib in a loop. Try a different glyph.';
-    }
+    if (outcome == Outcome.loop) return 'Nib would get stuck in a loop.';
     if (outcome == Outcome.extinguished) {
-      final reason = remaining > 0
+      return remaining > 0
           ? 'Nib would run out of heat.'
           : 'Nib ran out of heat.';
-      return level == Level.firstLight
-          ? '$reason Try transferring heat from lava.'
-          : reason;
     }
     if (outcome != Outcome.stalled) return null;
-    final barrier = blockedBy;
-    final property = blockedProperty;
-    final material = switch (property) {
-      Property.liquid => 'water',
-      _ => barrier == null ? 'obstacle' : appearance(barrier).name,
-    };
     final invalid = unreadable;
-    if (invalid >= 0) {
-      return 'Nib couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
-    }
-    if (circuit case final c?) {
-      if (c.reeds.isNotEmpty && c.lost > 0) {
-        return 'Contact broke. Check the jumper and the gust timing.';
-      }
-      if (c.lost > 0) {
-        return 'Contact broke before the pulse crossed. Try Wait.';
-      }
-      if (c.stored && c.reeds.isNotEmpty) {
-        return 'Line up the jumper and watch the reed contacts.';
-      }
-      if (c.stored) {
-        return 'Connect the capacitor to a coil. Steel conducts through shared edges.';
-      }
-      if (c.charge > 0) return 'Use Give near the empty capacitor.';
-      return 'An open coil still draws charge. Disconnect it first.';
-    }
-    if (stallReason == StallReason.frozen) {
-      return 'Nib froze in place. Open the route sooner.';
-    }
-    if (frost && barrier != null) {
-      if (barrier.swelling > 0) {
-        return 'The braid swelled shut. Freeze its supply sooner.';
-      }
-      if (barrier.contraction > 0) {
-        return 'The rush needs more water to open.';
-      }
-    }
-    if (frost && coreLimited.isNotEmpty) {
-      if (reserveUnits == 0) {
-        return 'Out of cold. Take cold before giving more.';
-      }
-      if (reserveUnits == capacity * quanta) {
-        return 'Cold reserve full. Give cold before taking more.';
-      }
-    }
-    if (barrier != null && barrier.swelling > 0) {
-      return 'The cork braid is swollen. Pick up water to widen the gap.';
-    }
-    if (barrier != null &&
-        barrier.contraction > 0 &&
-        bodies.any((b) => b.capillary)) {
-      return 'The rush needs water. Follow the fibres back to the water.';
-    }
-    if (level.physicalExamples.elementAtOrNull(repairSlot)
-        case final example?) {
-      return 'Check glyph ${repairSlot + 1}. Try ${Inscription.assembled(example).label}.';
-    }
-    if (reversedTransfer case final repair?
-        when repair.lesson.target == property) {
-      final fix = repair.lesson.repairDirection(
-        marks[repair.index].ink != null,
-      );
-      return 'Glyph ${repair.index + 1} reads ${repair.lesson.backwards}. $fix';
-    }
-    final hint = missingExamples()
-        .where((rule) => rule.target == property)
-        .firstOrNull
-        ?.suggestion;
-    final advice = hint == null ? '' : ' Try $hint.';
-    return switch (stallReason) {
-      StallReason.empty =>
-        'The $material blocks Nib. Add a glyph to open a path.',
-      StallReason.noMatch =>
-        'No glyph can heat the $material.${hint == null ? ' Check the action and target.' : advice}',
-      StallReason.noSource =>
-        'No matching source can supply heat to the $material.$advice',
-      StallReason.outOfReach
-          when program.any((r) => r.aimedTransfer && r.target == property) =>
-        'Check the arrow to the $material. $transferArrowHint',
-      StallReason.outOfReach =>
-        program.any(
-              (r) =>
-                  r.action == HeatAction.transfer &&
-                  r.reach != Spell.nearby &&
-                  r.target == property,
-            )
-            ? 'Both ends must be within $transferDistance of Nib.'
-            : 'Nib needs a heat source in the surrounding 3 × 3.',
-      StallReason.noHeat =>
-        'The selected sources can’t supply enough heat for the $material.',
-      _ => 'The $material still blocks Nib. Try another target or reach.',
-    };
+    if (invalid >= 0) return 'Nib couldn’t read glyph ${invalid + 1}.';
+    if (stallReason == StallReason.frozen) return 'Nib froze in place.';
+    return 'Nib can’t get through.';
   }
 }
 

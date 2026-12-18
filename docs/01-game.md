@@ -65,11 +65,11 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 | Situation | Player sees | Recovery |
 |---|---|---|
 | Flame Nib would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
-| Ice catches Frost Nib | The crystal ring grows and the ice reaches Nib. “Nib froze in place. Open the route sooner.” | Aim Give away from Nib or open a passage sooner. Wait lets contact cooling continue. |
+| Ice catches Frost Nib | The crystal ring grows and the ice reaches Nib. “Nib froze in place.” | Aim Give away from Nib or open a passage sooner. Wait lets contact cooling continue. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
-| No route can open or the room stops changing | Nib stays lit. **Path blocked** identifies an empty or unreadable glyph, missing match, missing source or shortfall when known. | Edit the glyph or return to Levels. |
-| The same state recurs after motion or other changes | **Level failed** explains that the glyphs would trap Nib in a loop. | Edit the glyph or return to Levels. |
+| No route can open or the room stops changing | Nib stays lit. **Path blocked** says “Nib can’t get through.” If a drawing is unreadable, the message identifies its slot. | Edit the glyph or return to Levels. |
+| The same state recurs after motion or other changes | **Level failed** says “Nib would get stuck in a loop.” | Edit the glyph or return to Levels. |
 | The player backgrounds the app | The world stops immediately. | Return paused with the same program and state. |
 
 Check the entire room after every simulation step. A repeat at the same point in the schedule means the attempt cannot progress on its own. Compare the exact values driving play. A warming surface, a falling grain or recovering heat can keep the room changing even when Nib holds still. Pauses and display animation never count towards failure.

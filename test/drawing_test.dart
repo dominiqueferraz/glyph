@@ -76,7 +76,7 @@ void main() {
         expect(find.textContaining('triangle on the left'), findsOneWidget);
         await tap(find.byTooltip('Release Nib'));
         expect(game(tester).step, 0);
-        expect(find.textContaining('couldn’t read glyph 4'), findsOneWidget);
+        expect(find.text('Nib couldn’t read glyph 4.'), findsOneWidget);
         await tap(find.text('Edit glyph'));
         expect(tester.widget<DrawingPad>(pad).lines, hasLength(3));
         await draw(transferAhead[GlyphStroke.hot]!);

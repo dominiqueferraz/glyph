@@ -123,7 +123,7 @@ Retry starts at time zero with the current chosen program. Replay reproduces the
 
 ## Failure language
 
-Show a failure once the active play time reaches the minimum chosen in Settings. If any glyphs can act, show their transfers before cutting short the remaining wait. **Level failed** names a loop or explains heat exhaustion. **Path blocked** explains an obstacle. Explain the eventual obstacle even when Nib has yet to reach it. Keep the current board and all marks available for inspection and editing.
+Show a failure once the active play time reaches the minimum chosen in Settings. If any glyphs can act, show their transfers before cutting short the remaining wait. **Level failed** reports a loop or heat exhaustion. **Path blocked** reports a blocked route, freezing or an unreadable glyph. Keep each message to one sentence and leave hints to the tutorial and editor. Keep the current board and all marks available for inspection and editing.
 
 For a future explanation view, report the first useful mismatch in a fixed order. Examples include “No hot source,” “Out of reach,” “Already full,” “No room for water,” and “The path is clear.” Record a broken link separately from a skipped instruction. On inspection, show the last amount moved and the circumstance that ended it.
 

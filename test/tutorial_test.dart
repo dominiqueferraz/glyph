@@ -227,7 +227,7 @@ void main() {
     await tap(find.byTooltip('Cancel changes'));
     await tap(find.byTooltip('Release Nib'));
     expect(game(tester).step, 0);
-    expect(find.textContaining('Glyph 1 reads Liquid → Hot'), findsOneWidget);
+    expect(find.text('Nib can’t get through.'), findsOneWidget);
     await tap(find.text('Edit glyph'));
     expect(find.text('From Liquid'), findsOneWidget);
     expect(find.text('To Hot'), findsOneWidget);

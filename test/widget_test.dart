@@ -2105,10 +2105,7 @@ void main() {
     expect(game(tester).outcome, Outcome.stalled);
     await tester.pumpAndSettle();
     expect(find.text('Path blocked'), findsOneWidget);
-    expect(
-      find.text('The timber blocks Nib. Add a glyph to open a path.'),
-      findsOneWidget,
-    );
+    expect(find.text('Nib can’t get through.'), findsOneWidget);
     expect(find.byType(SpentPip), findsNothing);
     await tester.tap(find.text('Edit glyph'));
     await tester.pumpAndSettle();
@@ -2465,10 +2462,7 @@ void main() {
       expect(game(tester).outcome, Outcome.extinguished);
       await tester.pumpAndSettle();
       expect(find.text('Level failed'), findsOneWidget);
-      expect(
-        find.textContaining('Try transferring heat from lava'),
-        findsOneWidget,
-      );
+      expect(find.text('Nib ran out of heat.'), findsOneWidget);
       expect(find.textContaining('heat left'), findsNothing);
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
