@@ -76,15 +76,25 @@ class Inspection {
 
 String _heat(int value) => amount(value / quanta);
 
+// A Flame Take pulse is smaller than one whole unit. Keep the overview
+// rounded and show tenths in the glyph breakdown.
+String glyphHeat(int value) {
+  final units = value / quanta;
+  if (units == 0) return '0';
+  if (units < .05) return '<0.1';
+  final text = units.toStringAsFixed(1);
+  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+}
+
 String _energy(double units) {
   if (units >= 0) return amount(units);
   if (units > -.5) return '>−1';
   return '−${amount(-units)}';
 }
 
-String _change(int value) {
+String _change(int value, {bool glyph = false}) {
   if (value == 0) return '0';
-  return '${value < 0 ? '−' : '+'}${_heat(value.abs())}';
+  return '${value < 0 ? '−' : '+'}${glyph ? glyphHeat(value.abs()) : _heat(value.abs())}';
 }
 
 String _cell(num x, num y) => '(${x.floor()}, ${y.floor()})';
@@ -198,13 +208,14 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       }
       slots['Glyph ${run.instructions.indexOf(cast.rule) + 1}'] = _change(
         change,
+        glyph: true,
       );
     }
     return {
       'Glyphs this beat': {
-        'Heat added': _heat(added),
-        'Heat removed': _heat(removed),
-        'Net change': _change(added - removed),
+        'Heat added': glyphHeat(added),
+        'Heat removed': glyphHeat(removed),
+        'Net change': _change(added - removed, glyph: true),
       },
       if (slots.isNotEmpty) 'By glyph this beat': slots,
       'Net heat since start': {
@@ -279,7 +290,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             },
           'Heat gained since start': {
             'Recovery': amount(run.recoveredHeat),
-            if (!run.frost) 'Take glyphs': _heat(run.taken),
+            if (!run.frost) 'Take glyphs': glyphHeat(run.taken),
             if (run.frost) 'Giving cold': _heat(run.given),
             if (run.frost) 'Water contact': _heat(run.waterContactHeat),
             'From slag': _heat(run.contactHeat),
@@ -630,7 +641,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
                   .fold<int>(0, (n, c) => n + c.amount),
             ),
           } else
-            'Heat moved': _heat(run.pulseCost),
+            'Heat moved': glyphHeat(run.pulseCost),
         },
         details: () => {
           for (final (index, mark) in run.marks.indexed)
@@ -670,12 +681,16 @@ Readings _slot(Attempt run, int index, Inscription mark) {
             : 'No transfer'
       else ...{
         if (cast.donor case final donor?)
-          nameOf(run, donor): _change(-cast.amount)
+          nameOf(run, donor): _change(-cast.amount, glyph: true)
         else
-          (run.frost ? 'Nib · cold' : 'Nib'): _change(-cast.coreCost),
+          (run.frost ? 'Nib · cold' : 'Nib'): _change(
+            -cast.coreCost,
+            glyph: true,
+          ),
         for (final entry in cast.transfers.entries)
           nameOf(run, entry.key): _change(
             run.frost && cast.donor == null ? -entry.value : entry.value,
+            glyph: true,
           ),
       },
     },

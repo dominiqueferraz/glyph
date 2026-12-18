@@ -28,9 +28,9 @@ Each slash separates slots. Use Ahead unless an arrow or Nearby specifies the re
 
 | Room | Winning program | What changes |
 |---|---|---|
-| 07 | Give Flammable / Give Meltable / Take Hot ↓ | Nib draws from the iron underneath and finishes with 34 heat. Aim Take right instead and Nib finishes with 12 heat, also earning the iron reserve star. Remove Take and Nib goes out. |
+| 07 | Give Flammable / Give Meltable / Take Hot Nearby | At 4 heat per second, Nib escapes in 16.40 s with 26.64 heat. Aiming down extinguishes Nib. Remove Take and Nib goes out. |
 | 14 | Transfer Hot to Meltable Nearby / Transfer Liquid to Meltable / Give Meltable / Give Flammable | Heat flows from the thawed cell to the middle pane. Nib exits through the middle with 19 heat. Remove the Liquid transfer and the same exit leaves 11 heat. Count a positive transfer from water into the middle pane and require that pane to melt. |
-| 19 | Give Meltable ↓ / Transfer Flammable to Meltable Nearby | The timber sends heat back into the glass seven times. Replacing Transfer with Take Flammable Nearby also works. Give Meltable ↓ alone exhausts Nib. |
+| 19 | Give Meltable ↓ / Transfer Flammable to Meltable Nearby | The timber sends heat back into the glass seven times. Give Meltable ↓ alone exhausts Nib. |
 | 28 | Give Flammable ← / Pick up ← / Wait 2 / Drop | The pile falls from 0.6 to 0.1 and returns to 0.6 in its original cell. Wait 3 also works. Wait 1 still gets Nib out left but empties the pile. Check that sand actually left the pile before crediting its return. |
 | 38 | Give Flammable ← / Pull ← / Pick up ← / Drop | The reunited pile slides four cells right, ending directly above the rush with all 0.6 mass. Insert Wait 1 before Drop and only 0.35 reaches that cell. Without Drop, Nib carries 0.5 out. |
 | 47 | Give Flammable → / Give Flammable → / Transfer Flammable to Flammable ↗ / Transfer Flammable to Flammable ↘ / Transfer Hot to Flammable / Transfer Hot to Flammable | Both outer timbers burn and Nib escapes above. Removing the final transfer still burns both but strands Nib. Using Flammable as the source for both final transfers also wins. The two inner beams are separate from the exit timbers. |

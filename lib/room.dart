@@ -575,7 +575,7 @@ class _RoomState extends State<Room>
       PipForm.flame =>
         '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.capacity}\n'
             '${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
-            '${a.taken > 0 ? ' · ${amount(a.taken / quanta)} taken' : ''}'
+            '${a.taken > 0 ? ' · ${glyphHeat(a.taken)} taken' : ''}'
             '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
       PipForm.frost =>
         'Give cold to freeze · Take cold to thaw · Max ${a.capacity}\n'
@@ -770,7 +770,7 @@ class _RoomState extends State<Room>
           child: pulse(
             a.step ~/ HeatEngine.beat,
             Text(
-              '$prefix${amount(cast.amount / quanta)}',
+              '$prefix${glyphHeat(cast.amount)}',
               style: GameText.smallReading.copyWith(color: amber),
             ),
           ),

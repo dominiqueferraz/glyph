@@ -37,7 +37,7 @@ const variations = {
   Level.lastCrossing: glacier.fullLoad,
   Level.motherLiquor: salt.lower,
   Level.undertow: tide.upper,
-  Level.foundry: 'B M AHd',
+  Level.foundry: 'B M AHx',
   Level.threeChimneys: 'Tx TWM M B',
   Level.elbow: 'Md TFMx',
   Level.cathedral: 'Bl Cl 2 D',
@@ -50,14 +50,6 @@ List<Inscription> starProgram(String code) =>
 
 // Extend the existing Deepworks route notation with the heat-only rooms.
 Inscription _mark(String code) {
-  if (code == 'AHd') {
-    return const Inscription.assembled((
-      action: HeatAction.take,
-      source: null,
-      target: Property.hot,
-      reach: Spell.down,
-    ));
-  }
   final target = switch (code) {
     'F' || 'Fx' => Property.flammable,
     'T' || 'Tx' || 'TWM' => Property.meltable,

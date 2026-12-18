@@ -12,7 +12,7 @@ The previous 228 successful strips covered 220 distinct solutions by the test be
 
 | Room | Change and check |
 |---|---|
-| 03 First Light | Take Hot Nearby then Give Flammable Ahead alongside direct Transfer. The reserve and immediate donor differ. |
+| 03 First Light | Three Take Liquid Nearby slots then Give Flammable Ahead alongside direct Transfer. The reserve and immediate donor differ. |
 | 33 The Shuttle | `Cz Pl D Pr` moves water, turns around the braid and exits below. Keep both the original timed delivery and the quick left exit. |
 | 46 The Wet Fuse | A dry beam over Nib competes with wet flax. `THM THM GWx B` heats the flax before the fall. Replacing GWx with GFx spends the reserve on dry fuel. A downward cast after the fall still allows an escape without the new star. |
 | 54 A Foothold and 91 Banked Fire | Teach Take as warming fuel. Preserve the direct swim and the choice to spare charcoal. |

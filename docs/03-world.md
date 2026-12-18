@@ -41,7 +41,8 @@ The pair still totals −8 and Nib pays nothing. The two intermediate readings a
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
 | Casting reach | Ahead follows the route. Every arrow starts at Nib. Give and Take reach the first neighbour. Transfer needs a source followed by a target in the next three cells along the arrow. | Empty cells and walls count. Nib senses through walls. Ahead checks each end independently within one step for Give and Take or three for Transfer. Nearby keeps all endpoints in Nib’s 3×3. |
-| Transfer rate | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
+| Flame Take | 4 heat per second per slot | Up to 0.8 per pass, shared across matching cells. Passive recovery is separate. |
+| Give, Transfer and Frost Take | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
 
 For Flame Nib, core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Nib's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Nib. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
 
@@ -230,7 +231,7 @@ Released glass carries its heat and falls under gravity. Show its softening and 
 
 The [engine](../lib/engine.dart) starts at step zero. Move Nib, particles and fluids each step, then credit Flame Nib’s recovery up to capacity. Resolve any burn due and replan if the way opened. The first glyph decision is at step 24, 200 ms after release. Heat exchanged along shared edges and heat spent drying condensate are already reflected when that scan begins. After the glyphs, resolve Frost Nib’s contact with the water even during Wait. Check Flame extinction, then escape, then whether the room has stalled or repeated.
 
-Each heat glyph can move up to 4 heat per pass. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
+Flame Take moves up to 0.8 heat per pass. Other thermal glyphs move up to 4. A later continuous link that lasts 12 of 24 steps would transfer at most 2 heat. A transfer cannot overdraw while waiting for a material update. Reserve only the unmet amount to the next terminal state, such as ignition. Do not let a long rendered frame add an extra cast or swallow a collision.
 
 ## Checks before balancing levels
 

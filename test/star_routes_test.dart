@@ -34,6 +34,10 @@ class _Escape {
       }
       // Casts and interactions persist until the next beat.
       if (run.step % HeatEngine.beat != 0) continue;
+      waitedLoaded |= run.cargo != null && run.waitingRule != null;
+      droppedLoad |= run.interactions.keys.any(
+        (r) => r.action == PhysicalAction.drop,
+      );
       final actions = run.interactions.keys.map((r) => r.action).toSet();
       if (actions.containsAll([PhysicalAction.drop, PhysicalAction.push])) {
         dropAndPush = true;
@@ -48,7 +52,15 @@ class _Escape {
         }
       }
       for (final cast in run.casts) {
-        if (cast.donor != null && cast.amount > 0) transfers++;
+        if (cast.donor != null && cast.amount > 0) {
+          if (run.waitingRule != null) waitedAfterTransfer = true;
+          if (cast.donor is HeatSource &&
+              cast.rule.target == Property.meltable) {
+            heatedIce |= cast.transfers.keys.any(
+              (cell) => run.art[cell] == Appearance.ice,
+            );
+          }
+        }
         for (final entry in cast.transfers.entries) {
           if (cast.donor != null &&
               entry.value > 0 &&
@@ -65,15 +77,17 @@ class _Escape {
   }
 
   final Attempt run;
-  int pushes = 0, pickups = 0, transfers = 0;
+  int pushes = 0, pickups = 0;
+  bool waitedAfterTransfer = false,
+      heatedIce = false,
+      waitedLoaded = false,
+      droppedLoad = false;
   bool dropAndPush = false;
   bool circled = false, visitedLowerSeal = false, transferredToResin = false;
   bool targetedWall = false, corkMoved = false, heatedTimber = false;
 
   int get slots => run.marks.where((m) => !m.isEmpty).length;
   int get heat => run.heat.round();
-  int get sourceHeat =>
-      (run.sources.fold<int>(0, (n, s) => n + s.remaining) / quanta).round();
   (int, int) get exit => (run.escapedThrough!.dx, run.escapedThrough!.dy);
   Body only(Appearance kind) =>
       run.art.keys.singleWhere((b) => run.art[b] == kind);
@@ -154,15 +168,15 @@ void main() {
     Level.siphon,
     'H M',
     'H Mx',
-    (e) => e.heat >= 20,
+    (e) => e.run.panes.any((b) => b.solid),
     (e) => e.run.panes.where((b) => b.full).length == 2,
   );
   pair(
     Level.frozenSill,
     'M H',
     'T W',
-    (e) => e.heat >= 35,
-    (e) => e.sourceHeat >= 50,
+    (e) => e.run.heat == e.run.capacity,
+    (e) => e.heatedIce,
   );
   pair(
     Level.otherDiamond,
@@ -176,7 +190,7 @@ void main() {
     'F T',
     'F M',
     (e) => e.run.program.every((r) => r.action == HeatAction.transfer),
-    (e) => e.sourceHeat >= 40,
+    (e) => e.run.given > 0,
   );
   pair(
     Level.coldShoulder,
@@ -201,11 +215,16 @@ void main() {
   );
   pair(
     Level.thirstyBanks,
-    'H B',
+    'TLL TLL TLLx B',
     'W B',
-    (e) => e.heat >= 20,
-    (e) => e.run.sources.single.remaining == 30 * quanta,
+    (e) => e.run.sources.single.remaining == 0,
+    (e) => e.run.sources.single.remaining == e.run.sources.single.supply,
   );
+  test('partially draining the lava earns neither bonus', () {
+    final a = _Escape(Level.thirstyBanks, 'H B').run;
+    expect(a.sources.single.remaining, 26 * quanta);
+    expect(a.score(null)!.record.count, 1);
+  });
   pair(
     Level.firebreak,
     'T B',
@@ -218,7 +237,7 @@ void main() {
     'T M',
     'M W',
     (e) => e.only(Appearance.ice).solid,
-    (e) => e.run.waters.length == 6 && e.heat >= 20,
+    (e) => e.run.waters.length == 6,
   );
   room(Level.threeChimneys, (play) {
     final runs = [play('T T M B'), play('Tx Mx B'), play('Tx M Bx')];
@@ -230,7 +249,7 @@ void main() {
     Level.corkLift,
     'P',
     'Pr 2 Cd',
-    (e) => e.pushes == 1,
+    (e) => !e.targetedWall,
     (e) => e.only(Appearance.cork).row == 3,
   );
   pair(
@@ -279,7 +298,9 @@ void main() {
     'D Cz',
     'Cz 3 D',
     (e) => e.slots <= 2,
-    (e) => e.pickups == 1 && e.only(Appearance.rush).boundWater == .25,
+    (e) =>
+        e.run.waters.single.liquidDepth > 0 &&
+        e.only(Appearance.rush).boundWater > 0,
   );
   pair(
     Level.counterweight,
@@ -320,7 +341,7 @@ void main() {
     'Mc Cr',
     'Mz Cd',
     (e) => e.exit == right && e.only(Appearance.ice).solid,
-    (e) => e.exit == down && e.heat >= 45,
+    (e) => e.exit == down && !e.only(Appearance.ice).solid,
   );
   room(Level.cathedral, (play) {
     final runs = [play('Mu'), play('Bl Cl'), play('Mx 2 Lu'), play('Cz 2 D')];
@@ -332,7 +353,7 @@ void main() {
     'Cu D',
     'Cq D Cr',
     (e) => e.exit == up && e.slots <= 2,
-    (e) => e.exit == down && e.heat >= 24,
+    (e) => e.exit == down && e.only(Appearance.rush).boundWater > 0,
   );
   pair(
     Level.leak,
@@ -353,7 +374,7 @@ void main() {
     'D Cd',
     'Cd Pr 1 D Cl',
     (e) => e.slots <= 2,
-    (e) => e.exit == left && e.heat >= 28,
+    (e) => e.exit == left && e.only(Appearance.pumice).boundWater == 0,
   );
   pair(
     Level.shuttle,
@@ -382,7 +403,7 @@ void main() {
     Level.wrongBank,
     'Cu D',
     'Bl Cl',
-    (e) => e.heat >= 26,
+    (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.exit == left && e.slots <= 2,
   );
   pair(
@@ -397,7 +418,7 @@ void main() {
     'GWx Mu',
     'Cd Pl 1 D Cd',
     (e) => e.exit == up && e.slots <= 2,
-    (e) => e.exit == down && e.heat >= 64,
+    (e) => e.exit == down && e.only(Appearance.glass).solid,
   );
   room(Level.conservatory, (play) {
     final runs = [play('Cu Mu'), play('Bl Ll Cl'), play('Cu Pl 2 D')];
@@ -409,21 +430,21 @@ void main() {
     'Cl D',
     'Cl 2 D',
     (e) => e.slots <= 2,
-    (e) => e.pickups <= 4,
+    (e) => e.waitedLoaded,
   );
   pair(
     Level.tap,
     'THM THM THF',
     'THM THM THF 2',
     (e) => e.slots <= 3,
-    (e) => e.transfers <= 14,
+    (e) => e.waitedAfterTransfer,
   );
   pair(
     Level.hopper,
     'Cl Cz D',
     'Cl Cz 2 D',
     (e) => e.slots <= 3,
-    (e) => e.pickups <= 6,
+    (e) => e.at(3, 1).solid,
   );
   pair(
     Level.lowTide,
@@ -436,7 +457,7 @@ void main() {
     Level.pump,
     'Cz Pr Pr 3 3 D',
     'Cz 3 3 D Pr Pr',
-    (e) => e.pushes <= 12,
+    (e) => !e.dropAndPush,
     (e) => e.dropAndPush,
   );
   pair(
@@ -444,20 +465,20 @@ void main() {
     'Be Be TFFr',
     'Be Be TFFr 2',
     (e) => e.slots <= 3,
-    (e) => e.transfers <= 2,
+    (e) => e.waitedAfterTransfer,
   );
   pair(
     Level.chimney,
     'Bd Bd THM',
     'Bd Bd THM THM',
-    (e) => e.sourceHeat >= 8,
+    (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.run.sources.single.remaining == 0,
   );
   pair(
     Level.wetFuse,
     'THM THM Cr D 1 THFr',
     'THM THM Bd',
-    (e) => e.heat >= 21,
+    (e) => e.run.waters.single.liquidDepth == 0,
     (e) => e.pickups == 0,
   );
   pair(
@@ -502,10 +523,10 @@ void main() {
   room(Level.rekindling, (play) {
     final direct = play('Bd Bd THM Cr Cc D THF B');
     final indirect = play('Bd Bd THM Cr Cc D Be');
-    final refilled = play('Bd Bd THM Cr Cc D KHc B');
+    final refilled = play('Bd Bd THM Cr Cc D KHc Be');
     expect(direct.spared(direct.at(7, 1)), isTrue);
     expect(indirect.at(2, 7).solid || indirect.at(7, 1).solid, isFalse);
-    expect(refilled.run.taken, greaterThanOrEqualTo(10 * quanta));
+    expect(refilled.run.taken, 8 * quanta);
     expect(direct.run.score(null)!.goals.map((g) => g.met), [
       true,
       true,
@@ -520,8 +541,8 @@ void main() {
     ]);
     expect(refilled.run.score(null)!.goals.map((g) => g.met), [
       true,
-      true,
       false,
+      true,
       true,
     ]);
   });
@@ -544,7 +565,7 @@ void main() {
     'GLz GLc AMu AMu',
     'GLz GLc AMu AMu 3 3',
     (e) => e.slots == 4,
-    (e) => e.at(3, 5).iceDepth == .5 && e.at(5, 5).iceDepth == .5,
+    (e) => e.run.reserve.round() > 0,
   );
   pair(
     Level.foothold,
@@ -605,11 +626,7 @@ void main() {
     pair(level, first, second, ingenuity, discovery);
   }
 
-  frostPair(
-    Level.buoyancy,
-    (e) => e.heat >= 8,
-    (e) => e.at(3, 1).iceDepth >= .5,
-  );
+  frostPair(Level.buoyancy, (e) => e.heat >= 8, (e) => e.at(3, 1).iceDepth > 0);
   frostPair(Level.ballast, (e) => e.circled, (e) => e.pushes == 0);
   frostPair(
     Level.competingSupply,
@@ -637,8 +654,8 @@ void main() {
   frostPair(Level.undertow, (e) => e.exit == down, (e) => e.exit == right);
   frostPair(
     Level.saltLine,
-    (e) => e.at(3, 2).iceDepth >= .75,
-    (e) => e.at(4, 2).iceDepth >= .5,
+    (e) => e.at(3, 2).iceDepth > 0,
+    (e) => e.at(3, 1).iceDepth > 0,
   );
   frostPair(
     Level.shallows,
@@ -648,13 +665,13 @@ void main() {
   frostPair(Level.splitPan, (e) => e.exit == left, (e) => e.exit == right);
   frostPair(
     Level.firstWash,
-    (e) => e.at(6, 1).iceDepth > .5,
+    (e) => e.droppedLoad,
     (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
   );
   frostPair(Level.saltWheel, (e) => e.circled, (e) => e.pushes == 0);
   frostPair(
     Level.whiteMortar,
-    (e) => e.at(4, 1).liquidDepth >= .5,
+    (e) => e.droppedLoad,
     (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
   );
   frostPair(
@@ -664,12 +681,12 @@ void main() {
   );
   frostPair(
     Level.saltMarsh,
-    (e) => e.at(5, 2).iceDepth >= .5,
+    (e) => e.at(5, 2).iceDepth > 0,
     (e) => e.run.cargo?.mass == HeatEngine.payloadLimit,
   );
   frostPair(
     Level.doubleWash,
-    (e) => e.at(6, 5).iceDepth >= .75,
+    (e) => e.at(6, 5).iceDepth > 0,
     (e) => e.heat >= 8,
   );
   frostPair(Level.motherLiquor, (e) => e.exit == left, (e) => e.exit == right);
@@ -681,23 +698,23 @@ void main() {
   frostPair(
     Level.rainShadow,
     (e) => e.heat >= 8,
-    (e) => e.at(2, 4).liquidDepth > .9,
+    (e) => e.at(2, 4).iceDepth == 0,
   );
   frostPair(Level.highWater, (e) => e.exit == up, (e) => e.exit == right);
   frostPair(
     Level.catchBasin,
     (e) => e.heat >= 8,
-    (e) => e.at(3, 2).iceDepth == .5,
+    (e) => e.at(7, 5).iceDepth == 0,
   );
   frostPair(
     Level.twinFalls,
     (e) => e.at(2, 1).boundWater == .75,
-    (e) => e.at(2, 1).boundWater <= .375,
+    (e) => e.at(2, 1).boundWater < .75,
   );
   frostPair(
     Level.thinNeck,
     (e) => e.at(5, 1).iceDepth == 0,
-    (e) => e.at(6, 3).iceDepth >= .75,
+    (e) => e.at(5, 1).iceDepth > 0,
   );
   frostPair(
     Level.iceRaft,
@@ -736,7 +753,7 @@ void main() {
   frostPair(Level.cinderLake, (e) => e.exit == down, (e) => e.exit == right);
   frostPair(
     Level.emberStair,
-    (e) => e.at(3, 2).iceDepth >= .5,
+    (e) => e.at(2, 2).iceDepth == 0,
     (e) => e.only(Appearance.dripstone).boundWater == .75,
   );
   frostPair(

@@ -10,7 +10,7 @@ All 228 reference strips escaped in the Thunder Reeds worktree. This is a simula
 
 ## Findings
 
-- **Flame** introduces a new action quickly at 03, then waits until 15 for a physical verb. No Take appears in its campaign references. Teach it in 03 alongside direct Transfer. The changes at 15–28 are dense. Keep separate examples of braking, payload and drops before combining them in 28. The [Kilns repeat controls](04d-kilns.md) report all 24 escapes lost when later successful pickups or transfers were muted. Preserve this form of repetition.
+- **Flame** introduces a new action quickly at 03, then waits until 15 for a physical verb. The second route in 03 uses three Take Liquid slots before Give. The changes at 15–28 are dense. Keep separate examples of braking, payload and drops before combining them in 28. The [Kilns repeat controls](04d-kilns.md) report all 24 escapes lost when later successful pickups or transfers were muted. Preserve this form of repetition.
 - **Frost** makes strong use of the old vocabulary but risks repeating a solution. In the [comparison runs](02b-vocabulary-review.md), changing only the first reach of a two-slot strip covered 39 of 50 rooms. Prioritise 60 and 70 for exit-by-exit comparison. Use the 54 to 93 fuel reversal as the model for teaching. This plan supersedes the earlier suggestion to add Frozen.
 - **Spark** uses a much smaller action set. No campaign strip here uses cargo or Take. Broadening the first strip’s reaches to Nearby still escaped 16 of 20 rooms. The [alternate strip in 106](04j-spark-trials.md) demonstrates withdrawal. Prioritise a competing insulator at 115 and a return after a changed connection at 118. Preserve different solutions that have different physical explanations.
 - **Spatial loops** appear in four reference strips, one each in 62, 75, 90 and 99. Each room also has a reference without that circuit. Retain the alternatives. The sample has no such circuit in Flame or Spark. Trial 25, 33 and 118 before spreading returns through later chapters. A bent path in 118 does not revisit a cell in its reference. Confirm the exact change on return in 90 before claiming that the turn itself is necessary.
@@ -28,7 +28,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 |---|---|---|---|---|
 | 01 Kindling | timber | give | R | Keep the single timber and one stroke. Let charring explain fuel. |
 | 02 Thin Glass | glass | give | R | Keep the same action and one pane. Show the molten edge. |
-| 03 First Light | lava, timber | transfer | R | Trial Take Hot before Give alongside the existing direct Transfer. |
+| 03 First Light | lava, timber | transfer, take, give | R | Compare three Take Liquid Nearby slots and Give with direct Transfer. |
 | 04 The Siphon | glass, lava, water | transfer, give | R | Make the donor visibly cool. Preserve the option to bypass storage. |
 
 ### The Thaw

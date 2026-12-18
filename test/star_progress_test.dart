@@ -86,7 +86,7 @@ void main() {
   test('finale stars survive reload and a different escape', () {
     for (final (level, first, other) in [
       (Level.pendulum, 'Cz Mx Pr D Pl THM', 'Cz Mx Pr Pr 3 3 D THM'),
-      (Level.rekindling, 'Bd Bd THM Cr Cc D KHc B', 'Bd Bd THM Cr Cc D Be'),
+      (Level.rekindling, 'Bd Bd THM Cr Cc D KHc Be', 'Bd Bd THM Cr Cc D THF B'),
     ]) {
       final saved = run(level, first).score(null)!.record.toJson();
       final restored = StarRecord.fromJson(level, saved);
@@ -243,7 +243,7 @@ void main() {
         find.text('${Level.counterweight.numberLabel} · The Counterweight'),
         findsOneWidget,
       );
-      expect(find.text('1 sand scoop in pit, exit right'), findsOneWidget);
+      expect(find.text('Leave sand in pit, exit right'), findsOneWidget);
       expect(find.text('Personal bests'), findsNothing);
       await tester.tap(find.text('Close'));
       await tester.pumpAndSettle();
@@ -560,7 +560,7 @@ void main() {
       expect(find.byTooltip('Star goals'), findsNothing);
       await tester.tap(find.byTooltip('Release Nib'));
       await tester.pumpAndSettle();
-      expect(find.text('Soak the rush in one scoop'), findsOneWidget);
+      expect(find.text('Soak the rush, leave water'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byType(StarList),

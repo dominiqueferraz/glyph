@@ -7,6 +7,8 @@ import 'package:glyph/shaft.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../test/deepworks_test.dart' show marks;
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -136,21 +138,9 @@ void main() {
     testWidgets('Forecast explains ${loop ? 'a loop' : 'heat exhaustion'}', (
       tester,
     ) async {
-      final run = Attempt(Level.firstLight, [
-        const Inscription.assembled((
-          action: HeatAction.give,
-          source: null,
-          target: Property.flammable,
-          reach: Spell.ahead,
-        )),
-        if (loop)
-          const Inscription.assembled((
-            action: HeatAction.take,
-            source: null,
-            target: Property.flammable,
-            reach: Spell.ahead,
-          )),
-      ]);
+      final run = loop
+          ? Attempt(Level.rekindling, marks('Bd Bd THM Cr Cc D THF'))
+          : Attempt(Level.firstLight, marks('B'));
       await open(tester, run);
       await tester.tap(find.byTooltip('Release Nib'));
       for (
@@ -171,7 +161,7 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(run.outcome, loop ? Outcome.loop : Outcome.extinguished);
-      expect(run.heat, loop ? 10 : 0);
+      expect(run.heat, loop ? greaterThan(0) : equals(0));
       expect(find.text('Level failed'), findsOneWidget);
       expect(
         find.text(

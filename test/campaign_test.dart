@@ -31,7 +31,7 @@ final programs = <Level, List<List<Inscription>>>{
             reach: rule.reach,
           )),
       ],
-      if (level == Level.firstLight) deep.marks('AHx GF'),
+      if (level == Level.firstLight) deep.marks('ALx ALx ALx GF'),
     ],
   for (final entry in thaw.routes.entries)
     entry.key: [for (final route in entry.value) route.$3],

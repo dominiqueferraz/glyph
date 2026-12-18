@@ -26,6 +26,7 @@ void beat(HeatEngine run) {
 }
 
 void main() {
+  const draw = 4 * quanta ~/ 5;
   for (final direction in Spell.directions) {
     final (dx, dy) = direction.direction!;
     HeatEngine cast(
@@ -129,7 +130,7 @@ void main() {
           final run = cast(action, 1);
           expect(
             run.casts.single.delta(run.bodies.single),
-            (action == HeatAction.give ? 4 : -4) * quanta,
+            action == HeatAction.give ? 4 * quanta : -draw,
           );
           expect(cast(action, 2).casts, isEmpty);
         }
@@ -205,14 +206,14 @@ void main() {
       expect(run.casts.map((c) => c.rule), run.program);
       expect(run.casts.first.donor, same(store));
       expect(run.casts.first.delta(target), 3 * quanta);
-      expect(run.casts.last.delta(target), -3 * quanta);
+      expect(run.casts.last.delta(target), -draw);
       expect(run.glyphDelta(store), -3 * quanta);
-      expect(run.glyphDelta(target), 0);
-      expect(run.coreCost, -3 * quanta);
+      expect(run.glyphDelta(target), 3 * quanta - draw);
+      expect(run.coreCost, -draw);
       expect(run.hasProperty(store, Property.hot), isFalse);
-      expect(run.hasProperty(target, Property.hot), isFalse);
-      expect(target.heat, 0);
-      expect(run.taken, 3 * quanta);
+      expect(run.hasProperty(target, Property.hot), isTrue);
+      expect(target.heat, 3 * quanta - draw);
+      expect(run.taken, draw);
     });
 
     test('the action alone determines who pays for $material', () {
@@ -237,15 +238,18 @@ void main() {
         beat(run);
         expect(run.casts.single.rule, rule);
         final cost = switch (action) {
-          HeatAction.give => 4,
-          HeatAction.take => -4,
+          HeatAction.give => 4 * quanta,
+          HeatAction.take => -draw,
           HeatAction.transfer => 0,
         };
-        expect(run.coreCost, cost * quanta);
-        expect(run.remaining, (12 - cost) * quanta + run.recovered);
+        expect(run.coreCost, cost);
+        expect(run.remaining, 12 * quanta - cost + run.recovered);
         expect(run.spentHeat, action == HeatAction.give ? 4 : 0);
         expect(lava.supplied, action == HeatAction.transfer ? 4 * quanta : 0);
-        expect(cell.received, action == HeatAction.take ? 0 : 8 * quanta);
+        expect(
+          cell.received,
+          action == HeatAction.take ? 4 * quanta - draw : 8 * quanta,
+        );
         expect(
           cell.received + run.remaining + lava.remaining,
           28 * quanta + run.recovered,
@@ -393,10 +397,14 @@ void main() {
     final pool = Body(1, 2, property: Property.liquid, heatLimit: 20, warmup: 2)
       ..received = 7 * quanta;
     final run = scene(
-      [const Rule(Property.liquid, Spell.nearby, action: HeatAction.take)],
+      List.filled(
+        3,
+        const Rule(Property.liquid, Spell.nearby, action: HeatAction.take),
+      ),
       bodies: [pool],
     );
     beat(run);
+    expect(run.casts.map((c) => c.amount), [draw, draw, 2 * quanta - 2 * draw]);
     expect(run.taken, 2 * quanta);
     expect(pool.heat, 0);
     expect(pool.vaporised, 5 * quanta);
@@ -405,6 +413,24 @@ void main() {
     expect(run.casts, isEmpty);
     expect(run.taken, 2 * quanta);
   });
+
+  test(
+    'each Flame Take slot draws four heat per second plus passive recovery',
+    () {
+      for (final count in [1, 2]) {
+        final source = HeatSource.lava(0, 3, supply: 30);
+        final run = scene(List.filled(count, takeHot), lava: [source])
+          ..y = 3.5
+          ..walls[4][0] = true;
+        for (var step = 0; step < HeatEngine.hz; step++) {
+          run.advance();
+        }
+        expect(run.taken, count * 4 * quanta);
+        expect(source.supplied, run.taken);
+        expect(run.heat, 12.6 + count * 4);
+      }
+    },
+  );
 
   test('Take splits the available space and stops when Nib is full', () {
     final left = HeatSource(0, 2, supply: 30);
@@ -418,6 +444,8 @@ void main() {
       right: -right.supplied,
     });
     expect(left.supplied, right.supplied);
+    expect(run.taken, draw);
+    beat(run);
     expect(run.taken, quanta - run.recovered);
     expect(run.heat, 24);
     expect(far.supplied, 0);
@@ -439,7 +467,7 @@ void main() {
       beat(run);
     }
     expect(run.y.floor(), 1);
-    expect(run.taken, 4 * quanta);
+    expect(run.taken, draw);
   });
 
   test('Ahead takes heat only from a Hot obstruction', () {
@@ -459,7 +487,7 @@ void main() {
       ..received = 5 * quanta;
     final ahead = scene(run.program, bodies: [pane]);
     beat(ahead);
-    expect(ahead.casts.single.transfers, {pane: -4 * quanta});
+    expect(ahead.casts.single.transfers, {pane: -draw});
     expect(blocked.supplied, 0);
     expect(far.supplied, 0);
   });

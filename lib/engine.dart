@@ -677,6 +677,7 @@ class HeatEngine {
   static const crossingDepth = radius + .04;
   static const minimumGap = 2 * (radius + .03);
   static const maxPulse = 4 * quanta;
+  static const flameTakePulse = 4 * quanta * beat ~/ hz;
   static const recoveryHeat = 3, recoverySeconds = 5;
   static const _recovery = recoveryHeat * quanta ~/ (recoverySeconds * hz);
 
@@ -1074,7 +1075,10 @@ class HeatEngine {
       HeatAction.transfer => transferableHeat(source!, source: rule.source),
       PhysicalAction() => throw StateError('Expected a heat transfer'),
     };
-    final pulse = math.min(maxPulse, budget);
+    final limit = form == PipForm.flame && rule.action == HeatAction.take
+        ? flameTakePulse
+        : maxPulse;
+    final pulse = math.min(limit, budget);
     if (pulse <= 0) {
       if (frost && rule.action != HeatAction.transfer) coreLimited.add(rule);
       return;

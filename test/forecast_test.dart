@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'deepworks_test.dart' show marks;
 import 'thaw_test.dart' show give, transfer;
 
 void main() {
@@ -63,15 +64,7 @@ void main() {
   });
 
   test('a repeating heat exchange forecasts a loop', () async {
-    final run = Attempt(Level.firstLight, [
-      give(Property.flammable),
-      const Inscription.assembled((
-        action: HeatAction.take,
-        source: null,
-        target: Property.flammable,
-        reach: Spell.ahead,
-      )),
-    ]);
+    final run = Attempt(Level.rekindling, marks('Bd Bd THM Cr Cc D THF'));
     final forecast = run.forecast;
     expect(run.forecast, same(forecast));
     expect((await forecast)?.outcome, Outcome.loop);

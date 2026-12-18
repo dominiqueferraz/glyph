@@ -254,7 +254,7 @@ void main() {
           find.text(
             level == Level.pendulum
                 ? 'Escape without Wait'
-                : 'Take at least 10 heat',
+                : 'Take heat from the upper iron',
           ),
           findsOneWidget,
         );

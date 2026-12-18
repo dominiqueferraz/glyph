@@ -1948,7 +1948,7 @@ void main() {
     );
   });
 
-  test('heat added and removed remain visible when glyphs cancel', () {
+  test('inspector separates Give and fractional Flame Take', () {
     final run = Attempt(Level.firstLight, marks('B KH'));
     while (run.outcome == null && run.casts.length < 2 && run.step < 800) {
       run.advance();
@@ -1957,11 +1957,11 @@ void main() {
     final cell = CellSnapshot.capture(run, run.fuel[1]);
     expect(cell.heat['Glyphs this beat'], {
       'Heat added': '4',
-      'Heat removed': '4',
-      'Net change': '0',
+      'Heat removed': '0.8',
+      'Net change': '+3.2',
     });
-    expect(cell.heat['By glyph this beat'], {'Glyph 1': '+4', 'Glyph 2': '−4'});
-    expect(cell.metrics['Thermal energy'], '0');
+    expect(cell.heat['By glyph this beat'], {'Glyph 1': '+4', 'Glyph 2': '−0.8'});
+    expect(cell.metrics['Thermal energy'], '3');
     expect(cell.metrics['Ignites at'], '12');
   });
 

@@ -1,4 +1,4 @@
-import 'inspection.dart' show amount;
+import 'inspection.dart' show amount, glyphHeat;
 import 'recognizer.dart';
 import 'shaft.dart';
 
@@ -320,7 +320,7 @@ extension Lesson on Level {
     final detail = switch (this) {
       Level.kindling => 'Light the timber to open Nib’s exit.',
       Level.thinGlass => 'Melt the glass to clear Nib’s path.',
-      Level.firstLight => 'Transfer, or Take Hot Nearby then Give Flammable.',
+      Level.firstLight => 'Transfer, or use three Take Liquid Nearby slots then Give Flammable.',
       Level.siphon => 'Lava shares heat. Lower the pool, then melt the glass.',
       _ => throw StateError('No introduction for $title'),
     };
@@ -773,7 +773,7 @@ extension RunLesson on Attempt {
 
   String _pulseAmount(GlyphCast cast) {
     final unit = cast.donor == null ? form.resource.toLowerCase() : 'heat';
-    return '${amount(cast.amount / quanta)} $unit';
+    return '${glyphHeat(cast.amount)} $unit';
   }
 
   String _summary(GlyphCast cast) {

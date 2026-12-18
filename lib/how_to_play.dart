@@ -233,7 +233,7 @@ class _Guide extends StatelessWidget {
           'Keep the flame alight. Give spends heat from the meter. Nib recovers 3 heat every 5 seconds up to the room’s starting amount. Reaching zero extinguishes Nib.',
         ),
         note(
-          'A pulse moves up to 4 heat. The available supply and the space left in the receiver limit the amount moved.',
+          'Each Flame Take slot draws up to 0.8 heat per beat (4 per second). Give and Transfer move up to 4 per beat. Supply and space limit each pulse.',
         ),
         note(
           'Touching conductors exchange heat before casting. Heat flows from warmer cells to cooler ones.',

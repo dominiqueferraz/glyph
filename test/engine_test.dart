@@ -526,13 +526,13 @@ void main() {
         final run = fixture([pane], giveFirst ? [give, take] : [take, give]);
         beat(run);
         expect(run.casts.map((c) => c.rule), [give, if (giveFirst) take]);
-        expect(run.taken, giveFirst ? 4 * quanta : 0);
-        expect(pane.heat, giveFirst ? 0 : 4 * quanta);
-        expect(run.heat, giveFirst ? 24 : 20);
+        expect(run.taken, giveFirst ? HeatEngine.flameTakePulse : 0);
+        expect(pane.heat, 4 * quanta - run.taken);
+        expect(run.heat, giveFirst ? 20.8 : 20);
         if (!giveFirst) {
           beat(run);
           expect(run.casts.map((c) => c.rule), [take, give]);
-          expect(run.heat, 20);
+          expect(run.heat, 16.92);
         }
       }
     },

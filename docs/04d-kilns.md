@@ -312,7 +312,7 @@ Nib starts with 11 heat. Each iron holds 8. Pick up ↘ removes the sand support
 |---|---|---|
 | A | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Pick up → / Pick up ↘ / Drop / Transfer Hot to Flammable / Give Flammable | Escape · 20.78 s · upper resin intact |
 | B | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Pick up → / Pick up ↘ / Drop / Give Flammable ↗ | Escape · 21.77 s · both knots burned |
-| Mastery | Replace slot seven of A with Take Hot ↘ | Escape · 21.33 s · 10.53 heat taken |
+| Mastery | Insert Take Hot ↘ before the last Give of B | Escape · 21.77 s · 8 heat taken from the upper iron |
 | Compare | Omit the last Give in A | Loop · 16.00 s |
 
 Route B lights the upper knot to ignite the timber indirectly. Omitting only the seventh slot of A exhausts Nib at the timber.

@@ -168,7 +168,7 @@ void main() {
       expect(find.textContaining('glyphs ·'), findsNothing);
       expect(find.text('Nib escaped'), findsOneWidget);
       expect(find.textContaining('of 2 melted'), findsNothing);
-      expect(find.text('Keep 20 heat'), findsOneWidget);
+      expect(find.text('Leave a pane standing'), findsOneWidget);
       expect(find.text('Melt both panes'), findsOneWidget);
       expect(
         settings.record(Level.siphon)!.count,
