@@ -24,7 +24,7 @@ Attempt replay(Level room, List<Inscription> marks) {
     if (run.step % HeatEngine.beat == 0) {
       expect(
         run.circuit!.charge +
-            (run.circuit!.stored ? 1 : 0) +
+            run.circuit!.charged.length +
             (run.circuit!.pulse.isEmpty ? 0 : 1) +
             run.circuit!.lost +
             run.circuit!.spent,

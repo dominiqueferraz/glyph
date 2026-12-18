@@ -6,7 +6,19 @@ Card 1 and the chapter trials cover the playable rooms. Cards 2–8 are for prop
 
 **Always available** — Release Nib, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
 
-## The Thunder Reeds · 111–120
+## The Drowned Exchange · designs 141–150
+
+In Ballast Bell, compare Wait 2 with Wait 3 before Give ↗. Which seat still carries the first pulse? In Cut Loose, drain while the first pulse is travelling. In The Final Split, compare [both routes](04s-drowned-exchange.md#verified-strips) and watch which side of the washed joint lights up.
+
+## The Glass Desert · designs 121–130
+
+Try identical pushes in Soft Stop and Second Skin. Which ceramic should survive? In Return Span, follow the first pulse past the filament. Which gap has closed by the time the next pulse leaves?
+
+## The Electric Reef · designs 131–140
+
+In Slack Water, watch the first pulse without moving the jumper. Can you keep the charge until the reed returns? In Backwash, return to the starting cell carrying brine. In Two Tides, open the upper shutter first, then try the lower one first.
+
+## The Thunder Reeds · designs 111–120
 
 Tap a reed before release. Which gap will close first? In Shelter, compare the two vents. In False Twin, hold each block and compare its properties. In Eye of the Storm, try opening the shutters in the opposite order. Which program uses fewer marks? Which gets Nib out sooner?
 

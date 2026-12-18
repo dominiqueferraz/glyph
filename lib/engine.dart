@@ -16,6 +16,8 @@ part 'spreading.dart';
 part 'suspension.dart';
 part 'stall.dart';
 part 'spark.dart';
+part 'reef.dart';
+part 'desert.dart';
 part 'solution.dart';
 
 enum Property {
@@ -732,6 +734,7 @@ class HeatEngine {
       frost || outlets.isNotEmpty || _hasFreeBlocks || _inertial;
   bool _inertial = false;
   late final bool _dynamic =
+      form == PipForm.spark ||
       frost ||
       _hasSolutions ||
       kinetic ||
@@ -1251,7 +1254,13 @@ class HeatEngine {
       changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),
-        if (circuit case final spark?) ...[spark.stored, ...spark.pulse],
+        if (circuit case final spark?) ...[
+          ...spark.charged,
+          ...spark.pulse,
+          ...?spark.desert?.state,
+          for (final pad in spark.pads.values)
+            (pad.waterUnits, pad.soluteUnits, pad.stopUnits),
+        ],
         if (frost) (_immersedCell, math.min(_immersion, crossingBeats + 2)),
         if (cargo case final held?)
           for (final load in held.loads) ('carried', load.state),
@@ -1422,6 +1431,8 @@ class HeatEngine {
       _mixLava();
       _conductSlag();
       _warmCondensate();
+      circuit?.desert?.advance();
+      circuit?.flow();
       circuit?.advancePulse();
       _cast();
       circuit?.release();

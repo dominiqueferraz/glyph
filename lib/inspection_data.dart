@@ -16,8 +16,8 @@ String nameOf(Attempt run, Object item) => switch (item) {
     item == run.sources.first ? 'Upper lava' : 'Lower lava',
   HeatSource() => item == run.sources.first ? 'Left lava' : 'Right lava',
   Body(:final column, :final row)
-      when run.circuit?.materialOf(item) == SparkMaterial.sled =>
-    'Mica sled ($column, $row)',
+      when run.circuit?.materialOf(item)?.slider == true =>
+    '${run.circuit!.materialOf(item)!.label} ($column, $row)',
   Body(:final column, :final row) => switch (run.appearance(item)) {
     Appearance.water when run.level == Level.siphon =>
       '${const ['Left', 'Middle', 'Right'][run.waters.indexOf(item)]} water',
@@ -161,11 +161,18 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
               circuit.contacts.touches(cell, (cell.$1, cell.$2 - 1)) &&
               circuit.contacts.touches(cell, (cell.$1, cell.$2 + 1)))
             'Bridging',
-          if (!material.conducts) 'Insulated',
+          if (circuit.desert?.cracked.contains(item) == true) 'Cracked',
+          if (circuit.desert?.fused.contains(item) == true) 'Fused',
+          if (circuit.desert?.cooling.containsKey(item) == true) 'Soft',
+          if (run.hasProperty(cell, Property.wet)) 'Wet',
+          if (!run.hasProperty(item, Property.electrical)) 'Insulated',
           if (material.verticalOnly) 'Vertical pads',
 
           for (final p in [
             Property.loose,
+            Property.porous,
+            Property.capillary,
+            Property.soluble,
             Property.heavy,
             Property.electrical,
             Property.chargeable,
@@ -184,11 +191,42 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
                 ? '${reed.gust.first + 1}–${Gust.period}, 1–${reed.gust.last + 1}'
                 : '${reed.gust.first + 1}–${reed.gust.last + 1}',
           },
+          if (material == SparkMaterial.east || material == SparkMaterial.west)
+            'Pulse': material == SparkMaterial.east
+                ? 'Right only'
+                : 'Left only',
+          if (material == SparkMaterial.high)
+            'Seat': circuit.conducts(cell) ? 'Bridging' : 'Empty',
           if (material == SparkMaterial.coil)
             'Shutter': circuit.coils[cell]!.solid ? 'Closed' : 'Open',
           if (item is Body) 'Mass': item.mass.toStringAsFixed(2),
-          if (material.conducts)
-            'Connected cells': '${circuit.contacts.component(cell).length}',
+          if (circuit.desert?.trays[cell] case final amount?)
+            'Petrol': '$amount/8 · closes at 2/8',
+          if (circuit.desert?.expansion[cell] case final heat?)
+            'Strip': switch (heat) {
+              0 => 'Cold',
+              3 => 'Bridging',
+              _ => 'Expanding',
+            },
+          if (material == SparkMaterial.ceramic ||
+              material == SparkMaterial.sleeve)
+            'Cracks at': '1.5 cells/s',
+          if (circuit.desert?.cooling[item] case final beats?)
+            'Cooling': '$beats beats',
+          if (circuit.pads[cell] case final pad?) ...{
+            if (pad.material == SparkMaterial.blend) 'Oil': '2/8 · separate',
+            if (pad.cylinder) 'Contact': pad.raised ? 'Raised' : 'Lowered',
+            if (pad.material == SparkMaterial.sealed) 'Lifts at': '5/8 water',
+            if (pad.material == SparkMaterial.flooded) 'Sinks at': '4/8 water',
+            if (pad.material == SparkMaterial.stop)
+              'Solid salt':
+                  '${(pad.stopUnits / ReefPad.drip).toStringAsFixed(1)}/8',
+            'Water': '${pad.waterUnits ~/ ReefPad.drip}/8',
+            'Salt': '${(100 * pad.saturation).toStringAsFixed(1)}%',
+            if (pad.exposed) 'Conducts at': '≥ 2/8 water · ≥ 25% salt',
+          },
+          if (run.hasProperty(item, Property.electrical))
+            'Reachable cells': '${circuit.contacts.component(cell).length}',
         },
       );
     }

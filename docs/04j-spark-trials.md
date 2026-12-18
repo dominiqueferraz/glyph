@@ -2,6 +2,8 @@
 
 [Campaign](04g-campaign.md#the-copper-orchard-trial) · [Simulation](../lib/spark.dart)
 
+The trials use design numbers. See [current play numbers and material introductions](04s-drowned-exchange.md#where-the-ideas-first-appear). In Series now crosses a striped rail from left to right. The Short Branch has an evaporating tray. Draw In feeds a salt braid.
+
 ## Trial log
 
 **Question.** Can the same steel wall carry a pulse, hold up a loose part and give Nib something to push against? A useful puzzle should make it possible to point to the connection that changes the outcome.
@@ -24,7 +26,7 @@
 
 ## What the player can verify
 
-In **The Steel Return** enable the inspector and select the capacitor before moving. Both jumpers share the floor’s electrical connection. Tap the coil and trace its walls. The violet mica directly above each starting jumper blocks the crossing. Step through Push ← and Wait 3. The left jumper slides beneath steel. Tap that cell again to see the floor and coil in the same group. The gold path covers six edges. Pushing right instead joins the wrong wall.
+In **The Steel Return** enable the inspector and select the capacitor before moving. Both jumpers share the floor’s electrical connection. Tap the coil and trace its walls. Mica above the left jumper and glass above the right block the crossing. Step through Push ← and Wait 3. The left jumper slides beneath steel. Tap that cell again to see the floor and coil in the same group. The gold path covers six edges. Pushing right instead joins the wrong wall.
 
 In **Break Before Make**, pause on beat 12 of the five-slot replay above. The pulse has already left the jumper and entered steel. Removing a connection behind a pulse is safe. Moving the jumper while the pulse still needs its pad consumes the charge. Exchanging the two pushes loses one charge and leaves a shutter closed.
 
@@ -36,7 +38,7 @@ In **Break Before Make**, pause on beat 12 of the five-slot replay above. The pu
 | Capacitor | Heavy, Chargeable while empty, Charged while full | Holds one charge and launches it when a path exists |
 | Coil | Heavy | Consumes the pulse, including after its shutter opens |
 
-Hold a cell for a snapshot of its properties and the number of connected cells. With the inspector enabled, tap a cell to track it. Gold outlines the selection, turquoise outlines everything electrically connected to it and the gold line shows the shortest complete route. The steel finish continues to the screen edges and both control bands. Only cells inside the grid have electrical neighbours. Extending the background cannot change which route wins on a taller or wider phone.
+Hold a cell for a snapshot of its properties and the number of reachable cells. With the inspector enabled, tap a cell to track it. Gold outlines the selection, turquoise outlines everything a pulse can reach from it and the gold line shows the shortest complete route. The steel finish continues to the screen edges and both control bands. Only cells inside the grid have electrical neighbours. Extending the background cannot change which route wins on a taller or wider phone.
 
 ## Glyphs and limits
 

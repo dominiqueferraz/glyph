@@ -180,7 +180,9 @@ extension Suspension on HeatEngine {
     ];
   }
 
-  bool attached(Body b) => b.solid && !_loose.contains(b);
+  bool attached(Body b) =>
+      b.solid &&
+      (!_loose.contains(b) || circuit?.desert?.fused.contains(b) == true);
 
   double _clearance(ThermalCell b) {
     if (b is Body &&

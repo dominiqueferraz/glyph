@@ -2,13 +2,11 @@
 
 [Design index](README.md) · [Scoring and reference routes](04n-room-scores.md)
 
-Complexity (C) measures the cheapest demonstrated escape. Variety (V) records evidence of different solutions. Flame spaces out short rooms to introduce new actions between longer programs. Frost and Spark use increasing complexity with ties in design order.
+Complexity (C) measures the cheapest demonstrated escape. Variety (V) records evidence of different solutions. Flame spaces out short rooms to introduce new actions between longer programs. Frost uses increasing complexity with ties in design order. Spark mixes five locations, returning to earlier mechanisms as programs grow longer.
 
 Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-Of 252 successful strips, 245 represent distinct solution families. 95 rooms have alternatives. To try a loop, open 14, 19, 20, 58, 64, 78, 91, 94 or 109. Each also has an escape without a loop.
-
-The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame has 12, Frost one and Spark two. Only the first four Flame rooms have consecutive single-glyph solutions in the forecast.
+The replay set covers 288 successful strips in 280 families, with alternatives in 99 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126 and 148. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
 
 - **01–10.** Learn the basic actions. Combine heat targets in The Other Diamond at 05. Use two actions in The Siphon at 09.
 - **11–20.** Scoop sand after clearing the way in The Kickoff. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
@@ -128,25 +126,57 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 
 ## Spark
 
+Each page raises the average complexity. Adjacent Spark rooms differ by at most three points. The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) shows when each interaction returns.
+
 | Play | Room | Design | C | V |
 |---:|---|---:|---:|---:|
 | 101 | Open Circuit | 101 | 2 | 0 |
-| 102 | In Series | 107 | 2 | 2 |
-| 103 | Afterthought | 113 | 3 | 0 |
-| 104 | Shelter | 114 | 3 | 0 |
-| 105 | The Steel Return | 104 | 4 | 0 |
-| 106 | First Contact | 111 | 4 | 0 |
-| 107 | False Twin | 115 | 4 | 0 |
-| 108 | The Handoff | 116 | 4 | 1 |
-| 109 | Round Again | 118 | 5 | 4 |
-| 110 | Draw In | 106 | 6 | 2 |
-| 111 | Follow Through | 109 | 6 | 1 |
-| 112 | In the Lee | 117 | 6 | 0 |
-| 113 | The Short Branch | 102 | 7 | 0 |
-| 114 | Right of Way | 108 | 7 | 0 |
-| 115 | Crosswind | 112 | 7 | 0 |
-| 116 | Eye of the Storm | 120 | 7 | 1 |
-| 117 | Passing Contact | 103 | 8 | 0 |
-| 118 | Break Before Make | 105 | 8 | 0 |
-| 119 | The Quiet Beat | 119 | 8 | 0 |
-| 120 | The Relay | 110 | 9 | 0 |
+| 102 | The Steel Return | 104 | 4 | 0 |
+| 103 | Buried Copper | 121 | 2 | 0 |
+| 104 | In Series | 107 | 2 | 2 |
+| 105 | Soft Stop | 123 | 4 | 0 |
+| 106 | Second Skin | 124 | 2 | 0 |
+| 107 | First Contact | 111 | 4 | 0 |
+| 108 | Afterthought | 113 | 3 | 0 |
+| 109 | Shelter | 114 | 2 | 0 |
+| 110 | False Twin | 115 | 4 | 0 |
+| 111 | The Handoff | 116 | 4 | 1 |
+| 112 | Twin Vaults | 145 | 4 | 0 |
+| 113 | Turnstile | 146 | 2 | 0 |
+| 114 | Round Again | 118 | 5 | 4 |
+| 115 | Twin Pools | 132 | 2 | 0 |
+| 116 | High Bell | 142 | 2 | 0 |
+| 117 | Hot Wire | 128 | 5 | 0 |
+| 118 | Sea Fan | 131 | 2 | 0 |
+| 119 | Ballast Bell | 143 | 4 | 0 |
+| 120 | Empty Shell | 125 | 2 | 0 |
+| 121 | Glass Hook | 122 | 2 | 0 |
+| 122 | Salt Lace | 134 | 4 | 1 |
+| 123 | Draw In | 106 | 6 | 2 |
+| 124 | Reef Crest | 133 | 5 | 0 |
+| 125 | In the Lee | 117 | 6 | 0 |
+| 126 | Return Span | 129 | 5 | 4 |
+| 127 | Crosswind | 112 | 7 | 0 |
+| 128 | Salt Pin | 144 | 4 | 0 |
+| 129 | Vanishing Film | 127 | 3 | 0 |
+| 130 | Follow Through | 109 | 6 | 1 |
+| 131 | The Short Branch | 102 | 7 | 0 |
+| 132 | Right of Way | 108 | 7 | 0 |
+| 133 | The Rip Current | 139 | 4 | 0 |
+| 134 | Oil Slick | 141 | 5 | 0 |
+| 135 | Slow Lane | 126 | 8 | 0 |
+| 136 | Cut Loose | 148 | 6 | 0 |
+| 137 | Passing Contact | 103 | 8 | 0 |
+| 138 | The Relay | 110 | 9 | 0 |
+| 139 | Silver Seam | 130 | 7 | 0 |
+| 140 | Break Before Make | 105 | 8 | 0 |
+| 141 | The Quiet Beat | 119 | 8 | 0 |
+| 142 | Backwash | 137 | 7 | 3 |
+| 143 | Ebb Line | 135 | 8 | 0 |
+| 144 | Two Tides | 140 | 8 | 1 |
+| 145 | Slack Water | 136 | 6 | 0 |
+| 146 | Eye of the Storm | 120 | 7 | 1 |
+| 147 | Rain Fork | 138 | 9 | 0 |
+| 148 | Ebb Return | 147 | 9 | 4 |
+| 149 | Last Spark | 149 | 8 | 0 |
+| 150 | The Final Split | 150 | 9 | 0 |

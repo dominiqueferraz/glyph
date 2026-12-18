@@ -228,6 +228,17 @@ extension Mechanics on HeatEngine {
       (cargo ??= Cargo())._add(kind, m, v, heat, divisible, solute);
     }
 
+    final pad = circuit?.pads[(col, row)];
+    if (pad != null && pad.waterUnits > 0) {
+      final units = math.min(
+        pad.waterUnits,
+        (math.min(room, weight) * Body.waterLatent).floor(),
+      );
+      if (units == 0) return false;
+      final amount = units / Body.waterLatent;
+      store(Property.liquid, amount, amount, 0, 0, 0, solute: pad.draw(units));
+      return true;
+    }
     for (final l in released) {
       if (l.x.floor() != col || l.y.floor() != row) {
         continue;
@@ -318,6 +329,7 @@ extension Mechanics on HeatEngine {
 
   // Integrate loose squares against the same solid faces used by Nib.
   void _translate(Body b) {
+    if (circuit?.desert?.fused.contains(b) == true) return;
     final dt = 1 / HeatEngine.hz;
     final width = b.faceWidth, height = b.heightFor(b.boundWater);
     var floor = walls.length.toDouble(),
@@ -433,8 +445,16 @@ extension Mechanics on HeatEngine {
       if (b.left >= x1 - eps) left = math.max(left, x1);
     }
     final nx = proposedX.clamp(left, math.max(left, right - width));
-    if (nx == left || nx == right - width) b.drift = 0;
-    final friction = slip[(b.column, b.row + 1)] ?? 1;
+    if (nx == left || nx == right - width) {
+      circuit?.desert?.impact(b);
+      b.drift = 0;
+    }
+    final floorCell = (b.column, b.row + 1);
+    final friction = switch (circuit?.fixed[floorCell]) {
+      SparkMaterial.pitchFilm => 2.5,
+      SparkMaterial.waterFilm => .25,
+      _ => slip[floorCell] ?? 1.0,
+    };
     final loss =
         dt *
         (buoyancy > 0

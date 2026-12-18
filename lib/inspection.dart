@@ -220,9 +220,11 @@ class _Symbol extends StatelessWidget {
       if (item is Attempt) {
         return SparkPip(size: 26, charged: run.remaining > 0);
       }
-      if (run.circuit!.materialOf(item) case final material?) {
+      if (run.circuit!.materialOf(item) != null) {
         return Icon(
-          material.conducts ? Icons.bolt_rounded : Icons.block,
+          run.hasProperty(item, Property.electrical)
+              ? Icons.bolt_rounded
+              : Icons.block,
           size: 26,
           color: dark ? paper : basalt,
         );

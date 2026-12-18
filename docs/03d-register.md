@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Material library](03c-library.md) · [Room sequence](04l-property-plan.md) · [Playable room audit](04m-progression.md)
 
-Working design for five forms. All room numbers below are teaching opportunities, including possible revisions to playable rooms. Only [current rules](02-glyphs.md) describe the editor. No new glyph, physics or room change is approved by inclusion here.
+Working design for five forms. All room numbers below are design references to teaching opportunities, including possible revisions to playable rooms. Only [current rules](02-glyphs.md) describe the editor. No new glyph, physics or room change is approved by inclusion here.
 
 ## Reading a room
 
@@ -45,24 +45,24 @@ Read each entry as a test a player could make. The suggested windows place the f
 | Porous / Absorbent | Pores indicate capacity. A rising internal fill demonstrates uptake. | 11 → 61, 212 |
 | Permeable | Water exits the far face. Blind pores retain water. A grate passes it with little storage. Specify the medium. | 131 → 164 |
 | Capillary | A wick raises a wet edge above the source. A coarse drain cannot. | 29–38 → 133 |
-| Soluble | A salt joint shrinks and enriches the adjacent solution. Show grains leaving the joint. | 71 → 144 |
+| Soluble | A salt joint shrinks and enriches the adjacent solution. Show grains leaving the joint. | 71 → 127, 144, 150 |
 | Buoyant | A free immersed piece rises in this fluid. Compare its mass with displaced fluid at full immersion. | 61 → 142, 244 |
-| Viscous | Equal slopes and volumes give a long trailing neck of pitch and a faster water front. | 126 → 172 |
+| Viscous | Equal slopes and volumes give a long trailing neck of pitch and a faster water front. | 111 → 126, 172 |
 | Hydrophobic | Water beads and rolls off a waxed seed while its twin darkens. | 152 → 214 |
-| Miscible | Two liquid fronts blend or retain a boundary. Always specify the partner. | 141 → 245 |
-| Volatile | A shallow film visibly retreats into vapour before the comparison film. | 127 → 168 |
+| Miscible | Fresh water blends with brine beneath a separate 2/8 oil layer. | 122 → 141, 245 |
+| Volatile | A shallow petrol film retreats until its pad closes. | 113 → 127, 168 |
 | Hygroscopic | A dry suspended pad gains moisture from damp air without touching the pool. | 165 → 216 |
 | Flammable | A char front travels along timber or rope. Wet fuel may need drying. | 01 → 46, 93 |
 | Meltable | A pane runs and ice becomes water. Their products behave differently. | 02 → 06, 49 |
 | Thermally conductive / Insulating | Compare travel of heat along iron and across a ceramic break. | 07 → 128 |
-| Expansive | A heated rod lengthens against a scale and contracts on cooling. | 95 → 129, 243 |
-| Fusible | Two softened ends cool into one load-bearing seam. Simple melting need not make a bond. | 130 → 236 |
-| Electrically conductive / Insulating | A pulse crosses connected steel or copper and stops at striped mica. A wet path needs an explicit electrolyte rule. | 101 → 115, 134 |
-| Charged / Chargeable | A store holds charge after disconnection. Chargeable describes available space. | 102 → 149 |
+| Expansive | Spark strips expand two beats after filament contact and stay connected for the attempt. | 95 → 129, 243 |
+| Fusible | Two softened ends cool into one load-bearing seam. Simple melting need not make a bond. | 117 → 130, 149, 236 |
+| Electrically conductive / Insulating | A pulse crosses connected steel or copper and stops at striped mica. A Reef pad needs at least 2/8 water and 25% salt saturation. | 101 → 115, 134 |
+| Charged / Chargeable | A store holds charge after disconnection. Chargeable describes available space. | 106 → 119, 145–150 |
 | Resistive | A marked filament visibly warms when current passes. Account for energy spent. | 128 → 243 |
 | Piezoelectric | A quartz plate flashes under a changing load. A stationary weight cannot supply endless charge. | 169 → 228 |
 | Photoconductive | A lit tile completes a path. Shade breaks it. | 194 → 237 |
-| Polarised | A stripe shows which way a contact passes a pulse. Keep directional conduction distinct from magnetic poles. | 146 → 198 |
+| Polarised | A stripe shows which way a contact passes a pulse. Keep directional conduction distinct from magnetic poles. | 107 → 146, 198 |
 | Transparent | A beam continues through a clear pane. | 121 → 193 |
 | Reflective | A polished face sends a beam off at the matching angle. | 193 → 234 |
 | Refractive | A visible bend at a shaped clear boundary moves a spot. | 235 → 247 |
@@ -77,13 +77,13 @@ Read each entry as a test a player could make. The suggested windows place the f
 | Hot / Cold / Frozen | Stored heat, cooling and phase belong to one thermal story. Match Hot only above 0 thermal energy. Show ice fraction directly. Frost reverses Give and Take. Defer Cold and Frozen marks. | 03 → 51, 93 |
 | Wet | A bead, a pool or bound water counts today. Test whether a tiny bead is legible. | 11 → 46, 64 |
 | Saturated | Filled pores stop accepting water. Separately, a saturated solution cannot dissolve more solute. Label the two gauges distinctly. | 25 → 75, 144 |
-| Charged | A filled store shows a bolt until launch or proposed withdrawal. A wire carrying a pulse need not store it. | 102 → 149 |
+| Charged | A store shows three lit bars until launch or withdrawal. A wire carrying a pulse need not store it. | 106 → 119, 145–150 |
 | Burning | A moving flame front consumes fuel. Warm unlit wood is a counterexample. | 09 → 93 |
 | Moving / Falling | Use velocity trails. Falling adds a downward trajectory under gravity. Avoid two marks unless separating them matters. | 15 → 174 |
 | Spinning | A striped rotor shows angular motion even at a stationary centre. | 166 → 233 |
 | Compressed | A shortened spring can be compressed even when motion stops. | 163 → 222 |
 | Taut | Tension follows the load. Re-evaluate after a release. | 47 → 226 |
-| Submerged / Floating | Show the waterline. A submerged sponge can still be rising. Floating describes support at the surface. | 61 → 244 |
+| Submerged / Floating | Show the waterline. A submerged sponge can still be rising. Floating describes support at the surface. | 61 → 125, 131, 142–143, 244 |
 | Cracked | A persistent fracture warns of the next impact. Brittle describes susceptibility before damage. | 123 → 225 |
 
 ### Combining properties

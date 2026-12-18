@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign proposal · 120 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–120 are playable, including the first twenty Spark circuits. Rooms 121–250 remain proposals.
+**Campaign proposal · 150 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–150 are playable, including fifty Spark circuits. Rooms 151–250 remain proposals.
 
 See the [property register](03d-register.md), [room-by-room teaching plan](04l-property-plan.md) and [review of all playable rooms](04m-progression.md). The [Draw In replay](04j-spark-trials.md) shows how Take delays a pulse.
 
@@ -58,19 +58,21 @@ The Last Crossing brings Flame’s two fuels into a flooded maze. Cut through th
 
 **First sight.** Two bright copper ends sit one cell apart. A loose contact rests above the gap. Push it into place and a stored pulse crosses to a coil, lifting a shutter. Keep the contact there and the next pulse drains into the same shutter, leaving a second path dark.
 
+The table groups original designs by location. The [play order](04o-campaign-order.md#spark) mixes these locations from the start.
+
 Spark can charge a store and discharge it through touching conductors. Show the connected path before a pulse and the remaining charge afterwards. Model electrical conductivity separately from thermal conductivity. An iron block can participate in both systems.
 
 | Rooms | Place | Central challenge |
 |---|---|---|
 | 101–110 | The Copper Orchard | Complete a broken branch with a loose contact. Then break the easy branch so the next pulse reaches the far coil. |
 | 111–120 | [The Thunder Reeds](04k-thunder-reeds.md) | Watch a passing gust bend a reed. Choose which branch to connect and keep it intact until the pulse clears the reed. |
-| 121–130 | The Glass Desert | Insulating crust cuts through buried copper. Shift a conductor onto a narrow exposed seam without joining the neighbouring drain. |
-| 131–140 | The Electric Reef | Wet paths conduct across a reef. Drain one sponge to isolate a branch while leaving enough water to carry charge to the other side. |
-| 141–150 | The Drowned Exchange | **Reef × Saltworks.** A falling waterline splits one circuit into two. In 150 charge the far store before the split and use the near store afterwards. |
+| 121–130 | [The Glass Desert](04r-glass-desert.md) | Control impact speed, wait for evaporation and heat the next connection. |
+| 131–140 | [The Electric Reef](04q-electric-reef.md) | Use a wick to wet a path. Drain a salty braid behind the first pulse to isolate a branch. |
+| 141–150 | [The Drowned Exchange](04s-drowned-exchange.md) | **Reef × Saltworks.** A falling waterline splits one circuit into two. In 150 charge the far store before the split and use the near store afterwards. |
 
 ### The Copper Orchard trial
 
-**101–110 are playable prototypes in the level book.** They use the regular Draw and Assemble editor, physics, repeating strip, playback, inspector and completion screen. Each has an Escape star and a fewest-glyphs record. Each two-shutter room gives Nib one spare charge. Rooms 101, 104 and 107 have one shutter and rely on the capacitor alone. Unmarked Push and Pull in Spark target Loose. Add the existing Heavy sign to include walls. The jumper occupies one square and is too heavy to carry.
+**Designs 101–110 are playable in the level book.** They use the regular Draw and Assemble editor, physics, repeating strip, playback, inspector and completion screen. Each has an Escape star and a fewest-glyphs record. Each two-shutter room gives Nib one spare charge. Rooms 101, 104 and 107 have one shutter and rely on the capacitor alone. Unmarked Push and Pull in Spark target Loose. Add the existing Heavy sign to include walls. The jumper occupies one square and is too heavy to carry.
 
 - **Spark Nib.** A gold lightning crest distinguishes Spark in the chamber and on the result screen. A gold bolt marks the charge count. Two small sparks disappear when Nib gives away the spare charge.
 - **Walls.** One weathered steel sheet surrounds the passages. Steel is Heavy and conducts on all four edges. Striped mica is Heavy and insulates. Hold a steel cell for its properties and connected cell count. With the inspector enabled, select it to highlight the whole connected group. See the [wall experiments](04j-spark-trials.md).
@@ -93,7 +95,7 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 
 The [replays](../test/spark_test.dart) also check a staggered double push in 103. Compare Wait 2 → Push → Wait 1 → Push → Wait 3 → Give with a first wait of three. The latter loses contact. The initial search in 102 and 103 used only Push Right, Give Nearby and the three Wait lengths. Five choices per slot give 5 + 25 + 125 + 625 = 780 strips per room. Six escape in 102 and nine in 103. Within that set both need at least four slots and no winning strip is shared. These are different programs, including different timings of the same manoeuvre. In 103, Push → Push → Give → Wait 2 skips Give while the capacitor is full and succeeds on a later pass.
 
-Each room uses one or two moving conductors and one capacitor. The experiment leaves electrical Take, Transfer and heat from electricity for later review.
+These ten layouts use a single initially charged capacitor. Later rooms add an empty reserve. See [the Spark teaching order](04s-drowned-exchange.md#where-the-ideas-first-appear) for early encounters with glass, films, salt and directional contacts.
 
 ## Gale · 151–200
 

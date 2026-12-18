@@ -165,14 +165,15 @@ void main() {
             continue;
           }
           if (level.spark) {
-            final fixed = '#MCKOrR'.contains(cell);
+            final fixed = '#MCKOrRDHBTWSFnaefghjkAå»«øÜüößñ'.contains(cell);
             expect(run.walls[y][x], fixed);
             expect(run.hasProperty((x, y), Property.heavy), fixed);
             expect(
               run.hasProperty((x, y), Property.electrical),
-              '#CKOrR'.contains(cell),
+              '#CKOrRSnefhkAå»«ü'.contains(cell) ||
+                  cell == 'Ü' && 'öß'.contains(grid[y + 1][x]),
             );
-            if ('JV'.contains(cell)) expect(run.walls[y + 1][x], isTrue);
+            if ('JVbcd'.contains(cell)) expect(run.walls[y + 1][x], isTrue);
             continue;
           }
           if ('.#P'.contains(cell)) continue;

@@ -31,21 +31,25 @@ extension MaterialProperties on HeatEngine {
       _ => false,
     },
     Property.loose => item is Body && item.solid && !attached(item),
-    Property.porous => item is Body && item.porous,
-    Property.absorbent => item is Body && item.absorbent,
-    Property.capillary => item is Body && item.capillary,
-    Property.soluble => item is Body && item.soluble,
+    Property.porous =>
+      item is Body ? item.porous : circuit?.pads[item]?.exposed ?? false,
+    Property.absorbent =>
+      item is Body ? item.absorbent : circuit?.pads[item]?.exposed ?? false,
+    Property.capillary =>
+      item is Body ? item.capillary : circuit?.pads[item]?.wick ?? false,
+    Property.soluble =>
+      item is Body ? item.soluble : (circuit?.pads[item]?.stopUnits ?? 0) > 0,
     Property.solutionSaturated => item is Solution && item.solutionSaturated,
     Property.saturated => item is Body && item.saturated,
-    Property.charged =>
-      circuit?.materialOf(item) == SparkMaterial.capacitor && circuit!.stored,
+    Property.charged => circuit?.charged.contains(item) ?? false,
     Property.chargeable =>
-      circuit?.materialOf(item) == SparkMaterial.capacitor && !circuit!.stored,
+      circuit?.stores.contains(item) == true &&
+          !circuit!.charged.contains(item),
     Property.electrical => switch (item) {
       HeatSource s => !s.isLava,
       Body b when b.conductingCarbon && b.solid => true,
       Solution s when s.waterUnits > 0 && s.soluteUnits > 0 => true,
-      _ => circuit?.materialOf(item)?.conducts ?? false,
+      _ => circuit?.conducts(item) ?? false,
     },
     // A fully folded rush still holds water for a scoop, but its dry
     // fibres have no exposed face for a flame glyph.
@@ -60,7 +64,8 @@ extension MaterialProperties on HeatEngine {
     Property.conductive => item is ThermalCell && item.conductive,
     Property.liquid when item is Load =>
       item.property == Property.liquid && item.volume > 0,
-    Property.wet => moistureOf(item) > 0,
+    Property.wet =>
+      (circuit?.pads[item]?.waterUnits ?? 0) > 0 || moistureOf(item) > 0,
     Property.hot => switch (item) {
       ThermalCell cell => cell.inPlace && cell.thermalEnergy > 0,
       Load load => load.volume > 0 && load.heat > 0,

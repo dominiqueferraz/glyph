@@ -78,6 +78,14 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.drawIn) deep.marks('Wx 2 Lr Qx'),
       if (entry.key == Level.inSeries) deep.marks('PHx'),
       if (entry.key == Level.eyeOfTheStorm) deep.marks('Pr 1 Pl Qx'),
+      if (entry.key == Level.returnSpan) deep.marks('Pl Pr Qx PHx Pl PHz'),
+      if (entry.key == Level.backwash) ...[
+        deep.marks('Pr 1 Pl Qx'),
+        deep.marks('Cz Pl 2 PHd Pr Qx'),
+      ],
+      if (entry.key == Level.ebbReturn) deep.marks('Wz Pl Pr Qz PHx Qc'),
+      if (entry.key == Level.theExchange) deep.marks('Wz 3 3 Qz Qc 3'),
+      if (entry.key == Level.twoTides) deep.marks('Pr 3 Pl 2 Qx'),
     ],
 };
 

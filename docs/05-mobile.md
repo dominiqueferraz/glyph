@@ -39,7 +39,7 @@ Use tabular digits to keep readings steady as the numbers change. A room number 
 
 ## Choosing a room
 
-Arrange the twelve Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
+Arrange the fifteen Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
 
 Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Use the same gold star on every screen, filled for each earned goal and hollow for each remaining goal. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
 
@@ -55,8 +55,11 @@ Tap a box to open a separate page with the group name, star total and one contin
 | Frost | 71–80 | 33 |
 | Frost | 81–90 | 30 |
 | Frost | 91–100 | 30 |
-| Spark | 101–110 | 16 |
+| Spark | 101–110 | 12 |
 | Spark | 111–120 | 12 |
+| Spark | 121–130 | 12 |
+| Spark | 131–140 | 10 |
+| Spark | 141–150 | 12 |
 
 Use [campaign order](04o-campaign-order.md) within each form. Show the location beneath each title, alongside Resume when paused.
 
@@ -142,11 +145,11 @@ These visual studies use scripted paths and heat transfers from the [room propos
 
 ## What a touch does
 
-Keep speed and Play in the lower control band. Place the eraser to the right of Settings. It clears every glyph in this room and restarts the attempt. Disable it when all slots are empty. In compact windows, group the eraser and glyphs just to the left of speed. In original design numbering, rooms 03–22 have a single row of four glyphs. Rooms 23–48 use two rows of three in reading order. Rooms 49–100 use two rows of four. Rooms 101–102 use four slots and 103–120 use six. Stack speed above Play on the right to keep the marks full size. While editing, dim the other slots and mark the active slot with an amber plus until the first stroke. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Centre each mark or empty plus on its tap target. Keep the dots, costs and pointers below it without shifting it. Use the same centre for the coloured drawing preview, the saved mark and the assembly preview. Kindling, Thin Glass, First Light and The Siphon show guidance while building and running a program. In other rooms, show a short bubble above the empty slots when a sign or combination becomes useful. Hide it on edit, inspection or release. Leave all slots empty and accept any solution.
+Keep speed and Play in the lower control band. Place the eraser to the right of Settings. It clears every glyph in this room and restarts the attempt. Disable it when all slots are empty. In compact windows, group the eraser and glyphs just to the left of speed. In original design numbering, rooms 03–22 have a single row of four glyphs. Rooms 23–48 use two rows of three in reading order. Rooms 49–100 use two rows of four. Rooms 101–102 use four slots and 103–150 use six. Stack speed above Play on the right to keep the marks full size. While editing, dim the other slots and mark the active slot with an amber plus until the first stroke. Show the countdown as dots directly below the active glyph. Clear one filled dot per beat. Keep the text equivalent in the accessible value of the slot. Centre each mark or empty plus on its tap target. Keep the dots, costs and pointers below it without shifting it. Use the same centre for the coloured drawing preview, the saved mark and the assembly preview. Kindling, Thin Glass, First Light and The Siphon show guidance while building and running a program. In other rooms, show a short bubble above the empty slots when a sign or combination becomes useful. Hide it on edit, inspection or release. Leave all slots empty and accept any solution.
 
 Follow the [play order](04o-campaign-order.md). First Light shows Take and Nearby as an alternative to Transfer. The Cork Lift introduces Push and arrow aim, The Interval shows the three Wait signs, and The Drawbridge introduces Pull. The Elbow revisits Nearby. The Last Grain introduces Pick up, The Spillway introduces Drop and The Rain Room repeats it, and The Cistern shows Liquid and explains that a transfer can freeze its water source. The Undercroft introduces a four-cell circuit. The Leak shows the drop touching the peaks for wet fuel, and The Wet Fuse reinforces that pairing.
 
-Borrowed Fire shows Give and Take for cold and reinforces that Transfer can freeze the donor. A Foothold introduces Heavy and Cross Current shows the drop for Loose + Wet. Open Circuit explains Spark’s default Loose target. How to Play also explains Heavy for walls and heavy loads. False Twin shows the bolt for Loose + Electrically conductive. Round Again and Draw In show Give and Take with just a reach for charge.
+Borrowed Fire shows Give and Take for cold and reinforces that Transfer can freeze the donor. A Foothold introduces Heavy and Cross Current shows the drop for Loose + Wet. Open Circuit explains Spark’s default Loose target. How to Play also explains Heavy for walls and heavy loads. False Twin shows the bolt for Loose + Electrically conductive. Round Again and Draw In show Give and Take with just a reach for charge. In [The Drowned Exchange](04s-drowned-exchange.md), chevrons show allowed pulse direction. The selected cell highlights only the contacts a pulse can reach. The inspector shows oil depth, water and salt, contact height and the solid salt left on a stop. Lit bars distinguish full stores from empty ones.
 
 In rooms 15, 16, 18, 20 and 22 place an amber pointer below the next suggested slot. Include the suggestion in the slot’s accessibility hint. Keep examples inside the editor. Show a check when the mark matches and allow any valid alternative. Treat these rooms like every other entry in the level list, including stars and replay.
 

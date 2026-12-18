@@ -408,6 +408,36 @@ extension StarScoring on Attempt {
           Level.shelter ||
           Level.handoff ||
           Level.inTheLee ||
+          Level.buriedLine ||
+          Level.glassHook ||
+          Level.softStop ||
+          Level.secondSkin ||
+          Level.emptyShell ||
+          Level.slowLane ||
+          Level.lowFlame ||
+          Level.hotWire ||
+          Level.returnSpan ||
+          Level.silverSeam ||
+          Level.seaFan ||
+          Level.twinPools ||
+          Level.reefCrest ||
+          Level.saltLace ||
+          Level.ebbLine ||
+          Level.slackWater ||
+          Level.backwash ||
+          Level.rainFork ||
+          Level.undertowReef ||
+          Level.oilSlick ||
+          Level.highBell ||
+          Level.ballastBell ||
+          Level.saltPin ||
+          Level.twinVaults ||
+          Level.turnstile ||
+          Level.ebbReturn ||
+          Level.cutLoose ||
+          Level.lastSpark ||
+          Level.theExchange ||
+          Level.twoTides ||
           Level.quietBeat:
         break;
       case Level.falseTwin:

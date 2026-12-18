@@ -1,0 +1,57 @@
+# 04S · The Drowned Exchange
+
+[Campaign order](04o-campaign-order.md) · [Electric Reef](04q-electric-reef.md) · [Simulation checks](../test/drowned_exchange_test.dart)
+
+**Spark · designs 141–150.** The tables use play numbers. Six slots, one Escape star and a fewest-glyphs record in each room. Hold a contact for readings. Use Give and Take with a direction to select a particular store.
+
+## Where the ideas first appear
+
+The [campaign](04o-campaign-order.md#spark) mixes locations. Read across for a first encounter, a chance to practise and a later use. A material may be present without being required for every solution.
+
+| Mechanism | First encounter | Practice and later combinations |
+|---|---|---|
+| Insulation and hollow mass | 102 The Steel Return, 103 Buried Copper | 109 Shelter, 115 Twin Pools, 120 Empty Shell, 124 Reef Crest |
+| One-way contacts | 104 In Series | 113 Turnstile, 115 Twin Pools, 119 Ballast Bell, 134 Oil Slick, 138 The Relay, 142 Backwash |
+| Ceramic impact | 105 Soft Stop | 106 Second Skin, 116 High Bell, 133 The Rip Current |
+| Reeds and friction | 107 First Contact | 108 Afterthought, 111 The Handoff, 127 Crosswind, 135 Slow Lane, 139 Silver Seam |
+| Insulated sled | 110 False Twin | 115 Twin Pools, 116 High Bell |
+| Two stores | 112 Twin Vaults | 113 Turnstile, 117 Hot Wire, 125 In the Lee, 141 The Quiet Beat, 148 Ebb Return, 150 The Final Split |
+| Sealed and vented shells | 116 High Bell, 118 Sea Fan | 119 Ballast Bell, 120 Empty Shell |
+| Thermal expansion | 117 Hot Wire | 126 Return Span, 149 Last Spark |
+| Grates and oil | 118 Sea Fan, 121 Glass Hook | 128 Salt Pin, 134 Oil Slick |
+| Salt threshold and draining a braid | 122 Salt Lace, 123 Draw In | 136 Cut Loose, 142 Backwash, 143 Ebb Line, 149 Last Spark |
+| Wicks | 124 Reef Crest | 127 Crosswind, 144 Two Tides, 147 Rain Fork, 150 The Final Split |
+| Fused joints | 125 In the Lee | 133 The Rip Current, 139 Silver Seam, 149 Last Spark |
+| Salt stops and evaporation | 128 Salt Pin, 129 Vanishing Film | 131 The Short Branch, 141 The Quiet Beat, 150 The Final Split |
+| Falling water separates stores | 148 Ebb Return | 150 The Final Split |
+
+The [progression tests](../test/spark_progression_test.dart) replay Shelter and Reef Crest with a heavier jumper. Both strips fail. In Silver Seam, adding Wait 1 after Wait 3 works on pitch and fails on bare copper.
+
+## Reading the board
+
+- **Oil cap.** The amber layer occupies 2/8. Beneath it, 2/8 of fresh water mixes with incoming brine. Two drips at 50% bring the mixture to 25%. Oil stays separate and leaves room for at most 6/8 of water.
+- **Guided contacts.** A sealed shell rises at 5/8 water. A vented shell sinks at 4/8 inside. The gold contact connects only the occupied seat. These thresholds apply to the fixed two-seat mechanisms.
+- **Salt stop.** A saturated 1/8 bath starts with 3/8 solid salt. Only spare solvent capacity dissolves it. A fresh drip removes 1/8 and a half-saturated drip removes 1/16. The lower joint conducts when the last solid dissolves.
+- **Stores and stripes.** The ordinary capacitor starts full and the reserve starts empty. Each holds one charge. Nearby chooses the closest matching store. Ties go clockwise from above Nib. Only one pulse travels at a time. Ready stores with a route launch in reading order, top to bottom and left to right. Striped contacts permit entry and exit only along their arrows. The inspector traces cells reachable in that direction.
+- **Split.** A shallow drain starts at 4/8. After the third drip it falls below 2/8 and separates the branches. A full drain takes seven drips. Flow changes the next crossing before Nib casts.
+
+## Verified strips
+
+Read left to right and repeat. Wait counts beats. The [campaign replays](../test/campaign_test.dart) include both alternatives below.
+
+| Room | Decision | Strip |
+|---|---|---|
+| 134 Oil Slick | Let the near drain empty before the second launch. | Wait 3, Wait 3, Give ↓ |
+| 116 High Bell | Slide the left sleeve into the rising contact’s branch. | Push ← |
+| 119 Ballast Bell | Fire high, then aim at the store as the float sinks. | Wait 3, Give ↗ |
+| 128 Salt Pin | Keep the jumper under the rail while the stop washes away. | Push ←, Wait 2 |
+| 112 Twin Vaults | Move one charge between disconnected stores. | Take ↙, Give ↘ |
+| 113 Turnstile | Choose the store that can reach the right rail. | Give ↘ |
+| 148 Ebb Return | Separate the stores before refilling the far one. | Take ↙, Push ←, Push →, Give ↙, Wait 3, Give ↘ |
+| 136 Cut Loose | Drain the braid while the pulse continues along the left rail. | Wait 3, Pick up ←, Give ↓ |
+| 149 Last Spark | Heat the strip, isolate the spent coil and fuse the right jumper. | Push →, Wait 3, Pick up ←, Give Nearby |
+| 150 The Final Split | Feed the far store before the split and the near one afterwards. | Take ↙, Give ↘, Wait 3, Wait 3, Give ↙, Wait 3 |
+
+**Ebb Return.** Replace Wait 3 with Push Heavy Nearby to close a four-cell loop. The loop fills the far store before separation. The direct strip waits to fill it. Both launch from that store after separation.
+
+**The Final Split.** Try Take ↙, Wait 3, Wait 3, Give ↙, Give ↘, Wait 3. The near coil opens first. The right drain has fallen below threshold by the time the second pulse leaves. It crosses the washed joint one square lower. Both programs use the same six slots.

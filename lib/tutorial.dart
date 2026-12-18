@@ -94,7 +94,7 @@ extension Lesson on Level {
     ),
     Level.shortBranch => (
       title: 'Capacitor',
-      detail: 'Take + Nearby delays launch. Give returns the charge.',
+      detail: 'The petrol tray closes as it dries. Take delays launch.',
     ),
     Level.passingContact => (
       title: 'Heavy jumper',
@@ -102,7 +102,7 @@ extension Lesson on Level {
     ),
     Level.steelReturn => (
       title: 'Steel',
-      detail: 'Steel conducts across shared edges. Purple mica insulates.',
+      detail: 'Steel conducts. Mica and blue glass insulate.',
     ),
     Level.breakBeforeMake => (
       title: 'Two coils',
@@ -110,11 +110,11 @@ extension Lesson on Level {
     ),
     Level.drawIn => (
       title: 'Take + reach',
-      detail: 'Hold charge before launch. Pull into Nib’s wake.',
+      detail: 'A salty braid conducts. Take holds the charge.',
     ),
     Level.inSeries => (
       title: 'Two gaps',
-      detail: 'Trace the route down to the floor and back up.',
+      detail: 'Follow the stripes. Charge crosses only to the right.',
     ),
     Level.priority => (
       title: 'Changing routes',
@@ -127,19 +127,19 @@ extension Lesson on Level {
 
     Level.firstContact => (
       title: 'Copper reed',
-      detail: 'Tap a reed to preview the gust. Its shoe joins the pads.',
+      detail: 'Tap to preview the gust. Water lets the jumper slide farther.',
     ),
     Level.crosswind => (
       title: 'Two gusts',
-      detail: 'Watch which reed bends first. Give while the pulse travels.',
+      detail: 'Brine climbs the wick. Give while the pulse travels.',
     ),
     Level.afterthought => (
       title: 'Travel time',
-      detail: 'Keep both pads joined until the pulse leaves the reed.',
+      detail: 'The wet rail slides easily. Hold contact past the reed.',
     ),
     Level.shelter => (
       title: 'Mica hood',
-      detail: 'The hood blocks the gust. The upper reed stays upright.',
+      detail: 'The hood blocks the gust. One push moves the hollow jumper.',
     ),
     Level.undercroft => (
       title: 'A return route',
@@ -159,19 +159,123 @@ extension Lesson on Level {
     ),
     Level.handoff => (
       title: 'Two reeds',
-      detail: 'A contact can open behind the pulse.',
+      detail: 'Pitch slows the jumper. A contact can open behind the pulse.',
     ),
     Level.inTheLee => (
       title: 'Split reed',
-      detail: 'The upright reed feeds one coil. The bent reed feeds the other.',
+      detail: 'A pulse through the jumper fuses it to solder in two beats.',
     ),
     Level.roundAgain => (
       title: 'Give + reach',
       detail: 'Refill a capacitor as you circle the lower shutter.',
     ),
+    Level.buriedLine => (
+      title: 'Under glass',
+      detail: 'Glass insulates. The hollow jumper travels farther.',
+    ),
+    Level.softStop => (
+      title: 'Brittle bridge',
+      detail: 'A hard impact breaks the bridge. Space out pushes.',
+    ),
+    Level.secondSkin => (
+      title: 'Ceramic sleeve',
+      detail: 'Crack the shell to expose copper.',
+    ),
+    Level.emptyShell => (
+      title: 'Hollow core',
+      detail: 'Watch the sealed contact rise as its chamber fills.',
+    ),
+    Level.slowLane => (
+      title: 'Two films',
+      detail: 'Pitch brakes the jumper more than water.',
+    ),
+    Level.lowFlame => (
+      title: 'Evaporation',
+      detail: 'Petrol evaporates. Fresh water dissolves the stop.',
+    ),
+    Level.hotWire => (
+      title: 'Expansion',
+      detail: 'A pulse heats the filament. Watch the gap close.',
+    ),
+    Level.silverSeam => (
+      title: 'Solder',
+      detail: 'Hold a charged jumper on solder for two beats to fuse it.',
+    ),
+    Level.twinPools => (
+      title: 'Through or blind',
+      detail: 'Only the through pad passes excess water down.',
+    ),
+    Level.reefCrest => (
+      title: 'Wick',
+      detail: 'The arrow shows brine climbing from the tank.',
+    ),
+    Level.saltLace => (
+      title: 'Salt threshold',
+      detail: 'Look for a white crystal. Fresh water insulates.',
+    ),
+    Level.ebbLine => (
+      title: 'Drain a braid',
+      detail: 'Pick up brine after the pulse clears the braid.',
+    ),
+    Level.rainFork => (
+      title: 'Catch the drip',
+      detail: 'Pick up water before another pulse takes the short path.',
+    ),
+    Level.seaFan => (
+      title: 'Wet contacts',
+      detail: 'Brine crosses the grate. The vented contact sinks.',
+    ),
+    Level.slackWater => (
+      title: 'Hold the charge',
+      detail: 'Take before launch. Give when the reed can stay upright.',
+    ),
+    Level.twoTides => (
+      title: 'Two tides',
+      detail: 'Try either coil first. Watch the draining pad and wick.',
+    ),
+    Level.oilSlick => (
+      title: 'Separate layers',
+      detail: 'Brine mixes below the oil. Let the short path drain.',
+    ),
+    Level.highBell => (
+      title: 'Sealed shell',
+      detail: 'Watch the gold contact rise to the upper rail.',
+    ),
+    Level.ballastBell => (
+      title: 'Flooded shell',
+      detail: 'Water enters the vent. The contact sinks.',
+    ),
+    Level.saltPin => (
+      title: 'Salt stop',
+      detail: 'Fresh water dissolves the white stop.',
+    ),
+    Level.twinVaults => (
+      title: 'Two stores',
+      detail: 'Take from one capacitor. Aim Give at the other.',
+    ),
+    Level.turnstile => (
+      title: 'One way',
+      detail: 'Follow the stripes from each store to its coil.',
+    ),
+    Level.ebbReturn => (
+      title: 'Falling water',
+      detail: 'Take from the near store. Refill the far one after the split.',
+    ),
+    Level.cutLoose => (
+      title: 'Break the path',
+      detail: 'Pick up brine just after the pulse crosses.',
+    ),
+    Level.lastSpark => (
+      title: 'One charge left',
+      detail: 'Heat the strip, then isolate the spent coil.',
+    ),
+    Level.theExchange => (
+      title: 'Two routes',
+      detail: 'Charge the far store before the split. Try the lower joint too.',
+    ),
     Level.quietBeat => (
       title: 'Still air',
-      detail: 'Trace the circuit when both reeds stand upright.',
+      detail: 'Aim Give at one of the two stores as the reeds meet.',
     ),
     Level.firstDrops => (
       title: 'Dripstone',
@@ -320,7 +424,8 @@ extension Lesson on Level {
     final detail = switch (this) {
       Level.kindling => 'Light the timber to open Nib’s exit.',
       Level.thinGlass => 'Melt the glass to clear Nib’s path.',
-      Level.firstLight => 'Transfer, or use three Take Liquid Nearby slots then Give Flammable.',
+      Level.firstLight =>
+        'Transfer, or use three Take Liquid Nearby slots then Give Flammable.',
       Level.siphon =>
         'Molten lava shares heat. Lower the pool, then melt the glass.',
       _ => throw StateError('No introduction for $title'),

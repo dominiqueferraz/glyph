@@ -1,26 +1,32 @@
 # Nib and the Living Script
 
-Nib and the Living Script is a puzzle game for iOS and Android. You compose glyphs while Nib finds a way out. Play 50 rooms as Flame Nib, swim through 50 as Frost Nib and test twenty circuits as Spark Nib.
+Nib and the Living Script is a puzzle game for iOS and Android. You compose glyphs while Nib finds a way out. Play 50 rooms as Flame Nib, swim through 50 as Frost Nib and test fifty circuits as Spark Nib.
 
-Home lists ten rooms per page. Flame alternates focused lessons with longer puzzles after the first four rooms. Frost and Spark progress from easiest to hardest. Locations mix freely. See the [campaign order and original room numbers](docs/04o-campaign-order.md).
+Home lists ten rooms per page. Flame alternates focused lessons with longer puzzles after the first four rooms. Frost progresses by complexity. Spark revisits materials from all five locations across 101–150. Locations mix freely. See the [campaign order and original room numbers](docs/04o-campaign-order.md).
 
-**The Copper Orchard.** Explore [the ten orchard rooms](docs/04g-campaign.md#the-copper-orchard-trial) from Home. In Open Circuit, use **Push →** to slide the jumper under the coil. Hold a cell to inspect its properties. A continuous sheet of steel surrounds the passages. Its cells conduct along shared edges. Striped mica insulates. Watch the gold route and the turquoise pulse. In The Short Branch, draw a Give wave and a Nearby ring together or choose **Give → Nearby** in Assemble. An empty capacitor accepts one charge. Later, pull a jumper into the space Nib leaves behind, connect two gaps in series and time a second pulse through the steel floor. See [how the wall changes the puzzle](docs/04j-spark-trials.md).
+**The Copper Orchard.** Explore [the ten orchard rooms](docs/04g-campaign.md#the-copper-orchard-trial) from Home. In Open Circuit, use **Push →** to slide the jumper under the coil. Hold a cell to inspect its properties. A continuous sheet of steel surrounds the passages. Its cells conduct along shared edges. Striped mica insulates. Watch the gold route and the turquoise pulse. In The Short Branch, draw a Give wave and a Nearby ring together or choose **Give → Nearby** in Assemble. An empty capacitor accepts one charge. Elsewhere, pull a jumper into the space Nib leaves behind, connect two gaps in series and time a second pulse through the steel floor. See [how the wall changes the puzzle](docs/04j-spark-trials.md).
 
 **The Thunder Reeds.** Tap a reed to preview the wind. Watch its copper shoe move between two sockets. Keep the pads connected until the pulse clears them. Hold a reed to inspect the gust. See [the ten rooms and both finale routes](docs/04k-thunder-reeds.md).
 
+**[The Glass Desert](docs/04r-glass-desert.md) · designs 121–130.** Route around clear insulation, control the impact on a ceramic bridge and use the first pulse to heat a strip for the second. Watch the joint cool in Silver Seam.
+
+**[The Electric Reef](docs/04q-electric-reef.md) · designs 131–140.** A gold rim marks a conducting pad. It needs at least 2/8 water and 25% salt saturation. Hold the pad for readings. Pick up drains it. Take holds charge. Either coil can go first in Two Tides.
+
+**[The Drowned Exchange](docs/04s-drowned-exchange.md) · designs 141–150.** Follow the stripes, watch the floating contacts and aim Give at one of two stores. Try the upper crossing and the washed joint in The Final Split.
+
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Home shows twelve groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. The completion screen compares each new record with your previous best. Every room tracks fewest glyphs. Flame also tracks most heat left and Frost tracks least cold left. Paused climbs and glyphs last for the session.
+Home shows fifteen groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. The completion screen compares each new record with your previous best. Every room tracks fewest glyphs. Flame also tracks most heat left and Frost tracks least cold left. Paused climbs and glyphs last for the session.
 
 **How to Play** is available from Home and inside every room. Open it at any time to review controls, timing, all three forms, glyphs, materials and properties. The whole guide is available from the start.
 
-**Collect 340 stars.** Rooms 03–100, 107, 109, 110 and 116 reveal bonus goals on escape. The other rooms have one star each. Rooms 18, 19, 22, 25, 27, 36, 42, 46 and 58 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 64, 69, 75, 78 and 79 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
+**Collect 370 stars.** Rooms 03–100, 110, 114, 123 and 146 reveal bonus goals on escape. The other rooms have one star each. Rooms 18, 19, 22, 25, 27, 36, 42, 46 and 58 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 64, 69, 75, 78 and 79 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
 
-**Combine properties.** In 17 The Leak, touch the drop to the peaks in either order. Draw connects small gaps. In Assemble pick Wet + Flammable to see them joined. For Transfer, leave space between the left source and right target. In 60, a drop with Push or Pull selects Loose + Wet. In Spark use a bolt with Push or Pull for a loose conductor. In 110 try Take Nearby, Wait 2, Pull Right, Give Nearby. The capacitor cannot launch the charge while Nib carries it.
+**Combine properties.** In 17 The Leak, touch the drop to the peaks in either order. Draw connects small gaps. In Assemble pick Wet + Flammable to see them joined. For Transfer, leave space between the left source and right target. In 60, a drop with Push or Pull selects Loose + Wet. In Spark use a bolt with Push or Pull for a loose conductor. In 123 try Take Nearby, Wait 2, Pull Right, Give Nearby. The capacitor cannot launch the charge while Nib carries it.
 
 A result can surprise you. You should always be able to work out why. Hold a cell to inspect it and turn on **Glyph lines** to follow a cast. Lava is Liquid and starts Hot. Cork is Loose and Flammable. A broad cast may split between several materials. New signs appear in illustrated bubbles as you progress.
 
-See the [room scores and route comparisons](docs/04n-room-scores.md) and the [glyph audit](docs/04p-glyph-audit.md) for all 120 rooms.
+See the [room scores and route comparisons](docs/04n-room-scores.md) and the [glyph audit](docs/04p-glyph-audit.md) for the original 120 rooms.
 
 To replay the tutorials from scratch, open **Settings → Reset levels** from Home or any room. Confirm to clear all stars, records, glyphs and paused climbs and return to the top of Home. Your settings stay the same. If the inspector is open, close it to see the tutorial prompts.
 
@@ -146,7 +152,7 @@ bin/flutter test integration_test/saltworks_test.dart -d <android-device-id>
 bin/flutter test integration_test/glacier_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/glacier_test.dart -d <android-device-id>
 
-# Play all twenty Spark rooms from Home
+# Play all fifty Spark rooms from Home
 bin/flutter test integration_test/spark_test.dart --flavor Glyph -d <ios-device-id>
 bin/flutter test integration_test/spark_test.dart -d <android-device-id>
 

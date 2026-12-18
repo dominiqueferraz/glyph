@@ -273,6 +273,33 @@ class _Guide extends StatelessWidget {
           'Before release, tap a reed to preview its 16-beat gust cycle. Hold it to inspect the schedule. The shoe takes one beat to change contacts.',
         ),
       ]),
+      section('The Glass Desert', [
+        note(
+          'Glass insulates covered copper. At 1.5 cells/s or faster, an impact breaks a ceramic bridge or exposes the copper inside a sleeve. Hollow jumpers move faster. Pitch brakes more than water.',
+        ),
+        note(
+          'A petrol tray closes at 2/8 as it evaporates. A pulse heats a filament and closes adjacent strips two beats later. A jumper carrying a pulse over solder fuses there after two beats of contact.',
+        ),
+      ]),
+      section('The Electric Reef', [
+        note(
+          'A pad conducts at 2/8 water and 25% salt saturation or more. Look for the gold rim. Hold a pad for readings. Pick up removes up to 2/8 with its dissolved salt.',
+        ),
+        note(
+          'Each beat moves 1/8. Grates pass drips straight through. Blind pads hold them. Through pads retain 2/8 and pass excess down. Wicks draw brine up. Tanks insulate.',
+        ),
+      ]),
+      section('The Drowned Exchange', [
+        note(
+          'Brine blends with fresh water under the oil. Oil stays separate. A sealed contact rises at 5/8 water. A vented one sinks at 4/8 inside. Fresh water dissolves salt stops faster than brine.',
+        ),
+        note(
+          'Stripes point the only way a pulse can cross. Hold a contact to see what it can reach.',
+        ),
+        note(
+          'A reserve capacitor starts empty. Aim Give or Take at one store at a time. If both can launch, the upper store goes first, then the left on a tie.',
+        ),
+      ]),
       section('Physical actions', [
         note(
           'Momentum is mass times velocity. An impulse moves Nib and the target in opposite directions. A lighter piece changes speed more. A fixed wall stays put and Nib takes the recoil.',

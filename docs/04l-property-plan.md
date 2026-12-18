@@ -4,7 +4,7 @@
 
 [Five forms](04g-campaign.md) · [Property register](03d-register.md) · [Progression audit](04m-progression.md) · [Room design studies](03c-library.md)
 
-Planning pass for 250 rooms. Preserve the original 120 and trial adjustments separately. The following 130 are room briefs, subject to playtests and approval of each new mechanic. Keep the established places and form boundaries. Do not give every property a glyph. One visible example can introduce several familiar properties while the player learns one new decision.
+Planning pass for 250 rooms. Rooms 01–150 have tested routes. The final 100 are room briefs, subject to playtests and approval of each new mechanic. Keep the established places and form boundaries. Do not give every property a glyph. One visible example can introduce several familiar properties while the player learns one new decision.
 
 | Form | Player’s question | Reuse one iron gate, a pool and a ledge |
 |---|---|---|
@@ -35,33 +35,17 @@ Use the [per-room evidence](04m-progression.md) to evaluate each trial. Preserve
 | 101–110 | Steel, mica, copper, capacitor, coil | Close a path before managing stored charge. Separate the moving pulse from its preview. Keep 107’s wall solution. |
 | 111–120 | Reed, hood, mica sled | Read the moving contact before splitting branches. Rework 115’s competing loads and 118’s second visit first. Preserve both orders in 120. |
 
-## Proposed rooms, in play order
+## Material progression, in play order
 
-Each numbered beat below describes one room. **Return** means Nib physically revisits an earlier decision with a changed board or load. The repeating strip runs throughout. Also keep direct routes, intentional waits, wrong turns, recoil against fixed walls, limited cargo and alternative exits. Avoid making a long loop mandatory just to spend time.
+The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives individual recurrences. Earlier tables use design numbers.
 
-### Spark · 121–130 · The Glass Desert
+- **101–110** Close one gap. Compare insulated and exposed paths, two ceramic impacts and two wet rails. Use the hollow jumper again under a hood before choosing between loose targets.
+- **111–120** Pull on pitch. Move a charge between stores, then follow striped contacts. Compare the rising and sinking shells with a single push before timing a second pulse.
+- **121–130** Watch oil and water separate. Compare fresh and salty braids. Time a wick, a solder joint and an expanding strip. Let a salt stop dissolve before combining it with evaporation.
+- **131–140** Change branches behind a pulse. Return to the sleeve and the oil layer. Compare drag directly, then scoop brine behind a travelling pulse. Revisit solder on a pitch rail.
+- **141–150** Combine two stores with reeds. Time drainage and wicks, choose a firing order and cross a falling waterline. Last Spark combines heat, drainage and solder. The Final Split accepts two crossings.
 
-- **121** See copper under a clear insulating pane. **122** Route a contact around the pane to reach the buried line.
-- **123** Slide brittle ceramic slowly past a stop. **124** Crack its twin deliberately to expose a second line.
-- **125** Compare a hollow can and a solid weight on the same contact. **126** Delay the moving contact with a slow pitch film beside a fast water film.
-- **127** Observe a marked petrol film retreat from a shallow tray. Let the declining load uncover a pad. Keep ignition out of this trial. **128** Send a pulse through a filament to warm a metal strip.
-- **129 · Return** Pass the expanding strip before heating it. Come back to find it bridging the upper gap. **130** Fuse a softened joint on one branch and leave the other contact movable. If bonding proves hard to read, reuse the expanding bridge.
-
-### Spark · 131–140 · The Electric Reef
-
-- **131** Send water through a grate past a blind porous tile. **132** Choose a through-pored block that also retains a scoop.
-- **133** Let a wick climb to an upper pad. **134** Compare fresh and salty wet braids with the same fill. Show the exact conduction threshold.
-- **135** Drain one path before the pulse leaves. **136** Hold charge through a passing wet connection.
-- **137 · Return** Draw water on the outward path. On returning, the drier sponge has isolated the near coil. **138** Divert new drips to preserve the far circuit.
-- **139** Use the return current of water to restore a broken path. **140** Choose between a short draining branch and a slower wick that feeds two shutters.
-
-### Spark · 141–150 · The Drowned Exchange
-
-- **141** Trace a blending brine front beside a separate oil layer. **142** Float a heavy sealed contact up to a rail.
-- **143** Flood its twin to drop it onto a lower rail. **144** Dilute a saturated bath to dissolve the stop beneath the contact.
-- **145** Give to one of two reachable stores. **146** Follow a striped one-way contact before choosing the store.
-- **147 · Return** Take from the near store. Circle the falling waterline and refill the far one after separation. **148** Break the return path behind a travelling pulse.
-- **149** Save the last charge by isolating the spent coil. **150** Charge the far store before the split and the near store afterwards. Preserve a slower route through the washed joint.
+## Proposed rooms
 
 ### Gale · 151–160 · The Seed Vault
 

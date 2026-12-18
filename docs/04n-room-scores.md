@@ -1,4 +1,4 @@
-# 04N · Comparing all 120 rooms
+# 04N · Comparing all 150 rooms
 
 Room numbers here refer to the original designs. Look up the [playable order by form and complexity](04o-campaign-order.md).
 
@@ -8,7 +8,7 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br PHx Cr Pl` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
 
-The directional Transfer replay verified **252 successful strips and 245 distinct solutions**. There are 95 rooms with demonstrated alternatives, nine with a circuit and 160 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
+The campaign replay verified **288 successful strips and 280 distinct solutions**. There are 99 rooms with demonstrated alternatives, eleven with a circuit and 190 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
 
 | Room | Change and check |
 |---|---|
@@ -37,9 +37,13 @@ Codes follow [the replay parser](../test/deepworks_test.dart). GW selects Wet + 
 
 Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` from the worktree. It checks every reference escape and prints room, C, V, strips, families, exits, loop and switch. Use the same sample before and after a physics change. When adding a new route, distinguish the improvement in coverage from a change in the board. The left values in the table preserve the original review baseline. RISE flags a jump of four or more complexity points from the preceding room. Check chapter introductions separately before treating a jump as a problem.
 
+The biggest jump in the Desert is 125 to 126, where two films and two shutters require a timed refill. Room 135 adds a timed scoop after Salt Lace. The jump from 139 to 140 is four points. In 139 the first jumper already bridges a gap. In 140 Nib must position both jumpers and wait for the two reeds. The five-slot upper-first route and the six-slot lower-first route both work.
+
+Ebb Return rises from 2 to 9. It combines the two stores from 145–146 with the return path from 109 and 137. The Final Split has two verified crossings. Both use the same store cells, so the scoring rule groups them as one family. The [route test](../test/drowned_exchange_test.dart) also checks the actual pulse cells.
+
 ## Original ordering review
 
-The observations below predate the reorder. The replay tool now prints play numbers and checks the complexity used to pace Flame and sort the other forms.
+The observations below predate the reorder. The replay tool now prints play numbers and checks the complexity used to pace Flame and Spark and sort Frost. The Glass Desert and the Reef keep their design order.
 
 - **22 and 26** jump sharply in complexity. Check whether early players can predict drop timing and braking after the simpler scoop in 20. Keep 28 as the four-exit synthesis even though a short escape exists.
 - **43** jumps from 4 to 10 and drops to 5 in 44. Trial The Pump after The Chimney in a playtest sequence, preserving the first resin lesson before its reuse. The numerical jump alone does not justify renumbering saves.
@@ -165,10 +169,40 @@ C and V show before → after where changed. The other columns describe current 
 | 111 First Contact | 4 | 0 | 1 | 1 | 1 | – | – |
 | 112 Crosswind | 7 | 0 | 1 | 1 | 1 | – | – |
 | 113 Afterthought | 3 | 0 | 1 | 1 | 1 | – | – |
-| 114 Shelter | 3 | 0 | 1 | 1 | 1 | – | – |
+| 114 Shelter | 3 → 2 | 0 | 1 | 1 | 1 | – | – |
 | 115 False Twin | 4 | 0 | 2 | 1 | 1 | – | – |
 | 116 The Handoff | 4 | 1 | 1 | 1 | 1 | – | yes |
 | 117 In the Lee | 6 | 0 | 1 | 1 | 1 | – | – |
 | 118 Round Again | 5 | 0 → 4 | 2 | 2 | 1 | yes | yes |
 | 119 The Quiet Beat | 8 | 0 | 1 | 1 | 1 | – | – |
 | 120 Eye of the Storm | 9 → 7 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 121 Buried Copper | 2 | 0 | 1 | 1 | 1 | – | – |
+| 122 Glass Hook | 2 | 0 | 1 | 1 | 1 | – | – |
+| 123 Soft Stop | 4 | 0 | 1 | 1 | 1 | – | – |
+| 124 Second Skin | 2 | 0 | 1 | 1 | 1 | – | – |
+| 125 Empty Shell | 2 | 0 | 1 | 1 | 1 | – | – |
+| 126 Slow Lane | 8 | 0 | 1 | 1 | 1 | – | – |
+| 127 Vanishing Film | 3 | 0 | 1 | 1 | 1 | – | – |
+| 128 Hot Wire | 5 | 0 | 1 | 1 | 1 | – | – |
+| 129 Return Span | 5 | 4 | 2 | 2 | 1 | yes | yes |
+| 130 Silver Seam | 7 | 0 | 1 | 1 | 1 | – | – |
+| 131 Sea Fan | 2 | 0 | 1 | 1 | 1 | – | – |
+| 132 Twin Pools | 2 | 0 | 1 | 1 | 1 | – | – |
+| 133 Reef Crest | 4 → 5 | 0 | 1 | 1 | 1 | – | – |
+| 134 Salt Lace | 4 | 1 | 1 | 1 | 1 | – | yes |
+| 135 Ebb Line | 8 | 0 | 1 | 1 | 1 | – | – |
+| 136 Slack Water | 6 | 0 | 1 | 1 | 1 | – | – |
+| 137 Backwash | 7 | 3 | 3 | 3 | 1 | – | yes |
+| 138 Rain Fork | 9 | 0 | 1 | 1 | 1 | – | – |
+| 139 The Rip Current | 4 | 0 | 1 | 1 | 1 | – | – |
+| 140 Two Tides | 8 | 1 | 2 | 2 | 1 | – | – |
+| 141 Oil Slick | 5 | 0 | 1 | 1 | 1 | – | – |
+| 142 High Bell | 2 | 0 | 1 | 1 | 1 | – | – |
+| 143 Ballast Bell | 4 | 0 | 1 | 1 | 1 | – | – |
+| 144 Salt Pin | 4 | 0 | 1 | 1 | 1 | – | – |
+| 145 Twin Vaults | 4 | 0 | 1 | 1 | 1 | – | – |
+| 146 Turnstile | 2 | 0 | 1 | 1 | 1 | – | – |
+| 147 Ebb Return | 9 | 4 | 2 | 2 | 1 | yes | yes |
+| 148 Cut Loose | 6 | 0 | 1 | 1 | 1 | – | – |
+| 149 Last Spark | 8 | 0 | 1 | 1 | 1 | – | – |
+| 150 The Final Split | 9 | 0 | 2 | 1 | 1 | – | – |

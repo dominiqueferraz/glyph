@@ -4,7 +4,7 @@
 
 Use the [campaign index](04o-campaign-order.md) to match the design numbers below to the level book.
 
-**Rooms 01–120 have 340 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–150 have 370 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -141,6 +141,12 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 **111–120 · The Thunder Reeds.** Each [reed circuit](04k-thunder-reeds.md) awards one Escape star and tracks fewest glyphs. In 115 use at most two glyphs or use Nearby with a loose conductor. In 118 use at most three glyphs or circle back through the shutter. In 120 the two firing orders earn separate stars. Both count as escapes.
 
+**121–130 · The Glass Desert.** Each [desert room](04r-glass-desert.md) has one Escape star. The loop in Return Span is optional.
+
+**131–140 · The Electric Reef.** Each [Reef room](04q-electric-reef.md) awards one Escape star. Either opening order counts in Two Tides.
+
+**141–150 · The Drowned Exchange.** Each [Exchange room](04s-drowned-exchange.md) awards one Escape star and records the fewest glyphs. Both crossings of The Final Split qualify.
+
 **Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take heat from the upper iron. Only a successful Take from that cell counts. In 70, leave by the upper exit. In 80 and 90, leave by the lower exit. In 99, circle four cells at the upper joint. In 100, swim through the original charcoal square, then escape with no cold left and a full load. Like the other stars, Mastery can be earned on any successful run.
 
 | Room | ★ Variation |
@@ -171,7 +177,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay 250 successful programs across 120 rooms, including comparisons that miss individual goals. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks and the room’s slot limit. The 40-second bound applies only to the tests.
+The [route checks](../test/star_routes_test.dart) cover all 150 rooms, including comparisons that miss individual goals. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks and the room’s slot limit. The 40-second bound applies only to the tests.
 
 The examples verify attainable goals. A shorter solution can exist. Exit sets accumulate across successful runs. For the [original six variation goals](04e-fourth-star-study.md) and the later additions in 33, 46 and 60, the checks replay the variation first and verify that the star stays lit on another escape.
 

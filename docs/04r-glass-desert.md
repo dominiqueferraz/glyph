@@ -1,0 +1,33 @@
+# 04R · The Glass Desert
+
+[Campaign order](04o-campaign-order.md) · [Material tests](../test/glass_desert_test.dart) · [The Electric Reef](04q-electric-reef.md)
+
+**Spark · designs 121–130.** The tables use play numbers. Each room has six slots, one Escape star and a fewest-glyphs record. Hold a square for its material and current state. Tap a reed to preview its gust.
+
+## What changes
+
+- **Glass and ceramic.** A blue pane shows an insulated copper line. The cream ceramic bridge carries charge until a horizontal collision at 1.5 cells/s or faster. The matching sleeve exposes its copper at the same impact speed. A broken bridge and an exposed sleeve both remain movable.
+- **Mass and drag.** A hollow jumper weighs 0.75 against the solid jumper’s 1.65 in Empty Shell. Under the same impulse the shell starts 2.2 times faster. A water film applies one quarter of normal ground friction and pitch applies 2.5 times normal friction.
+- **Evaporation.** Each beat removes one eighth from the marked petrol tray. The pad makes contact at 2/8, on beat six. The tray has no ignition rule.
+- **Heat.** When a pulse enters a filament, adjacent strips begin expanding. Two beats later they conduct for the rest of the attempt. A pulse already travelling keeps its path. A pulse crossing a jumper over a solder pad softens the joint. Keep the jumper over that pad for two beats to fuse it in place. Sliding off before it cools prevents the bond.
+
+The [Exchange guide](04s-drowned-exchange.md) gives the oil, sealed shell and salt stop readings.
+
+## Playtest key
+
+Each comma separates slots. Wait counts beats. Give uses Nearby. These [assembled programs](../test/star_programs.dart) repeat until escape.
+
+| Room | Decision | Verified strip |
+|---|---|---|
+| 103 Buried Copper | Slide the hollow jumper past the panes. | Push → |
+| 121 Glass Hook | Reach the hook as brine mixes under the oil. | Push ← |
+| 105 Soft Stop | Leave time for the ceramic to slow down. | Push →, Wait 2 |
+| 106 Second Skin | Build speed to break the sleeve. | Push → |
+| 120 Empty Shell | Push the lighter contact to meet the rising rail. | Push → |
+| 135 Slow Lane | Start the water side before moving the jumper on pitch. | Push →, Wait 3, Push ←, Wait 2, Give |
+| 129 Vanishing Film | Let the salt stop dissolve as the tray empties. | Push →, Push → |
+| 117 Hot Wire | Heat the strip on the way to the far coil. | Push →, Push →, Give |
+| 126 Return Span | Use the expansion below the filament to feed the far shutter. | Push ←, Push →, Give |
+| 139 Silver Seam | Fuse the right jumper and leave the left one loose. | Push →, Wait 3, Push ←, Give |
+
+In **Return Span**, try Push ←, Push →, Give, Push Heavy Nearby, Push ←, Push Heavy ↙. Nib circles back through four cells while the expanded strip keeps the return line connected.

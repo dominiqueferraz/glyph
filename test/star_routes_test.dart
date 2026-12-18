@@ -833,6 +833,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 340);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 370);
   });
 }

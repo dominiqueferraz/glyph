@@ -125,10 +125,14 @@ class _CircuitPainter extends CustomPainter {
       }
     }
     // Show both the permanent rails and the actual contact on this frame.
-    for (final (x, y) in {...circuit.rails, ...contacts.moving.keys}) {
+    for (final (x, y) in {
+      ...circuit.rails,
+      ...circuit.pads.keys,
+      ...contacts.moving.keys,
+    }) {
       final node = (x, y);
       for (final next in [(x + 1, y), (x, y + 1)]) {
-        if (!contacts.touches(node, next) ||
+        if ((!contacts.touches(node, next) && !contacts.touches(next, node)) ||
             circuit.fixed[next] == SparkMaterial.steel) {
           continue;
         }
@@ -158,7 +162,7 @@ class _CircuitPainter extends CustomPainter {
     }
     for (final node in circuit.rails) {
       final p = at(node);
-      if (node == circuit.capacitor) {
+      if (circuit.stores.contains(node)) {
         box(p, .63, .80, copper);
         box(p, .51, .69, basalt);
         for (var i = -1; i <= 1; i++) {
@@ -166,7 +170,7 @@ class _CircuitPainter extends CustomPainter {
             p.translate(0, i * d * .20),
             .38,
             .145,
-            circuit.stored ? live : const Color(0xff736361),
+            circuit.charged.contains(node) ? live : const Color(0xff736361),
             .025,
           );
         }
@@ -183,6 +187,187 @@ class _CircuitPainter extends CustomPainter {
         dot(p, route.contains(node) ? sparkGold : paper, .05);
       }
     }
+    // The blue fill measures water. The gold line is the minimum
+    // level, and the white crystal marks salt even when the pad is open.
+    for (final entry in circuit.pads.entries) {
+      final pad = entry.value;
+      final p = at(entry.key);
+      Offset q(double x, double y) => p.translate(d * x, d * y);
+      const rim = Color(0xff508e98), deep = Color(0xff112d41);
+      box(p, .98, .98, basalt);
+      box(p, .91, .91, pad.conducts ? sparkGold : rim);
+      box(p, .82, .82, deep);
+      final height = .76 * pad.waterUnits / Body.waterLatent;
+      if (height > 0) {
+        box(q(0, .38 - height / 2), .75, height, const Color(0xff197db2), .04);
+        line(q(-.34, .38 - height), q(.34, .38 - height), live, .045);
+      }
+      if (pad.material == SparkMaterial.blend) {
+        final surface = .38 - height;
+        box(q(0, surface - .095), .75, .18, const Color(0xffe49836), .035);
+        line(q(-.32, surface - .18), q(.32, surface - .18), sparkGold, .035);
+      }
+      if (pad.material == SparkMaterial.grate) {
+        for (final i in [-1, 0, 1]) {
+          line(q(i * .23, -.36), q(i * .23, .36), silver, .08);
+        }
+      } else {
+        if (pad.exposed) {
+          for (final side in [-1, 1]) {
+            line(q(.34 * side, .19), q(.2 * side, .19), sparkGold, .045);
+            box(q(.43 * side, 0), .09, .24, pad.conducts ? live : copper);
+          }
+        }
+        if (pad.soluteUnits > 0) {
+          final r = pad.saturation >= .25 ? .12 : .06;
+          for (final side in [-1, 1]) {
+            line(q(-r, .26), q(0, .26 + side * r), paper, .038);
+            line(q(r, .26), q(0, .26 + side * r), paper, .038);
+          }
+        }
+        if (pad.cylinder) {
+          if (pad.stopUnits > 0) {
+            for (var i = 0; i < 3; i++) {
+              box(
+                q((i - 1) * .18, .13),
+                .16,
+                .34 * pad.stopUnits / (3 * ReefPad.drip),
+                paper,
+                .02,
+              );
+            }
+          }
+        } else if (pad.material == SparkMaterial.blind) {
+          for (final i in [-1, 0, 1]) {
+            dot(q(i * .2, -.14), silver, .055);
+          }
+        } else if (pad.material == SparkMaterial.braid ||
+            pad.material == SparkMaterial.fresh) {
+          for (final side in [-1, 1]) {
+            line(q(-.27, -.1 + side * .1), q(.27, -.1 - side * .1), paper, .05);
+          }
+        } else {
+          final up =
+              pad.wick ||
+              circuit.pads[(entry.key.$1, entry.key.$2 - 1)]?.wick == true;
+          final sign = up ? -1.0 : 1.0;
+          line(q(0, -.13 - .14 * sign), q(0, -.13 + .14 * sign), paper, .055);
+          for (final side in [-1, 1]) {
+            line(q(side * .13, -.13), q(0, -.13 + .14 * sign), paper, .055);
+          }
+        }
+      }
+    }
+    for (final MapEntry(key: node, value: m) in circuit.fixed.entries) {
+      final p = at(node);
+      Offset q(double x, double y) => p.translate(d * x, d * y);
+      switch (m) {
+        case SparkMaterial.east || SparkMaterial.west:
+          box(p, .73, .63, basalt);
+          final sign = m == SparkMaterial.east ? 1.0 : -1.0;
+          for (final x in [-.19, .08]) {
+            for (final side in [-1, 1]) {
+              line(
+                q(x * sign, side * .17),
+                q((x + .16) * sign, 0),
+                sparkGold,
+                .075,
+              );
+            }
+          }
+        case SparkMaterial.high:
+          box(p, .86, .84, const Color(0xff112d41));
+          for (final side in [-1, 1]) {
+            line(q(side * .36, -.38), q(side * .36, .48), silver, .05);
+          }
+        case SparkMaterial.pane:
+          box(p, .98, .98, basalt);
+          line(q(-.44, 0), q(.44, 0), copper, .16);
+          box(p, .94, .94, const Color(0x885acaff));
+          box(p, .84, .84, const Color(0x993e749d));
+          for (final i in [-1, 1]) {
+            line(
+              q(-.26 + i * .09, .21),
+              q(.18 + i * .09, -.23),
+              const Color(0xbbffffff),
+              .045,
+            );
+          }
+        case SparkMaterial.pitchFilm || SparkMaterial.waterFilm:
+          final water = m == SparkMaterial.waterFilm;
+          box(
+            q(0, -.35),
+            .96,
+            .25,
+            water ? const Color(0xff237fb2) : const Color(0xff180f23),
+          );
+          for (final i in [-1, 0, 1]) {
+            box(
+              q(i * .27, -.33),
+              water ? .17 : .08,
+              water ? .045 : .14,
+              water ? live : Color(0xffb593c4),
+            );
+          }
+        case SparkMaterial.petrol:
+          final h = circuit.desert!.trays[node]! * .072;
+          box(p, .8, .7, basalt);
+          if (h > 0) box(q(0, .3 - h / 2), .71, h, const Color(0xffc78a38));
+          line(q(-.33, .15), q(.33, .15), paper, .035);
+          for (final i in [-1, 0, 1]) {
+            dot(q(i * .18, -.25 + i * .04), h > 0 ? paper : live, .045);
+          }
+        case SparkMaterial.strip:
+          final n = circuit.desert!.expansion[node]!;
+          box(p, .87, .87, basalt);
+          for (final side in [-1, 1]) {
+            final w = .19 + n * .1;
+            box(
+              q(side * (.48 - w / 2), 0),
+              w,
+              .22,
+              n == 0 ? silver : sparkGold,
+            );
+          }
+        case SparkMaterial.filament:
+          box(p, .84, .74, basalt);
+          for (var i = 0; i < 6; i++) {
+            line(
+              q(-.36 + i * .12, i.isEven ? -.15 : .15),
+              q(-.24 + i * .12, i.isEven ? .15 : -.15),
+              sparkGold,
+              .06,
+            );
+          }
+        case SparkMaterial.solder:
+          box(q(0, -.35), .79, .24, silver);
+          dot(q(0, -.32), copper, .09);
+        default:
+          break;
+      }
+    }
+    for (final entry in circuit.pads.entries) {
+      final pad = entry.value;
+      if (!pad.cylinder) continue;
+      final (x, y) = entry.key;
+      final upper = circuit.fixed[(x, y - 1)] == SparkMaterial.high;
+      final p = at((x, upper && pad.raised ? y - 1 : y));
+      final colour = pad.raised && !upper ? silver : sparkGold;
+      box(p, .92, .33, edge);
+      box(p, .9, .22, colour);
+      dot(p, basalt, .23);
+      dot(p, colour, .18);
+      dot(
+        p,
+        pad.material == SparkMaterial.flooded
+            ? const Color(0xff1677b0)
+            : basalt,
+        .10,
+      );
+      if (pad.material == SparkMaterial.flooded) {
+        line(p.translate(0, -.28 * d), p, live, .055);
+      }
+    }
     for (final reed in circuit.reeds) {
       _paintReed(
         canvas,
@@ -192,14 +377,47 @@ class _CircuitPainter extends CustomPainter {
         route.contains(reed.rest) || route.contains(reed.bent),
       );
     }
-    for (final node in contacts.moving.keys) {
-      _paintJumper(
-        canvas,
-        centre(node),
-        d,
-        route.contains(node),
-        contacts.moving[node]!.mass > 1,
-      );
+    for (final MapEntry(key: b, value: m) in circuit.parts.entries) {
+      if (!m.slider || m == SparkMaterial.sled || !b.inPlace) continue;
+      final node = (b.column, b.row);
+      final p = view.position(b.left + .5, b.top + .5);
+      final broken = circuit.desert?.cracked.contains(b) == true;
+      if (contacts.moving[node] == b) {
+        _paintJumper(canvas, p, d, route.contains(node), b.mass > 1);
+      } else {
+        box(p, .94, .94, basalt);
+        box(p, .8, .84, plate);
+      }
+      if (m == SparkMaterial.hollow) {
+        dot(p, silver, .24);
+        dot(p, basalt, .16);
+      }
+      if (m == SparkMaterial.ceramic || m == SparkMaterial.sleeve) {
+        for (final side in [-1, 1]) {
+          box(
+            p.translate(side * .27 * d, 0),
+            .22,
+            .78,
+            const Color(0xffffe0b1),
+          );
+        }
+        if (!broken && m == SparkMaterial.sleeve) {
+          box(p, .55, .78, const Color(0xffffe0b1));
+        }
+        if (broken) {
+          line(p.translate(-.35 * d, -.18 * d), p, basalt, .085);
+          line(p, p.translate(.35 * d, .16 * d), basalt, .085);
+        }
+      }
+      if (circuit.desert?.fused.contains(b) == true ||
+          circuit.desert?.cooling.containsKey(b) == true) {
+        box(
+          p.translate(0, .48 * d),
+          .84,
+          .18,
+          circuit.desert!.fused.contains(b) ? silver : sparkGold,
+        );
+      }
     }
     if (selected case final cell?) {
       final stroke = Paint()..style = PaintingStyle.stroke;

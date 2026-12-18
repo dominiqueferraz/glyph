@@ -49,6 +49,9 @@ class LevelBook extends StatelessWidget {
     if (level.index < Level.corkLift.index) return 'The Thaw';
     if (level.index < Level.plug.index) return 'The Deepworks';
     if (level.index < Level.firstDraw.index) return 'The Wickworks';
+    if (level.exchange) return 'The Drowned Exchange';
+    if (level.desert) return 'The Glass Desert';
+    if (level.reef) return 'The Electric Reef';
     if (level.gusts.isNotEmpty) return 'The Thunder Reeds';
     if (level.spark) return 'The Copper Orchard';
     return level.coast?.title ?? 'The Kilns';

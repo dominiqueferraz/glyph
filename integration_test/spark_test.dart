@@ -38,6 +38,42 @@ void main() {
         expect(find.text('Flexible'), findsOneWidget);
         await tap(find.byTooltip('Close'));
       }
+      final reading = switch (level) {
+        Level.oilSlick => ('Oil cap (7, 2)', '2/8 · separate'),
+        Level.highBell => ('Sealed float (2, 3)', '5/8 water'),
+        Level.ballastBell => ('Flooding float (5, 4)', '4/8 water'),
+        Level.saltPin => ('Salt stop (2, 3)', '3.0/8'),
+        Level.turnstile => ('West contact (4, 6)', 'Left only'),
+        _ => null,
+      };
+      if (reading != null) {
+        await tester.longPress(find.bySemanticsLabel(reading.$1).hitTestable());
+        await tester.pumpAndSettle();
+        expect(find.text(reading.$2), findsOneWidget);
+        await tap(find.byTooltip('Close'));
+      }
+      if (level == Level.saltLace) {
+        for (final (name, salt, trait) in [
+          ('Fresh braid (2, 4)', '0.0%', 'Insulated'),
+          ('Salt braid (6, 4)', '50.0%', 'Electrically conductive'),
+        ]) {
+          await tester.longPress(find.bySemanticsLabel(name).hitTestable());
+          await tester.pumpAndSettle();
+          expect(find.text('2/8'), findsOneWidget);
+          expect(find.text(salt), findsOneWidget);
+          expect(find.text(trait), findsOneWidget);
+          expect(find.text('≥ 2/8 water · ≥ 25% salt'), findsOneWidget);
+          await tap(find.byTooltip('Close'));
+        }
+      }
+      if (level == Level.softStop) {
+        await tester.longPress(
+          find.bySemanticsLabel('Ceramic bridge (3, 5)').hitTestable(),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1.5 cells/s'), findsOneWidget);
+        await tap(find.byTooltip('Close'));
+      }
       if (level == Level.steelReturn) {
         for (final (name, trait) in [
           ('Steel (2, 4)', 'Electrically conductive'),

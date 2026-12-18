@@ -75,7 +75,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        'Level ${Level.values.length}, ${last.title}, ${LevelBook.location(last)}',
+        'Level ${last.number}, ${last.title}, ${LevelBook.location(last)}',
       ),
       findsOneWidget,
     );

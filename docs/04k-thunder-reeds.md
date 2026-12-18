@@ -4,6 +4,8 @@
 
 **Spark · rooms 111–120.** Each room has six slots, an Escape star and a fewest-glyphs record. In 115, 118 and 120, [two extra stars](04c-stars.md) reward alternative solutions. Tap either square of a reed before release to watch one wind cycle. The preview leaves the jumper, capacitor and program untouched. Hold a square to inspect it. Pause or slow playback to trace a pulse.
 
+These are design numbers. See [current play order](04o-campaign-order.md#spark).
+
 ## What changes
 
 A gust bends an anchored reed sideways. Its copper shoe leaves one socket before touching the next. Both sockets have top and bottom pads. A seated shoe conducts vertically. A moving shoe carries no current. The stem and the vent sit behind the circuit.
@@ -23,14 +25,14 @@ Each comma separates slots. Arrows specify reach, Give uses Nearby and the numbe
 | Room | What to watch | Repeating strip |
 |---|---|---|
 | 111 · First Contact | Give the jumper time to settle. Wait 2 instead loses contact on beat 7. | Push →, Wait 3 |
-| 112 · Crosswind | The left branch completes first. Refill in flight for the later gust on the right. | Push ←, Wait 1, Push →, Give |
-| 113 · Afterthought | One push launches too late. The shoe leaves as the pulse tries to get out on beat 15. | Push →, Push → |
-| 114 · Shelter | Feed the lower reed. The hood keeps the upper shoe on its rest pads. | Push ←, Push ← |
+| 112 · Crosswind | The wick fills the left branch first. Refill in flight for the later gust on the right. | Push ←, Wait 1, Push →, Give |
+| 113 · Afterthought | On the water film one push launches too late. The shoe leaves as the pulse tries to get out on beat 15. | Push →, Push → |
+| 114 · Shelter | Push the hollow jumper once. The hood keeps the upper shoe on its rest pads. | Push ← |
 | 115 · False Twin | The mica sled on the right attracts an unfiltered push. Select the conducting jumper or aim left with Push ←, Wait 3. | Push Loose + Electrically conductive Nearby, Wait 1, Wait 3 |
 | 116 · The Handoff | Pull the jumper into Nib’s old square. The first reed can open while the other still carries the pulse. | Wait 1, Pull → |
-| 117 · In the Lee | The lower shoe switches branches. The sheltered contact above it holds the longer route together. | Push →, Wait 3, Give |
+| 117 · In the Lee | Solder fixes the jumper as the lower shoe switches branches. The sheltered contact above it holds the longer route together. | Push →, Wait 3, Give |
 | 118 · Round Again | Seat both feeds before climbing. The side pocket on the right leaves room for a return. | Push ←, Push →, Give |
-| 119 · The Quiet Beat | The right route runs through two rest sockets. Let the gusts pass before the pulse needs those pads. | Wait 1, Push →, Wait 2, Push ←, Give |
+| 119 · The Quiet Beat | Two stores share the floor. The right route runs through two rest sockets. Let the gusts pass before the pulse needs those pads. | Wait 1, Push →, Wait 2, Push ←, Give |
 | 120 · Eye of the Storm | Open the lower shutter first so Nib climbs during the second crossing. | Push ←, Push ←, Wait 3, Wait 2, Push →, Give |
 
 ## A circuit in Round Again
