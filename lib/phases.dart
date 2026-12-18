@@ -332,7 +332,8 @@ extension _Phases on HeatEngine {
     final released = <Body, int>{}, delivered = <Body, int>{};
     var shifted = false, reroute = false;
     changes.forEach((body, change) {
-      if (frost && body.property == Property.liquid) {
+      if (body.property == Property.liquid &&
+          (change < 0 || body._iceHeat > 0)) {
         final frozen = body._iceHeat > 0;
         final clear = canPass(body);
         final rest = _exchangeIce(body, change);

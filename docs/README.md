@@ -1,12 +1,12 @@
 # Nib and the Living Script
 
-**Game design and playtest plan · Playable rooms 01–100 · 17 December 2026**
+**Game design and playtest plan · Playable rooms 01–120 · 17 December 2026**
 
 Nib wants to get out. You decide what Nib should do whenever the right things come within reach. The dungeon decides what follows.
 
 ![The Siphon with four slots, Rekindling with eight and Frost Nib beside the ice tunnel in First Rime](images/flame-and-frost.png)
 
-*The Siphon (04), Rekindling (50) and First Rime (51) in the iOS app. The snowflake now shows Frost Nib’s remaining cold. The gold lines frame the chamber in all eleven groups.*
+*The Siphon, Rekindling and First Rime in the iOS app before reordering. Their current play numbers are 09, 49 and 52. The snowflake now shows Frost Nib’s remaining cold. The gold lines frame the chamber in all twelve groups.*
 
 ## Where to start
 
@@ -17,10 +17,13 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [01 · The game](01-game.md) | What players control, what Nib wants, how a run ends and why to retry |
 | [02 · Glyph behaviour](02-glyphs.md) | What a rule means, when it runs, how it chooses and why it skips |
 | [02A · Drawing and combining glyphs](02a-composition.md) | How drawing and assembly express the same rule, plus proposed joins and extensions |
+| [02B · Vocabulary review](02b-vocabulary-review.md) | All 120 rooms, comparisons of reach and resource exchange, and proposed glyph trials |
+| [02C · Physical properties](02c-physical-properties.md) | Pair comparisons across 120 rooms and proposed material experiments |
 | [03 · Nib and the physical world](03-world.md) | How navigation, collisions, energy, matter and different clocks interact |
 | [03A · The water cycle](03a-water.md) | Where the vapour goes, how it comes back, and how much heat Nib can lose on the way |
 | [03B · Material behaviour](03b-materials.md) | How ash, smoke, wet films and molten glass emerge from shared processes |
 | [03C · Material and property library](03c-library.md) | Sixteen implemented studies plus dripstone, four candidates for later forms and twenty-eight ideas in reserve |
+| [03D · Physical property register](03d-register.md) | Material cues, changing states, combinations and proposed teaching windows |
 | [04 · Dungeon book](04-dungeons.md) | Fifty Flame rooms and fifty Frost rooms, with layouts, budgets, alternative approaches and failure cases |
 | [04A · Rethinking The Thaw](04a-thaw-study.md) | Proposed rooms 05–14, momentum and cargo tutorials, traps and a measured Three Chimneys sketch |
 | [04B · The Deepworks](04b-deepworks.md) | Playable rooms 15–50, timed Wait, Heavy walls, carrying, slot increases and two new materials per ten rooms from 29 onward |
@@ -32,6 +35,13 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04G.1 · Frost finale](04g-frost-finale.md) | Playable rooms 81–100, dripstone, loose ice, charcoal and the last crossing |
 | [04H · The Tide Caves](04h-tide-caves.md) | Playable rooms 61–70, sponge buoyancy, shared properties, return trips and three exits in Undertow |
 | [04I · The Saltworks](04i-saltworks.md) | Playable rooms 71–80, brine, salt mortar, the circuit through a dissolved joint and three exits in Mother Liquor |
+| [04J · The Copper Orchard](04j-spark-trials.md) | Playable rooms 101–110, electrical contacts and pulse timing |
+| [04K · The Thunder Reeds](04k-thunder-reeds.md) | Playable rooms 111–120, gusts, split contacts and alternate firing orders |
+| [04L · Teaching materials through five forms](04l-property-plan.md) | Progression for rooms 01–120 and individual proposals for 121–250 |
+| [04O · Campaign order](04o-campaign-order.md) | Play numbers, original design numbers, complexity and variety |
+| [04P · Glyph audit](04p-glyph-audit.md) | Unexpected matches, failed casts and alternative escapes in every room |
+| [04N · Comparing all 120 rooms](04n-room-scores.md) | Current complexity, variety, loops, solution evidence and ordering trials |
+| [04M · Progression, materials and returns](04m-progression.md) | Starting inventories, programmed actions, cell returns and recommendations for every playable room |
 | [05 · Playing on a phone](05-mobile.md) | Editing glyphs, reading the chamber, inspecting a run and comparing personal bests |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | The original eight-build proposal and how it relates to the playable campaign |
@@ -43,7 +53,8 @@ For a summary of what changed through play, start with [Lessons from the playabl
 Use **Nib and the Living Script** on the cover and in the accessible title. Use **Nib** below the icon. The internal project name remains `glyph`.
 
 - Nib always tries to reach the exit. The player cannot steer, drag, stop or aim Nib. The whole simulation may be paused.
-- Glyphs operate on properties. Transfer selects a source and a target. Any intact cell with available heat can be Hot. A finite sequence is evaluated repeatedly while Nib moves. Unmatched instructions skip.
+- The outcome can surprise the player. The player must always be able to reason out why it happened.
+- Glyphs operate on properties. Transfer selects a source and a target. An intact cell is Hot only above 0 thermal energy. Freezing water can power Transfer · Liquid at 0. A finite sequence is evaluated repeatedly while Nib moves. Unmatched instructions skip.
 - Combustion products carry heat away. Ash can strike and part around Nib. Partly molten glass can drag Nib down and flow around the core as it melts. Derive these effects from shared physical properties wherever possible.
 - Nib has finite heat, momentum and carrying capacity. Push and Pull act on both Nib and the selected face. A fixed wall stays put.
 - Physical motion and glyph evaluation run at different rates. An interaction has a measurable cost, duration and effect.
@@ -52,15 +63,17 @@ Use **Nib and the Living Script** on the cover and in the accessible title. Use 
 
 ## What works today
 
-The [eleven groups](05-mobile.md) contain **110 playable rooms and [319 stars](04c-stars.md)**. All rooms are open. Home keeps stars and records across launches. Each room keeps its glyphs and paused run for the session.
+Location guides and older screenshots use the original design numbers. See the [current order](04o-campaign-order.md) for their equivalents.
 
-- **Flame · 01–50.** Learn heat transfer in the [tutorials and The Thaw](04-dungeons.md). Use momentum and cargo in [The Deepworks and The Wickworks](04b-deepworks.md). [The Kilns](04d-kilns.md) ends with two eight-slot puzzles, The Pendulum and Rekindling.
+The [twelve groups](05-mobile.md) contain **120 playable rooms and [340 stars](04c-stars.md)**. All rooms are open. The [How to Play dialog](05-mobile.md#how-to-play) contains the entire glyph and material guide from the start. Home keeps stars and records across launches. Each room keeps its glyphs and paused run for the session.
+
+- **Flame · 01–50.** After the four opening lessons, short rooms alternate with programs using multiple glyphs. The first optional circuit is in 14 The Undercroft. The first joined-property lesson is in 17 The Leak. Learn heat transfer in the [tutorials and The Thaw](04-dungeons.md). Use momentum and cargo in [The Deepworks and The Wickworks](04b-deepworks.md). [The Kilns](04d-kilns.md) ends with two eight-slot puzzles, The Pendulum and Rekindling.
 - **Frost · 51–100.** Swim through [The Frozen Coast](04f-frozen-coast.md). Give cold to liquid to build a shelf and take cold from ice to open a path. A long stay can freeze Nib in place. [Connected water](03a-water.md#swimming-under-the-ice) can refill a breach or carry a loose block up through it. In [The Tide Caves](04h-tide-caves.md), change a sponge’s weight by freezing its supply or taking water from its pores. In [The Saltworks](04i-saltworks.md), compare the heat and dissolving capacity of two liquids. In [the final Frost chapters](04g-frost-finale.md), control the dripstone, free hanging ice and light charcoal.
-- **Spark · 101–110.** In [The Copper Orchard](04g-campaign.md#the-copper-orchard-trial), use [conducting walls](04j-spark-trials.md) and sliding contacts to reach a coil. Each Spark room awards an Escape star. Later forms remain proposals.
+- **Spark · 101–120.** In [The Copper Orchard](04g-campaign.md#the-copper-orchard-trial), use [conducting walls](04j-spark-trials.md) and sliding contacts to reach a coil. Each Spark room awards an Escape star. In [The Thunder Reeds](04k-thunder-reeds.md), preview the gusts and time the crossing. Later forms remain proposals.
 
-Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–48 have six. Rooms 49–100 have eight. Rooms 101–102 have four and 103–110 have six. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29, 34, 39 and 44 introduce a material with a brief hint before the first glyph. Room 37 shows what happens when a wick loses its support. Rooms 61–63 introduce sponge weight and competing supplies. Rooms 81, 82, 87 and 91 give hints about dripstone, wet rushes, hanging ice and charcoal. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
+The following room references use original design numbers. Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–48 have six. Rooms 49–100 have eight. Rooms 101–102 have four and 103–120 have six. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29, 34, 39 and 44 introduce a material with a brief hint before the first glyph. Room 37 shows what happens when a wick loses its support. Rooms 61–63 introduce sponge weight and competing supplies. Rooms 81, 82, 87 and 91 give hints about dripstone, wet rushes, hanging ice and charcoal. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
 
-The [Flutter app](../README.md) targets iOS and Android. All eleven groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Nib sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
+The [Flutter app](../README.md) targets iOS and Android. All twelve groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Nib sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
 
 ## Decisions to make through play
 

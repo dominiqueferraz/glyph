@@ -16,7 +16,7 @@ void main() {
       'Cork braid',
       [
         ['Pick up', 'Up'],
-        ['Give', 'Flammable', 'Up'],
+        ['Give', 'Flammable', 'Ahead'],
       ],
       (0, -1),
       1.5,
@@ -174,7 +174,7 @@ void main() {
       await tap(find.text(LevelBook.group(level)));
       if (level == Level.dryWell) await capture('kilnsBook');
       await tap(find.text(level.title));
-      expect(find.text(levelNumber(level.index)), findsOneWidget);
+      expect(find.text(level.numberLabel), findsOneWidget);
       if (lesson != null) expect(find.text(lesson), findsOneWidget);
       if (level == Level.firstDraw) await capture('flaxLesson');
       for (final (i, operation) in operations.indexed) {

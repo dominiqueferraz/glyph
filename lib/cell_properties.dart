@@ -93,7 +93,13 @@ class _Properties extends StatelessWidget {
           _Section(title: 'Overview', rows: cell.metrics)
         else ...[
           const SizedBox(height: 18),
-          _Metrics(cell.metrics),
+          if (cell.metrics.length <= 3)
+            _Metrics(cell.metrics)
+          else ...[
+            _Metrics(Map.fromEntries(cell.metrics.entries.take(3))),
+            const SizedBox(height: 6),
+            _Metrics(Map.fromEntries(cell.metrics.entries.skip(3))),
+          ],
         ],
       ],
     ),
@@ -130,7 +136,13 @@ class _Trait extends StatelessWidget {
   final String label;
 
   static final signs = {
-    for (final property in [...Property.heatTargets, Property.heavy])
+    for (final property in [
+      ...Property.heatTargets,
+      Property.heavy,
+      Property.wetFlammable,
+      Property.looseElectrical,
+      Property.looseWet,
+    ])
       property.label: property,
   };
 

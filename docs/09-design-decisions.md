@@ -2,7 +2,13 @@
 
 [Design index](README.md) · [Trial cards](08-trials.md)
 
-**Nib and the Living Script** is the game. The launcher label is **Nib**. **Nib** is the wisp. Flame and Frost are playable forms, with Spark in ten trial rooms. Give sends heat, cold or charge according to the form. Take recovers the same resource where available. A *glyph* is a mark the player makes. Keep glyphs unnamed so the strokes, their meaning and their effects stay connected.
+**Nib and the Living Script** is the game. The launcher label is **Nib**. **Nib** is the wisp. Flame and Frost are playable forms, with Spark in twenty rooms. Give sends heat, cold or charge according to the form. Take recovers the same resource where available. A *glyph* is a mark the player makes. Keep glyphs unnamed so the strokes, their meaning and their effects stay connected.
+
+## Let the outcome surprise the player
+
+A player must always be able to reason from the visible cause to the result. Before accepting a room, try a plausible unintended glyph. Pause on the first beat that differs. Can the player identify the eligible objects, see which one paid or received the pulse and explain the next change? Change the aim or order and replay to check the prediction. Inspection can confirm a number. The basic explanation should survive with the inspector closed.
+
+If a real property breaks the intended route, keep the property and rebalance the room. For example, the block under the charcoal in The Last Crossing is now pumice. The mineral still soaks up water and moves. A sponge in the same place would also attract Take Flammable. A room-specific exemption would make that result impossible to learn elsewhere.
 
 ## Give the player a prediction to test
 
@@ -30,6 +36,10 @@ See [composition](02a-composition.md) for the notation and [matching](02-glyphs.
 Selecting Liquid used to change Give into Transfer. That made the same action stroke mean two things. Keep a vertical wave for Give, a V for Take and a horizontal wave for Transfer. Use a single circle for Nearby everywhere. The assembler shows only the choices. Its preview should teach how to draw the same mark.
 
 A transfer needs two properties. Keep **From** and **To** visible after selection, especially when both signs are identical. A missing source leaves the mark incomplete. When a source runs cold, look for another cell with the same property. If none qualifies, try the next glyph on that beat. Never substitute a different property or spend Nib’s heat.
+
+**The player chooses the direction of Transfer.** Nib can move heat from cooler timber to warmer timber. In Cold Shoulder, a source with 2 heat can bring a target from 6 to 8. The glyph line should show where those 2 units went. Heat flowing through a shared edge follows the temperature gradient.
+
+**The outcome can surprise the player, but the cause must be visible.** Hot follows the signed reading above zero. A Liquid donor at zero can still freeze. Show both phase depths and the energy available for Transfer so a player can predict the result without knowing the intended solution.
 
 **A recipient can become a source.** In The Siphon, a warmed water cell qualifies as Hot. As Nib crosses the pool and leaves the lava behind, a Nearby transfer can use warm water to heat another cell in the same 3×3. At the glass, the water is out of reach. Heat from a distant cell can travel through a chain of touching materials by conduction. Count the neighbouring square as one even on a diagonal. Give and Take reach one cell. Nib senses through walls. Ahead and arrows require each end of a Transfer to be within three cells of Nib. Start the arrow at Nib. The source must come first and the recipient farther along the same line. An arrow stays fixed when Nib turns. Ahead follows the route.
 
@@ -67,6 +77,6 @@ Before a trial, open and close Settings from Home and during a climb. Check for 
 
 ## What remains open
 
-The [room book](04-dungeons.md) covers 100 Flame and Frost rooms. The [ten Spark rooms](04j-spark-trials.md) test whether a player can trace a pulse through a wall. In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
+The [room book](04-dungeons.md) covers 100 Flame and Frost rooms. The [first ten Spark rooms](04j-spark-trials.md) test whether a player can trace a pulse through a wall. In [The Thunder Reeds](04k-thunder-reeds.md), can they predict when the shoe can move safely? In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
 
-Rewind and joined glyphs remain proposals. The [campaign plan](04g-campaign.md) explores further Frost and Spark rooms, Gale, Lodestone and mixed environments.
+Joined properties are playable. Rewind remains a proposal. The [campaign plan](04g-campaign.md) explores further Frost and Spark rooms, Gale, Lodestone and mixed environments.

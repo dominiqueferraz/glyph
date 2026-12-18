@@ -15,7 +15,14 @@ enum Mouth {
 
 extension StarBook on Level {
   int get starCount => switch (this) {
+    Level.drawIn ||
+    Level.falseTwin ||
+    Level.roundAgain ||
+    Level.eyeOfTheStorm => 3,
     Level.kindling || Level.thinGlass || Level(spark: true) => 1,
+    Level.wetFuse ||
+    Level.shuttle ||
+    Level.breakwater ||
     Level.foundry ||
     Level.threeChimneys ||
     Level.elbow ||
@@ -112,6 +119,9 @@ class StarRecord {
 
 // Count events on the simulation clock, including manual steps and pauses.
 class _StarEvents {
+  bool heldCharge = false, warmedFlax = false;
+  int? firstCoilRow;
+  bool nearbyConductor = false;
   int pushes = 0, scoops = 0, transfers = 0;
   bool dropAndPush = false;
   bool waterHeatedPane = false, sandRemoved = false;
@@ -133,7 +143,13 @@ class _StarEvents {
     if (a.level == Level.lastCrossing && !crossedCharcoal) {
       crossedCharcoal = a.x.floor() == 3 && a.y.floor() == 3;
     }
-    if ((a.level == Level.ballast || a.level == Level.saltWheel || undertide) &&
+    if ((a.level == Level.undercroft ||
+            a.level == Level.shuttle ||
+            a.level == Level.breakwater ||
+            a.level == Level.ballast ||
+            a.level == Level.roundAgain ||
+            a.level == Level.saltWheel ||
+            undertide) &&
         !circuit) {
       final cell = (a.x.floor(), a.y.floor());
       if (_trail.isNotEmpty && _trail.last != cell) {
@@ -145,7 +161,8 @@ class _StarEvents {
           circuit =
               cell == _trail.first &&
               _trail.toSet().length == 4 &&
-              (!undertide || _trail.contains((9, 1)));
+              (!undertide || _trail.contains((9, 1))) &&
+              (a.level != Level.roundAgain || _trail.contains((4, 4)));
           _trail.removeAt(0);
         }
         _trail.add(cell);
@@ -156,11 +173,29 @@ class _StarEvents {
       moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
     }
     if (a.step % HeatEngine.beat != 0) return;
+    if (a.level == Level.eyeOfTheStorm && firstCoilRow == null) {
+      for (final gate in a.circuit!.coils.values) {
+        if (!gate.solid) firstCoilRow ??= gate.initialRow;
+      }
+    }
+    if (a.level == Level.drawIn &&
+        a.taken > 0 &&
+        a.remaining > 0 &&
+        !a.circuit!.stored) {
+      heldCharge = true;
+    }
     if (a.level == Level.cathedral && !sandRemoved) {
       final sand = a.art.keys.singleWhere((b) => a.art[b] == Appearance.sand);
       sandRemoved = sand.mass < a.level.sandFill;
     }
     for (final cast in a.casts) {
+      if (a.level == Level.wetFuse &&
+          cast.rule.target == Property.wetFlammable) {
+        warmedFlax |= cast.transfers.entries.any(
+          (e) =>
+              e.value > 0 && e.key.row == 2 && a.art[e.key] == Appearance.flax,
+        );
+      }
       if (cast.rule.action == HeatAction.transfer && cast.amount > 0) {
         transfers++;
         if (a.level == Level.lastCrossing) {
@@ -185,6 +220,9 @@ class _StarEvents {
     var dropped = false;
     for (final entry in a.interactions.entries) {
       final action = entry.key.action;
+      nearbyConductor |=
+          entry.key.target == Property.looseElectrical &&
+          entry.key.reach == Spell.nearby;
       if (action == PhysicalAction.pickUp) scoops++;
       if (action == PhysicalAction.push) pushes++;
       if (action == PhysicalAction.drop) dropped = true;
@@ -332,12 +370,30 @@ extension StarScoring on Attempt {
           Level.passingContact ||
           Level.steelReturn ||
           Level.breakBeforeMake ||
-          Level.drawIn ||
           Level.inSeries ||
           Level.priority ||
           Level.followThrough ||
-          Level.theRelay:
+          Level.theRelay ||
+          Level.firstContact ||
+          Level.crosswind ||
+          Level.afterthought ||
+          Level.shelter ||
+          Level.handoff ||
+          Level.inTheLee ||
+          Level.quietBeat:
         break;
+      case Level.falseTwin:
+        compact(2);
+        bonus('Move the conductor with Nearby', _events.nearbyConductor);
+      case Level.roundAgain:
+        compact(3);
+        bonus('Circle back through the shutter', _events.circuit);
+      case Level.eyeOfTheStorm:
+        bonus('Open the lower shutter first', _events.firstCoilRow == 4);
+        bonus('Open the upper shutter first', _events.firstCoilRow == 1);
+      case Level.drawIn:
+        bonus('Open both gates in three glyphs or fewer', n <= 3);
+        bonus('Hold a charge across beats', _events.heldCharge);
       case Level.firstLight:
         final left = fuel.where(spared).length;
         bonus('Spare two timbers', left == 2);
@@ -401,7 +457,7 @@ extension StarScoring on Attempt {
         compact(1);
         bonus('Move cork to far right', only(Appearance.cork).column == 5);
       case Level.kickoff:
-        compact(1);
+        compact(2);
         bonus('Spare the timber', spared(only(Appearance.timber)));
       case Level.drawbridge:
         bonus('Never Push or Pull a wall', !_events.wall);
@@ -429,7 +485,7 @@ extension StarScoring on Attempt {
           _near(only(Appearance.sand).mass, level.sandFill),
         );
       case Level.drySpan:
-        compact(1);
+        compact(2);
         bonus('Spare both timbers', fuel.where(spared).length == 2);
       case Level.spillway:
         compact(2);
@@ -450,7 +506,7 @@ extension StarScoring on Attempt {
               sand.y.floor() == 10,
         );
       case Level.undercroft:
-        bonus('Exit left with 1 glyph', exit == Mouth.left && n == 1);
+        bonus('Circle four squares', _events.circuit);
         bonus(
           'Spare timber, exit below',
           exit == Mouth.bottom && spared(only(Appearance.timber)),
@@ -462,7 +518,7 @@ extension StarScoring on Attempt {
           exit == Mouth.right && only(Appearance.rush).boundWater == 0,
         );
       case Level.skatingHall:
-        compact(1);
+        compact(2);
         bonus('Full sand load at both exits', progress.exits.length >= 2);
       case Level.copperTree:
         bonus(
@@ -486,13 +542,16 @@ extension StarScoring on Attempt {
         bonus('Exit top with up to 2 glyphs', exit == Mouth.top && n <= 2);
         bonus('Exit below with 24 heat', exit == Mouth.bottom && h >= 24);
       case Level.leak:
-        compact(1);
-        bonus('Exit right with up to 2 glyphs', exit == Mouth.right && n <= 2);
+        compact(2);
+        bonus('Exit right with up to 3 glyphs', exit == Mouth.right && n <= 3);
       case Level.thawLine:
         bonus('Keep the ice solid', only(Appearance.ice).solid);
-        bonus('Spare the timber', spared(only(Appearance.timber)));
+        bonus(
+          'Spare timber, exit below',
+          exit == Mouth.bottom && spared(only(Appearance.timber)),
+        );
       case Level.drip:
-        compact(1);
+        compact(2);
         bonus('Exit left with 28 heat', exit == Mouth.left && h >= 28);
       case Level.shuttle:
         bonus('Exit left with up to 2 glyphs', exit == Mouth.left && n <= 2);
@@ -501,12 +560,13 @@ extension StarScoring on Attempt {
           exit == Mouth.bottom &&
               bodies.where((b) => b.contraction > 0 && b.passable).length == 2,
         );
+        bonus('Circle four squares by the braid', _events.circuit);
       case Level.overTheCrest:
         bonus('Spare the timber', spared(only(Appearance.timber)));
         bonus('Keep the ice solid', only(Appearance.ice).solid);
       case Level.wrongBank:
         keep(26);
-        bonus('Exit left with 1 glyph', exit == Mouth.left && n == 1);
+        bonus('Exit left with up to 2 glyphs', exit == Mouth.left && n <= 2);
       case Level.copperFork:
         bonus('Spare the timber', spared(only(Appearance.timber)));
         bonus(
@@ -515,7 +575,7 @@ extension StarScoring on Attempt {
               2,
         );
       case Level.narrowLanding:
-        bonus('Exit top with 1 glyph', exit == Mouth.top && n == 1);
+        bonus('Exit top with up to 2 glyphs', exit == Mouth.top && n <= 2);
         bonus('Exit below with 64 heat', exit == Mouth.bottom && h >= 64);
       case Level.conservatory:
         compact(2);
@@ -554,8 +614,9 @@ extension StarScoring on Attempt {
         leaveHeat(8, 'iron');
         bonus('Empty the iron', sources.single.remaining == 0);
       case Level.wetFuse:
-        keep(8);
+        keep(21);
         bonus('Escape without scooping', _events.scoops == 0);
+        bonus('Use Wet + Flammable before the fall', _events.warmedFlax);
       case Level.fork:
         bonus('Take the upper exit', exit == Mouth.top);
         bonus(
@@ -768,6 +829,7 @@ extension StarScoring on Attempt {
       case Level.breakwater:
         bonus('Take the right exit', exit == Mouth.right);
         bonus('Take the lower exit', exit == Mouth.bottom);
+        bonus('Circle four squares', _events.circuit);
     }
     return goals;
   }

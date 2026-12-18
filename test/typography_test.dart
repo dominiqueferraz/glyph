@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/cavern.dart' show displayFont;
 import 'package:glyph/main.dart';
 import 'package:glyph/settings.dart';
@@ -22,19 +23,21 @@ void main() {
 
       TextStyle style(String text) =>
           tester.widget<Text>(find.text(text)).style!;
-      await tap(find.text('Tutorials'));
+      await tap(find.text(LevelBook.group(room)));
       final name = style(room.title);
-      final number = style('04');
+      final number = style(room.numberLabel);
       expect(name.fontFamily, displayFont);
       expect(number.fontFamily, isNull);
       expect(number.fontFeatures, contains(const FontFeature.tabularFigures()));
 
+      await tester.ensureVisible(find.text(room.title));
+      await tester.pumpAndSettle();
       await tap(find.text(room.title));
       expect(style(room.title), name);
-      expect(style('04'), number.copyWith(color: Colors.white));
+      expect(style(room.numberLabel), number.copyWith(color: Colors.white));
       final badge = find
           .ancestor(
-            of: find.text('04'),
+            of: find.text(room.numberLabel),
             matching: find.byWidgetPredicate(
               (w) => w is Container && w.decoration is BoxDecoration,
             ),
@@ -46,14 +49,17 @@ void main() {
       final bounds = tester.getRect(badge);
       expect(bounds.width, bounds.height);
       expect(
-        (tester.getCenter(find.text('04')) - bounds.center).distance,
+        (tester.getCenter(find.text(room.numberLabel)) - bounds.center)
+            .distance,
         lessThan(.01),
       );
       expect(decoration.border, isNotNull);
       expect(decoration.color, isNotNull);
 
       await tap(find.byTooltip('Star goals'));
-      final title = tester.widget<Text>(find.text('04 · The Siphon'));
+      final title = tester.widget<Text>(
+        find.text('${room.numberLabel} · The Siphon'),
+      );
       final spans = (title.textSpan! as TextSpan).children!;
       expect(spans.first.style!.fontFamily, number.fontFamily);
       expect(spans.first.style!.fontSize, number.fontSize);

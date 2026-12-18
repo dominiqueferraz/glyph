@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'glyph.dart' show ActionButton;
+import 'how_to_play.dart';
 
 const gameTitle = 'Nib and the Living Script';
 
@@ -31,6 +32,18 @@ class HomeScreen extends StatelessWidget {
                   Stack(
                     children: [
                       cover!,
+                      Positioned(
+                        top: 0,
+                        left: 12,
+                        child: SafeArea(
+                          right: false,
+                          bottom: false,
+                          child: Opacity(
+                            opacity: opacity,
+                            child: const HowToPlayButton(),
+                          ),
+                        ),
+                      ),
                       Positioned(
                         top: 0,
                         right: 12,

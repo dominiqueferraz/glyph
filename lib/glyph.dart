@@ -40,6 +40,59 @@ class Mark extends StatelessWidget {
   );
 }
 
+// Show the new sign without specifying a solution or filling an editor slot.
+extension LessonIllustration on Level {
+  Widget? get lessonExample {
+    Mark action(GlyphAction op) => Mark(
+      Spell.ahead,
+      layer: 0,
+      parts: (action: op, target: null, source: null, reach: null),
+      size: 34,
+      ink: amber,
+    );
+    Mark target(Property property) =>
+        Mark(Spell.ahead, layer: 1, slot: property, size: 38, ink: amber);
+    Mark reach(Spell spell) => Mark(spell, layer: 2, size: 32, ink: amber);
+    return switch (this) {
+      Level.firstLight => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [action(HeatAction.take), reach(Spell.nearby)],
+      ),
+      Level.corkLift || Level.drawbridge => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          action(physicalExamples.first.action!),
+          reach(physicalExamples.first.reach!),
+        ],
+      ),
+      Level.interval => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          action(PhysicalAction.wait1),
+          action(PhysicalAction.wait2),
+          action(PhysicalAction.wait3),
+        ],
+      ),
+      Level.elbow => reach(Spell.nearby),
+      Level.lastGrain => action(PhysicalAction.pickUp),
+      Level.rainRoom || Level.spillway => action(PhysicalAction.drop),
+      Level.cistern => target(Property.liquid),
+      Level.leak || Level.wetFuse => target(Property.wetFlammable),
+      Level.borrowedFire => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [action(HeatAction.give), action(HeatAction.take)],
+      ),
+      Level.foothold || Level.ballast => target(Property.heavy),
+      Level.crossCurrent => target(Property.looseWet),
+      Level.openCircuit => action(PhysicalAction.push),
+      Level.falseTwin => target(Property.looseElectrical),
+      Level.roundAgain => action(HeatAction.give),
+      Level.drawIn || Level.shortBranch => action(HeatAction.take),
+      _ => null,
+    };
+  }
+}
+
 class _Strokes extends CustomPainter {
   const _Strokes(this.spell, this.ink, this.layer, this.parts, this.slot);
   final Property slot;
@@ -131,6 +184,11 @@ class _Strokes extends CustomPainter {
         sign(action.stroke, heatInk, 32, 32, 49, width: 5.8);
         return;
       case 1:
+        if (slot == Property.wetFlammable) {
+          sign(GlyphStroke.liquid, teal, 32, 22, 36, width: 4);
+          sign(GlyphStroke.flammable, flammableInk, 32, 47, 52, width: 4);
+          return;
+        }
         sign(slot.stroke, materialInk(slot), 32, 32, 53, width: 5);
         return;
       case 2:
@@ -162,8 +220,8 @@ class _Strokes extends CustomPainter {
         40,
         parts?.target == null ? 35 : 24,
       );
-      if (parts?.target == Property.heavy) {
-        sign(GlyphStroke.heavy, teal, 47, 40, 22);
+      if (parts?.target case final property?) {
+        sign(property.stroke, teal, 47, 40, 22);
       }
       return;
     }
@@ -178,7 +236,7 @@ class _Strokes extends CustomPainter {
           spell.stroke,
           basalt,
           32,
-          10,
+          target == Property.wetFlammable ? 5 : 10,
           diagonal ? 14 : 18,
           width: weight * 1.08,
         );
@@ -192,9 +250,9 @@ class _Strokes extends CustomPainter {
       // narrower chord at the bottom than an open arch.
       sign(action.stroke, heatInk, 32, arrow ? 31 : 21, arrow ? 24 : 25);
       final (spread, y, extent) = switch (spell) {
-        Spell.nearby => (11.5, 39.5, 17.5),
-        Spell.ahead => (14.0, 43.0, 21.0),
-        _ => (14.0, 52.0, 20.0),
+        Spell.nearby => (12.5, 39.0, 16.0),
+        Spell.ahead => (16.0, 43.0, 20.0),
+        _ => (16.0, 52.0, 20.0),
       };
       void endpoint(Property? property, double x) {
         if (property == null) return;
@@ -213,7 +271,30 @@ class _Strokes extends CustomPainter {
       return;
     }
 
-    if (target == Property.chargeable) {
+    if (target == Property.wetFlammable) {
+      // Leave a pen-width gap on either side of the action, even in
+      // thumbnails. Only the base of the drop meets the middle peak.
+      final y = arrow
+          ? 50.0
+          : ring
+          ? 36.0
+          : 43.0;
+      final drop = ring ? 16.0 : 18.0;
+      final peaks = ring ? 24.0 : 30.0;
+      if (showAction) {
+        sign(action.stroke, heatInk, 32, y - (ring ? 21 : 23), ring ? 12 : 14);
+      }
+      sign(GlyphStroke.liquid, teal, 32, y, drop);
+      sign(
+        GlyphStroke.flammable,
+        flammableInk,
+        32,
+        y + drop / 2 + peaks * (9 / 33) / 2,
+        peaks,
+      );
+      return;
+    }
+    if (target == Property.chargeable || target == Property.charged) {
       sign(
         action.stroke,
         heatInk,
@@ -228,7 +309,17 @@ class _Strokes extends CustomPainter {
         sign(action.stroke, heatInk, 32, arrow ? 36 : 24, arrow ? 17 : 20);
       }
       if (target != null) {
-        sign(target.stroke, flammableInk, 32, arrow ? 56 : 46, 35);
+        sign(
+          target.stroke,
+          flammableInk,
+          32,
+          arrow
+              ? 56
+              : ring
+              ? 43
+              : 46,
+          ring ? 31 : 35,
+        );
       }
       return;
     }
@@ -242,7 +333,7 @@ class _Strokes extends CustomPainter {
         : ring
         ? 32.0
         : 36.0;
-    final extent = arrow ? 36.0 : 40.0;
+    final extent = arrow || (ring && triangle) ? 36.0 : 40.0;
     sign(
       target.stroke,
       materialInk(target),
@@ -252,12 +343,17 @@ class _Strokes extends CustomPainter {
     );
     if (showAction) {
       final take = action == HeatAction.take;
-      final inset = triangle ? (take ? 11.0 : 14.0) : (take ? 15.0 : 18.0);
+      final inset = triangle ? (take ? 9.0 : 12.0) : (take ? 11.0 : 18.0);
       sign(
         action.stroke,
         heatInk,
         32,
-        y + (drop || triangle ? 3.5 : 0),
+        y +
+            (triangle
+                ? (take ? 5 : 2)
+                : drop
+                ? 3.5
+                : 0),
         inset * extent / 40,
         width: weight * .84,
       );
@@ -473,7 +569,6 @@ class _EditorState extends State<Editor> {
     bool selected = false,
     bool guide = false,
     String? hint,
-    String? detail,
   }) {
     final screen = MediaQuery.sizeOf(context);
     final body = ConstrainedBox(
@@ -488,22 +583,10 @@ class _EditorState extends State<Editor> {
           mark,
           SizedBox(width: screen.width < 365 ? 8 : 12),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  text,
-                  style:
-                      (screen.width < 365 ? GameText.compact : GameText.label)
-                          .copyWith(color: selected ? rust : basalt),
-                ),
-                if (detail != null)
-                  Text(
-                    detail,
-                    style: GameText.smallDetail.copyWith(color: basalt),
-                  ),
-              ],
+            child: Text(
+              text,
+              style: (screen.width < 365 ? GameText.compact : GameText.label)
+                  .copyWith(color: selected ? rust : basalt),
             ),
           ),
           if (selected) const Icon(Icons.check, color: rust, size: 18),
@@ -689,8 +772,8 @@ class _EditorState extends State<Editor> {
           Property.meltable => 'Target · Meltable selects glass or ice.',
           _ when drawing && transfer =>
             'Place the ${example.targetSign} to the right of the triangle.',
-          Property.liquid => 'Target · Liquid selects the water.',
-          _ => 'Target · Flammable selects timber.',
+          Property.liquid => 'Target · Liquid selects water and lava.',
+          _ => 'Target · Flammable selects fuel, including cork.',
         },
         Mark(Spell.ahead, layer: 1, size: 33, slot: lessonTarget, ink: amber),
       ),
@@ -806,8 +889,7 @@ class _EditorState extends State<Editor> {
               : actionIcon(draft.action!),
         ),
         if (transfer) material(true),
-        if (widget.form.implicitGiveTarget == null &&
-                draft.action is! PhysicalAction ||
+        if (widget.form != PipForm.spark && draft.action is! PhysicalAction ||
             draft.action == PhysicalAction.push ||
             draft.action == PhysicalAction.pull)
           material(false),
@@ -912,25 +994,12 @@ class _EditorState extends State<Editor> {
           row(
             action.label,
             actionIcon(action),
-            detail: switch (action) {
-              HeatAction.give when widget.form == PipForm.spark =>
-                'Charge an empty capacitor.',
-              HeatAction.give when widget.form == PipForm.frost =>
-                'Give cold to cool or freeze.',
-              HeatAction.take when widget.form == PipForm.frost =>
-                'Take cold to warm or thaw.',
-              HeatAction.transfer when widget.form == PipForm.frost =>
-                'Move heat between cells.',
-              PhysicalAction.push || PhysicalAction.pull
-                  when widget.form == PipForm.spark =>
-                'Loose by default. Add Heavy to target walls.',
-              PhysicalAction a => a.explanation,
-              _ => null,
-            },
             hint: switch (action) {
-              PhysicalAction a => a.explanation,
+              PhysicalAction a => a.explanationFor(widget.form),
               HeatAction.give when widget.form == PipForm.spark =>
                 'Charge an empty capacitor',
+              HeatAction.take when widget.form == PipForm.spark =>
+                'Take charge from a full capacitor',
               HeatAction.give when widget.form == PipForm.frost =>
                 'Give cold to liquid to freeze it',
               HeatAction.give => 'Send heat from Nib to the target',
@@ -945,11 +1014,14 @@ class _EditorState extends State<Editor> {
             tap: () => change((
               action: action == draft.action ? null : action,
               source: null,
-              target: widget.form.implicitGiveTarget != null
-                  ? action == HeatAction.give && draft.action != action
-                        ? widget.form.implicitGiveTarget
+              target: widget.form == PipForm.spark
+                  ? draft.action != action
+                        ? widget.form.implicitTarget(action)
                         : null
-                  : action is PhysicalAction || draft.action is PhysicalAction
+                  : action is PhysicalAction ||
+                        draft.action is PhysicalAction ||
+                        action == HeatAction.transfer &&
+                            draft.target == Property.wetFlammable
                   ? null
                   : draft.target,
               reach: action is PhysicalAction && !action.needsReach
@@ -961,8 +1033,18 @@ class _EditorState extends State<Editor> {
       _Menu.sources || _Menu.targets => [
         for (final property
             in draft.action is PhysicalAction
-                ? [Property.heavy]
-                : Property.heatTargets)
+                ? [
+                    Property.heavy,
+                    if (widget.form == PipForm.spark)
+                      Property.looseElectrical
+                    else
+                      Property.looseWet,
+                  ]
+                : [
+                    ...Property.heatTargets,
+                    if (draft.action != HeatAction.transfer)
+                      Property.wetFlammable,
+                  ])
           row(
             property.label,
             Mark(Spell.ahead, layer: 1, size: 30, slot: property),
@@ -995,29 +1077,12 @@ class _EditorState extends State<Editor> {
           row(
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
-            detail: switch ((reach, draft.action)) {
-              (Spell.nearby, _) when widget.form == PipForm.spark =>
-                'Nearest match · 3 × 3',
-              (Spell.nearby, PhysicalAction()) => 'Nearest match · 3 × 3',
-              (Spell.nearby, _) => 'Share · Nib’s 3 × 3',
-              (_, HeatAction.transfer) => 'Next barrier · $transferDistance',
-              (_, null) => 'Next barrier',
-              _ => 'Next barrier · adjacent',
-            },
             selected: draft.reach == reach,
             tap: () => chooseReach(reach),
           ),
         if (!showDirectionFirst) compass,
       ],
-      _Menu.preview => [
-        Center(child: preview(136)),
-        if (draft.reach?.direction != null)
-          Text(
-            draft.action == HeatAction.transfer ? transferArrowHint : 'Draw an arrow in one stroke. Return to the tip between wings.',
-            textAlign: TextAlign.center,
-            style: GameText.detail.copyWith(color: basalt),
-          ),
-      ],
+      _Menu.preview => [Center(child: preview(136))],
     };
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1071,19 +1136,9 @@ class _EditorState extends State<Editor> {
         Mark(mark.reach, parts: example, size: 44),
         const SizedBox(width: 10),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Try ${mark.label}',
-                style: GameText.action.copyWith(color: basalt),
-              ),
-              Text(
-                (example.action! as PhysicalAction).explanation,
-                style: GameText.detail.copyWith(color: basalt),
-              ),
-            ],
+          child: Text(
+            'Try ${mark.label}',
+            style: GameText.action.copyWith(color: basalt),
           ),
         ),
         if (matches)
@@ -1094,6 +1149,32 @@ class _EditorState extends State<Editor> {
           ),
       ],
     );
+  }
+
+  String? get pairFeedback {
+    if (widget.form == PipForm.spark) return null;
+    final materials = lines.materialSigns.toList();
+    if (materials.length != 2) return null;
+    final transfer = lines.any((l) => l.symbol == GlyphStroke.transfer);
+    if (lines.joinSegment != null) {
+      if (transfer || !lines.wetFuelSigns) return 'Separate the two properties';
+      return Property.wetFlammable.label;
+    }
+    if (lines.wetFuelSigns &&
+        !transfer &&
+        lines.any(
+          (l) => l.symbol == GlyphStroke.give || l.symbol == GlyphStroke.take,
+        )) {
+      return 'Touch the drop to the peaks';
+    }
+    if (transfer) {
+      final ordered = lines.transferSigns;
+      if (ordered == null) return 'Draw one property on each side';
+      String label(InkStroke s) =>
+          Property.heatTargets.singleWhere((p) => p.stroke == s.symbol).label;
+      return '${label(ordered.first)} → ${label(ordered.last)}';
+    }
+    return null;
   }
 
   Widget workArea(double height) => Flexible(
@@ -1123,6 +1204,27 @@ class _EditorState extends State<Editor> {
                         onRemove: (stroke) =>
                             changeInk([...lines]..remove(stroke)),
                       ),
+                      if ((widget.example == null ? pairFeedback : null)
+                          case final feedback?)
+                        Positioned(
+                          top: 4,
+                          left: 8,
+                          right: 8,
+                          child: IgnorePointer(
+                            child: Semantics(
+                              liveRegion: true,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  feedback,
+                                  style: GameText.detail.copyWith(
+                                    color: basalt,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -1284,7 +1386,7 @@ class _EditorState extends State<Editor> {
                       children: [
                         if (locked)
                           Text(
-                            'Physical glyphs open in room 15.',
+                            'Physical glyphs are unavailable here.',
                             style: GameText.detail.copyWith(color: rust),
                           ),
                         if (widget.example case final example?)

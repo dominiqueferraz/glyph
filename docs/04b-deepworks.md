@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms 01–14](04-dungeons.md#the-thaw) · [Material library](03c-library.md)
 
-**Playable rooms 15–50.** The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart), [Wickworks replays](../test/wickworks_test.dart) and [Kilns replays](../test/kilns_test.dart) define the current layouts and demonstrate every opening.
+**Designs 15–50.** Find current play numbers in the [campaign index](04o-campaign-order.md). The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart), [Wickworks replays](../test/wickworks_test.dart) and [Kilns replays](../test/kilns_test.dart) define the current layouts and demonstrate every opening.
 
 ## The rules a player can predict
 
@@ -14,7 +14,7 @@ Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull
 |---|---|---|---|
 | Fixed wall, Heavy | Nib recoils away from the selected face. | Nib accelerates toward that face. | The attachment prevents pickup. |
 | Loose granite, Heavy | The block and Nib separate if there is room. Nib usually moves farther. | Both approach. A socket or floor can restrict the block. | A whole block exceeds the weight limit. |
-| Broad cork stone | Slides away across water. | Follows Nib until it meets a bank. | A whole slab is too bulky even when light. |
+| Cork block | Slides away across water. | Follows Nib until it meets a bank. | A whole slab is too bulky even when light. |
 | Released load | Scatters or shifts in the direction of the impulse. | Draws closer but stays outside Nib. | Each scoop still takes at most ¼ volume of water or grains. Whole solids must fit both limits. |
 
 **Heavy and fixed are independent.** A wall can win the same Heavy match as a loose block. Highlight the selected face, including when it is behind Nib. A left wall gives a rightward reaction to Push and a leftward reaction to Pull. Use the floor to rise or the ceiling to descend. A Pull can brake an approach. An opening has no face to push against.
@@ -66,7 +66,7 @@ Five numbered rooms teach the new glyphs. Each starts empty, accepts any escape 
 
 - **15 and 16.** Move the cork with a single Push. In The Interval, reverse the aim and leave two beats between impulses. Push Ahead can also clear The Interval because Nib changes aim as the route turns. Both ideas come back in The Kickoff.
 - **18.** Pull the cork toward Nib to clear a rightward passage. The Elbow then uses the same action on an attached face.
-- **20.** The Last Grain already has a one-glyph solution. Pick up only as much sand as Nib can carry.
+- **20.** The Last Grain already has a one-glyph solution. Pick up only as much sand as Nib can carry. Alternatively, aim heat up-left at timber. Nearby shares heat with cork.
 - **22.** Carry water to a rush. An immediate Drop leaves the exit blocked. Combine Pick up, Wait 2 and Drop before adding recoil, braking and heat in The Counterweight.
 
 Dimensions are columns × rows of square cells. Each material has its own cell and state. A run of adjacent cells can form one continuous surface. Arrows in the overview mark exits. In the program sketches below, arrows choose a reach. Slashes separate slots in the route table. The table shows the available slots, including any left empty.
@@ -75,17 +75,17 @@ Dimensions are columns × rows of square cells. Each material has its own cell a
 |---|---|---|---|---|---|
 | 15 · The Cork Lift | 6×5 | Top ↑ | D2 · Cork stone | 4 | Push the floating slab off the opening. |
 | 16 · The Interval | 7×7 | Left ← | — | 4 | Wait between pushes. |
-| 17 · The Kickoff | 7×9 | Right → | — | 4 | Push a floating slab or recoil from a wall. |
+| 17 · The Kickoff | 7×9 | Right → | — | 4 | Choose impulse or fire, then scoop the sand at the outlet. |
 | 18 · The Drawbridge | 5×4 | Right → | — | 4 | Pull the slab out of the passage. |
 | 19 · The Elbow | 6×11 | Bottom ↓ | — | 4 | Pull against the ceiling to brake a descent. |
 | 20 · The Last Grain | 8×8 | Left ← | D4 · Sand pocket | 4 | Pick up a small load and feel its weight. |
-| 21 · The Dry Span | 9×9 | Bottom ↓ | A1 · Pleated rush | 4 | Wait between a Pull and a thaw. |
+| 21 · The Dry Span | 9×9 | Bottom ↓ | A1 · Pleated rush | 4 | Wait for the thaw before drawing water from the braid. |
 | 22 · The Spillway | 8×4 | Bottom ↓ | — | 4 | Delay Drop until the water reaches the rush. |
 | 23 · The Counterweight | 7×12 | Top ↑ or right → | D1 · Loose granite | 6 | Brake and Drop before burning a support. |
 | 24 · The Undercroft | 9×10 | Left ← or bottom ↓ | C1 · Pitch sludge | 6 | Let granite move before softening its support. |
-| 25 · The Rain Room | 8×12 | Bottom ↓ or right → | B2 · Pumice comb | 6 | Deliver water beside a dripping comb. |
+| 25 · The Rain Room | 8×12 | Bottom ↓ or right → | B2 · Pumice comb | 6 | Circle above the comb or go directly to the right. |
 | 26 · The Skating Hall | 10×8 | Left ← or top ↑ | H4 · Polished basalt | 6 | Vary the braking beat on polished stone. |
-| 27 · The Copper Tree | 9×13 | Right → or bottom ↓ | E1 · Copper vein | 6 | Let heat spread between a cast and a Push. |
+| 27 · The Copper Tree | 9×13 | Right → or bottom ↓ | E1 · Copper vein | 6 | Thaw one branch and scoop the sand beyond it. |
 | 28 · The Cathedral | 10×14 | All four edges | — | 6 | Use different release and braking times for four exits. |
 
 ### Replayed routes
@@ -96,17 +96,17 @@ Each sequence repeats in reading order. An unqualified Push or Pull can act on a
 |---|---|---|
 | 15 | Up · Push → | Up · Push ← / Push → |
 | 16 | Left · Push ← / Wait 2 | Left · Push Ahead |
-| 17 | Right · Push → / Wait 3 | Right · Give Flammable Ahead / Push ← |
+| 17 | Right · Push → / Wait 3 / Pick up → | Right · Give Flammable Ahead / Pick up → |
 | 18 | Right · Pull ↘ | Right · Pull ↘ / Wait 3 |
 | 19 | Down · Give Meltable ↓ / Wait 3 / Pull ↑ | Down · Give Flammable Nearby |
-| 20 | Left · Pick up ← | Left · Give Flammable Nearby |
-| 21 | Down · Pull → / Wait 2 / Give Meltable Nearby | Down · Give Flammable Ahead |
+| 20 | Left · Pick up ← | Left · Give Flammable ↖ |
+| 21 | Down · Pull → / Give Meltable Nearby / Wait 3 / Pick up ↓ | Down · Give Flammable → / Pick up ↓ |
 | 22 | Down · Pick up ↙ / Wait 2 / Drop | Down · Pick up ↙ / Wait 2 / Pull → / Drop |
 | 23 | Right · Six-slot delivery above | Up · Pick up → / Give Flammable ↗ |
 | 24 | Left · Give Meltable Nearby / Wait 2 / Pull ↑ | Down · Push ← / Wait 3 / Give Meltable Nearby |
-| 25 | Down · Pick up ↙ / Wait 2 / Drop | Right · Give Flammable → |
-| 26 | Left · Pick up Nearby / Push ← / Wait 2 / Drop | Up · Push → / Wait 2 / Pull → / Give Flammable Ahead |
-| 27 | Right · Give Meltable ↘ | Down · Give Meltable Nearby / Wait 2 / Push Ahead |
+| 25 | Down · Pick up ↓ / Give Flammable ↓ | Right · Give Flammable → / Pick up → |
+| 26 | Left · Pick up ↙ / Drop | Up · Give Flammable ↑ / Give Meltable Ahead |
+| 27 | Right · Give Meltable ↘ / Pick up → | Down · Give Meltable ↙ / Pick up ↓ |
 | 28 | Up · Give Meltable ↑ | Right · Give Meltable Nearby / Wait 2 / Pull ↑ |
 | 28 | Down · Pick up ↙ / Wait 2 / Drop | Left · Give Flammable ← / Pick up ← |
 
@@ -114,8 +114,8 @@ Each sequence repeats in reading order. An unqualified Push or Pull can act on a
 
 - With unit impulses and delays of 0.2–0.6 seconds, the second wall in the original long jumps was out of reach. Keep the faces close together. Let the player vary the interval without moving the exit lights. In room 19 Wait 2 exhausts Nib on the glass route, while Wait 3 gives enough time to get through. A timber bypass replaces the rope at the bend.
 - Room 20 has a timber bypass around the sand. Room 21 uses a short Pull across the ice and a timber bypass. Its rush contracts with absorbed meltwater. The trough extends to the left edge so one thawed square spreads across three beds and Nib can clear the stone rim. A single impulse cannot span the original wide gap.
-- In room 23 sand sits to the right. Timber above it and under the granite lets the same heat action choose either route. Pitch first appears in 24. In 24 the granite can move before its support softens. The outlet depends on how the player approaches the shelf.
-- In room 25 the comb drips into a separate basin. Water carried from the left can reach the rush. A timber gate guards the high route above the cork. In room 26 the polished approach weakens braking. Neither room checks for a particular number of beats.
+- In room 23 sand sits to the right. Timber above it and under the granite lets the same heat action choose either route. Pitch first appears in 24. Add Push Nearby after Give Meltable Nearby to circle four squares on the way left. In 24 the granite can move before its support softens. The outlet depends on how the player approaches the shelf.
+- In room 25 the comb drips into a separate basin. Give Flammable → / Push Heavy Nearby / Pick up → / Push ← makes a circuit before the right exit. In room 26, carry a full sand load to the left with Pick up ↓ / Wait 1 / Push ← / Give Flammable Ahead. For the top, use Pick up ↓ / Give Flammable ↑ / Give Meltable Ahead.
 - Room 27 has two copper branches around the ice bed and pitch support. Heating the support and opening the ice passage produce distinct escapes. The ice now sits between two empty beds. The lower passage bends left around the wider trough, leaving enough clearance over both rims. In 28 the glass is above Nib, the sand and timber are to the left, and the water is diagonally below. Omitting Wait from the right-hand program sends Nib upward.
 
 ### Material key
@@ -154,21 +154,21 @@ Read each line from left to right and repeat it. The direction before each progr
 
 | Room | First escape | Another escape |
 |---|---|---|
-| 29 · The Plug | Up · Pick up ↑ / Give Flammable ↑ | Down · Pick up ↖ / Wait 2 / Drop |
-| 30 · The Leak | Down · Pick up ↙ | Right · Give Flammable ↑ / Pick up → |
-| 31 · The Thaw Line | Up · Give Flammable ↑ | Down · Give Meltable ↙ |
-| 32 · The Drip | Down · Pick up ↓ | Left · Pick up ↓ / Push → / Wait 1 / Drop |
-| 33 · The Shuttle | Down · Pick up ↙ / Push ← / Wait 3 / Drop / Push → / Wait 3 | Left · Give Flammable Nearby / Pick up ← |
-| 34 · Over the Crest | Left · Give Meltable ↓ | Right · Give Flammable → |
-| 35 · The Wrong Bank | Up · Pick up ↑ | Left · Give Meltable ↓ |
-| 36 · The Copper Fork | Down · Give Meltable ↘ | Right · Give Flammable → |
-| 37 · The Narrow Landing | Down · Pick up ↓ / Push ← / Wait 1 / Drop | Up · Give Meltable ↑ |
+| 29 · The Plug | Up · Pick up ↑ / Drop | Down · Pick up ↖ / Drop / Pick up → |
+| 30 · The Leak | Down · Give Wet + Flammable Nearby / Pick up ↓ | Right · Give Flammable ↑ / Wait 1 / Pick up → |
+| 31 · The Thaw Line | Up · Pick up ↑ / Drop | Down · Give Meltable ↙ / Pick up → |
+| 32 · The Drip | Down · Drop / Pick up ↓ | Left · Pick up ↓ / Push → / Wait 1 / Drop / Pick up ← |
+| 33 · The Shuttle | Down · Pick up ↙ / Push ← / Wait 3 / Drop / Push → / Wait 3 | Left · Give Flammable ↖ / Pick up ← |
+| 34 · Over the Crest | Left · Give Meltable ↓ / Wait 2 / Wait 3 / Wait 2 / Pick up ← | Right · Give Flammable → / Pick up → |
+| 35 · The Wrong Bank | Up · Pick up ↑ / Drop | Left · Give Flammable ← / Pick up ← |
+| 36 · The Copper Fork | Down · Give Meltable ↘ / Wait 2 / Drop / Pick up ↓ | Right · Give Flammable → / Pick up → |
+| 37 · The Narrow Landing | Down · Pick up ↓ / Push ← / Wait 1 / Drop / Pick up ↓ | Up · Give Wet + Flammable Nearby / Give Meltable ↑ |
 | 38 · The Conservatory | Up · Pick up ↑ / Give Meltable ↑ | Left · Give Flammable ← / Pull ← / Pick up ← |
 | 38 · The Conservatory | Down · Pick up ↑ / Push ← / Wait 2 / Drop | |
 
-**29–33 · Moving the same water twice.** Start by taking water out of a braid. In The Leak the comb draws from the cork pool and drips into a second braid. The Thaw Line returns to ice and timber. In The Drip a wall Push changes where the load falls. The Shuttle splits the descent between two successive rushes. Watch for two separate releases six beats apart. The short gap also allows Pick up ↙ / Drop once Nib can reach diagonally. The other exit revisits sand behind timber.
+**29–33 · Moving the same water twice.** In The Leak a dry timber competes with a wet braid. Joining the drop and peaks keeps Give on the braid. A physical route also works with Pick up ↙ / Wait 2 / Drop / Pick up ↓. In The Shuttle a cold iron seam touches the upper rush. Give Flammable Ahead alone no longer opens a path. Start by taking water out of a braid. In The Leak the comb draws from the cork pool and drips into a second braid. The Thaw Line returns to ice and timber. In The Drip a wall Push changes where the load falls. The Shuttle splits the descent between two successive rushes. Watch for two separate releases six beats apart. The short gap also allows Pick up ↙ / Drop once Nib can reach diagonally. The other exit revisits sand behind timber.
 
-**34–38 · Following a wet seam.** In Over the Crest, melt the ice under Nib. Watch the colour travel left across two wick cells and up into the rush. In The Wrong Bank, heating the ice on the right feeds the braid, while the ice below supplies the rush. In The Copper Fork, compare a directed thaw with Nearby and watch the heat meter. In The Narrow Landing, a loose wick falls one cell onto the ledge beside the rush. Use recoil to carry a small load over it. Wait 1 works on the lower route and Wait 3 misses it.
+**34–38 · Following a wet seam.** Both routes in 34 and 36 now end in sand. Wait for the wick to carry the water in 34. In 36, release cargo before scooping the lower pile. In Over the Crest, melt the ice under Nib. Watch the colour travel left across two wick cells and up into the rush. In The Wrong Bank, drain the braid and drop the load to make room for sand, or burn the timber on the left. In The Copper Fork, compare a directed thaw with Nearby and watch the heat meter. In The Narrow Landing, a loose wick falls one cell onto the ledge beside the rush. Use recoil to carry a small load over it. Wait 1 works on the lower route and Wait 3 misses it. Finish by scooping the sand. Above, Pick up ↑ can replace Give Wet + Flammable Nearby.
 
 **Why six slots remain.** The Conservatory puts glass above a braid, sand behind timber and a wick beside a rush. A single timed delivery reaches the lower exit. Wait 3 in place of Wait 2 loses that escape. The proposed second crossing and its two braking glyphs were unnecessary. Revisit eight slots when a distinct route needs them.
 

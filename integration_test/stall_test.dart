@@ -113,7 +113,7 @@ void main() {
         find.descendant(of: editor, matching: find.text('Nearby')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Next barrier · adjacent'), findsOneWidget);
+      expect(find.text('Ahead'), findsOneWidget);
       await capture('reach');
     },
   );

@@ -60,13 +60,41 @@ extension Lesson on Level {
   };
 
   Prompt? get materialLesson => switch (this) {
+    Level.corkLift => (
+      title: 'Push + arrow',
+      detail: 'Aim at a block or push off a wall.',
+    ),
+    Level.interval => (
+      title: 'Wait 1, 2 or 3 beats',
+      detail: 'Use one sign alone. Nib keeps moving.',
+    ),
+    Level.drawbridge => (
+      title: 'Pull + arrow',
+      detail: 'Draw a block closer or brake against a wall.',
+    ),
+    Level.elbow => (
+      title: 'Nearby',
+      detail: 'Circle the signs to reach Nib’s 3×3.',
+    ),
+    Level.lastGrain => (
+      title: 'Pick up + arrow',
+      detail: 'Scoop ¼ at a time. Cargo slows Nib.',
+    ),
+    Level.rainRoom || Level.spillway => (
+      title: 'Drop',
+      detail: 'Use alone to release cargo as Nib moves.',
+    ),
+    Level.cistern => (
+      title: 'Liquid',
+      detail: 'The drop selects water and lava. Transferring heat from water can freeze it.',
+    ),
     Level.openCircuit => (
-      title: 'Jumper',
-      detail: 'Push to line up its top and bottom contacts.',
+      title: 'Push · Loose',
+      detail: 'Spark pushes loose pieces. Align the jumper’s contacts.',
     ),
     Level.shortBranch => (
       title: 'Capacitor',
-      detail: 'Wait for the pulse. Give + Nearby refills the capacitor.',
+      detail: 'Take + Nearby delays launch. Give returns the charge.',
     ),
     Level.passingContact => (
       title: 'Heavy jumper',
@@ -80,10 +108,9 @@ extension Lesson on Level {
       title: 'Two coils',
       detail: 'An open coil still draws the shortest pulse.',
     ),
-
     Level.drawIn => (
-      title: 'Pull',
-      detail: 'Pull the jumper into the space Nib leaves behind.',
+      title: 'Take + reach',
+      detail: 'Hold charge before launch. Pull into Nib’s wake.',
     ),
     Level.inSeries => (
       title: 'Two gaps',
@@ -95,9 +122,57 @@ extension Lesson on Level {
     ),
     Level.followThrough => (
       title: 'Stacked contacts',
-      detail: 'The pads of two jumpers can touch.',
+      detail: 'Climb into range to refill. Stack the two jumpers.',
     ),
 
+    Level.firstContact => (
+      title: 'Copper reed',
+      detail: 'Tap a reed to preview the gust. Its shoe joins the pads.',
+    ),
+    Level.crosswind => (
+      title: 'Two gusts',
+      detail: 'Watch which reed bends first. Give while the pulse travels.',
+    ),
+    Level.afterthought => (
+      title: 'Travel time',
+      detail: 'Keep both pads joined until the pulse leaves the reed.',
+    ),
+    Level.shelter => (
+      title: 'Mica hood',
+      detail: 'The hood blocks the gust. The upper reed stays upright.',
+    ),
+    Level.undercroft => (
+      title: 'A return route',
+      detail: 'Try circling four squares before leaving.',
+    ),
+    Level.leak => (
+      title: 'Wet + Flammable',
+      detail: 'Join the drop and peaks to heat the wet braid alone.',
+    ),
+    Level.wetFuse => (
+      title: 'Wet + Flammable',
+      detail: 'Touch drop to peaks. Give or Take skips dry fuel.',
+    ),
+    Level.falseTwin => (
+      title: 'Loose + Electrically conductive',
+      detail: 'Add a bolt to Push or Pull to skip the mica sled.',
+    ),
+    Level.handoff => (
+      title: 'Two reeds',
+      detail: 'A contact can open behind the pulse.',
+    ),
+    Level.inTheLee => (
+      title: 'Split reed',
+      detail: 'The upright reed feeds one coil. The bent reed feeds the other.',
+    ),
+    Level.roundAgain => (
+      title: 'Give + reach',
+      detail: 'Refill a capacitor as you circle the lower shutter.',
+    ),
+    Level.quietBeat => (
+      title: 'Still air',
+      detail: 'Trace the circuit when both reeds stand upright.',
+    ),
     Level.firstDrops => (
       title: 'Dripstone',
       detail: 'Freeze the water below the stone to stop the drip.',
@@ -113,7 +188,7 @@ extension Lesson on Level {
     ),
     Level.bankedFire => (
       title: 'Charcoal',
-      detail: 'One pulse lights charcoal. It burns longer than resin.',
+      detail: 'Take cold to light charcoal. It outlasts resin.',
     ),
     Level.saltLine => (
       title: 'Brine',
@@ -131,33 +206,53 @@ extension Lesson on Level {
       title: 'Meltwater',
       detail: 'Water can dissolve a salt joint from the side.',
     ),
+    Level.shuttle => (
+      title: 'Return trip',
+      detail: 'Move the water. Push off both walls to circle back.',
+    ),
+    Level.breakwater => (
+      title: 'Two ways down',
+      detail: 'Push off the ice to circle back as the channel thaws.',
+    ),
+    Level.undertow => (
+      title: 'Two currents',
+      detail: 'Try looping around either side of the sponge.',
+    ),
     Level.buoyancy => (
       title: 'Sponge',
-      detail: 'Water fills the sponge. Watch it sink as it gets heavier.',
+      detail: 'A filling sponge becomes Heavy before it sinks.',
     ),
     Level.ballast => (
       title: 'Heavy',
       detail: 'A wet sponge can be Heavy while it still floats.',
     ),
+    Level.crossCurrent => (
+      title: 'Loose + Wet',
+      detail: 'Add a drop to Push or Pull to skip dry cork.',
+    ),
     Level.competingSupply => (
       title: 'Shared water',
       detail: 'Scoop water as you swim. Watch which joints come loose.',
     ),
+    Level.borrowedFire => (
+      title: 'Frost Nib',
+      detail: 'Give cold to freeze. Take cold to thaw. Transfer from water can freeze it too.',
+    ),
     Level.firstRime => (
       title: 'Frost Nib',
-      detail: 'Give Liquid ↑ to freeze. Take Meltable Ahead to thaw.',
+      detail: 'Give Liquid ↑ to freeze. Take Meltable Ahead to thaw at 0.',
     ),
     Level.coldSpark => (
       title: 'Connected water',
-      detail: 'Heat thaws ice before warming water. Loose ice rises.',
+      detail: 'Thaw a route around the granite. Loose ice rises.',
     ),
     Level.twoWells => (
       title: 'Sinking granite',
       detail: 'Sinking granite pushes water up. Give cold to both wells.',
     ),
     Level.foothold => (
-      title: 'Split hull',
-      detail: 'Burn through the timber or swim over it.',
+      title: 'Heavy · Push or Pull',
+      detail: 'Aim at walls or heavy pieces. Take cold to light timber.',
     ),
     Level.fourthBeat => (
       title: 'Thin margin',
@@ -185,7 +280,7 @@ extension Lesson on Level {
     ),
     Level.overTheCrest => (
       title: 'Lamp wick',
-      detail: 'Fibres draw from pools and pass water uphill.',
+      detail: 'Fibres draw water uphill. Let them fill before scooping sand.',
     ),
     Level.narrowLanding => (
       title: 'Falling wick',
@@ -225,8 +320,7 @@ extension Lesson on Level {
     final detail = switch (this) {
       Level.kindling => 'Light the timber to open Nib’s exit.',
       Level.thinGlass => 'Melt the glass to clear Nib’s path.',
-      Level.firstLight =>
-        'Timber needs 12 heat. Fire spreads to touching wood.',
+      Level.firstLight => 'Transfer, or Take Hot Nearby then Give Flammable.',
       Level.siphon => 'Lava shares heat. Lower the pool, then melt the glass.',
       _ => throw StateError('No introduction for $title'),
     };
@@ -251,6 +345,7 @@ enum DrawingStep {
   unknown,
   conflict,
   overlap,
+  join,
   complete,
 }
 
@@ -276,9 +371,11 @@ extension LessonChoice on List<Rule> {
 }
 
 extension DrawingLesson on InkLines {
-  // Two endpoints require Transfer even in a room that teaches Give.
-  GlyphAction missingAction(GlyphAction suggested) =>
-      materialSigns.length == 2 ? HeatAction.transfer : suggested;
+  GlyphAction missingAction(GlyphAction suggested) {
+    if (materialSigns.length != 2) return suggested;
+    if (!wetFuelSigns || joinSegment == null) return HeatAction.transfer;
+    return suggested == HeatAction.take ? HeatAction.take : HeatAction.give;
+  }
 
   DrawingStep get nextStep {
     final symbols = map((line) => line.symbol).toList();
@@ -290,11 +387,20 @@ extension DrawingLesson on InkLines {
     final reaches = symbols.length - actions.length - materials.length;
     final transfer = actions.firstOrNull == GlyphStroke.transfer;
     if (actions.length > 1 ||
-        materials.length > (actions.isEmpty || transfer ? 2 : 1) ||
+        materials.length >
+            (actions.isEmpty || transfer || wetFuelSigns ? 2 : 1) ||
         (reaches > 1 &&
             !(reaches == 2 &&
                 symbols.where((s) => s == GlyphStroke.nearby).length == 2))) {
       return DrawingStep.conflict;
+    }
+    if (materials.length == 2) {
+      final joinedFuel = wetFuelSigns && joinSegment != null;
+      if (transfer || (actions.isEmpty && !joinedFuel)) {
+        if (transferSigns == null) return DrawingStep.overlap;
+      } else if (!joinedFuel) {
+        return DrawingStep.join;
+      }
     }
     if (actions.isEmpty) return DrawingStep.action;
     if (transfer &&
@@ -313,11 +419,13 @@ extension DrawingLesson on InkLines {
     DrawingStep.unknown =>
       'Redraw the plain line (stroke ${indexWhere((line) => line.symbol == null) + 1}).',
     DrawingStep.conflict => 'Use one stroke per sign in this slot.',
+    DrawingStep.join => 'Touch the drop to the peaks for wet fuel.',
     DrawingStep.overlap => 'Separate the left and right signs.',
-    DrawingStep.action =>
-      missingAction(suggested) == HeatAction.transfer
-          ? 'Add a horizontal wave for Transfer.'
-          : 'Add a vertical wave for Give.',
+    DrawingStep.action => switch (missingAction(suggested)) {
+      HeatAction.transfer => 'Add a horizontal wave for Transfer.',
+      HeatAction.take => 'Add a V for Take.',
+      _ => 'Add a vertical wave for Give.',
+    },
     DrawingStep.source => 'Add a triangle on the left for Hot.',
     DrawingStep.target =>
       any((line) => line.symbol == GlyphStroke.transfer)
@@ -331,7 +439,12 @@ extension DrawingLesson on InkLines {
 extension GlyphLesson on Rule {
   bool matchesExample(Rule example) =>
       action == example.action &&
-      source == example.source &&
+      (source == example.source ||
+          action == HeatAction.transfer &&
+              {
+                source,
+                example.source,
+              }.containsAll([Property.hot, Property.liquid])) &&
       target == example.target;
 
   bool reversedBy(Rule? rule) =>
@@ -356,14 +469,28 @@ extension GlyphLesson on Rule {
 
   Prompt meaning(PipForm form) {
     if (action case PhysicalAction op) {
-      return (title: op.label, detail: op.explanation);
+      if (target == Property.looseWet) {
+        return (
+          title: '${op.label} a loose wet piece',
+          detail: 'Skip fixed walls and dry pieces.',
+        );
+      }
+      if (target == Property.looseElectrical) {
+        return (
+          title: '${op.label} a loose conductor',
+          detail: 'Skip fixed metal and mica.',
+        );
+      }
+      return (title: op.label, detail: op.explanationFor(form));
     }
     final material = switch (target) {
       Property.flammable => 'flammable material',
+      Property.wetFlammable => 'wet fuel',
       Property.liquid => 'liquid',
       Property.meltable => 'meltable material',
       Property.hot => 'hot material',
       Property.chargeable => 'an empty capacitor',
+      Property.charged => 'a charged capacitor',
       _ => throw StateError('Invalid heat target'),
     };
     final resource = form.resource.toLowerCase();
@@ -377,6 +504,7 @@ extension GlyphLesson on Rule {
     return (
       title: title,
       detail: switch (reach) {
+        Spell.nearby when form == PipForm.spark => 'Check Nib’s 3 × 3.',
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
           'Ahead checks the adjacent barrier.',
@@ -421,7 +549,13 @@ extension RunLesson on Attempt {
       if (!ink.any((line) => line.symbol == op.stroke)) continue;
       if (!op.needsReach) return 'Draw ${op.label} alone.';
       if (op == PhysicalAction.pickUp) return 'Add only a reach to Pick up.';
+      if (form == PipForm.spark) {
+        return 'Use ${op.label} with a reach. Add Heavy or a bolt, never both.';
+      }
       return 'Use ${op.label} with a reach. Heavy is optional.';
+    }
+    if (form == PipForm.spark) {
+      return 'Draw a Give wave or Take V with just a reach.';
     }
     final lesson = missingExamples(index).toList().forDraft(ink, emptySlot);
     return ink.correction(lesson?.action ?? HeatAction.give);

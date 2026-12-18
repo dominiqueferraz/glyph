@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:glyph/level_book.dart';
 import 'package:glyph/cavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/chamber.dart';
@@ -238,7 +239,10 @@ void main() {
       expect(tester.getRect(find.bySemanticsLabel('Heat · 42')).top, stars.top);
       await tester.tap(find.byTooltip('Star goals'));
       await tester.pumpAndSettle();
-      expect(find.text('23 · The Counterweight'), findsOneWidget);
+      expect(
+        find.text('${Level.counterweight.numberLabel} · The Counterweight'),
+        findsOneWidget,
+      );
       expect(find.text('1 sand scoop in pit, exit right'), findsOneWidget);
       expect(find.text('Personal bests'), findsNothing);
       await tester.tap(find.text('Close'));
@@ -327,7 +331,18 @@ void main() {
         }
         final result = settings.finish(a)!;
         expect(result.record.earned(RoomStar.mastery), isTrue);
-        expect(result.record.count, entry.key == Level.fork ? 3 : 2);
+        expect(
+          result.record.count,
+          {
+                Level.fork,
+                Level.breakwater,
+                Level.shuttle,
+                Level.wetFuse,
+              }.contains(entry.key)
+              ? 3
+              : 2,
+          reason: entry.key.toString(),
+        );
       }
       await Future<void>.delayed(Duration.zero);
       settings = await GameSettings.load(store: store);
@@ -519,12 +534,15 @@ void main() {
 
   test('the Skating Hall counts only exits with a full load', () {
     final settings = GameSettings();
-    for (final code in ['Pl', 'B', 'Cd B', 'Cd B']) {
+    for (final code in ['Cz D', 'Bu M', 'Cd Bu M', 'Cd Bu M']) {
       settings.finish(run(Level.skatingHall, code));
     }
     expect(settings.record(Level.skatingHall)!.exits, {Mouth.top});
     expect(settings.record(Level.skatingHall)!.count, 2);
-    expect(settings.finish(run(Level.skatingHall, 'Cd Pl'))!.record.count, 3);
+    expect(
+      settings.finish(run(Level.skatingHall, 'Cd 1 Pl B'))!.record.count,
+      3,
+    );
   });
 
   testWidgets(
@@ -595,7 +613,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.text('The Deepworks'));
+    await tap(find.text(LevelBook.group(Level.cathedral)));
     await tap(find.text('The Cathedral'));
     await tap(find.byTooltip('Star goals'));
     expect(find.text('Use all four exits'), findsOneWidget);

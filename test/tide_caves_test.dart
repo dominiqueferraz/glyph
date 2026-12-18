@@ -133,6 +133,9 @@ void main() {
     advance(run, 10);
     expect(body.saturated, isTrue);
     expect(body.movingMass, greaterThan(1));
+    final full = inspectItem(run, body);
+    expect(full.metrics['Mass'], '1.25');
+    expect(full.details!()['Material']!['Mass'], full.metrics['Mass']);
     expect(body.top, greaterThan(body.initialRow));
   });
 

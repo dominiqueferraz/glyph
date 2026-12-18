@@ -8,6 +8,24 @@ Nib wants to leave, even during a cast. Matter takes time and energy to change. 
 
 The quantities below are proposed game units for the first trials. They preserve relationships such as mass scaling and latent heat. They do not claim to reproduce the real temperatures or properties of the depicted materials.
 
+## Thermal energy in the inspector
+
+Use one game unit per unit of heat. A newly thawed cell of water is the reference at 0. Subtract the heat still needed to melt ice. A full square starts at −8. Half a square of ice under water reads −4. After the last ice melts the reading reaches 0, then increases as the water warms. Energy is per cell, so partial shelves contribute in proportion to their volume.
+
+For solid ice subtract the cell's current melting threshold from its stored heat. In a liquid bed subtract eight times the current ice depth. Use the present phase because the cumulative fusion ledger depends on the starting material. Other materials keep their existing stored heat and thresholds. Fuel energy includes chemical reserves. The bed, vapour and heat exchanges have separate readings.
+
+**Hot means thermal energy strictly above 0.** Test the exact reading on a present material before rounding. Neither ice at −4 nor newly thawed water at 0 is Hot. Available heat answers a different question. A specific material sign can recover heat absorbed by warming ice or release energy by freezing liquid. Chemical fuel, Nib’s reserve, bed heat and electrical charge do not by themselves make a material Hot.
+
+**Transfer follows the player’s arrow.** It can move heat even between equally warm cells or from a cooler donor. For a full, unobstructed water square and an ice square, use Transfer Liquid → Meltable in either thermal form.
+
+| Pulse | Source | Recipient |
+|---|---|---|
+| Before | Water at 0 | Ice at −8 |
+| One | Half frozen at −4 | Half thawed at −4 |
+| Two | Ice at −8 | Water at 0 |
+
+The pair still totals −8 and Nib pays nothing. The two intermediate readings agree even though the donor retains a liquid surface and the recipient is still solid. Recheck both properties on each cast. A smaller delivery freezes proportionally less. Salinity, moving water, obstacles and available depth constrain freezing. Adjacent materials still exchange heat passively under their own contact rules. The glyph does not make cold water spontaneously freeze beside ice.
+
 ## Nib's body
 
 | Quantity | Starting proposal | Consequence |
@@ -59,6 +77,9 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 
 | Property | Where it applies | What the engine checks |
 |---|---|---|
+| Liquid | Water, brine, lava and mobile liquid drops | A glyph needs a cell to act on. Free drops and runoff can spill and exchange heat by contact. |
+| Flammable | Timber, rope, moss, cork, braid, rush, wick, natural sponge, flax, resin, pitch and charcoal | A fully folded rush has no exposed fibre face. Bound water takes heat to dry. Pitch melts first. |
+| Electrically conductive | Iron, copper, charcoal, brine, brine in pores and conducting circuit parts | Dissolved salt needs liquid water. Conducting charge through a circuit still needs Spark and a connected path. |
 | Loose | Unattached solids | A joint no longer holds the solid. It can still be Heavy if it exceeds Nib’s carrying limit. |
 | Porous | Any solid with pore space, including flammable moss | Capacity is positive. A wet film alone adds no pores. |
 | Wet | Moist air, surface films, free and retained water | The current moisture is positive. |
@@ -75,6 +96,8 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 | Supports deposits | Intact ice and glass, iron and the top of a lava column | Ash and drained glass land on the first supporting face, including stone. A deposit occupies the open cell immediately above it. |
 
 **Dissolving a solid.** In [The Saltworks](04i-saltworks.md), one measure of fresh water can dissolve one measure of binder. Each beat, multiply the solid’s solubility by the fraction of capacity still available. Each wet face and the water inside the pores can contribute. Drops on the same face share one uptake rate, weighted by their remaining capacity. Round down to a water quantum, with a minimum of one while capacity remains. Uptake stops when either the binder or the capacity runs out. Losing the last binder removes the support and releases its pore water.
+
+**Material assumptions.** The model treats [lava as molten rock](https://volcano.wr.usgs.gov/vsc/glossary/lava.html) throughout a climb. Emptying its usable heat removes Hot. The game represents [conductivity from dissolved ions](https://www.usgs.gov/water-science-school/science/conductivity-electrical-conductance-and-water) by testing for dissolved salt. Fresh water is the zero-salt idealisation. Porous means accessible storage on the timescale of a room. The closed cells of solid cork give it buoyancy. The gaps in cork braid take up water.
 
 **Following the salt.** Touching pools mix in proportion to their water volumes each beat. Scooping, pouring, wicking and dripping carry the same share of dissolved material as water. Freezing and evaporation leave it behind. Any excess stays as residue until more water arrives. Only water beyond the amount required to hold the solute can freeze. Heat glyphs still see Liquid in both fresh and salty water.
 

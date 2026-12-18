@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/cavern.dart' show paper;
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
@@ -89,8 +90,8 @@ void main() {
     final settings = GameSettings(lastLevel: level.name);
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('The Deepworks'));
-    await tester.tap(find.text('The Deepworks'));
+    await tester.ensureVisible(find.text(LevelBook.group(level)));
+    await tester.tap(find.text(LevelBook.group(level)));
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
       await tester.tap(finder);

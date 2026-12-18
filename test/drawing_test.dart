@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/drawing_pad.dart';
@@ -22,8 +23,8 @@ void main() {
         screen(tester, const Size(390, 844));
         await tester.pumpWidget(const GlyphApp());
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Tutorials'));
-        await tester.tap(find.text('Tutorials'));
+        await tester.ensureVisible(find.text(LevelBook.group(level)));
+        await tester.tap(find.text(LevelBook.group(level)));
         await tester.pumpAndSettle();
         Future<void> tap(Finder finder) async {
           await tester.tap(finder);
@@ -41,6 +42,8 @@ void main() {
           await tester.pumpAndSettle();
         }
 
+        await tester.ensureVisible(find.text(level.title));
+        await tester.pumpAndSettle();
         await tap(find.text(level.title));
         final water = level == Level.siphon;
         if (water) {
@@ -192,12 +195,7 @@ void main() {
         mark.parts,
       );
       await tap(edit);
-      for (final text in [
-        'To Meltable',
-        'Flammable',
-        'Transfer',
-        'Give',
-      ]) {
+      for (final text in ['To Meltable', 'Flammable', 'Transfer', 'Give']) {
         await tap(find.text(text));
       }
       expect(find.text('From Liquid'), findsNothing);
@@ -632,14 +630,16 @@ void main() {
     screen(tester, const Size(390, 844));
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tutorials'));
-    await tester.tap(find.text('Tutorials'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
+    await tester.tap(find.text(LevelBook.group(Level.siphon)));
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
       await tester.tap(finder);
       await tester.pumpAndSettle();
     }
 
+    await tester.ensureVisible(find.text(Level.siphon.title));
+    await tester.pumpAndSettle();
     await tap(find.text(Level.siphon.title));
     final strokes = liquidAhead;
     final pad = find.byType(DrawingPad);
@@ -676,14 +676,16 @@ void main() {
     screen(tester, const Size(390, 844));
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tutorials'));
-    await tester.tap(find.text('Tutorials'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
+    await tester.tap(find.text(LevelBook.group(Level.siphon)));
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
       await tester.tap(finder);
       await tester.pumpAndSettle();
     }
 
+    await tester.ensureVisible(find.text(Level.siphon.title));
+    await tester.pumpAndSettle();
     await tap(find.text(Level.siphon.title));
     for (final i in [2, 1]) {
       await tap(find.bySemanticsLabel(RegExp('Edit glyph $i')));

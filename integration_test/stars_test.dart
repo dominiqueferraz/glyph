@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/main.dart';
@@ -197,13 +198,12 @@ void main() {
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     await capture(tester, 'home');
-    expect(find.text('3 / 8'), findsOneWidget);
-    expect(find.text('0 / 32'), findsNWidgets(2));
-    expect(find.text('0 / 44'), findsOneWidget);
-    expect(find.text('0 / 31'), findsNWidgets(4));
-    expect(find.text('0 / 39'), findsOneWidget);
-    await tap(find.text('Tutorials'));
-    expect(find.text('3 / 8'), findsOneWidget);
+    expect(find.text('3 / 26'), findsOneWidget);
+    for (final total in [31, 32, 33, 34]) {
+      expect(find.text('0 / $total'), findsWidgets);
+    }
+    await tap(find.text(LevelBook.group(Level.siphon)));
+    expect(find.text('3 / 26'), findsOneWidget);
     await capture(tester, 'tutorials');
     await tap(find.text('The Siphon'));
     await tap(find.byTooltip('Star goals'));
@@ -218,7 +218,7 @@ void main() {
     );
     await tester.pumpWidget(GlyphApp(key: UniqueKey(), settings: rain));
     await tester.pumpAndSettle();
-    await tap(find.text('The Deepworks'));
+    await tap(find.text(LevelBook.group(Level.rainRoom)));
     await tap(find.text(Level.rainRoom.title));
     await capture(tester, 'rain');
     await tester.pump(const Duration(seconds: 1));

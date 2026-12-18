@@ -24,7 +24,7 @@ The flax shows a wet edge across fine fibres. A bead in a timber joint marks the
 
 **How a fibre refills.** A scoop frees pore space. Every beat a porous cell can pass retained water to a neighbour, then draw from a touching pool. Each shared edge is limited by the intake rate, remaining space and available water. The pool loses exactly the amount the cell gains. In First Draw, an empty thread fills in two beats if left alone. Start the pool with just ⅛ measure and the same program stalls after delivering that water.
 
-**When the recipes earn their place.** In 39 a lamp wick works too. In 40 rope works too. In 46 a wick loses both routes and rope loses the falling route. Moss can replace the knots in 44 but fails the first programs in 45, 47 and 48. Timber costs too much to ignite with those programs. These are substitutions using the same program. They leave open the possibility of other solutions.
+**When the recipes earn their place.** In 39 a lamp wick works too. In 40 rope works too. In 46 flax passes water into the rush before it falls. Moss can replace the knots in 44 but fails the first programs in 45, 47 and 48. Timber costs too much to ignite with those programs. These are substitutions using the same program. They leave open the possibility of other solutions.
 
 ## Reading the plans
 
@@ -192,26 +192,27 @@ Double the transfer to reach the glass threshold sooner. Moss runs out too early
 
 ## 46 · The Wet Fuse
 
-**Burn the flax here or follow it down?** As in The Tap, heat leaking from glass changes the next donor. The fibre also passes water to the folded rush below. Drain the fibre before firing sideways. As Nib advances, Pick up changes from the flax to the pool and the next Drop finishes the opening.
+**Burn the flax here or follow it down?** A dry overhead beam competes with the wet flax. Give Wet + Flammable Nearby skips the beam and heats both the flax and the damp rush. Give Flammable Ahead finishes the burn. A broad Nearby cast spends the reserve on the beam before Nib reaches the fibre.
 
 ```text
 #########
-H########
+H###B####
 HK..PGXW#
 ######A##
 ######.##
 ######v##
 ```
 
-Nib starts with 9 heat. Each iron cell holds 28. Cut off the second pickup on the fast route and Nib stalls. Firing sideways without draining can extinguish Nib. Removing fire entirely leaves a wet obstruction.
+Nib starts with 22 heat. Each iron cell holds 28. The heat from burning flax dries the rush, so a sideways cast after a scoop can leave the rush blocking the shaft. To keep at least 21 heat, wait one beat before transferring heat to fuel on the right. Drop water into the rush until it folds away.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up → / Drop / Give Flammable → | Escape · 7.93s |
+| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up → / Drop / Wait 1 / Transfer Hot to Flammable → | Escape · 10.47s |
 | B | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable ↓ | Escape · 8.88s |
+| Wet fuel | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Wet + Flammable Nearby / Give Flammable Ahead | Escape · 8.25s |
 | Compare | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable → / Give Flammable → | Stall · 14.00s |
 
-Or let the rush retract, follow the falling flax and fire down. This skips carrying but still needs repeated heat transfers. A wick loses both escapes. Rope keeps only the first.
+On route B the rush retracts before the flax burns. Nib follows the falling flax and fires down without scooping. Adding Give Wet + Flammable ↓ before that last cast heats the fibre too late for the fourth star.
 
 ## 47 · The Fork
 
@@ -252,7 +253,7 @@ H..PGM.##
 ######v##
 ```
 
-Nib starts with 10 heat. Each iron cell holds 20. With two transfers, Nib repeatedly pulls heat back out of the moss. The flax wets instead of burning, and the glass never clears. With one, the flax clears at 2.30 s, the glass at 6.40 s and the rush at 10.81 s.
+Nib starts with 10 heat. Each iron cell holds 20. With two transfers, Nib repeatedly pulls heat back out of the moss. The flax wets instead of burning, and the glass never clears. With one, the flax clears at 2.30 s, the glass at 6.40 s and the rush at 10.81 s. Once the rush folds away, Give Flammable ↑ skips it on the descent.
 
 | Run | Program | Result |
 |---|---|---|

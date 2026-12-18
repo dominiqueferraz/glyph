@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
+import 'package:glyph/inspection.dart';
 
 import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 
@@ -45,7 +46,80 @@ HeatEngine wellBench(String code) => HeatEngine(
   program: [for (final m in marks(code)) m.compile()!],
 );
 
+const _blockedTransfers = {
+  Level.coldSpark: 'TLM',
+  Level.twoWells: 'TLM',
+  Level.breakwater: 'TLMd',
+  Level.undertow: 'TLM',
+  Level.iceRaft: 'TLM',
+};
+
 void main() {
+  for (final entry in _blockedTransfers.entries) {
+    test('${entry.key.title} needs more than a repeated water transfer', () {
+      final a = Attempt(entry.key, marks(entry.value));
+      advance(a, forecastSteps ~/ HeatEngine.beat);
+      expect(a.outcome, isNot(Outcome.escaped));
+    });
+  }
+  test(
+    'ice and liquid share one energy zero through a live freeze and thaw',
+    () {
+      final a = Attempt(Level.firstRime, marks('GLu AMr'));
+      final water = a.waters.singleWhere((b) => b.column == 3 && b.row == 4);
+      Readings read(Body b) => CellSnapshot.capture(a, b).metrics;
+      expect(read(water)['Thermal energy'], '0');
+      final seals = a.bodies.where((b) => b.meltsToWater).toList();
+      expect(seals, isNotEmpty);
+      for (final seal in seals) {
+        expect(read(seal)['Thermal energy'], '−8');
+        expect(read(seal)['Melts at'], '0');
+        expect(read(seal)['Heat needed'], '8');
+      }
+      advance(a, 1);
+      expect(read(water)['Thermal energy'], '−4');
+      expect(read(water)['Heat to thaw'], '4');
+      expect(water.heat, 0);
+      advance(a, 1);
+      expect(read(water)['Thermal energy'], '−8');
+      expect(read(water)['Heat needed'], '8');
+      var warmed = false, melted = false;
+      for (var beat = 0; beat < 60 && a.outcome == null; beat++) {
+        for (final seal in seals) {
+          if (seal.property == Property.meltable && seal.heat == 4 * quanta) {
+            expect(read(seal)['Thermal energy'], '−4');
+            expect(read(seal)['Available heat'], '4');
+            expect(a.hasProperty(seal, Property.hot), isFalse);
+            warmed = true;
+          }
+          if (seal.property == Property.liquid &&
+              seal.iceDepth == 0 &&
+              seal.heat == 0) {
+            expect(read(seal)['Thermal energy'], '0');
+            melted = true;
+          }
+        }
+        advance(a, 1);
+      }
+      expect(warmed, isTrue);
+      expect(melted, isTrue);
+      expect(a.outcome, Outcome.escaped);
+    },
+  );
+
+  test('tiny energy differences stay visible on either side of zero', () {
+    final run = Attempt(Level.firstRime);
+    final ice = run.bodies.firstWhere((b) => b.meltsToWater)
+      ..received = Body.fusion - 1;
+    final water = run.waters.first..received = 1;
+    expect(inspectItem(run, ice).metrics['Thermal energy'], '>−1');
+    expect(inspectItem(run, water).metrics['Thermal energy'], '<1');
+    final glass = Attempt(Level.thinGlass);
+    final pane = glass.panes.first..received = quanta;
+    expect(inspectItem(glass, pane).metrics['Thermal energy'], '1');
+    expect(inspectItem(glass, pane).metrics['Melts at'], '32');
+  });
+
   for (final e in routes.entries) {
     test('${e.key.title} has two balanced escapes and traps an idle Nib', () {
       final (a, b, miss) = e.value;
@@ -267,7 +341,7 @@ void main() {
     expect(well.fusionHeat, 0);
   });
 
-  test('Hot, Transfer and ordinary Flame cannot extract fusion heat', () {
+  test('Liquid transfers freeze water while melting ice in both forms', () {
     for (final frost in [true, false]) {
       final well = Body(
         1,
@@ -311,9 +385,67 @@ void main() {
       );
       advance(a, 1);
       expect(a.taken, 0);
-      expect(ice.received, 0);
-      expect(well.iceDepth, 0);
+      expect(a.casts.single.amount, 4 * quanta);
+      expect(a.casts.single.donor, same(well));
+      expect(well.thermalEnergy, -4 * quanta);
+      expect(ice.thermalEnergy, -4 * quanta);
+      expect(well.iceDepth, .5);
+      expect(a.transferableHeat(well), 4 * quanta);
+      expect(a.hasProperty(well, Property.hot), isFalse);
+      expect(a.hasProperty(ice, Property.hot), isFalse);
       expect(a.recovered > 0, !frost);
+      advance(a, 1);
+      expect(a.casts.single.donor, same(well));
+      expect(well.thermalEnergy, -8 * quanta);
+      expect(ice.thermalEnergy, 0);
+      expect(well.frozenBed, isTrue);
+      expect(ice.liquidDepth, 1);
+      expect(a.hasProperty(well, Property.meltable), isTrue);
+      expect(a.hasProperty(ice, Property.liquid), isTrue);
+      expect(a.transferableHeat(well), 0);
+      expect(a.given + a.taken, 0);
+    }
+  });
+
+  test('Hot spends only positive warmth. Liquid can also freeze fresh water in brine', () {
+    for (final source in [Property.hot, Property.liquid]) {
+      final water = Body(
+        1,
+        1,
+        property: Property.liquid,
+        heatLimit: Body.waterLimit,
+        warmup: Body.waterWarmup,
+        solute: .75,
+      )..received = quanta;
+      final pane = Body(3, 1, property: Property.meltable, heatLimit: 32);
+      final a = HeatEngine(
+        x: 2.5,
+        y: 1.5,
+        startingHeat: 1,
+        capacity: 8,
+        walls: List.generate(3, (y) => List.filled(5, y == 2)),
+        exitLeft: 0,
+        exitRight: 0,
+        bodies: [water, pane],
+        program: [
+          Rule(
+            Property.meltable,
+            Spell.nearby,
+            action: HeatAction.transfer,
+            source: source,
+          ),
+        ],
+      );
+      expect(a.hasProperty(water, Property.hot), isTrue);
+      expect(a.transferableHeat(water), 3 * quanta);
+      advance(a, 1);
+      final amount = (source == Property.hot ? 1 : 3) * quanta;
+      expect(a.casts.single.amount, amount);
+      expect(pane.thermalEnergy, amount);
+      expect(water.thermalEnergy, quanta - amount);
+      expect(a.hasProperty(water, Property.hot), isFalse);
+      expect(water.soluteUnits, Body.waterLatent * 3 ~/ 4);
+      expect(water.solutionSaturated, source == Property.liquid);
     }
   });
 

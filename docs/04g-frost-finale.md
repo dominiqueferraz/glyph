@@ -8,7 +8,7 @@
 
 **81–85.** First Drops begins in a flooded chamber. Dripstone (`V`) holds ¾ measure. Its underside releases 1/16 per beat while open. Freeze the water under the stone to interrupt the flow. Compare a direct escape with one carrying a full load. Rain Shadow adds a folding rush. High Water splits the path between upper and right exits. The Catch Basin joins the water through a salt joint. In Twin Falls the upper and lower stones share the Porous property. See how much the upper one holds after each escape.
 
-**86–90.** Thin Neck links a brine pocket and a sponge. In Ice Raft, swim under the hanging column or melt its middle to release the bottom block. The Calving places sinking granite below the overhang. Cold Storage lets Nib freeze the brine or drain the stone. In The Icefall, follow the lower passage straight out or turn back to reach one of the two side exits.
+**86–90.** Thin Neck links a brine pocket and a sponge. In Ice Raft, the extra ice on the lower left extends the shelf. Swim under the hanging column or melt its middle to release the bottom block. The Calving places sinking granite below the overhang. Cold Storage lets Nib freeze the brine or drain the stone. In The Icefall, follow the lower passage straight out or turn back to reach one of the two side exits.
 
 ## The Thermal Divide
 
@@ -20,7 +20,7 @@
 
 **99 · The Undertide.** A sponge takes on water and sinks. Below the brine channel, fresh water dissolves a support and frees an ice block to rise. Give cold upward to open the lower seal. Give cold downward and the return route changes. Nib reaches the marked square above the seal, freezes the way down and swims back to the right exit. For Mastery, add Push and Pull. Nib circles four cells through the washed upper joint and returns with room to take the last cold from the seal. Adding a scoop changes the turn and breaks the circuit.
 
-**100 · The Last Crossing.** Each route uses a different passage.
+**100 · The Last Crossing.** Each route uses a different passage. The loose pumice below the charcoal absorbs water like a sponge. Its mineral surface leaves the charcoal as the only fuel on that part of the route.
 
 - Cut down through the left ice and leave both fuels intact.
 - Cross the upper channel, pass through the washed joint and transfer heat to the resin. Take cold from the resin to finish the job. With the same cargo, this route draws less heat from water than Take alone.
@@ -51,6 +51,6 @@ The first two escapes earn different [bonus stars](04c-stars.md). The comparison
 | 95 Hot Coals | `GLl AFl GLx AM` | `THM GLx AM` | `THM` | — |
 | 96 The Kiln Mouth | `GLq AF AM` | `GLl AF AM Cx` | `GLr AF AM` | — |
 | 97 Cinder Lake | `GLu AMd` | `GLl AM` | `GLx AM` | — |
-| 98 Ember Stair | `GLr AF AM GLu` | `GLr AF AM GLu GLq` | `GLr AF AM` | — |
+| 98 Ember Stair | `GLr AFc AM GLu` | `GLr AFc AM GLu GLq` | `GLr AFc AM` | — |
 | 99 The Undertide | `GLu AM` | `GLd AM` | `GLx AM` | `GLd AM PHx LHe` |
 | 100 The Last Crossing | `GLu AM` | `GLl THF AF AM AM Cx` | `GLl THF AM AM Cx` | `GLe AFd AM AM Cx` |

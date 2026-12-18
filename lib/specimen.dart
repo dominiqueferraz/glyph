@@ -13,6 +13,7 @@ const materialColors = {
   'V': Color(0xff65829e),
   'a': Color(0xff564958),
   'Q': Color(0xff978675),
+  'q': Color(0xff978675),
   'K': Color(0xffad542d),
   'Y': Color(0xffbd6739),
   'y': Color(0xffbd6739),
@@ -568,7 +569,7 @@ class Specimen extends CustomPainter {
             line(5, y - 3, 95, y - 3, light, 2);
           }
           line(5, 78, 95, 78, const Color(0xff8edbde), 4);
-        case 'Q':
+        case 'Q' || 'q':
           // Stagger 3–2–3–2–3 pores around the centre of the comb.
           for (var i = 0; i < 13; i++) {
             final col = i % 5;

@@ -29,15 +29,19 @@ void main() {
         replay(level, '', Outcome.stalled);
       },
     );
-    test('${level.number} · one glyph cannot escape', () {
-      for (final mark in singleGlyphs()) {
-        final a = Attempt(level, [mark]);
-        while (a.outcome == null && a.step < forecastSteps) {
-          a.advance();
+    test(
+      '${level.number} · no single glyph escapes within the forecast window',
+      () {
+        for (final mark in singleGlyphs()) {
+          final a = Attempt(level, [mark]);
+          while (a.outcome == null && a.step < forecastSteps) {
+            a.advance();
+          }
+          expect(a.outcome, isNot(Outcome.escaped), reason: mark.label);
         }
-        expect(a.outcome, isNot(Outcome.escaped), reason: mark.label);
-      }
-    }, timeout: const Timeout(Duration(minutes: 3)));
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
   }
 
   test('81 · the first drip enters water and ice closes its feed', () {

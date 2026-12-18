@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart' show SparkPip;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/main.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
 import 'package:integration_test/integration_test.dart';
@@ -24,8 +25,19 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.text('The Copper Orchard'));
+      await tap(find.text(LevelBook.group(level)));
       await tap(find.text(level.title));
+      if (level == Level.firstContact) {
+        final reed = find.bySemanticsLabel(RegExp('Reed base')).hitTestable();
+        await tester.tap(reed);
+        await tester.pump(const Duration(milliseconds: 950));
+        expect(tester.widget<Chamber>(find.byType(Chamber)).attempt.step, 0);
+        await tester.pumpAndSettle();
+        await tester.longPress(reed);
+        await tester.pumpAndSettle();
+        expect(find.text('Flexible'), findsOneWidget);
+        await tap(find.byTooltip('Close'));
+      }
       if (level == Level.steelReturn) {
         for (final (name, trait) in [
           ('Steel (2, 4)', 'Electrically conductive'),
@@ -43,6 +55,10 @@ void main() {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
         await tap(find.text('Assemble'));
         await tap(find.text(mark.parts!.action!.label));
+        if (mark.parts!.target == Property.looseElectrical) {
+          await tap(find.text('Optional'));
+          await tap(find.text(Property.looseElectrical.label));
+        }
         if (mark.reach != Spell.empty) {
           await tap(
             mark.reach == Spell.nearby

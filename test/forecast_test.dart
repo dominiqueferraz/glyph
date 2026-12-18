@@ -96,7 +96,9 @@ void main() {
     () async {
       for (final reach in [Spell.ahead, Spell.nearby]) {
         final run = Attempt(Level.frozenSill, [
-          give(Property.meltable),
+          reach == Spell.nearby
+              ? transfer(Property.meltable)
+              : give(Property.meltable),
           transfer(Property.liquid, reach),
         ]);
         expect(await run.forecast, isNull);

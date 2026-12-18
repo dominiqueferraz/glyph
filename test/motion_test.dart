@@ -9,12 +9,14 @@ import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
+import 'package:glyph/recognizer.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' show advance, marks, run;
+import 'freehand.dart';
 import 'star_programs.dart' show sparkRoutes;
 import 'widget_test.dart' show cycleTo, screen;
 
@@ -35,7 +37,106 @@ Future<ByteData> raster(
   return data!;
 }
 
+// Count separate ink shapes on a transparent canvas. Diagonal contacts
+// count as touching, even when the signs are different colours.
+Future<int> shapes(WidgetTester tester, CustomPainter painter, int side) async {
+  final recorder = ui.PictureRecorder();
+  painter.paint(Canvas(recorder), Size.square(side.toDouble()));
+  final pixels = await raster(tester, recorder, side, side);
+  final ink = <int>{
+    for (var i = 0; i < side * side; i++)
+      if (pixels.getUint8(4 * i + 3) >= 128) i,
+  };
+  var count = 0;
+  while (ink.isNotEmpty) {
+    count++;
+    final pending = [ink.first];
+    ink.remove(pending.first);
+    while (pending.isNotEmpty) {
+      final pixel = pending.removeLast();
+      for (var dx = -1; dx <= 1; dx++) {
+        final x = pixel % side + dx;
+        if (x < 0 || x >= side) continue;
+        for (var dy = -1; dy <= 1; dy++) {
+          final next = pixel + dx + dy * side;
+          if (ink.remove(next)) pending.add(next);
+        }
+      }
+    }
+  }
+  return count;
+}
+
 void main() {
+  testWidgets('only the wet fuel pair touches in assembled marks', (
+    tester,
+  ) async {
+    final failures = <String>[];
+    for (final action in <GlyphAction>[
+      ...HeatAction.values,
+      PhysicalAction.push,
+      PhysicalAction.pull,
+    ]) {
+      for (final target
+          in action is PhysicalAction
+              ? [Property.looseWet, Property.looseElectrical, Property.heavy]
+              : [...Property.heatTargets, Property.wetFlammable]) {
+        for (final reach in Spell.reaches) {
+          final transfer = action == HeatAction.transfer;
+          final parts = (
+            action: action,
+            source: transfer
+                ? (target == Property.liquid
+                      ? Property.flammable
+                      : Property.liquid)
+                : null,
+            target: target,
+            reach: reach,
+          );
+          if (parts.program == null) continue;
+          await tester.pumpWidget(Mark(reach, parts: parts));
+          final painter = tester
+              .widget<CustomPaint>(find.byType(CustomPaint))
+              .painter!;
+          for (final side in [40, 144]) {
+            if (await shapes(tester, painter, side) != (transfer ? 4 : 3)) {
+              failures.add('$action $target $reach $side');
+            }
+          }
+        }
+      }
+    }
+    expect(failures, isEmpty);
+  });
+
+  testWidgets('handwritten Give ends at the drop but stays visually separate', (
+    tester,
+  ) async {
+    InkStroke stroke(List<Offset> points) =>
+        InkStroke([for (final p in points) p + const Offset(150, 150)]);
+    final lines = [
+      stroke(transferAhead[GlyphStroke.ahead]!),
+      stroke([
+        for (final p in liquidAhead[GlyphStroke.give]!)
+          p * .65 - const Offset(0, 36),
+      ]),
+      stroke(transferAhead[GlyphStroke.flammable]!),
+      stroke([
+        for (final p in transferAhead[GlyphStroke.liquid]!)
+          p - const Offset(60, 0),
+      ]),
+    ];
+    for (final ink in [lines, lines.reversed.toList()]) {
+      expect(Inscription.fromStrokes(ink).parts?.target, Property.wetFlammable);
+      expect(
+        await shapes(tester, Handwriting.editor(ink, live: const []), 300),
+        3,
+      );
+      expect(await shapes(tester, Handwriting.editor(ink), 64), 3);
+      expect(await shapes(tester, Handwriting.slot(ink), 40), 3);
+    }
+  });
+
   testWidgets('the dry Conservatory rush shares both edges with the wick', (
     tester,
   ) async {

@@ -33,16 +33,16 @@ In **Break Before Make**, pause on beat 12 of the five-slot replay above. The pu
 | Fixed steel, copper | Heavy | Conduct across shared edges, including around bends |
 | Mica, closed shutter | Heavy | Insulate. A shutter retracts after its coil fires |
 | Copper jumper | Loose and Heavy | Conduct through the two exposed pads. The insulated sides cannot touch a neighbouring circuit |
-| Capacitor | Heavy, Chargeable while empty | Holds one charge and launches it when a path exists |
+| Capacitor | Heavy, Chargeable while empty, Charged while full | Holds one charge and launches it when a path exists |
 | Coil | Heavy | Consumes the pulse, including after its shutter opens |
 
 Hold a cell for a snapshot of its properties and the number of connected cells. With the inspector enabled, tap a cell to track it. Gold outlines the selection, turquoise outlines everything electrically connected to it and the gold line shows the shortest complete route. The steel finish continues to the screen edges and both control bands. Only cells inside the grid have electrical neighbours. Extending the background cannot change which route wins on a taller or wider phone.
 
 ## Glyphs and limits
 
-The strip reuses Push, Pull, Give, Wait, Heavy, arrows and Nearby. Combine the Give wave with the Nearby ring or an arrow pointing at the capacitor. Draw and Assemble both infer the recipient property from Spark’s form. The empty capacitor matches Chargeable. A full one skips the cast, leaving the charge in Nib for a later pass. Loose uses the ordinary Push mark. Heavy adds its existing property sign. Stroke recognition is unchanged. Only the way the editor combines the strokes depends on the form.
+The strip reuses Push, Pull, Give, Take, Wait, Heavy, arrows and Nearby. Combine the Give wave or Take V with the Nearby ring or an arrow pointing at the capacitor. Draw and Assemble infer Chargeable for Give and Charged for Take. Each transfers one charge. Nib starts with room for the capacitor’s charge, holding up to one in single-shutter rooms and two in double-shutter rooms. The strip acts before automatic launch. Take can recover a stored charge even while another pulse travels. It cannot retrieve the travelling pulse. Loose uses the ordinary Push mark. Heavy adds its existing property sign. Stroke recognition is unchanged. Only the way the editor combines the strokes depends on the form.
 
-The [property queries](../lib/properties.dart) distinguish electrical contact from thermal conductivity. A [single graph](../lib/spark.dart) drives the inspector, path preview, release and each subsequent crossing. Each pulse follows one route. It does not divide among parallel paths. The simulation uses a single store per trial, latching shutters and one beat per edge regardless of material. It models neither resistance nor current heating. The editor offers the ordinary physical actions and reaches. The only energy action in these rooms is Give.
+The [property queries](../lib/properties.dart) distinguish electrical contact from thermal conductivity. A [single graph](../lib/spark.dart) drives the inspector, path preview, release and each subsequent crossing. Each pulse follows one route. It does not divide among parallel paths. The simulation uses a single store per trial, latching shutters and one beat per edge regardless of material. It models neither resistance nor current heating. The editor offers the ordinary physical actions and reaches.
 
 ## Replays and observations
 
@@ -58,7 +58,9 @@ The searches below used the initial limited sets of marks. They do not establish
 
 The [campaign table](04g-campaign.md#the-copper-orchard-trial) gives a strip for each room. The [replays](../test/spark_test.dart) use the same steps as the game and check the charge balance on every beat. These rooms change the geometry, mass and starting charge. They use the same properties, contacts and glyphs as the first five.
 
-**106 · Draw In.** Nib moves towards the left shaft. Pull → draws the jumper into the square Nib is leaving. Give ↓ reaches the capacitor on beat 2. The strip repeats in time to complete the move on beat 5. Adding Wait 3 after Give delays that repeat. The second pulse then sets out along the old branch and loses contact.
+**106 · Draw In.** [Take Nearby, Wait 2, Pull →, Give Nearby](../test/spark_test.dart) holds both charges in Nib until beat 3. The lower coil fires on beat 7. Take withdraws the refill on that same beat, before it launches along the old route. Give launches on beat 9 through the shifted jumper. The upper coil fires on beat 13. Remove Take and the second pulse loses contact, leaving the upper shutter closed.
+
+**Alternate solution.** Nib moves towards the left shaft. Pull → draws the jumper into the square Nib is leaving. Give ↓ reaches the capacitor on beat 2. The strip repeats in time to complete the move on beat 5. Adding Wait 3 after Give delays that repeat. The second pulse then sets out along the old branch and loses contact.
 
 **107 · In Series.** Either jumper alone leaves a gap. With both in place the pulse crosses the copper floor and climbs the steel wall. Push Nearby, Wait 3 also works. The first push moves the right jumper. The next two select the left one. It slides off its pad after the pulse has passed it. Inspecting the final position alone would miss the connection.
 
@@ -70,7 +72,7 @@ The [campaign table](04g-campaign.md#the-copper-orchard-trial) gives a strip for
 
 ### Short programs
 
-A separate check tried the empty strip and all 64 single glyphs in each Spark room for up to 180 simulated seconds. Only 101 and 107 produced escapes. Some runs were still moving at the cutoff.
+A separate check tried the empty strip and the original 64 single glyphs in each Spark room for up to 180 simulated seconds. Only 101 and 107 produced escapes. Some runs were still moving at the cutoff.
 
 In 107, try a single **Push Heavy Nearby**. On beat 4 it selects the fixed mica at (5, 4). The right jumper stays under its pad. On beat 9 the left jumper slides past its own pad, safely behind the pulse. The coil fires on beat 16. Without Heavy, beat 4 pushes the right jumper again. The pulse reaches the gap on beat 12 and vanishes. The one-slot solution depends on the difference between physical weight and electrical contact.
 

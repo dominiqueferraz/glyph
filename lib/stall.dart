@@ -29,8 +29,14 @@ extension _Stalls on HeatEngine {
 
   bool _canMatch(ThermalCell cell, Property property, Set<ThermalCell> warm) {
     if (property == Property.hot) return warm.contains(cell);
+    if (hasProperty(cell, property)) return true;
     if (cell is! Body) return false;
     if (cell.property == property) return true;
+    // Moisture may arrive before the next cast. This upper bound must
+    // include dry fuel, even though the live match always checks Wet.
+    if (property == Property.wetFlammable) {
+      return cell.property == Property.flammable || cell.combustible;
+    }
     // An earlier glyph can thaw ice or burn away a divider. The resulting
     // water is eligible immediately, even as a source for a later slot.
     return property == Property.liquid &&
@@ -94,6 +100,13 @@ extension _Stalls on HeatEngine {
   }
 
   Body? _lockedBarrier({bool repeating = false}) {
+    // A liquid donor can power a glyph without being warm enough to
+    // conduct. Keep that possibility separate from passive contact.
+    final donors = <ThermalCell>{
+      if (program.any((r) => r.source == Property.liquid))
+        for (final b in bodies)
+          if (b.property == Property.liquid && b.freezableUnits >= 2) b,
+    };
     final warm = <ThermalCell>{
       for (final c in _cells)
         if (c.heat > 0 || c is Body && c.bedHeat > 0) c,
@@ -120,12 +133,13 @@ extension _Stalls on HeatEngine {
         for (final cell in options) {
           if (!_canMatch(cell, rule.target, warm)) continue;
           if (rule.source == null ||
-              warm.any(
-                (other) =>
-                    other != cell &&
-                    _canShareReach(cell, other, rule) &&
-                    _canMatch(other, rule.source!, warm),
-              )) {
+              (rule.source == Property.liquid ? warm.followedBy(donors) : warm)
+                  .any(
+                    (other) =>
+                        other != cell &&
+                        _canShareReach(cell, other, rule) &&
+                        _canMatch(other, rule.source!, warm),
+                  )) {
             canReceive.add(cell);
           }
         }
@@ -151,7 +165,9 @@ extension _Stalls on HeatEngine {
         !program.any(
           (r) =>
               r.action != HeatAction.take &&
-              (r.target == Property.flammable || r.target == Property.hot),
+              (r.target == Property.flammable ||
+                  r.target == Property.wetFlammable ||
+                  r.target == Property.hot),
         )) {
       final fuel = bodies
           .where((b) => b.solid && b.property == Property.flammable)
@@ -186,7 +202,7 @@ extension _Stalls on HeatEngine {
         solids.isNotEmpty &&
         obstacle!.solid &&
         _fixedApproach(solids) &&
-        solids.every((b) => _insufficient(b, warm))) {
+        solids.every((b) => _insufficient(b, warm, donors))) {
       locked.addAll(solids);
     }
     // With only liquid left, a program unable to add heat cannot
@@ -194,8 +210,33 @@ extension _Stalls on HeatEngine {
     // drops can only raise the surface. Count every remaining store, even
     // those out of reach, so a viable transfer cannot be ruled out.
     final pool = obstacle!;
+    // Ahead cannot reach past a flooded passage. If all remaining
+    // shelves would still flood it even after melting, mixing can only
+    // keep it closed. Below boiling no passive neighbour can lower it.
+    if (_restSteps > HeatEngine.beat &&
+        pool.property == Property.liquid &&
+        !pool.sea &&
+        solids.isNotEmpty &&
+        solids.every((b) => b.frozenBed && b.gap < HeatEngine.minimumGap) &&
+        program.every(
+          (r) => r.reach == Spell.ahead && r.target == Property.meltable,
+        ) &&
+        bodies
+            .where((b) => b.property == Property.liquid)
+            .every(
+              (b) =>
+                  b.width == 1 &&
+                  b.gap < HeatEngine.minimumGap &&
+                  b.warmup == pool.warmup &&
+                  b.heat + b.bedHeat <= pool.warmup,
+            ) &&
+        sources.every((s) => s.heat <= pool.warmup) &&
+        flows.every((f) => f.heat <= pool.warmup)) {
+      locked.addAll(pool.basin);
+    }
     if (pool.property == Property.liquid &&
         solids.isEmpty &&
+        donors.isEmpty &&
         !program.any(
           (r) =>
               r.action == HeatAction.give &&
@@ -273,7 +314,11 @@ extension _Stalls on HeatEngine {
     return atExit && _plan(this, impassable: solids.toSet()).isEmpty;
   }
 
-  bool _insufficient(Body target, Set<ThermalCell> warm) {
+  bool _insufficient(
+    Body target,
+    Set<ThermalCell> warm,
+    Set<ThermalCell> donors,
+  ) {
     final suppliers = <ThermalCell>{target};
     int previous;
     do {
@@ -292,7 +337,8 @@ extension _Stalls on HeatEngine {
         }
         if (rule.action == HeatAction.give) return false;
         for (final cell in _sourcesInReach(rule)) {
-          if (warm.contains(cell) && _canMatch(cell, rule.source!, warm)) {
+          if (rule.source == Property.liquid && donors.contains(cell) ||
+              warm.contains(cell) && _canMatch(cell, rule.source!, warm)) {
             suppliers.add(cell);
           }
         }
@@ -300,7 +346,12 @@ extension _Stalls on HeatEngine {
     } while (previous != suppliers.length);
     final available = suppliers.fold<int>(
       0,
-      (sum, c) => sum + c.heat + (c is Body ? c.bedHeat : 0),
+      (sum, c) =>
+          sum +
+          c.heat +
+          (c is Body
+              ? c.bedHeat + (donors.contains(c) ? c.freezableUnits ~/ 2 : 0)
+              : 0),
     );
     final slag = flows
         .where((f) => suppliers.whereType<Body>().any(f.touchesWater))
@@ -324,7 +375,7 @@ extension _Stalls on HeatEngine {
       for (final cell in _cells) {
         if (cell == barrier ||
             !cell.inPlace ||
-            cell.heat <= 0 ||
+            transferableHeat(cell) <= 0 ||
             !hasProperty(cell, rule.source!)) {
           continue;
         }

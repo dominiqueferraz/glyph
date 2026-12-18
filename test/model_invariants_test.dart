@@ -72,9 +72,9 @@ void main() {
     (Level.cathedral, 'Bl Cl 2 D', Outcome.escaped),
     (Level.conservatory, 'Bl Ll Cl D', Outcome.escaped),
     (Level.hopper, 'Cl Cz 2 D', Outcome.escaped),
-    (Level.drip, 'Cd Pr 1 D', Outcome.escaped),
-    (Level.drip, 'Cd 2 D', Outcome.escaped),
-    (Level.drip, 'Cd 1 D', Outcome.escaped),
+    (Level.drip, 'Cd Pr 1 D Cl', Outcome.escaped),
+    (Level.drip, 'Cd 2 D C', Outcome.escaped),
+    (Level.drip, 'D Cd', Outcome.escaped),
     (Level.conservatory, 'Cx 1 D', Outcome.loop),
   ]) {
     test('${level.title} keeps solid material outside Nib with $program', () {
@@ -135,8 +135,8 @@ void main() {
   });
 
   for (final (level, program) in [
-    (Level.drySpan, 'Lr 2 Mx'),
-    (Level.copperTree, 'Mc'),
+    (Level.drySpan, 'Lr Mx 3 Cd'),
+    (Level.copperTree, 'Mc Cr'),
   ]) {
     test('${level.title} clears retaining banks', () {
       final run = Attempt(level, marks(program));

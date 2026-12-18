@@ -1,0 +1,272 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'cavern.dart';
+import 'shaft.dart';
+import 'typography.dart';
+
+// Highlight the traits that explain each material’s behaviour. A cell can
+// gain or lose others as it heats, moves, gets wet or loses its support.
+const _materials = <(String, String, List<Property>)>[
+  (
+    'Air',
+    'Steam spreads through open cells and makes them wet until it condenses or escapes.',
+    [Property.wet],
+  ),
+  (
+    'Ash',
+    'Falling grains pile up on ledges. Remove their support and they fall again.',
+    [],
+  ),
+  (
+    'Brine',
+    'Salt lets water carry electricity. Five crystals mean saturation. Fresher water can freeze more deeply.',
+    [Property.liquid, Property.electrical, Property.solutionSaturated],
+  ),
+  (
+    'Capacitor',
+    'Starts charged. Once it releases a pulse, it can receive charge again.',
+    [Property.charged, Property.chargeable, Property.electrical],
+  ),
+  (
+    'Charcoal',
+    'Conducts electricity while solid and releases heat as it burns.',
+    [Property.flammable, Property.electrical],
+  ),
+  (
+    'Coil',
+    'A pulse through the coil opens its shutter.',
+    [Property.electrical],
+  ),
+  (
+    'Copper',
+    'Carries heat quickly between touching cells.',
+    [Property.conductive, Property.electrical, Property.heavy],
+  ),
+  (
+    'Copper rail',
+    'Carries a pulse between connected contacts.',
+    [Property.electrical],
+  ),
+  (
+    'Cork',
+    'A light block that floats and can burn.',
+    [Property.flammable, Property.loose],
+  ),
+  (
+    'Cork braid',
+    'Swells when wet. Remove water to shrink it.',
+    [Property.absorbent, Property.wetFlammable],
+  ),
+  (
+    'Dripstone',
+    'Starts full and releases stored water in drops from its underside.',
+    [Property.porous, Property.saturated, Property.absorbent],
+  ),
+  (
+    'Flax thread',
+    'Carries moisture and burns in a short burst.',
+    [Property.flammable, Property.capillary],
+  ),
+  (
+    'Glass',
+    'The pane warms first, then melts into slag as you add more heat.',
+    [Property.meltable, Property.supportsDeposits],
+  ),
+  (
+    'Granite',
+    'A dense block that sinks. The same push moves it less than cork.',
+    [Property.heavy, Property.loose],
+  ),
+  (
+    'Ice',
+    'Melts into water as it gains heat. Loose ice rises in water.',
+    [Property.meltable, Property.supportsDeposits],
+  ),
+  (
+    'Iron',
+    'Stores heat and passes it along a chain of contacts. Only warm iron counts as Hot.',
+    [Property.conductive, Property.electrical, Property.heavy],
+  ),
+  (
+    'Jumper',
+    'Slide it into place to connect the pads above and below.',
+    [Property.looseElectrical],
+  ),
+  (
+    'Lamp wick',
+    'Passes water between touching fibres, even uphill.',
+    [Property.absorbent, Property.capillary, Property.flammable],
+  ),
+  (
+    'Lava',
+    'Starts hot. Drawing heat cools it. Touching cells share their supply.',
+    [Property.liquid, Property.hot, Property.conductive],
+  ),
+  (
+    'Mica',
+    'A fixed insulator that breaks the electrical path.',
+    [Property.heavy],
+  ),
+  (
+    'Mica sled',
+    'Slides between pads without carrying current.',
+    [Property.loose, Property.heavy],
+  ),
+  (
+    'Moss',
+    'Soaks up water. Heat dries it before it burns.',
+    [Property.absorbent, Property.wetFlammable, Property.looseWet],
+  ),
+  (
+    'Pitch',
+    'Either heat target below can melt this support.',
+    [Property.flammable, Property.meltable],
+  ),
+  ('Polished basalt', 'Nib brakes more slowly here.', [Property.heavy]),
+  (
+    'Pumice',
+    'Water fills its pores and adds weight. A loose block can sink when soaked.',
+    [Property.porous, Property.absorbent],
+  ),
+  (
+    'Reed base',
+    'The reed makes vertical contact here at rest.',
+    [Property.electrical],
+  ),
+  (
+    'Reed socket',
+    'The reed makes vertical contact here when bent by wind.',
+    [Property.electrical],
+  ),
+  (
+    'Resin knot',
+    'Burns slowly, feeding heat to touching fuel.',
+    [Property.flammable, Property.needsAttachment],
+  ),
+  (
+    'Rope',
+    'Fire spreads along touching strands. A severed strand falls.',
+    [Property.flammable, Property.needsCeiling],
+  ),
+  (
+    'Rush',
+    'Folds up as it absorbs water. Once fully folded it loses its exposed flammable surface.',
+    [Property.absorbent, Property.flammable],
+  ),
+  (
+    'Salt mortar',
+    'Water dissolves the binder. Fresh water can dissolve more than brine.',
+    [Property.soluble],
+  ),
+  (
+    'Sand',
+    'Scoop part of a pile to lower its surface.',
+    [Property.loose, Property.retainsLiquid],
+  ),
+  ('Shutter', 'Blocks the passage until its coil fires.', [Property.heavy]),
+  (
+    'Slag',
+    'Molten glass can melt ice or boil water. A coating weighs Nib down until it drains.',
+    [Property.liquid, Property.spillable, Property.hot],
+  ),
+  ('Smoke', 'Rises from burning fuel and carries heat away.', []),
+  (
+    'Sponge',
+    'Floats when dry and sinks as it fills.',
+    [Property.loose, Property.absorbent, Property.flammable],
+  ),
+  (
+    'Steam',
+    'Evaporated water can escape or condense into beads that fall back into a pool.',
+    [],
+  ),
+  (
+    'Steel',
+    'A fixed wall that conducts electricity.',
+    [Property.heavy, Property.electrical],
+  ),
+  ('Stone', 'A fixed wall that blocks movement.', [Property.heavy]),
+  (
+    'Timber',
+    'Keep heating it until it catches fire and burns away.',
+    [Property.flammable, Property.heavy, Property.needsAttachment],
+  ),
+  (
+    'Water',
+    'Connected pools level out. Water freezes from below as it loses heat and boils into steam with enough heat.',
+    [Property.liquid, Property.wet, Property.spillable],
+  ),
+];
+
+String _explain(Property property) => switch (property) {
+  Property.flammable => 'Can catch fire with enough heat.',
+  Property.liquid => 'A fluid that can give or receive heat within its limits.',
+  Property.meltable => 'Changes from solid as it absorbs heat.',
+  Property.hot =>
+    'Has thermal energy above zero. Cooling can remove this property.',
+  Property.heavy => 'Fixed in place or heavier than Nib can carry.',
+  Property.loose =>
+    'Free from its attachments. Its weight affects how fast it moves.',
+  Property.porous => 'Has space inside to hold water.',
+  Property.wet => 'Contains water or has moisture on its surface.',
+  Property.saturated => 'All the pores are full of water.',
+  Property.soluble => 'Water can dissolve the binder holding it together.',
+  Property.solutionSaturated =>
+    'The water has dissolved as much salt as it can hold.',
+  Property.absorbent => 'Draws water from a touching pool until full.',
+  Property.capillary =>
+    'Can pass moisture between porous neighbours against gravity.',
+  Property.conductive => 'Can exchange heat through direct contact.',
+  Property.spillable => 'Can flow out of its current position.',
+  Property.needsAttachment =>
+    'Comes loose when its last connection to a support breaks.',
+  Property.needsCeiling => 'Hangs from a support above it.',
+  Property.retainsLiquid => 'Forms a barrier that can hold liquid back.',
+  Property.supportsDeposits => 'Solid particles can collect on top of it.',
+  Property.chargeable => 'Empty and ready to receive charge.',
+  Property.charged => 'Holds charge ready to release.',
+  Property.electrical => 'Can carry electricity through connected contacts.',
+  Property.wetFlammable => 'Matches only while both wet and able to burn.',
+  Property.looseWet => 'Matches only loose objects carrying moisture.',
+  Property.looseElectrical =>
+    'Matches only loose objects that conduct electricity.',
+};
+
+class GuideCatalog extends StatelessWidget {
+  const GuideCatalog({super.key});
+
+  static final traits = Property.values.toList()
+    ..sort((a, b) => a.label.compareTo(b.label));
+
+  @override
+  Widget build(BuildContext context) {
+    Widget entry(String title, String body, [String? labels]) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: GameText.action.copyWith(color: basalt)),
+          Text(body, style: GameText.body.copyWith(color: basalt)),
+          if (labels != null && labels.isNotEmpty)
+            Text(labels, style: GameText.detail.copyWith(color: teal)),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Key properties can change during play. Hold a cell to check its current properties.',
+          style: GameText.body.copyWith(color: basalt),
+        ),
+        for (final (title, description, traits) in _materials)
+          entry(title, description, traits.map((p) => p.label).join(' · ')),
+        Semantics(
+          header: true,
+          child: Text('Properties', style: GameText.section),
+        ),
+        for (final trait in traits) entry(trait.label, _explain(trait)),
+      ],
+    );
+  }
+}

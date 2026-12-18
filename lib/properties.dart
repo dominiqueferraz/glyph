@@ -10,6 +10,13 @@ extension MaterialProperties on HeatEngine {
       : b.passable;
 
   bool hasProperty(Object item, Property property) => switch (property) {
+    Property.wetFlammable =>
+      hasProperty(item, Property.flammable) && hasProperty(item, Property.wet),
+    Property.looseWet =>
+      hasProperty(item, Property.loose) && hasProperty(item, Property.wet),
+    Property.looseElectrical =>
+      hasProperty(item, Property.loose) &&
+          hasProperty(item, Property.electrical),
     Property.heavy => switch (item) {
       (int col, int row) =>
         row >= 0 &&
@@ -30,15 +37,33 @@ extension MaterialProperties on HeatEngine {
     Property.soluble => item is Body && item.soluble,
     Property.solutionSaturated => item is Solution && item.solutionSaturated,
     Property.saturated => item is Body && item.saturated,
+    Property.charged =>
+      circuit?.materialOf(item) == SparkMaterial.capacitor && circuit!.stored,
     Property.chargeable =>
       circuit?.materialOf(item) == SparkMaterial.capacitor && !circuit!.stored,
-    Property.electrical => circuit?.materialOf(item)?.conducts ?? false,
+    Property.electrical => switch (item) {
+      HeatSource s => !s.isLava,
+      Body b when b.conductingCarbon && b.solid => true,
+      Solution s when s.waterUnits > 0 && s.soluteUnits > 0 => true,
+      _ => circuit?.materialOf(item)?.conducts ?? false,
+    },
+    // A fully folded rush still holds water for a scoop, but its dry
+    // fibres have no exposed face for a flame glyph.
+    Property.flammable when item is Body =>
+      item.inPlace &&
+          (item.property == Property.flammable ||
+              item.combustible && item.property == Property.meltable) &&
+          (item.contraction == 0 || item.faceBottom > item.faceTop),
+    Property.liquid when item is HeatSource => item.isLava,
+    Property.liquid when item is Flow || item is Runoff || item is Condensate =>
+      hasProperty(item, Property.spillable),
     Property.conductive => item is ThermalCell && item.conductive,
     Property.liquid when item is Load =>
       item.property == Property.liquid && item.volume > 0,
     Property.wet => moistureOf(item) > 0,
     Property.hot => switch (item) {
-      ThermalCell cell => cell.inPlace && cell.heat > 0,
+      ThermalCell cell => cell.inPlace && cell.thermalEnergy > 0,
+      Load load => load.volume > 0 && load.heat > 0,
       Flow flow => flow.heat > 0,
       Runoff drop => flows.any((f) => f.rivulets.contains(drop) && f.heat > 0),
       _ => false,

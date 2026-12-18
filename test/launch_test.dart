@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/shaft.dart';
 
@@ -41,11 +42,7 @@ void main() {
       }
 
       for (final group in [
-        'Tutorials',
-        'The Thaw',
-        'The Deepworks',
-        'The Wickworks',
-        'The Kilns',
+        for (final i in [0, 10, 20, 30, 40]) LevelBook.group(Level.campaign[i]),
       ]) {
         final title = find.text(group);
         await tester.ensureVisible(title);
@@ -91,7 +88,7 @@ void main() {
       expect(tester.getRect(mark), title);
       expect(find.bySemanticsLabel(gameTitle), findsOneWidget);
       expect(find.text(Level.firstLight.title), findsNothing);
-      expect(find.text('Tutorials'), findsOneWidget);
+      expect(find.text(LevelBook.group(Level.kindling)), findsOneWidget);
       final settings = find.byTooltip('Settings');
       expect(settings.hitTestable(), findsOneWidget);
       expect(tester.getTopRight(settings).dy, greaterThanOrEqualTo(top));

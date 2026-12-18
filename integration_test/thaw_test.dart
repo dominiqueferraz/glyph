@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/room.dart';
@@ -78,8 +79,8 @@ void main() {
   testWidgets('use four slots to enter the middle chimney', (tester) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('The Thaw'));
-    await tester.tap(find.text('The Thaw'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.threeChimneys)));
+    await tester.tap(find.text(LevelBook.group(Level.threeChimneys)));
     await tester.pumpAndSettle();
     Future<void> tap(Finder f) async {
       await tester.ensureVisible(f);
@@ -310,9 +311,9 @@ void main() {
           .widget<Chamber>(find.byType(Chamber))
           .view(board.size, EdgeInsets.zero);
       final floor = view.position(0, level.grid.length.toDouble());
-      if (!level.guided) {
+      if (!level.guided && level.materialLesson == null) {
         expect(find.byType(TutorialBubble), findsNothing);
-      } else {
+      } else if (level.guided) {
         final prompt = tester.getRect(find.byType(TutorialBubble));
         expect(
           prompt.right <= board.left ||
@@ -322,6 +323,8 @@ void main() {
           isTrue,
           reason: level.title,
         );
+      } else {
+        expect(find.byType(TutorialBubble), findsOneWidget);
       }
       if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
         await tester.pump(const Duration(milliseconds: 250));

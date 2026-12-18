@@ -177,7 +177,7 @@ enum Level {
   ], seed: 83),
   kickoff('The Kickoff', 15, [
     '#######',
-    '####..>',
+    '####.S>',
     '###..##',
     '##...##',
     '##B.###',
@@ -221,7 +221,7 @@ enum Level {
     '##..#####',
     '#P.BB####',
     '__IA..###',
-    '#####..##',
+    '#####Y.##',
     '######.##',
     '#####..##',
     '#####v###',
@@ -276,10 +276,10 @@ enum Level {
     18,
     [
       '########',
-      '######.>',
+      '###..#S>',
       '##.P.B.#',
       '##WQA#C#',
-      '###_.#W#',
+      '###_S#W#',
       '####.###',
       '####.###',
       '####.###',
@@ -297,8 +297,8 @@ enum Level {
     [
       '#####^####',
       '#####.####',
-      '####..####',
-      '<...B#####',
+      '####.T####',
+      '<..AB#####',
       '##.C...P##',
       '##WWWZZS##',
       '##########',
@@ -316,10 +316,10 @@ enum Level {
       '#####.###',
       '#####.###',
       '##HKKP###',
-      '##._I_N.>',
+      '##._I_NS>',
       '##.#KKT##',
       '##.######',
-      '##..#####',
+      '##S.#####',
       '###.QC.##',
       '###.WWW##',
       '###.#####',
@@ -356,9 +356,9 @@ enum Level {
     [
       '###^###',
       '###.###',
-      '###B###',
+      '###S###',
       '###Y###',
-      '##.P..#',
+      '##.PS.#',
       '####A##',
       '####.##',
       '####v##',
@@ -371,10 +371,10 @@ enum Level {
     32,
     [
       '#########',
-      '####BC..>',
+      '####BCS.>',
       '###.PWWQ#',
       '###Y###y#',
-      '###..##.#',
+      '###S.##.#',
       '####.##_#',
       '####v####',
     ],
@@ -387,12 +387,12 @@ enum Level {
     [
       '#####^###',
       '#####.###',
-      '#####y###',
-      '#####B###',
-      '####.P..#',
+      '#####S###',
+      '#####Y###',
+      '####BP..#',
       '####IA###',
-      '#####.###',
-      '#####v###',
+      '#####.S.#',
+      '#######v#',
     ],
     seed: 17,
     slots: 6,
@@ -402,10 +402,10 @@ enum Level {
     28,
     [
       '########',
-      '#####QW#',
+      '####.QW#',
       '####.P##',
-      '<...AY##',
-      '#####.##',
+      '<..SAY##',
+      '#####S##',
       '#####.##',
       '#####v##',
     ],
@@ -419,7 +419,7 @@ enum Level {
       '##########',
       '<..SB#####',
       '####P.####',
-      '####YA####',
+      '####YAF###',
       '#####A####',
       '#####.####',
       '#####v####',
@@ -430,7 +430,7 @@ enum Level {
   overTheCrest(
     'Over the Crest',
     24,
-    ['##########', '####..####', '<..A.PB..>', '###JJI####', '##########'],
+    ['##########', '####..####', '<S.A.PBS.>', '###JJI####', '##########'],
     seed: 83,
     slots: 6,
   ),
@@ -440,9 +440,9 @@ enum Level {
     [
       '###^####',
       '###.####',
-      '###.####',
+      '###S####',
       '###YJJ##',
-      '<.APIJ##',
+      '<SBPIJ##',
       '##JI####',
       '########',
     ],
@@ -455,9 +455,9 @@ enum Level {
     [
       '#########',
       '####.####',
-      '##L.PB..>',
+      '##L.PBS.>',
       '###IAI###',
-      '###K.K###',
+      '###KSK###',
       '###K..###',
       '#####.###',
       '#####v###',
@@ -471,11 +471,11 @@ enum Level {
     [
       '##^#####',
       '##.#####',
-      '##.#####',
+      '##Y#####',
       '##.#####',
       '##G#####',
       '##P..###',
-      '##YJ.###',
+      '##YJS###',
       '###.A###',
       '####.###',
       '####v###',
@@ -577,10 +577,10 @@ enum Level {
   ),
   wetFuse(
     'The Wet Fuse',
-    9,
+    22,
     [
       '#########',
-      'H########',
+      'H###B####',
       'HK..PGXW#',
       '######A##',
       '######.##',
@@ -684,7 +684,7 @@ enum Level {
     0,
     [
       'iii↑iiiii',
-      'iii~~iiii',
+      'iiN~~iiii',
       'iii~~~~ii',
       'iii~iiiii',
       'ii~~~i~ii',
@@ -704,7 +704,7 @@ enum Level {
     0,
     [
       'iiii↑iiii',
-      'iiii~iiii',
+      'iiiN~iiii',
       'iii~~~iii',
       'iiiii~iii',
       'iiiNpNiii',
@@ -861,7 +861,7 @@ enum Level {
       'iii~ii~ii',
       'iii~ii~ii',
       'iiii~~~ii',
-      'iiii~i~ii',
+      'iii~~i~ii',
       'iii~~i~~→',
       'ii~p~iiii',
       'ii~~~iiii',
@@ -1022,7 +1022,7 @@ enum Level {
     0,
     [
       'iiii↑iiii',
-      'iiii~iiii',
+      'iii~~Niii',
       'i~~~~iiii',
       'i~U~~~~~→',
       'i~~~p~~~i',
@@ -1314,7 +1314,7 @@ enum Level {
       'iiiiiiiii',
       '←~~~i~~~i',
       'i~~~ip~~i',
-      'i~~~i~~~i',
+      'i~~ii~~~i',
       'i~~~~~~~i',
       'iiiiiiiii',
     ],
@@ -1529,7 +1529,7 @@ enum Level {
       'i~~p~iii~~i',
       'iiia~iiim~i',
       'iiiiHii~~~i',
-      'i~~U#iiiO~i',
+      'i~~q#iiiO~i',
       'iii~#ii~~ii',
       '←~i~#iii~ii',
       'iiii#iii↓ii',
@@ -1709,6 +1709,190 @@ enum Level {
     seed: 17,
     slots: 6,
     jumperMass: 1.65,
+  ),
+  firstContact(
+    'First Contact',
+    0,
+    [
+      '##.##M#',
+      '##G#MOM',
+      '##.MKKM',
+      '##.#Rr#',
+      '#M.MKM#',
+      '#.PJ..#',
+      '#MCKKKM',
+      '##MMMM#',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1,
+    gusts: [Gust(4, 11)],
+  ),
+  crosswind(
+    'Crosswind',
+    1,
+    [
+      '####.#M##',
+      'MMM#GMOM#',
+      'KKKM.MKM#',
+      'KrR#.#Rr#',
+      'OMKMGMKM#',
+      'M#.JPJ.##',
+      '#MKKCKKM#',
+      '##MMMMM##',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+    gusts: [Gust(4, 11), Gust(14, 5)],
+  ),
+  afterthought(
+    'Afterthought',
+    0,
+    [
+      '##.##M##',
+      '##G#MOM#',
+      '##.##Rr#',
+      '##.#MKM#',
+      '#M.MMKM#',
+      '#.PJ..M#',
+      '#MCKKKKM',
+      '##MMMMM#',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.65,
+    gusts: [Gust(5, 14)],
+  ),
+  shelter(
+    'Shelter',
+    0,
+    [
+      '#M##.##',
+      'MOM#G##',
+      '#rR#.##',
+      'MKM#.##',
+      '#Rr#.##',
+      'MKMM.M#',
+      '#..JP.#',
+      'MKKKCM#',
+      '#MMMM##',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1,
+    gusts: [Gust(4, 11, sheltered: true), Gust(4, 12)],
+  ),
+  falseTwin(
+    'False Twin',
+    0,
+    [
+      '####.####',
+      '##M#.####',
+      '#MOMG####',
+      '#rR#.#M##',
+      '#MKM.MKM#',
+      '#..JPV..#',
+      'MKKKCKKM#',
+      '#MMMMMM##',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+    gusts: [Gust(5, 12)],
+  ),
+  handoff(
+    'The Handoff',
+    0,
+    [
+      '#.###M#',
+      '#G##MOM',
+      '#.MMrR#',
+      '#.KKKKM',
+      '#.RrMM#',
+      '#.KMMM#',
+      '#.PJ..#',
+      '#MCKKKM',
+      '##MMMM#',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1,
+    gusts: [Gust(3, 14), Gust(1, 10)],
+  ),
+  inTheLee(
+    'In the Lee',
+    1,
+    [
+      '####.M#MMM#',
+      '####GOMKKKM',
+      '####.KKrRKM',
+      '####.MrRMKM',
+      '####GMKKMOM',
+      '####PJ.M#M#',
+      '###MCKKM###',
+      '####MMM####',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1,
+    gusts: [Gust(11, 3, sheltered: true), Gust(11, 3)],
+  ),
+  roundAgain(
+    'Round Again',
+    1,
+    [
+      '####MM.M##',
+      'MMMMMMGOM#',
+      'KKKM...KM#',
+      'KrR#.MMRr#',
+      'OMKMG.MKM#',
+      'M#.JPJ..##',
+      '#MKKCKKKM#',
+      '##MMMMMM##',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+    gusts: [Gust(4, 12), Gust(12, 6)],
+  ),
+  quietBeat(
+    'The Quiet Beat',
+    1,
+    [
+      '####.##M##',
+      '####G#MOM#',
+      '####.#MKM#',
+      '####.#Rr##',
+      '####.#MKM#',
+      '##M#.#Rr##',
+      '#MOMGMKKM#',
+      '##.JPJ..##',
+      '#MKKCKKKM#',
+      '##MMMMMM##',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+    gusts: [Gust(7, 9), Gust(9, 11)],
+  ),
+  eyeOfTheStorm(
+    'Eye of the Storm',
+    1,
+    [
+      '####.#MM##',
+      'MMM#GMKOM#',
+      'KKKM.MKM##',
+      'KrR#.#Rr##',
+      'OMKMGMKMM#',
+      'M#.JPJ...#',
+      '#MKKCKKKKM',
+      '##MMMMMMM#',
+    ],
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.65,
+    gusts: [Gust(4, 11), Gust(4, 11)],
   );
 
   const Level(
@@ -1722,6 +1906,7 @@ enum Level {
     this.slots = 4,
     this.frost = false,
     this.jumperMass,
+    this.gusts = const [],
   });
   Map<(int, int), double> get banks =>
       frost || spark ? const {} : containerWalls(grid);
@@ -1731,6 +1916,7 @@ enum Level {
   final List<String> grid;
   final int seed;
   final bool frost;
+  final List<Gust> gusts;
   final double? jumperMass;
   bool get spark => jumperMass != null;
   CoastSetting? get coast => switch (this) {
@@ -1793,10 +1979,196 @@ enum Level {
   int get capacity => frost
       ? coldCapacity
       : spark
-      ? 1
+      ? startingHeat + 1
       : startingHeat;
-  int get number => index + 1;
-  String get numberLabel => levelNumber(index);
+  PipForm get form => frost
+      ? PipForm.frost
+      : spark
+      ? PipForm.spark
+      : PipForm.flame;
+
+  // Lowest demonstrated escape cost, checked by tool/room_scores.dart.
+  int get complexity => switch (this) {
+    kindling ||
+    spillway ||
+    undercroft ||
+    conservatory ||
+    thinGlass ||
+    firstLight ||
+    corkLift ||
+    interval ||
+    drawbridge ||
+    elbow ||
+    lastGrain ||
+    cathedral ||
+    borrowedFire ||
+    openCircuit ||
+    inSeries => 2,
+    narrowLanding ||
+    skatingHall ||
+    otherDiamond ||
+    cistern ||
+    heatThief ||
+    afterthought ||
+    shelter => 3,
+    plug ||
+    rainRoom ||
+    thawLine ||
+    drip ||
+    copperTree ||
+    wrongBank ||
+    kickoff ||
+    drySpan ||
+    leak ||
+    siphon ||
+    frozenSill ||
+    foundry ||
+    coldShoulder ||
+    longFuse ||
+    thirstyBanks ||
+    firebreak ||
+    counterweight ||
+    firstDraw ||
+    tap ||
+    lowTide ||
+    shuttle ||
+    overTheCrest ||
+    copperFork ||
+    coldSpark ||
+    breakwater ||
+    undertow ||
+    iceRaft ||
+    firstRime ||
+    foothold ||
+    letItSink ||
+    tradingPlaces ||
+    shortPool ||
+    buoyancy ||
+    competingSupply ||
+    crossCurrent ||
+    hotSpring ||
+    twinBells ||
+    theKeel ||
+    saltLine ||
+    splitPan ||
+    doubleWash ||
+    motherLiquor ||
+    firstDrops ||
+    rainShadow ||
+    highWater ||
+    calving ||
+    icefall ||
+    fireTongue ||
+    cinderLake ||
+    afterglow ||
+    lastCrossing ||
+    steelReturn ||
+    firstContact ||
+    falseTwin ||
+    handoff => 4,
+    threeChimneys ||
+    hopper ||
+    returnFlame ||
+    chimney ||
+    wetFuse ||
+    theLoom ||
+    brineLock ||
+    saltMarsh ||
+    twinFalls ||
+    thinNeck ||
+    coldStorage ||
+    bankedFire ||
+    longBurn ||
+    kilnMouth ||
+    roundAgain => 5,
+    twoWells ||
+    fork ||
+    ballast ||
+    slipstream ||
+    shallows ||
+    firstWash ||
+    saltWheel ||
+    whiteMortar ||
+    catchBasin ||
+    flue ||
+    hotCoals ||
+    emberStair ||
+    drawIn ||
+    followThrough ||
+    inTheLee => 6,
+    shortBranch || priority || crosswind || eyeOfTheStorm => 7,
+    fourthBeat || passingContact || breakBeforeMake || quietBeat => 8,
+    dryWell || theRelay => 9,
+    pump => 10,
+    rekindling => 11,
+    pendulum => 12,
+  };
+
+  // Flame alternates short lessons with applications. Sorting only by the
+  // cheapest escape would group every single-glyph shortcut at the start.
+  static final List<Level> campaign = List.unmodifiable([
+    kindling,
+    thinGlass,
+    firstLight,
+    corkLift,
+    otherDiamond,
+    interval,
+    cistern,
+    drawbridge,
+    siphon,
+    lastGrain,
+    kickoff,
+    spillway,
+    heatThief,
+    undercroft,
+    counterweight,
+    plug,
+    leak,
+    elbow,
+    shuttle,
+    rainRoom,
+    overTheCrest,
+    conservatory,
+    firstDraw,
+    skatingHall,
+    wetFuse,
+    thawLine,
+    foundry,
+    drip,
+    coldShoulder,
+    copperTree,
+    drySpan,
+    wrongBank,
+    copperFork,
+    narrowLanding,
+    longFuse,
+    cathedral,
+    thirstyBanks,
+    firebreak,
+    frozenSill,
+    tap,
+    lowTide,
+    threeChimneys,
+    hopper,
+    returnFlame,
+    chimney,
+    fork,
+    dryWell,
+    pump,
+    rekindling,
+    pendulum,
+    ...(values.where((l) => l.form != PipForm.flame).toList()..sort((a, b) {
+      final byForm = a.form.index.compareTo(b.form.index);
+      if (byForm != 0) return byForm;
+      final byCost = a.complexity.compareTo(b.complexity);
+      return byCost != 0 ? byCost : a.index.compareTo(b.index);
+    })),
+  ]);
+  static final _ranks = {
+    for (final (i, level) in campaign.indexed) level: i + 1,
+  };
+  int get number => _ranks[this]!;
+  String get numberLabel => levelNumber(number - 1);
   final int slots;
   int get slotCount => this == kindling || this == thinGlass ? 1 : slots;
   List<Outlet> get outlets => gridOutlets(grid);
@@ -1834,6 +2206,9 @@ extension PropertyLabel on Property {
     Property.loose => 'Loose',
     Property.porous => 'Porous',
     Property.wet => 'Wet',
+    Property.wetFlammable => 'Wet + Flammable',
+    Property.looseWet => 'Loose + Wet',
+    Property.looseElectrical => 'Loose + Electrically conductive',
     Property.saturated => 'Saturated',
     Property.soluble => 'Soluble',
     Property.solutionSaturated => 'Solution saturated',
@@ -1841,6 +2216,7 @@ extension PropertyLabel on Property {
     Property.capillary => 'Capillary',
     Property.conductive => 'Conductive',
     Property.chargeable => 'Chargeable',
+    Property.charged => 'Charged',
     Property.electrical => 'Electrically conductive',
     Property.spillable => 'Spillable',
     Property.needsAttachment => 'Needs attachment',
@@ -1864,6 +2240,12 @@ extension ActionLabel on GlyphAction {
 }
 
 extension PhysicalHint on PhysicalAction {
+  String explanationFor(PipForm form) =>
+      form == PipForm.spark &&
+          (this == PhysicalAction.push || this == PhysicalAction.pull)
+      ? 'Loose by default. Bolt for conductors. Heavy includes walls and heavy pieces.'
+      : explanation;
+
   String get explanation => switch (this) {
     PhysicalAction.push => 'Push off a face or deflect a falling object.',
     PhysicalAction.pull =>
@@ -1963,7 +2345,7 @@ class Attempt extends HeatEngine {
     for (final (row, line) in grid.indexed) {
       for (var col = 0; col < line.length; col++) {
         if (level.spark && line[col] != 'P') {
-          final jumper = line[col] == 'J';
+          final jumper = 'JV'.contains(line[col]);
           if (jumper || line[col] == 'G') {
             art[Body(
               col,
@@ -1986,7 +2368,7 @@ class Attempt extends HeatEngine {
             sources.add(
               HeatSource(col, row, supply: 32, initial: 0, conductivity: 4),
             );
-          case 'C' || 'N' || 'U' || 'u':
+          case 'C' || 'N' || 'U' || 'u' || 'q':
             final tile = line[col];
             // A submerged solid initially fills this entire square. Keep
             // its empty bed so water can follow the block when it moves.
@@ -2002,11 +2384,29 @@ class Attempt extends HeatEngine {
                   )] =
                   Appearance.water;
             }
-            if (tile == 'U' || tile == 'u') {
+            if (tile == 'q') {
+              // Unanchored pumice floats until water fills its pores.
               art[Body(
                     col,
                     row,
                     property: Property.porous,
+                    free: true,
+                    mass: .25,
+                    heatLimit: 12,
+                    poreCapacity: 1,
+                    absorptionRate: .125,
+                  )] =
+                  Appearance.pumice;
+              break;
+            }
+            if (tile == 'U' || tile == 'u') {
+              art[Body(
+                    col,
+                    row,
+                    property: Property.flammable,
+                    batches: 8,
+                    chemicalHeat: 4,
+                    residue: .05,
                     free: true,
                     mass: .25,
                     heatLimit: 12,
@@ -2020,7 +2420,10 @@ class Attempt extends HeatEngine {
             art[Body(
               col,
               row,
-              property: Property.loose,
+              property: light ? Property.flammable : Property.loose,
+              batches: light ? 12 : 0,
+              chemicalHeat: light ? 8 : 0,
+              residue: light ? .05 : 0,
               free: true,
               mass: light ? .38 : 2.0,
               heatLimit: 24,
@@ -2044,7 +2447,11 @@ class Attempt extends HeatEngine {
             art[Body(
                   col,
                   row,
-                  property: Property.porous,
+                  property: Property.flammable,
+                  mass: 1,
+                  batches: 12,
+                  chemicalHeat: 8,
+                  residue: .05,
                   heatLimit: 12,
                   poreCapacity: .75,
                   swelling: 1.1,
@@ -2055,7 +2462,11 @@ class Attempt extends HeatEngine {
             art[Body(
                   col,
                   row,
-                  property: Property.porous,
+                  property: Property.flammable,
+                  mass: 1,
+                  batches: 12,
+                  chemicalHeat: 8,
+                  residue: .05,
                   heatLimit: 12,
                   poreCapacity: .125,
                   capillaryRate: 1 / 32,
@@ -2091,6 +2502,7 @@ class Attempt extends HeatEngine {
                   row,
                   sea: level.frost,
                   property: Property.flammable,
+                  conductingCarbon: true,
                   heatLimit: 4,
                   mass: 1,
                   batches: 48,
@@ -2105,7 +2517,11 @@ class Attempt extends HeatEngine {
               col,
               row,
               sea: level.frost,
-              property: Property.porous,
+              property: folds ? Property.flammable : Property.porous,
+              mass: folds ? 1 : 0,
+              batches: folds ? 12 : 0,
+              chemicalHeat: folds ? 8 : 0,
+              residue: folds ? .05 : 0,
               heatLimit: 12,
               poreCapacity: folds ? .25 : .5,
               contraction: folds ? 4 : 0,
@@ -2118,6 +2534,7 @@ class Attempt extends HeatEngine {
                   col,
                   row,
                   property: Property.meltable,
+                  combustible: true,
                   heatLimit: 4,
                   mass: 1.2,
                   supportsDeposits: true,
@@ -2285,7 +2702,9 @@ class Attempt extends HeatEngine {
   }
 
   @override
-  late final Circuit? circuit = level.spark ? Circuit(this, level.grid) : null;
+  late final Circuit? circuit = level.spark
+      ? Circuit(this, level.grid, gusts: level.gusts)
+      : null;
 
   @override
   void advance() {

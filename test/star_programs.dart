@@ -16,9 +16,22 @@ const sparkRoutes = {
   Level.priority: 'Pl 3 Pr Qx',
   Level.followThrough: 'Pr 3 Qc',
   Level.theRelay: 'Pl Pr 3 2 Pr Qq',
+  Level.firstContact: 'Pr 3',
+  Level.crosswind: 'Pl 1 Pr Qx',
+  Level.afterthought: 'Pr Pr',
+  Level.shelter: 'Pl Pl',
+  Level.falseTwin: 'PEx 1 3',
+  Level.handoff: '1 Lr',
+  Level.inTheLee: 'Pr 3 Qx',
+  Level.roundAgain: 'Pl Pr Qx',
+  Level.quietBeat: '1 Pr 2 Pl Qx',
+  Level.eyeOfTheStorm: 'Pl Pl 3 2 Pr Qx',
 };
 
 const variations = {
+  Level.wetFuse: 'THM THM GWx B',
+  Level.shuttle: 'Cz Pl D Pr',
+  Level.breakwater: 'Pr GLl AM PHd',
   Level.icefall: glacier.lower,
   Level.afterglow: glacier.circuit,
   Level.lastCrossing: glacier.fullLoad,

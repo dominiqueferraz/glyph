@@ -180,6 +180,7 @@ class Handwriting extends CustomPainter {
     if (!editing) return paper;
     final small = live == null;
     return switch (line.symbol) {
+      GlyphStroke.bolt ||
       GlyphStroke.heavy => small ? const Color(0xff7fe6d3) : teal,
       GlyphStroke.push ||
       GlyphStroke.pull ||
@@ -264,9 +265,69 @@ class Handwriting extends CustomPainter {
         ..style = PaintingStyle.stroke;
       canvas.drawPath(Path()..addPolygon(selected.points, false), cue);
     }
+    // Separate settled ink without moving the samples used for recognition
+    // and erasing. Clear only our ink layer so the guide and paper survive.
+    final joined =
+        lines.wetFuelSigns &&
+            !lines.any((l) => l.symbol == GlyphStroke.transfer)
+        ? lines.joinSegment
+        : null;
+    final pair = joined == null
+        ? const <InkStroke>[]
+        : lines.materialSigns.toList();
+    final separate = lines.length > (joined == null ? 1 : 2);
+    if (separate) {
+      canvas.saveLayer(
+        const Rect.fromLTWH(0, 0, _side, _side).inflate(width),
+        Paint(),
+      );
+    }
+    final gap = live == null ? width : width * 1.4;
+    final clearance = Paint()
+      ..blendMode = BlendMode.clear
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width + 2 * gap
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    void clearAround(InkStroke line) {
+      if (line.points.isNotEmpty) {
+        canvas.drawPath(Path()..addPolygon(line.points, false), clearance);
+      }
+    }
+
     for (final line in lines) {
+      if (pair.contains(line)) continue;
+      if (separate) clearAround(line);
       draw(line.points, strokeColor(line));
     }
+    if (joined != null) {
+      final (a, b) = joined;
+      final centre = (a + b) / 2;
+      if (separate) {
+        for (final line in pair) {
+          clearAround(line);
+        }
+        canvas.drawLine(a, b, clearance);
+        canvas.drawCircle(
+          centre,
+          width * .86 + gap,
+          Paint()..blendMode = BlendMode.clear,
+        );
+      }
+      for (final line in pair) {
+        draw(line.points, strokeColor(line));
+      }
+      final join = editing ? (live == null ? amber : teal) : paper;
+      canvas.drawLine(
+        a,
+        b,
+        pen
+          ..color = join
+          ..strokeWidth = width,
+      );
+      canvas.drawCircle(centre, width * .86, Paint()..color = join);
+    }
+    if (separate) canvas.restore();
     if (live != null && candidate == null) draw(live!, color);
   }
 

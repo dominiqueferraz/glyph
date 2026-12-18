@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
@@ -19,7 +20,7 @@ void main() {
 
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tap(find.text('Tutorials'));
+    await tap(find.text(LevelBook.group(Level.firstLight)));
     await tap(find.text(Level.firstLight.title));
     final board = find.byType(Chamber);
     final frame = tester.getRect(board);

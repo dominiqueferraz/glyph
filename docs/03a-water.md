@@ -18,9 +18,9 @@ In The Siphon each water cell receives glyph heat separately and exchanges warmt
 
 ### Water above ice
 
-In [The Frozen Coast](04f-frozen-coast.md), a bed can hold liquid and bottom ice simultaneously. The common waterline counts both. Only the liquid above the ice contributes to Wet, supplies pores, enters a scoop or floats a block. A shelf reaching the surface separates the two sides before the next interaction. Newly exposed ice keeps its depth, becomes Meltable and can support a load. Liquid deposited on a low shelf restores its water surface. A thaw rejoins neighbouring pools.
+In both Flame and [Frost](04f-frozen-coast.md), a bed can hold liquid and bottom ice simultaneously. The common waterline counts both. Only the liquid above the ice contributes to Wet, supplies pores, enters a scoop or floats a block. A shelf reaching the surface separates the two sides before the next interaction. Newly exposed ice keeps its depth, becomes Meltable and can support a load. Liquid deposited on a low shelf restores its water surface. A thaw rejoins neighbouring pools.
 
-**Accounting.** A full cold square releases 8 heat on freezing. Its ice depth is the stored fusion deficit divided by 8. A half-full bed releases 4 heat and becomes a half-height sheet. Reheating a mixed square pays that deficit before adding warmth. This includes heat carried by incoming water. A later Give · Hot by Frost can draw only the warmth left after thawing. The same energy can neither flow into another cell as ordinary warmth nor count twice on successive thaws.
+**Accounting.** A full cold square releases 8 heat on freezing. Transfer · Liquid can deliver this heat in either form. When meltwater returns to a full pool, reopen adjoining shelf space before levelling the surface so no water disappears. Its ice depth is the stored fusion deficit divided by 8. A half-full bed releases 4 heat and becomes a half-height sheet. Reheating a mixed square pays that deficit before adding warmth. This includes heat carried by incoming water. A later Give · Hot by Frost can draw only the warmth left after thawing. The same energy can neither flow into another cell as ordinary warmth nor count twice on successive thaws.
 
 ### Swimming under the ice
 

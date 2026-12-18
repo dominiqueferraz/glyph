@@ -161,7 +161,7 @@ void main() {
 
   test('Nib clears the Frozen Sill ledge when the pool rises mid-climb', () {
     final run = Attempt(Level.frozenSill, [
-      melt,
+      heatPane,
       transfer(Property.liquid, Spell.nearby),
     ]);
     var closedAtTurn = false;
@@ -194,11 +194,11 @@ void main() {
 
   test('the same water cell accepts inflow after boiling its first fill', () {
     final run = Attempt(Level.frozenSill, [
-      transfer(Property.liquid, Spell.nearby),
+      give(Property.liquid, Spell.nearby),
     ]);
     final heated = run.waters.first;
     final (energy, mass) = totals(run);
-    while (run.outcome == null && run.step < 4 * HeatEngine.hz) {
+    while (run.outcome == null && run.step < 19 * HeatEngine.beat) {
       run.advance();
       if (run.step % HeatEngine.beat != 0) continue;
       final (e, m) = totals(run);
@@ -209,7 +209,7 @@ void main() {
         expect(run.waters.first.gap, run.waters.last.gap);
       }
     }
-    expect(run.step, 4 * HeatEngine.hz);
+    expect(run.step, 19 * HeatEngine.beat);
     expect(heated.returned, 0);
     expect(heated.vaporised, greaterThan(Body.waterLatent));
     expect(heated.gap, lessThan(1));
@@ -247,7 +247,7 @@ void main() {
   });
 
   test('ash settles on the ice, then falls again when the ice thaws', () {
-    final run = Attempt(Level.threeChimneys, [split, fromWater, melt, burn]);
+    final run = Attempt(Level.threeChimneys, [heatPane, melt, burn]);
     final grains = [
       for (var i = 0; i < 3; i++)
         Parcel(

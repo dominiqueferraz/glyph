@@ -157,7 +157,7 @@ class MetalWalls extends CustomPainter {
     cut(exit, -1);
     for (final (y, row) in grid.indexed) {
       for (var x = 0; x < row.length; x++) {
-        if ('.PJG'.contains(row[x])) cut(x, y);
+        if ('.PJVG'.contains(row[x])) cut(x, y);
       }
     }
     final opening = Path.combine(PathOperation.union, channel, Path());

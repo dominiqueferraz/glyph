@@ -56,11 +56,11 @@ void main() {
     }
 
     for (final (name, detail) in [
-      ('Left lava', 'Heat now 30'),
-      ('Right lava', 'Heat now 30'),
-      ('Right water', 'Heat now 2'),
-      ('Left water', 'Heat now 4'),
-      ('Middle water', 'Heat now 4'),
+      ('Left lava', 'Thermal energy 30'),
+      ('Right lava', 'Thermal energy 30'),
+      ('Right water', 'Thermal energy 2'),
+      ('Left water', 'Thermal energy 4'),
+      ('Middle water', 'Thermal energy 4'),
     ]) {
       await tester.tap(find.bySemanticsLabel(name));
       await tester.pumpAndSettle();

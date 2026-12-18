@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/drawing_pad.dart';
@@ -80,7 +81,7 @@ void main() {
       await tap(find.byTooltip('Back'));
     }
     await capture('home');
-    await tap(find.text('Tutorials'));
+    await tap(find.text(LevelBook.group(Level.firstLight)));
     await tap(find.text(Level.firstLight.title));
     final frame = tester.getRect(find.byType(Chamber));
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
@@ -303,7 +304,7 @@ void main() {
           .writeAsBytes(bytes);
     }
 
-    await tap(find.text('Tutorials'));
+    await tap(find.text(LevelBook.group(Level.firstLight)));
     await tap(find.text(Level.firstLight.title));
     await tester.pump(const Duration(milliseconds: 400));
     await capture('wells');
@@ -351,7 +352,7 @@ void main() {
           .writeAsBytes(bytes);
     }
 
-    await tap(find.text('Tutorials'));
+    await tap(find.text(LevelBook.group(Level.firstLight)));
     await tap(find.text(Level.firstLight.title));
     await tester.pump(const Duration(milliseconds: 400));
     final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));

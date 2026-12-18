@@ -1,6 +1,6 @@
 part of 'engine.dart';
 
-extension _Frost on HeatEngine {
+extension ThermalExchange on HeatEngine {
   // Contact is local to the submerged square. One crossing is safe.
   // A longer stay removes a quarter heat per beat. An active cast can
   // open a way out or melt the shelf before this contact resolves.
@@ -36,8 +36,17 @@ extension _Frost on HeatEngine {
     }
   }
 
-  // Only an explicit Give Liquid can extract latent heat by glyph. Hot, Transfer
-  // and passive conduction still see just the available sensible heat.
+  // A directed Liquid transfer can release the energy of freezing in
+  // either thermal form. Hot still requires a positive signed reading.
+  int transferableHeat(ThermalCell cell, {Property? source}) {
+    if (!cell.inPlace) return 0;
+    if (source == Property.hot) return math.max(0, cell.thermalEnergy);
+    if (cell is Body && cell.property == Property.liquid) {
+      return _freezable(cell);
+    }
+    return cell.heat;
+  }
+
   int _availableHeat(Rule rule, ThermalCell cell) {
     if (!frost || rule.target != Property.liquid || cell is! Body) {
       return cell.heat;
@@ -48,6 +57,7 @@ extension _Frost on HeatEngine {
   int _freezable(Body cell) {
     if (cell.property != Property.liquid ||
         cell.width != 1 ||
+        cell.heatLimit - cell.warmup != Body.waterLatent ||
         cell.falling ||
         cell.bedHeat != 0) {
       return cell.heat;

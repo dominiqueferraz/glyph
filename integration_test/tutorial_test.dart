@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
@@ -47,7 +48,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.text('Tutorials'));
+    await tap(find.text(LevelBook.group(Level.kindling)));
     await capture('levels');
     for (final level in [Level.kindling, Level.thinGlass, Level.firstLight]) {
       await tap(find.text(level.title));
@@ -140,13 +141,13 @@ void main() {
       await tap(find.text('Levels'));
       expect(
         find.bySemanticsLabel(
-          'Level ${level.index + 1}, ${level.title}, complete',
+          'Level ${level.number}, ${level.title}, ${LevelBook.location(level)}, complete',
         ),
         findsOneWidget,
       );
       if (level == Level.thinGlass) {
         await capture('completed-group');
-        expect(find.text('2 / 8'), findsOneWidget);
+        expect(find.text('2 / 26'), findsOneWidget);
         expect(
           find.byWidgetPredicate(
             (w) => w is CompletionMark && w.record != null,

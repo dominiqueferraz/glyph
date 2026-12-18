@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/settings.dart';
@@ -47,40 +48,42 @@ void main() {
     final inset = MediaQuery.paddingOf(tester.element(cover)).right;
     expect(gear.right, closeTo(beforeDrag.right - inset - 12, .01));
     expect(gear.bottom, lessThan(beforeDrag.center.dy));
-    expect(find.text('3 / 8'), findsOneWidget);
-    final last = Level.values.last;
-    expect(find.text('Tutorials'), findsOneWidget);
+    expect(find.text('3 / 26'), findsOneWidget);
+    final last = Level.campaign.last;
+    expect(find.text(LevelBook.group(Level.kindling)), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);
-    await tap(find.text('Tutorials'));
+    await tap(find.text(LevelBook.group(Level.kindling)));
     expect(find.byType(HomeCover), findsNothing);
-    expect(find.byType(ListTile), findsNWidgets(4));
-    expect(find.text('3 / 8'), findsOneWidget);
+    expect(find.byType(ListTile), findsNWidgets(10));
+    expect(find.text('3 / 26'), findsOneWidget);
     await capture('tutorials');
     await tap(find.text('Kindling'));
     await tap(find.text('Kindling'));
-    expect(find.text('Tutorials'), findsOneWidget);
+    expect(find.text(LevelBook.group(Level.kindling)), findsOneWidget);
     await tap(find.byTooltip('Back'));
     expect(find.byType(ListTile), findsNothing);
-    await tap(find.text('The Thermal Divide'));
+    await tap(find.text(LevelBook.group(last)));
     await tap(find.widgetWithText(ListTile, last.title));
     expect(tester.widget<Chamber>(find.byType(Chamber)).attempt.level, last);
     await tap(find.text(last.title));
     expect(settings.lastLevel, last.name);
     await capture('returned');
-    expect(find.text('The Thermal Divide'), findsOneWidget);
+    expect(find.text(LevelBook.group(last)), findsOneWidget);
     expect(
       find.widgetWithText(ListTile, last.title).hitTestable(),
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Level ${Level.values.length}, ${last.title}'),
+      find.bySemanticsLabel(
+        'Level ${Level.values.length}, ${last.title}, ${LevelBook.location(last)}',
+      ),
       findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     expect(find.text(last.title), findsNothing);
-    await tap(find.text('The Thermal Divide'));
+    await tap(find.text(LevelBook.group(last)));
     expect(
       find.widgetWithText(ListTile, last.title).hitTestable(),
       findsOneWidget,
@@ -100,8 +103,8 @@ void main() {
     await tap(find.widgetWithText(TextButton, 'Reset levels'));
     expect(settings.lastLevel, isNull);
     expect(settings.failureDelay, FailureDelay.fiveSeconds);
-    expect(find.text('0 / 8').hitTestable(), findsOneWidget);
-    await tap(find.text('Tutorials'));
+    expect(find.text('0 / 26').hitTestable(), findsOneWidget);
+    await tap(find.text(LevelBook.group(Level.kindling)));
     await tap(find.text(Level.kindling.title));
     expect(find.text('Add a glyph'), findsOneWidget);
     await capture('tutorial');

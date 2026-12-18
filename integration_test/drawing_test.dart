@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/drawing_pad.dart';
@@ -33,8 +34,8 @@ void main() {
   ) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tutorials'));
-    await tester.tap(find.text('Tutorials'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.thinGlass)));
+    await tester.tap(find.text(LevelBook.group(Level.thinGlass)));
     await tester.pumpAndSettle();
     await tester.tap(find.text(Level.thinGlass.title));
     await tester.pumpAndSettle();
@@ -65,8 +66,8 @@ void main() {
     ) async {
       await tester.pumpWidget(GlyphApp(settings: GameSettings()));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Tutorials'));
-      await tester.tap(find.text('Tutorials'));
+      await tester.ensureVisible(find.text(LevelBook.group(level)));
+      await tester.tap(find.text(LevelBook.group(level)));
       await tester.pumpAndSettle();
       Future<void> tap(Finder target) async {
         await tester.tap(target);
@@ -191,8 +192,8 @@ void main() {
     (tester) async {
       await tester.pumpWidget(GlyphApp(settings: GameSettings()));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Tutorials'));
-      await tester.tap(find.text('Tutorials'));
+      await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
+      await tester.tap(find.text(LevelBook.group(Level.siphon)));
       await tester.pumpAndSettle();
       Future<void> tap(Finder target) async {
         await tester.tap(target);
@@ -299,8 +300,8 @@ void main() {
   ) async {
     await tester.pumpWidget(GlyphApp(settings: GameSettings(lines: false)));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tutorials'));
-    await tester.tap(find.text('Tutorials'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.firstLight)));
+    await tester.tap(find.text(LevelBook.group(Level.firstLight)));
     await tester.pumpAndSettle();
     Future<void> tap(Finder target) async {
       await tester.tap(target);

@@ -8,8 +8,10 @@ import 'thaw_test.dart' show totals;
 Inscription glyph(String code) {
   // T takes two letters, donor then recipient. An optional direction follows.
   const heat = {
+    'L': Property.liquid,
     'H': Property.hot,
     'F': Property.flammable,
+    'W': Property.wetFlammable,
     'M': Property.meltable,
   };
   // Two-letter resource codes name the actual glyph action and target.
@@ -17,7 +19,7 @@ Inscription glyph(String code) {
   final explicit = code.startsWith('G') || code.startsWith('A');
   final transfer = code.startsWith('T');
   final GlyphAction op = switch (code[0]) {
-    'K' || 'F' || 'A' => HeatAction.take,
+    'W' || 'K' || 'F' || 'A' => HeatAction.take,
     'G' => HeatAction.give,
     'T' => HeatAction.transfer,
     'M' || 'B' || 'Q' => HeatAction.give,
@@ -37,11 +39,14 @@ Inscription glyph(String code) {
       'G' || 'A' => code[1] == 'L' ? Property.liquid : heat[code[1]]!,
       'K' => code.startsWith('KH') ? Property.hot : Property.liquid,
       'F' => Property.meltable,
+      'P' || 'L' when code.contains('W') => Property.looseWet,
+      'P' || 'L' when code.contains('E') => Property.looseElectrical,
       'P' || 'L' when code.contains('H') => Property.heavy,
       'T' => heat[code[2]],
       'M' => Property.meltable,
       'B' => Property.flammable,
       'Q' => Property.chargeable,
+      'W' => Property.charged,
       _ => null,
     },
     reach: op is PhysicalAction && !op.needsReach
@@ -49,7 +54,11 @@ Inscription glyph(String code) {
         : switch (code.substring(
             transfer
                 ? 3
-                : explicit || code.contains('H')
+                : explicit ||
+                      code.contains('H') ||
+                      code.contains('E') ||
+                      code.startsWith('PW') ||
+                      code.startsWith('LW')
                 ? 2
                 : 1,
           )) {
@@ -138,17 +147,22 @@ const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
 const routes = {
   Level.corkLift: {'Pr': north, 'Pl Pr': north},
   Level.interval: {'Pl 2': west, 'P': west},
-  Level.kickoff: {'Pr 3': east, 'B Pl': east},
+  Level.kickoff: {'Pr 3 Cr': east, 'B Cr': east, 'B Pl Cr': east},
   Level.drawbridge: {'Lc': east, 'Lc 3': east},
   Level.elbow: {'Md 3 Lu': south, 'Bx': south},
-  Level.lastGrain: {'Cl': west, 'Bx': west},
-  Level.drySpan: {'Lr 2 Mx': south, 'B': south},
+  Level.lastGrain: {'Cl': west, 'Bq': west},
+  Level.drySpan: {'Lr Mx 3 Cd': south, 'Br Cd': south},
   Level.spillway: {'Cz 2 D': south, 'Cz 2 Lr D': south},
   Level.counterweight: {'Cr Pl 2 Ll D Bc': east, 'Cr Be': north},
-  Level.undercroft: {'Mx 2 Lu': west, 'Pl 3 Mx': south},
-  Level.rainRoom: {'Cz 2 D': south, 'Br': east},
-  Level.skatingHall: {'Cx Pl 2 D': west, 'Pr 2 Lr B': north},
-  Level.copperTree: {'Mc': east, 'Mx 2 P': south},
+  Level.undercroft: {'Mx 2 Lu': west, 'Pl 3 Mx': south, 'Mx Px': west},
+  Level.rainRoom: {'Cd Bd': south, 'Br Cr': east, 'Br PHx Cr Pl': east},
+  Level.skatingHall: {
+    'Cz D': west,
+    'Bu M': north,
+    'Cd 1 Pl B': west,
+    'Cd Bu M': north,
+  },
+  Level.copperTree: {'Mc Cr': east, 'Mz Cd': south, 'Ml Cd': south},
   Level.cathedral: {
     'Mu': north,
     'Bl Cl': west,
@@ -523,10 +537,16 @@ void main() {
       ]);
       expect(read?.action, action);
       expect(Inscription.assembled(read!).compile()?.action, action);
-      expect(
-        parseGlyph([action.stroke, Property.liquid.stroke, Spell.down.stroke]),
-        isNull,
-      );
+      final drop = parseGlyph([
+        action.stroke,
+        Property.liquid.stroke,
+        Spell.down.stroke,
+      ]);
+      if (action == PhysicalAction.push || action == PhysicalAction.pull) {
+        expect(drop?.target, Property.looseWet);
+      } else {
+        expect(drop, isNull);
+      }
       if (!action.needsReach) {
         expect(parseGlyph([action.stroke, Spell.down.stroke]), isNull);
       }

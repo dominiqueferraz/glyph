@@ -19,7 +19,7 @@ const routes = {
   Level.hotCoals: ('GLl AFl GLx AM', 'THM GLx AM', 'THM'),
   Level.kilnMouth: ('GLq AF AM', 'GLl AF AM Cx', 'GLr AF AM'),
   Level.cinderLake: ('GLu AMd', 'GLl AM', 'GLx AM'),
-  Level.emberStair: ('GLr AF AM GLu', 'GLr AF AM GLu GLq', 'GLr AF AM'),
+  Level.emberStair: ('GLr AFc AM GLu', 'GLr AFc AM GLu GLq', 'GLr AFc AM'),
   Level.afterglow: ('GLu AM', 'GLd AM', 'GLx AM'),
   Level.lastCrossing: ('GLu AM', 'GLl THF AF AM AM Cx', 'GLl THF AM AM Cx'),
 };

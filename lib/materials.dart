@@ -21,11 +21,23 @@ extension Materials on HeatEngine {
   // returning drops keep their original cell for mass and energy audits.
   void _levelPool(Body cell) {
     final bed = cell._basin;
+    // Steam may return after a Transfer has exposed an ice shelf and
+    // split the pool. Reopen the neighbouring space before levelling.
+    if (!cell._region &&
+        bed.fold<int>(0, (n, b) => n + b.missing + b.vaporised - b.returned) <
+            0) {
+      final shelf = _reachableShelves(bed).firstOrNull;
+      if (shelf != null) {
+        _unsealBed(shelf);
+        _linkBasins();
+        return;
+      }
+    }
     if (cell._region) {
       _fillRegion(bed);
       return;
     }
-    if (frost && bed.any((b) => b._iceHeat > 0) && _exposeShelf(bed)) return;
+    if (bed.any((b) => b._iceHeat > 0) && _exposeShelf(bed)) return;
     if (bed.length < 2) return;
     // A quantum must represent the same volume across the bed.
     final unit = (cell.heatLimit - cell.warmup) ~/ cell.width;

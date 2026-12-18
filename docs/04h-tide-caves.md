@@ -38,7 +38,7 @@ Pick up water while the ice thaws. A change in the water level can release the f
 
 - In **Cross Current** and **Twin Bells**, change which side freezes to choose an exit. In **Hot Spring**, a rock plug anchors hot iron. The rest of the passage can thaw.
 - In **Slipstream**, a loaded crossing and a pull on Heavy both get past the sponge. **The Keel** pairs sinking granite with rising cork. Follow either the upper shaft or the right passage.
-- In **The Loom**, two sponges and two rushes share the passage. Freeze the first feed or leave with water. **Undertow** has three exits. Look at the two opposing Give directions that lead to the upper and lower shafts.
+- In **The Loom**, two sponges and two rushes share the passage. Freeze the first feed or leave with water. **Undertow** has three exits. Granite beside the upper bend limits where the passage can thaw. Look at the two opposing Give directions that lead to the upper and lower shafts.
 
 ## Playtest key
 

@@ -149,7 +149,36 @@ class Chamber extends StatefulWidget {
   State<Chamber> createState() => _ChamberState();
 }
 
-class _ChamberState extends State<Chamber> {
+class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
+  AnimationController? wind;
+  Attempt? preview;
+
+  void previewWind() {
+    final still = Attempt(a.level, []);
+    final controller = wind ??=
+        AnimationController(
+          vsync: this,
+          duration: const Duration(
+            milliseconds: 1000 * Gust.period * HeatEngine.beat ~/ HeatEngine.hz,
+          ),
+        )..addListener(() {
+          final state = preview;
+          if (state == null) return;
+          setState(() {
+            state.step = (wind!.value * Gust.period * HeatEngine.beat).floor();
+            if (wind!.isCompleted) preview = null;
+          });
+        });
+    setState(() => preview = still);
+    controller.forward(from: 0);
+  }
+
+  bool canPreview(Object item) =>
+      a.step == 0 &&
+      widget.selected == null &&
+      !widget.editing &&
+      a.circuit?.sockets.containsKey(item) == true;
+
   MaterialShaders? shaders;
   @override
   void initState() {
@@ -170,6 +199,7 @@ class _ChamberState extends State<Chamber> {
 
   @override
   void dispose() {
+    wind?.dispose();
     hold.dispose();
     shaders?.dispose();
     super.dispose();
@@ -252,6 +282,14 @@ class _ChamberState extends State<Chamber> {
   @override
   void didUpdateWidget(Chamber oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (preview != null &&
+        (a != oldWidget.attempt ||
+            a.step != 0 ||
+            widget.editing ||
+            widget.selected != null)) {
+      wind!.stop();
+      preview = null;
+    }
     if (a != oldWidget.attempt || widget.editing) pending = null;
     if (a != oldWidget.attempt) {
       _glows.clear();
@@ -284,12 +322,15 @@ class _ChamberState extends State<Chamber> {
           if (cell != null) widget.onInspect?.call(cell);
         };
 
+  CellSnapshot snapshot(Object item) =>
+      CellSnapshot.capture(item is (int, int) ? preview ?? a : a, item);
+
   void touch(PointerDownEvent event, Object? item) {
     if (item == null || widget.onInspect == null || widget.editing) return;
     hold.gestureSettings = MediaQuery.gestureSettingsOf(context);
     hold.addPointer(event);
     if (hold.primaryPointer == event.pointer) {
-      pending = CellSnapshot.capture(a, item);
+      pending = snapshot(item);
     }
   }
 
@@ -329,15 +370,18 @@ class _ChamberState extends State<Chamber> {
                   item is ThermalCell
               ? heatRole(item)
               : null,
-          button: widget.selected != null,
+          button: widget.selected != null || canPreview(item),
+          hint: canPreview(item) ? 'Preview gusts' : null,
           onLongPress: widget.onInspect == null || widget.editing
               ? null
-              : () => widget.onInspect!(CellSnapshot.capture(a, item)),
+              : () => widget.onInspect!(snapshot(item)),
           child: Listener(
             onPointerDown: (event) => touch(event, item),
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: widget.selected == null
+              onTap: canPreview(item)
+                  ? previewWind
+                  : widget.selected == null
                   ? null
                   : () => widget.onSelect(item),
               child: ExcludeSemantics(child: child),
@@ -642,6 +686,8 @@ class _ChamberState extends State<Chamber> {
                       )
                     : water,
               ),
+            if (!pool.sea && (pool.iceDepth > 0 || pool.iceAt(phase) > 0))
+              iceLayer(pool, 0, time),
             if (pool.soluteUnits > 0)
               CustomPaint(painter: BrineRim(water.depth, pool.saturation)),
             if (pool.thaw case final thaw?
@@ -904,7 +950,7 @@ class _ChamberState extends State<Chamber> {
                 child: CustomPaint(
                   painter: _CircuitPainter(
                     view,
-                    circuit,
+                    preview?.circuit ?? circuit,
                     switch (widget.selected) {
                       (int x, int y) => (x, y),
                       Body b => (b.column, b.row),
@@ -1349,8 +1395,14 @@ class InteractionLines extends CustomPainter {
         markers.addPolygon([back + across, tip, back - across], false);
       }
 
-      if (actions.contains(PhysicalAction.push)) arrow(.90, 1);
-      if (actions.contains(PhysicalAction.pull)) arrow(.50, -1);
+      if (actions.contains(PhysicalAction.push) ||
+          actions.contains(HeatAction.give)) {
+        arrow(.90, 1);
+      }
+      if (actions.contains(PhysicalAction.pull) ||
+          actions.contains(HeatAction.take)) {
+        arrow(.50, -1);
+      }
       if (pickup) {
         final bead = Offset.lerp(target, pip, .65 * progress)!;
         markers.addOval(Rect.fromCircle(center: bead, radius: unit * .65));

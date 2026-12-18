@@ -1,14 +1,18 @@
 # 04 · Dungeon book
 
+Room numbers here refer to the original designs. Look up the [playable order by form and complexity](04o-campaign-order.md).
+
 [Design index](README.md) · [Next — Playing on a phone](05-mobile.md)
 
-**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md), [The Tide Caves](04h-tide-caves.md), [The Saltworks](04i-saltworks.md) and [the two final Frost chapters](04g-frost-finale.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
+**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md), [The Tide Caves](04h-tide-caves.md), [The Saltworks](04i-saltworks.md), [the two final Frost chapters](04g-frost-finale.md), [The Copper Orchard](04j-spark-trials.md) and [The Thunder Reeds](04k-thunder-reeds.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
 
 ## How to read the rooms
 
 Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Nib is `P`, timber is `B`, dripstone is `V`, charcoal is `a`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
 
-Throughout Frost (51–100), beginning with [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Nib in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Nib can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. Rock forms occasional fixed plugs. A loose sponge starts submerged at `U`. Brine (`b`) belongs to the same water bed.
+Throughout Frost (51–100), beginning with [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Nib in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Nib can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. Rock forms occasional fixed plugs. A loose sponge starts submerged at `U`. A loose pumice block starts submerged at `q`. Brine (`b`) belongs to the same water bed.
+
+In Spark (101–120), `G` is a shutter, `C` a capacitor, `O` a coil and `K` a copper rail. Steel `#` conducts and mica `M` insulates. Jumpers `J` and mica sleds `V` slide. Each reed moves between its rest square `r` and its bent square `R`.
 
 **Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that each intended source is in range when the glyph fires.
 
@@ -112,7 +116,7 @@ P.###.
 
 Nib travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
-**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. As Nib crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Nib reaches the glass, both the pool and the lava are out of range.
+**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. Water can give heat back to a lava cell with space to receive it. As Nib crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Nib reaches the glass, both the pool and the lava are out of range.
 
 **Give · Meltable.** Nib gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Nib. It pulls Nib down about 2.4 cells before Nib recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Nib as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
@@ -120,8 +124,8 @@ Nib travels under the ledge to the water. Both lava cells rest on stone one row 
 |---|---|---:|---:|---:|
 | Ahead | Ahead | 24.00 | 1 | 23.17 |
 | Ahead | Nearby | 24.00 | 2 | 9.72 |
-| Nearby | Ahead | 0.30 | 1 | 22.52 |
-| Nearby | Nearby | 0.30 | 2 | 9.07 |
+| Nearby | Ahead | 4.09 | 1 | 22.52 |
+| Nearby | Nearby | 4.09 | 2 | 9.07 |
 
 As Nib climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
 
@@ -129,7 +133,7 @@ Measurements use the water glyph first and 120 physics steps per second. Reversi
 
 ## The Thaw
 
-Rooms 05–14 follow The Siphon. All have four slots. Tutorial bubbles stop here in both the chamber and the editor. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
+Designs 05–14 all have four slots. The Cistern introduces Liquid in a chamber bubble. The editor leaves these rooms open for experimentation. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
 
 The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Nib. **Transfer** uses Hot as the source unless specified. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
 
@@ -146,7 +150,7 @@ The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 | 13 The Heat Thief | 55 | Transfer to Meltable, give to Meltable. Drawing from the 22 heat in the iron under Nib prevents the thaw even as warm water reaches the side of the ice. | Give to Meltable, give to Liquid. Let the flood spread across six cells and pay to get through it. |
 | 14 Three Chimneys | 37 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Nib doubles back to the left shaft after the rope catches. |
 
-**The Frozen Sill.** Both lava cells lie to the left of Nib. A ↘ arrow misses them. Nearby alone boils away the water that would help melt the ice. Give to Meltable Ahead first, then transfer from Hot to Liquid Nearby. Watch the pool refill the heated cell. When returning drops raise the pool behind Nib, the climb still clears the last ledge before the turn.
+**The Frozen Sill.** Both lava cells lie to the left of Nib. A ↘ arrow misses them. Nearby can move heat back into the lava once the water warms. Transfer from Hot to Meltable Ahead first, then transfer from Hot to Liquid Nearby. Watch the pool refill the heated cell. When returning drops raise the pool behind Nib, the climb still clears the last ledge before the turn.
 
 **Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Nib climbs while the ice is still solid. At 2.4 seconds the slag starts warming it. At 2.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Nib out of heat at the timber.
 

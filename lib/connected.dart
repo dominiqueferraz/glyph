@@ -188,7 +188,7 @@ extension ConnectedMatter on HeatEngine {
 
   // A rising surface can cover an exposed shelf from the side or above.
   Iterable<Body> _reachableShelves(List<Body> region) sync* {
-    for (final shelf in _seaCells) {
+    for (final shelf in region.first.sea ? _seaCells : bodies) {
       if (shelf.detached || !shelf.frozenBed || shelf.iceDepth >= 1) continue;
       for (final b in region) {
         final beside =

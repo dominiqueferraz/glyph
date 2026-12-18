@@ -4,9 +4,15 @@
 
 ## The design bet
 
-Flame and Frost use three signs for Give and Take. Transfer adds a fourth sign for the source. Keep the same strokes visible when a spell is edited, previewed or running. A player who recognises a glyph should be able to reuse it, change one part and predict the difference.
+Flame and Frost normally use three signs for Give and Take. Transfer adds a fourth sign for the source. Keep the same strokes visible when a spell is edited, previewed or running. A player who recognises a glyph should be able to reuse it, change one part and predict the difference.
 
-In [The Copper Orchard](04j-spark-trials.md), draw the same vertical Give wave and a reach. A circle around the wave gives charge nearby. Assemble also goes from Give straight to Reach. Both methods supply Chargeable automatically. Adding a heat property makes the mark unreadable in Spark. A wave and reach without a property remain incomplete in Flame and Frost.
+In [The Copper Orchard](04j-spark-trials.md), draw the same vertical Give wave and a reach. A circle around the wave gives charge nearby. Draw a V with a reach to Take a stored charge. Assemble goes straight from either action to Reach. Both methods infer Chargeable for Give and Charged for Take. Adding a heat property makes the mark unreadable in Spark. A wave and reach without a property remain incomplete in Flame and Frost.
+
+### Combining properties
+
+- **Wet + Flammable** in Flame or Frost. Touch the drop to the three peaks in either order with Give or Take and a reach. Draw bridges a gap of up to 20 units on the 300-unit pad and marks the join. Only the two property strokes count. Keep visible space around action and reach signs in both editors and saved slots. Draw opens a gap at incidental contacts after lift, preserving the sampled strokes for recognition and erasing. Assemble shows the drop touching the middle peak as one Target. On a horizontal Transfer wave the same two signs are separate endpoints, so their left and right positions still matter. Switching to Transfer clears this combined target.
+- **Loose + Wet** in Flame or Frost. Add a drop to Push or Pull. The same piece must be free and wet. In Assemble use Optional.
+- **Loose + Electrically conductive** in Spark. Add one lightning bolt to Push or Pull and a reach. Draw down-left, across to the right and down-left again. In Assemble tap Optional and choose the bolt. The jumper qualifies, the mica sled and fixed steel do not.
 
 ### Drawing in each room
 
@@ -16,7 +22,7 @@ In First Light and The Siphon, show the direction as soon as the player reverses
 
 **Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
 
-The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give**. It can be narrow, lean to either side or have an extra bend. A V means **Take**. A horizontal wave means **Transfer**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. A single arrow points along a fixed row, column or diagonal. For Transfer it selects the next three cells from Nib, with the source before the target. For Give and Take it points from Nib to the selected cell. Draw the shaft and both wings in one stroke, returning to the tip between wings. The tip determines direction even when drawn in reverse. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer place two distinct signs side by side, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
+The recogniser reads each finished stroke in either direction. The check evaluates the whole combination. A vertical wave means **Give**. It can be narrow, lean to either side or have an extra bend. A V means **Take**. A horizontal wave means **Transfer**. For Give, wrapping a drop around the vertical wave works in either stroke order. Three connected peaks (`^^^`) mean **Flammable**. The peaks can be uneven. A droplet means **Liquid**, a diamond means **Meltable** and an upright triangle means **Hot**. An arch means **Ahead**. A single arrow points along a fixed row, column or diagonal. For Transfer it selects the next three cells from Nib, with the source before the target. For Give and Take it points from Nib to the selected cell. Draw the shaft and both wings in one stroke, returning to the tip between wings. The tip determines direction even when drawn in reverse. One or two circles or an open-bottom square bracket mean **Nearby**. Draw in any order. For Transfer leave more than 20 units between the two signs, with the source on the left and target on the right. The horizontal wave can sit above the pair. Missing or overlapping signs with ambiguous positions leave a Transfer unreadable. An extra unidentified or conflicting stroke prevents the entire mark from running.
 
 Allow small backtracks, off-centre Vs and small gaps or overlaps where an outline closes. The ends can cross slightly. Compare the stroke as drawn so an extra line joining the ends cannot distort the corners. Leave a stroke plain if it fits two signs, a wave has no clear axis or an arrow points midway between two directions. The room and the other strokes never break a tie.
 
@@ -24,7 +30,7 @@ Allow small backtracks, off-centre Vs and small gaps or overlaps where an outlin
 
 ### Notation studies for later trials
 
-This study starts with a vertical wave, a droplet around it and a circle enclosing both. Read from the centre outwards. The proposal below keeps that familiar Heat · Liquid · Nearby sign and extends it to explain where the heat comes from. These are notation studies. Both input methods are available. Qualifier marks and joining two glyphs are design studies.
+This study starts with a vertical wave, a droplet around it and a circle enclosing both. Read from the centre outwards. The proposal below keeps that familiar Heat · Liquid · Nearby sign and extends it to explain where the heat comes from. These are notation studies. Both input methods are available. Additional qualifier marks and joining two glyphs are design studies.
 
 ## Build a single mark
 
@@ -39,7 +45,7 @@ This study starts with a vertical wave, a droplet around it and a circle enclosi
 
 | Layer | Existing idea | Proposed extension |
 |---|---|---|
-| Inner stroke | A vertical wave gives, a valley takes, a horizontal wave transfers | The wave sends Nib’s resource out. The valley brings it back. Flame uses heat, Frost uses cold and Spark gives charge. The direction of the hand drawing the stroke does not matter. |
+| Inner stroke | A vertical wave gives, a valley takes, a horizontal wave transfers | The wave sends Nib’s resource out. The valley brings it back. Flame uses heat, Frost uses cold and Spark uses charge. The direction of the hand drawing the stroke does not matter. |
 | Middle outline | Drop for liquid, diamond for meltable, three lobes for gas | The outline chooses a family. A simple open oval can mean any physical body when a property alone is sufficient. |
 | Outer boundary | Full ring for nearby, upper arch for ahead, lower bow for behind | Ahead follows Nib's intended route, including when it turns downward. Prototype contact with a pair of short inward-facing brackets. Leave behind out of the first rooms. |
 | Small additions | None needed for the simplest mark | A short property sign qualifies the middle outline. A single ring shares the pulse. Keep additions separable in the editor. |
@@ -78,7 +84,7 @@ When reduced to the spell strip, prioritise the inner stroke and the open or clo
 
 ### Property signs
 
-These small additions are proposals. The current Hot sign is a triangle. Wet can be inspected but has no stroke.
+These small additions are proposals. The current Hot sign is a triangle. Wet uses the droplet as a qualifier in the two combinations above.
 
 Keep the middle silhouette recognisable. Attach small marks at a consistent position on its shoulder. Test a split for brittle, a bead for wet, a pair of openings for porous and a short rising wave for hot. These describe present properties. A finger can lift one off without disturbing the rest of the mark.
 

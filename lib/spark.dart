@@ -1,5 +1,30 @@
 part of 'engine.dart';
 
+// The wind repeats on the same clock as casting. A window can cross beat 0.
+class Gust {
+  const Gust(this.first, this.last, {this.sheltered = false})
+    : assert(first >= 0 && first < period),
+      assert(last >= 0 && last < period);
+  static const period = 16;
+  final int first, last;
+  final bool sheltered;
+  bool blowing(int beat) => (beat - first) % period <= (last - first) % period;
+
+  // Travel takes one beat between seats. At a crossing boundary the shoe
+  // has either fully arrived or fully departed.
+  double bend(int step) {
+    if (sheltered) return 0;
+    final beat = step ~/ HeatEngine.beat;
+    final t = step % HeatEngine.beat / HeatEngine.beat;
+    final eased = t * t * (3 - 2 * t);
+    final now = blowing(beat);
+    if (now == blowing(beat + 1)) return now ? 1 : 0;
+    return now ? 1 - eased : eased;
+  }
+}
+
+typedef Reed = ({(int, int) rest, (int, int) bent, Gust gust});
+
 enum SparkMaterial {
   steel('#', 'Steel', true),
   mica('M', 'Mica', false),
@@ -7,6 +32,9 @@ enum SparkMaterial {
   capacitor('C', 'Capacitor', true),
   coil('O', 'Coil', true),
   shutter('G', 'Shutter', false),
+  sled('V', 'Mica sled', false),
+  rest('r', 'Reed base', true, verticalOnly: true),
+  bent('R', 'Reed socket', true, verticalOnly: true),
   jumper('J', 'Jumper', true, verticalOnly: true);
 
   const SparkMaterial(
@@ -18,7 +46,7 @@ enum SparkMaterial {
   final String tile, label;
   final bool conducts, verticalOnly;
   bool get rail => this == copper || this == capacitor || this == coil;
-  bool get fixed => rail || this == steel || this == mica;
+  bool get fixed => this != shutter && this != jumper && this != sled;
   static final byTile = {
     for (final material in values) material.tile: material,
   };
@@ -27,7 +55,7 @@ enum SparkMaterial {
 /// The electrical state of a chamber. Movement, casting and progress
 /// detection all belong to the same engine as the other rooms.
 class Circuit {
-  Circuit(this.run, List<String> grid) {
+  Circuit(this.run, List<String> grid, {List<Gust> gusts = const []}) {
     for (final (row, line) in grid.indexed) {
       for (final (col, tile) in line.split('').indexed) {
         final material = SparkMaterial.byTile[tile];
@@ -40,6 +68,23 @@ class Circuit {
               )] =
               material;
         }
+        if (material == SparkMaterial.rest) {
+          final direction = col > 0 && line[col - 1] == 'R' ? -1 : 1;
+          final bent = (col + direction, row);
+          if (bent.$1 >= line.length ||
+              line[bent.$1] != 'R' ||
+              sockets.containsKey(bent) ||
+              reeds.length >= gusts.length) {
+            throw StateError('Invalid reed at ($col, $row)');
+          }
+          final reed = (
+            rest: (col, row),
+            bent: bent,
+            gust: gusts[reeds.length],
+          );
+          reeds.add(reed);
+          sockets[reed.rest] = sockets[bent] = reed;
+        }
         if (material.rail) rails.add((col, row));
         if (material == SparkMaterial.capacitor) capacitor = (col, row);
         if (material == SparkMaterial.coil) {
@@ -49,9 +94,23 @@ class Circuit {
         }
       }
     }
+    if (reeds.length != gusts.length ||
+        fixed.values.where((m) => m == SparkMaterial.bent).length !=
+            reeds.length) {
+      throw StateError('Each reed needs one socket and one gust schedule');
+    }
   }
 
+  final List<Reed> reeds = [];
+  final Map<(int, int), Reed> sockets = {};
   final HeatEngine run;
+  int get windPhase => run.step ~/ HeatEngine.beat % Gust.period;
+  bool seated((int, int) cell) {
+    final reed = sockets[cell];
+    if (reed == null) return true;
+    return reed.gust.bend(run.step) == (cell == reed.rest ? 0 : 1);
+  }
+
   late final (int, int) capacitor;
   final rails = <(int, int)>{};
   final coils = <(int, int), Body>{};
@@ -116,13 +175,20 @@ class Circuit {
     }
   }
 
-  void give(Rule rule) {
-    if (charge == 0 || rule.target != Property.chargeable) return;
+  void exchange(Rule rule) {
+    if (run.form.implicitTarget(rule.action) != rule.target) return;
+    final taking = rule.action == HeatAction.take;
+    if (taking ? charge >= run.capacity : charge == 0) return;
     for (final cell in run._faces(rule.reach)) {
       if (!run.hasProperty(cell, rule.target)) continue;
-      run.remaining -= quanta;
-      run.given += quanta;
-      stored = true;
+      if (taking) {
+        run.remaining += quanta;
+        run.taken += quanta;
+      } else {
+        run.remaining -= quanta;
+        run.given += quanta;
+      }
+      stored = !taking;
       run.interactions[rule] = (cell.$1 + .5, cell.$2 + .5);
       return;
     }
@@ -137,14 +203,17 @@ class Contacts {
   final Circuit circuit;
   final Map<(int, int), Body> moving;
   bool contains((int, int) cell) =>
-      circuit._fixedConductors.contains(cell) || moving.containsKey(cell);
+      (circuit._fixedConductors.contains(cell) && circuit.seated(cell)) ||
+      moving.containsKey(cell);
 
   bool touches((int, int) a, (int, int) b) {
     if (!contains(a) || !contains(b)) return false;
     if ((a.$1 - b.$1).abs() + (a.$2 - b.$2).abs() != 1) return false;
     final first = moving[a], second = moving[b];
     if (a.$2 == b.$2) {
-      if (circuit.parts[first]?.verticalOnly == true ||
+      if (circuit.sockets.containsKey(a) ||
+          circuit.sockets.containsKey(b) ||
+          circuit.parts[first]?.verticalOnly == true ||
           circuit.parts[second]?.verticalOnly == true) {
         return false;
       }

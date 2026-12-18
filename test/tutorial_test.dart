@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/main.dart';
@@ -22,8 +23,8 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(const GlyphApp());
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Tutorials'));
-      await tester.tap(find.text('Tutorials'));
+      await tester.ensureVisible(find.text(LevelBook.group(level)));
+      await tester.tap(find.text(LevelBook.group(level)));
       await tester.pumpAndSettle();
       Future<void> tap(Finder finder) async {
         await tester.ensureVisible(finder);
@@ -147,8 +148,8 @@ void main() {
     screen(tester, const Size(390, 844));
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tutorials'));
-    await tester.tap(find.text('Tutorials'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
+    await tester.tap(find.text(LevelBook.group(Level.siphon)));
     await tester.pumpAndSettle();
     Future<void> tap(Finder finder) async {
       await tester.ensureVisible(finder);
@@ -157,6 +158,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    await tester.ensureVisible(find.text(Level.siphon.title));
+    await tester.pumpAndSettle();
     await tap(find.text(Level.siphon.title));
     expect(find.text('Combine two glyphs'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
@@ -191,14 +194,16 @@ void main() {
     screen(tester, const Size(390, 844));
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tutorials'));
-    await tester.tap(find.text('Tutorials'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
+    await tester.tap(find.text(LevelBook.group(Level.siphon)));
     await tester.pumpAndSettle();
     Future<void> tap(Finder target) async {
       await tester.tap(target);
       await tester.pumpAndSettle();
     }
 
+    await tester.ensureVisible(find.text(Level.siphon.title));
+    await tester.pumpAndSettle();
     await tap(find.text(Level.siphon.title));
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     for (final label in [

@@ -10,6 +10,7 @@ import 'chamber.dart';
 import 'completion_mark.dart';
 import 'shaft.dart';
 import 'glyph.dart';
+import 'how_to_play.dart';
 import 'inspection.dart';
 import 'room_layout.dart';
 import 'settings.dart';
@@ -46,8 +47,14 @@ extension on Attempt {
       return 'Nib couldn’t read glyph ${invalid + 1}. ${correctionFor(invalid)}';
     }
     if (circuit case final c?) {
+      if (c.reeds.isNotEmpty && c.lost > 0) {
+        return 'Contact broke. Check the jumper and the gust timing.';
+      }
       if (c.lost > 0) {
         return 'Contact broke before the pulse crossed. Try Wait.';
+      }
+      if (c.stored && c.reeds.isNotEmpty) {
+        return 'Line up the jumper and watch the reed contacts.';
       }
       if (c.stored) {
         return 'Connect the capacitor to a coil. Steel conducts through shared edges.';
@@ -625,6 +632,7 @@ class _RoomState extends State<Room>
               ),
             ),
           ),
+          HowToPlayButton(pause: pause),
           if (split)
             SizedBox.square(
               dimension: 48,
@@ -658,8 +666,10 @@ class _RoomState extends State<Room>
       PipForm.frost =>
         'Give cold to freeze · Take cold to thaw · Max ${a.capacity}\n'
             'Loose ice rises in water and falls in air · Lingering freezes Nib',
+      PipForm.spark when a.level.gusts.isNotEmpty =>
+        'Tap a reed before release to preview the wind.\nTake before launch · Give to refill · Max ${a.capacity}',
       PipForm.spark =>
-        'Give charge to an empty capacitor · Max ${a.capacity}\n'
+        'Take before launch · Give to refill · Max ${a.capacity}\n'
             'A pulse moves one edge per beat.',
     };
     final cargo = a.cargo;
@@ -968,6 +978,14 @@ class _RoomState extends State<Room>
     return a.waiting;
   }
 
+  Widget lessonBubble(Prompt prompt) => TutorialBubble(
+    prompt.title,
+    detail: prompt.detail,
+    example: a.step == 0 && a.program.isEmpty && a.unreadable < 0
+        ? a.level.lessonExample
+        : null,
+  );
+
   Widget program(bool inspecting) {
     final count = a.marks.length;
     final prompt = guidance;
@@ -1031,9 +1049,7 @@ class _RoomState extends State<Room>
                   height: 56,
                   left: 0,
                   right: 0,
-                  child: Center(
-                    child: TutorialBubble(prompt.title, detail: prompt.detail),
-                  ),
+                  child: Center(child: lessonBubble(prompt)),
                 ),
             ],
           );
@@ -1227,7 +1243,7 @@ class _RoomState extends State<Room>
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 56),
-                child: TutorialBubble(prompt.title, detail: prompt.detail),
+                child: lessonBubble(prompt),
               ),
             ),
           ),
@@ -1285,39 +1301,42 @@ class _RoomState extends State<Room>
 
     return Stack(
       children: [
-        ExcludeSemantics(
-          excluding: editing != null,
-          child: Column(
-            children: [
-              IgnorePointer(
-                ignoring: editing != null,
-                child: header(split: split),
-              ),
-              if (split)
-                Expanded(
-                  child: editing == null
-                      ? program(inspecting)
-                      : const SizedBox.shrink(),
-                )
-              else
-                Expanded(child: board((scenery) => chamber(scenery))),
-              if (inspecting)
-                Visibility(
-                  visible: editing == null,
-                  maintainSize: true,
-                  maintainState: true,
-                  maintainAnimation: true,
-                  child: inspector(split),
+        Column(
+          children: [
+            header(split: split),
+            Expanded(
+              child: ExcludeSemantics(
+                excluding: editing != null,
+                child: Column(
+                  children: [
+                    if (split)
+                      Expanded(
+                        child: editing == null
+                            ? program(inspecting)
+                            : const SizedBox.shrink(),
+                      )
+                    else
+                      Expanded(child: board((scenery) => chamber(scenery))),
+                    if (inspecting)
+                      Visibility(
+                        visible: editing == null,
+                        maintainSize: true,
+                        maintainState: true,
+                        maintainAnimation: true,
+                        child: inspector(split),
+                      ),
+                    Visibility(
+                      visible: editing == null,
+                      maintainSize: true,
+                      maintainState: true,
+                      maintainAnimation: true,
+                      child: footer(context, split: split),
+                    ),
+                  ],
                 ),
-              Visibility(
-                visible: editing == null,
-                maintainSize: true,
-                maintainState: true,
-                maintainAnimation: true,
-                child: footer(context, split: split),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         if (editing == null)
           Positioned(
@@ -1342,6 +1361,7 @@ class _RoomState extends State<Room>
           ),
         if (editing != null) ...[
           Positioned.fill(
+            top: ControlBand.headerHeight,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,

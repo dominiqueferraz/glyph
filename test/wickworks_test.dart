@@ -7,43 +7,57 @@ import 'thaw_test.dart' show totals;
 const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
 const shuttle = 'Cz Pl 3 D Pr 3';
 const routes = {
-  Level.plug: {'Cu Bu': north, 'Cq 2 D': south},
-  Level.leak: {'Cz': south, 'Bu Cr': east},
-  Level.thawLine: {'Bu': north, 'Mz': south},
-  Level.drip: {'Cd': south, 'Cd Pr 1 D': west},
-  Level.shuttle: {shuttle: south, 'Bx Cl': west},
-  Level.overTheCrest: {'Md': west, 'Br': east},
-  Level.wrongBank: {'Cu': north, 'Md': west},
-  Level.copperFork: {'Mc': south, 'Br': east},
-  Level.narrowLanding: {'Cd Pl 1 D': south, 'Mu': north},
-  Level.conservatory: {'Cu Mu': north, 'Bl Ll Cl': west, 'Cu Pl 2 D': south},
+  Level.plug: {'Cu D': north, 'Cq D Cr': south},
+  Level.leak: {'GWx Cd': south, 'Cz 2 D Cd': south, 'Bu 1 Cr': east},
+  Level.thawLine: {'Cu D': north, 'Mz Cr': south, 'Cr Bd': south},
+  Level.drip: {'D Cd': south, 'Cd Pr 1 D Cl': west},
+  Level.shuttle: {shuttle: south, 'Bq Cl': west},
+  Level.overTheCrest: {'Md 2 3 2 Cl': west, 'Br Cr': east},
+  Level.wrongBank: {'Cu D': north, 'Bl Cl': west},
+  Level.copperFork: {'Mc 2 D Cd': south, 'Br Cr': east},
+  Level.narrowLanding: {'Cd Pl 1 D Cd': south, 'Cu Mu': north, 'GWx Mu': north},
+  Level.conservatory: {
+    'Cu Mu': north,
+    'GWx Mu': north,
+    'Bl Ll Cl': west,
+    'Cu Pl 2 D': south,
+  },
 };
 
 void main() {
-  test('two first appearances in ten rooms, with six slots throughout', () {
+  test('the braid and wick are introduced before their later uses', () {
     expect(routes.keys, orderedEquals(Level.values.skip(28).take(10)));
-    final known = <Appearance>{};
-    for (final l in Level.values.take(38)) {
-      final next = Attempt(l).art.values.toSet();
-      if (l.index >= 28) {
-        expect(l.slotCount, 6);
-        expect(next.intersection(known), isNotEmpty);
-        expect(next.difference(known), switch (l) {
-          Level.plug => {Appearance.braid},
-          Level.overTheCrest => {Appearance.wick},
-          _ => <Appearance>{},
-        }, reason: l.title);
-      }
-      known.addAll(next);
+    expect(routes.keys.every((l) => l.slotCount == 6), isTrue);
+    for (final (art, intro) in [
+      (Appearance.braid, Level.plug),
+      (Appearance.wick, Level.overTheCrest),
+    ]) {
+      expect(
+        Level.campaign.firstWhere((l) => Attempt(l).art.containsValue(art)),
+        intro,
+      );
     }
   });
+  for (final (level, code) in [
+    (Level.shuttle, 'B'),
+    (Level.overTheCrest, 'Md'),
+    (Level.overTheCrest, 'Br'),
+    (Level.copperFork, 'Mc'),
+    (Level.copperFork, 'Br'),
+  ]) {
+    test('${level.title} requires another action after $code', () {
+      final a = Attempt(level, marks(code));
+      advance(a, forecastSteps ~/ HeatEngine.beat);
+      expect(a.outcome, isNot(Outcome.escaped));
+    });
+  }
   for (final entry in routes.entries) {
     final level = entry.key;
     test('${level.title} needs a program and every exit works', () {
       expect(run(level, '').outcome, Outcome.stalled);
       expect(
         level.outlets.map((p) => (p.dx, p.dy)),
-        unorderedEquals(entry.value.values),
+        unorderedEquals(entry.value.values.toSet()),
       );
       for (final route in entry.value.entries) {
         final a = checkedRun(level, route.key);
@@ -57,7 +71,7 @@ void main() {
   test(
     'a scoop opens the right side of the braid without moving its anchor',
     () {
-      final a = Attempt(Level.plug, marks('Cu Bu'));
+      final a = Attempt(Level.plug, marks('Cu 2'));
       final b = a.bodies.singleWhere((b) => b.swelling > 0);
       final left = b.left;
       expect(b.passable, isFalse);
@@ -116,7 +130,7 @@ void main() {
 
   test('moving the release by two beats misses the narrow landing', () {
     expect(
-      run(Level.narrowLanding, 'Cd Pl 3 D').outcome,
+      run(Level.narrowLanding, 'Cd Pl 3 D Cd').outcome,
       isNot(Outcome.escaped),
     );
     expect(

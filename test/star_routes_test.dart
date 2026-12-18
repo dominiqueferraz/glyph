@@ -242,9 +242,9 @@ void main() {
   );
   pair(
     Level.kickoff,
-    'B',
-    'Pr 3',
-    (e) => e.slots == 1,
+    'B Cr',
+    'Pr 3 Cr',
+    (e) => e.slots == 2,
     (e) => e.spared(e.only(Appearance.timber)),
   );
   pair(Level.drawbridge, 'L 3', 'Pe Lc', (e) => !e.targetedWall, (e) {
@@ -263,15 +263,15 @@ void main() {
   pair(
     Level.lastGrain,
     'Cl',
-    'Bx',
+    'Bq',
     (e) => e.fullSand,
     (e) => e.only(Appearance.sand).mass == .6,
   );
   pair(
     Level.drySpan,
-    'B',
-    'Lr 2 Mx',
-    (e) => e.slots == 1,
+    'Br Cd',
+    'Lr Mx 3 Cd',
+    (e) => e.slots == 2,
     (e) => e.run.fuel.where(e.spared).length == 2,
   );
   pair(
@@ -298,27 +298,27 @@ void main() {
   );
   pair(
     Level.undercroft,
-    'Mx',
+    'Mx Px',
     'Pl 3 Mx',
-    (e) => e.exit == left && e.slots == 1,
+    (e) => e.exit == left && e.slots == 2,
     (e) => e.exit == down && e.spared(e.only(Appearance.timber)),
   );
   pair(
     Level.rainRoom,
-    'D Cz',
-    'Br',
+    'Cd Bd',
+    'Br Cr',
     (e) => e.exit == down && e.slots <= 2,
     (e) => e.exit == right && e.only(Appearance.rush).boundWater == 0,
   );
   room(Level.skatingHall, (play) {
-    final runs = [play('Pl'), play('Cd Pl'), play('Cd B')];
-    expect(runs.map((e) => e.slots == 1), [true, false, false]);
+    final runs = [play('Cz D'), play('Cd 1 Pl B'), play('Cd Bu M')];
+    expect(runs.map((e) => e.slots <= 2), [true, false, false]);
     expect(runs.where((e) => e.fullSand).map((e) => e.exit), [left, up]);
   });
   pair(
     Level.copperTree,
-    'Mc',
-    'Mx 2 P',
+    'Mc Cr',
+    'Mz Cd',
     (e) => e.exit == right && e.only(Appearance.ice).solid,
     (e) => e.exit == down && e.heat >= 45,
   );
@@ -329,35 +329,35 @@ void main() {
   });
   pair(
     Level.plug,
-    'Cu Bu',
-    'Cq 2 D',
+    'Cu D',
+    'Cq D Cr',
     (e) => e.exit == up && e.slots <= 2,
     (e) => e.exit == down && e.heat >= 24,
   );
   pair(
     Level.leak,
-    'Cz',
-    'Bu Cr',
-    (e) => e.slots == 1,
-    (e) => e.exit == right && e.slots <= 2,
+    'GWx Cd',
+    'Bu 1 Cr',
+    (e) => e.slots == 2,
+    (e) => e.exit == right && e.slots <= 3,
   );
   pair(
     Level.thawLine,
-    'Bu',
-    'Mz',
+    'Cu D',
+    'Mz Cr',
     (e) => e.only(Appearance.ice).solid,
-    (e) => e.spared(e.only(Appearance.timber)),
+    (e) => e.exit == down && e.spared(e.only(Appearance.timber)),
   );
   pair(
     Level.drip,
-    'Cd',
-    'Cd Pr 1 D',
-    (e) => e.slots == 1,
+    'D Cd',
+    'Cd Pr 1 D Cl',
+    (e) => e.slots <= 2,
     (e) => e.exit == left && e.heat >= 28,
   );
   pair(
     Level.shuttle,
-    'Bx Cl',
+    'Bq Cl',
     'Cz Pl 3 D Pr 3',
     (e) => e.exit == left && e.slots <= 2,
     (e) =>
@@ -373,30 +373,30 @@ void main() {
   );
   pair(
     Level.overTheCrest,
-    'Md',
-    'Br',
+    'Md 2 3 2 Cl',
+    'Br Cr',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.only(Appearance.ice).solid,
   );
   pair(
     Level.wrongBank,
-    'Cu',
-    'Md',
+    'Cu D',
+    'Bl Cl',
     (e) => e.heat >= 26,
-    (e) => e.exit == left && e.slots == 1,
+    (e) => e.exit == left && e.slots <= 2,
   );
   pair(
     Level.copperFork,
-    'Mc',
-    'Br',
+    'Mc 2 D Cd',
+    'Br Cr',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.run.bodies.where((b) => b.meltsToWater && b.solid).length == 2,
   );
   pair(
     Level.narrowLanding,
-    'Mu',
-    'Cd Pl 1 D',
-    (e) => e.exit == up && e.slots == 1,
+    'GWx Mu',
+    'Cd Pl 1 D Cd',
+    (e) => e.exit == up && e.slots <= 2,
     (e) => e.exit == down && e.heat >= 64,
   );
   room(Level.conservatory, (play) {
@@ -455,9 +455,9 @@ void main() {
   );
   pair(
     Level.wetFuse,
-    'THM THM Cr D Br',
+    'THM THM Cr D 1 THFr',
     'THM THM Bd',
-    (e) => e.heat >= 8,
+    (e) => e.heat >= 21,
     (e) => e.pickups == 0,
   );
   pair(
@@ -752,6 +752,37 @@ void main() {
     (e) => e.transferredToResin,
   );
   for (final route in sparkRoutes.entries) {
+    if (route.key == Level.roundAgain || route.key == Level.falseTwin) {
+      final turn = route.key == Level.roundAgain;
+      room(route.key, (play) {
+        final fast = play(turn ? route.value : 'Pl 3').run.score(null)!.record;
+        final alternate = play(turn ? 'Pl Pr Qx PHx Pl PHz' : route.value).run
+            .score(null)!
+            .record;
+        expect([fast.ingenuity, fast.discovery], [true, false]);
+        expect([alternate.ingenuity, alternate.discovery], [false, true]);
+      });
+      continue;
+    }
+    if (route.key == Level.eyeOfTheStorm) {
+      room(route.key, (play) {
+        final lower = play(route.value).run.score(null)!.record;
+        final upper = play('Pr 1 Pl Qx').run.score(null)!.record;
+        expect([lower.ingenuity, lower.discovery], [true, false]);
+        expect([upper.ingenuity, upper.discovery], [false, true]);
+      });
+      continue;
+    }
+    if (route.key == Level.drawIn) {
+      pair(
+        route.key,
+        route.value,
+        'Wx 2 Lr Qx',
+        (e) => e.run.glyphCount <= 3,
+        (e) => e.run.taken > 0,
+      );
+      continue;
+    }
     room(route.key, (play) {
       play(route.value);
     });
@@ -779,6 +810,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 319);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 340);
   });
 }

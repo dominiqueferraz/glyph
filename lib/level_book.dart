@@ -24,14 +24,34 @@ class LevelBook extends StatelessWidget {
   final Map<Level, Attempt> attempts;
   final Future<void> Function(Level) onOpen;
 
-  static String group(Level level) {
+  static final _groups = <Level, String>{
+    for (final form in PipForm.values)
+      ..._pages(Level.campaign.where((level) => level.form == form).toList()),
+  };
+
+  static Map<Level, String> _pages(List<Level> rooms) {
+    final groups = <Level, String>{};
+    for (var i = 0; i < rooms.length; i += 10) {
+      final page = rooms.skip(i).take(10);
+      final title =
+          '${page.first.form.title} · ${page.first.numberLabel}–${page.last.numberLabel}';
+      for (final level in page) {
+        groups[level] = title;
+      }
+    }
+    return groups;
+  }
+
+  static String group(Level level) => _groups[level]!;
+
+  static String location(Level level) {
     if (level.index < Level.frozenSill.index) return 'Tutorials';
     if (level.index < Level.corkLift.index) return 'The Thaw';
     if (level.index < Level.plug.index) return 'The Deepworks';
     if (level.index < Level.firstDraw.index) return 'The Wickworks';
+    if (level.gusts.isNotEmpty) return 'The Thunder Reeds';
     if (level.spark) return 'The Copper Orchard';
-    if (level.index >= Level.buoyancy.index) return level.coast!.title;
-    return level.frost ? 'The Frozen Coast' : 'The Kilns';
+    return level.coast?.title ?? 'The Kilns';
   }
 
   Widget _summary(_Group group, {VoidCallback? onTap}) {
@@ -192,9 +212,10 @@ class _LevelsPageState extends State<_LevelsPage> {
     final resume =
         attempt != null && attempt.step > 0 && attempt.outcome == null;
     final record = book.record?.call(level);
+    final location = LevelBook.location(level);
     final label = resume
         ? 'Resume ${level.title}'
-        : 'Level ${index + 1}, ${level.title}';
+        : 'Level ${level.number}, ${level.title}, $location';
     void choose() => open(index);
     return Semantics(
       key: index == initialIndex ? target : null,
@@ -208,14 +229,14 @@ class _LevelsPageState extends State<_LevelsPage> {
       child: ListTile(
         onTap: choose,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-        minTileHeight: resume ? null : 52,
         minLeadingWidth: 24,
         horizontalTitleGap: 10,
-        leading: Text(levelNumber(index), style: GameText.levelNumber),
+        leading: Text(level.numberLabel, style: GameText.levelNumber),
         title: Text(level.title, style: GameText.roomName),
-        subtitle: resume
-            ? Text('Resume', style: GameText.detail.copyWith(color: silver))
-            : null,
+        subtitle: Text(
+          resume ? 'Resume · $location' : location,
+          style: GameText.detail.copyWith(color: silver),
+        ),
         trailing: CompletionMark(level, record),
       ),
     );
@@ -241,23 +262,6 @@ class _LevelsPageState extends State<_LevelsPage> {
                   endIndent: 16,
                   color: Color(0x26fdf1df),
                 ),
-              if (book.levels[index].coast case final setting?)
-                if (setting.title != widget.group.key &&
-                    (position == 0 ||
-                        book.levels[indices[position - 1]].coast != setting))
-                  Semantics(
-                    header: true,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          setting.title,
-                          style: GameText.detail.copyWith(color: frostBlue),
-                        ),
-                      ),
-                    ),
-                  ),
               room(index),
             ],
           ],

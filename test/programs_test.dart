@@ -49,10 +49,12 @@ void main() {
             Level.kindling => give?.target == Property.flammable,
             Level.thinGlass => give?.target == Property.meltable,
             Level.firstLight =>
-              move?.source == Property.hot &&
+              (move?.source == Property.hot ||
+                      move?.source == Property.liquid) &&
                   move?.target == Property.flammable,
             Level.siphon =>
-              move?.source == Property.hot &&
+              (move?.source == Property.hot ||
+                      move?.source == Property.liquid) &&
                   move?.target == Property.liquid &&
                   give?.target == Property.meltable,
             _ => throw StateError(level.name),
@@ -82,8 +84,8 @@ void main() {
         (escapes, extinguished),
         switch (level) {
           Level.kindling || Level.thinGlass => (2, 0),
-          Level.firstLight => (2, 2),
-          Level.siphon => (8, 8),
+          Level.firstLight => (4, 2),
+          Level.siphon => (16, 8),
           _ => throw StateError(level.name),
         },
       );

@@ -329,6 +329,46 @@ void main() {
     );
   });
 
+  test('102 Take checks reach and cannot retrieve a launched pulse', () {
+    final run = Attempt(Level.shortBranch, marks('Wu 1 Wx'));
+    final circuit = run.circuit!;
+    expect(run.hasProperty(circuit.capacitor, Property.charged), isTrue);
+    advance(run, 2);
+    expect(circuit.pulse, isNotEmpty);
+    expect(run.hasProperty(circuit.capacitor, Property.charged), isFalse);
+    expect(circuit.charge, 1);
+    expect(run.taken, 0);
+
+    final held = Attempt(Level.shortBranch, marks('Wd Wx 1'));
+    advance(held, 1);
+    expect(held.circuit!.pulse, isEmpty);
+    expect(held.circuit!.charge, held.capacity);
+    expect(held.taken, quanta);
+    expect(inspectItem(held, Spell.nearby).metrics['Charge taken'], '1');
+  });
+
+  test('106 Take holds the second charge until the jumper changes route', () {
+    final strip = marks('Wx 2 Lr Qx');
+    final run = Attempt(Level.drawIn, strip);
+    final circuit = run.circuit!;
+    advance(run, 1);
+    expect(circuit.charge, 2);
+    expect(circuit.stored, isFalse);
+    advance(run, 2);
+    expect(circuit.pulse.last, (4, 4));
+    advance(run, 4);
+    expect(circuit.spent, 1);
+    expect(circuit.charge, 1);
+    expect(circuit.pulse, isEmpty);
+    advance(run, 2);
+    expect(circuit.pulse.last, (2, 2));
+    expect(replay(Level.drawIn, strip).outcome, Outcome.escaped);
+
+    final early = replay(Level.drawIn, strip.sublist(1));
+    expect(early.circuit!.lost, 1);
+    expect(early.outcome, Outcome.stalled);
+  });
+
   test('106 pull into the space Nib vacates before the next release', () {
     const level = Level.drawIn;
     final run = Attempt(level, marks(sparkRoutes[level]!));

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/main.dart';
@@ -14,6 +15,46 @@ import 'deepworks_test.dart' show advance, marks;
 import 'widget_test.dart' show game, screen;
 
 void main() {
+  testWidgets('new signs appear on an empty strip and leave the editor free', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    for (final (level, sign) in [
+      (Level.spillway, PhysicalAction.drop),
+      (Level.rainRoom, PhysicalAction.drop),
+      (Level.cistern, Property.liquid),
+      (Level.leak, Property.wetFlammable),
+      (Level.wetFuse, Property.wetFlammable),
+      (Level.foothold, Property.heavy),
+      (Level.crossCurrent, Property.looseWet),
+      (Level.falseTwin, Property.looseElectrical),
+      (Level.roundAgain, HeatAction.give),
+      (Level.drawIn, HeatAction.take),
+    ]) {
+      final run = Attempt(level);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: ValueKey(level),
+            initial: run,
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final bubble = find.byType(TutorialBubble);
+      final mark = tester.widget<Mark>(
+        find.descendant(of: bubble, matching: find.byType(Mark)),
+      );
+      expect(mark.parts?.action ?? mark.slot, sign, reason: level.title);
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
+      await tester.pumpAndSettle();
+      expect(bubble, findsNothing);
+      expect(run.marks.every((mark) => mark.isEmpty), isTrue);
+    }
+  });
+
   const lessons = {
     Level.corkLift: 'Pr',
     Level.interval: 'Pl 2',
@@ -76,14 +117,15 @@ void main() {
     final settings = GameSettings(lastLevel: Level.corkLift.name);
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('The Deepworks'));
-    await tester.tap(find.text('The Deepworks'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.corkLift)));
+    await tester.tap(find.text(LevelBook.group(Level.corkLift)));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(Level.corkLift.title));
     await tester.tap(find.text(Level.corkLift.title));
     await tester.pumpAndSettle();
     expect(game(tester).level, Level.corkLift);
-    expect(find.byType(TutorialBubble), findsNothing);
+    expect(find.byType(TutorialBubble), findsOneWidget);
+    expect(find.text('Push + arrow'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     await tester.pumpAndSettle();
     expect(find.text('Try Push · Right'), findsOneWidget);

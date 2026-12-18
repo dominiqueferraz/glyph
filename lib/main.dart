@@ -133,7 +133,7 @@ class _HomeState extends State<_Home> {
     child: LevelBook(
       // A fresh set of attempts also returns Home to the top.
       key: ObjectKey(attempts),
-      levels: Level.values,
+      levels: Level.campaign,
       initialLevel: Level.values.asNameMap()[settings.lastLevel],
       attempts: attempts,
       record: settings.record,

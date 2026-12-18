@@ -57,6 +57,30 @@ class _CircuitPainter extends CustomPainter {
         );
       }
     }
+    for (final entry in circuit.parts.entries) {
+      if (entry.value != SparkMaterial.sled) continue;
+      final b = entry.key;
+      final p = view.position(b.left + .5, b.top + .5);
+      box(p, .98, .98, basalt);
+      box(p, .89, .86, const Color(0xffcbadda));
+      box(p, .78, .71, const Color(0xff695377));
+      for (final x in [-1, 0, 1]) {
+        line(
+          p.translate(d * (x * .18 - .09), .15 * d),
+          p.translate(d * (x * .18 + .09), -.15 * d),
+          const Color(0xffebd4f3),
+          .072,
+        );
+      }
+      for (final side in [-1, 1]) {
+        line(
+          p.translate(-d * .3, side * d * .43),
+          p.translate(d * .3, side * d * .43),
+          silver,
+          .075,
+        );
+      }
+    }
     for (final entry in circuit.coils.entries) {
       final coil = at(entry.key);
       final gate = entry.value;
@@ -159,6 +183,15 @@ class _CircuitPainter extends CustomPainter {
         dot(p, route.contains(node) ? sparkGold : paper, .05);
       }
     }
+    for (final reed in circuit.reeds) {
+      _paintReed(
+        canvas,
+        at(reed.rest),
+        d,
+        reed,
+        route.contains(reed.rest) || route.contains(reed.bent),
+      );
+    }
     for (final node in contacts.moving.keys) {
       _paintJumper(
         canvas,
@@ -205,6 +238,101 @@ class _CircuitPainter extends CustomPainter {
       dot(p, live, .165);
       dot(p, Colors.white, .095);
     }
+  }
+
+  void _paintReed(
+    Canvas canvas,
+    Offset base,
+    double d,
+    Reed reed,
+    bool onRoute,
+  ) {
+    canvas.save();
+    canvas.translate(base.dx, base.dy);
+    canvas.scale((reed.bent.$1 - reed.rest.$1) * d / 100, d / 100);
+    final paint = Paint()..strokeCap = StrokeCap.round;
+    void rect(
+      double x,
+      double y,
+      double w,
+      double h,
+      Color color, [
+      double radius = 5,
+    ]) => canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(x, y), width: w, height: h),
+        Radius.circular(radius),
+      ),
+      paint..color = color,
+    );
+    void line(double x, double y, double u, double v, Color color, double w) =>
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(u, v),
+          paint
+            ..color = color
+            ..strokeWidth = w,
+        );
+    const jade = Color(0xff23555a),
+        mint = Color(0xffa3efd2),
+        dark = Color(0xff10282f);
+    final step = circuit.run.step;
+    final bend = reed.gust.bend(step);
+    final blowing = reed.gust.blowing(circuit.windPhase);
+    final t = step / HeatEngine.beat;
+    for (final x in [0.0, 100.0]) {
+      rect(x, 0, 99, 99, dark, 10);
+      rect(x, 0, 92, 92, jade, 8);
+      rect(x, 0, 85, 83, dark, 7);
+      for (final side in [-1, 1]) {
+        rect(x, side * 44, 36, 11, edge);
+        rect(x, side * 44, 30, 7, copper);
+      }
+    }
+    // Bellows, hood and drifting seeds share the reed's clock.
+    rect(-38, 0, 17, 63, reed.gust.sheltered ? silver : jade);
+    for (final y in [-17.0, 0.0, 17.0]) {
+      rect(-38, y, 11, 8, blowing ? mint : dark);
+    }
+    if (reed.gust.sheltered) {
+      rect(-24, 0, 9, 80, const Color(0xffd8bada));
+      for (final y in [-35.0, 35.0]) {
+        rect(-17, y, 20, 10, silver);
+      }
+    } else {
+      for (var i = 0; i < 3; i++) {
+        final p = (t * .62 + i * .37) % 1;
+        final x = blowing ? -25 + 157 * p : 48.0;
+        final y = (i - 1) * 17.0 + math.sin(p * math.pi * 2) * 3;
+        line(x, y, x + (blowing ? 15 : 6), y, blowing ? mint : jade, 4);
+        if (blowing) rect(x + 16, y, 7, 5, paper);
+      }
+    }
+    final x = 100 * bend;
+    final stem = Path()
+      ..moveTo(0, 36)
+      ..cubicTo(2, 9, x * .68, 19, x, -14);
+    for (final (width, color) in [(13.0, dark), (8.0, mint)]) {
+      canvas.drawPath(
+        stem,
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..color = color,
+      );
+    }
+    paint.style = PaintingStyle.fill;
+    line(x * .52, 23, x * .52 + 19, 8, mint, 6);
+    rect(0, 36, 24, 9, jade);
+    rect(x, 0, 27, 82, edge);
+    rect(x, 0, 18, 80, copper);
+    rect(x, 0, 6, 75, onRoute ? sparkGold : paper);
+    for (final side in [-1, 1]) {
+      rect(x, side * 34, 34, 10, onRoute ? sparkGold : const Color(0xffffb77c));
+    }
+    rect(x, 0, 29, 23, edge);
+    rect(x, 0, 20, 14, onRoute ? live : copper);
+    canvas.restore();
   }
 
   void _paintJumper(

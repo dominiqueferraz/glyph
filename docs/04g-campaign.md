@@ -2,7 +2,9 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign proposal · 110 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–110 are playable, including the first ten Spark circuits. Rooms 111–250 remain proposals.
+**Campaign proposal · 120 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–120 are playable, including the first twenty Spark circuits. Rooms 121–250 remain proposals.
+
+See the [property register](03d-register.md), [room-by-room teaching plan](04l-property-plan.md) and [review of all playable rooms](04m-progression.md). The [Draw In replay](04j-spark-trials.md) shows how Take delays a pulse.
 
 ## One player, five questions
 
@@ -61,7 +63,7 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 | Rooms | Place | Central challenge |
 |---|---|---|
 | 101–110 | The Copper Orchard | Complete a broken branch with a loose contact. Then break the easy branch so the next pulse reaches the far coil. |
-| 111–120 | The Thunder Reeds | Bending reeds touch briefly in a visible gust. Store a pulse for the next contact or spend it now to hold a nearer opening. |
+| 111–120 | [The Thunder Reeds](04k-thunder-reeds.md) | Watch a passing gust bend a reed. Choose which branch to connect and keep it intact until the pulse clears the reed. |
 | 121–130 | The Glass Desert | Insulating crust cuts through buried copper. Shift a conductor onto a narrow exposed seam without joining the neighbouring drain. |
 | 131–140 | The Electric Reef | Wet paths conduct across a reef. Drain one sponge to isolate a branch while leaving enough water to carry charge to the other side. |
 | 141–150 | The Drowned Exchange | **Reef × Saltworks.** A falling waterline splits one circuit into two. In 150 charge the far store before the split and use the near store afterwards. |
@@ -73,7 +75,7 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 - **Spark Nib.** A gold lightning crest distinguishes Spark in the chamber and on the result screen. A gold bolt marks the charge count. Two small sparks disappear when Nib gives away the spare charge.
 - **Walls.** One weathered steel sheet surrounds the passages. Steel is Heavy and conducts on all four edges. Striped mica is Heavy and insulates. Hold a steel cell for its properties and connected cell count. With the inspector enabled, select it to highlight the whole connected group. See the [wall experiments](04j-spark-trials.md).
 - **Contact.** Fixed copper runs along the walls. A jumper connects the panels above and below its centre through its exposed pads. Its sides are insulated. Only shared edges conduct. The gold line shows the shortest complete path to a coil. Equal paths prefer up, right, down, then left.
-- **Charge.** A capacitor starts full and holds one pulse. Give targets Chargeable. The wave alone names the action. Add a reach, such as the Nearby ring, to refill an empty capacitor in range. When no pulse is travelling, the capacitor releases its charge as soon as it has a complete path. It can hold a second charge while the first travels.
+- **Charge.** A capacitor starts full and holds one pulse. Give targets Chargeable. Take targets Charged. Nib starts with space for one withdrawal. The wave gives charge and the V takes it. Add a reach, such as the Nearby ring, to refill an empty capacitor in range. When no pulse is travelling, the capacitor releases its charge as soon as it has a complete path. It can hold a second charge while the first travels.
 - **Timing.** Every 0.2 seconds the pulse attempts the next edge of its original path. Losing either end of that edge consumes the pulse. Disconnecting behind it is safe. Arrival lifts the shutter on the same row for the rest of that attempt. An open coil still draws charge. The strip acts after the crossing and before the next launch.
 
 | Room | What to compare | One escape |

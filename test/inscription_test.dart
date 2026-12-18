@@ -35,14 +35,19 @@ void main() {
             for (final target in <Property?>[
               null,
               if (action == PhysicalAction.push ||
-                  action == PhysicalAction.pull)
+                  action == PhysicalAction.pull) ...[
                 Property.heavy,
+                if (form == PipForm.spark)
+                  Property.looseElectrical
+                else
+                  Property.looseWet,
+              ],
             ]) {
               check(
                 (action: action, reach: reach, source: null, target: target),
                 [
                   action.stroke,
-                  if (target != null) GlyphStroke.heavy,
+                  if (target != null) target.stroke,
                   if (reach != null) reach.stroke,
                 ],
               );
@@ -60,6 +65,15 @@ void main() {
               ),
               [GlyphStroke.give, reach.stroke],
             );
+            check(
+              (
+                action: HeatAction.take,
+                source: null,
+                target: Property.charged,
+                reach: reach,
+              ),
+              [GlyphStroke.take, reach.stroke],
+            );
             for (final action in [HeatAction.take, HeatAction.transfer]) {
               expect(
                 parseGlyph([
@@ -74,6 +88,20 @@ void main() {
             continue;
           }
           for (final action in [HeatAction.give, HeatAction.take]) {
+            for (final pair in [
+              [GlyphStroke.liquid, GlyphStroke.flammable],
+              [GlyphStroke.flammable, GlyphStroke.liquid],
+            ]) {
+              check(
+                (
+                  action: action,
+                  source: null,
+                  target: Property.wetFlammable,
+                  reach: reach,
+                ),
+                [pair.first, action.stroke, reach.stroke, pair.last],
+              );
+            }
             for (final target in Property.heatTargets) {
               check(
                 (action: action, source: null, target: target, reach: reach),
@@ -97,6 +125,25 @@ void main() {
       },
     );
   }
+  test('the bolt qualifies only Spark impulses and excludes Heavy', () {
+    for (final form in PipForm.values) {
+      for (final action in <GlyphAction>[
+        ...PhysicalAction.values,
+        ...HeatAction.values,
+      ]) {
+        final signs = [GlyphStroke.bolt, action.stroke, GlyphStroke.ahead];
+        final valid =
+            form == PipForm.spark &&
+            (action == PhysicalAction.push || action == PhysicalAction.pull);
+        expect(
+          parseGlyph(signs, form: form)?.target,
+          valid ? Property.looseElectrical : null,
+        );
+        expect(parseGlyph([...signs, GlyphStroke.heavy], form: form), isNull);
+      }
+    }
+  });
+
   const heat = GlyphStroke.give;
   const peaks = GlyphStroke.flammable;
   const ring = GlyphStroke.nearby;
@@ -127,6 +174,77 @@ void main() {
       expect(rule.target, Property.meltable);
     },
   );
+
+  test('wet fuel requires contact even if another stroke bridges the gap', () {
+    final drop = InkStroke(trace(GlyphStroke.liquid));
+    final reach = InkStroke(trace(ring));
+    for (final gap in [18.0, 24.0]) {
+      final fuel = InkStroke([
+        for (final point in trace(peaks)) point + Offset(0, 68 + gap),
+      ]);
+      for (final action in [GlyphStroke.give, GlyphStroke.take]) {
+        final wave = InkStroke([
+          for (final point in trace(action)) point + const Offset(0, 140),
+        ]);
+        for (final lines in [
+          [drop, wave, reach, fuel],
+          [fuel, reach, wave, drop],
+        ]) {
+          final rule = Inscription.fromStrokes(lines).compile();
+          if (gap == 18) {
+            final (a, b) = lines.joinSegment!;
+            expect((a - b).distance, closeTo(gap, 1));
+            expect(lines.joinPoint, (a + b) / 2);
+            expect(rule?.target, Property.wetFlammable);
+            expect(lines.nextStep, DrawingStep.complete);
+            expect(
+              [drop, fuel].missingAction(HeatAction.transfer),
+              HeatAction.give,
+            );
+          } else {
+            expect(lines.joinPoint, isNull);
+            expect(rule, isNull);
+            expect(lines.nextStep, DrawingStep.join);
+            expect(lines.correction(HeatAction.give), contains('Touch'));
+          }
+        }
+      }
+    }
+  });
+
+  test('enclosing a sign does not count as touching its ink', () {
+    final lines = [
+      InkStroke(trace(GlyphStroke.liquid)),
+      InkStroke([
+        for (final point in trace(peaks)) point * .3 + const Offset(90, 100),
+      ]),
+    ];
+    expect(lines.materialSigns, hasLength(2));
+    expect(lines.joinSegment, isNull);
+    expect(lines.transferSigns, isNull);
+  });
+
+  test('crossing between distant samples prevents Transfer', () {
+    InkStroke diamond(double x) => InkStroke([
+      Offset(x, 50),
+      Offset(x + 80, 130),
+      Offset(x, 210),
+      Offset(x - 80, 130),
+      Offset(x, 50),
+    ]);
+    final lines = [
+      diamond(90),
+      InkStroke(trace(GlyphStroke.transfer)),
+      diamond(190),
+    ];
+    expect(lines.joinPoint, const Offset(140, 100));
+    expect(lines.transferSigns, isNull);
+    expect(lines.nextStep, DrawingStep.overlap);
+    expect(
+      Inscription.fromStrokes([...lines, InkStroke(trace(ring))]).compile(),
+      isNull,
+    );
+  });
 
   test('all targets and reaches compose independently of stroke order', () {
     for (final action in [HeatAction.give, HeatAction.take]) {
@@ -255,7 +373,7 @@ void main() {
         GlyphStroke.take,
         GlyphStroke.transfer,
         peaks,
-        GlyphStroke.liquid,
+        GlyphStroke.hot,
         GlyphStroke.ahead,
       ])
         [heat, peaks, ring, extra],

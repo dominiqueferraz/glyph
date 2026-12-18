@@ -38,7 +38,11 @@ enum Property {
   retainsLiquid,
   supportsDeposits,
   chargeable,
-  electrical;
+  charged,
+  electrical,
+  wetFlammable,
+  looseWet,
+  looseElectrical;
 
   static const heatTargets = [flammable, liquid, meltable, hot];
 }
@@ -102,6 +106,8 @@ class Body extends ThermalCell with Solution {
     this.solubility = 0,
     double binder = 1,
     this.chemicalHeat = 0,
+    this.combustible = false,
+    this.conductingCarbon = false,
     this.batches = 0,
     this.residue = 0,
     this.flameShare = 0,
@@ -270,6 +276,8 @@ class Body extends ThermalCell with Solution {
   int heatLimit, warmup;
   final int batches;
   double mass;
+  // Pitch can accept heat as fuel but liquefies before it can ignite.
+  final bool combustible, conductingCarbon;
   final double chemicalHeat, residue;
   // Water retained in the material itself, separate from a surface film.
   double boundWater;
@@ -319,6 +327,14 @@ class Body extends ThermalCell with Solution {
 
   @override
   int get heat => received - vaporised - bedHeat;
+  // Count the ice still present, independent of previous freeze/thaw cycles.
+  @override
+  int get thermalEnergy => switch (property) {
+    Property.liquid => heat - _iceHeat,
+    Property.meltable when meltsToWater => heat - heatLimit,
+    _ => heat,
+  };
+
   @override
   int get headroom =>
       heatLimit +
@@ -439,9 +455,12 @@ enum HeatAction implements GlyphAction { give, take, transfer }
 /// selects a recipient and the reach limits where Nib can send it.
 /// Only Give and Take involve Nib. Transfer always moves heat between cells.
 enum PipForm {
-  flame,
-  frost,
-  spark;
+  flame('Flame'),
+  frost('Frost'),
+  spark('Spark');
+
+  const PipForm(this.title);
+  final String title;
 
   String get resource => switch (this) {
     flame => 'Heat',
@@ -451,12 +470,13 @@ enum PipForm {
 
   List<HeatAction> get actions => switch (this) {
     flame || frost => HeatAction.values,
-    spark => const [HeatAction.give],
+    spark => const [HeatAction.give, HeatAction.take],
   };
 
-  Property? get implicitGiveTarget => switch (this) {
-    flame || frost => null,
-    spark => Property.chargeable,
+  Property? implicitTarget(GlyphAction? action) => switch ((this, action)) {
+    (spark, HeatAction.give) => Property.chargeable,
+    (spark, HeatAction.take) => Property.charged,
+    _ => null,
   };
 }
 
@@ -496,7 +516,10 @@ class Rule {
        ),
        assert(
          target == Property.flammable ||
+             target == Property.wetFlammable &&
+                 (action == HeatAction.give || action == HeatAction.take) ||
              target == Property.chargeable && action == HeatAction.give ||
+             target == Property.charged && action == HeatAction.take ||
              target == Property.liquid ||
              target == Property.meltable ||
              target == Property.hot ||
@@ -922,7 +945,7 @@ class HeatEngine {
     var distance = double.infinity;
     var overlap = true;
     for (final cell in _sourcesInReach(rule)) {
-      if (!cell.inPlace || cell.heat <= 0 || !hasProperty(cell, rule.source!)) {
+      if (!hasProperty(cell, rule.source!) || transferableHeat(cell) <= 0) {
         continue;
       }
       if (targets.length == 1 && targets.first == cell) continue;
@@ -1019,7 +1042,7 @@ class HeatEngine {
         }
         _act(rule, action);
       } else if (form == PipForm.spark) {
-        if (rule.action == HeatAction.give) circuit!.give(rule);
+        circuit!.exchange(rule);
       } else {
         _castHeat(rule);
         continue;
@@ -1048,7 +1071,7 @@ class HeatEngine {
     final budget = switch (rule.action) {
       HeatAction.give => reserveUnits,
       HeatAction.take => capacity * quanta - reserveUnits,
-      HeatAction.transfer => source?.heat ?? 0,
+      HeatAction.transfer => transferableHeat(source!, source: rule.source),
       PhysicalAction() => throw StateError('Expected a heat transfer'),
     };
     final pulse = math.min(maxPulse, budget);
@@ -1149,8 +1172,11 @@ class HeatEngine {
     if (!boundary) return null;
     if (circuit?.depleted ?? false) return Outcome.stalled;
     if (bodies.any((b) => b.evaporating)) _progress.clear();
+    final windPhase = circuit?.reeds.isNotEmpty == true
+        ? circuit!.windPhase
+        : 0;
     final failure = _progress.observe(
-      phase: (_cursor, beatsLeft),
+      phase: (_cursor, beatsLeft, windPhase),
       changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),

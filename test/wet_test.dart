@@ -106,7 +106,7 @@ void main() {
       inspectItem(other, wick).details!()['Water']!['Through fibres per beat'],
       '1/32 cell',
     );
-    expect(other.hasProperty(wick, Property.flammable), isFalse);
+    expect(other.hasProperty(wick, Property.flammable), isTrue);
   });
 
   test('retained water adds Wet without replacing the material property', () {

@@ -26,14 +26,22 @@ extension Reading on Composition {
       }
       if (op == PhysicalAction.pickUp
           ? target != null
-          : target != null && target != Property.heavy) {
+          : target != null &&
+                target != Property.heavy &&
+                target != Property.looseWet &&
+                target != Property.looseElectrical) {
         return null;
       }
       return reach == Spell.empty ? null : reach;
     }
-    if (action == HeatAction.give &&
-        target == Property.chargeable &&
+    if (target != null &&
+        target == PipForm.spark.implicitTarget(action) &&
         source == null) {
+      return reach;
+    }
+    if (target == Property.wetFlammable &&
+        source == null &&
+        (action == HeatAction.give || action == HeatAction.take)) {
       return reach;
     }
     if (action == null || !Property.heatTargets.contains(target)) return null;
@@ -80,6 +88,8 @@ extension ReachStroke on Spell {
 extension GlyphProperty on Property {
   GlyphStroke get stroke => switch (this) {
     Property.heavy => GlyphStroke.heavy,
+    Property.looseWet => GlyphStroke.liquid,
+    Property.looseElectrical => GlyphStroke.bolt,
     Property.flammable => GlyphStroke.flammable,
     Property.liquid => GlyphStroke.liquid,
     Property.meltable => GlyphStroke.meltable,
@@ -102,6 +112,9 @@ Composition? parseGlyph(
     switch (symbol) {
       case null:
         return null;
+      case GlyphStroke.bolt:
+        if (form != PipForm.spark || target != null) return null;
+        target = Property.looseElectrical;
       case GlyphStroke.heavy:
         if (target != null) return null;
         target = Property.heavy;
@@ -146,11 +159,23 @@ Composition? parseGlyph(
     }
   }
   if (action == null) return null;
-  // An empty capacitor is the only recipient of Give in a circuit.
   if (action is HeatAction && !form.actions.contains(action)) return null;
-  if (action == HeatAction.give && form.implicitGiveTarget != null) {
+  if (form.implicitTarget(action) case final property?) {
     if (target != null) return null;
-    target = form.implicitGiveTarget;
+    target = property;
+  }
+  if (form != PipForm.spark &&
+      (action == PhysicalAction.push || action == PhysicalAction.pull) &&
+      target == Property.liquid) {
+    target = Property.looseWet;
+  }
+  // A drop qualifies the peaks only for a direct exchange. Transfer
+  // always keeps its ordered pair of distinct endpoints.
+  if ((action == HeatAction.give || action == HeatAction.take) &&
+      ((source == Property.liquid && target == Property.flammable) ||
+          (source == Property.flammable && target == Property.liquid))) {
+    source = null;
+    target = Property.wetFlammable;
   }
   final Composition result = (
     action: action,
@@ -168,10 +193,71 @@ class InkStroke {
     final frozen = List<Offset>.unmodifiable(points);
     return InkStroke._(frozen, recognizeStroke(frozen));
   }
-  const InkStroke._(this.points, this.symbol);
+  InkStroke._(this.points, this.symbol);
 
   final List<Offset> points;
   final GlyphStroke? symbol;
+
+  // Strokes are immutable. Reuse the result across repaints and edits to
+  // other signs without retaining erased strokes.
+  late final _contacts = Expando<({(Offset, Offset)? segment})>();
+  (Offset, Offset)? _contact(InkStroke other) => (_contacts[other] ??= (
+    segment: _closestContact(points, other.points),
+  )).segment;
+}
+
+// Twenty units on the 300-unit pad leaves room for a fingertip near miss.
+const _joinTolerance = 20.0;
+
+(Offset, Offset)? _closestContact(List<Offset> a, List<Offset> b) {
+  var best = _joinTolerance * _joinTolerance;
+  (Offset, Offset)? contact;
+
+  double cross(Offset u, Offset v) => u.dx * v.dy - u.dy * v.dx;
+
+  // For non-intersecting segments a shortest connector always includes
+  // an endpoint. Clamping also handles parallel and collinear strokes.
+  void project(Offset point, Offset start, Offset delta, bool fromA) {
+    final diff = point - start;
+    final dot = diff.dx * delta.dx + diff.dy * delta.dy;
+    final t = delta.distanceSquared == 0
+        ? 0.0
+        : (dot / delta.distanceSquared).clamp(0.0, 1.0);
+    final nearest = start + delta * t;
+    final distance = (point - nearest).distanceSquared;
+    if (distance <= best) {
+      best = distance;
+      contact = fromA ? (point, nearest) : (nearest, point);
+    }
+  }
+
+  for (var i = 1; i < a.length; i++) {
+    final p = a[i - 1], u = a[i] - p;
+    final box = Rect.fromPoints(p, a[i]).inflate(_joinTolerance);
+    for (var j = 1; j < b.length; j++) {
+      final q = b[j - 1], v = b[j] - q;
+      final other = Rect.fromPoints(q, b[j]);
+      if (other.left > box.right ||
+          other.right < box.left ||
+          other.top > box.bottom ||
+          other.bottom < box.top) {
+        continue;
+      }
+      final det = cross(u, v);
+      if (det != 0) {
+        final t = cross(q - p, v) / det, s = cross(q - p, u) / det;
+        if (t >= 0 && t <= 1 && s >= 0 && s <= 1) {
+          final point = p + u * t;
+          return (point, point);
+        }
+      }
+      project(p, q, v, true);
+      project(a[i], q, v, true);
+      project(q, p, u, false);
+      project(b[j], p, u, false);
+    }
+  }
+  return contact;
 }
 
 typedef InkLines = List<InkStroke>;
@@ -180,10 +266,28 @@ extension TransferPlacement on InkLines {
   Iterable<InkStroke> get materialSigns =>
       where((line) => Property.heatTargets.any((p) => p.stroke == line.symbol));
 
+  bool get wetFuelSigns {
+    final signs = materialSigns.map((line) => line.symbol).toList();
+    return signs.length == 2 &&
+        signs.contains(GlyphStroke.liquid) &&
+        signs.contains(GlyphStroke.flammable);
+  }
+
+  (Offset, Offset)? get joinSegment {
+    final materials = materialSigns.toList();
+    if (materials.length != 2) return null;
+    return materials.first._contact(materials.last);
+  }
+
+  Offset? get joinPoint {
+    final segment = joinSegment;
+    return segment == null ? null : (segment.$1 + segment.$2) / 2;
+  }
+
   // The editor can read the direction before the reach is drawn.
   InkLines? get transferSigns {
     final materials = materialSigns.toList();
-    if (materials.length != 2) return null;
+    if (materials.length != 2 || joinSegment != null) return null;
     Rect bounds(InkStroke line) =>
         (Path()..addPolygon(line.points, false)).getBounds();
     final a = bounds(materials.first), b = bounds(materials.last);
@@ -213,10 +317,11 @@ class Inscription {
     // Preserve original ink order for undo and rendering. Only Transfer
     // assigns roles by position, independent of which stroke came first.
     if (!ink.any((line) => line.symbol == GlyphStroke.transfer)) {
-      return Inscription._(
-        parseGlyph(ink.map((line) => line.symbol), form: form),
-        ink,
-      );
+      final parts = parseGlyph(ink.map((line) => line.symbol), form: form);
+      if (parts?.target == Property.wetFlammable && ink.joinSegment == null) {
+        return Inscription._(null, ink);
+      }
+      return Inscription._(parts, ink);
     }
     final materials = ink.transferSigns;
     if (materials == null) return Inscription._(null, ink);

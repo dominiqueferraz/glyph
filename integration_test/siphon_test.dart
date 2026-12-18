@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/level_book.dart';
 import 'package:glyph/chamber.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/main.dart';
@@ -15,8 +16,8 @@ void main() {
     final settings = GameSettings(lines: false);
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Tutorials'));
-    await tester.tap(find.text('Tutorials'));
+    await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
+    await tester.tap(find.text(LevelBook.group(Level.siphon)));
     await tester.pumpAndSettle();
 
     Chamber chamber() => tester.widget<Chamber>(find.byType(Chamber));
@@ -149,6 +150,8 @@ void main() {
     expect(run().sources.last.supplied / quanta, closeTo(59.87, .01));
     expect(run().panes.every((pane) => pane.full), isTrue);
     await tap(find.text('Levels'));
+    await tap(find.byTooltip('Back'));
+    await tap(find.text(LevelBook.group(Level.firstLight)));
     await tap(find.text(Level.firstLight.title));
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     for (final label in [

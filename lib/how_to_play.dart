@@ -1,0 +1,301 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'cavern.dart';
+import 'glyph.dart';
+import 'material_guide.dart';
+import 'shaft.dart';
+import 'typography.dart';
+
+class HowToPlayButton extends StatelessWidget {
+  const HowToPlayButton({super.key, this.pause});
+
+  final VoidCallback? pause;
+
+  @override
+  Widget build(BuildContext context) =>
+      ActionButton('How to Play', Icons.help_outline_rounded, () {
+        pause?.call();
+        showDialog<void>(context: context, builder: (_) => const _Guide());
+      }, onPaper: pause == null);
+}
+
+class _Guide extends StatelessWidget {
+  const _Guide();
+
+  Widget section(String title, List<Widget> children) => ExpansionTile(
+    title: Text(title, style: GameText.section),
+    iconColor: rust,
+    collapsedIconColor: basalt,
+    tilePadding: EdgeInsets.zero,
+    childrenPadding: const EdgeInsets.only(bottom: 12),
+    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+    children: children,
+  );
+
+  Widget note(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(text, style: GameText.body.copyWith(color: basalt)),
+  );
+
+  Widget entry(Widget sign, String title, String description) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(
+          child: SizedBox.square(dimension: 36, child: Center(child: sign)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: GameText.action.copyWith(color: basalt)),
+              Text(description, style: GameText.body.copyWith(color: basalt)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget action(GlyphAction op, String description) => entry(
+    Mark(
+      Spell.ahead,
+      layer: 0,
+      parts: (action: op, source: null, target: null, reach: null),
+    ),
+    op.label,
+    description,
+  );
+
+  Widget target(Property property, String description) => entry(
+    Mark(Spell.ahead, layer: 1, slot: property),
+    property.label,
+    description,
+  );
+
+  @override
+  Widget build(BuildContext context) => Dialog(
+    backgroundColor: paper,
+    surfaceTintColor: Colors.transparent,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+    clipBehavior: Clip.antiAlias,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 460, maxHeight: 680),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 10, 10, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    namesRoute: true,
+                    child: const Text('How to Play', style: GameText.title),
+                  ),
+                ),
+                ActionButton(
+                  'Close',
+                  Icons.close_rounded,
+                  () => Navigator.pop(context),
+                  onPaper: true,
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, color: Color(0xffdac6ad)),
+          Expanded(
+            child: Scrollbar(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: contents(),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+  List<Widget> contents() {
+    return [
+      entry(
+        const Icon(Icons.touch_app_outlined, color: rust),
+        'Find a path to the light',
+        'Nib moves automatically. Hold a square to inspect its properties and plan how to clear the way.',
+      ),
+      entry(
+        const Mark(Spell.ahead),
+        'Write a glyph',
+        'Tap a slot. Draw each sign separately or pick the parts in Assemble. Tap the check to save.',
+      ),
+      entry(
+        const Icon(Icons.play_arrow_rounded, color: rust),
+        'Release Nib',
+        'Tap Play to start. A glyph glows when it works. Pause to inspect a change or edit your plan.',
+      ),
+      const Divider(color: Color(0xffdac6ad)),
+      section('Controls and timing', [
+        note(
+          'Hold a stroke to erase it. Undo reverses one edit. The eraser clears the draft. Tap the cross to cancel. Saving a change restarts the climb.',
+        ),
+        note(
+          'Nib checks the path as the room changes. Every 200 ms, a beat starts. A glyph skips its turn if it finds no match in reach. Speed changes how fast you watch.',
+        ),
+        note(
+          'Nib reads slots from left to right, top row first. Each glyph sees the effects of earlier ones on that beat. Empty slots are skipped.',
+        ),
+        note(
+          'In Settings, Glyph lines show what each cast touches. Debug mode lets you select objects and advance by one physics step or to the next beat.',
+        ),
+        note(
+          'Return to the room list to pause a climb. Resume keeps the room and its glyphs until you quit the app.',
+        ),
+        note(
+          'In The Undercroft, a four-cell circuit can lead to escape if the room changes on each pass. A trapped loop repeats the same state without progress. Change a glyph to break the cycle. A blocked path means Nib cannot make further progress.',
+        ),
+        note(
+          'Escape earns a star. Tap the stars to review goals. You keep earned stars and personal bests across retries. Reset levels in Settings clears progress.',
+        ),
+      ]),
+      section('Glyphs', [
+        note(
+          'The action says what to do. A target matches a property, so different objects can respond to the same sign. Reach sets where to look.',
+        ),
+        action(
+          HeatAction.give,
+          'Flame sends heat to the target. Frost gives cold to cool or freeze the target. Spark charges an empty capacitor.',
+        ),
+        action(
+          HeatAction.take,
+          'Flame draws heat into Nib. Frost takes cold to warm or thaw the target. Spark takes charge from a full capacitor before launch.',
+        ),
+        action(
+          HeatAction.transfer,
+          'Move heat between two cells, even through walls. Draw the source on the left and the target on the right. Keep their signs apart. Nib’s reserve stays unchanged.',
+        ),
+        target(
+          Property.flammable,
+          'Three peaks select fuel. Heat it until it ignites.',
+        ),
+        target(
+          Property.meltable,
+          'A diamond selects a material that melts as it warms.',
+        ),
+        target(Property.liquid, 'A drop selects liquid.'),
+        target(
+          Property.hot,
+          'A triangle selects any material with thermal energy above 0.',
+        ),
+        note(
+          'In Flame and Frost rooms, Transfer from Liquid can freeze water as the target warms. Freezing a full cell of water at 0 releases 8 heat. Melting the ice takes 8 heat. Heating a full cell of water from 0 takes 4 heat to start boiling and 16 more to evaporate.',
+        ),
+        target(
+          Property.wetFlammable,
+          'Join the drop and peaks for Give or Take. This skips dry fuel. Keep the other signs separate.',
+        ),
+        note(
+          'For Spark, choose just the charge action and reach. Give selects Chargeable and Take selects Charged automatically.',
+        ),
+      ]),
+      section('Reach', [
+        entry(
+          const Mark(Spell.ahead, layer: 2),
+          'Ahead',
+          'Draw an arch above the other signs to aim at the next barrier when it’s one cell away. For Transfer, both ends must be within $transferDistance of Nib.',
+        ),
+        entry(
+          const Mark(Spell.nearby, layer: 2),
+          'Nearby',
+          'Circle the signs to search Nib’s 3 × 3 square. Heat is shared across matches. Physical actions and charge use the nearest match.',
+        ),
+        note(
+          'Draw an arrow in one stroke. Return to the tip between wings. Aim at a neighbouring cell. The arrow stays fixed when Nib turns.',
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final reach in Spell.directions)
+              Semantics(
+                label: reach.reachLabel,
+                child: Mark(reach, layer: 2, size: 32),
+              ),
+          ],
+        ),
+        note(transferArrowHint),
+      ]),
+      section('Flame', [
+        note(
+          'Keep the flame alight. Give spends heat from the meter. Nib recovers 3 heat every 5 seconds up to the room’s starting amount. Reaching zero extinguishes Nib.',
+        ),
+        note(
+          'A pulse moves up to 4 heat. The available supply and the space left in the receiver limit the amount moved.',
+        ),
+        note(
+          'Touching conductors exchange heat before casting. Heat flows from warmer cells to cooler ones.',
+        ),
+        note(
+          'Fuel must dry before it ignites. Water adds mass and takes heat to evaporate. Touching wet fibres can replenish it. Inspect the stored water to see whether drying is keeping up.',
+        ),
+      ]),
+      section('Frost', [
+        note(
+          'Nib starts with 8 cold. Give spends cold and Take restores it. A pause mark shows when storage limits a cast. A full pulse can freeze half a cell after the water cools.',
+        ),
+        note(
+          'Cross a water cell in five beats or less to avoid chilling it. Each extra beat draws out ¼ heat. Ice grows from below and can trap Nib. Watch the ring of crystals.',
+        ),
+        note(
+          'Removing heat from liquid can freeze the source as it warms the target. Thawing ice opens space again. Loose pieces rise or sink with their density.',
+        ),
+        note(
+          'Dissolved salt travels with the water. Saturated brine cannot dissolve more salt. Fresh meltwater dilutes it and restores capacity.',
+        ),
+      ]),
+      section('Spark', [
+        note(
+          'Complete a conducting path from the capacitor to a coil. Only shared edges count. A jumper connects through its top and bottom pads. Hold a cell to trace the circuit and the shortest route.',
+        ),
+        note(
+          'After casting, a charged capacitor launches along the shortest connected route if no pulse is travelling. Each beat crosses one edge. A broken contact loses the pulse. Reaching the coil opens its shutter.',
+        ),
+        note(
+          'An open coil still attracts pulses. Routes of equal length are checked up, right, down, then left. A pulse keeps its original route.',
+        ),
+        note(
+          'Before release, tap a reed to preview its 16-beat gust cycle. Hold it to inspect the schedule. The shoe takes one beat to change contacts.',
+        ),
+      ]),
+      section('Physical actions', [
+        note(
+          'Momentum is mass times velocity. An impulse moves Nib and the target in opposite directions. A lighter piece changes speed more. A fixed wall stays put and Nib takes the recoil.',
+        ),
+        for (final op in PhysicalAction.values)
+          action(
+            op,
+            op == PhysicalAction.drop
+                ? 'Release cargo at Nib’s current velocity. Use this sign alone.'
+                : op.explanation,
+          ),
+        note(
+          'Use Wait alone. Casting resumes at the following slot, or starts over if Wait was last.',
+        ),
+        note('Cargo adds mass, so the same impulse changes Nib’s speed less.'),
+        target(Property.heavy, 'Select heavy pieces and fixed walls.'),
+        target(
+          Property.looseWet,
+          'Add the drop to move wet pieces and skip fixed walls.',
+        ),
+        target(
+          Property.looseElectrical,
+          PhysicalAction.pull.explanationFor(PipForm.spark),
+        ),
+      ]),
+      section('Materials and properties', [const GuideCatalog()]),
+    ];
+  }
+}

@@ -31,11 +31,19 @@ final programs = <Level, List<List<Inscription>>>{
             reach: rule.reach,
           )),
       ],
+      if (level == Level.firstLight) deep.marks('AHx GF'),
     ],
   for (final entry in thaw.routes.entries)
     entry.key: [for (final route in entry.value) route.$3],
   for (final entry in {...deep.routes, ...wick.routes}.entries)
-    entry.key: entry.value.keys.map(deep.marks).toList(),
+    entry.key: [
+      ...entry.value.keys.map(deep.marks),
+      // Keep shorter escapes exposed by the material audit in the score.
+      if (const {Level.spillway, Level.conservatory}.contains(entry.key))
+        deep.marks('B'),
+      if (entry.key == Level.undercroft) deep.marks('Bx'),
+      if (entry.key == Level.shuttle) deep.marks('Cz Pl D Pr'),
+    ],
   for (final entry in {
     ...kilns.routes,
     ...frost.routes,
@@ -46,13 +54,32 @@ final programs = <Level, List<List<Inscription>>>{
     entry.key: [
       deep.marks(entry.value.$1),
       deep.marks(entry.value.$2),
+      if (entry.key == Level.wetFuse) ...[
+        deep.marks('THM THM GWd Bd'),
+        deep.marks('THM THM GWx B'),
+      ],
       if (entry.key == Level.icefall) deep.marks(glacier.lower),
       if (entry.key == Level.afterglow) deep.marks(glacier.circuit),
       if (entry.key == Level.lastCrossing) deep.marks(glacier.fullLoad),
       if (entry.key == Level.motherLiquor) deep.marks(salt.lower),
-      if (entry.key == Level.undertow) deep.marks(tide.upper),
+      if (entry.key == Level.crossCurrent) deep.marks('GLu AM PWx'),
+      if (entry.key == Level.ballast) deep.marks('GLd AM PWr'),
+      if (entry.key == Level.breakwater) deep.marks('Pr GLl AM PHd'),
+      if (entry.key == Level.undertow) ...[
+        deep.marks(tide.upper),
+        deep.marks('PHe GLu Pz AMd'),
+        deep.marks('GLu Pc Pq AMd'),
+      ],
     ],
-  for (final entry in sparkRoutes.entries) entry.key: [deep.marks(entry.value)],
+  for (final entry in sparkRoutes.entries)
+    entry.key: [
+      deep.marks(entry.value),
+      if (entry.key == Level.falseTwin) deep.marks('Pl 3'),
+      if (entry.key == Level.roundAgain) deep.marks('Pl Pr Qx PHx Pl PHz'),
+      if (entry.key == Level.drawIn) deep.marks('Wx 2 Lr Qx'),
+      if (entry.key == Level.inSeries) deep.marks('PHx'),
+      if (entry.key == Level.eyeOfTheStorm) deep.marks('Pr 1 Pl Qx'),
+    ],
 };
 
 void main() {

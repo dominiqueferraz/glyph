@@ -15,6 +15,9 @@ String nameOf(Attempt run, Object item) => switch (item) {
   HeatSource() when run.sources.first.column == run.sources.last.column =>
     item == run.sources.first ? 'Upper lava' : 'Lower lava',
   HeatSource() => item == run.sources.first ? 'Left lava' : 'Right lava',
+  Body(:final column, :final row)
+      when run.circuit?.materialOf(item) == SparkMaterial.sled =>
+    'Mica sled ($column, $row)',
   Body(:final column, :final row) => switch (run.appearance(item)) {
     Appearance.water when run.level == Level.siphon =>
       '${const ['Left', 'Middle', 'Right'][run.waters.indexOf(item)]} water',
@@ -73,6 +76,12 @@ class Inspection {
 
 String _heat(int value) => amount(value / quanta);
 
+String _energy(double units) {
+  if (units >= 0) return amount(units);
+  if (units > -.5) return '>−1';
+  return '−${amount(-units)}';
+}
+
 String _change(int value) {
   if (value == 0) return '0';
   return '${value < 0 ? '−' : '+'}${_heat(value.abs())}';
@@ -104,7 +113,13 @@ Object? trackedItem(Object? selection) => switch (selection) {
 
 Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   const overview = [
+    Property.liquid,
+    Property.flammable,
+    Property.electrical,
     Property.wet,
+    Property.wetFlammable,
+    Property.looseWet,
+    Property.looseElectrical,
     Property.saturated,
     Property.soluble,
     Property.solutionSaturated,
@@ -131,21 +146,36 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         stateOf(item, [
           'Solid',
           if (item is! Body || run.attached(item)) 'Fixed',
+          if (circuit.sockets.containsKey(cell)) 'Flexible',
+          if (material.verticalOnly &&
+              circuit.contacts.touches(cell, (cell.$1, cell.$2 - 1)) &&
+              circuit.contacts.touches(cell, (cell.$1, cell.$2 + 1)))
+            'Bridging',
           if (!material.conducts) 'Insulated',
           if (material.verticalOnly) 'Vertical pads',
-          if (material == SparkMaterial.capacitor && circuit.stored) 'Charged',
-          if (material == SparkMaterial.coil && !circuit.coils[cell]!.solid)
-            'Open',
+
           for (final p in [
             Property.loose,
             Property.heavy,
             Property.electrical,
             Property.chargeable,
+            Property.charged,
           ])
             if (run.hasProperty(item, p)) p.label,
         ]),
         {
           'Cell': '${cell.$1}, ${cell.$2}',
+          if (circuit.sockets[cell] case final reed?) ...{
+            'Contact': circuit.seated(cell) ? 'Touching' : 'Separated',
+            'Wind beat': '${circuit.windPhase + 1} / ${Gust.period}',
+            'Gust': reed.gust.sheltered
+                ? 'Blocked'
+                : reed.gust.first > reed.gust.last
+                ? '${reed.gust.first + 1}–${Gust.period}, 1–${reed.gust.last + 1}'
+                : '${reed.gust.first + 1}–${reed.gust.last + 1}',
+          },
+          if (material == SparkMaterial.coil)
+            'Shutter': circuit.coils[cell]!.solid ? 'Closed' : 'Open',
           if (item is Body) 'Mass': item.mass.toStringAsFixed(2),
           if (material.conducts)
             'Connected cells': '${circuit.contacts.component(cell).length}',
@@ -276,15 +306,17 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
               : 'In place',
         ]),
         {
-          'Heat now': _heat(source.remaining),
+          'Thermal energy': _energy(source.heat / quanta),
           'Capacity': _heat(source.supply),
-          'Starting heat': _heat(source.initialHeat),
+          'Starting energy': _energy(source.initialHeat / quanta),
         },
         details: () => {
           if (pool.length > 1)
             'Lava pool': {
               'Connected squares': '${pool.length}',
-              'Total heat': _heat(pool.fold<int>(0, (n, s) => n + s.heat)),
+              'Total energy': _energy(
+                pool.fold<int>(0, (n, s) => n + s.heat) / quanta,
+              ),
             },
           'Source': {
             'Cell': _cell(source.column, source.row),
@@ -304,7 +336,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         return Inspection.states(
           stateOf(flow, [state]),
           {
-            'Heat now': _heat(flow.heat),
+            'Thermal energy': _energy(flow.heat / quanta),
             'Still molten': _percent(flow.liquid),
             'Cell': _cell(flow.x, flow.y),
           },
@@ -338,7 +370,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             'Spent'
           else if (body.lit)
             'Burning'
-          else
+          else if (run.hasProperty(body, Property.flammable))
             'Flammable',
           if (run.hasProperty(body, Property.needsCeiling))
             loose ? Property.loose.label : 'Hanging',
@@ -347,11 +379,15 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         ],
         if (porous) Property.porous.label,
       ];
-      final current = _heat(body.heat);
+      final ice = body.property == Property.meltable && body.meltsToWater;
+      final current = _energy(body.thermalEnergy / quanta);
       final limit = _heat(body.heatLimit);
       return Inspection.states(
         stateOf(body, state),
         {
+          'Thermal energy': current,
+          if (water || ice && body.heat > 0)
+            'Available heat': _energy(run.transferableHeat(body) / quanta),
           if (body.soluble)
             'Binder left': _volume(body.binderUnits / Body.waterLatent),
           if (body.soluteUnits > 0 && body.waterUnits == 0)
@@ -366,17 +402,16 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           else if (body.property == Property.loose) ...{
             'Mass': body.mass.toStringAsFixed(2),
             'Volume': body.bulk.toStringAsFixed(2),
-            'Heat now': current,
           } else if (porous) ...{
             'Pores filled': _percent(body.boundWater / body.poreCapacity),
             if (body.seep > 0) 'Drip per beat': _volume(body.seep),
             if (fuel) ...{
-              'Heat now': current,
               if (drying)
                 'Heat to dry': _heat(body.dryingCost)
               else
                 'Ignites at': limit,
-            } else if (body.free)
+            },
+            if (body.free)
               'Mass': body.movingMass.toStringAsFixed(2)
             else if (body.swelling > 0)
               'Side gap': _percent(1 - body.faceWidth)
@@ -385,16 +420,17 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             else
               'Passable': body.passable ? 'Yes' : 'No',
           } else ...{
-            'Heat now': current,
             if (water) ...{
               'Water depth': _percent(body.liquidDepth),
               'Ice depth': _percent(body.iceDepth),
+              if (body.iceDepth > 0)
+                'Heat to thaw': _energy(body.iceDepth * Body.fusion / quanta),
             } else if (fuel) ...{
               'Ignites at': limit,
               'Fuel left': _percent(body.fraction),
             } else ...{
-              'Melts at': limit,
-              'Heat needed': _heat(body.headroom),
+              'Melts at': ice ? '0' : limit,
+              'Heat needed': _energy(body.headroom / quanta),
             },
           },
         },
@@ -445,8 +481,10 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
                   : body.lit
                   ? 'Burning'
                   : 'Unlit',
-              'Mass': amount(body.fraction * body.mass),
-              'Energy': amount(body.energy),
+              'Mass': body.free
+                  ? body.movingMass.toStringAsFixed(2)
+                  : amount(body.movingMass),
+              'Fuel energy': _energy(body.energy),
             },
             if (body.property == Property.meltable)
               'State': body.full ? 'Melted' : 'Solid',
@@ -468,7 +506,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             },
           if (porous)
             'Material': {
-              'Heat now': current,
+              'Thermal energy': current,
               if (fuel) 'Ignites at': limit,
               if (drying) 'Heat to dry': _heat(body.dryingCost),
             },
@@ -492,7 +530,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       return Inspection(resting, {
         'Grains': '${item.grains}',
         'Mass': amount(item.mass),
-        'Heat now': amount(item.energy),
+        'Thermal energy': _energy(item.energy),
       });
     case Parcel():
       final state = switch (item) {
@@ -508,7 +546,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         {
           'Cell': _cell(item.x, item.y),
           'Mass': amount(item.mass),
-          'Heat now': amount(item.energy),
+          'Thermal energy': _energy(item.energy),
         },
         details: () => {
           'Motion · % of a cell per second': _motion(item.vx, item.vy),
@@ -575,10 +613,12 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         {
           'Slots': '${run.marks.length}',
           'Casts': '${run.casts.length + run.interactions.length}',
-          if (run.circuit != null)
+          if (run.circuit != null) ...{
+            'Charge taken':
+                '${run.interactions.keys.where((r) => r.action == HeatAction.take).length}',
             'Charge given':
-                '${run.interactions.keys.where((r) => r.action == HeatAction.give).length}'
-          else if (run.frost) ...{
+                '${run.interactions.keys.where((r) => r.action == HeatAction.give).length}',
+          } else if (run.frost) ...{
             'Cold moved': _heat(
               run.casts
                   .where((c) => c.donor == null)
@@ -609,7 +649,8 @@ Readings _slot(Attempt run, int index, Inscription mark) {
     'Instruction': mark.label,
     if (rule != null &&
         (rule.action is PhysicalAction ||
-            rule.target == Property.chargeable)) ...{
+            rule.target == Property.chargeable ||
+            rule.target == Property.charged)) ...{
       'This tick': run.waitingRule == rule
           ? '${run.beatsLeft} beats left'
           : run.interactions.containsKey(rule)

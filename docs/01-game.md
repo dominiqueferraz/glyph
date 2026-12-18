@@ -2,6 +2,12 @@
 
 [Design index](README.md) · [Next — Glyph behaviour](02-glyphs.md)
 
+## A surprise must make sense
+
+**The outcome can surprise the player. The player must always be able to reason out why it happened.** Show the material, the state it was in when the glyph fired and the path of the effect. A player who changes just one sign should be able to predict what will change on replay.
+
+In The Last Grain, Nearby shares heat with the cork. The timber receives less. Aim ↖ to miss the cork and the gate burns. That explanation should work anywhere those materials meet.
+
 ## The first minute
 
 Open **Kindling** from Home. One timber blocks the light. Tap **+** to open a blank sheet. Draw a vertical wave to send heat from Nib. Lift your finger, draw three connected peaks for flammable material, then add an arch to aim ahead. Read the combined instruction, save with the check mark and release Nib. Watch each pulse add 4 heat until the timber catches at 12.
@@ -82,7 +88,7 @@ From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Nib swi
 
 Let players compare **how** Nib escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
 
-The [319 stars](04c-stars.md) reward different discoveries. The first two rooms and ten Spark rooms give one star each. In rooms 03–100, the first escape reveals two or three bonus goals. Six rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. Rooms 49, 50, 70, 80, 90, 99 and 100 each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots separately from most heat in Flame or least cold left in Frost. All rooms remain available.
+The [340 stars](04c-stars.md) reward different discoveries. The first two rooms and sixteen Spark rooms give one star each. In rooms 03–100, 107, 109, 110 and 116, the first escape reveals two or three bonus goals. Nine rooms reward a [variation](04e-fourth-star-study.md) with a fourth star, even on a first escape. Rooms 49, 50, 65, 69, 75, 78 and 79 each have a fourth star for Mastery. In The Siphon, a player can conserve heat in one escape and melt both panes in another. Stars accumulate across runs. Keep fewest occupied slots separately from most heat in Flame or least cold left in Frost. All rooms remain available.
 
 First Light teaches a single transfer with two possible reaches. From The Siphon onward, aim for at least two distinct escapes per level. Aim for three in complex rooms. A distinct solution changes a cause somewhere in the escape. Swapping two instructions that never contend, waiting longer or grazing a different pixel on the same wall does not establish a second solution.
 
@@ -91,7 +97,7 @@ First Light teaches a single transfer with two possible reaches. From The Siphon
 - **A room** fits in one portrait view. Aim first at 8–25 seconds of motion for a successful run and a one-tap retry. Larger reasoning challenges can still occupy a small space.
 - **A pair of rooms** introduces a useful rule, then changes one circumstance that makes the obvious use wasteful. A later room combines that rule with an older one.
 - **A short session** allows two or three new rooms and a return to a favourite. Every trial build opens its new room directly and offers all earlier rooms from a simple list.
-- **A campaign** can eventually link chambers into themed underground regions. Start with ten authored rooms. Expand based on which physical relationships players remember and recombine.
+- **The [campaign](04o-campaign-order.md)** mixes locations within each form. Order rooms by the complexity of the simplest verified escape and keep ties in their original order. Each page holds ten rooms.
 
 Early forgiveness comes from ample margins and readable consequences. Later difficulty comes from competing targets, finite sources, changing routes and interactions that perform two jobs. Keep the underlying rules stable as difficulty increases.
 

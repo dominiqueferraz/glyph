@@ -23,6 +23,8 @@ sealed class ThermalCell {
       column < x + HeatEngine.radius && column + width > x - HeatEngine.radius;
   int get width;
   int get heat;
+  // Signed energy in quanta. Ordinary stores start at zero when empty.
+  int get thermalEnergy => heat;
   int get headroom;
   bool get inPlace;
   int conducted = 0;

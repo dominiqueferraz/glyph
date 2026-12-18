@@ -2,7 +2,9 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-**Rooms 01–110 have 319 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in six rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+Use the [campaign index](04o-campaign-order.md) to match the design numbers below to the level book.
+
+**Rooms 01–120 have 340 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -21,6 +23,8 @@ A star never gates another room. A later failure, edit or less efficient solutio
 On the completion screen, show **New personal best** above the stars when Nib escapes with fewer occupied slots, more Flame heat or less Frost cold than the previous best. Compare whole units of the current resource. Show each improvement from previous best to new best, such as **Glyphs 2 → 1** or **Heat 16 → 30**. If both improve, show **New personal bests**. A first recorded value or a tie earns no announcement. The goals sheet always shows the current records.
 
 ## The goals
+
+**Additional variations.** In 33 circle four squares by the braid. In 46 heat the wet flax with Wet + Flammable before it falls. In 60 circle four squares. The two original goals in each room still count. See the [tested programs](04n-room-scores.md).
 
 Every entry below requires an escape. Each bonus stands on its own. A player can earn Discovery before Ingenuity. A first escape can earn the fourth star. The two Frost finales each have a Mastery route that leaves the other two bonuses open. Goals that mention several exits accumulate across successful runs.
 
@@ -45,30 +49,30 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 |---|---|---|
 | 15 The Cork Lift | Push exactly once | Lower the cork by one cell |
 | 16 The Interval | Use 1 glyph | Leave the cork at the far right of the pool |
-| 17 The Kickoff | Use 1 glyph | Spare the timber |
+| 17 The Kickoff | Use at most 2 glyphs | Spare the timber |
 | 18 The Drawbridge | Never Push or Pull a wall | Move the cork and return it to its starting cell |
 | 19 The Elbow | Use 1 glyph | Burn the timber without casting heat on it |
 | 20 The Last Grain | Carry out a full load of sand | Leave all the sand in the pile |
-| 21 The Dry Span | Use 1 glyph | Spare both timbers |
+| 21 The Dry Span | Use at most 2 glyphs | Spare both timbers |
 | 22 The Spillway | Use at most 2 glyphs | Soak the rush with just one scoop |
 | 23 The Counterweight | Exit at the top with at most 2 glyphs | Leave one scoop of sand in the pit and exit right |
-| 24 The Undercroft | Exit left with 1 glyph | Take the bottom exit with the timber intact |
+| 24 The Undercroft | Circle four squares | Take the bottom exit with the timber intact |
 | 25 The Rain Room | Take the bottom exit with at most 2 glyphs | Exit right with the rush dry |
-| 26 The Skating Hall | Use 1 glyph | Carry a full load of sand through each exit |
+| 26 The Skating Hall | Use at most 2 glyphs | Carry a full load of sand through each exit |
 | 27 The Copper Tree | Exit right with the ice solid | Take the bottom exit with at least 45 heat |
 | 28 The Cathedral | Reach two different exits with at most 2 glyphs each | Escape through all four exits |
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
 | 29 The Plug | Exit at the top with at most 2 glyphs | Take the bottom exit with 24 heat |
-| 30 The Leak | Use 1 glyph | Exit right with at most 2 glyphs |
-| 31 The Thaw Line | Keep the ice solid | Spare the timber |
-| 32 The Drip | Use 1 glyph | Exit left with 28 heat |
+| 30 The Leak | Use at most 2 glyphs | Exit right with at most 3 glyphs |
+| 31 The Thaw Line | Keep the ice solid | Spare the timber and exit below |
+| 32 The Drip | Use at most 2 glyphs | Exit left with 28 heat |
 | 33 The Shuttle | Exit left with at most 2 glyphs | Open both rushes and exit below |
 | 34 Over the Crest | Spare the timber | Keep the ice solid |
-| 35 The Wrong Bank | Keep 26 heat | Exit left with 1 glyph |
+| 35 The Wrong Bank | Keep 26 heat | Exit left with at most 2 glyphs |
 | 36 The Copper Fork | Spare the timber | Keep both ice cells solid |
-| 37 The Narrow Landing | Exit at the top with 1 glyph | Take the bottom exit with 64 heat |
+| 37 The Narrow Landing | Exit at the top with at most 2 glyphs | Take the bottom exit with 64 heat |
 | 38 The Conservatory | Use at most 2 glyphs | Escape through all three exits |
 | 39 First Draw | Use at most 2 glyphs | Take at most 4 scoops |
 | 40 The Tap | Use at most 3 glyphs | Make at most 14 transfers |
@@ -77,7 +81,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 43 The Pump | Use at most 12 pushes | Drop and push on the same beat |
 | 44 Return Flame | Use at most 3 glyphs | Make at most 2 transfers |
 | 45 The Chimney | Leave 8 heat in the iron | Empty the iron |
-| 46 The Wet Fuse | Keep 8 heat | Escape without scooping |
+| 46 The Wet Fuse | Keep 21 heat | Escape without scooping |
 | 47 The Fork | Take the upper exit | Take the lower exit and spare the upper beam |
 | 48 The Dry Well | Use at most 5 glyphs | Leave water in the moss |
 | 49 The Pendulum | Use at most 6 glyphs | Take at most 8 scoops |
@@ -133,7 +137,9 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 99 The Undertide | Take the lower exit | Visit the mark, exit right |
 | 100 The Last Crossing | Spare both fuels | Transfer heat to resin |
 
-**101–110 · The Copper Orchard.** The [ten Spark rooms](04g-campaign.md#the-copper-orchard-trial) each award one Escape star. Keep the fewest occupied slots. Omit the heat record because Spark carries charge.
+**101–110 · The Copper Orchard.** The [ten Spark rooms](04g-campaign.md#the-copper-orchard-trial) each award an Escape star. In 106, finish with at most three glyphs or hold a withdrawn charge between beats. Keep the fewest occupied slots. Omit the heat record because Spark carries charge.
+
+**111–120 · The Thunder Reeds.** Each [reed circuit](04k-thunder-reeds.md) awards one Escape star and tracks fewest glyphs. In 115 use at most two glyphs or use Nearby with a loose conductor. In 118 use at most three glyphs or circle back through the shutter. In 120 the two firing orders earn separate stars. Both count as escapes.
 
 **Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take at least 10 heat. Count only heat actually collected by Take, excluding recovery, contact and Transfer. In 70, leave by the upper exit. In 80 and 90, leave by the lower exit. In 99, circle four cells at the upper joint. In 100, swim through the original charcoal square, then escape with no cold left and a full load. Like the other stars, Mastery can be earned on any successful run.
 
@@ -207,7 +213,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 17 | `B` burns the timber | `Pr 3` moves the cork instead |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
 | 19 | `Bx` heats the timber | `3 M` heats the adjoining glass and the timber catches |
-| 20 | `Cl` takes two scoops | `Bx` opens the higher path |
+| 20 | `Cl` takes two scoops | `Bq` opens the higher path |
 | 21 | `B` burns both timbers | `Lr 2 Mx` thaws the ice and wets the rush |
 | 22 | `D Cz` skips the first Drop and releases water on the next pass | `Cz 3 D` delivers one scoop. The tutorial's Wait 2 takes two scoops. |
 | 23 | `Cr Be` climbs with sand | `Cr Pl 2 Ll D Bc` brakes, drops sand in the pit and opens the right exit |
@@ -216,11 +222,11 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 26 | `Pl` exits left empty | `Cd Pl` exits left with sand and `Cd B` exits above with sand |
 | 27 | `Mc` melts the pitch alone | `Mx 2 P` exits below with 48 heat |
 | 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 Lu` for right and `Cz 2 D` for the bottom |
-| 29 | `Cu Bu` opens the braid and clears the timber | `Cq 2 D` waters the rush |
+| 29 | `Cu B` opens the braid and clears the timber | `Cq 2 D` waters the rush |
 | 30 | `Cz` takes water from the braid | `Bu Cr` opens the right path |
 | 31 | `Bu` burns the timber | `Mz` melts the ice |
 | 32 | `Cd` draws water out of the braid | `Cd Pr 1 D` waters the rush on the left |
-| 33 | `Bx Cl` opens the left path | `Cz Pl 3 D Pr 3` waters both rushes on different passes |
+| 33 | `Bq Cl` opens the left path | `Cz Pl 3 D Pr 3` waters both rushes on different passes |
 | 34 | `Md` thaws the ice to feed the wick | `Br` burns the timber |
 | 35 | `Cu` draws water from the braid | `Md` melts the ice below Nib |
 | 36 | `Mc` melts the right ice cell | `Br` burns the timber |
@@ -233,7 +239,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | 43 | `Cz Pr Pr 3 3 D` pushes 12 times | `Cz 3 3 D Pr Pr` drops and pushes together |
 | 44 | `Be Be TFFr` transfers heat five times | `Be Be TFFr 2` transfers heat twice |
 | 45 | `Bd Bd THM` leaves heat in the iron | `Bd Bd THM THM` empties the iron |
-| 46 | `THM THM Cr D Br` keeps heat by drawing water | `THM THM Bd` leaves without scooping |
+| 46 | `THM THM Cr D 1 THFr` keeps heat by drawing water | `THM THM Bd` leaves without scooping |
 | 47 | `Br Br TFFe THF` takes the upper exit | `Br Br TFFc TFFx` spares the upper beam and exits below |
 | 48 | `Bu Bu THM Cl D` uses five slots | `Lr Bu Bu THM Cd D` scoops meltwater below and leaves half the moss’s water |
 | 49 | `Mx Cz 1 D Pr THM` uses six slots and takes 16 scoops | `Cz Mx Pr Pr 3 3 D THM` takes eight scoops |

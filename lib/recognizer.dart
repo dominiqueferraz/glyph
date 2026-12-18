@@ -31,6 +31,7 @@ enum GlyphStroke {
   wait1,
   wait2,
   wait3,
+  bolt,
 }
 
 // Use the same paths for the assembly palette and the templates.
@@ -57,6 +58,12 @@ Path strokePath(GlyphStroke stroke) => switch (stroke) {
       ..lineTo(56, 8)
       ..lineTo(8, 56)
       ..lineTo(56, 56),
+  GlyphStroke.bolt =>
+    Path()
+      ..moveTo(46, 3)
+      ..lineTo(14, 35)
+      ..lineTo(50, 29)
+      ..lineTo(18, 61),
   GlyphStroke.heavy => Path()..addRect(const Rect.fromLTWH(6, 6, 52, 52)),
   GlyphStroke.wait1 =>
     Path()
