@@ -25,6 +25,7 @@ class GameSettings {
   GameSettings({
     this.debug = false,
     this.lines = true,
+    this.assembleDrawings = false,
     this.failureDelay = FailureDelay.oneSecond,
     this.lastLevel,
     Iterable<Level> completed = const [],
@@ -42,6 +43,7 @@ class GameSettings {
   String? lastLevel;
   bool debug;
   bool lines;
+  bool assembleDrawings;
   FailureDelay failureDelay;
   bool get showLines => debug || lines;
 
@@ -51,6 +53,7 @@ class GameSettings {
       allowList: {
         'debug',
         'glyphLines',
+        'assembleDrawings',
         'failureDelay',
         'lastLevel',
         'roomStars',
@@ -68,6 +71,7 @@ class GameSettings {
     final settings = GameSettings(
       completed: completed,
       debug: values['debug'] == true,
+      assembleDrawings: values['assembleDrawings'] == true,
       lines: values['glyphLines'] != false,
       failureDelay:
           FailureDelay.values.asNameMap()[values['failureDelay']] ??
@@ -143,6 +147,11 @@ class GameSettings {
   void setDebug(bool value) {
     debug = value;
     _save((store) => store.setBool('debug', value));
+  }
+
+  void setAssembleDrawings(bool value) {
+    assembleDrawings = value;
+    _save((store) => store.setBool('assembleDrawings', value));
   }
 
   void setLines(bool value) {
@@ -278,6 +287,14 @@ class _SettingsPageState extends State<SettingsPage> {
                           for (final delay in FailureDelay.values)
                             delayButton(delay),
                         ],
+                      ),
+                      const Divider(height: 26, color: Color(0xffdfd0bd)),
+                      setting(
+                        'Show drawings as assembled glyphs',
+                        settings.assembleDrawings,
+                        'Keep your original strokes for editing',
+                        (value) =>
+                            setState(() => settings.setAssembleDrawings(value)),
                       ),
                       const Divider(height: 26, color: Color(0xffdfd0bd)),
                       setting(

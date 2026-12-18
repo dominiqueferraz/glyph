@@ -37,6 +37,21 @@ class _LevelStore extends Fake implements SharedPreferencesAsync {
   Future<void> clear({Set<String>? allowList}) => onClear(allowList);
 }
 
+class _DisplayStore extends Fake implements SharedPreferencesAsync {
+  final values = <String, bool>{};
+
+  @override
+  Future<Map<String, Object?>> getAll({Set<String>? allowList}) async =>
+      Map.of(values)
+        ..removeWhere((key, _) => allowList?.contains(key) == false);
+
+  @override
+  Future<List<String>?> getStringList(String key) async => null;
+
+  @override
+  Future<void> setBool(String key, bool value) async => values[key] = value;
+}
+
 class _DamagedStore extends Fake implements SharedPreferencesAsync {
   @override
   Future<Map<String, Object?>> getAll({Set<String>? allowList}) async => {
@@ -1220,6 +1235,14 @@ void main() {
     expect(fresh.marks.every((mark) => mark.isEmpty), isTrue);
     expect(find.text('Use the heat in lava'), findsOneWidget);
   }, variant: TargetPlatformVariant.mobile());
+
+  test('assembled display is opt-in and persists across launches', () async {
+    final store = _DisplayStore();
+    final settings = await GameSettings.load(store: store);
+    expect(settings.assembleDrawings, isFalse);
+    settings.setAssembleDrawings(true);
+    expect((await GameSettings.load(store: store)).assembleDrawings, isTrue);
+  });
 
   testWidgets('Settings retains the line preference when debug overrides it', (
     tester,

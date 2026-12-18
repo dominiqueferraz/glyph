@@ -275,6 +275,9 @@ void main() {
       }
       final reason = icons.elementAtOrNull(i)?.toString() ?? 'handwriting';
       expect(bounds, isNotNull, reason: reason);
+      if (painters[i] is Handwriting) {
+        expect(bounds!.size, const Size.square(40), reason: reason);
+      }
       expect(
         bounds!.intersect(const Rect.fromLTWH(4, 4, 40, 40)),
         bounds,

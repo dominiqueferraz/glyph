@@ -722,7 +722,11 @@ class _RoomState extends State<Room>
         : cast != null && a.castInReach(cast)
         ? highlight * math.sqrt(cast.amount / HeatEngine.maxPulse)
         : 0.0;
-    return GlyphPulse(mark: mark, strength: glow);
+    return GlyphPulse(
+      mark: mark,
+      strength: glow,
+      assembleDrawings: widget.settings.assembleDrawings,
+    );
   }
 
   Widget glyphSlot(BuildContext context, int index, {Size? tile}) {
@@ -1305,6 +1309,7 @@ class _RoomState extends State<Room>
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Editor(
+                  assembleDrawings: widget.settings.assembleDrawings,
                   sidePanel: split,
                   physical: a.level.hasPhysicalGlyphs,
                   form: a.form,

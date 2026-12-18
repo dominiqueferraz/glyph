@@ -9,8 +9,7 @@ import 'recognizer.dart';
 
 const _side = 300.0;
 
-// Centre the rectangular pad in the square used for saved glyphs. Input and
-// painting use the same scale on both axes so circles stay round in the slot.
+// Input and live painting share one undistorted coordinate system.
 Rect _inkSquare(Size size) => Rect.fromCenter(
   center: size.center(Offset.zero),
   width: size.longestSide,
@@ -215,12 +214,15 @@ class Handwriting extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final square = _inkSquare(size);
-    var scale = square.width / _side;
+    Offset Function(Offset) mapPoint = (point) => point;
+    final double width;
     if (live != null) {
       canvas.translate(square.left, square.top);
+      canvas.scale(square.width / _side);
+      width = 5.0 * size.shortestSide / square.width;
     } else {
-      // Both the coloured preview and the saved thumbnail follow the ink.
-      // The pad and recognizer keep the original sample coordinates.
+      // Fit the whole drawing on both axes before stroking, so the pen and
+      // clearance stay round even for narrow or off-centre handwriting.
       Rect? bounds;
       for (final line in lines) {
         for (final point in line.points) {
@@ -229,30 +231,34 @@ class Handwriting extends CustomPainter {
         }
       }
       if (bounds == null) return;
+      width = 1.9;
       final available = size.shortestSide - 2.2;
-      if (bounds.longestSide * scale > available && available > 0) {
-        scale = available / bounds.longestSide;
-      }
-      final offset = size.center(Offset.zero) - bounds.center * scale;
-      canvas.translate(offset.dx, offset.dy);
+      if (available <= 0) return;
+      final centre = bounds.center;
+      final sx = bounds.width == 0 ? 0.0 : available / bounds.width;
+      final sy = bounds.height == 0 ? 0.0 : available / bounds.height;
+      final target = size.center(Offset.zero);
+      mapPoint = (p) => target + (p - centre).scale(sx, sy);
     }
-    canvas.scale(scale);
-    final width = live == null
-        ? 1.9 / scale
-        : 5.0 * size.shortestSide / square.width;
+    List<Offset> mapped(List<Offset> points) =>
+        live != null ? points : points.map(mapPoint).toList();
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     void draw(List<Offset> points, Color ink) {
       if (points.isEmpty) return;
-      final path = Path()..addPolygon(points, false);
+      final path = Path()..addPolygon(mapped(points), false);
       pen
         ..color = ink
         ..strokeWidth = width;
       canvas.drawPath(path, pen);
       if (points.every((p) => p == points.first)) {
-        canvas.drawCircle(points.first, width / 2, Paint()..color = ink);
+        canvas.drawCircle(
+          mapPoint(points.first),
+          width / 2,
+          Paint()..color = ink,
+        );
       }
     }
 
@@ -278,7 +284,10 @@ class Handwriting extends CustomPainter {
     final separate = lines.length > (joined == null ? 1 : 2);
     if (separate) {
       canvas.saveLayer(
-        const Rect.fromLTWH(0, 0, _side, _side).inflate(width),
+        (live == null
+                ? Offset.zero & size
+                : const Rect.fromLTWH(0, 0, _side, _side))
+            .inflate(width),
         Paint(),
       );
     }
@@ -291,7 +300,10 @@ class Handwriting extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     void clearAround(InkStroke line) {
       if (line.points.isNotEmpty) {
-        canvas.drawPath(Path()..addPolygon(line.points, false), clearance);
+        canvas.drawPath(
+          Path()..addPolygon(mapped(line.points), false),
+          clearance,
+        );
       }
     }
 
@@ -301,7 +313,7 @@ class Handwriting extends CustomPainter {
       draw(line.points, strokeColor(line));
     }
     if (joined != null) {
-      final (a, b) = joined;
+      final a = mapPoint(joined.$1), b = mapPoint(joined.$2);
       final centre = (a + b) / 2;
       if (separate) {
         for (final line in pair) {

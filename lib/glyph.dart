@@ -412,7 +412,14 @@ class ActionButton extends StatelessWidget {
 
 /// Drawn and assembled glyphs keep the same ink throughout a pulse.
 class GlyphPulse extends StatelessWidget {
-  const GlyphPulse({super.key, required this.mark, required this.strength});
+  const GlyphPulse({
+    super.key,
+    required this.mark,
+    required this.strength,
+    this.assembleDrawings = false,
+  });
+
+  final bool assembleDrawings;
 
   final Inscription mark;
   final double strength;
@@ -430,16 +437,20 @@ class GlyphPulse extends StatelessWidget {
           ),
       ],
     ),
-    child: thumbnail(mark),
+    child: thumbnail(mark, assembleDrawings: assembleDrawings),
   );
 }
 
-Widget thumbnail(Inscription mark) => mark.ink == null
+Widget thumbnail(
+  Inscription mark, {
+  required bool assembleDrawings,
+  Color ink = paper,
+}) => mark.ink == null || (assembleDrawings && mark.parts != null)
     ? Mark(
         mark.reach,
         parts: mark.parts,
         slot: mark.parts?.target ?? Property.flammable,
-        ink: paper,
+        ink: ink,
       )
     : SizedBox.square(
         dimension: 40,
@@ -449,6 +460,7 @@ Widget thumbnail(Inscription mark) => mark.ink == null
 class Editor extends StatefulWidget {
   const Editor({
     super.key,
+    this.assembleDrawings = false,
     this.physical = false,
     this.sidePanel = false,
     this.form = PipForm.flame,
@@ -459,7 +471,7 @@ class Editor extends StatefulWidget {
     required this.restarting,
     required this.close,
   });
-  final bool physical, sidePanel;
+  final bool physical, sidePanel, assembleDrawings;
   final PipForm form;
   final Composition? example;
   final List<Inscription> marks;
@@ -553,6 +565,12 @@ class _EditorState extends State<Editor> {
 
   Widget get slotPreview {
     if (!drawing) return preview(40, amber);
+    if (widget.assembleDrawings && lines.isNotEmpty) {
+      final mark = drawingMark;
+      if (mark.parts != null) {
+        return thumbnail(mark, assembleDrawings: true, ink: amber);
+      }
+    }
     if (widget.count == 8 && lines.isEmpty) {
       return const Mark(Spell.empty, ink: amber);
     }
@@ -1429,7 +1447,11 @@ class _EditorState extends State<Editor> {
                                   child: Opacity(
                                     opacity: .55,
                                     child: Center(
-                                      child: thumbnail(widget.marks[i]),
+                                      child: thumbnail(
+                                        widget.marks[i],
+                                        assembleDrawings:
+                                            widget.assembleDrawings,
+                                      ),
                                     ),
                                   ),
                                 )

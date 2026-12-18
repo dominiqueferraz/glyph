@@ -8,7 +8,7 @@ import 'package:glyph/chamber.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/recognizer.dart';
-import 'package:glyph/glyph.dart' show GlyphPulse;
+import 'package:glyph/glyph.dart' show GlyphPulse, Mark;
 import 'package:glyph/settings.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/shaft.dart';
@@ -58,6 +58,25 @@ void main() {
     await tester.pumpAndSettle();
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     expect(run.program.single.action, HeatAction.transfer);
+    final original = run.marks.first.ink!;
+    final slot = find.byType(GlyphPulse).first;
+    expect(
+      find.descendant(of: slot, matching: find.byType(Mark)),
+      findsNothing,
+    );
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show drawings as assembled glyphs'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: slot, matching: find.byType(Mark)),
+      findsOneWidget,
+    );
+    await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<DrawingPad>(find.byType(DrawingPad)).lines, original);
   });
 
   for (final level in [Level.firstLight, Level.siphon]) {
@@ -113,9 +132,11 @@ void main() {
           saved.first,
           ...saved.skip(2),
         ]);
+        // Keep the corrected triangle outside the drop's 20-unit join radius.
+        final shift = tester.getSize(pad).longestSide * .12;
         await drawStroke(tester, [
           for (final p in transferAhead[GlyphStroke.hot]!)
-            p - const Offset(26, 0),
+            p - Offset(shift, 0),
         ]);
       } else {
         for (final symbol in [
