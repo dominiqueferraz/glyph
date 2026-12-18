@@ -80,7 +80,7 @@ The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives i
 
 ## Proposed rooms
 
-[Hollow Cube studies](hollow-cube-studies.md) place the unused Spark, Gale and Lodestone experiments in the maze, alongside earlier Flame and Frost proposals.
+[Hollow Cube studies](hollow-cube-studies.md) combine familiar materials with proposed return puzzles. [Restarting the Moon Foundry](hollow-cube-machines.md) collects the remaining machinery and cross-form experiments.
 
 Bladders, mesh, humidity, rotors, cords, vapour, quartz switches, crosswinds, dense grains, baffles, spring and clay pads, slick stone, resin, poppers, mirrors and light-sensitive contacts remain proposals outside the playable Gale rooms.
 

@@ -12,7 +12,7 @@
 
 **Read the pickup.** A striped magnet passing a violet ring upwards or a blue ring downwards trips it once. A stationary magnet cannot fire it. Contact requires speed of at least half a cell per second within 0.1 cell of alignment. The brake leaves 55% of the incoming vertical speed. The signal activates matching remote windings, or unlocks a pulse at a violet battery on the upstroke. A full relay lasts six seconds. The distributed signals and magnetic strengths are game rules. Hold a piece to inspect it.
 
-This is a discrete induction model. The moving magnet supplies the signal and the relay supplies stored energy. It does not simulate continuous flux, a generator charging in proportion to speed, or a shared Spark wiring network. The original studies of a thawing conductive bridge, ceramic breakage and salt or brine switches are outside these layouts. The Moon Foundry remains with the Hollow Cube proposal.
+This is a discrete induction model. The moving magnet supplies the signal and the relay supplies stored energy. It does not simulate continuous flux, a generator charging in proportion to speed, or a shared Spark wiring network. The original studies of a thawing conductive bridge, ceramic breakage and salt or brine switches are outside these layouts. The [Moon Foundry](hollow-cube-machines.md) takes up the generator, magnetic brake and induction furnace experiments in the Hollow Cube proposal.
 
 ## Replay comparison
 

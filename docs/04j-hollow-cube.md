@@ -532,6 +532,8 @@ Enter at the northeast corner. The sunbeam runs down the east side. The Lens is 
 
 **Optional Cube study.** A small workshop under the nursery once made the silvered mirrors that bring daylight to the beds. Its test model sits beside the North Door. The real casting bay occupies the east end of Floor 1. On the roof, the same crescent stamp marks the back of each mirror. The stamp lets Nib find the works in any order. All three studies use existing rooms and leave the normal passages, repairs and final lamp independent of the workshop.
 
+[Restarting the Moon Foundry](hollow-cube-machines.md) develops the mechanical route. Test the falling magnet as a generator, then decide whether to spend its energy on lifting the shutter or heating the crucible. The [seven trial walks](hollow-cube-machines.md#walks-to-check) include a return to a lit contact on the roof.
+
 ### A long fall
 
 At **3B1**, the chain carries a sphere into **3A1**. Through a cutaway, a matching sphere released at the same height in ordinary gravity has already landed. The slow sphere briefly hides the pinhole. Lodestone can hold its shadow steady. **3A2** stays open underneath for anyone arriving early. Outline the sealed bays so the lighter fall has a visible boundary. Nib stays outside the glass.

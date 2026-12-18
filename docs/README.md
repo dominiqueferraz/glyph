@@ -55,6 +55,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [Cube 3 · Five more puzzles that change the room](04l-return-puzzles.md) | Optional encounters for all five forms, with two new word puzzles and three clues taught through movement |
 | [Cube 4 · The nursery wakes](04m-the-nursery-wakes.md) | How Nib brings the Cube back to life, with five views of the Crossing and changes across all 125 rooms |
 | [Cube 5 · What changes on the way back](hollow-cube-studies.md) | Five optional return walks, material experiments, action joins and local rewind |
+| [Cube 6 · Restarting the Moon Foundry](hollow-cube-machines.md) | Generators, magnetic brakes, a flywheel, two routes to the furnace and recovered puzzle studies |
 | [05 · Playing on a phone](05-mobile.md) | Editing glyphs, reading the chamber, inspecting a run and comparing personal bests |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | The original eight-build proposal and how it relates to the playable campaign |

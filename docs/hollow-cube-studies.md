@@ -4,6 +4,10 @@
 
 **Design studies for the Hollow Cube.** The atlas already places all 48 library specimens. These trials recover decisions from earlier campaign drafts that a list of materials misses. Each uses existing rooms. Try one variation at a time, keeping the ordinary path, letters and repairs available. New behaviour needs approval before implementation.
 
+[Restarting the Moon Foundry](hollow-cube-machines.md) continues these studies with mechanisms from the early maze and Lodestone discussions.
+
+**Already playable.** The [Glass Desert](04r-glass-desert.md) has brittle ceramic, an evaporating tray, expanding conductors and solder. The [Electric Reef](04q-electric-reef.md) has wicks, grates, through pads and brine thresholds. The [Drowned Exchange](04s-drowned-exchange.md) has floating contacts and dissolving stops. The proposed changes below concern what remains after a crossing, how the devices interact and which actions can reverse them.
+
 ## Five trips through the nursery
 
 | Form | Walk | Question on returning |
@@ -30,7 +34,7 @@ Back at the Elbow, the upper rail lights the dry rim. The lower one rings a subm
 
 ### Spark · The press remembers the pulse
 
-At Bindery, a thin metal tongue ends just short of a gap. Pulse a filament beneath it. Watch the tip grow past two engraved ticks and retract as it cools. At Ink Trap choose between the quick branch that lifts the platen directly and the filament branch that pushes a loose stop under it. A striped one-way contact lets the pulse through towards the tongue only.
+Unlike the standalone strip that stays extended for the attempt, this trial lets the metal contract as it cools. At Bindery, a thin metal tongue ends just short of a gap. Pulse a filament beneath it. Watch the tip grow past two engraved ticks and retract as it cools. At Ink Trap choose between the quick branch that lifts the platen directly and the filament branch that pushes a loose stop under it. A striped one-way contact lets the pulse through towards the tongue only.
 
 Return through Margin. Wetting the reed there breaks the feed. The tongue cools and shortens on both routes. Only the stop holds the platen up, exposing a shortcut under the press. Try interrupting the pulse before the second tick. The stop must miss. Leave the Archive’s pilot independent. Compare a joint that bonds on cooling only after the moving stop is legible. The [Moon Foundry](04j-hollow-cube.md#two-ways-to-mend-the-mirror) already gives that alternative a home.
 

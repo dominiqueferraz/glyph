@@ -197,13 +197,13 @@ def check_returns(text, atlas):
     print("Four return walks verified across both feeds and both shelf approaches.")
 
 
-def check_studies(atlas, reachable):
-    text = ATLAS.with_name("hollow-cube-studies.md").read_text(encoding="utf-8")
+def check_studies(atlas, reachable, filename, expected_forms):
+    text = ATLAS.with_name(filename).read_text(encoding="utf-8")
     rooms = set(re.findall(r"\b[1-5][A-E][1-5]\b", text))
     assert rooms <= atlas[0].keys(), rooms - atlas[0].keys()
     walks = re.findall(r"^\| (\w+) \| ([^|]+) \|", text, re.M)
     walks = [(form, path.split(" → ")) for form, path in walks if "→" in path]
-    assert sorted(form for form, _ in walks) == sorted(FORM_CUTS)
+    assert sorted(form for form, _ in walks) == sorted(expected_forms), filename
     for form, path in walks:
         assert path[0] == path[-1] and len(set(path)) >= 3
         states = {s for s in reachable if s[:2] == (path[0], form)}
@@ -213,7 +213,7 @@ def check_studies(atlas, reachable):
                 if action == "walk " + room
             }
             assert states, (form, path, room)
-    print("Five optional study walks verified, one per form.")
+    print(f"{filename}: {len(walks)} optional walks verified.")
 
 
 if __name__ == "__main__":
@@ -223,4 +223,8 @@ if __name__ == "__main__":
     reachable = check_graph(atlas)
     check_walk(text, atlas)
     check_returns(text, atlas)
-    check_studies(atlas, reachable)
+    check_studies(atlas, reachable, "hollow-cube-studies.md", FORM_CUTS)
+    check_studies(
+        atlas, reachable, "hollow-cube-machines.md",
+        ["Lodestone"] * 5 + ["Gale", "Frost"],
+    )
