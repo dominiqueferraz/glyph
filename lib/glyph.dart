@@ -1327,13 +1327,10 @@ class _EditorState extends State<Editor> {
               _Cue.back,
             )
           else
-            IconButton(
-              tooltip: 'Erase glyph',
+            EraseButton(
+              label: 'Erase glyph',
               onPressed: canErase ? erase : null,
-              icon: CustomPaint(
-                size: const Size.square(22),
-                painter: _Eraser(canErase),
-              ),
+              color: basalt,
             ),
         ],
       ),
@@ -1344,6 +1341,7 @@ class _EditorState extends State<Editor> {
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     final cell = ControlBand.cellWidth(context, widget.count);
+    final control = ControlBand.edgeWidth(context, widget.count);
     final inset = widget.sidePanel ? 16.0 : ControlBand.inset(context) + 9;
     final switching = !original.isEmpty && drawing != (original.ink != null);
     final locked =
@@ -1412,7 +1410,7 @@ class _EditorState extends State<Editor> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: SizedBox(
-                      width: cell,
+                      width: control,
                       child: ActionButton(
                         'Cancel changes',
                         Icons.close,
@@ -1452,11 +1450,11 @@ class _EditorState extends State<Editor> {
                             ),
                           ),
                         ),
-                  ]),
+                  ], sidePanel: widget.sidePanel),
                   Align(
                     alignment: Alignment.centerRight,
                     child: SizedBox(
-                      width: cell,
+                      width: control,
                       child: Stack(
                         alignment: Alignment.center,
                         clipBehavior: Clip.none,
@@ -1559,25 +1557,43 @@ class ControlBand extends StatelessWidget {
   static double slotHeight(int count) =>
       count > 4 ? _doubleRowHeight : _singleRowHeight;
 
-  // Stack speed above Play for eight slots. The four columns then have
-  // one control and a six-point gap on each side in the room and editors.
+  static double _available(BuildContext context) =>
+      MediaQuery.sizeOf(context).width - 2 * inset(context);
+
+  static const _gap = 4.0;
+
+  // Keep eight-slot marks legible by stacking speed above Play.
   static double cellWidth(BuildContext context, int count) {
-    final available = MediaQuery.sizeOf(context).width - 2 * inset(context);
-    return count == 8
-        ? math.min(_doubleRowHeight, (available - 12) / 6)
-        : math.min(48, available / 7);
+    final space = _available(context) - 2 * _gap;
+    return switch (count) {
+      1 => 48,
+      8 => (space / 7).clamp(48.0, _doubleRowHeight),
+      // Reserve 42 points each for Settings and Play on compact phones.
+      4 when space < 8 * 42 => (space - 2 * 42) / 6,
+      _ => math.min(48, space / (4 + (count > 4 ? count ~/ 2 : count))),
+    };
   }
+
+  static double controlWidth(BuildContext context, int count) => count == 8
+      ? math.min(
+          cellWidth(context, count),
+          (_available(context) - 2 * _gap - 4 * cellWidth(context, count)) / 3,
+        )
+      : cellWidth(context, count);
+
+  static double edgeWidth(BuildContext context, int count) => count == 4
+      ? math.max(42, cellWidth(context, count))
+      : controlWidth(context, count);
 
   static Widget glyphStrip(
     BuildContext context,
     int count,
     List<Widget> slots, {
     CustomPainter? frame,
-  }) => Padding(
-    padding: EdgeInsets.only(
-      right: count == 1 || count == 8 ? 0 : cellWidth(context, count),
-    ),
-    child: CustomPaint(
+    Widget? erase,
+    bool sidePanel = false,
+  }) {
+    final strip = CustomPaint(
       painter: count > 4 ? null : frame,
       child: count > 4
           ? Column(
@@ -1591,8 +1607,26 @@ class ControlBand extends StatelessWidget {
               ],
             )
           : Row(mainAxisSize: MainAxisSize.min, children: slots),
-    ),
-  );
+    );
+    if (sidePanel) return strip;
+    final width = controlWidth(context, count);
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Reserve the same space in the editor so the preview stays put.
+          SizedBox(width: width, child: erase),
+          const SizedBox(width: _gap),
+          strip,
+          SizedBox(
+            width: _gap + edgeWidth(context, count) + (count == 8 ? 0 : width),
+          ),
+        ],
+      ),
+    );
+  }
+
   final Widget child;
 
   // Keep the glyph on the chamber axis even with a one-sided cutout.
@@ -1607,10 +1641,7 @@ class ControlBand extends StatelessWidget {
   );
 
   static double slotWidth(BuildContext context) =>
-      (MediaQuery.sizeOf(context).width - 2 * inset(context) - 198).clamp(
-        48.0,
-        176.0,
-      );
+      _available(context) - 4 * controlWidth(context, 1) - 2 * _gap;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -1725,9 +1756,33 @@ class Etching extends CustomPainter {
       old.paperBelow != paperBelow;
 }
 
+class EraseButton extends StatelessWidget {
+  const EraseButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = paper,
+  });
+  final String label;
+  final VoidCallback? onPressed;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: label,
+    onPressed: onPressed,
+    icon: CustomPaint(
+      size: const Size.square(22),
+      painter: _Eraser(
+        onPressed == null ? color.withValues(alpha: .36) : color,
+      ),
+    ),
+  );
+}
+
 class _Eraser extends CustomPainter {
-  const _Eraser(this.enabled);
-  final bool enabled;
+  const _Eraser(this.color);
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawPath(
@@ -1743,7 +1798,7 @@ class _Eraser extends CustomPainter {
         ..moveTo(9, 21)
         ..lineTo(22, 21),
       Paint()
-        ..color = basalt.withValues(alpha: enabled ? 1 : .36)
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeJoin = StrokeJoin.round
@@ -1752,5 +1807,5 @@ class _Eraser extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Eraser old) => enabled != old.enabled;
+  bool shouldRepaint(_Eraser old) => color != old.color;
 }

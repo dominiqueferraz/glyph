@@ -573,6 +573,49 @@ void main() {
     expect(game(tester).heat, 64);
   });
 
+  testWidgets('erase the room program at double speed', (tester) async {
+    var run = Attempt(Level.firstLight, const [
+      Inscription.assembled((
+        action: HeatAction.transfer,
+        source: Property.hot,
+        target: Property.flammable,
+        reach: Spell.ahead,
+      )),
+      Inscription.assembled((
+        action: HeatAction.give,
+        source: null,
+        target: Property.flammable,
+        reach: Spell.ahead,
+      )),
+    ]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(
+          initial: run,
+          settings: GameSettings(),
+          onAttempt: (a) => run = a,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1×'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(run.step, greaterThan(0));
+    await tester.tap(find.byTooltip('Erase all glyphs'));
+    await tester.pumpAndSettle();
+    expect(run.marks.every((m) => m.isEmpty), isTrue);
+    expect(run.step, 0);
+    expect(find.byTooltip('Release Nib'), findsOneWidget);
+    expect(find.text('2×'), findsOneWidget);
+    final erase = find.byWidgetPredicate(
+      (w) => w is IconButton && w.tooltip == 'Erase all glyphs',
+    );
+    expect(tester.widget<IconButton>(erase).onPressed, isNull);
+  });
+
   for (final width in [320.0, 375.0, 390.0, 430.0]) {
     testWidgets('four slots keep one row and a stable editor at $width', (
       tester,
@@ -583,6 +626,7 @@ void main() {
       expect(find.byTooltip('Undo'), findsNothing);
       final cells = [
         find.byTooltip('Settings'),
+        find.byTooltip('Erase all glyphs'),
         for (int i = 1; i <= 4; i++)
           find.bySemanticsLabel(RegExp('Edit glyph $i')),
         find.bySemanticsLabel(RegExp('Playback speed')),
@@ -598,8 +642,9 @@ void main() {
         right = rect.right;
       }
       expect(right, lessThanOrEqualTo(width));
-      final fourth = tester.getRect(cells[4]);
-      await tester.tap(cells[4]);
+      final fourth = tester.getRect(cells[5]);
+      expect(tester.getRect(cells[6]).left - fourth.right, closeTo(4, .01));
+      await tester.tap(cells[5]);
       await tester.pumpAndSettle();
       final close = find.bySemanticsLabel('Close glyph editor');
       expect(tester.getRect(close), fourth);
@@ -631,6 +676,7 @@ void main() {
         final bounds = slots.map(tester.getRect).toList();
         final controls = [
           find.byTooltip('Settings'),
+          find.byTooltip('Erase all glyphs'),
           find.bySemanticsLabel(RegExp('Playback speed')),
           find.byTooltip('Release Nib'),
         ];
@@ -718,7 +764,7 @@ void main() {
       final last = find.bySemanticsLabel(RegExp('Edit glyph 4'));
       expect(
         tester.getCenter(slot).dx + tester.getCenter(last).dx,
-        closeTo(size.width - tester.getSize(slot).width, .01),
+        closeTo(size.width, .01),
       );
       reachable(find.byTooltip('Release Nib'));
       reachable(find.byTooltip('Settings'));

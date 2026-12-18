@@ -290,15 +290,15 @@ class _RoomState extends State<Room>
     });
   }
 
-  void reset([Inscription? change]) {
+  void reset() => restart(a.marks);
+
+  void restart(List<Inscription> marks) {
     pause();
     setState(() {
       remainder = 0;
       interpolating = false;
       flash.reset();
       lastPulse = null;
-      final marks = [...a.marks];
-      if (change != null) marks[editing!] = change;
       a = Attempt(a.level, marks);
       if (selected != null) selected = a;
       widget.onAttempt(a);
@@ -322,7 +322,9 @@ class _RoomState extends State<Room>
   }
 
   void close(Inscription? applied) {
-    if (applied != null && applied != a.marks[editing!]) reset(applied);
+    if (applied != null && applied != a.marks[editing!]) {
+      restart([...a.marks]..[editing!] = applied);
+    }
     setState(() => editing = null);
   }
 
@@ -540,7 +542,7 @@ class _RoomState extends State<Room>
             ),
           ),
           HowToPlayButton(pause: pause),
-          if (split)
+          if (split) ...[
             SizedBox.square(
               dimension: 48,
               child: editing == null
@@ -551,6 +553,11 @@ class _RoomState extends State<Room>
                     )
                   : null,
             ),
+            SizedBox.square(
+              dimension: 48,
+              child: editing == null ? eraseButton : null,
+            ),
+          ],
         ],
       ),
     );
@@ -965,12 +972,21 @@ class _RoomState extends State<Room>
     );
   }
 
+  Widget get eraseButton => EraseButton(
+    label: 'Erase all glyphs',
+    onPressed: a.marks.every((mark) => mark.isEmpty)
+        ? null
+        : () => restart(const []),
+  );
+
   Widget footer(BuildContext context, {required bool split}) {
-    final width = split || a.marks.length == 1
+    final width = split
         ? 48.0
-        : ControlBand.cellWidth(context, a.marks.length);
-    Widget control(Widget child) =>
-        SizedBox.square(dimension: width, child: child);
+        : ControlBand.controlWidth(context, a.marks.length);
+    Widget control(Widget child) => SizedBox.square(
+      dimension: ControlBand.edgeWidth(context, a.marks.length),
+      child: child,
+    );
 
     final status = a.outcome == Outcome.escaped
         ? 'Nib escaped.'
@@ -1081,9 +1097,13 @@ class _RoomState extends State<Room>
               ActionButton('Settings', Icons.settings_outlined, openSettings),
             ),
           ),
-          ControlBand.glyphStrip(context, a.marks.length, [
-            for (var i = 0; i < a.marks.length; i++) glyphSlot(context, i),
-          ], frame: _Brackets(a.marks.length)),
+          ControlBand.glyphStrip(
+            context,
+            a.marks.length,
+            [for (var i = 0; i < a.marks.length; i++) glyphSlot(context, i)],
+            frame: _Brackets(a.marks.length),
+            erase: SizedBox.square(dimension: width, child: eraseButton),
+          ),
           Align(
             alignment: Alignment.centerRight,
             child: Flex(

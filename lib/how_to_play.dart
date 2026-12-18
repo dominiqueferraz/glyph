@@ -141,7 +141,7 @@ class _Guide extends StatelessWidget {
       const Divider(color: Color(0xffdac6ad)),
       section('Controls and timing', [
         note(
-          'Hold a stroke to erase it. Undo reverses one edit. The eraser clears the draft. Tap the cross to cancel. Saving a change restarts the climb.',
+          'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The eraser beside Settings clears this room’s glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
         ),
         note(
           'Nib checks the path as the room changes. Every 200 ms, a beat starts. A glyph skips its turn if it finds no match in reach. Speed changes how fast you watch.',
