@@ -12,12 +12,12 @@ The current examples and room checks use [directional Transfer Ahead](02-glyphs.
 - **10 The Last Grain.** Give Flammable Nearby shares the pulse with cork. Aim ↖ for timber. In **16 The Plug**, Pick up ↑ opens the braid. Drop frees cargo space for the sand on the next pass. In **19 The Shuttle**, aim ↖ before Pick up ←.
 - **39 The Frozen Sill.** Use Transfer Hot → Meltable Nearby followed by Give Liquid Ahead to leave 52 heat in the lava. Give Meltable Ahead and Transfer Hot → Liquid ↘ use the upper well across Nib.
 - **25 The Wet Fuse.** Empty the pool by scooping or escape without scooping. Give Wet + Flammable Nearby reaches wet flax before it falls. A dry beam also attracts ordinary Flammable. Both the targeted burn and the delivery still work.
-- **79 The Last Crossing.** Loose pumice under the charcoal keeps the buoyant, absorbent block while leaving the fuel easy to identify. **99 Ember Stair** keeps the rush. Aim Take Flammable ↘ at the charcoal. Omitting the final Give restores the loop trap.
+- **100 The Last Crossing.** Loose pumice under the charcoal keeps the buoyant, absorbent block while leaving the fuel easy to identify. **98 Ember Stair** keeps the rush. Aim Take Flammable ↘ at the charcoal. Omitting the final Give restores the loop trap.
 - **Spark in the original audit.** Heavy can replace a plain Push or Pull in 27 slots across 17 rooms while preserving escape. All 27 change the recorded interaction pattern and 26 change the exit time. A fixed wall still moves Nib by recoil. Compare the highlighted contact before treating two solutions as equivalent.
 
 ## Directional Transfer checks
 
-The [campaign replay](../test/campaign_test.dart) covers 254 successful programs across 120 rooms. See the [score table](04n-room-scores.md) for individual results. The [star tests](../test/star_routes_test.dart) also check alternatives that earn different bonuses.
+At the time of this audit, the [campaign replay](../test/campaign_test.dart) covered 254 successful programs across 120 rooms. See the [score table](04n-room-scores.md) for individual results. The [star tests](../test/star_routes_test.dart) also check alternatives that earn different bonuses.
 
 A separate sweep tried every [single instruction](../tool/glyph_choices.dart) in the nine rooms with revised boards or starting heat. None escaped within the 180-second forecast. An unresolved run is still in progress at that cutoff.
 
@@ -49,7 +49,7 @@ Allowing water at zero to supply Transfer initially produced 34 one-glyph rooms.
 | 20 The Rain Room | A pocket above the comb leaves space to turn. | Go straight right, circle to that exit or clear the lower branch. |
 | 21 Over the Crest | Sand lies beyond both gates. | Wait for water to reach the rush before scooping, or open the timber route. |
 | 24 The Skating Hall | A rush guards the left passage and pitch guards the upper one. | Use water or time a burn to leave with sand. |
-| 26 The Thaw Line | The lower outlet turns past a sand pile. | Melt the ice to wet the rush or heat the rush directly. |
+| 36 The Thaw Line | The lower outlet turns past a sand pile. | Melt the ice to wet the rush or heat the rush directly. |
 | 28 The Drip | Sand closes both exits. | Reuse Drop and Pick up below or push before releasing the water on the left. |
 | 30 The Copper Tree | Sand waits beyond both thermal paths. | Choose the pitch or ice and aim the next scoop. |
 | 31 The Dry Span | A swollen braid closes the lower bend. | Heat the upper path or use a timed thaw, then remove water from the braid. |
@@ -57,7 +57,7 @@ Allowing water at zero to supply Transfer initially produced 34 one-glyph rooms.
 | 33 The Copper Fork | Both branches lead to sand. | Release cargo on the lower route or clear the right branch. |
 | 34 The Narrow Landing | A second wet braid guards the shaft above the glass. | Scoop or heat the braid, or time a drop and a final scoop below. |
 | 53 A Cold Spark | Granite at the upper bend replaces ice. | Cut through the shelf or leave it intact. |
-| 58 Breakwater | An extra water pocket changes the local supply. | Choose a channel or take the return circuit. |
+| 60 Breakwater | An extra water pocket changes the local supply. | Choose a channel or take the return circuit. |
 | 65 Undertow | The upper bend widens beside granite. | All three exits and the lower circuit remain. |
 | 73 Ice Raft | The lower shelf extends one cell farther left. | Swim underneath or release the lower block. |
 | 89 The Two Wells | Granite bounds the upper well. | Split cooling between both wells and time the thaw. |

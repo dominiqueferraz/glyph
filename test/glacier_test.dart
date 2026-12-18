@@ -3,9 +3,24 @@ import 'package:glyph/shaft.dart';
 
 import 'deepworks_test.dart' show marks;
 import 'glacier_routes.dart';
+import 'thaw_test.dart' show totals;
 import 'tide_caves_test.dart' show replay, singleGlyphs;
 
 void main() {
+  test('Icefall returns the exposed corner of drifting ice to the pool', () {
+    final run = Attempt(Level.icefall, marks('GLd AMu'));
+    final (energy, mass) = totals(run);
+    // The second thaw straddles the burnt rush at tick 8928.
+    while (run.step < 9000 && run.outcome == null) {
+      run.advance();
+      if (run.step % HeatEngine.beat != 0) continue;
+      final (e, m) = totals(run);
+      expect(e, closeTo(energy, 1e-7), reason: 'tick ${run.step}');
+      expect(m, closeTo(mass, 1e-7), reason: 'tick ${run.step}');
+    }
+    expect(run.step, 9000);
+  });
+
   for (final entry in routes.entries) {
     final level = entry.key;
     final (first, second, miss) = entry.value;

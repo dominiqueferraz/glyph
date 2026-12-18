@@ -2481,21 +2481,6 @@ enum Level {
     seed: 17,
     slots: 2,
   ),
-  seedExchange(
-    'Seed Exchange',
-    1,
-    [
-      '#########',
-      '###.##.##',
-      '###.##.##',
-      '###.##.##',
-      '<..j..oP#',
-      '###0##0##',
-      '#########',
-    ],
-    seed: 17,
-    slots: 2,
-  ),
   shortGust(
     'Short Gust',
     0,
@@ -2510,6 +2495,21 @@ enum Level {
     ],
     seed: 17,
     slots: 1,
+  ),
+  seedExchange(
+    'Seed Exchange',
+    1,
+    [
+      '#########',
+      '###.##.##',
+      '###.##.##',
+      '###.##.##',
+      '<..j..oP#',
+      '###0##0##',
+      '#########',
+    ],
+    seed: 17,
+    slots: 2,
   ),
   ballastReturn(
     'Ballast Return',
@@ -2624,21 +2624,6 @@ enum Level {
     seed: 17,
     slots: 1,
   ),
-  counterflow(
-    'Counterflow',
-    0,
-    [
-      '#########',
-      '###.#.###',
-      '###.#.###',
-      '###.#.2##',
-      '<..i.jP.#',
-      '###0#0###',
-      '#########',
-    ],
-    seed: 17,
-    slots: 3,
-  ),
   echoChamber(
     'Echo Chamber',
     1,
@@ -2653,6 +2638,21 @@ enum Level {
     ],
     seed: 17,
     slots: 2,
+  ),
+  counterflow(
+    'Counterflow',
+    0,
+    [
+      '#########',
+      '###.#.###',
+      '###.#.###',
+      '###.#.2##',
+      '<..i.jP.#',
+      '###0#0###',
+      '#########',
+    ],
+    seed: 17,
+    slots: 3,
   ),
   rainOrgan(
     'Rain Organ',
@@ -3210,29 +3210,6 @@ enum Level {
     seed: 17,
     slots: 6,
   ),
-  threeBends(
-    'Three Bends',
-    1,
-    [
-      '#############',
-      '##.##########',
-      '##.##########',
-      '#PC.....#####',
-      '##0####.#####',
-      '####.##Y#####',
-      '####.2#.#####',
-      '##..j...#####',
-      '##.#0########',
-      '##.######.###',
-      '##.#####2.###',
-      '##.N.....i..>',
-      '####..###0###',
-      '####..#######',
-      '#############',
-    ],
-    seed: 17,
-    slots: 8,
-  ),
   theLastLedge(
     'The Last Ledge',
     0,
@@ -3255,6 +3232,29 @@ enum Level {
     seed: 17,
     slots: 8,
     sandFill: 0.96,
+  ),
+  threeBends(
+    'Three Bends',
+    1,
+    [
+      '#############',
+      '##.##########',
+      '##.##########',
+      '#PC.....#####',
+      '##0####.#####',
+      '####.##Y#####',
+      '####.2#.#####',
+      '##..j...#####',
+      '##.#0########',
+      '##.######.###',
+      '##.#####2.###',
+      '##.N.....i..>',
+      '####..###0###',
+      '####..#######',
+      '#############',
+    ],
+    seed: 17,
+    slots: 8,
   ),
   stormLadder(
     'Storm Ladder',
@@ -3349,21 +3349,20 @@ enum Level {
     seed: 17,
     slots: 1,
   ),
-  overhead(
-    'Overhead',
+  redEnds(
+    'Red Ends',
     0,
     [
-      '#######',
-      '###.###',
-      '###.###',
-      '#2#.###',
-      '#P.j..#',
-      '##60#.#',
-      '#####.#',
-      '#####v#',
+      '####33####',
+      '####..####',
+      '####..####',
+      '####..####',
+      '#2P.oo...>',
+      '####8#####',
+      '##########',
     ],
     seed: 17,
-    slots: 2,
+    slots: 3,
   ),
   ironBallast(
     'Iron Ballast',
@@ -3410,20 +3409,21 @@ enum Level {
     seed: 17,
     slots: 3,
   ),
-  redEnds(
-    'Red Ends',
+  overhead(
+    'Overhead',
     0,
     [
-      '####33####',
-      '####..####',
-      '####..####',
-      '####..####',
-      '#2P.oo...>',
-      '####8#####',
-      '##########',
+      '#######',
+      '###.###',
+      '###.###',
+      '#2#.###',
+      '#P.j..#',
+      '##60#.#',
+      '#####.#',
+      '#####v#',
     ],
     seed: 17,
-    slots: 3,
+    slots: 2,
   ),
   runout(
     'Runout',
@@ -3500,21 +3500,6 @@ enum Level {
     seed: 17,
     slots: 1,
   ),
-  waxwing(
-    'Waxwing',
-    0,
-    [
-      '###########',
-      '###.##.####',
-      '###.##.####',
-      '###.22.####',
-      '<..i.Pi...>',
-      '###06#0####',
-      '###########',
-    ],
-    seed: 17,
-    slots: 3,
-  ),
   borrowedLift(
     'Borrowed Lift',
     0,
@@ -3529,6 +3514,21 @@ enum Level {
     ],
     seed: 17,
     slots: 2,
+  ),
+  waxwing(
+    'Waxwing',
+    0,
+    [
+      '###########',
+      '###.##.####',
+      '###.##.####',
+      '###.22.####',
+      '<..i.Pi...>',
+      '###06#0####',
+      '###########',
+    ],
+    seed: 17,
+    slots: 3,
   ),
   twoMouths(
     'Two Mouths',
@@ -3776,27 +3776,6 @@ enum Level {
     seed: 17,
     slots: 4,
   ),
-  longSlide(
-    'Long Slide',
-    0,
-    [
-      '###########',
-      '###.##.####',
-      '###.##.####',
-      '###:##.####',
-      '#2Pj..j...#',
-      '###0##4#.##',
-      '########.##',
-      '###.####.##',
-      '###.####.##',
-      '###.7###.##',
-      '<..j.....##',
-      '###0#######',
-      '###########',
-    ],
-    seed: 17,
-    slots: 4,
-  ),
   blindShaft(
     'Blind Shaft',
     0,
@@ -3814,6 +3793,27 @@ enum Level {
       '<..j...##',
       '###0#####',
       '#########',
+    ],
+    seed: 17,
+    slots: 4,
+  ),
+  longSlide(
+    'Long Slide',
+    0,
+    [
+      '###########',
+      '###.##.####',
+      '###.##.####',
+      '###:##.####',
+      '#2Pj..j...#',
+      '###0##4#.##',
+      '########.##',
+      '###.####.##',
+      '###.####.##',
+      '###.7###.##',
+      '<..j.....##',
+      '###0#######',
+      '###########',
     ],
     seed: 17,
     slots: 4,
@@ -4250,6 +4250,7 @@ enum Level {
     borrowedFire ||
     openCircuit ||
     inSeries => 2,
+    longFuse ||
     narrowLanding ||
     skatingHall ||
     otherDiamond ||
@@ -4259,6 +4260,25 @@ enum Level {
     thirstyBanks ||
     tap => 3,
     shelter => 2,
+    competingSupply ||
+    theLoom ||
+    brineLock ||
+    saltMarsh ||
+    twinFalls ||
+    thinNeck ||
+    coldStorage ||
+    kilnMouth ||
+    twoWells ||
+    ballast ||
+    slipstream ||
+    firstWash ||
+    saltWheel ||
+    whiteMortar ||
+    catchBasin ||
+    hotCoals ||
+    fourthBeat ||
+    wetFuse ||
+    chimney ||
     plug ||
     rainRoom ||
     thawLine ||
@@ -4272,7 +4292,6 @@ enum Level {
     frozenSill ||
     foundry ||
     coldShoulder ||
-    longFuse ||
     firebreak ||
     counterweight ||
     firstDraw ||
@@ -4312,39 +4331,18 @@ enum Level {
     firstContact ||
     falseTwin ||
     handoff => 4,
+    flue ||
+    emberStair ||
     threeChimneys ||
     hopper ||
     returnFlame ||
-    chimney ||
-    wetFuse ||
-    competingSupply ||
-    theLoom ||
-    brineLock ||
-    saltMarsh ||
-    twinFalls ||
-    thinNeck ||
-    coldStorage ||
     bankedFire ||
     longBurn ||
-    kilnMouth ||
     drawIn ||
     roundAgain => 5,
-    twoWells ||
-    dryWell ||
-    fork ||
-    ballast ||
-    slipstream ||
-    firstWash ||
-    saltWheel ||
-    whiteMortar ||
-    catchBasin ||
-    flue ||
-    hotCoals ||
-    emberStair ||
-    followThrough ||
-    inTheLee => 6,
+    dryWell || fork || followThrough || inTheLee => 6,
     shortBranch || priority || crosswind || eyeOfTheStorm || quietBeat => 7,
-    fourthBeat || passingContact || breakBeforeMake => 8,
+    passingContact || breakBeforeMake => 8,
     theRelay => 9,
     pump => 10,
     rekindling => 11,
@@ -4378,7 +4376,7 @@ enum Level {
     ebbReturn => 7,
     cutLoose => 6,
     lastSpark => 8,
-    theExchange => 9,
+    theExchange => 7,
     firstBreath => 2,
     airPocket => 4,
     crossDraft => 2,
@@ -4422,7 +4420,7 @@ enum Level {
     rainScreen => 6,
     theDownpour => 6,
     windfall => 6,
-    stoneOrchard => 8,
+    stoneOrchard => 6,
     overUnder => 10,
     rainshadow => 10,
     threeBends => 14,
@@ -4461,7 +4459,7 @@ enum Level {
     fault => 4,
     copperTwin => 6,
     longSlide => 6,
-    blindShaft => 6,
+    blindShaft => 5,
     heavyRain => 9,
     emptyHusk => 8,
     switchYard => 6,
@@ -4509,7 +4507,7 @@ enum Level {
     firstDraw,
     skatingHall,
     wetFuse,
-    thawLine,
+    cathedral,
     foundry,
     drip,
     coldShoulder,
@@ -4519,7 +4517,7 @@ enum Level {
     copperFork,
     narrowLanding,
     longFuse,
-    cathedral,
+    thawLine,
     thirstyBanks,
     firebreak,
     frozenSill,
@@ -4534,10 +4532,57 @@ enum Level {
     pump,
     rekindling,
     pendulum,
-    ...(values.where((l) => l.form == PipForm.frost).toList()..sort((a, b) {
-      final byCost = a.complexity.compareTo(b.complexity);
-      return byCost != 0 ? byCost : a.index.compareTo(b.index);
-    })),
+    // Interleave Frost locations to break up repeated freeze and thaw strips.
+    borrowedFire,
+    firstRime,
+    buoyancy,
+    ballast,
+    coldSpark,
+    twoWells,
+    foothold,
+    hotSpring,
+    fourthBeat,
+    breakwater,
+    saltLine,
+    shallows,
+    letItSink,
+    firstWash,
+    crossCurrent,
+    tradingPlaces,
+    competingSupply,
+    slipstream,
+    twinBells,
+    undertow,
+    firstDrops,
+    rainShadow,
+    shortPool,
+    splitPan,
+    saltWheel,
+    whiteMortar,
+    brineLock,
+    theKeel,
+    saltMarsh,
+    motherLiquor,
+    iceRaft,
+    catchBasin,
+    highWater,
+    bankedFire,
+    twinFalls,
+    coldStorage,
+    thinNeck,
+    calving,
+    longBurn,
+    icefall,
+    fireTongue,
+    hotCoals,
+    theLoom,
+    flue,
+    doubleWash,
+    kilnMouth,
+    cinderLake,
+    emberStair,
+    afterglow,
+    lastCrossing,
     // Spark alternates introductions, practice and combinations across locations.
     openCircuit,
     steelReturn,
@@ -4575,12 +4620,12 @@ enum Level {
     oilSlick,
     slowLane,
     cutLoose,
-    passingContact,
+    backwash,
     theRelay,
     silverSeam,
     breakBeforeMake,
     quietBeat,
-    backwash,
+    passingContact,
     ebbLine,
     twoTides,
     slackWater,

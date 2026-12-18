@@ -119,6 +119,8 @@ extension ConnectedMatter on HeatEngine {
   // A drifting block can straddle rows or columns. Return the meltwater
   // where the ice actually was, rounding its total volume only once.
   void _meltLooseIce(Body ice) {
+    Body? support;
+    var largest = 0.0;
     var volume = 0.0;
     final depth = ice.frozenBed ? ice.iceDepth : 1.0;
     final top = ice.bottom - depth;
@@ -128,11 +130,21 @@ extension ConnectedMatter on HeatEngine {
           math.min(ice.left + 1, bed.left + 1) - math.max(ice.left, bed.left);
       final h = math.min(ice.bottom, bed.bottom) - math.max(top, bed.top);
       if (w <= 0 || h <= 0) continue;
+      if (w * h > largest) {
+        largest = w * h;
+        support = bed;
+      }
       final before = volume.round();
       volume += w * h * Body.waterLatent;
       bed.missing -= volume.round() - before;
     }
-    assert(volume.round() == (depth * Body.waterLatent).round());
+    // A floating corner can protrude into a burned-out cell with no
+    // water bed. Its melt runs back into the pool supporting the block.
+    final runoff = (depth * Body.waterLatent).round() - volume.round();
+    assert(runoff >= 0);
+    if (runoff > 0) {
+      (support ?? ice._vacated!).missing -= runoff;
+    }
     ice._iceHeat = 0;
     ice.bulk = 0;
     _linkBasins();

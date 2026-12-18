@@ -80,14 +80,27 @@ void main() {
         }
         continue;
       }
-      final previous = Level.campaign[i - 1];
-      if (previous.form != level.form) continue;
-      expect(level.complexity, greaterThanOrEqualTo(previous.complexity));
-      if (level.complexity == previous.complexity) {
-        expect(level.index, greaterThan(previous.index));
-      }
     }
   });
+
+  test(
+    'Frost introduces materials before revisiting them and ends in Mastery',
+    () {
+      for (final (lesson, practice) in [
+        (Level.buoyancy, Level.ballast),
+        (Level.foothold, Level.fourthBeat),
+        (Level.saltLine, Level.firstWash),
+        (Level.firstWash, Level.saltWheel),
+        (Level.firstDrops, Level.rainShadow),
+        (Level.iceRaft, Level.calving),
+        (Level.bankedFire, Level.longBurn),
+      ]) {
+        expect(lesson.number, lessThan(practice.number), reason: lesson.title);
+      }
+      expect(Level.afterglow.number, 99);
+      expect(Level.lastCrossing.number, 100);
+    },
+  );
 
   test('old saves retain the same rooms after renumbering', () async {
     final settings = await GameSettings.load(store: _EarlierSave());

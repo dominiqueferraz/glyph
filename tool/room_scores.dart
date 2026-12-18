@@ -69,6 +69,10 @@ class Route {
         );
       }
       for (final e in a.interactions.entries) {
+        if (a.stores?.transfers[e.key] case final pair?) {
+          record(e.key, '${pair.$1} > ${pair.$2}');
+          continue;
+        }
         final op = e.key.action;
         if (op == PhysicalAction.drop) {
           actions.add(op.label);
@@ -97,6 +101,8 @@ void main() {
     var strips = 0, familiesTotal = 0, alternatives = 0, outlets = 0;
     final circuits = <int>[];
     int? previous;
+    var pageCost = 0, pageVariety = 0, pageAlternatives = 0;
+    var lastPageCost = 0;
     for (final l in Level.campaign) {
       final routes = <Route>[];
       for (final strip in programs[l]!) {
@@ -110,8 +116,8 @@ void main() {
       final change = routes.any((r) => r.switched);
       final complexity = routes.map((r) => r.complexity).reduce(math.min);
       final variety =
-          math.min(3, families - 1) +
-          math.min(2, exits - 1) +
+          math.min<int>(3, families - 1) +
+          math.min<int>(2, exits - 1) +
           (loop ? 2 : 0) +
           (change ? 1 : 0);
       strips += routes.length;
@@ -124,6 +130,18 @@ void main() {
         stdout.writeln('RISE|${l.title}|$previous → $complexity');
       }
       previous = complexity;
+      pageCost += complexity;
+      pageVariety += variety;
+      if (families > 1) pageAlternatives++;
+      if (l.number % 10 == 0) {
+        final page = '${l.number - 9}–${l.number}';
+        stdout.writeln(
+          'PAGE|$page|${pageCost / 10}|${pageVariety / 10}|$pageAlternatives',
+        );
+        expect(pageCost, greaterThanOrEqualTo(lastPageCost), reason: page);
+        lastPageCost = l.number % 50 == 0 ? 0 : pageCost;
+        pageCost = pageVariety = pageAlternatives = 0;
+      }
       stdout.writeln(
         'SCORE|${l.numberLabel} ${l.title}|$complexity|$variety|${routes.length}|$families|$exits|${loop ? "yes" : "–"}|${change ? "yes" : "–"}',
       );

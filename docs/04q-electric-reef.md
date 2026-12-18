@@ -26,7 +26,7 @@ Give and Take use Nearby. Each comma separates slots. Wait counts beats.
 | 122 Salt Lace | Compare two equally wet braids. Only the salty one carries the pulse. | Wait 3, Push Loose + Electrically conductive Nearby |
 | 143 Ebb Line | Drain the braid after the pulse leaves it. Wait 2 instead and the crossing fails. | Push →, Wait 3, Pick up ←, Give |
 | 145 Slack Water | Hold the charge while the upper pad drains into the lower path. | Take, Wait 2, Give |
-| 142 Backwash | Drain the near branch after the first crossing. | Push ←, Wait 3, Push →, Wait 3, Pick up ↙, Give |
+| 137 Backwash | Drain the near branch after the first crossing. | Push ←, Wait 3, Push →, Wait 3, Pick up ↙, Give |
 | 147 Rain Fork | Intercept the draining pad before the second pulse takes the short path. | Push ←, Wait 3, Wait 1, Pick up →, Give |
 | 133 The Rip Current | Watch brine restore the right branch above the solder. | Push →, Give |
 | 144 Two Tides | Feed the lower coil first and let the wick rise. | Push ←, Wait 3, Wait 2, Push →, Give |

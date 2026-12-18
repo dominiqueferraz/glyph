@@ -34,7 +34,7 @@ The first four rooms establish the strip. The Thaw (05–14) changes materials, 
 
 ## Frost · 51–100
 
-**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Give cold to water above Nib, then follow the channel or melt through its wall. Ice, wreckage and lava shape the first ten rooms. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
+**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Give cold to water above Nib, then follow the channel or melt through its wall. Ice, wreckage, lava and waterlogged sponges shape the first ten rooms. The table uses design numbers. See [play order](04o-campaign-order.md#frost) for the mixed pages. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
 
 Frost starts with eight cold. The number beside the snowflake falls by four on a full Give. Give cold to water to freeze it. Take cold from ice to thaw a passage. At zero, Give skips but Nib can keep swimming. Contact cooling continues and excess heat leaves the room. Flame retains its existing recovery and cannot swim.
 

@@ -48,14 +48,14 @@ The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives i
 ### Gale · 151–160 · The Seed Vault
 
 - **151–153** Compare a seed with a stone, refill Nib and transfer air across Nib.
-- **154–156** Drain a soaked seed, recover air underfoot and connect two tanks ahead.
+- **154–156** Drain a soaked seed, connect two tanks ahead and recover air underfoot.
 - **157–158** Drain the launch seed and carry its water around the bend. Rescue air from a running vent.
 - **159–160** Lift a seed before the rain and reverse direction under the waxed twin. Drain one or two seeds to pick an exit in Split Sky. See [all ten strips](04t-seed-vault.md).
 
 ### Gale · 161–170 · The Organ Cliffs
 
 - **161–163** Combine a scoop with a transfer. Move air from an open vent, then reach past a wall.
-- **164–166** Recover air from under a waxed seed, manage a third lift and compare two seeds in rain.
+- **164–166** Manage a third lift, recover air from under a waxed seed and compare two seeds in rain.
 - **167–169** Fetch air from a gallery and transfer on the return. Drop water to make space. Climb through wet braid to reach a second gallery.
 - **170** Take either of two routes through three lifts. See [The Organ Cliffs](04u-organ-cliffs.md).
 
@@ -75,7 +75,7 @@ The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives i
 ### Gale · 191–200 · The Storm Canopy
 
 - **191–194** Compare wax with a porous seed in rain. Time a scoop under falling sand, then clear a stone before a wet seed.
-- **195–198** Return under a lift, revisit rain at a turn, cross three floors and time a push at a ledge.
+- **195–198** Return under a lift, revisit rain at a turn, time a push at a ledge and cross three floors.
 - **199–200** Use eight slots for two [four-star finales](04w-gale-finale.md). Time a push between two lifts, then drain the right braid and exit with a full tank and an empty scoop.
 
 ## Proposed rooms

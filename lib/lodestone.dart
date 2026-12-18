@@ -28,6 +28,15 @@ class Lodestone extends PulseStores<PulseStore> {
   static const tiles = '012345678';
   final List<String> grid;
   final relays = <_Cell, PulseStore>{};
+  // A relay spends 2.5 units per tick. Keep the half unit in the
+  // simulation state so the final partial impulse is exact.
+  final _halfSpent = <_Cell>{};
+
+  void _activate(PulseStore relay, int units) {
+    _halfSpent.remove(relay.cell);
+    relay.units = units;
+  }
+
   final pickups = <_Cell, bool>{};
   final fired = <_Cell>{};
   Iterable<(int, int)> get parts => [
@@ -49,7 +58,7 @@ class Lodestone extends PulseStores<PulseStore> {
   Iterable<Object> get state sync* {
     yield* fired;
     for (final t in relays.values) {
-      yield t.units;
+      yield 2 * t.units - (_halfSpent.contains(t.cell) ? 1 : 0);
     }
   }
 
@@ -97,7 +106,9 @@ class Lodestone extends PulseStores<PulseStore> {
           }
         }
         for (final coil in relays.values) {
-          if (tile(coil.cell) == (entry.value ? '4' : '5')) coil.units = quanta;
+          if (tile(coil.cell) == (entry.value ? '4' : '5')) {
+            _activate(coil, quanta);
+          }
         }
         break;
       }
@@ -106,7 +117,7 @@ class Lodestone extends PulseStores<PulseStore> {
       if (tile(t.cell) != '8' || t.units == 0) continue;
       for (final r in relays.values) {
         if (tile(r.cell) == '3') {
-          r.units = t.units;
+          _activate(r, t.units);
         }
       }
       t.units = 0;
@@ -115,10 +126,14 @@ class Lodestone extends PulseStores<PulseStore> {
       if (!coil.active) continue;
       final cell = coil.cell;
       if (transfers.values.any((p) => p.$2 == cell)) launched = true;
-      final drain = relays.containsKey(cell) ? drainRate ~/ 2 : drainRate;
-      final used = math.min(coil.units, drain);
-      coil.units -= used;
-      exhausted += used;
+      final drain = relays.containsKey(cell) ? drainRate : 2 * drainRate;
+      final before = 2 * coil.units - (_halfSpent.remove(cell) ? 1 : 0);
+      final used = math.min(before, drain);
+      final left = before - used;
+      if (left.isOdd) _halfSpent.add(cell);
+      final remaining = (left + 1) ~/ 2;
+      exhausted += coil.units - remaining;
+      coil.units = remaining;
       final pulse = used / drain / HeatEngine.hz;
       final attract = tile(cell) == '3';
       for (final b in run.bodies) {

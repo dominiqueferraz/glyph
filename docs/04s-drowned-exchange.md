@@ -11,7 +11,7 @@ The [campaign](04o-campaign-order.md#spark) mixes locations. Read across for a f
 | Mechanism | First encounter | Practice and later combinations |
 |---|---|---|
 | Insulation and hollow mass | 102 The Steel Return, 103 Buried Copper | 109 Shelter, 113 Twin Pools, 120 Empty Shell, 124 Reef Crest |
-| One-way contacts | 104 In Series | 113 Twin Pools, 115 Turnstile, 119 Ballast Bell, 134 Oil Slick, 138 The Relay, 142 Backwash |
+| One-way contacts | 104 In Series | 113 Twin Pools, 115 Turnstile, 119 Ballast Bell, 134 Oil Slick, 137 Backwash, 138 The Relay |
 | Ceramic impact | 105 Soft Stop | 106 Second Skin, 116 High Bell, 133 The Rip Current |
 | Reeds and friction | 107 First Contact | 108 Afterthought, 111 The Handoff, 127 Crosswind, 135 Slow Lane, 139 Silver Seam |
 | Insulated sled | 110 False Twin | 113 Twin Pools, 116 High Bell |
@@ -19,7 +19,7 @@ The [campaign](04o-campaign-order.md#spark) mixes locations. Read across for a f
 | Sealed and vented shells | 116 High Bell, 118 Sea Fan | 119 Ballast Bell, 120 Empty Shell |
 | Thermal expansion | 117 Hot Wire | 126 Return Span, 149 Last Spark |
 | Grates and oil | 118 Sea Fan, 121 Glass Hook | 128 Salt Pin, 134 Oil Slick |
-| Salt threshold and draining a braid | 122 Salt Lace, 123 Draw In | 136 Cut Loose, 142 Backwash, 143 Ebb Line, 149 Last Spark |
+| Salt threshold and draining a braid | 122 Salt Lace, 123 Draw In | 136 Cut Loose, 137 Backwash, 143 Ebb Line, 149 Last Spark |
 | Wicks | 124 Reef Crest | 127 Crosswind, 144 Two Tides, 147 Rain Fork, 150 The Final Split |
 | Fused joints | 125 In the Lee | 133 The Rip Current, 139 Silver Seam, 149 Last Spark |
 | Salt stops and evaporation | 128 Salt Pin, 129 Vanishing Film | 131 The Short Branch, 141 The Quiet Beat, 150 The Final Split |
@@ -58,7 +58,7 @@ Read left to right and repeat. Wait counts beats. The [campaign replays](../test
 
 **149 · Last Spark.** The four-glyph escape above takes the left light. Put Drop before the first Push to release the brine on the next pass. A longer route, `PHx Lr Pr 3 Cl Qx D Lr`, also drops the load. For Mastery, keep the scoop and use recoil to reach the right light.
 
-**150 · The Final Split.** The shallow drain sits one row below the stores, beyond the opening scoop. The main strip crosses the upper contact. Try `Wz 3 3 Qz 3 Qc` to open the lower shutter first. Move the last Wait after Give ↘ instead and the upper shutter opens first via the lower joint.
+**150 · The Final Split.** The shallow drain sits one row below the stores, beyond the opening scoop. A short escape uses `Wz 3 Qz Qc`. The main strip crosses the upper contact. Try `Wz 3 3 Qz 3 Qc` to open the lower shutter first. Move the last Wait after Give ↘ instead and the upper shutter opens first via the lower joint.
 
 | Mastery | Top row | Bottom row |
 |---|---|---|

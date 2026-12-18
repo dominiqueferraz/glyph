@@ -2,16 +2,16 @@
 
 [Design index](README.md) · [Scoring and reference routes](04n-room-scores.md)
 
-Complexity (C) measures the cheapest demonstrated escape. Variety (V) records evidence of different solutions. Flame spaces out short rooms to introduce new actions between longer programs. Frost uses increasing complexity with ties in design order. Spark mixes five locations, returning to earlier mechanisms as programs grow longer.
+Complexity (C) measures the cheapest demonstrated escape. Variety (V) records evidence of different solutions. Flame spaces out short rooms to introduce new actions between longer programs. Frost interleaves locations to limit consecutive escapes with the same pair of glyphs. Spark mixes five locations, returning to earlier mechanisms as programs grow longer.
 
 Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-The replay set covers 505 successful strips in 486 families, with alternatives in 183 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126, 148, 209, 217 and 227. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
+The replay set covers 536 successful strips in 512 families, with alternatives in 189 rooms. Try loops in 14, 19, 20, 54, 60, 70, 75, 99, 114, 126, 148, 209, 217 and 227. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
 
 - **01–10.** Learn the basic actions. Combine heat targets in The Other Diamond at 05. Use two actions in The Siphon at 09.
 - **11–20.** Scoop sand after clearing the way in The Kickoff. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
-- **21–30.** Reuse the joined sign on the braid in The Conservatory and on flax in The Wet Fuse. In The Skating Hall, try the short water route before carrying sand. In The Thaw Line, let meltwater lift a rush before scooping.
-- **31–40.** Time a thaw and a scoop in The Dry Span. In The Narrow Landing, aim Wet + Flammable at the braid or take water out of it. Choose among four exits in The Cathedral. Short escapes leave time to try harder stars.
+- **21–30.** Reuse the joined sign on the braid in The Conservatory and on flax in The Wet Fuse. In The Skating Hall, try the short water route before carrying sand. Choose among four exits in The Cathedral.
+- **31–40.** Time a thaw and a scoop in The Dry Span. In The Narrow Landing, aim Wet + Flammable at the braid or take water out of it. In The Thaw Line, let meltwater lift a rush before scooping. Short escapes leave time to try harder stars.
 - **41–50.** Build toward the long deliveries in The Pump and the eight-slot finale.
 
 ## Flame
@@ -42,8 +42,8 @@ The replay set covers 505 successful strips in 486 families, with alternatives i
 | 22 | The Conservatory | 38 | 2 | 6 |
 | 23 | First Draw | 39 | 4 | 0 |
 | 24 | The Skating Hall | 26 | 3 | 5 |
-| 25 | The Wet Fuse | 46 | 5 | 4 |
-| 26 | The Thaw Line | 31 | 4 | 4 |
+| 25 | The Wet Fuse | 46 | 4 | 4 |
+| 26 | The Cathedral | 28 | 2 | 6 |
 | 27 | The Foundry | 07 | 4 | 1 |
 | 28 | The Drip | 32 | 4 | 3 |
 | 29 | Cold Shoulder | 08 | 4 | 2 |
@@ -52,8 +52,8 @@ The replay set covers 505 successful strips in 486 families, with alternatives i
 | 32 | The Wrong Bank | 35 | 4 | 3 |
 | 33 | The Copper Fork | 36 | 4 | 3 |
 | 34 | The Narrow Landing | 37 | 3 | 4 |
-| 35 | The Long Fuse | 09 | 4 | 2 |
-| 36 | The Cathedral | 28 | 2 | 6 |
+| 35 | The Long Fuse | 09 | 3 | 3 |
+| 36 | The Thaw Line | 31 | 4 | 4 |
 | 37 | The Thirsty Banks | 11 | 3 | 1 |
 | 38 | The Firebreak | 12 | 4 | 2 |
 | 39 | The Frozen Sill | 05 | 4 | 1 |
@@ -62,7 +62,7 @@ The replay set covers 505 successful strips in 486 families, with alternatives i
 | 42 | Three Chimneys | 14 | 5 | 6 |
 | 43 | The Hopper | 41 | 5 | 0 |
 | 44 | Return Flame | 44 | 5 | 2 |
-| 45 | The Chimney | 45 | 5 | 1 |
+| 45 | The Chimney | 45 | 4 | 1 |
 | 46 | The Fork | 47 | 6 | 3 |
 | 47 | The Dry Well | 48 | 6 | 2 |
 | 48 | The Pump | 43 | 10 | 1 |
@@ -75,54 +75,54 @@ The replay set covers 505 successful strips in 486 families, with alternatives i
 |---:|---|---:|---:|---:|
 | 51 | Borrowed Fire | 59 | 2 | 2 |
 | 52 | First Rime | 51 | 4 | 2 |
-| 53 | A Cold Spark | 52 | 4 | 2 |
-| 54 | A Foothold | 54 | 4 | 2 |
-| 55 | Let It Sink | 56 | 4 | 2 |
-| 56 | Trading Places | 57 | 4 | 3 |
-| 57 | The Short Pool | 58 | 4 | 2 |
-| 58 | Breakwater | 60 | 4 | 6 |
-| 59 | Buoyancy | 61 | 4 | 2 |
-| 60 | Cross Current | 64 | 4 | 4 |
-| 61 | Hot Spring | 65 | 4 | 2 |
-| 62 | Twin Bells | 67 | 4 | 3 |
-| 63 | The Keel | 68 | 4 | 3 |
-| 64 | Undertow | 70 | 4 | 8 |
-| 65 | The Salt Line | 71 | 4 | 2 |
-| 66 | The Shallows | 72 | 4 | 2 |
-| 67 | Split Pan | 73 | 4 | 3 |
-| 68 | Double Wash | 79 | 4 | 2 |
-| 69 | Mother Liquor | 80 | 4 | 5 |
-| 70 | First Drops | 81 | 4 | 2 |
-| 71 | Rain Shadow | 82 | 4 | 2 |
-| 72 | High Water | 83 | 4 | 3 |
-| 73 | Ice Raft | 87 | 4 | 2 |
-| 74 | The Calving | 88 | 4 | 3 |
-| 75 | The Icefall | 90 | 4 | 5 |
-| 76 | Fire Tongue | 93 | 4 | 2 |
-| 77 | Cinder Lake | 97 | 4 | 3 |
-| 78 | The Undertide | 99 | 4 | 6 |
-| 79 | The Last Crossing | 100 | 4 | 4 |
-| 80 | A Competing Supply | 63 | 5 | 2 |
-| 81 | The Loom | 69 | 5 | 2 |
-| 82 | Brine Lock | 77 | 5 | 2 |
-| 83 | Salt Marsh | 78 | 5 | 2 |
-| 84 | Twin Falls | 85 | 5 | 2 |
-| 85 | Thin Neck | 86 | 5 | 2 |
-| 86 | Cold Storage | 89 | 5 | 2 |
-| 87 | Banked Fire | 91 | 5 | 2 |
-| 88 | The Long Burn | 92 | 5 | 3 |
-| 89 | The Kiln Mouth | 96 | 5 | 2 |
-| 90 | The Two Wells | 53 | 6 | 2 |
-| 91 | Ballast | 62 | 6 | 5 |
-| 92 | Slipstream | 66 | 6 | 2 |
-| 93 | First Wash | 74 | 6 | 2 |
-| 94 | The Salt Wheel | 75 | 6 | 4 |
-| 95 | White Mortar | 76 | 6 | 2 |
-| 96 | The Catch Basin | 84 | 6 | 2 |
-| 97 | The Flue | 94 | 6 | 2 |
-| 98 | Hot Coals | 95 | 6 | 2 |
-| 99 | Ember Stair | 98 | 6 | 2 |
-| 100 | The Last Degree | 55 | 8 | 2 |
+| 53 | Buoyancy | 61 | 4 | 2 |
+| 54 | Ballast | 62 | 4 | 6 |
+| 55 | A Cold Spark | 52 | 4 | 2 |
+| 56 | The Two Wells | 53 | 4 | 3 |
+| 57 | A Foothold | 54 | 4 | 2 |
+| 58 | Hot Spring | 65 | 4 | 2 |
+| 59 | The Last Degree | 55 | 4 | 3 |
+| 60 | Breakwater | 60 | 4 | 6 |
+| 61 | The Salt Line | 71 | 4 | 2 |
+| 62 | The Shallows | 72 | 4 | 2 |
+| 63 | Let It Sink | 56 | 4 | 2 |
+| 64 | First Wash | 74 | 4 | 3 |
+| 65 | Cross Current | 64 | 4 | 4 |
+| 66 | Trading Places | 57 | 4 | 3 |
+| 67 | A Competing Supply | 63 | 4 | 3 |
+| 68 | Slipstream | 66 | 4 | 3 |
+| 69 | Twin Bells | 67 | 4 | 3 |
+| 70 | Undertow | 70 | 4 | 8 |
+| 71 | First Drops | 81 | 4 | 2 |
+| 72 | Rain Shadow | 82 | 4 | 2 |
+| 73 | The Short Pool | 58 | 4 | 2 |
+| 74 | Split Pan | 73 | 4 | 3 |
+| 75 | The Salt Wheel | 75 | 4 | 5 |
+| 76 | White Mortar | 76 | 4 | 3 |
+| 77 | Brine Lock | 77 | 4 | 3 |
+| 78 | The Keel | 68 | 4 | 3 |
+| 79 | Salt Marsh | 78 | 4 | 3 |
+| 80 | Mother Liquor | 80 | 4 | 5 |
+| 81 | Ice Raft | 87 | 4 | 2 |
+| 82 | The Catch Basin | 84 | 4 | 3 |
+| 83 | High Water | 83 | 4 | 3 |
+| 84 | Banked Fire | 91 | 5 | 2 |
+| 85 | Twin Falls | 85 | 4 | 3 |
+| 86 | Cold Storage | 89 | 4 | 2 |
+| 87 | Thin Neck | 86 | 4 | 3 |
+| 88 | The Calving | 88 | 4 | 3 |
+| 89 | The Long Burn | 92 | 5 | 3 |
+| 90 | The Icefall | 90 | 4 | 5 |
+| 91 | Fire Tongue | 93 | 4 | 2 |
+| 92 | Hot Coals | 95 | 4 | 3 |
+| 93 | The Loom | 69 | 4 | 3 |
+| 94 | The Flue | 94 | 5 | 3 |
+| 95 | Double Wash | 79 | 4 | 2 |
+| 96 | The Kiln Mouth | 96 | 4 | 3 |
+| 97 | Cinder Lake | 97 | 4 | 3 |
+| 98 | Ember Stair | 98 | 5 | 3 |
+| 99 | The Undertide | 99 | 4 | 6 |
+| 100 | The Last Crossing | 100 | 4 | 4 |
 
 ## Spark
 
@@ -166,12 +166,12 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 134 | Oil Slick | 141 | 5 | 1 |
 | 135 | Slow Lane | 126 | 8 | 1 |
 | 136 | Cut Loose | 148 | 6 | 1 |
-| 137 | Passing Contact | 103 | 8 | 0 |
+| 137 | Backwash | 137 | 7 | 3 |
 | 138 | The Relay | 110 | 9 | 0 |
 | 139 | Silver Seam | 130 | 7 | 1 |
 | 140 | Break Before Make | 105 | 8 | 0 |
 | 141 | The Quiet Beat | 119 | 7 | 1 |
-| 142 | Backwash | 137 | 7 | 3 |
+| 142 | Passing Contact | 103 | 8 | 0 |
 | 143 | Ebb Line | 135 | 8 | 1 |
 | 144 | Two Tides | 140 | 8 | 1 |
 | 145 | Slack Water | 136 | 6 | 0 |
@@ -179,20 +179,20 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 147 | Rain Fork | 138 | 9 | 2 |
 | 148 | Ebb Return | 147 | 7 | 5 |
 | 149 | Last Spark | 149 | 8 | 5 |
-| 150 | The Final Split | 150 | 9 | 1 |
+| 150 | The Final Split | 150 | 7 | 1 |
 
 ## Gale · The Seed Vault
 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
 | 151 | First Breath | 151 | 2 | 0 |
-| 152 | Air Pocket | 152 | 4 | 0 |
+| 152 | Air Pocket | 152 | 4 | 2 |
 | 153 | Cross Draft | 153 | 2 | 0 |
 | 154 | Wet Husk | 154 | 4 | 0 |
-| 155 | Seed Exchange | 155 | 4 | 1 |
-| 156 | Short Gust | 156 | 2 | 0 |
+| 155 | Short Gust | 155 | 2 | 0 |
+| 156 | Seed Exchange | 156 | 4 | 2 |
 | 157 | Ballast Return | 157 | 6 | 0 |
-| 158 | Catch the Gust | 158 | 6 | 1 |
+| 158 | Catch the Gust | 158 | 6 | 2 |
 | 159 | Twin Lift | 159 | 5 | 3 |
 | 160 | Split Sky | 160 | 6 | 4 |
 
@@ -203,10 +203,10 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 161 | Pipe Mouth | 161 | 2 | 2 |
 | 162 | Borrowed Breath | 162 | 4 | 0 |
 | 163 | High Register | 163 | 2 | 0 |
-| 164 | Counterflow | 164 | 6 | 1 |
-| 165 | Echo Chamber | 165 | 4 | 1 |
+| 164 | Echo Chamber | 164 | 4 | 1 |
+| 165 | Counterflow | 165 | 6 | 1 |
 | 166 | Rain Organ | 166 | 8 | 2 |
-| 167 | Upper Gallery | 167 | 8 | 0 |
+| 167 | Upper Gallery | 167 | 8 | 2 |
 | 168 | Third Stop | 168 | 8 | 1 |
 | 169 | Off Beat | 169 | 6 | 2 |
 | 170 | Full Chorus | 170 | 6 | 3 |
@@ -245,14 +245,14 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
-| 191 | Rain Screen | 191 | 6 | 0 |
+| 191 | Rain Screen | 191 | 6 | 2 |
 | 192 | The Downpour | 192 | 6 | 2 |
 | 193 | Windfall | 193 | 6 | 1 |
-| 194 | Stone Orchard | 194 | 8 | 1 |
+| 194 | Stone Orchard | 194 | 6 | 3 |
 | 195 | Over Under | 195 | 10 | 1 |
 | 196 | Rainshadow | 196 | 10 | 1 |
-| 197 | Three Bends | 197 | 14 | 1 |
-| 198 | The Last Ledge | 198 | 13 | 2 |
+| 197 | The Last Ledge | 197 | 13 | 2 |
+| 198 | Three Bends | 198 | 14 | 1 |
 | 199 | Storm Ladder | 199 | 13 | 3 |
 | 200 | The Last Gale | 200 | 12 | 4 |
 
@@ -263,11 +263,11 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 201 | Through Stone | 201 | 2 | 2 |
 | 202 | Two Teeth | 202 | 2 | 3 |
 | 203 | Featherweight | 203 | 2 | 2 |
-| 204 | Overhead | 204 | 2 | 1 |
+| 204 | Red Ends | 204 | 4 | 0 |
 | 205 | Iron Ballast | 205 | 2 | 2 |
 | 206 | Across the Seam | 206 | 2 | 2 |
 | 207 | The Wedge | 207 | 5 | 1 |
-| 208 | Red Ends | 208 | 4 | 0 |
+| 208 | Overhead | 208 | 2 | 1 |
 | 209 | Runout | 209 | 4 | 4 |
 | 210 | Twin Galleries | 210 | 2 | 3 |
 
@@ -278,8 +278,8 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 211 | Heartwood | 211 | 2 | 0 |
 | 212 | Rain Seed | 212 | 4 | 2 |
 | 213 | Full Shell | 213 | 2 | 0 |
-| 214 | Waxwing | 214 | 4 | 4 |
-| 215 | Borrowed Lift | 215 | 2 | 1 |
+| 214 | Borrowed Lift | 214 | 2 | 1 |
+| 215 | Waxwing | 215 | 4 | 4 |
 | 216 | Two Mouths | 216 | 6 | 2 |
 | 217 | Root Loop | 217 | 4 | 4 |
 | 218 | Split Bark | 218 | 7 | 2 |
@@ -306,8 +306,8 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
 | 231 | Copper Twin | 231 | 6 | 3 |
-| 232 | Long Slide | 232 | 6 | 0 |
-| 233 | Blind Shaft | 233 | 6 | 1 |
+| 232 | Blind Shaft | 232 | 5 | 1 |
+| 233 | Long Slide | 233 | 6 | 0 |
 | 234 | Heavy Rain | 234 | 9 | 0 |
 | 235 | The Empty Husk | 235 | 8 | 2 |
 | 236 | Switch Yard | 236 | 6 | 2 |

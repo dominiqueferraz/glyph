@@ -20,21 +20,21 @@ The [score tool](../tool/room_scores.dart) counts occupied slots, different effe
 
 | Form | Strips | Mean C | Mean V | Rooms with alternatives | Multi-exit rooms | C by page | Finale C |
 |---|---:|---:|---:|---:|---:|---|---|
-| Spark | 97 | 5.02 | 1.40 | 32 | 4 | 2.9, 3.1, 4.6, 6.9, 7.6 | 8, 9 |
-| Gale | 86 | 7.00 | 1.46 | 24 | 5 | 4.1, 5.4, 7.6, 8.1, 9.8 | 13, 12 |
-| Lodestone | 95 | 5.28 | 1.86 | 36 | 14 | 2.7, 3.7, 5.3, 6.4, 8.3 | 13, 11 |
+| Spark | 98 | 4.98 | 1.40 | 32 | 4 | 2.9, 3.1, 4.6, 6.8, 7.5 | 8, 7 |
+| Gale | 93 | 6.96 | 1.66 | 30 | 5 | 4.1, 5.4, 7.6, 8.1, 9.6 | 13, 12 |
+| Lodestone | 96 | 5.26 | 1.86 | 36 | 14 | 2.7, 3.7, 5.3, 6.3, 8.3 | 13, 11 |
 
-The 95 replay families reach 64 exits. Rooms 201, 203, 205, 206, 210, 212, 214, 220, 221, 222, 230, 236, 240 and 250 each have two. In 209, 217 and 227 a four-cell circuit returns to the direct path. The last two detours reach an upper battery that the direct route leaves full.
+The 95 replay families reach 64 exits. Rooms 201, 203, 205, 206, 210, 212, 215, 220, 221, 222, 230, 236, 240 and 250 each have two. In 209, 217 and 227 a four-cell circuit returns to the direct path. The last two detours reach an upper battery that the direct route leaves full.
 
-Eight of the first ten rooms have distinct solutions, up from three. Five offer a choice of outlets. The first six each have a one-glyph solution. The first page averages 2.7 for complexity, just below Spark’s 2.9. The final page falls between Spark and Gale. The extra exits and circuits raise V even when a single diagonal still suffices.
+Eight of the first ten rooms have distinct solutions, up from three. Five offer a choice of outlets. Red Ends at 204 uses two glyphs between the short opening lifts. The first page averages 2.7 for complexity, just below Spark’s 2.9. The final page falls between Spark and Gale. The extra exits and circuits raise V even when a single diagonal still suffices.
 
 | Form | Distinct solutions | Exits reached | Rooms with circuits | V by page |
 |---|---:|---:|---:|---|
-| Spark | 91 | 54 | 3 | 1.0, 1.3, 1.9, 0.8, 2.0 |
-| Gale | 79 | 55 | 0 | 0.9, 1.2, 2.0, 1.6, 1.6 |
+| Spark | 91 | 54 | 3 | 1.0, 1.3, 1.9, 1.1, 1.7 |
+| Gale | 86 | 55 | 0 | 1.3, 1.4, 2.0, 1.6, 2.0 |
 | Lodestone | 95 | 64 | 3 | 2.0, 1.9, 2.0, 1.7, 1.7 |
 
-The one jump of four points is 215 to 216. Nearby can transfer the whole pulse in 215. In 216 a loaded magnet must be drained and the next lift needs a supply. Compare recovering from the first winding with taking the spare battery. Both fit in three slots.
+Nearby can transfer the whole pulse in 214. In 215, transfer to a winding and drain a magnet. In 216 a loaded magnet must be drained and the next lift needs a supply. Compare recovering from the first winding with taking the spare battery. Both fit in three slots.
 
 ## Reading the strips
 
@@ -47,11 +47,11 @@ G gives, A takes, T transfers, C picks up, D drops, P pushes and L pulls. H adds
 | 201 Through Stone | 1 | `Gc` / `Gz` | Open the right gallery with a pair or lift one magnet and drop on the left. |
 | 202 Two Teeth | 2 | `Al Gc` / `Au Gc` / `Tx` | Use the rear bank, the upper bank or a direct transfer before the drop. |
 | 203 Featherweight | 1 | `Gz` / `Gc` | Repel the pair on the left or pull iron up to reach the right shaft. |
-| 204 Overhead | 2 | `Au Gd` / `Tc` | Compare two exchanges with a single Transfer before the descent. |
+| 204 Red Ends | 3 | `Al Gc` | The floor switch feeds both copper ceilings. |
 | 205 Iron Ballast | 2 | `Cl Gz` / `Gc` | Drain the left magnet or power the copper ceiling over the iron. |
 | 206 Across the Seam | 1 | `Tz` / `Tc` | Aim across Nib from the opposite bank to pick a gallery. |
 | 207 The Wedge | 3 | `Au Gc Ad` | Recover the first pulse to open the gate above the drop. |
-| 208 Red Ends | 3 | `Al Gc` | The floor switch feeds both copper ceilings. |
+| 208 Overhead | 2 | `Au Gd` / `Tc` | Compare two exchanges with a single Transfer before the descent. |
 | 209 Runout | 4 | `Cr Gc` / `Cr Gc PHr PHx` | Drain the slider. Push to circle the rising gate or cross directly. |
 | 210 Twin Galleries | 4 | `Au Gz` / `Tz` / `Au Gc` | Choose which side to raise. |
 
@@ -62,8 +62,8 @@ G gives, A takes, T transfers, C picks up, D drops, P pushes and L pulls. H adds
 | 211 Heartwood | 2 | `Gu` | Power the plus above Nib. |
 | 212 Rain Seed | 2 | `Cl Gz` / `Cr Gc` | Scoop on the side you want to open. The right path drops. |
 | 213 Full Shell | 1 | `Tz` | The bank sits behind Nib on the right. |
-| 214 Waxwing | 3 | `Au Cl Gz` / `Au Cr Gc` / `Tc Cr` | Take from overhead to open either side or transfer into the right winding. |
-| 215 Borrowed Lift | 2 | `Ar Gq` / `Tx` | Try the nearby shortcut to the switch. |
+| 214 Borrowed Lift | 2 | `Ar Gq` / `Tx` | Try the nearby shortcut to the switch. |
+| 215 Waxwing | 3 | `Au Cl Gz` / `Au Cr Gc` / `Tc Cr` | Take from overhead to open either side or transfer into the right winding. |
 | 216 Two Mouths | 4 | `Cr Gc Ad` / `Cr Gc Au` | Recover below or take a fresh pulse overhead. |
 | 217 Root Loop | 4 | `Ad Gc` / `Ax Gc Px Lr` | Draw from below or push and pull around the left pocket to tap the upper battery. |
 | 218 Split Bark | 6 | `Ar Gz Ad Cl` / `Ar Gz Aq Cl` | Compare the spent winding with the upper reserve. |
@@ -90,8 +90,8 @@ G gives, A takes, T transfers, C picks up, D drops, P pushes and L pulls. H adds
 | Room | Slots | Tested strips | Watch for |
 |---|---:|---|---|
 | 231 Copper Twin | 4 | `Pr Ax Cr Gc` / `Pr Au Cr Gc` / `Pr Tx Cr` | Push the granite into the pit before lifting the wet magnet. |
-| 232 Long Slide | 4 | `Al Gc Aq Gz` | The upper pickup also prepares a bank downstairs. |
-| 233 Blind Shaft | 4 | `Al Gc Au Gz` | Reach the deeper ring before descending. |
+| 232 Blind Shaft | 4 | `Al Gc Au Gz` / `Al Gc Gz` | Reach the deeper ring before descending. |
+| 233 Long Slide | 4 | `Al Gc Aq Gz` | The upper pickup also prepares a bank downstairs. |
 | 234 Heavy Rain | 6 | `Al Cr Gc Aq Gz Cd` | Drain the braid between the two passages. |
 | 235 The Empty Husk | 6 | `Cr Gc Aq Cl Gz` / `Cr Gc D Aq Cl Gz` | Keep or discard the first scoop on the way down. |
 | 236 Switch Yard | 6 | `Au Gz Cl` / `Au Gc Cr` | Either wet magnet can trip the two far lifts. |

@@ -18,12 +18,14 @@ Iterable<Inscription> choices(Level level) sync* {
               level.spark ? Property.looseElectrical : Property.looseWet,
             ],
           ]
-        : level.spark || level.gale
+        : level.spark || level.form.usesStores
         ? [level.form.implicitTarget(action)]
         : [...Property.heatTargets, if (!transfer) Property.wetFlammable];
     for (final source
         in transfer
-            ? (level.gale ? [Property.pressurized] : Property.heatTargets)
+            ? (level.form.usesStores
+                  ? [Property.pressurized]
+                  : Property.heatTargets)
             : [null]) {
       for (final target in targets) {
         for (final reach in needsReach ? Spell.reaches : [null]) {

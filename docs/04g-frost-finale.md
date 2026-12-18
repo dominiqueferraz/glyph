@@ -1,14 +1,16 @@
-# 04G.1 · Frost’s last twenty rooms
+# 04G.1 · The Hanging Glacier and The Thermal Divide
 
 [Campaign](04g-campaign.md) · [Room grids](../lib/shaft.dart) · [Star goals](04c-stars.md) · [Replays](../test/glacier_test.dart)
 
-**Rooms 81–100 · 63 stars.** Frost Nib starts with eight cold and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
+**Designs 81–100 · 63 stars.** See [play order](04o-campaign-order.md#frost) for room numbers. Frost Nib starts with eight cold and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
 
 ## The Hanging Glacier
 
 **81–85.** First Drops begins in a flooded chamber. Dripstone (`V`) holds ¾ measure. Its underside releases 1/16 per beat while open. Freeze the water under the stone to interrupt the flow. Compare a direct escape with one carrying a full load. Rain Shadow adds a folding rush. High Water splits the path between upper and right exits. The Catch Basin joins the water through a salt joint. In Twin Falls the upper and lower stones share the Porous property. See how much the upper one holds after each escape.
 
 **86–90.** Thin Neck links a brine pocket and a sponge. In Ice Raft, the extra ice on the lower left extends the shelf. Swim under the hanging column or melt its middle to release the bottom block. The Calving places sinking granite below the overhang. Cold Storage lets Nib freeze the brine or drain the stone. In The Icefall, follow the lower passage straight out or turn back to reach one of the two side exits.
+
+In The Icefall, `GLd AMu` repeatedly thaws drifting ice against a rush. The [regression test](../test/glacier_test.dart) checks mass and energy through the second melt at 74.4 seconds. This is a physics check. The run was still in progress at the forecast limit.
 
 ## The Thermal Divide
 

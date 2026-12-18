@@ -13,8 +13,8 @@ Read each strip from left to right and let it repeat. Arrows after Transfer poin
 | 161 Pipe Mouth | 2 | Pick up →, Transfer ↘ | Drain the seed and send air across Nib. A separate one-slot escape uses Pull with Loose + Wet and Nearby. |
 | 162 Borrowed Breath | 2 | Transfer →, Pick up → | Send air along the floor before the vent runs dry. Drain the wet seed as it comes within reach. |
 | 163 High Register | 1 | Transfer ← | A capped supply and a vent sit beyond a wall. The receiver is three cells away. |
-| 164 Counterflow | 3 | Take Nearby, Pick up ←, Give ↙ | Lift the waxed seed, recover the remaining air and drain the second seed. |
-| 165 Echo Chamber | 2 | Take Nearby, Give ↘ | Reuse the pair across three lifts. Look for the extra supply above the passage. |
+| 164 Echo Chamber | 2 | Take Nearby, Give ↘ | Reuse the pair across three lifts. Look for the extra supply above the passage. |
+| 165 Counterflow | 3 | Take Nearby, Pick up ←, Give ↙ | Lift the waxed seed, recover the remaining air and drain the second seed. |
 | 166 Rain Organ | 4 | Transfer ←, Take ↑, Give ↙, Pick up ← | Transfer left before the rain. Pick up water from the second seed. |
 | 167 Upper Gallery | 4 | Transfer ↙, Take ↗, Pick up →, Give ↘ | Take air on the climb. On the lower return, Transfer must reach the supply before Take draws it away. |
 | 168 Third Stop | 6 | Take Nearby, Pick up →, Give ↘, Drop | Three soaked seeds block the passage. Removing Drop stalls the run. |

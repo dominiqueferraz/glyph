@@ -26,11 +26,11 @@ The High Vents introduce cork and combine it with the wet braid from Off Beat. T
 | 191 Rain Screen | 3 | Transfer →, Take ↑, Give ↘ | Transfer along the floor before rain hits the porous seed. Wax sheds the drops. |
 | 192 The Downpour | 3 | Pick up ↓, Take ↑, Give ↘ | Drain the braid above the sheltered tank. |
 | 193 Windfall | 3 | Pick up →, Give ↘, Drop | Drain the wet seed and release the water before scooping falling sand. |
-| 194 Stone Orchard | 4 | Push →, Take Nearby, Pick up →, Give ↘ | Push the stone into the pit before using the tank. |
+| 194 Stone Orchard | 4 | Push →, Take Nearby, Pick up →, Give ↘ | Push the stone into the pit before using the tank. Push →, Transfer Nearby, Pick up → also works. |
 | 195 Over Under | 6 | Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up ←, Drop | Lift the first cork, drain the braid downwards and scoop left at the lower dune. |
 | 196 Rainshadow | 6 | Take Nearby, Pick up ↓, Give ↙, Pick up →, Give ↘, Drop | Take from the tank beside Nib before the rain. Drain the braid and turn towards the wet seed. |
-| 197 Three Bends | 8 | Push Heavy →, Wait 2, Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up →, Drop | Wait for the heavy stone to fall. Drain the wet seed on the third floor. |
-| 198 The Last Ledge | 8 | Push →, Wait 1, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop | Compare with Push →, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop, Wait 3. |
+| 197 The Last Ledge | 8 | Push →, Wait 1, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop | Compare with Push →, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop, Wait 3. |
+| 198 Three Bends | 8 | Push Heavy →, Wait 2, Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up →, Drop | Wait for the heavy stone to fall. Drain the wet seed on the third floor. |
 | 199 Storm Ladder | 8 | Pick up →, Drop, Take Nearby, Pick up Nearby, Push ←, Give ↘, Wait 2 | Pause between pushes so Nib can pass the pit. Compare the last scoop with the routes below. |
 | 200 The Last Gale | 8 | Push ←, Wait 1, Pick up ←, Take ↑, Give ↘, Pick up →, Drop | Push the left stone towards its pit. Compare the two pauses on the right below. |
 
@@ -51,4 +51,4 @@ In Storm Ladder, Transfer must power the first jet. Take Nearby can withdraw tha
 
 ### Comparison with earlier finales
 
-The [campaign order](04o-campaign-order.md) distinguishes design numbers from play positions. Compare Frost’s major designs 99–100 at play positions 78–79, The Undertide and The Last Crossing. The [verified complexity scores](04n-room-scores.md) are 11 and 12 for Flame, 4 and 4 for Frost, 8 and 9 for Spark and 13 and 12 for Gale. These scores measure demonstrated strips and their actions. They do not measure how long a player needs to find a solution.
+The [campaign order](04o-campaign-order.md) distinguishes design numbers from play positions. Compare Frost’s rooms 99–100, The Undertide and The Last Crossing. The [verified complexity scores](04n-room-scores.md) are 11 and 12 for Flame, 4 and 4 for Frost, 8 and 7 for Spark and 13 and 12 for Gale. These scores measure demonstrated strips and their actions. They do not measure how long a player needs to find a solution.

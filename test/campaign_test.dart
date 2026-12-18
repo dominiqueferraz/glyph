@@ -37,7 +37,10 @@ final programs = <Level, List<List<Inscription>>>{
       if (level == Level.firstLight) deep.marks('ALx ALx ALx GF'),
     ],
   for (final entry in thaw.routes.entries)
-    entry.key: [for (final route in entry.value) route.$3],
+    entry.key: [
+      for (final route in entry.value) route.$3,
+      if (entry.key == Level.longFuse) deep.marks('Bx M'),
+    ],
   for (final entry in {...deep.routes, ...wick.routes}.entries)
     entry.key: [
       ...entry.value.keys.map(deep.marks),
@@ -57,6 +60,27 @@ final programs = <Level, List<List<Inscription>>>{
     entry.key: [
       deep.marks(entry.value.$1),
       deep.marks(entry.value.$2),
+      if (entry.key == Level.competingSupply) deep.marks('GLl AM'),
+      if (entry.key == Level.theLoom) deep.marks('GLz AM'),
+      if (entry.key == Level.brineLock) deep.marks('AM GLq'),
+      if (entry.key == Level.saltMarsh) deep.marks('GLr AM'),
+      if (entry.key == Level.twinFalls) deep.marks('GLz AM'),
+      if (entry.key == Level.thinNeck) deep.marks('AM GLz'),
+      if (entry.key == Level.coldStorage) deep.marks('GLr AM'),
+      if (entry.key == Level.kilnMouth) deep.marks('GLl AMr'),
+      if (entry.key == Level.twoWells) deep.marks('GLl AM'),
+      if (entry.key == Level.ballast) deep.marks('GLx AMr'),
+      if (entry.key == Level.slipstream) deep.marks('GLx AMr'),
+      if (entry.key == Level.firstWash) deep.marks('GLr AM'),
+      if (entry.key == Level.saltWheel) deep.marks('GLx AMr'),
+      if (entry.key == Level.whiteMortar) deep.marks('GLl AM'),
+      if (entry.key == Level.catchBasin) deep.marks('GLl AM'),
+      if (entry.key == Level.flue) deep.marks('AF AM GLz'),
+      if (entry.key == Level.hotCoals) deep.marks('GLx AM'),
+      if (entry.key == Level.emberStair) deep.marks('AFc AM GLu'),
+      if (entry.key == Level.fourthBeat) deep.marks('GLl AM'),
+      if (entry.key == Level.wetFuse) deep.marks('THM Bd'),
+      if (entry.key == Level.chimney) deep.marks('Bd THMx'),
       if (entry.key == Level.wetFuse) ...[
         deep.marks('THM THM THM GWd Bd'),
         deep.marks('THM THM THM GWx B'),
@@ -89,7 +113,10 @@ final programs = <Level, List<List<Inscription>>>{
         deep.marks('Cd Pl 2 PHd Pr Qx'),
       ],
       if (entry.key == Level.ebbReturn) deep.marks('Wz Pl Pr Qz PHx Qc'),
-      if (entry.key == Level.theExchange) deep.marks('Wz 3 3 Qz Qc 3'),
+      if (entry.key == Level.theExchange) ...[
+        deep.marks('Wz 3 3 Qz Qc 3'),
+        deep.marks('Wz 3 Qz Qc'),
+      ],
       if (entry.key == Level.twoTides) deep.marks('3 Pr Pr Pl 2 Qx'),
     ],
   for (final e in {...galeRoutes, ...lodestoneRoutes}.entries)

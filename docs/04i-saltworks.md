@@ -2,7 +2,7 @@
 
 [Campaign](04g-campaign.md) · [Room grids](../lib/shaft.dart) · [Simulation tests](../test/saltworks_test.dart) · [Solubility and saturation](03-world.md#physical-properties)
 
-**Playable rooms 71–80 · 31 stars.** Frost Nib starts with eight cold and repeats up to eight glyphs. Fresh water and brine both match Liquid. Reach decides which supply Nib uses. Pick up still takes only a reach.
+**Designs 71–80 · 31 stars.** See [play order](04o-campaign-order.md#frost) for room numbers. Frost Nib starts with eight cold and repeats up to eight glyphs. Fresh water and brine both match Liquid. Reach decides which supply Nib uses. Pick up still takes only a reach.
 
 ## Reading a room
 

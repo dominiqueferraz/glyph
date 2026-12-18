@@ -17,6 +17,19 @@ void main() {
     expect(lodestoneRoutes.keys, orderedEquals(Level.campaign.skip(200)));
     expect(lodestoneRoutes.keys.fold(0, (n, l) => n + l.starCount), 56);
   });
+  test('a full relay runs for six seconds and a winding for three', () {
+    final field = Attempt(Level.backstroke).magnet!;
+    final relay = field.relays.values.single..units = quanta;
+    final winding = field.tanks.values.singleWhere((t) => t.enabled)
+      ..units = quanta;
+    for (var tick = 1; tick <= 6 * HeatEngine.hz; tick++) {
+      field.flow();
+      expect(relay.units, quanta - tick * 5 ~/ 2);
+      expect(winding.units, (quanta - tick * 5).clamp(0, quanta));
+      expect(field.exhausted + relay.units + winding.units, 2 * quanta);
+    }
+  });
+
   for (final room in lodestoneRoutes.keys) {
     test('${room.title} requires a strip and all its exits are reachable', () {
       expect(play(room, '').outcome, Outcome.stalled);
