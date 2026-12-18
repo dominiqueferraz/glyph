@@ -214,6 +214,67 @@ void main() {
     ], null);
   });
 
+  test('tilted freehand reaches from the drawing pad', () {
+    expectReading(const [
+      Offset(559, 339),
+      Offset(548, 314),
+      Offset(548, 294),
+      Offset(552, 279),
+      Offset(562, 263),
+      Offset(581, 240),
+      Offset(601, 219),
+      Offset(624, 203),
+      Offset(648, 198),
+      Offset(672, 198),
+      Offset(693, 210),
+      Offset(710, 229),
+      Offset(719, 247),
+      Offset(722, 262),
+      Offset(728, 268),
+    ], GlyphStroke.ahead);
+    expectReading(const [
+      Offset(651, 497),
+      Offset(666, 507),
+      Offset(708, 524),
+      Offset(731, 533),
+      Offset(767, 550),
+      Offset(793, 560),
+      Offset(821, 576),
+      Offset(851, 597),
+      Offset(832, 583),
+      Offset(818, 564),
+      Offset(784, 514),
+      Offset(783, 496),
+      Offset(805, 542),
+      Offset(828, 578),
+      Offset(840, 597),
+      Offset(790, 617),
+      Offset(744, 633),
+      Offset(736, 639),
+    ], GlyphStroke.downRight);
+  });
+
+  test('level only modest tilts and keep the compass tie gap', () {
+    List<Offset> rotate(List<Offset> points, double degrees) => [
+      for (final p in points)
+        Offset.fromDirection(p.direction + degrees * math.pi / 180, p.distance),
+    ];
+    final arch = curve(math.pi, math.pi);
+    const arrow = [
+      Offset.zero,
+      Offset(100, 0),
+      Offset(65, -35),
+      Offset(100, 0),
+      Offset(65, 35),
+    ];
+    for (final sign in [-1.0, 1.0]) {
+      expectReading(rotate(arch, sign * 27), GlyphStroke.ahead);
+      expectReading(rotate(arch, sign * 35), null);
+      expectReading(rotate(arrow, sign * 21), GlyphStroke.right);
+      expectReading(rotate(arrow, sign * 22), null);
+    }
+  });
+
   test('arrows can wobble but cannot point between compass directions', () {
     const right = [
       Offset.zero,

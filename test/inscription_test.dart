@@ -144,6 +144,23 @@ void main() {
     }
   });
 
+  test('recognised arch and arrow explain their conflicting reaches', () {
+    final lines = [
+      for (final sign in [
+        GlyphStroke.give,
+        GlyphStroke.ahead,
+        GlyphStroke.meltable,
+        GlyphStroke.downRight,
+      ])
+        InkStroke(trace(sign)),
+    ];
+    expect(
+      lines.correction(HeatAction.give),
+      'Keep either the arch or the arrow.',
+    );
+    expect(Inscription.fromStrokes(lines).compile(), isNull);
+  });
+
   const heat = GlyphStroke.give;
   const peaks = GlyphStroke.flammable;
   const ring = GlyphStroke.nearby;

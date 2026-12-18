@@ -418,6 +418,12 @@ extension DrawingLesson on InkLines {
   String correction(GlyphAction suggested) => switch (nextStep) {
     DrawingStep.unknown =>
       'Redraw the plain line (stroke ${indexWhere((line) => line.symbol == null) + 1}).',
+    DrawingStep.conflict
+        when any((line) => line.symbol == GlyphStroke.ahead) &&
+            any(
+              (line) => Spell.directions.any((d) => d.stroke == line.symbol),
+            ) =>
+      'Keep either the arch or the arrow.',
     DrawingStep.conflict => 'Use one stroke per sign in this slot.',
     DrawingStep.join => 'Touch the drop to the peaks for wet fuel.',
     DrawingStep.overlap => 'Separate the left and right signs.',

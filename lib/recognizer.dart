@@ -291,13 +291,27 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
       GlyphStroke.transfer,
     if (nearReach) arch < bracket ? GlyphStroke.ahead : GlyphStroke.bracket,
   ];
-  return matches.length == 1 ? matches.single : null;
+  if (matches.isNotEmpty) return matches.length == 1 ? matches.single : null;
+
+  // A tilted arch has uneven feet. Level their baseline only after the
+  // original ink has ruled out waves, peaks, Vs and ambiguous reaches.
+  final baseline = gap.dx > 0 ? gap : -gap;
+  if (baseline.direction.abs() > math.pi / 6 || baseline.dy == 0) return null;
+  final level = path.transform(Matrix4.rotationZ(-baseline.direction).storage);
+  final bounds = level.getBounds();
+  if (bounds.height < 4 || bounds.size.aspectRatio > 14) return null;
+  final aligned = _sample(level);
+  final upright = gap.dx > 0 ? aligned : aligned.reversed.toList();
+  final error = _error(upright, GlyphStroke.ahead);
+  return error <= .13 && _error(upright, GlyphStroke.bracket) - error >= .025
+      ? GlyphStroke.ahead
+      : null;
 }
 
 GlyphStroke? _arrowDirection(Offset axis) {
-  // Leave a gap between adjacent compass directions.
+  // Accept up to 21° from a compass point, leaving 3° around each tie.
   final heading = axis.direction * 4 / math.pi;
-  if ((heading - heading.round()).abs() > .4) return null;
+  if ((heading - heading.round()).abs() > 21 / 45 + 1e-9) return null;
   const compass = [
     GlyphStroke.right,
     GlyphStroke.downRight,
