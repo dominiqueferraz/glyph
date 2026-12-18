@@ -1,19 +1,41 @@
 # 04P · What else can the player do?
 
+The current examples and room checks use [directional Transfer Ahead](02-glyphs.md). The historical audit below preserves its original measurements and programs.
+
 [Design index](README.md) · [Play order](04o-campaign-order.md) · [Scores](04n-room-scores.md) · [Simulation](../tool/glyph_audit.dart)
 
 **An unexpected result must have a cause the player can trace.** Before changing a room, identify the first different beat. Which material matched, which cell supplied the pulse, and what changed before the next slot? Replay with one change. Keep a valid shortcut and revise the score, or change the physical arrangement if the shortcut erases a choice.
 
-## What changed
+## Current examples
 
-- **03 First Light.** Transfer Liquid → Flammable Ahead works. Lava supplies heat because it is both Liquid and Hot. In **09 The Siphon**, try Liquid → Liquid Ahead then Give Meltable Ahead. The two drops select different cells. Nearby lets warmed water return heat to lava.
+- **03 First Light.** Transfer Liquid → Flammable Nearby draws heat from lava. Ahead misses both wells. In **09 The Siphon**, aim Transfer Hot → Liquid ↘ and Give Meltable Ahead.
 - **10 The Last Grain.** Give Flammable Nearby shares the pulse with cork. Aim ↖ for timber. In **16 The Plug**, Pick up ↑ opens the braid. Drop frees cargo space for the sand on the next pass. In **19 The Shuttle**, aim ↖ before Pick up ←.
-- **39 The Frozen Sill.** Give Meltable Ahead plus Transfer Hot → Liquid Nearby can exhaust Nib. Charge the ice from the lava with Transfer Hot → Meltable Ahead instead. The same broad second cast now clears the ledge. A broad heat transfer on its own can shuttle heat between water and lava.
-- **25 The Wet Fuse.** With 22 heat, keeping 21 requires careful use of external heat. Give Wet + Flammable Nearby reaches wet flax before it falls. A dry beam also attracts ordinary Flammable. Both the targeted burn and the delivery still work.
+- **39 The Frozen Sill.** Use Transfer Hot → Meltable Nearby followed by Give Liquid Ahead to leave 52 heat in the lava. Give Meltable Ahead and Transfer Hot → Liquid ↘ use the upper well across Nib.
+- **25 The Wet Fuse.** Empty the pool by scooping or escape without scooping. Give Wet + Flammable Nearby reaches wet flax before it falls. A dry beam also attracts ordinary Flammable. Both the targeted burn and the delivery still work.
 - **79 The Last Crossing.** Loose pumice under the charcoal keeps the buoyant, absorbent block while leaving the fuel easy to identify. **99 Ember Stair** keeps the rush. Aim Take Flammable ↘ at the charcoal. Omitting the final Give restores the loop trap.
-- **Spark.** Heavy can replace a plain Push or Pull in 27 slots across 17 rooms while preserving escape. All 27 change the recorded interaction pattern and 26 change the exit time. A fixed wall still moves Nib by recoil. Compare the highlighted contact before treating two solutions as equivalent.
+- **Spark in the original audit.** Heavy can replace a plain Push or Pull in 27 slots across 17 rooms while preserving escape. All 27 change the recorded interaction pattern and 26 change the exit time. A fixed wall still moves Nib by recoil. Compare the highlighted contact before treating two solutions as equivalent.
 
-## Rebalancing
+## Directional Transfer checks
+
+The [campaign replay](../test/campaign_test.dart) covers 254 successful programs across 120 rooms. See the [score table](04n-room-scores.md) for individual results. The [star tests](../test/star_routes_test.dart) also check alternatives that earn different bonuses.
+
+A separate sweep tried every [single instruction](../tool/glyph_choices.dart) in the nine rooms with revised boards or starting heat. None escaped within the 180-second forecast. An unresolved run is still in progress at that cutoff.
+
+| Play | Room | Change | Attempts | Unresolved |
+|---|---|---|---:|---:|
+| 13 | The Heat Thief | Start the iron at 18 so Take ↓ can keep the ice solid. | 260 | 0 |
+| 25 | The Wet Fuse | Align iron behind Nib and leave the dry beam above. | 334 | 0 |
+| 40 | The Tap | Put copper behind Nib and glass ahead. | 334 | 0 |
+| 42 | Three Chimneys | Lower the middle pane so water can supply it across Nib. Start with 42 heat. | 260 | 0 |
+| 45 | The Chimney | Move the iron beside the knot for Nearby. | 334 | 0 |
+| 46 | The Fork | Start with 12 heat so both exit timbers can burn. | 334 | 0 |
+| 47 | The Dry Well | Align the iron and place the moss below the flax. Reward a three-slot escape. | 334 | 4 |
+| 49 | Rekindling | Move the lower iron beside the knot and start with 13 heat. | 334 | 0 |
+| 50 | The Pendulum | Start with 16 heat and reward leaving the iron hot. | 334 | 14 |
+
+All 18 unresolved programs used Push or Pull. The [Kilns guide](04d-kilns.md) gives the revised routes and measurements in design order.
+
+## Historical rebalancing and measurements
 
 Allowing water at zero to supply Transfer initially produced 34 one-glyph rooms. The first layout changes reduced that to 26. The next two passes reduced the campaign count first to 23 and then to 15. Flame has 12. All eight newly revised rooms have two-glyph solutions. None of the 2,672 single-glyph trials in those rooms escaped within the forecast. Of those trials, 73 reached the time limit without a final outcome. The remaining single-glyph escapes in Flame are in 01–04, 06, 08, 10, 12, 14, 18, 22 and 36. Flame now opens with four simple rooms. From 05 onward no two adjacent Flame rooms have a demonstrated single-glyph escape. A direct route can still be a useful lesson alongside an optional loop.
 
@@ -59,7 +81,7 @@ The [extra-slot pass](../tool/glyph_context.dart) inserts a Nearby or reachless 
 
 Try Push Nearby before Give Flammable Nearby in 14 The Undercroft, or Give Liquid Nearby before Give Liquid ↑ and Take Meltable Ahead in 61 Cross Current. Both insertions lead to a different exit.
 
-## How Nib directs Transfer
+## How Nib directs Transfer in the original audit
 
 [Focused replays](../tool/thermal_probes.dart) separate passive conduction from a directed glyph. Nib follows the direction chosen by the player. Available heat at the source and free capacity at the target limit the pulse. Equal or reversed temperature differences still allow a transfer.
 

@@ -18,7 +18,7 @@ const routes = {
   Level.letItSink: ('GLx AMr', 'GLl Pr AMr AMr 2', 'GLl AMu'),
   Level.tradingPlaces: ('GLr AM', 'GLu AM', 'GLl AMr'),
   Level.shortPool: ('GLl GLl GLx AMr AMr', 'GLl AMr', 'GLl AMu'),
-  Level.borrowedFire: ('GLl AM', 'THM', 'THMx'),
+  Level.borrowedFire: ('GLl AM', 'TLM', 'THMx'),
   Level.breakwater: ('GLl GLx AMr AMu', 'GLu AM', 'THMx'),
 };
 

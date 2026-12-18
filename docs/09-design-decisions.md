@@ -16,9 +16,9 @@ In First Light, an empty slot cannot heat the timber. By default, wait one secon
 
 Kindling lets Nib pay for an isolated timber. First Light gives Nib 10 heat against the same 12 needed for ignition. Both Give reaches exhaust Nib. The result points to lava so players can discover the source stroke before juggling two glyphs.
 
-Transfer from Hot with Ahead opens the middle of the gate. The side timbers warm by conduction. Switch on **Glyph lines** to distinguish the direct recipient from its neighbours. Nearby reaches all three timbers and uses both wells. Both wells sit on rock because unsupported lava would flow down and leave reach.
+Transfer Ahead uses the same line as an arrow pointing in the direction of travel. This makes a turn predictable and gives Nearby a distinct use for side donors. In First Light both wells miss the upward line. Aim ↗ for one timber or use Nearby for all three. Switch on **Glyph lines** to follow each pulse.
 
-The Siphon asks which obstacle Nib should pay for. Ahead can draw from the left lava cell through rock on the approach. Nearby reaches the right cell at the pool. The two cells share heat while they touch. Compare the waterline and the number of panes that fall as each glyph changes reach.
+The Siphon asks which obstacle Nib should pay for. The ↘ arrow draws from the right lava cell on approach. Nearby reaches the right cell at the pool. The two cells share heat while they touch. Compare the waterline and the number of panes that fall as each glyph changes reach.
 
 **For the next room**, change what the player has to reason about. A longer shaft with the same sequence taught little in the prototypes. Consider an earlier action that changes the next visit to a junction, or two useful instructions competing on the same beat. Prove the difference by replaying both programs. These are design tests for proposed rooms.
 
@@ -41,7 +41,7 @@ A transfer needs two properties. Keep **From** and **To** visible after selectio
 
 **The outcome can surprise the player, but the cause must be visible.** Hot follows the signed reading above zero. A Liquid donor at zero can still freeze. Show both phase depths and the energy available for Transfer so a player can predict the result without knowing the intended solution.
 
-**A recipient can become a source.** In The Siphon, a warmed water cell qualifies as Hot. As Nib crosses the pool and leaves the lava behind, a Nearby transfer can use warm water to heat another cell in the same 3×3. At the glass, the water is out of reach. Heat from a distant cell can travel through a chain of touching materials by conduction. Count the neighbouring square as one even on a diagonal. Give and Take reach one cell. Nib senses through walls. Ahead and arrows require each end of a Transfer to be within three cells of Nib. Start the arrow at Nib. The source must come first and the recipient farther along the same line. An arrow stays fixed when Nib turns. Ahead follows the route.
+**A recipient can become a source.** In The Siphon, a warmed water cell qualifies as Hot. As Nib crosses the pool and leaves the lava behind, a Nearby transfer can use warm water to heat another cell in the same 3×3. At the glass, the water is out of reach. Heat from a distant cell can travel through a chain of touching materials by conduction. Count the neighbouring square as one even on a diagonal. Give and Take reach one cell. Nib senses through walls. Ahead and arrows require each end of a Transfer to be within three cells of Nib. The arrow points from source to recipient. They can lie in the three cells ahead of Nib or be opposite neighbours with Nib between them. An arrow stays fixed when Nib turns. Ahead follows the route.
 
 ## Make the water part of the route
 
@@ -63,7 +63,7 @@ Wait also gives contact cooling time to act. The crystal ring warns the player t
 | Vapour reaches glass | It gathers under the closed pane. A film can dry in Nib’s warmth. The air stays Wet while it contains vapour. | Follow water through film, beads, vapour and the eventual opening. Look for vanished drops or steam crossing solid glass. |
 | Glass falls | The coating drags Nib farther than ash. Lift returns as the slag drains. | Check contact before drag and gradual recovery. With two panes, follow each impact and runoff separately. |
 
-A small result should look small. Equal heat produces equal softening whether it came from a glyph or a neighbour. Ahead uses the same obstruction test for all properties and stops once the passage opens. Scale visible transfer light by delivered heat and surface ripples by returning momentum. Thin vapour should look like a lighter version of dense vapour. Keep the same visual language across droplets, mist and runoff. The [material model](03b-materials.md) describes which quantities should explain the difference.
+A small result should look small. Equal heat produces equal softening whether it came from a glyph or a neighbour. Give and Take with Ahead use the same obstruction test for all properties and stop once the passage opens. Scale visible transfer light by delivered heat and surface ripples by returning momentum. Thin vapour should look like a lighter version of dense vapour. Keep the same visual language across droplets, mist and runoff. The [material model](03b-materials.md) describes which quantities should explain the difference.
 
 ## Keep the chamber readable
 

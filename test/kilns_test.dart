@@ -6,24 +6,24 @@ import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 // Two ways through, followed by a related program that gets stuck.
 const routes = {
   Level.firstDraw: ('Cl D', 'Cl 2 D', 'Cx D'),
-  Level.tap: ('THM THM THF', 'TFM THM THF', 'THM THF'),
+  Level.tap: ('THM THM THF', 'THM THF', 'THM THM'),
   Level.hopper: ('Cl Cz D', 'Cz Cl D', 'Cz D'),
   Level.lowTide: ('Cc D', 'Cd Pr 2 D', 'Cc 1 D'),
   Level.pump: ('Cz Pr Pr 3 3 D', 'Cz 3 3 D Pr Pr', 'Pr Pr 3 Cz 3 D'),
   Level.returnFlame: ('Be Be TFFr', 'Be Be TFFr 2', 'Be Be TFFr 3'),
-  Level.chimney: ('Bd Bd THM', 'Bd Bd THM THM', 'Bd Bd THM 2'),
+  Level.chimney: ('Bd Bd THMx', 'Bd Bd THMx THMx', 'Bd Bd THMx 2'),
   Level.wetFuse: ('THM THM Cr D 1 THFr', 'THM THM Bd', 'THM THM Br Br'),
-  Level.fork: ('Br Br TFFe THF', 'Br Br TFFc TFFx', 'Br Br TFFe'),
-  Level.dryWell: ('Bu Bu THM Cl D', 'Bu Bu THM Cz D', 'Bu Bu THM THM Cl D'),
+  Level.fork: ('Br Br AFx THF', 'Br Br TFFc TFFx', 'Br Br TFFe'),
+  Level.dryWell: ('THM Cl D', 'THM THM Cl D', 'Bu Bu THM Cl D'),
   Level.pendulum: (
-    'Cz Mx Pr Pr 3 3 D THM',
-    'Mx Cz 1 D Pr THM',
-    'Mx Cz Pr Pr 3 3 D THM',
+    'Cz Mx Pr Pr 3 3 D THMx',
+    'Mx Cz 1 D Pr THMx',
+    'Cz Mx Pr Pr 3 3 D',
   ),
   Level.rekindling: (
-    'Bd Bd THM Cr Cc D THF B',
-    'Bd Bd THM Cr Cc D Be',
-    'Bd Bd THM Cr Cc D THF',
+    'Bd Bd THMx Cr Cc D AHe B',
+    'Bd Bd THMx Cr Cc D Be',
+    'Bd Bd THMx Cr Cc D THF',
   ),
 };
 
@@ -54,6 +54,20 @@ Attempt limited(
 }
 
 void main() {
+  test('Ahead acts like → while Nib faces the glass in The Tap', () {
+    for (final code in ['THM', 'THMr']) {
+      final a = Attempt(Level.tap, marks(code));
+      while (a.casts.isEmpty && a.outcome == null && a.step < HeatEngine.hz) {
+        a.advance();
+      }
+      final cast = a.casts.single;
+      expect((a.x.floor(), a.y.floor()), (4, 2));
+      expect((cast.donor!.column, cast.donor!.row), (3, 2));
+      expect(cast.transfers.keys.single, same(a.panes.single));
+      expect(a.visibleCasts, contains(cast));
+    }
+  });
+
   test('only the finale expands to eight slots, with no new materials', () {
     expect(routes.keys, orderedEquals(Level.values.skip(38).take(12)));
     final known = <Appearance>{};
@@ -133,11 +147,17 @@ void main() {
           final a = checkedRun(level, program);
           expect(a.outcome, Outcome.escaped, reason: program);
           exits.add(a.escapedThrough!);
-          expect(limited(level, program, action).outcome, switch (level) {
-            Level.pump => Outcome.loop,
-            Level.fork || Level.pendulum => Outcome.extinguished,
-            _ => Outcome.stalled,
-          }, reason: program);
+          final upper = level == Level.fork && program == first;
+          expect(
+            limited(level, program, upper ? HeatAction.give : action).outcome,
+            switch (level) {
+              Level.fork when upper => Outcome.stalled,
+              Level.pump => Outcome.loop,
+              Level.fork || Level.pendulum => Outcome.extinguished,
+              _ => Outcome.stalled,
+            },
+            reason: program,
+          );
         }
         expect(exits, unorderedEquals(level.outlets));
         expect(
@@ -186,15 +206,12 @@ void main() {
       Outcome.escaped,
     );
   });
-  test('the extra transfer in Dry Well leaves the flax and glass intact', () {
-    final blocked = run(Level.dryWell, routes[Level.dryWell]!.$3);
-    expect(blocked.outcome, Outcome.loop);
-    expect(blocked.panes.single.solid, isTrue);
-    expect(
-      blocked.art.keys
-          .singleWhere((b) => blocked.art[b] == Appearance.flax)
-          .solid,
-      isTrue,
-    );
+  test('a second transfer keeps the moss wet in Dry Well', () {
+    final (single, doubleTransfer, _) = routes[Level.dryWell]!;
+    for (final code in [single, doubleTransfer]) {
+      final a = run(Level.dryWell, code);
+      final moss = a.art.keys.singleWhere((b) => a.art[b] == Appearance.moss);
+      expect(moss.boundWater, code == single ? 0 : 1 / 16);
+    }
   });
 }

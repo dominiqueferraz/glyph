@@ -55,8 +55,8 @@ final programs = <Level, List<List<Inscription>>>{
       deep.marks(entry.value.$1),
       deep.marks(entry.value.$2),
       if (entry.key == Level.wetFuse) ...[
-        deep.marks('THM THM GWd Bd'),
-        deep.marks('THM THM GWx B'),
+        deep.marks('THM THM THM GWd Bd'),
+        deep.marks('THM THM THM GWx B'),
       ],
       if (entry.key == Level.icefall) deep.marks(glacier.lower),
       if (entry.key == Level.afterglow) deep.marks(glacier.circuit),

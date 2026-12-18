@@ -75,7 +75,7 @@ void main() {
         Rule(Property.liquid, Spell.nearby),
         Rule(
           Property.flammable,
-          Spell.ahead,
+          Spell.nearby,
           action: HeatAction.transfer,
           source: Property.liquid,
         ),

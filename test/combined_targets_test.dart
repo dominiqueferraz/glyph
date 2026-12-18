@@ -68,7 +68,7 @@ void main() {
   });
 
   test('the dry timber consumes a broad cast intended for the wet flax', () {
-    final filtered = checkedRun(Level.wetFuse, 'THM THM GWx B');
+    final filtered = checkedRun(Level.wetFuse, 'THM THM THM GWx B');
     final rush = filtered.art.keys.singleWhere(
       (b) => filtered.art[b] == Appearance.rush,
     );
@@ -76,19 +76,19 @@ void main() {
     expect(filtered.fuel.single.heat, 0);
     expect(filtered.score(null)!.record.mastery, isTrue);
     expect(
-      run(Level.wetFuse, 'THM THM GFx B').outcome,
+      run(Level.wetFuse, 'THM THM THM GFx B').outcome,
       Outcome.extinguished,
     );
   });
 
   test('Wet Fuse can heat damp fuel before or after its fall', () {
     for (final (code, row) in [
-      ('THM THM GWx B', 2),
-      ('THM THM GWd Bd', 5),
+      ('THM THM THM GWx B', 2),
+      ('THM THM THM GWd Bd', 5),
     ]) {
       final a = Attempt(Level.wetFuse, marks(code));
       final hits = <int>{};
-      while (a.outcome == null && a.step < 2800) {
+      while (a.outcome == null && a.step < 3600) {
         a.advance();
         for (final cast in a.casts.where(
           (c) => c.rule.target == Property.wetFlammable,

@@ -179,7 +179,7 @@ Read each line from left to right and repeat it. The direction before each progr
 | Rooms | New material | What to watch |
 |---|---|---|
 | 39–43 | 39 · F1 · Flax thread stores ⅛ measure and burns in two batches. | Follow a scoop back to its source. In The Pump, compare where the second and third loads land. |
-| 44–48 | 44 · F2 · Resin knot releases 40 heat over 32 batches. | Watch the donor change in The Chimney. In The Dry Well, see what happens if a second transfer takes heat away too soon. |
+| 44–48 | 44 · F2 · Resin knot releases 40 heat over 32 batches. | Watch the donor change in The Chimney. In The Dry Well, compare the water left in the moss with one transfer slot and two. |
 | 49–50 | No new material. | Watch one Give melt ice and glass, then use one timber to heat glass and burn the other to escape. |
 
 ## Material studies for later forms

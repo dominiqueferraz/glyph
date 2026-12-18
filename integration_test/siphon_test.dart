@@ -64,7 +64,9 @@ void main() {
       }
       if (previous != null) await tap(find.text(previous));
       if (reach == 'Nearby' && label == 'Liquid') await capture('nearby-menu');
-      await tap(find.text(reach));
+      await tap(
+        reach == 'Down right' ? find.bySemanticsLabel(reach) : find.text(reach),
+      );
       if (previous == null) await capture(label.toLowerCase());
       await tap(find.byTooltip('Confirm spell'));
     }
@@ -82,7 +84,7 @@ void main() {
     await capture('levels');
     await tap(find.text(Level.siphon.title));
     await capture('ready');
-    await compose('Liquid', 'Ahead');
+    await compose('Liquid', 'Down right');
     await compose('Meltable', 'Ahead');
     await tester.tap(find.byTooltip('Release Nib'));
     await until(145);
@@ -93,14 +95,14 @@ void main() {
     await capture('boil');
     expect(run().waters.last.received, greaterThan(0));
     expect(run().waters.last.received, run().waters.last.conducted);
-    expect(run().waters.map((b) => b.gap), everyElement(closeTo(.577, .001)));
+    expect(run().waters.map((b) => b.gap), everyElement(closeTo(.669, .001)));
     await until(1170);
     await capture('bend');
     await until(1600);
     expect(run().waters.first.gap, lessThan(.6));
     expect(run().waters.last.gap, run().waters.first.gap);
     await capture('rain');
-    // Ahead now heats the entrance cell continuously. Its steam
+    // The diagonal heats the entrance cell continuously. Its steam
     // returns down the entry shaft. Nearby exercises the wet glass.
     await until(2030);
     expect(chamber().showTargets, isFalse);
@@ -143,11 +145,11 @@ void main() {
     expect(run().heat, closeTo(9.72, .01));
     await tap(find.text('Retry'));
     settings.setLines(true);
-    await compose('Liquid', 'Nearby', 'Ahead');
+    await compose('Liquid', 'Nearby', 'Down right');
     await tester.tap(find.byTooltip('Release Nib'));
     await finish(Outcome.escaped);
     expect(run().sources.first.supplied, 0);
-    expect(run().sources.last.supplied / quanta, closeTo(59.87, .01));
+    expect(run().sources.last.supplied / quanta, closeTo(55.91, .01));
     expect(run().panes.every((pane) => pane.full), isTrue);
     await tap(find.text('Levels'));
     await tap(find.byTooltip('Back'));

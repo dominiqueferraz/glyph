@@ -159,22 +159,22 @@ void main() {
   });
   pair(
     Level.firstLight,
-    'F',
+    'THFe',
     'Fx',
     (e) => e.run.fuel.where(e.spared).length == 2,
     (e) => e.run.fuel.every((b) => !b.solid),
   );
   pair(
     Level.siphon,
-    'H M',
-    'H Mx',
+    'THLc M',
+    'THLc Mx',
     (e) => e.run.panes.any((b) => b.solid),
     (e) => e.run.panes.where((b) => b.full).length == 2,
   );
   pair(
     Level.frozenSill,
-    'M H',
-    'T W',
+    'M THLc AHx',
+    'Tx W',
     (e) => e.run.heat == e.run.capacity,
     (e) => e.heatedIce,
   );
@@ -187,21 +187,21 @@ void main() {
   );
   pair(
     Level.foundry,
-    'F T',
-    'F M',
+    'Fx T',
+    'Fx M',
     (e) => e.run.program.every((r) => r.action == HeatAction.transfer),
     (e) => e.run.given > 0,
   );
   pair(
     Level.coldShoulder,
-    'F M',
-    'Fx M',
+    'AHr B M',
+    'THFl M',
     (e) => e.spared(e.at(1, 6)),
     (e) => e.spared(e.at(2, 5)),
   );
   pair(
     Level.longFuse,
-    'T M',
+    'Tx M',
     'Bx Bx M',
     (e) => e.slots <= 2,
     (e) => e.at(3, 4).solid,
@@ -215,33 +215,36 @@ void main() {
   );
   pair(
     Level.thirstyBanks,
-    'TLL TLL TLLx B',
+    'THLc B',
     'W B',
     (e) => e.run.sources.single.remaining == 0,
     (e) => e.run.sources.single.remaining == e.run.sources.single.supply,
   );
   test('partially draining the lava earns neither bonus', () {
-    final a = _Escape(Level.thirstyBanks, 'H B').run;
-    expect(a.sources.single.remaining, 26 * quanta);
+    final a = _Escape(Level.thirstyBanks, 'THLx B').run;
+    expect(
+      a.sources.single.remaining,
+      inExclusiveRange(0, a.sources.single.supply),
+    );
     expect(a.score(null)!.record.count, 1);
   });
   pair(
     Level.firebreak,
-    'T B',
+    'Tx B',
     'Fx B',
     (e) => e.only(Appearance.moss).boundWater > 0,
     (e) => e.only(Appearance.glass).solid,
   );
   pair(
     Level.heatThief,
-    'T M',
+    'M AHd',
     'M W',
     (e) => e.only(Appearance.ice).solid,
     (e) => e.run.waters.length == 6,
   );
   room(Level.threeChimneys, (play) {
-    final runs = [play('T T M B'), play('Tx Mx B'), play('Tx M Bx')];
-    expect(runs.map((e) => e.slots <= 3), [false, true, true]);
+    final runs = [play('M AHl B'), play('Tx Mx B'), play('Tx M Bx')];
+    expect(runs.map((e) => e.slots <= 3), everyElement(isTrue));
     expect(runs.map((e) => e.run.x.floor()), [4, 2, 0]);
   });
 
@@ -469,8 +472,8 @@ void main() {
   );
   pair(
     Level.chimney,
-    'Bd Bd THM',
-    'Bd Bd THM THM',
+    'Bd Bd THMx',
+    'Bd Bd THMx THMx Bl',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.run.sources.single.remaining == 0,
   );
@@ -483,28 +486,31 @@ void main() {
   );
   pair(
     Level.fork,
-    'Br Br TFFe THF',
+    'Br Br AFx THF',
     'Br Br TFFc TFFx',
     (e) => e.run.escapedThrough!.y == 2,
     (e) => e.run.escapedThrough!.y == 6 && e.spared(e.at(3, 3)),
   );
   pair(
     Level.dryWell,
-    'Bu Bu THM Cl D',
-    'Lr Bu Bu THM Cd D',
-    (e) => e.slots <= 5,
+    'THM Cl D',
+    'THM THM Cl D',
+    (e) => e.slots <= 3,
     (e) => e.only(Appearance.moss).boundWater > 0,
   );
   room(Level.pendulum, (play) {
-    final compact = play('Mx Cz 1 D Pr THM');
-    final careful = play('Cz Mx Pr Pr 3 3 D THM');
-    final continuous = play('Cz Mx Pr D Pl THM');
+    final compact = play('Mx Cz 1 D Pr THMx');
+    final drained = play('Mx Cz 1 D Pr THMx AHx');
+    expect(drained.run.sources.single.remaining, 0);
+    expect(drained.run.score(null)!.record.discovery, isFalse);
+    final careful = play('Cz Mx Pr Pr 3 3 D THMx');
+    final continuous = play('Cz Mx Pr D Pl THMx');
     expect([compact.slots, careful.slots, continuous.slots], [6, 8, 6]);
-    expect([compact.pickups, careful.pickups, continuous.pickups], [16, 8, 11]);
+    expect([compact.pickups, careful.pickups, continuous.pickups], [17, 9, 11]);
     expect(compact.run.score(null)!.goals.map((g) => g.met), [
       true,
       true,
-      false,
+      true,
       false,
     ]);
     expect(careful.run.score(null)!.goals.map((g) => g.met), [
@@ -516,17 +522,17 @@ void main() {
     expect(continuous.run.score(null)!.goals.map((g) => g.met), [
       true,
       true,
-      false,
+      true,
       true,
     ]);
   });
   room(Level.rekindling, (play) {
-    final direct = play('Bd Bd THM Cr Cc D THF B');
-    final indirect = play('Bd Bd THM Cr Cc D Be');
-    final refilled = play('Bd Bd THM Cr Cc D KHc Be');
+    final direct = play('Bd Bd THMx Cr Cc D AHe B');
+    final indirect = play('Bd Bd THMx Cr Cc D Be');
+    final refilled = play('Bd Bd THMx Cr Cc D KHc Be');
     expect(direct.spared(direct.at(7, 1)), isTrue);
     expect(indirect.at(2, 7).solid || indirect.at(7, 1).solid, isFalse);
-    expect(refilled.run.taken, 8 * quanta);
+    expect(refilled.run.taken, 10 * quanta);
     expect(direct.run.score(null)!.goals.map((g) => g.met), [
       true,
       true,
@@ -605,7 +611,7 @@ void main() {
   pair(
     Level.borrowedFire,
     'GLl AM',
-    'THM',
+    'TLM',
     (e) => e.heat == 8,
     (e) => e.run.given == 0,
   );
@@ -807,7 +813,7 @@ void main() {
   test('the middle pane needs both a water transfer and a completed melt', () {
     for (final code in ['Tx M B', 'Tx TWM M Bx']) {
       final e = _Escape(Level.threeChimneys, code);
-      expect(e.at(2, 3).full, code == 'Tx M B');
+      expect(e.at(2, 4).full, code == 'Tx M B');
       expect(e.run.score(null)!.record.mastery, isFalse);
     }
   });

@@ -165,7 +165,20 @@ void main() {
       ],
       0,
     ),
-    ('right', [heatPane, heatPane, melt, mark(Property.flammable)], 4),
+    (
+      'right',
+      [
+        melt,
+        const Inscription.assembled((
+          action: HeatAction.take,
+          source: null,
+          target: Property.hot,
+          reach: Spell.left,
+        )),
+        mark(Property.flammable),
+      ],
+      4,
+    ),
   ]) {
     testWidgets('Three Chimneys · $name', (tester) async {
       final run = Attempt(Level.threeChimneys, marks);
@@ -273,7 +286,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final name in ['Glass (0, 2)', 'Glass (4, 3)', 'Glass (2, 3)']) {
+    for (final name in ['Glass (0, 2)', 'Glass (4, 3)', 'Glass (2, 4)']) {
       await tester.tap(find.bySemanticsLabel(name));
       await tester.pumpAndSettle();
       expect(find.text(name), findsOneWidget);
@@ -305,7 +318,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.widget<Chamber>(find.byType(Chamber)).attempt, same(run));
-      expect(run.bodies.where((b) => b.solid).every(run.attached), isTrue);
+      for (final b in run.bodies.where((b) => b.solid)) {
+        expect(
+          run.attached(b),
+          run.hasProperty(b, Property.needsAttachment),
+          reason: level.title,
+        );
+      }
       final board = tester.getRect(find.byType(Chamber));
       final view = tester
           .widget<Chamber>(find.byType(Chamber))

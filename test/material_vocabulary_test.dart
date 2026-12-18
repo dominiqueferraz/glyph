@@ -93,7 +93,7 @@ void main() {
           action: HeatAction.transfer,
           source: Property.liquid,
           target: level.examples.first.target,
-          reach: Spell.ahead,
+          reach: level.examples.first.reach,
         )),
       ]);
       expect(

@@ -1,5 +1,7 @@
 # 04E · Fourth stars
 
+> These six goals use the [current reach rules](02-glyphs.md). See [all star goals](04c-stars.md) for later additions.
+
 Six rooms join rooms 49, 50, 70, 80, 90, 99 and 100 in offering a fourth star. It can light up on the first escape, even if the second and third stars stay hollow. Each counts towards the [319 stars](04c-stars.md). Earlier saves keep all earned stars. Only a qualifying escape earns the new one.
 
 ## The six goals
@@ -29,11 +31,11 @@ Each slash separates slots. Use Ahead unless an arrow or Nearby specifies the re
 | Room | Winning program | What changes |
 |---|---|---|
 | 07 | Give Flammable / Give Meltable / Take Hot Nearby | At 4 heat per second, Nib escapes in 16.40 s with 26.64 heat. Aiming down extinguishes Nib. Remove Take and Nib goes out. |
-| 14 | Transfer Hot to Meltable Nearby / Transfer Liquid to Meltable / Give Meltable / Give Flammable | Heat flows from the thawed cell to the middle pane. Nib exits through the middle with 19 heat. Remove the Liquid transfer and the same exit leaves 11 heat. Count a positive transfer from water into the middle pane and require that pane to melt. |
-| 19 | Give Meltable ↓ / Transfer Flammable to Meltable Nearby | The timber sends heat back into the glass seven times. Give Meltable ↓ alone exhausts Nib. |
+| 14 | Transfer Hot to Meltable Nearby / Transfer Liquid to Meltable / Give Meltable / Give Flammable | Heat flows from the thawed cell to the middle pane. Nib exits through the middle with 17.70 heat. Remove the Liquid transfer and the same exit leaves 14.52 heat. Count a positive transfer from water into the middle pane and require that pane to melt. |
+| 19 | Give Meltable ↓ / Transfer Flammable to Meltable Nearby | The timber sends heat back into the glass seven times. Replacing Transfer with Take Flammable Nearby also works. Give Meltable ↓ alone exhausts Nib. |
 | 28 | Give Flammable ← / Pick up ← / Wait 2 / Drop | The pile falls from 0.6 to 0.1 and returns to 0.6 in its original cell. Wait 3 also works. Wait 1 still gets Nib out left but empties the pile. Check that sand actually left the pile before crediting its return. |
 | 38 | Give Flammable ← / Pull ← / Pick up ← / Drop | The reunited pile slides four cells right, ending directly above the rush with all 0.6 mass. Insert Wait 1 before Drop and only 0.35 reaches that cell. Without Drop, Nib carries 0.5 out. |
-| 47 | Give Flammable → / Give Flammable → / Transfer Flammable to Flammable ↗ / Transfer Flammable to Flammable ↘ / Transfer Hot to Flammable / Transfer Hot to Flammable | Both outer timbers burn and Nib escapes above. Removing the final transfer still burns both but strands Nib. Using Flammable as the source for both final transfers also wins. The two inner beams are separate from the exit timbers. |
+| 47 | Give Flammable → / Give Flammable → / Transfer Flammable to Flammable ↗ / Transfer Flammable to Flammable ↘ / Give Flammable ↑ / Transfer Hot to Flammable Ahead | Both exit timbers burn before Nib escapes. |
 
 </details>
 
@@ -42,5 +44,5 @@ Each slash separates slots. Use Ahead unless an arrow or Nearby specifies the re
 - **01–04** introduce the controls. The one-slot lessons have little room for a separate discovery.
 - **06, 08, 12 and 34** allow both obstacles to give way. Combining the two familiar actions is enough in the examples tested. In 34 either order works.
 - **20, 23 and 24** have attractive alternatives. Room 20 already rewards returning the sand through its full-pile goal. Carrying a full load to the right in 23 only changes the aim of one cast. Burning straight down in 24 leaves the pitch intact with a single Give.
-- **48** allows a five-slot escape with water left in the moss by aiming Pick up down. Both existing bonuses already recognise that result.
+- **48** rewards a three-slot escape or leaving the moss wet with a second transfer.
 - In the remaining rooms, the search found no variation as compelling as the six above. A tighter target for heat, slots or action count alone would add little.

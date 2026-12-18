@@ -30,7 +30,7 @@ The first four rooms establish the strip. The Thaw (05–14) changes materials, 
 
 ### 49–50 · A two-part grand finale
 
-[The Pendulum and Rekindling](04d-kilns.md) each have eight slots. In The Pendulum, a single Give can melt two different materials as the room changes. Try escaping with fewer scoops or without Wait. In Rekindling, choose which timber to keep and which to light. Compare the routes that preserve the upper resin, burn both knots or take at least ten heat. The [star routes](04c-stars.md) show how to earn each goal.
+[The Pendulum and Rekindling](04d-kilns.md) each have eight slots. In The Pendulum, a single Give can melt two different materials as the room changes. Try leaving the iron hot or escaping without Wait. In Rekindling, choose which timber to keep and which to light. Compare the routes that preserve the upper resin, burn both knots or take heat from the upper iron. The [star routes](04c-stars.md) show how to earn each goal.
 
 ## Frost · 51–100
 

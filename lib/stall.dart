@@ -90,9 +90,19 @@ extension _Stalls on HeatEngine {
     return options;
   }
 
-  // Only un-aimed transfers can straddle Nib.
   bool _canShareReach(ThermalCell target, ThermalCell source, Rule rule) {
-    if (rule.aimedTransfer) return rule._arrowDistance(source, target) != null;
+    if (rule.aimedTransfer) {
+      if (rule.reach != Spell.ahead) {
+        return _distanceAlong(rule, source, target) != null;
+      }
+      // A future turn may face a different cardinal direction.
+      return const [
+        (0, -1),
+        (0, 1),
+        (-1, 0),
+        (1, 0),
+      ].any((d) => rule._arrowDistance(source, target, d) != null);
+    }
     final span = 2 * rule.range;
     return (target.row - source.row).abs() <= span &&
         target.column <= source.column + source.width - 1 + span &&
@@ -161,7 +171,12 @@ extension _Stalls on HeatEngine {
     // A pool can warm adjacent fuel but cannot raise it to its own
     // boiling temperature by passive exchange. Until the first ignition
     // there is no flame to jump from one fuel to the next.
-    if (flows.isNotEmpty &&
+    // Check again after a thaw when the pool can keep exchanging heat
+    // with a stationary Nib even if no glass has melted.
+    final restingAfterThaw =
+        _restSteps > HeatEngine.beat &&
+        bodies.any((b) => b.meltsToWater && b.property == Property.liquid);
+    if ((flows.isNotEmpty || restingAfterThaw) &&
         !program.any(
           (r) =>
               r.action != HeatAction.take &&
@@ -382,7 +397,9 @@ extension _Stalls on HeatEngine {
         hasSource = true;
         if (_canShareReach(barrier, cell, rule) &&
             (rule.aimedTransfer
-                ? _inReach(rule, cell) && _inReach(rule, barrier)
+                ? _sourceInReach(rule, cell) &&
+                      _inReach(rule, barrier) &&
+                      _distanceAlong(rule, cell, barrier) != null
                 : step == 0 || _inReach(rule, cell))) {
           return StallReason.noHeat;
         }

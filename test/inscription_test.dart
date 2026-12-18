@@ -411,7 +411,11 @@ void main() {
               for (final point in trace(GlyphStroke.hot))
                 point - const Offset(200, 0),
             ],
-          trace(GlyphStroke.ahead),
+          trace(
+            target == GlyphStroke.liquid
+                ? GlyphStroke.nearby
+                : GlyphStroke.ahead,
+          ),
           trace(target == GlyphStroke.liquid ? GlyphStroke.transfer : heat),
         ]),
     ]);

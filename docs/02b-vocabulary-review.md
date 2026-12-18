@@ -1,8 +1,8 @@
 # 02B · Vocabulary review, rooms 01–120
 
-This study predates the expanded material matches. See the [current glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
+This study predates the expanded material matches. See the [earlier glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
 
-**Baseline before the 120-room update.** See [current scores and implemented changes](04n-room-scores.md) for the expanded route set, new combinations and retuned rooms. Earlier test counts below refer to the previous campaign.
+**Baseline before the 120-room update.** See [previous scores and implemented changes](04n-room-scores.md) for the expanded route set, new combinations and retuned rooms. Earlier test counts below refer to the previous campaign.
 
 [Glyph rules](02-glyphs.md) · [Room book](04-dungeons.md) · [Star goals](04c-stars.md) · [Repeat the comparisons](../tool/vocabulary_review.dart)
 

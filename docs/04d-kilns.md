@@ -2,9 +2,9 @@
 
 **What does the same glyph find the second time?** Nib repeats the strip in reading order. Each cast can change the target or the supply available on the next beat. A pore empties and fills again, a beam cools enough to remain a donor, or an obstacle moves and changes the next reach.
 
-These twelve rooms are playable from Home. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Rooms 39–48 have six slots. The two rooms that close Flame Nib have eight slots in two rows of four.
+Numbers here refer to the original designs. See the [campaign index](04o-campaign-order.md) for their positions in the level book. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Rooms 39–48 have six slots. The two rooms that close Flame Nib have eight slots in two rows of four.
 
-Start the playtest with **43**, **45** and **48**. Ask the player to point at the next target before the pulse. In 43 the answer moves one cell to the right. In 45 the answer depends on keeping a beam intact. In 48 the best move is to leave some heat where it leaked.
+Start the playtest with **43**, **45** and **48**. Ask the player to point at the next target before the pulse. In 43 the answer moves one cell to the right. In 45 the answer depends on keeping a beam intact. In 48 a second transfer can keep the moss wet.
 
 ## Two material recipes
 
@@ -24,13 +24,13 @@ The flax shows a wet edge across fine fibres. A bead in a timber joint marks the
 
 **How a fibre refills.** A scoop frees pore space. Every beat a porous cell can pass retained water to a neighbour, then draw from a touching pool. Each shared edge is limited by the intake rate, remaining space and available water. The pool loses exactly the amount the cell gains. In First Draw, an empty thread fills in two beats if left alone. Start the pool with just ⅛ measure and the same program stalls after delivering that water.
 
-**When the recipes earn their place.** In 39 a lamp wick works too. In 40 rope works too. In 46 flax passes water into the rush before it falls. Moss can replace the knots in 44 but fails the first programs in 45, 47 and 48. Timber costs too much to ignite with those programs. These are substitutions using the same program. They leave open the possibility of other solutions.
+**Where the recipes matter.** In First Draw the flax refills after each scoop. In The Wet Fuse it can fall out of reach before a pulse lands. In The Fork resin warms the beams above and below.
 
 ## Reading the plans
 
 Each symbol occupies one cell. `#` rock, `.` air, `P` Nib, `< > ^ v` exits. `W` water, `J` lamp wick, `A` pleated rush, `C` cork, `S` sand, `N` granite, `I` ice, `G` glass, `H` hot iron, `K` copper, `B` timber, `M` moss, `X` flax, `O` resin. Sand starts at 0.6. Each iron cell starts with the listed iron heat. Seed 17 throughout.
 
-Read the slots in order, repeating the strip. A slash separates slots. In **Transfer**, the first property supplies the second. An omitted reach means Ahead. Wait numbers count 0.2 s beats. Times are simulation seconds from release. Most pairs are alternative programs for one exit. The two programs in 47 lead to different exits.
+Read the slots in order, repeating the strip. A slash separates slots. In **Transfer**, the first property supplies the second. An omitted reach means Ahead. For Transfer this follows one straight line in the direction of travel. Use the [same offsets as a fixed arrow](02-glyphs.md). Wait numbers count 0.2 s beats. Times are simulation seconds from release. Most pairs are alternative programs for one exit. The two programs in 47 lead to different exits.
 
 ## 39 · First Draw
 
@@ -57,24 +57,24 @@ The slower program lets the fibre fill between draws. A familiar wick works here
 
 ## 40 · The Tap
 
-**Why is the glass stuck?** The copper vein draws heat from two iron cells beyond Nib’s transfer range. The glass leaks heat into the flax. On the next beat that warm flax becomes the nearer Hot donor. One transfer keeps putting the leak back. A second can draw fresh heat from the copper.
+**Can the copper feed the glass?** The vein is one step behind Nib. The glass is one step ahead. Transfer Ahead connects them across Nib.
 
 ```text
 #########
-H########
-HK..PGX.>
+##H######
+##HKPG.X>
 #########
 ```
 
-Nib starts with 4 heat. Each iron cell holds 23. Watch the donor pulse switch sides. Glass clears at 1.60 s, then the same Ahead reach finds fuel and clears it at 2.10 s. Remove one transfer to the glass and the program loops.
+Nib starts with 4 heat. Each iron holds 21. Heat the pane, then use it as a source for the flax farther along the same row.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Transfer Hot to Flammable | Escape · 6.69s |
-| B | Transfer Flammable to Meltable / Transfer Hot to Meltable / Transfer Hot to Flammable | Escape · 6.89s |
-| Compare | Transfer Hot to Meltable / Transfer Hot to Flammable | Loop · 5.60s |
+| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Transfer Hot to Flammable | Escape · 7.49s |
+| B | Transfer Hot to Meltable / Transfer Hot to Flammable | Escape · 7.69s |
+| Compare | Transfer Hot to Meltable / Transfer Hot to Meltable | Stall · 6.60s |
 
-The alternate explicitly drains Flammable first. Rope can replace flax here. A wick leaves a plug after the glass clears.
+The shorter strip saves transfers. Opening the glass alone leaves the flax in place.
 
 ## 41 · The Hopper
 
@@ -167,28 +167,28 @@ Wait 2 works and Wait 3 loops. Moss can stand in for both knots here. The next r
 
 ## 45 · The Chimney
 
-**What if the beam must survive?** The glass is above Nib. The first transfer draws from iron below. Once the knot catches, the timber beside it becomes the nearer Hot donor. Drawing from it keeps it below ignition, leaving it available for the next pulse of heat.
+**Can the beam stay intact?** Ignite the knot below Nib. Nearby reaches the beam below and the glass above as the iron warms the joint.
 
 ```text
 ###^###
 ###.###
 ###G###
 ###P###
-##BO###
-###.###
-###H###
+##BOH##
+#######
+#######
 #######
 ```
 
-Nib starts with 12 heat. Each iron cell holds 12. The beam sends 3½ heat per beat into the glass. With Wait 2 it burns away at 2.55 s, and the glass stays shut. Look for a beam that glows and cools without catching fire.
+Nib starts with 12 heat. The iron holds 20. Compare the reserve after one Transfer slot and two.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable | Escape · 8.20s |
-| B | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Transfer Hot to Meltable | Escape · 7.80s |
-| Compare | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Wait 2 | Stall · 14.00s |
+| A | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable Nearby | Escape · 8.20s |
+| B | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable Nearby / Transfer Hot to Meltable Nearby | Escape · 7.60s |
+| Compare | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable Nearby / Wait 2 | Stall · 5.60s |
 
-Double the transfer to reach the glass threshold sooner. Moss runs out too early. This reverses the lesson of Return Flame.
+Route A leaves 11 heat in the iron. Route B empties it. Add Give Flammable ← to B to light the timber as well.
 
 ## 46 · The Wet Fuse
 
@@ -196,23 +196,23 @@ Double the transfer to reach the glass threshold sooner. Moss runs out too early
 
 ```text
 #########
-H###B####
-HK..PGXW#
+##H#B####
+##HHPGXW#
 ######A##
 ######.##
 ######v##
 ```
 
-Nib starts with 22 heat. Each iron cell holds 28. The heat from burning flax dries the rush, so a sideways cast after a scoop can leave the rush blocking the shaft. To keep at least 21 heat, wait one beat before transferring heat to fuel on the right. Drop water into the rush until it folds away.
+Nib starts with 22 heat. Each iron cell holds 28. The heat from burning flax dries the rush, so a sideways cast after a scoop can leave the rush blocking the shaft. To empty the pool, wait one beat before transferring heat to fuel on the right. Drop water into the rush until it folds away.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up → / Drop / Wait 1 / Transfer Hot to Flammable → | Escape · 10.47s |
-| B | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable ↓ | Escape · 8.88s |
-| Wet fuel | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Wet + Flammable Nearby / Give Flammable Ahead | Escape · 8.25s |
-| Compare | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable → / Give Flammable → | Stall · 14.00s |
+| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up → / Drop / Wait 1 / Transfer Hot to Flammable → | Escape · 8.87s |
+| B | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable ↓ | Escape · 8.29s |
+| Wet fuel | Transfer Hot to Meltable / Transfer Hot to Meltable / Transfer Hot to Meltable / Give Wet + Flammable Nearby / Give Flammable Ahead | Escape · 7.03s |
+| Compare | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable → / Give Flammable → | Stall · 8.40s |
 
-On route B the rush retracts before the flax burns. Nib follows the falling flax and fires down without scooping. Adding Give Wet + Flammable ↓ before that last cast heats the fibre too late for the fourth star.
+On route B the rush retracts before the flax burns. Nib follows the falling flax and fires down without scooping. Using ↓ instead of Nearby on Wet + Flammable and ↓ for the final Give heats the fibre too late for the fourth star.
 
 ## 47 · The Fork
 
@@ -229,11 +229,11 @@ On route B the rush retracts before the flax burns. Nib follows the falling flax
 #######
 ```
 
-Nib starts with 9 heat. For the upper exit, heat comes back from the far upper timber on beat nine. For the lower exit, Nearby borrows from the upper beam and replenishes the lower one after each draw. Omit the last transfer and both routes stall.
+Nib starts with 12 heat. Light the central knot with two rightward pulses. For the upper exit, take heat from nearby fuel and use Transfer Ahead. For the lower exit, aim ↘ and then use Nearby.
 
 | Run | Program | Result |
 |---|---|---|
-| Upper | Give Flammable → / Give Flammable → / Transfer Flammable to Flammable ↗ / Transfer Hot to Flammable | Escape · 11.50s |
+| Upper | Give Flammable → / Give Flammable → / Take Flammable Nearby / Transfer Hot to Flammable | Escape · 12.29s |
 | Lower | Give Flammable → / Give Flammable → / Transfer Flammable to Flammable ↘ / Transfer Flammable to Flammable Nearby | Escape · 8.63s |
 | Compare | Give Flammable → / Give Flammable → / Transfer Flammable to Flammable ↗ | Stall · 13.80s |
 
@@ -241,27 +241,27 @@ The lower route escapes sooner. Give both mouths equal visual weight. Let the pl
 
 ## 48 · The Dry Well
 
-**When is more heat transfer worse?** Resin replenishes the beam. The glass sends heat into moss and ice. With one transfer per pass the moss stays warm long enough for the flax beneath it to burn. The moss falls, takes up meltwater and becomes the source for the last Drop.
+**Can the moss keep some water?** The aligned iron cells supply the glass across Nib. The ice below melts. Carry water to the rush on the right.
 
 ```text
 #########
 ##BO#####
-H..PGM.##
-####IX.##
+HHHPGX.##
+####IM.##
 ######A##
 ######.##
 ######v##
 ```
 
-Nib starts with 10 heat. Each iron cell holds 20. With two transfers, Nib repeatedly pulls heat back out of the moss. The flax wets instead of burning, and the glass never clears. With one, the flax clears at 2.30 s, the glass at 6.40 s and the rush at 10.81 s. Once the rush folds away, Give Flammable ↑ skips it on the descent.
+Nib starts with 10 heat. Each iron holds 22. Watch the moss below the flax.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Give Flammable ↑ / Give Flammable ↑ / Transfer Hot to Meltable / Pick up ← / Drop | Escape · 14.88s |
-| B | Give Flammable ↑ / Give Flammable ↑ / Transfer Hot to Meltable / Pick up ↙ / Drop | Escape · 14.57s |
-| Compare | Give Flammable ↑ / Give Flammable ↑ / Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up ← / Drop | Loop · 13.80s |
+| A | Transfer Hot to Meltable / Pick up ← / Drop | Escape · 13.85s |
+| B | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up ← / Drop | Escape · 13.65s |
+| Compare | Give Flammable ↑ / Give Flammable ↑ / Transfer Hot to Meltable / Pick up ← / Drop | Stall · 21.20s |
 
-A diagonal draw catches the water earlier. One delivery suffices on the leftward route. The necessary repetition is in the heat transfer. Replacing flax with wick or resin with moss breaks the primary escape.
+The three-slot route burns the moss. A second transfer leaves it holding 1/16 measure of water.
 
 ## 49 · The Pendulum
 
@@ -277,20 +277,20 @@ A diagonal draw catches the water earlier. One delivery suffices on the leftward
 #########
 ```
 
-Nib starts with 11 heat. The iron holds 24. On route A the ice melts at 4.40 s and the first drop lands on the wick after release at 8.40 s. The rush opens at 9.80 s. Transfer draws on the iron, then the same Nearby glyph that melted ice helps finish the glass. Nib has 0.24 heat when it clears at 17.00 s.
+Nib starts with 16 heat. The iron holds 24. At the top, Transfer Nearby reaches the iron beside the path and the glass above.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Pick up ↙ / Give Meltable Nearby / Push → / Push → / Wait 3 / Wait 3 / Drop / Transfer Hot to Meltable | Escape · 23.49 s · 8 scoops |
-| B | Give Meltable Nearby / Pick up ↙ / Wait 1 / Drop / Push → / Transfer Hot to Meltable | Escape · 24.73 s · 16 scoops |
-| Mastery | Pick up ↙ / Give Meltable Nearby / Push → / Drop / Push ← / Transfer Hot to Meltable | Escape · 26.33 s · no Wait |
-| Compare | Swap the first two slots of A | Extinguished · 14.20 s |
+| A | Pick up ↙ / Give Meltable Nearby / Push → / Push → / Wait 3 / Wait 3 / Drop / Transfer Hot to Meltable Nearby | Escape · 24.89 s · 9 scoops |
+| B | Give Meltable Nearby / Pick up ↙ / Wait 1 / Drop / Push → / Transfer Hot to Meltable Nearby | Escape · 25.27 s · 17 scoops |
+| Mastery | Pick up ↙ / Give Meltable Nearby / Push → / Drop / Push ← / Transfer Hot to Meltable Nearby | Escape · 26.68 s · no Wait |
+| Compare | Omit the last Transfer of A | Extinguished · 19.80 s |
 
-The opposing pushes in the Mastery route replace the delay. Route B earns the six-glyph star. Route A earns the scoop star. Count successful pickups from the fibres as well as the pool.
+The opposing pushes in the Mastery route replace the delay. Route B earns the six-glyph star. Both A and B leave the iron hot. Add Take Hot Nearby to the end of B to empty the iron instead.
 
 ## 50 · Rekindling
 
-**Which timber should burn?** Ignite the lower resin in one beat. Transfer draws first from iron, then repeatedly from the timber beside the burning knot. The timber stays intact and the glass opens at 1.80 s.
+**Which timber should burn?** Ignite the lower resin in one beat. Nearby can draw on the material around the knot to melt the glass above.
 
 ```text
 ######^##
@@ -300,27 +300,27 @@ The opposing pushes in the Mastery route replace the delay. Route B earns the si
 ##..S####
 ##G######
 ##P######
-#BO######
-##.######
-##H######
+#BOH#####
+#########
+#########
 #########
 ```
 
-Nib starts with 11 heat. Each iron holds 8. Pick up ↘ removes the sand supporting the granite. Pick up → catches sand that falls into the passage as the granite sinks. Drop frees the pocket. On route A the upper iron supplies eight heat. Transfer also recovers heat leaking into the upper knot. At 14.40 s Give lights the last timber, just as in Kindling.
+Nib starts with 13 heat. Each iron holds 8. Scoop the sand to lower the granite. After the turn, aim Take ↗ to spare the upper knot or Give ↗ to light it.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Pick up → / Pick up ↘ / Drop / Transfer Hot to Flammable / Give Flammable | Escape · 20.78 s · upper resin intact |
-| B | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable / Pick up → / Pick up ↘ / Drop / Give Flammable ↗ | Escape · 21.77 s · both knots burned |
-| Mastery | Insert Take Hot ↘ before the last Give of B | Escape · 21.77 s · 8 heat taken from the upper iron |
-| Compare | Omit the last Give in A | Loop · 16.00 s |
+| A | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable Nearby / Pick up → / Pick up ↘ / Drop / Take Hot ↗ / Give Flammable | Escape · 19.32 s · upper resin intact |
+| B | Give Flammable ↓ / Give Flammable ↓ / Transfer Hot to Meltable Nearby / Pick up → / Pick up ↘ / Drop / Give Flammable ↗ | Escape · 19.77 s · both knots burned |
+| Mastery | Insert Take Hot ↘ before the last Give in B | Escape · 19.77 s · heat drawn from the upper iron |
+| Compare | Replace the last two slots of A with Transfer Hot to Flammable Ahead | Stall · 14.00 s |
 
 Route B lights the upper knot to ignite the timber indirectly. Omitting only the seventh slot of A exhausts Nib at the timber.
 
 ## What the replays establish
 
 - The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the fourth stars in The Fork, The Pendulum and Rekindling.
-- For each escape, keep the first successful beat of Pick up in 39 and 41–43, or Transfer in 40 and 44–50. Mute later occurrences of that action while preserving the program order and waits. All 24 lose the escape. The Pump loops, The Fork and The Pendulum extinguish Nib and the other rooms stall. A beat can include multiple slots. This limit applies only in the tests.
-- In The Pump, two loads open only the first upper rush. Three let Nib through. In The Dry Well the extra transfer leaves both flax and glass intact.
+- The repetition check keeps only the first productive beat of Pick up in 39 and 41–43, Give on the upper Fork route and Transfer elsewhere. All 24 routes lose the escape. A beat can include multiple slots.
+- In The Pump, two loads open only the first upper rush. Three let Nib through. In The Dry Well the extra transfer keeps the moss wet.
 - Removing any single glyph from either eight-glyph solution loses the escape within the 50 s test window. The shorter alternatives change the program.
 - These checks establish that repetition matters for the listed solutions. Other solutions may exist. On a phone, check whether players can see the cork dip and identify the change of heat donor in 48.

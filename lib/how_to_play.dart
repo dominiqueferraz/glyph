@@ -206,7 +206,7 @@ class _Guide extends StatelessWidget {
         entry(
           const Mark(Spell.ahead, layer: 2),
           'Ahead',
-          'Draw an arch above the other signs to aim at the next barrier when it’s one cell away. For Transfer, both ends must be within $transferDistance of Nib.',
+          'Draw an arch above the other signs. Give and Take aim at the adjacent barrier. For Transfer, $transferAheadHint',
         ),
         entry(
           const Mark(Spell.nearby, layer: 2),
@@ -214,7 +214,7 @@ class _Guide extends StatelessWidget {
           'Circle the signs to search Nib’s 3 × 3 square. Heat is shared across matches. Physical actions and charge use the nearest match.',
         ),
         note(
-          'Draw an arrow in one stroke. Return to the tip between wings. Aim at a neighbouring cell. The arrow stays fixed when Nib turns.',
+          'Draw an arrow in one stroke. Return to the tip between wings. Give and Take aim at a neighbour. The arrow stays fixed when Nib turns.',
         ),
         Wrap(
           spacing: 8,

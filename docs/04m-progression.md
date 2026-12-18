@@ -1,6 +1,6 @@
 # 04M · Progression, materials and returns in 01–120
 
-This study predates the expanded material matches. See the [current glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
+This study predates the expanded material matches. See the [earlier glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
 
 **Baseline before the 120-room update.** See [current scores and implemented changes](04n-room-scores.md) for the expanded route set, new combinations and retuned rooms. Earlier test counts below refer to the previous campaign.
 
@@ -44,7 +44,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 11 The Thirsty Banks | lava, moss, timber, water | transfer, give | R R | Show remaining pore space on both banks before offering Wet. |
 | 12 The Firebreak | glass, lava, moss, rope, timber | transfer, give | – R | Let damp fuel dry visibly. Test that a wet-only cast still leaves a decision. |
 | 13 The Heat Thief | glass, ice, iron, water | transfer, give | – – | Make iron’s lost heat visible at the ice boundary. |
-| 14 Three Chimneys | glass, ice, iron, rope, timber | transfer, give | R R R R R R | Retain all six strips as a check on changing donors and aim. |
+| 14 Three Chimneys | glass, ice, iron, rope, timber | transfer, give, take | R R R R R | Retain the five strips as a check on changing donors and aim. |
 
 ### The Deepworks
 
@@ -85,13 +85,13 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | Room | Starting materials | Programmed actions | Paths | Review |
 |---|---|---|---|---|
 | 39 First Draw | flax, rush, water | pick up, drop, wait | – – | Keep the refill between scoops. Let flax darken again. |
-| 40 The Tap | copper, flax, glass, iron | transfer | – – | Preserve direct Transfer. Splitting the donor sequence loses the tested escapes. |
+| 40 The Tap | copper, flax, glass, iron | transfer | – – | Preserve direct Transfer. Compare one and two transfers to the glass before heating the flax. |
 | 41 The Hopper | granite, sand | pick up, drop | – – | Keep the next pocket visible as granite drops. |
 | 42 Low Tide | cork, water, wick | pick up, drop, push, wait | – R | Contrast falling cork with its later buoyancy. Show water in flight. |
 | 43 The Pump | rush, water, wick | pick up, push, wait, drop | R R | Protect Drop and Push on the same beat and the changed face on return. |
 | 44 Return Flame | resin, timber | give, transfer, wait | – – | Show the same timber receiving and later supplying heat. |
 | 45 The Chimney | glass, iron, resin, timber | give, transfer | R – | Mark the donor switch from iron to timber with a moving glow. |
-| 46 The Wet Fuse | copper, flax, glass, iron, rush, water | transfer, pick up, drop, give | – – | Trial damp flax between dry fuel and damp stone. Preserve the falling route. |
+| 46 The Wet Fuse | flax, glass, iron, rush, water | transfer, pick up, drop, give | – – | Trial damp flax between dry fuel and damp stone. Preserve the falling route. |
 | 47 The Fork | resin, timber | give, transfer | R – | Protect both beam choices. Try a separate tension variant after this test. |
 | 48 The Dry Well | flax, glass, ice, iron, moss, resin, rush, timber | give, transfer, pick up, drop | – – | Keep water preservation meaningful across moss, flax and rush. |
 | 49 The Pendulum | glass, ice, iron, rush, wick | pick up, give, push, wait, drop, transfer | R R | Preserve a repeated Meltable cast that changes from ice to glass. |

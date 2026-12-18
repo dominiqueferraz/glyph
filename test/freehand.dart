@@ -3,6 +3,14 @@ import 'dart:ui';
 
 import 'package:glyph/recognizer.dart';
 
+final nearbyCircle = [
+  for (var i = 0; i <= 40; i++)
+    Offset(
+      25 * math.cos(i * math.pi / 20),
+      -82 + 25 * math.sin(i * math.pi / 20),
+    ),
+];
+
 // Freehand, pad-relative coordinates. The wave leans across a tall drop.
 final liquidAhead = {
   GlyphStroke.give: const [

@@ -58,7 +58,7 @@ void main() {
           action: HeatAction.transfer,
           source: Property.hot,
           target: Property.liquid,
-          reach: Spell.ahead,
+          reach: Spell.downRight,
         )),
         Inscription.assembled((
           action: HeatAction.give,

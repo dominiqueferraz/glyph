@@ -51,11 +51,13 @@ void main() {
             Level.firstLight =>
               (move?.source == Property.hot ||
                       move?.source == Property.liquid) &&
-                  move?.target == Property.flammable,
+                  move?.target == Property.flammable &&
+                  move?.reach == Spell.nearby,
             Level.siphon =>
               (move?.source == Property.hot ||
                       move?.source == Property.liquid) &&
                   move?.target == Property.liquid &&
+                  move?.reach == Spell.nearby &&
                   give?.target == Property.meltable,
             _ => throw StateError(level.name),
           };
@@ -66,7 +68,9 @@ void main() {
             case Outcome.extinguished:
               extinguished++;
             case Outcome.stalled:
-              if (!everCast && run.stallReason != StallReason.outOfReach) {
+              if (!everCast &&
+                  !run.program.any((rule) => rule.aimedTransfer) &&
+                  run.stallReason != StallReason.outOfReach) {
                 expect(run.step, 0, reason: description);
               }
               expect(
@@ -84,8 +88,8 @@ void main() {
         (escapes, extinguished),
         switch (level) {
           Level.kindling || Level.thinGlass => (2, 0),
-          Level.firstLight => (4, 2),
-          Level.siphon => (16, 8),
+          Level.firstLight => (2, 2),
+          Level.siphon => (8, 8),
           _ => throw StateError(level.name),
         },
       );

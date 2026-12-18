@@ -80,9 +80,7 @@ void main() {
   });
 
   for (final level in [Level.firstLight, Level.siphon]) {
-    testWidgets('draw and escape ${level.title} with a wide arch', (
-      tester,
-    ) async {
+    testWidgets('draw and escape ${level.title} with Nearby', (tester) async {
       await tester.pumpWidget(GlyphApp(settings: GameSettings()));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text(LevelBook.group(level)));
@@ -116,7 +114,7 @@ void main() {
             p - const Offset(55, 0),
         ]);
         expect(find.text('Liquid → Hot is reversed'), findsOneWidget);
-        await drawStroke(tester, transferAhead[GlyphStroke.ahead]!);
+        await drawStroke(tester, nearbyCircle);
         await tap(find.byTooltip('Confirm spell'));
         expect(find.text('Glyph 2 · Liquid → Hot'), findsOneWidget);
         await tap(find.byTooltip('Release Nib'));
@@ -142,9 +140,11 @@ void main() {
         for (final symbol in [
           GlyphStroke.hot,
           GlyphStroke.flammable,
-          GlyphStroke.ahead,
+          GlyphStroke.nearby,
         ]) {
-          final points = bumpy(transferAhead[symbol]!);
+          final points = symbol == GlyphStroke.nearby
+              ? nearbyCircle
+              : bumpy(transferAhead[symbol]!);
           await drawStroke(tester, points);
           final line = tester
               .widget<DrawingPad>(find.byType(DrawingPad))
@@ -254,7 +254,7 @@ void main() {
           for (final p in liquidAhead[GlyphStroke.liquid]!)
             p * .6 + const Offset(45, 30),
         ],
-        GlyphStroke.ahead: liquidAhead[GlyphStroke.ahead]!,
+        GlyphStroke.nearby: nearbyCircle,
       };
       for (final entry in transfer.entries) {
         final gesture = await tester.startGesture(centre + entry.value.first);
@@ -286,7 +286,7 @@ void main() {
       expect(rule.action, HeatAction.transfer);
       expect(rule.source, Property.hot);
       expect(rule.target, Property.liquid);
-      expect(rule.reach, Spell.ahead);
+      expect(rule.reach, Spell.nearby);
       // Without a way to open the glass the forecast stops playback
       // before the first water transfer. Keep the handwritten slot intact.
       await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
@@ -305,10 +305,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 30));
       }
       expect(run.waters.first.received, greaterThan(0));
-      // Ahead can reach the pool from the start. The left well is closer.
-      expect(run.casts.single.donor, same(run.sources.first));
-      expect(run.waters.first.received, run.sources.first.supplied);
-      expect(run.sources.last.supplied, 0);
+      // Nearby reaches the right well at the pool.
+      expect(run.casts.single.donor, same(run.sources.last));
+      expect(run.sources.first.supplied, 0);
+      expect(run.sources.last.supplied, 4 * quanta);
       await tap(find.byTooltip('Pause'));
     },
   );
@@ -465,14 +465,15 @@ void main() {
     await tap(find.byTooltip('Confirm spell'));
     expect(room().attempt.spell, Spell.ahead);
     expect(glow(), 0);
-    // Keep the handwritten Give alive for consecutive pulses. Without
-    // replenishment the forecast ends the attempt before the first hit.
-    await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
-    await tap(find.text('Assemble'));
-    await tap(find.text('Take'));
-    await tap(find.text('Hot'));
-    await tap(find.bySemanticsLabel('Down right'));
-    await tap(find.byTooltip('Confirm spell'));
+    // Three Take slots draw up to 2.4 heat per beat from the right well.
+    for (var index = 2; index <= 4; index++) {
+      await tap(find.bySemanticsLabel(RegExp('Edit glyph $index')));
+      await tap(find.text('Assemble'));
+      await tap(find.text('Take'));
+      await tap(find.text('Hot'));
+      await tap(find.bySemanticsLabel('Down right'));
+      await tap(find.byTooltip('Confirm spell'));
+    }
     for (final speed in ['1×', '2×', '4×', '¼×']) {
       await tap(find.text(speed));
     }

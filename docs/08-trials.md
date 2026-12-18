@@ -16,13 +16,13 @@ Tap a reed before release. Which gap will close first? In Shelter, compare the t
 
 **First pass, about two minutes.** With the default delay, release Nib in First Light without a rule. Check that Nib stays in place for one second before the result explains what is missing. Choose **Edit glyph**. Try the Kindling glyph and watch the heat drop over three pulses. Can you open a gap while keeping Nib at full heat? Watch which well cools. Change only the reach and compare. Open **The Siphon**. Before editing, point to the material that could pay for heating the pool.
 
-**Second pass with the inspector.** Choose **Give** and then **Liquid**. Check that the action stays selected. Switch to **Transfer** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give · Meltable** in another slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Nib sense a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead** and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Nib down. Inspect Nib's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
+**Second pass with the inspector.** Choose **Give** and then **Liquid**. Check that the action stays selected. Switch to **Transfer** and select **Hot** as the source. Keep **Liquid** as the target and choose a reach. Add **Give · Meltable** in another slot. Enable **Debug mode** in Settings. Try **Nearby** on the water. Can Nib sense a source and a target in the same 3×3? Watch which well supplies the heat and which one replenishes it. Switch to **Ahead**. Can you see why both wells miss the line? Aim ↘ and inspect the lava cells. Watch one supply the glyph and the other replenish its neighbour. Step forward after a cast and compare the heat in each water cell with the shared pool level. Change the reach of each glyph separately. Watch the vapour collect overhead and the drops return. Compare how far the ash and the molten pane pull Nib down. Inspect Nib's slag load as the coating drains. Follow the detached drops with the selection outlines. With Ahead, verify that no heat is spent on the side pane after the passage opens. Try Give to Liquid alone and check that the result identifies the blocked glass without waiting for a full recharge.
 
 - Before release, which piece do you think will change first?
 - Can you tell where the energy went and what happened to the remains?
 - Would you try The Siphon again after the first escape?
 
-Now swap who pays. Give to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Nib sense a source inside the 3×3 or within three steps? Try Transfer from Hot to Liquid with ↘ in The Siphon. Count the three steps from Nib, including empty cells. Which step supplies heat? Which receives it?
+Now swap who pays. Give to Liquid and transfer from Hot to Meltable. Compare Nearby with Ahead and ↑. At the glass, can Nib sense a source inside the 3×3 or on the chosen line? Try Transfer from Hot to Liquid with ↘ in The Siphon. Count the three steps from Nib, including empty cells. Which step supplies heat? Which receives it?
 
 Use Nearby for the water. On the climb in **The Siphon**, inspect the thin film beneath the glass. Step until Nib's warmth dries the pane. Select the air below it and follow **Wet** until the vapour escapes. If Nib covers the square, tap the selected object’s name and choose the cell under **Wet air**. Repeat without a melt glyph to see which change depends on Nib's warmth alone.
 
@@ -155,7 +155,7 @@ See the [Wickworks replays](04b-deepworks.md#2938--the-wickworks) after trying t
 - **42–43** Follow the second and third loads. What moved between drops? Try pushing on the same beat as a drop.
 - **44–45** Compare a short wait with a longer one. Which piece of wood needs to survive to heat the glass?
 - **46–47** Try a different direction. Can Nib leave through the lower opening in The Fork with the upper beam intact?
-- **48** Try adding a second transfer. Where did the heat go? Remove it and watch what catches.
+- **48** Try adding a second transfer. Does any water remain in the moss? Remove it and watch what catches.
 - **49** Which two obstacles can the same heat glyph melt? Try escaping with fewer glyphs, then with fewer scoops.
 - **50** Follow the two timbers. What happens if you burn the first? Can you open the summit with the upper knot intact?
 

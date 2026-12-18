@@ -165,7 +165,7 @@ void main() {
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
     expect(find.text('Draw a horizontal wave'), findsOneWidget);
     await tap(find.text('Assemble'));
-    for (final choice in ['Transfer', 'Hot', 'Liquid', 'Ahead']) {
+    for (final choice in ['Transfer', 'Hot', 'Liquid', 'Nearby']) {
       expect(find.text('Choose $choice'), findsOneWidget);
       await tap(find.text(choice));
     }
@@ -327,7 +327,7 @@ void main() {
           action: first.action,
           source: first.source,
           target: first.target,
-          reach: Spell.ahead,
+          reach: level == Level.firstLight ? Spell.upRight : Spell.downRight,
         )),
       ]);
       final events = <String>{};

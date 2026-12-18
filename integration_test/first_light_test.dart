@@ -17,7 +17,7 @@ import '../test/freehand.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('First Light stall, shared loss, focused escape and ash recoil', (
+  testWidgets('First Light stall, shared loss, Nearby escape and ash recoil', (
     tester,
   ) async {
     await glyph.main();
@@ -163,18 +163,16 @@ void main() {
     await tester.longPress(find.byTooltip('Play again'));
     await tester.pumpAndSettle();
     await tap(slot);
-    await tap(find.text('Nearby'));
-    await tap(find.text('Ahead'));
     for (final label in ['Give', 'Transfer', 'Hot']) {
       await tap(find.text(label));
     }
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Nib'));
-    await until(464);
+    await until(700);
     expect(room().casts.single.donor, same(room().sources.first));
     expect(room().heat, 10);
     await capture('heat');
-    await until(558);
+    await until(760);
     expect(tester.getSize(flame), fullSize);
     expect(
       tester.getTopLeft(flame).dy,
@@ -182,12 +180,12 @@ void main() {
         tester.getBottomLeft(find.bySemanticsLabel('Middle timber')).dy,
       ),
     );
-    await until(661);
+    await until(1020);
     await capture('shower');
-    await until(800);
+    await until(1090);
     expect(room().velocity, greaterThan(0));
     await capture('drag');
-    await until(14 * HeatEngine.hz);
+    await until(16 * HeatEngine.hz);
     expect(room().outcome, Outcome.escaped);
     expect(tester.getRect(find.byType(Chamber)), frame);
     // Present the approach and fade at display cadence, including when
@@ -212,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Close'), findsNothing);
     final ash = find.bySemanticsLabel(RegExp('^Ash pile'));
-    expect(ash, findsNWidgets(2));
+    expect(ash, findsNWidgets(4));
     void checkAshCells() {
       final bounds = tester.getRect(find.byType(Chamber));
       final view = tester
@@ -253,24 +251,24 @@ void main() {
     await tap(find.byTooltip('Back'));
     expect(tester.widget<Chamber>(find.byType(Chamber)).showLines, isTrue);
     await tap(find.bySemanticsLabel('Middle timber'));
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < 29; i++) {
       await tester.tap(find.text('Next tick'));
       await tester.pump(const Duration(milliseconds: 60));
     }
     expect(room().heat, 10);
     await tester.pumpAndSettle();
-    expect(find.text('→4'), findsOneWidget);
+    expect(room().casts.single.amount, 4 * quanta);
     await capture('debug');
     await tap(find.bySemanticsLabel('Heat · 10'));
     expect(find.textContaining('0 spent · 0 recovered'), findsOneWidget);
     await capture('debug-heat');
     await tap(find.byTooltip('Close'));
     await tap(find.text('Step'));
-    expect(room().step, 481);
+    expect(room().step, 697);
     await tap(find.text('2×'));
     expect(find.text('4×'), findsOneWidget);
     await tester.tap(find.byTooltip('Resume'));
-    await until(14 * HeatEngine.hz);
+    await until(16 * HeatEngine.hz);
     expect(room().outcome, Outcome.escaped);
     await tester.pumpAndSettle();
     await tap(find.byTooltip('Close'));
@@ -416,7 +414,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
     expect(run.sources.every((s) => s.supplied == 0), isTrue);
-    expect(find.textContaining('From Nib'), findsOneWidget);
+    expect(find.textContaining(transferArrowHint), findsOneWidget);
     await capture('up-blocked');
   });
 }

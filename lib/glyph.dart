@@ -488,7 +488,7 @@ class Editor extends StatefulWidget {
 
 enum _Menu { preview, actions, sources, targets, reaches }
 
-enum _Cue { action, source, target, ahead, undo, save, back }
+enum _Cue { action, source, target, reach, undo, save, back }
 
 class _EditorState extends State<Editor> {
   Inscription get original => widget.original;
@@ -649,7 +649,7 @@ class _EditorState extends State<Editor> {
       return switch (menu) {
         _Menu.actions => draft.action == suggested ? _Cue.back : _Cue.action,
         _Menu.targets => draft.target == lessonTarget ? _Cue.back : _Cue.target,
-        _Menu.reaches => draft.reach != null ? _Cue.back : _Cue.ahead,
+        _Menu.reaches => draft.reach != null ? _Cue.back : _Cue.reach,
         _Menu.sources => draft.source == Property.hot ? _Cue.back : _Cue.source,
         _Menu.preview => _Cue.save,
       };
@@ -659,7 +659,7 @@ class _EditorState extends State<Editor> {
       DrawingStep.action => _Cue.action,
       DrawingStep.source => _Cue.source,
       DrawingStep.target => _Cue.target,
-      DrawingStep.reach => _Cue.ahead,
+      DrawingStep.reach => _Cue.reach,
       DrawingStep.complete => _Cue.save,
       _ => _Cue.undo,
     };
@@ -669,7 +669,7 @@ class _EditorState extends State<Editor> {
     final step = cue;
     final example = lesson!;
     if (example.action == HeatAction.transfer &&
-        (step == _Cue.ahead || step == _Cue.save)) {
+        (step == _Cue.reach || step == _Cue.save)) {
       final signs = drawing ? lines.transferSigns : null;
       final reversed = drawing
           ? lines.any((line) => line.symbol == GlyphStroke.transfer) &&
@@ -728,7 +728,7 @@ class _EditorState extends State<Editor> {
           'Aim ${draft.reach!.reachLabel.toLowerCase()}',
           detail: switch (draft.action) {
             HeatAction.transfer =>
-              'From Nib, find the source first, then the target.',
+              'Aim from source to target ahead of Nib or across Nib.',
             null => 'The arrow stays fixed when Nib turns.',
             _ => 'Only the neighbouring cell counts.',
           },
@@ -795,12 +795,16 @@ class _EditorState extends State<Editor> {
         },
         Mark(Spell.ahead, layer: 1, size: 33, slot: lessonTarget, ink: amber),
       ),
+      _ when transfer && example.reach == Spell.nearby => (
+        'Draw a circle above',
+        'Nearby',
+        'Nearby · Both cells must be in Nib’s 3×3.',
+        const Mark(Spell.nearby, layer: 2, size: 33, ink: amber),
+      ),
       _ => (
         'Draw an arch above',
         'Ahead',
-        transfer
-            ? 'Ahead · Both ends within $transferDistance of Nib.'
-            : 'Ahead · Aim at the adjacent barrier.',
+        transfer ? transferAheadHint : 'Ahead · Aim at the adjacent barrier.',
         const Mark(Spell.ahead, layer: 2, size: 33, ink: amber),
       ),
     };

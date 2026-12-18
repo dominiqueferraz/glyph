@@ -224,7 +224,7 @@ void main() {
       const [
         Rule(
           Property.meltable,
-          Spell.ahead,
+          Spell.nearby,
           action: HeatAction.transfer,
           source: Property.liquid,
         ),

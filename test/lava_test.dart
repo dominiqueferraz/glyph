@@ -140,7 +140,7 @@ void main() {
     expect(lava.remaining + pane.heat, 30 * quanta);
   });
 
-  test('a falling source stops supplying Ahead beyond three cells', () {
+  test('a falling source stops supplying Nearby after leaving the 3×3', () {
     final lava = HeatSource.lava(2, 1, supply: 30);
     final pane = Body(1, 0, property: Property.meltable, heatLimit: 32);
     final run = HeatEngine(
@@ -157,7 +157,7 @@ void main() {
       program: const [
         Rule(
           Property.meltable,
-          Spell.ahead,
+          Spell.nearby,
           action: HeatAction.transfer,
           source: Property.hot,
         ),
@@ -166,7 +166,7 @@ void main() {
     int? suppliedOnLeaving;
     while (run.outcome == null && run.step < 4 * HeatEngine.hz) {
       run.advance();
-      if (lava.row > run.y.floor() + 3) {
+      if (lava.row > run.y.floor() + 1) {
         suppliedOnLeaving ??= lava.supplied;
         expect(lava.supplied, suppliedOnLeaving);
       }

@@ -29,7 +29,7 @@ const sparkRoutes = {
 };
 
 const variations = {
-  Level.wetFuse: 'THM THM GWx B',
+  Level.wetFuse: 'THM THM THM GWx B',
   Level.shuttle: 'Cz Pl D Pr',
   Level.breakwater: 'Pr GLl AM PHd',
   Level.icefall: glacier.lower,
@@ -42,7 +42,7 @@ const variations = {
   Level.elbow: 'Md TFMx',
   Level.cathedral: 'Bl Cl 2 D',
   Level.conservatory: 'Bl Ll Cl D',
-  Level.fork: 'Br Br TFFe TFFc THF THF',
+  Level.fork: 'Br Br TFFe TFFc Bu THF',
 };
 
 List<Inscription> starProgram(String code) =>

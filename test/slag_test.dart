@@ -17,7 +17,11 @@ void main() {
                 : HeatAction.give,
             source: target != Property.meltable ? Property.hot : null,
             target: target,
-            reach: Spell.ahead,
+            reach: switch (target) {
+              Property.flammable => Spell.nearby,
+              Property.liquid => Spell.downRight,
+              _ => Spell.ahead,
+            },
           )),
       ]);
       double? contact;

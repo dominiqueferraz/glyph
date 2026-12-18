@@ -105,7 +105,7 @@ Future<void> open(
       'Assemble',
       if (transfer) ...['Transfer', 'Hot'] else 'Give',
       'Flammable',
-      'Ahead',
+      transfer ? 'Nearby' : 'Ahead',
     ]) {
       final target = find.text(label);
       await tester.ensureVisible(target);
@@ -115,7 +115,7 @@ Future<void> open(
     }
     await tester.tap(find.byTooltip('Confirm spell'));
     await tester.pumpAndSettle();
-    expect(game(tester).spell, Spell.ahead);
+    expect(game(tester).spell, transfer ? Spell.nearby : Spell.ahead);
   }
 }
 
@@ -394,7 +394,7 @@ void main() {
     await tap(find.text('Liquid'));
     await tap(find.text('Meltable'));
     expect(find.text('3 cells'), findsOneWidget);
-    expect(find.text('Choose Ahead'), findsOneWidget);
+    expect(find.text('Choose Nearby'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(Editor),
@@ -432,7 +432,7 @@ void main() {
     }
 
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
-    await tap(find.text('Ahead'));
+    await tap(find.text('Nearby'));
     expect(find.text('3 cells'), findsOneWidget);
     expect(find.text('Back'), findsNothing);
     await tap(find.bySemanticsLabel('Down left'));
@@ -811,7 +811,7 @@ void main() {
         action: HeatAction.transfer,
         source: Property.hot,
         target: Property.flammable,
-        reach: Spell.ahead,
+        reach: Spell.upRight,
       )),
     ]);
     expect(amount(0), '0');
@@ -837,7 +837,7 @@ void main() {
       );
     }
     expect(raw, 10);
-    expect(run.sources.first.remaining / quanta, 11.1);
+    expect(run.sources.first.supplied, 26170);
     expect(run.heat, raw);
   });
 
@@ -943,16 +943,16 @@ void main() {
       (tester) async {
         screen(tester, const Size(390, 844));
         await open(tester, transfer: true, debug: debug);
-        await play(tester, 3);
+        await play(tester, 6);
         await tester.pump(const Duration(milliseconds: 900));
         final run = game(tester);
-        expect(run.step, 468);
+        expect(run.step, 828);
         await cycleTo(tester, Speed.quadruple);
         final finger = await tester.startGesture(
           tester.getCenter(find.bySemanticsLabel('Middle timber')),
         );
         await tester.pump(const Duration(milliseconds: 490));
-        expect(run.step, greaterThan(468));
+        expect(run.step, greaterThan(828));
         expect(run.fuel[1].solid, isFalse);
         expect(find.byTooltip('Close'), findsNothing);
         final stopped = run.step;
@@ -960,8 +960,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(run.step, stopped);
         expect(find.text('Middle timber'), findsOneWidget);
-        expect(find.textContaining('3900 ms'), findsOneWidget);
-        expect(find.bySemanticsLabel('Thermal energy 4'), findsOneWidget);
+        expect(find.textContaining('6900 ms'), findsOneWidget);
+        expect(find.bySemanticsLabel('Thermal energy 8'), findsOneWidget);
         expect(find.bySemanticsLabel('Ignites at 12'), findsOneWidget);
         expect(find.bySemanticsLabel('Fuel left 100%'), findsOneWidget);
         await finger.up();
@@ -987,7 +987,7 @@ void main() {
         expect(find.text('Heat added'), findsOneWidget);
         expect(find.text('Heat removed'), findsOneWidget);
         expect(find.text('Glyph 1'), findsOneWidget);
-        expect(find.textContaining('3900 ms'), findsOneWidget);
+        expect(find.textContaining('6900 ms'), findsOneWidget);
         await tester.tap(find.byTooltip('Close'));
         await tester.pumpAndSettle();
         expect(run.step, stopped);
@@ -1282,7 +1282,7 @@ void main() {
         action: HeatAction.transfer,
         source: Property.hot,
         target: Property.liquid,
-        reach: Spell.ahead,
+        reach: Spell.downRight,
       )),
       Inscription.assembled((
         action: HeatAction.give,
@@ -1330,7 +1330,7 @@ void main() {
           action: reach == Spell.ahead ? HeatAction.transfer : HeatAction.give,
           source: reach == Spell.ahead ? Property.hot : null,
           target: Property.liquid,
-          reach: reach,
+          reach: reach == Spell.ahead ? Spell.downRight : reach,
         )),
         const Inscription.assembled((
           action: HeatAction.give,
@@ -1832,7 +1832,7 @@ void main() {
   });
 
   for (final speed in Speed.values) {
-    testWidgets('five distinct transfer pulses at ${speed.label}', (
+    testWidgets('ten distinct transfer pulses at ${speed.label}', (
       tester,
     ) async {
       screen(tester, const Size(390, 844));
@@ -1840,28 +1840,31 @@ void main() {
       await cycleTo(tester, speed);
       await tester.tap(find.byTooltip('Release Nib'));
       await tester.pump();
-      var remaining = 15200000 ~/ speed.quarters;
+      var remaining = 23200000 ~/ speed.quarters;
       while (remaining > 0) {
         final dt = remaining.clamp(1, 137000);
         await tester.pump(Duration(microseconds: dt));
         remaining -= dt;
       }
-      expect(game(tester).step, 456);
+      expect(game(tester).step, 696);
       expect(find.text('−4'), findsNothing);
       expect(game(tester).heat, 10);
-      expect(game(tester).fuel[1].received, 4 * quanta);
+      expect(game(tester).fuel[1].received, 4 * quanta ~/ 3);
       double glow() => tester.widget<Chamber>(find.byType(Chamber)).highlight;
-      for (var hit = 1; hit <= 5; hit++) {
+      for (var hit = 1; hit <= 10; hit++) {
         expect(glow(), greaterThan(.95));
         final run = game(tester);
-        expect(run.casts.single.donor, same(run.sources.first));
         expect(
-          run.sources.first.supplied,
-          run.fuel[1].received - run.fuel[1].conducted,
+          run.casts.single.donor,
+          same(hit <= 8 ? run.sources.first : run.sources.last),
         );
         expect(
-          run.fuel[1].received - run.fuel[1].conducted,
-          hit < 5 ? hit * 4 * quanta : 189 * quanta ~/ 10,
+          run.sources.fold<int>(0, (n, s) => n + s.supplied),
+          run.fuel.fold<int>(0, (n, b) => n + b.received - b.conducted),
+        );
+        expect(
+          run.fuel.fold<int>(0, (n, b) => n + b.received - b.conducted),
+          const [4, 8, 12, 16, 20, 24, 28, 30, 34, 36][hit - 1] * quanta,
         );
         await tester.pump(Duration(microseconds: 760000 ~/ speed.quarters));
         expect(glow(), lessThan(.1));
@@ -2045,25 +2048,25 @@ void main() {
     await tester.tap(find.text('Step'));
     await tester.pump();
     expect(game(tester).step, 1);
-    for (var i = 0; i < 19; i++) {
+    for (var i = 0; i < 34; i++) {
       await tester.tap(find.text('Next tick'));
       await tester.pump();
     }
-    expect(game(tester).step, 456);
-    expect(find.bySemanticsLabel('Thermal energy 4'), findsOneWidget);
+    expect(game(tester).step, 816);
+    expect(find.bySemanticsLabel('Thermal energy 8'), findsOneWidget);
     await cycleTo(tester, Speed.quadruple);
     await tester.tap(find.byTooltip('Resume'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();
-    expect(game(tester).step, 696);
+    expect(game(tester).step, 1056);
     expect(find.textContaining('Spent'), findsOneWidget);
     await tester.tap(find.text('Middle timber'));
     await tester.pumpAndSettle();
     // The two lava wells also have entries before the individual grains.
     await tester.scrollUntilVisible(
-      find.text('Ash 1'),
+      find.text('Ash 2'),
       100,
       scrollable: find.descendant(
         of: find.byType(ListView),
@@ -2071,11 +2074,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ash 1'));
+    await tester.tap(find.text('Ash 2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Next tick'));
     await tester.pumpAndSettle();
-    expect(find.text('Ash 1'), findsOneWidget);
+    expect(find.text('Ash 2'), findsOneWidget);
     expect(find.textContaining('Hit Nib'), findsOneWidget);
     for (var i = 0; i < 16; i++) {
       await tester.tap(find.text('Next tick'));
@@ -2539,10 +2542,6 @@ void main() {
       expect(game(tester).heat, 10);
       await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Nearby'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ahead'));
-      await tester.pumpAndSettle();
       for (final label in ['Give', 'Transfer', 'Hot']) {
         await tester.ensureVisible(find.text(label));
         await tester.pumpAndSettle();
@@ -2551,7 +2550,7 @@ void main() {
       }
       await tester.tap(find.byTooltip('Confirm spell'));
       await tester.pumpAndSettle();
-      await play(tester, 11);
+      await play(tester, 14);
       await tester.pump(const Duration(milliseconds: 500));
       expect(game(tester).outcome, Outcome.escaped);
       expect(tester.getRect(find.byType(Chamber)), frame);

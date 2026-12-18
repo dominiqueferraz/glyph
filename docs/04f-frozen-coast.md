@@ -21,13 +21,13 @@
 
 ## Checking the change of form
 
-In First Rime, give cold upward and inspect the water before the next beat. A single pulse spends four cold and makes half a square of ice. The surface still matches Liquid. Take cold from that same Liquid to undo the change, or give a second pulse to freeze the square and use Take on Meltable. In Borrowed Fire, try the transfer below. Its heat moves directly from a Hot cell to a Meltable one, leaving Nib’s reserve alone during the cast.
+In First Rime, give cold upward and inspect the water before the next beat. A single pulse spends four cold and makes half a square of ice. The surface still matches Liquid. Take cold from that same Liquid to undo the change, or give a second pulse to freeze the square and use Take on Meltable. In Borrowed Fire, try the transfer below. Its heat moves directly from a Liquid cell to a Meltable one, leaving Nib’s reserve alone during the cast.
 
 The [replays](../test/campaign_test.dart) cover two escapes in every Frost room and five extra Mastery routes. The four playtest keys also include one comparison strip per room. The glyphs that used to draw heat now give cold, and those that used to supply heat now take cold. The same reaches, physical actions and waits still work.
 
 ## Playtest key
 
-Read left to right. GL gives cold to Liquid, AM takes cold from Meltable, AF takes cold from Flammable, THM transfers from Hot to Meltable, C picks up, P pushes and PH pushes Heavy. Aim up (u), down (d), left (l), right (r), down left (z), down right (c) or Nearby (x). No suffix means Ahead. A number waits that many beats. The strip repeats.
+Read left to right. GL gives cold to Liquid, AM takes cold from Meltable, AF takes cold from Flammable, TLM transfers heat from Liquid to Meltable. THM transfers from Hot to Meltable, C picks up, P pushes and PH pushes Heavy. Aim up (u), down (d), left (l), right (r), down left (z), down right (c) or Nearby (x). No suffix means Ahead. A number waits that many beats. The strip repeats.
 
 Each pair earns different bonuses. Times run from release. All ten empty strips froze Nib in 4.6–18.4 seconds. The comparison strips also froze Nib. The replay tests cover these examples and every exit. Other solutions may exist.
 
@@ -41,7 +41,7 @@ Each pair earns different bonuses. Times run from release. All ten empty strips 
 | 56 · Let It Sink | `GLx AMr` · 10.40 s · Cross the upper hold as the granite sinks. | `GLl Pr AMr AMr 2` · 9.38 s · Push the granite right and cross the lower hold. | `GLl AMu` misses the right seal. |
 | 57 · Trading Places | `GLr AM` · 5.20 s · Freeze to the right and swim up. | `GLu AM` · 5.40 s · Freeze above and swim right. | `GLl AMr` leaves Nib under the upper seal. |
 | 58 · The Short Pool | `GLl GLl GLx AMr AMr` · 6.73 s · Cut straight through the double wall. | `GLl AMr` · 7.58 s · Follow the warm channel below the wall. | `GLl AMu` leaves the outer seal shut. |
-| 59 · Borrowed Fire | `GLl AM` · 4.02 s · Give cold to the left and use up all cold. | `THM` · 3.98 s · Transfer heat from the hot seam without Give. | `THMx` spreads the heat too widely. |
+| 59 · Borrowed Fire | `GLl AM` · 4.02 s · Give cold to the left and use up all cold. | `TLM` · 4.06 s · Transfer from Liquid to Meltable along the route. | `THMx` spreads the heat too widely. |
 | 60 · Breakwater | `GLl GLx AMr AMu` · Give cold to the left first. Cut under the rising ice and thaw the exit above. | `GLu AM` · Freeze above Nib and swim down to the lower exit. | `THMx` leaves Nib beneath the right exit. |
 
 ## What to watch

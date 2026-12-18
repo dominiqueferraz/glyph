@@ -299,7 +299,7 @@ extension Lesson on Level {
     Level.firstLight => const [
       Rule(
         Property.flammable,
-        Spell.ahead,
+        Spell.nearby,
         action: HeatAction.transfer,
         source: Property.hot,
       ),
@@ -307,7 +307,7 @@ extension Lesson on Level {
     Level.siphon => const [
       Rule(
         Property.liquid,
-        Spell.ahead,
+        Spell.nearby,
         action: HeatAction.transfer,
         source: Property.hot,
       ),
@@ -514,9 +514,9 @@ extension GlyphLesson on Rule {
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
           'Ahead checks the adjacent barrier.',
-        Spell.ahead => 'Ahead · Both ends within $transferDistance of Nib.',
+        Spell.ahead => transferAheadHint,
         _ when action == HeatAction.transfer =>
-          'From Nib · ${reach.reachLabel} · Source then target · $transferDistance.',
+          '${reach.reachLabel} · Source to target ahead of Nib or across Nib.',
         _ => '${reach.reachLabel} checks the adjacent cell.',
       },
     );
@@ -655,16 +655,16 @@ extension RunLesson on Attempt {
     final rule = program.firstOrNull;
     if (rule != null && rule.aimedTransfer) {
       return (
-        title: 'Aim from Nib',
-        detail: 'Source then target in the next $transferDistance.',
+        title: 'Line up with Nib',
+        detail: rule.reach == Spell.ahead
+            ? transferAheadHint
+            : transferArrowHint,
       );
     }
     if (rule?.action == HeatAction.transfer) {
       return (
         title: 'Waiting for a source and target',
-        detail: rule?.reach == Spell.nearby
-            ? 'Both must be in Nib’s 3×3.'
-            : 'Within $transferDistance, even through walls.',
+        detail: 'Both must be in Nib’s 3×3.',
       );
     }
     if (rule?.reach == Spell.nearby) {

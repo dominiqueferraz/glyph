@@ -531,12 +531,11 @@ class Rule {
   final GlyphAction action;
 
   bool get aimedTransfer =>
-      action == HeatAction.transfer && reach.direction != null;
+      action == HeatAction.transfer && reach != Spell.nearby;
 
-  // Step one is the earliest possible donor, leaving at most two
-  // further steps to the target. Both must also lie on Nib's ray.
-  int? _arrowDistance(ThermalCell from, ThermalCell to) {
-    final (dx, dy) = reach.direction!;
+  // A three-cell line spans at most two steps, including across Nib.
+  int? _arrowDistance(ThermalCell from, ThermalCell to, (int, int) direction) {
+    final (dx, dy) = direction;
     for (var n = 1; n < range; n++) {
       final col = from.column + n * dx;
       if (from.row + n * dy == to.row &&
@@ -775,11 +774,11 @@ class HeatEngine {
   bool castInReach(GlyphCast cast) {
     final rule = cast.rule;
     final donor = cast.donor;
-    if (donor != null && !_inReach(rule, donor)) return false;
+    if (donor != null && !_sourceInReach(rule, donor)) return false;
     return cast.transfers.keys.every(
       (cell) =>
           _inReach(rule, cell) &&
-          (!rule.aimedTransfer || rule._arrowDistance(donor!, cell) != null),
+          (!rule.aimedTransfer || _distanceAlong(rule, donor!, cell) != null),
     );
   }
 
@@ -910,7 +909,24 @@ class HeatEngine {
         : y.clamp(cell.top, cell.bottom).toDouble(),
   );
 
-  // Glyphs sense through walls. Nearby and Ahead use square ranges.
+  // Aimed Transfer follows the current leg even when stopped at a barrier.
+  (int, int)? _direction(Rule rule) {
+    if (rule.aimedTransfer && rule.reach == Spell.ahead) {
+      if (_leg >= _legs.length) return null;
+      final leg = _legs[_leg];
+      return (leg.dx, leg.dy);
+    }
+    return rule.reach.direction;
+  }
+
+  int? _distanceAlong(Rule rule, ThermalCell source, ThermalCell target) {
+    final direction = _direction(rule);
+    return direction == null
+        ? null
+        : rule._arrowDistance(source, target, direction);
+  }
+
+  // Glyphs sense through walls.
   bool _inNeighbourhood(ThermalCell cell, int col, int row, int range) =>
       cell.column <= col + range &&
       cell.column + cell.width > col - range &&
@@ -921,8 +937,10 @@ class HeatEngine {
 
   // Apply the same geometry to each endpoint and its visible pulse.
   bool _inReach(Rule rule, ThermalCell cell) {
-    final direction = rule.reach.direction;
-    if (direction == null) return _inRange(cell, rule.range);
+    final direction = _direction(rule);
+    if (direction == null) {
+      return !rule.aimedTransfer && _inRange(cell, rule.range);
+    }
     final (dx, dy) = direction;
     for (var step = 1; step <= rule.range; step++) {
       final col = x.floor() + step * dx;
@@ -935,8 +953,21 @@ class HeatEngine {
     return false;
   }
 
+  bool _sourceInReach(Rule rule, ThermalCell cell) {
+    if (_inReach(rule, cell)) return true;
+    if (!rule.aimedTransfer) return false;
+    // The source and target can be opposite neighbours of Nib.
+    final direction = _direction(rule);
+    if (direction == null) return false;
+    final (dx, dy) = direction;
+    final col = x.floor() - dx;
+    return cell.row == y.floor() - dy &&
+        col >= cell.column &&
+        col < cell.column + cell.width;
+  }
+
   Iterable<ThermalCell> _sourcesInReach(Rule rule) =>
-      _cells.where((cell) => _inReach(rule, cell));
+      _cells.where((cell) => _sourceInReach(rule, cell));
 
   ({ThermalCell donor, ThermalCell? aimed})? _nearestSource(
     Rule rule,
@@ -955,7 +986,7 @@ class HeatEngine {
         var nearest = rule.range;
         for (final target in targets) {
           if (cell == target) continue;
-          final steps = rule._arrowDistance(cell, target);
+          final steps = _distanceAlong(rule, cell, target);
           if (steps != null && steps < nearest) {
             nearest = steps;
             aimed = target;
@@ -982,7 +1013,9 @@ class HeatEngine {
   // A flooded passage is one obstruction made of independent squares.
   Iterable<ThermalCell> _within(Rule rule) sync* {
     if (rule.reach == Spell.empty) return;
-    if (rule.reach == Spell.nearby || rule.reach.direction != null) {
+    if (rule.reach == Spell.nearby ||
+        rule.aimedTransfer ||
+        rule.reach.direction != null) {
       yield* _cells.where((cell) => _inReach(rule, cell));
       return;
     }

@@ -6,7 +6,8 @@
 
 - Use only the text needed to make a feature usable. Add extra explanations only when the user explicitly requests them.
 - Teach interactions through the game itself. Use visual cues for gestures, give immediate feedback, and keep labels and instructions brief. Give interactive elements accessible names.
-- Get the user's approval before adding a new gameplay mechanic. When a rule changes, update the affected design documentation, in-game help, and tutorials in the same change.
+- Get the user's approval before adding a new gameplay mechanic.
+- Whenever a rule changes or is clarified, update all affected documentation, in-game help, and tutorials in the same change. Verify examples, room diagrams, solution routes, and star requirements against the simulation.
 - Keep shared rules and controls consistent wherever they appear. When a shared mechanic changes, play through the affected levels and adjust their balance where needed.
 
 ## Development and verification

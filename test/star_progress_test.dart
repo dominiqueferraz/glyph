@@ -85,8 +85,12 @@ void main() {
 
   test('finale stars survive reload and a different escape', () {
     for (final (level, first, other) in [
-      (Level.pendulum, 'Cz Mx Pr D Pl THM', 'Cz Mx Pr Pr 3 3 D THM'),
-      (Level.rekindling, 'Bd Bd THM Cr Cc D KHc Be', 'Bd Bd THM Cr Cc D THF B'),
+      (Level.pendulum, 'Cz Mx Pr D Pl THMx', 'Cz Mx Pr Pr 3 3 D THMx'),
+      (
+        Level.rekindling,
+        'Bd Bd THMx Cr Cc D KHc Be',
+        'Bd Bd THMx Cr Cc D AHe B',
+      ),
     ]) {
       final saved = run(level, first).score(null)!.record.toJson();
       final restored = StarRecord.fromJson(level, saved);
@@ -371,7 +375,7 @@ void main() {
   );
 
   test('lighting both exit timbers without escaping earns nothing', () {
-    final a = run(Level.fork, 'Br Br TFFe TFFc THF');
+    final a = run(Level.fork, 'Br Br TFFe TFFc');
     expect(a.outcome, Outcome.stalled);
     expect(a.starGoals(const StarRecord()).last.met, isTrue);
     expect(a.score(null), isNull);

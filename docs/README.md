@@ -6,7 +6,7 @@ Nib wants to get out. You decide what Nib should do whenever the right things co
 
 ![The Siphon with four slots, Rekindling with eight and Frost Nib beside the ice tunnel in First Rime](images/flame-and-frost.png)
 
-*The Siphon, Rekindling and First Rime in the iOS app before reordering. Their current play numbers are 09, 49 and 52. The snowflake now shows Frost Nib’s remaining cold. The gold lines frame the chamber in all twelve groups.*
+*The Siphon, Rekindling and First Rime in the iOS app before reordering and the directional Transfer revision. Their current play numbers are 09, 49 and 52. The snowflake now shows Frost Nib’s remaining cold. The gold lines frame the chamber in all twelve groups.*
 
 ## Where to start
 
@@ -39,7 +39,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04K · The Thunder Reeds](04k-thunder-reeds.md) | Playable rooms 111–120, gusts, split contacts and alternate firing orders |
 | [04L · Teaching materials through five forms](04l-property-plan.md) | Progression for rooms 01–120 and individual proposals for 121–250 |
 | [04O · Campaign order](04o-campaign-order.md) | Play numbers, original design numbers, complexity and variety |
-| [04P · Glyph audit](04p-glyph-audit.md) | Unexpected matches, failed casts and alternative escapes in every room |
+| [04P · Glyph audit](04p-glyph-audit.md) | Current Transfer examples and the earlier sweep of all rooms |
 | [04N · Comparing all 120 rooms](04n-room-scores.md) | Current complexity, variety, loops, solution evidence and ordering trials |
 | [04M · Progression, materials and returns](04m-progression.md) | Starting inventories, programmed actions, cell returns and recommendations for every playable room |
 | [05 · Playing on a phone](05-mobile.md) | Editing glyphs, reading the chamber, inspecting a run and comparing personal bests |

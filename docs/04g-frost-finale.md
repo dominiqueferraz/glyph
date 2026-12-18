@@ -48,7 +48,7 @@ The first two escapes earn different [bonus stars](04c-stars.md). The comparison
 | 92 The Long Burn | `GLc AFl AM` | `GLu AFr AM GLz` | `GLz AFr AM` | — |
 | 93 Fire Tongue | `GLl AFr AM` | `GLl AM` | `GLr AF AM` | — |
 | 94 The Flue | `GLr AF AM GLz` | `GLz AF AM Cl` | `GLx AF AM` | — |
-| 95 Hot Coals | `GLl AFl GLx AM` | `THM GLx AM` | `THM` | — |
+| 95 Hot Coals | `GLl AFl GLx AM` | `THMx GLx AM` | `THM` | — |
 | 96 The Kiln Mouth | `GLq AF AM` | `GLl AF AM Cx` | `GLr AF AM` | — |
 | 97 Cinder Lake | `GLu AMd` | `GLl AM` | `GLx AM` | — |
 | 98 Ember Stair | `GLr AFc AM GLu` | `GLr AFc AM GLu GLq` | `GLr AFc AM` | — |

@@ -90,7 +90,7 @@ Both tutorials accept Ahead and Nearby because each has just one recipient. The 
 
 The [playable shaft](../lib/shaft.dart) uses seed 17. All four slots start empty. Nib has 10 heat and each ordinary timber needs 12 to ignite. Only Flammable matches the cold timber. A warmed timber also qualifies as Hot until ignition.
 
-**Transfer · Hot → Flammable · Ahead.** Two wells rest on stone ledges beside Nib’s approach. The left well wins the distance tie. Starting at 3.8 seconds, five pulses supply 18.9 heat. The side timbers conduct away 3.45 each. The centre ignites at 4.6 seconds and sheds 24 batches of smoke and ash over 1.2 seconds. Two grains settle on the right ledge and 22 reach the shaft floor. Nib escapes with 10 heat. The wells retain 11.1 and 30.
+**Transfer · Hot → Flammable · Ahead.** Both wells sit off the upward line. Aim ↗ to light the right timber and leave the other two standing. Nib keeps 10 heat.
 
 **Give · Flammable.** Watch the heat meter during playback. Reusing the Kindling glyph sends the first pulse at 5.8 seconds and extinguishes Nib at 6.2 seconds. Nearby splits each pulse three ways with the same timing. In both cases Nib spends the initial 10 plus 0.24 recovered between pulses. No timber ignites.
 
@@ -116,45 +116,45 @@ P.###.
 
 Nib travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
-**Transfer · Hot → Liquid.** Ahead draws from the left well through rock on approach. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. Ahead keeps heating the left cell as water flows into it until the passage opens. Nearby splits heat between matching cells in range. Water can give heat back to a lava cell with space to receive it. As Nib crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Nib reaches the glass, both the pool and the lava are out of range.
+**Transfer · Hot → Liquid.** From the start, ↘ reaches the right well at step two and water at step three. Ahead misses the wells. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. The diagonal heats the left cell as water flows into it. Nearby splits heat between matching cells in range. Water can give heat back to a lava cell with space to receive it. As Nib crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Nib reaches the glass, both the pool and the lava are out of range.
 
 **Give · Meltable.** Nib gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Nib. It pulls Nib down about 2.4 cells before Nib recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Nib as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
 | Transfer to Liquid | Give to Meltable | Lava heat left | Panes released | Nib heat left |
 |---|---|---:|---:|---:|
-| Ahead | Ahead | 24.00 | 1 | 23.17 |
-| Ahead | Nearby | 24.00 | 2 | 9.72 |
+| ↘ | Ahead | 20.00 | 1 | 23.17 |
+| ↘ | Nearby | 20.00 | 2 | 9.72 |
 | Nearby | Ahead | 4.09 | 1 | 22.52 |
 | Nearby | Nearby | 4.09 | 2 | 9.07 |
 
 As Nib climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
 
-Measurements use the water glyph first and 120 physics steps per second. Reversing the slot order also works. Reversing which obstacle Nib pays for still strands Nib at the glass. Ahead can transfer 20 heat from the right well on the way up. Nib moves out of range before the pane can melt.
+Measurements use the water glyph first and 120 physics steps per second. Reversing the slot order also works. Reversing which obstacle Nib pays for still strands Nib at the glass.
 
 ## The Thaw
 
 Designs 05–14 all have four slots. The Cistern introduces Liquid in a chamber bubble. The editor leaves these rooms open for experimentation. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
 
-The [24 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Nib. **Transfer** uses Hot as the source unless specified. Use Ahead unless Nearby is specified. Read successive instructions in order, leaving spare slots blank.
+The [23 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Nib. **Transfer** uses Hot as the source unless specified. Use Ahead unless another reach is specified. Read successive instructions in order, leaving spare slots blank.
 
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
-| 05 The Frozen Sill | 39 | Transfer to Meltable with Nearby, give to Liquid with Ahead. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid. Save heat for the climb. |
+| 05 The Frozen Sill | 39 | Transfer to Meltable with Nearby, give to Liquid with Ahead. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid ↘. Save heat for the climb. |
 | 06 The Other Diamond | 39 | Give to Meltable, give to Flammable. Climb through the pane. | Transfer to Meltable Nearby, give to Flammable. Cross the thawed ice beneath the intact glass. |
-| 07 The Foundry | 34 | Give to Flammable, transfer to Meltable. The iron at the turn supplies the pane. | Transfer to Flammable, give to Meltable. Watch the two hot ends warm the cold iron between them. |
-| 08 Cold Shoulder | 38 | Transfer to Flammable, give to Meltable. Cross the upper gate beside the cold iron. | Change the first reach to Nearby. The left timber opens a shorter way around the iron. |
-| 09 The Long Fuse | 44 | Give to Flammable Nearby twice, give to Meltable. Follow the fire past the intact lower pane. | Transfer to Meltable, give to Meltable. Pay for both panes and leave the rope intact. |
+| 07 The Foundry | 34 | Give to Flammable, transfer to Meltable. The iron at the turn supplies the pane. | Transfer to Flammable Nearby, give to Meltable. Watch the two hot ends warm the cold iron between them. |
+| 08 Cold Shoulder | 38 | Take Hot →, give to Flammable, give to Meltable. | Transfer to Flammable ←, give to Meltable. |
+| 09 The Long Fuse | 44 | Give to Flammable Nearby twice, give to Meltable. Follow the fire past the intact lower pane. | Transfer to Meltable Nearby, give to Meltable. Pay for both panes and leave the rope intact. |
 | 10 The Cistern | 55 | Give to Flammable, give to Meltable. Leave the timber between the pools intact. | Give to Flammable Nearby, give to Liquid, give to Meltable. Burning the rope floods the crossing. |
-| 11 The Thirsty Banks | 28 | Transfer to Liquid, give to Flammable. The damp bank can absorb less water than the dry one. | Transfer to Liquid, give to Liquid, give to Flammable. Nib shares the cost of boiling and has less heat at the timber. |
-| 12 The Firebreak | 15 | Transfer to Flammable Nearby, give to Flammable. Dry the link, then light the upper timber. | Transfer to Meltable, give to Flammable. Leave the moss wet. |
-| 13 The Heat Thief | 55 | Transfer to Meltable, give to Meltable. Drawing from the 22 heat in the iron under Nib prevents the thaw even as warm water reaches the side of the ice. | Give to Meltable, give to Liquid. Let the flood spread across six cells and pay to get through it. |
-| 14 Three Chimneys | 37 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Nib doubles back to the left shaft after the rope catches. |
+| 11 The Thirsty Banks | 28 | Transfer to Liquid ↘, give to Flammable. | Give to Liquid, give to Flammable. Leave the lava untouched. |
+| 12 The Firebreak | 15 | Transfer to Flammable Nearby, give to Flammable. Dry the link, then light the upper timber. | Transfer to Meltable Nearby, give to Flammable. Leave the moss wet. |
+| 13 The Heat Thief | 55 | Give to Meltable, take Hot ↓. Draw from the iron’s 18 heat to keep the ice solid. | Give to Meltable, give to Liquid. Cross the flooded passage. |
+| 14 Three Chimneys | 42 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Nib doubles back to the left shaft after the rope catches. |
 
-**The Frozen Sill.** Both lava cells lie to the left of Nib. A ↘ arrow misses them. Nearby can move heat back into the lava once the water warms. Transfer from Hot to Meltable Ahead first, then transfer from Hot to Liquid Nearby. Watch the pool refill the heated cell. When returning drops raise the pool behind Nib, the climb still clears the last ledge before the turn.
+**The Frozen Sill.** Try Give to Meltable Ahead and Transfer Hot → Liquid ↘. When Nib is directly above the ice, the upper lava is one step northwest and the first water cell one step southeast. The arrow heats that water across Nib. Some heat conducts into the ice before it melts. Nearby can move heat back into the lava once the water warms. Add Take Hot Nearby to escape with a full flame. For the lava-to-ice star use Transfer Hot → Meltable Nearby, then Give Liquid Ahead. The wells retain 26 each. For another crossing, use Nearby on both Transfers, first to Meltable and then to Liquid. Watch the pool refill the heated cell. When returning drops raise the pool behind Nib, the climb still clears the last ledge before the turn.
 
-**Right chimney.** Transfer to Meltable Ahead twice, give to Meltable Ahead, give to Flammable Ahead. The two copies give the iron more turns to pay for the pane. Nib climbs while the ice is still solid. At 2.4 seconds the slag starts warming it. At 2.8 seconds the ice has absorbed 8 heat from the slag and melts. Runoff sinks into the new pool and cools, releasing a plume of steam. Later ash settles on the bed. Omitting one copy still works but leaves less heat. Giving to Meltable and Flammable without help from the iron runs Nib out of heat at the timber.
+**Right chimney.** Give to Meltable Ahead, take Hot ←, then give to Flammable Ahead. Watch the slag melt the ice below the pane.
 
-**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 240 heat instructions in every room of The Thaw. No single glyph escapes in 05–14. The earlier pair sweep predates arrows and the revised ranges. The playthroughs check all three exits with both three and four glyphs. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
+**Difficulty check.** The [single-glyph sweep](../test/thaw_sweep_test.dart) tries all 240 heat instructions in every room of The Thaw. No single glyph escapes in 05–14. The earlier pair sweep predates arrows and the revised ranges. The playthroughs cover all three exits with three glyphs and the left and middle exits with four. For the left exit, drop the second instruction. For the middle exit, also change Give to Meltable from Ahead to Nearby.
 
 ## Earlier proposals
 
@@ -272,8 +272,8 @@ These are candidate starting programs. Each numbered column occupies one cell. T
 |---|---|---|---|---|
 | 01 | Give to Flammable ahead | — | — | — |
 | 02 | Give to Meltable ahead | — | — | — |
-| 03 | Hot → Flammable ahead | — | — | — |
-| 04 | Hot → Liquid ahead | Give to Meltable ahead | — | — |
+| 03 | Hot → Flammable nearby | — | — | — |
+| 04 | Hot → Liquid ↘ | Give to Meltable ahead | — | — |
 | 04 alternate | Hot → Liquid nearby | Give to Meltable nearby | — | — |
 | 05 | Draw from hot | Heat fuel ahead | — | — |
 | 06 | Hot → liquid ahead | — | — | — |

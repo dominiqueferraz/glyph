@@ -83,7 +83,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 45 The Chimney | Spare the timber | Empty the iron |
 | 46 The Wet Fuse | Empty the pool | Escape without scooping |
 | 47 The Fork | Take the upper exit | Take the lower exit and spare the upper beam |
-| 48 The Dry Well | Use at most 5 glyphs | Leave water in the moss |
+| 48 The Dry Well | Use at most 3 glyphs | Leave water in the moss |
 | 49 The Pendulum | Use at most 6 glyphs | Leave the iron hot |
 | 50 Rekindling | Leave the upper resin intact | Burn both resin knots |
 | 51 First Rime | Use at most 2 glyphs | Carry water out |
@@ -149,8 +149,11 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 14 Three Chimneys | Use heat from water to melt the middle pane |
 | 19 The Elbow | Melt the glass and spare the timber |
 | 28 The Cathedral | Exit left with the sand pile restored |
+| 33 The Shuttle | Circle four squares by the braid |
 | 38 The Conservatory | Move all the sand above the rush and exit left |
+| 46 The Wet Fuse | Use Wet + Flammable before the fall |
 | 47 The Fork | Burn the timber at both exits |
+| 60 Breakwater | Circle four squares |
 
 **Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
 
@@ -168,16 +171,16 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) replay **221 main solutions** including the [six first-escape variations](04e-fourth-star-study.md), plus near misses against the existing engine. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks, the room's slot limit and the live simulation up to escape. The 40-second simulation bound is for the test alone.
+The [route checks](../test/star_routes_test.dart) replay 250 successful programs across 120 rooms, including comparisons that miss individual goals. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks and the room’s slot limit. The 40-second bound applies only to the tests.
 
-The six variation routes and the Mastery routes in 70, 80, 90, 99 and 100 run first with no prior record. In these eleven rooms the other reference solutions earn their bonuses and miss the fourth star. In 92 rooms two examples each earn a different bonus and miss the other. Four rooms use several runs to check distinct exits. The first two rooms have one example each. The two Flame finale rooms have three each. These are attainable targets. They verify each room’s full set against the [scoring rules](../lib/stars.dart). They do not establish absolute minimum programs or difficulty for a new player.
+The examples verify attainable goals. A shorter solution can exist. Exit sets accumulate across successful runs. For the [original six variation goals](04e-fourth-star-study.md) and the later additions in 33, 46 and 60, the checks replay the variation first and verify that the star stays lit on another escape.
 
 The [Frozen Coast playtest key](04f-frozen-coast.md#playtest-key) lists the twenty additional solutions for 51–60. In each row the first program earns Ingenuity and the second earns Discovery. The [Tide Caves key](04h-tide-caves.md#playtest-key) follows the same order and adds the upper exit in 70. The [Saltworks key](04i-saltworks.md#playtest-key) adds 21 solutions for 71–80, including the lower exit in 80. The [Frost finale key](04g-frost-finale.md#playtest-key) adds 43 solutions for 81–100.
 
 <details>
-<summary>Show the 105 other Flame solutions and the physical results behind the goals</summary>
+<summary>Show the main Flame solutions and the physical results behind the goals</summary>
 
-Each space separates slots. Use **Ahead** unless a suffix changes the reach. The codes match the test file.
+Each space separates slots. Use **Ahead** unless a suffix changes the reach. For Transfer, Ahead points along the current leg of travel. See the [test codes](../test/star_programs.dart).
 
 | Code | Glyph |
 |---|---|
@@ -186,6 +189,9 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 | `THM`, `THF`, `TFF` | Transfer from Hot to Meltable, Hot to Flammable, Flammable to Flammable respectively |
 | `P`, `L`, `C`, `D` | Push, Pull, Pick up, Drop |
 | `1`, `2`, `3` | Wait 1, Wait 2, Wait 3 |
+| `THL`, `TWM` | Transfer from Hot to Liquid, Liquid to Meltable respectively |
+| `AH`, `AF` | Take from Hot, Flammable respectively |
+| `GW` | Give to Wet + Flammable |
 | `K` | Take from Liquid |
 | `KH` | Take from Hot |
 | `TLL` | Transfer from Liquid to Liquid |
@@ -197,58 +203,64 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. The
 |---|---|---|
 | 01 | `B` opens the timber | — |
 | 02 | `M` opens the glass | — |
-| 03 | `F` opens the centre | `Fx` spreads heat across the row |
-| 04 | `H M` leaves 23 heat and one pane | `H Mx` melts both and leaves 10 heat |
-| 05 | `M H` leaves the flame full | `T W` transfers heat from lava to ice |
+| 03 | `THFe` lights the right timber | `Fx` spreads heat across the row |
+| 04 | `THLc M` leaves 23 heat and one pane | `THLc Mx` melts both and leaves 10 heat |
+| 05 | `M THLc AHx` fills Nib to 39 | `Tx W` transfers lava heat to ice and leaves 52 in the wells |
 | 06 | `M B` goes through glass | `Tx B` thaws the ice below it |
-| 07 | `F T` uses only Transfer | `F M` transfers heat to timber and gives to glass |
-| 08 | `F M` opens the upper timber | `Fx M` opens the lower timber |
-| 09 | `T M` opens both panes | `Bx Bx M` takes the burning rope route |
+| 07 | `Fx T` leaves the iron 12 | `Fx M` leaves the iron 44 |
+| 08 | `AHr B M` opens the upper timber | `THFl M` opens the lower timber |
+| 09 | `Tx M` opens both panes | `Bx Bx M` takes the burning rope route |
 | 10 | `B M` leaves the divider | `Bx W M` burns it and crosses the joined pools |
-| 11 | `TLL TLL TLLx B` drains all 30 heat | `W B` never touches the lava. `H B` leaves 26 heat and earns neither bonus. |
-| 12 | `T B` leaves 0.4 water in the moss | `Fx B` dries the link and bypasses the glass |
-| 13 | `T M` stops the thaw | `M W` crosses the flood with 25 heat |
-| 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `T T M B` for right. The four-slot escape still counts toward the set. |
+| 11 | `THLc B` leaves Nib 21 and the well empty | `W B` leaves Nib 7 and the well 30 |
+| 12 | `Tx B` leaves the moss wet | `Fx B` bypasses the glass |
+| 13 | `M AHd` keeps the ice solid | `M W` crosses the flood with 21 heat |
+| 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHl B` for right |
 | 15 | `P` pushes the cork without hitting a wall | `Pr 2 Cd` lowers the cork |
 | 16 | `P` leaves the cork on the left | `P Lz` sends it back to the right |
-| 17 | `B` burns the timber | `Pr 3` moves the cork instead |
+| 17 | `B Cr` burns the timber | `Pr 3 Cr` moves the cork instead |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
 | 19 | `Bx` heats the timber | `3 M` heats the adjoining glass and the timber catches |
 | 20 | `Cl` takes two scoops | `Bq` opens the higher path |
-| 21 | `B` burns both timbers | `Lr 2 Mx` thaws the ice and wets the rush |
+| 21 | `Br Cd` burns timber | `Lr Mx 3 Cd` spares both timbers |
 | 22 | `D Cz` empties the pool | `Cz 3 D` wets the rush and leaves water in the pool |
 | 23 | `Cr Be` climbs with sand | `Cr Pl 2 Ll D Bc` brakes, drops sand in the pit and opens the right exit |
-| 24 | `Mx` drops granite through the pitch | `Pl 3 Mx` moves it aside first |
-| 25 | `D Cz` repeats the short delivery from 22 | `Br` burns a path to the right |
-| 26 | `Pl` exits left empty | `Cd Pl` exits left with sand and `Cd B` exits above with sand |
+| 24 | `Mx Px` circles four squares | `Pl 3 Mx` exits below with the timber intact |
+| 25 | `Cd Bd` exits below | `Br Cr` reaches the right exit with the rush dry |
+| 26 | `Cz D` uses two slots | `Cd 1 Pl B` and `Cd Bu M` carry sand out through both exits |
 | 27 | `Mc Cr` exits right with solid ice | `Mz Cd` melts the ice before exiting below |
 | 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 Lu` for right and `Cz 2 D` for the bottom |
 | 29 | `Cu D` opens the top | `Cq D Cr` wets the rush and exits below |
-| 30 | `Cz` takes water from the braid | `Bu Cr` opens the right path |
-| 31 | `Bu` burns the timber | `Mz` melts the ice |
+| 30 | `GWx Cd` heats the wet braid | `Bu 1 Cr` opens the right path |
+| 31 | `Cu D` keeps the ice solid | `Mz Cr` spares the timber |
 | 32 | `D Cd` uses two slots | `Cd Pr 1 D Cl` leaves the pumice dry and exits left |
 | 33 | `Bq Cl` opens the left path | `Cz Pl 3 D Pr 3` waters both rushes on different passes |
-| 34 | `Md` thaws the ice to feed the wick | `Br` burns the timber |
+| 34 | `Md 2 3 2 Cl` spares the timber | `Br Cr` keeps the ice solid |
 | 35 | `Cu D` spares the timber | `Bl Cl` exits left |
-| 36 | `Mc` melts the right ice cell | `Br` burns the timber |
+| 36 | `Mc 2 D Cd` spares the timber | `Br Cr` keeps both ice cells solid |
 | 37 | `GWx Mu` melts the upper pane | `Cd Pl 1 D Cd` leaves the pane standing and exits below |
 | 38 | `Cu Mu` exits at the top | Add `Bl Ll Cl` for the left and `Cu Pl 2 D` for the bottom |
 | 39 | `Cl D` drops immediately | `Cl 2 D` waits with water aboard |
-| 40 | `THM THM THF` uses three slots | `THM THM THF 2` waits after a transfer |
+| 40 | `THM THM THF` transfers heat 16 times | `THM THM THF 2` transfers heat 13 times |
 | 41 | `Cl Cz D` clears the sand | `Cl Cz 2 D` leaves sand above the granite |
 | 42 | `Cc D` drops the last load | `Cd Pr 2 D` leaves with water |
 | 43 | `Cz Pr Pr 3 3 D` separates pushes from drops | `Cz 3 3 D Pr Pr` drops and pushes together |
 | 44 | `Be Be TFFr` uses three slots | `Be Be TFFr 2` waits after a transfer |
-| 45 | `Bd Bd THM` spares the timber | `Bd Bd THM THM` empties the iron |
-| 46 | `THM THM Cr D 1 THFr` empties the pool | `THM THM Bd` leaves without scooping |
-| 47 | `Br Br TFFe THF` takes the upper exit | `Br Br TFFc TFFx` spares the upper beam and exits below |
-| 48 | `Bu Bu THM Cl D` uses five slots | `Lr Bu Bu THM Cd D` scoops meltwater below and leaves half the moss’s water |
-| 49 | `Mx Cz 1 D Pr THM` uses six slots | `Cz Mx Pr Pr 3 3 D THM` leaves the iron hot |
-| 50 | `Bd Bd THM Cr Cc D THF B` spares the upper knot | `Bd Bd THM Cr Cc D Be` burns both knots |
+| 45 | `Bd Bd THMx` leaves 11 heat in the iron | `Bd Bd THMx THMx Bl` empties the iron and lights the timber |
+| 46 | `THM THM Cr D 1 THFr` keeps heat by drawing water | `THM THM Bd` leaves without scooping |
+| 47 | `Br Br AFx THF` takes the upper exit | `Br Br TFFc TFFx` spares the upper beam and exits below |
+| 48 | `THM Cl D` uses three slots | `THM THM Cl D` leaves 1/16 measure in the moss |
+| 49 | `Mx Cz 1 D Pr THMx` uses six slots and takes 17 scoops | `Cz Mx Pr Pr 3 3 D THMx` leaves the iron hot after nine scoops |
+| 50 | `Bd Bd THMx Cr Cc D AHe B` spares the upper knot | `Bd Bd THMx Cr Cc D Be` burns both knots |
+
+**Additional variation routes**
+
+- **33** · `Cz Pl D Pr` circles the braid.
+- **46** · `THM THM THM GWx B` heats the wet flax before it falls.
+- **60** · `Pr GLl AM PHd` completes the circuit.
 
 **Mastery routes**
 
-- **49** · `Cz Mx Pr D Pl THM` uses opposing pushes and takes 11 scoops without a Wait.
-- **50** · `Bd Bd THM Cr Cc D KHc Be` takes 8 heat from the upper iron and burns both resin knots.
+- **49** · `Cz Mx Pr D Pl THMx` uses opposing pushes and takes 11 scoops without a Wait.
+- **50** · `Bd Bd THMx Cr Cc D KHc Be` takes heat from the upper iron.
 
 </details>

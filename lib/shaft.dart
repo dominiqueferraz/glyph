@@ -147,14 +147,14 @@ enum Level {
     55,
     ['####.#', '####..', '#####.', '###.#.', '##PG#.', '##H.#.', 'WWIsss'],
     seed: 83,
-    ironHeat: 22,
+    ironHeat: 18,
   ),
-  threeChimneys('Three Chimneys', 37, [
+  threeChimneys('Three Chimneys', 42, [
     '.#.#B#',
     '.#B#B#',
     'G#.#.#',
-    '.#G#G#',
-    '.#.#.#',
+    '.#.#G#',
+    '.#G#.#',
     '.#.H.P',
     'BR__I#',
     '######',
@@ -510,10 +510,10 @@ enum Level {
   tap(
     'The Tap',
     4,
-    ['#########', 'H########', 'HK..PGX.>', '#########'],
+    ['#########', '##H######', '##HKPG.X>', '#########'],
     seed: 17,
     slots: 6,
-    ironHeat: 23,
+    ironHeat: 21,
   ),
   hopper(
     'The Hopper',
@@ -566,9 +566,9 @@ enum Level {
       '###.###',
       '###G###',
       '###P###',
-      '##BO###',
-      '###.###',
-      '###H###',
+      '##BOH##',
+      '#######',
+      '#######',
       '#######',
     ],
     seed: 17,
@@ -580,8 +580,8 @@ enum Level {
     22,
     [
       '#########',
-      'H###B####',
-      'HK..PGXW#',
+      '##H#B####',
+      '##HHPGXW#',
       '######A##',
       '######.##',
       '######v##',
@@ -591,7 +591,7 @@ enum Level {
   ),
   fork(
     'The Fork',
-    9,
+    12,
     [
       '#######',
       '#######',
@@ -611,19 +611,19 @@ enum Level {
     [
       '#########',
       '##BO#####',
-      'H..PGM.##',
-      '####IX.##',
+      'HHHPGX.##',
+      '####IM.##',
       '######A##',
       '######.##',
       '######v##',
     ],
     seed: 17,
     slots: 6,
-    ironHeat: 20,
+    ironHeat: 22,
   ),
   pendulum(
     'The Pendulum',
-    11,
+    16,
     [
       '#######^#',
       '#######.#',
@@ -639,7 +639,7 @@ enum Level {
   ),
   rekindling(
     'Rekindling',
-    11,
+    13,
     [
       '######^##',
       '####S#BO#',
@@ -648,9 +648,9 @@ enum Level {
       '##..S####',
       '##G######',
       '##P######',
-      '#BO######',
-      '##.######',
-      '##H######',
+      '#BOH#####',
+      '#########',
+      '#########',
       '#########',
     ],
     seed: 17,
@@ -2010,6 +2010,8 @@ enum Level {
     cistern ||
     heatThief ||
     afterthought ||
+    thirstyBanks ||
+    tap ||
     shelter => 3,
     plug ||
     rainRoom ||
@@ -2025,11 +2027,9 @@ enum Level {
     foundry ||
     coldShoulder ||
     longFuse ||
-    thirstyBanks ||
     firebreak ||
     counterweight ||
     firstDraw ||
-    tap ||
     lowTide ||
     shuttle ||
     overTheCrest ||
@@ -2082,6 +2082,7 @@ enum Level {
     kilnMouth ||
     roundAgain => 5,
     twoWells ||
+    dryWell ||
     fork ||
     ballast ||
     slipstream ||
@@ -2098,7 +2099,7 @@ enum Level {
     inTheLee => 6,
     shortBranch || priority || crosswind || eyeOfTheStorm => 7,
     fourthBeat || passingContact || breakBeforeMake || quietBeat => 8,
-    dryWell || theRelay => 9,
+    theRelay => 9,
     pump => 10,
     rekindling => 11,
     pendulum => 12,
@@ -2279,8 +2280,11 @@ extension InscriptionLabel on Inscription {
 
 const transferDistance = '${Rule.transferRange} cells';
 
+const transferAheadHint =
+    'Ahead turns with Nib. Line up the source and target in the next $transferDistance or on opposite sides of Nib.';
+
 const transferArrowHint =
-    'From Nib, follow the arrow up to $transferDistance. Source first, then target.';
+    'Follow the arrow from source to target in $transferDistance ahead of Nib, or from one neighbour across Nib to the other.';
 
 extension SpellLabel on Spell {
   String get reachLabel => switch (this) {

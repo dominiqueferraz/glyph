@@ -26,7 +26,7 @@ void main() {
 
   for (final (level, strip, index) in [
     (Level.drawIn, 'Wx 2 Lr Qx', 0),
-    (Level.wetFuse, 'THM THM GWx B', 2),
+    (Level.wetFuse, 'THM THM THM GWx B', 3),
     (Level.falseTwin, 'PEx 1 3', 0),
     (Level.crossCurrent, 'GLu AM PWx', 2),
     (Level.roundAgain, 'Pl Pr Qx PHx Pl PHz', -1),

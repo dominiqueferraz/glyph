@@ -63,8 +63,8 @@ void main() {
     expect(run.step, 1);
   });
 
-  test('a repeating heat exchange forecasts a loop', () async {
-    final run = Attempt(Level.rekindling, marks('Bd Bd THM Cr Cc D THF'));
+  test('repeated scooping and dropping forecasts a loop', () async {
+    final run = Attempt(Level.conservatory, marks('Cx 1 D'));
     final forecast = run.forecast;
     expect(run.forecast, same(forecast));
     expect((await forecast)?.outcome, Outcome.loop);
@@ -87,10 +87,10 @@ void main() {
   test(
     'slow wins keep playing and exhaustion includes the final pulse',
     () async {
-      for (final reach in [Spell.ahead, Spell.nearby]) {
+      for (final reach in [Spell.downRight, Spell.nearby]) {
         final run = Attempt(Level.frozenSill, [
           reach == Spell.nearby
-              ? transfer(Property.meltable)
+              ? transfer(Property.meltable, Spell.nearby)
               : give(Property.meltable),
           transfer(Property.liquid, reach),
         ]);

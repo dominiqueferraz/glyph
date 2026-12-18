@@ -73,8 +73,14 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
 final burn = give(Property.flammable),
     spread = give(Property.flammable, Spell.nearby);
 final melt = give(Property.meltable), boil = give(Property.liquid);
-final heatFuel = transfer(Property.flammable),
+final heatFuel = transfer(Property.flammable, Spell.nearby),
     heatPane = transfer(Property.meltable);
+Inscription takeHot(Spell reach) => Inscription.assembled((
+  action: HeatAction.take,
+  source: null,
+  target: Property.hot,
+  reach: reach,
+));
 final split = transfer(Property.meltable, Spell.nearby);
 const fromWater = Inscription.assembled((
   action: HeatAction.transfer,
@@ -86,8 +92,8 @@ const fromWater = Inscription.assembled((
 // Each entry records a required waypoint and an independent program.
 final routes = <Level, List<(int, int, List<Inscription>)>>{
   Level.frozenSill: [
-    (2, 6, [heatPane, boil]),
-    (2, 6, [melt, transfer(Property.liquid)]),
+    (2, 6, [split, boil]),
+    (2, 6, [melt, transfer(Property.liquid, Spell.downRight)]),
   ],
   Level.otherDiamond: [
     (4, 5, [melt, burn]),
@@ -98,40 +104,54 @@ final routes = <Level, List<(int, int, List<Inscription>)>>{
     (3, 2, [heatFuel, melt]),
   ],
   Level.coldShoulder: [
-    (2, 5, [heatFuel, melt]),
-    (1, 6, [transfer(Property.flammable, Spell.nearby), melt]),
+    (2, 5, [takeHot(Spell.right), burn, melt]),
+    (1, 6, [transfer(Property.flammable, Spell.left), melt]),
   ],
   Level.longFuse: [
     (2, 5, [spread, spread, melt]),
-    (3, 4, [heatPane, melt]),
+    (3, 4, [split, melt]),
   ],
   Level.cistern: [
     (4, 6, [burn, melt]),
     (4, 6, [spread, boil, melt]),
   ],
   Level.thirstyBanks: [
-    (2, 6, [transfer(Property.liquid), burn]),
-    (2, 6, [transfer(Property.liquid), boil, burn]),
+    (2, 6, [transfer(Property.liquid, Spell.downRight), burn]),
+    (2, 6, [boil, burn]),
   ],
   Level.firebreak: [
     (2, 5, [transfer(Property.flammable, Spell.nearby), burn]),
-    (3, 5, [heatPane, burn]),
+    (3, 5, [split, burn]),
   ],
   Level.heatThief: [
-    (4, 6, [heatPane, melt]),
+    (4, 6, [melt, takeHot(Spell.down)]),
     (4, 6, [melt, boil]),
   ],
   Level.threeChimneys: [
     (2, 0, [split, fromWater, melt, burn]),
     (0, 0, [split, heatPane, melt, spread]),
-    (4, 0, [heatPane, heatPane, melt, burn]),
     (0, 0, [split, melt, spread]),
     (2, 0, [split, give(Property.meltable, Spell.nearby), burn]),
-    (4, 0, [heatPane, melt, burn]),
+    (4, 0, [melt, takeHot(Spell.left), burn]),
   ],
 };
 
 void main() {
+  test('Transfer Ahead misses the side wells that Nearby can use', () {
+    for (final pane in [heatPane, split]) {
+      final a = Attempt(Level.frozenSill, [pane, boil]);
+      while (a.outcome == null && a.step < forecastSteps) {
+        a.advance();
+      }
+      final nearby = pane == split;
+      expect(a.outcome, nearby ? Outcome.escaped : Outcome.stalled);
+      expect(
+        a.sources.map((s) => s.remaining / quanta),
+        everyElement(nearby ? 26 : 30),
+      );
+    }
+  });
+
   test(
     'reversing the Frozen Sill slots delays heating the new water by one pass',
     () {
@@ -161,7 +181,7 @@ void main() {
 
   test('Nib clears the Frozen Sill ledge when the pool rises mid-climb', () {
     final run = Attempt(Level.frozenSill, [
-      heatPane,
+      split,
       transfer(Property.liquid, Spell.nearby),
     ]);
     var closedAtTurn = false;
@@ -179,17 +199,27 @@ void main() {
     expect(run.outcome, Outcome.escaped);
   });
 
-  test('the Frozen Sill lava is left of Nib, outside the down-right ray', () {
+  test('the upper lava heats the pool diagonally across Nib', () {
     final run = Attempt(Level.frozenSill, [
-      give(Property.meltable),
+      melt,
       transfer(Property.liquid, Spell.downRight),
     ]);
+    final lava = run.sources.singleWhere((s) => s.row == 4);
+    final water = run.waters.firstWhere((b) => b.column == 2);
+    final ice = run.bodies.singleWhere((b) => b.meltsToWater);
     while (run.outcome == null && run.step < forecastSteps) {
       run.advance();
-      expect(run.casts.any((cast) => cast.rule.aimedTransfer), isFalse);
+      if (run.step % HeatEngine.beat != 0) continue;
+      for (final cast in run.casts.where((c) => c.rule.aimedTransfer)) {
+        expect((run.x.floor(), run.y.floor()), (1, 5));
+        expect(cast.donor, same(lava));
+        expect(cast.transfers.keys.single, same(water));
+        expect(run.visibleCasts, contains(cast));
+      }
     }
-    expect(run.sources.every((s) => s.supplied == 0), isTrue);
-    expect(run.outcome, Outcome.stalled);
+    expect(lava.supplied, greaterThan(0));
+    expect(ice.fusionHeat, 8 * quanta);
+    expect(run.outcome, Outcome.escaped);
   });
 
   test('the same water cell accepts inflow after boiling its first fill', () {
@@ -247,7 +277,7 @@ void main() {
   });
 
   test('ash settles on the ice, then falls again when the ice thaws', () {
-    final run = Attempt(Level.threeChimneys, [heatPane, melt, burn]);
+    final run = Attempt(Level.threeChimneys, [melt, takeHot(Spell.left), burn]);
     final grains = [
       for (var i = 0; i < 3; i++)
         Parcel(
@@ -347,7 +377,7 @@ void main() {
             expect(run.waters, hasLength(3));
             expect(run.heat, index == 0 ? lessThan(30) : greaterThan(34));
           case Level.coldShoulder:
-            if (index == 0) expect(donors.any(run.sources.contains), isTrue);
+            if (index == 1) expect(donors.any(run.sources.contains), isTrue);
           case Level.threeChimneys:
             expect(run.x.floor(), x);
             if (x == 4) {

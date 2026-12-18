@@ -19,7 +19,7 @@ void main() {
       Level.breakwater: ['GLu AM', 'GLl AM'],
       Level.undertow: ['GLu AMd', 'GLx AMr'],
       Level.pump: ['Cz Pr 3 D', 'Cz 3 D Pr'],
-      Level.pendulum: ['Mx Cz 1 D Pr THM'],
+      Level.pendulum: ['Mx Cz 1 D Pr THMx'],
       Level.theKeel: ['GLd AMu', 'GLu AMr'],
     };
     final options = [

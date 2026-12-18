@@ -50,7 +50,7 @@ void main() {
     await tap(find.text('Transfer'));
     await tap(find.text('Hot'));
     await tap(find.text('Flammable'));
-    await tap(find.text('Ahead'));
+    await tap(find.text('Nearby'));
     check(find.byType(Editor));
     if (const bool.fromEnvironment('GLYPH_PANEL_PREVIEW')) {
       debugPrint('Panel ready');

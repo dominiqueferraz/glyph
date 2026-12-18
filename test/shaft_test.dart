@@ -21,7 +21,7 @@ const transferTimber = Inscription.assembled((
   action: HeatAction.transfer,
   source: Property.hot,
   target: Property.flammable,
-  reach: Spell.ahead,
+  reach: Spell.upRight,
 ));
 
 void checkBalance(
@@ -258,7 +258,7 @@ void main() {
       () {
         final run = Attempt(Level.siphon, [
           glyph(Property.meltable, Spell.ahead),
-          glyph(Property.liquid, Spell.ahead),
+          glyph(Property.liquid, Spell.downRight),
         ]);
         final sequence = <Property>[];
         var separated = false;
@@ -286,7 +286,7 @@ void main() {
       },
     );
 
-    for (final water in [Spell.empty, Spell.ahead, Spell.nearby]) {
+    for (final water in [Spell.empty, Spell.downRight, Spell.nearby]) {
       for (final glass in [Spell.empty, Spell.ahead, Spell.nearby]) {
         test('${water.name} water, ${glass.name} glass', () {
           final run = Attempt(Level.siphon, [
@@ -397,7 +397,7 @@ void main() {
           expect((reserves.first - reserves.last).abs(), lessThanOrEqualTo(1));
           expect(reserves.reduce((a, b) => a + b) + supplied(), 60 * quanta);
           final split = water == Spell.nearby;
-          expect(supplied() / quanta, closeTo(split ? 55.91 : 36, .01));
+          expect(supplied() / quanta, closeTo(split ? 55.91 : 40, .01));
           expect(run.flows.last.toWater, greaterThan(0));
           final right = run.waters.last;
           // Mixing the lava keeps the local donor warm through the last
@@ -614,7 +614,16 @@ void main() {
   });
 
   test('ash pushes Nib down before parting and resting on the rock', () {
-    final run = Attempt(Level.firstLight, [transferTimber]);
+    final run = Attempt(Level.firstLight, [
+      for (var i = 0; i < 3; i++)
+        const Inscription.assembled((
+          action: HeatAction.take,
+          source: null,
+          target: Property.liquid,
+          reach: Spell.nearby,
+        )),
+      glyph(Property.flammable, Spell.ahead),
+    ]);
     var highest = 7.5, drop = 0.0, falling = 0;
     while (run.step < 14 * HeatEngine.hz && run.outcome == null) {
       run.advance();
@@ -635,7 +644,7 @@ void main() {
     }
   });
 
-  for (final reach in [Spell.ahead, Spell.nearby]) {
+  for (final reach in [Spell.upRight, Spell.nearby]) {
     test('First Light checks ${reach.name} reach before drawing from lava', () {
       final run = Attempt(Level.firstLight, [
         Inscription.assembled((
@@ -666,9 +675,9 @@ void main() {
       expect(donors, [run.sources.first, if (split) run.sources.last]);
       expect(
         run.sources.map((s) => s.remaining / quanta),
-        split ? [0, 24] : [11.1, 30],
+        split ? [0, 24] : [27830 / quanta, 30],
       );
-      expect(run.fuel.map((b) => b.passable), [split, true, split]);
+      expect(run.fuel.map((b) => b.passable), [split, split, true]);
       expect(
         run.deposits.values.fold<int>(0, (n, pile) => n + pile.grains),
         split ? 72 : 24,
@@ -676,52 +685,39 @@ void main() {
     });
   }
 
-  for (final spell in Spell.values) {
+  for (final spell in [...Spell.values, null]) {
     test(
-      '${spell.name} conserves mass and heat through the entire attempt',
+      '${spell?.name ?? 'Transfer ↗'} conserves mass and heat through the entire attempt',
       () {
         final run = Attempt(Level.firstLight, [
-          spell == Spell.ahead
-              ? transferTimber
-              : glyph(Property.flammable, spell),
+          spell == null ? transferTimber : glyph(Property.flammable, spell),
         ]);
         for (int i = 0; i < 14 * HeatEngine.hz && run.outcome == null; i++) {
           run.advance();
           checkBalance(run, initialEnergy: 142, initialMass: 126);
           if (run.step == 708 && spell == Spell.nearby ||
-              run.step == 468 && spell == Spell.ahead) {
-            expect(run.heat, spell == Spell.ahead ? 10 : 6.06);
+              run.step == 468 && spell == null) {
+            expect(run.heat, spell == null ? 10 : 6.06);
           }
-          if (run.step == 552 && spell == Spell.ahead) {
-            expect(run.fuel[1].lit, isTrue);
-          }
-          if (run.step == 695 && spell == Spell.ahead) {
-            expect(run.obstacle, isNotNull);
-          }
-          if (run.step == 696 && spell == Spell.ahead) {
-            // Check the split during the shower, before side-wall rebounds.
-            final ash = run.particles.where((p) => p.touched);
-            expect(ash.any((p) => p.x < run.x - HeatEngine.radius), isTrue);
-            expect(ash.any((p) => p.x > run.x + HeatEngine.radius), isTrue);
-          }
-          if (run.step == 696 && spell == Spell.ahead) {
-            expect(run.obstacle, isNull);
+          if (spell == null && run.step == 696) {
+            expect(run.casts.single.donor, same(run.sources.first));
+            expect(run.casts.single.transfers.keys.single, same(run.fuel.last));
           }
         }
         switch (spell) {
-          case Spell.ahead:
+          case null:
             expect(run.outcome, Outcome.escaped);
             expect(run.y + HeatEngine.radius, lessThanOrEqualTo(0));
             expect(run.heat, 10);
-            expect(run.fuel.map((b) => b.received), [6210, 12 * quanta, 6210]);
+            expect(run.fuel.map((b) => b.received), [2284, 2286, 12 * quanta]);
             expect(run.exportedMass, closeTo(timberMass * .9, 1e-8));
-            expect(run.sources.first.supplied / quanta, 18.9);
+            expect(run.sources.first.supplied, 26170);
           case Spell.nearby:
             expect(run.outcome, Outcome.extinguished);
             expect(run.heat, 0);
             expect(run.spentHeat, 10.24);
             expect(run.fuel.map((b) => b.received), everyElement(6144));
-          case Spell.up:
+          case Spell.up || Spell.ahead:
             expect(run.outcome, Outcome.extinguished);
             expect(run.fuel[1].received, greaterThan(0));
           case Spell.upLeft || Spell.upRight:

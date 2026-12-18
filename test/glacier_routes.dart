@@ -16,7 +16,7 @@ const routes = {
   Level.longBurn: ('GLc AFl AM', 'GLu AFr AM GLz', 'GLz AFr AM'),
   Level.fireTongue: ('GLl AFr AM', 'GLl AM', 'GLr AF AM'),
   Level.flue: ('GLr AF AM GLz', 'GLz AF AM Cl', 'GLx AF AM'),
-  Level.hotCoals: ('GLl AFl GLx AM', 'THM GLx AM', 'THM'),
+  Level.hotCoals: ('GLl AFl GLx AM', 'THMx GLx AM', 'THM'),
   Level.kilnMouth: ('GLq AF AM', 'GLl AF AM Cx', 'GLr AF AM'),
   Level.cinderLake: ('GLu AMd', 'GLl AM', 'GLx AM'),
   Level.emberStair: ('GLr AFc AM GLu', 'GLr AFc AM GLu GLq', 'GLr AFc AM'),

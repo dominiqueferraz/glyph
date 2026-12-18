@@ -178,10 +178,10 @@ void main() {
         action: HeatAction.transfer,
         source: Property.hot,
         target: Property.flammable,
-        reach: Spell.ahead,
+        reach: Spell.nearby,
       )),
     ]);
-    while (run.step < 456 && run.outcome == null) {
+    while (run.step < 696 && run.outcome == null) {
       run.advance();
     }
     final settings = GameSettings();

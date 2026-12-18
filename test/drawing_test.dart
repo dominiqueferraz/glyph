@@ -69,7 +69,7 @@ void main() {
         await draw(
           transferAhead[water ? GlyphStroke.liquid : GlyphStroke.flammable]!,
         );
-        await draw(transferAhead[GlyphStroke.ahead]!);
+        await draw(nearbyCircle);
         expect(find.text('Draw a triangle on the left'), findsOneWidget);
         await tap(find.byTooltip('Confirm spell'));
         expect(find.text('Check glyph 4'), findsOneWidget);
@@ -84,7 +84,7 @@ void main() {
         await tap(find.byTooltip('Confirm spell'));
         final run = game(tester);
         expect(run.instructions.last!.source, Property.hot);
-        expect(run.instructions.last!.reach, Spell.ahead);
+        expect(run.instructions.last!.reach, Spell.nearby);
         await tap(find.byTooltip('Release Nib'));
         expect(run.outcome, Outcome.escaped);
       },
@@ -124,7 +124,7 @@ void main() {
     await draw([
       for (var i = 0; i <= 6; i++) Offset(12 + 12.0 * i, i.isEven ? 45 : 20),
     ]);
-    await draw(liquidAhead[GlyphStroke.ahead]!);
+    await draw(nearbyCircle);
     await tester.tap(find.byTooltip('Confirm spell'));
     await tester.pumpAndSettle();
     expect(game(tester).program.single.action, HeatAction.transfer);

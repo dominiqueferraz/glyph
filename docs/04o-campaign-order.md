@@ -6,7 +6,7 @@ Complexity (C) measures the cheapest demonstrated escape. Variety (V) records ev
 
 Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-Of 255 successful strips, 245 represent distinct solution families. 94 rooms have alternatives. To try a loop, open 14, 19, 20, 58, 65, 75, 78, 90, 94 or 109. Each also has an escape without a loop.
+Of 254 successful strips, 246 represent distinct solution families. 94 rooms have alternatives. To try a loop, open 14, 19, 20, 58, 65, 75, 78, 90, 94 or 109. Each also has an escape without a loop.
 
 The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame has 12, Frost one and Spark two. Only the first four Flame rooms have consecutive single-glyph solutions in the forecast.
 
@@ -28,11 +28,11 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 | 06 | The Interval | 16 | 2 | 2 |
 | 07 | The Cistern | 10 | 3 | 2 |
 | 08 | The Drawbridge | 18 | 2 | 1 |
-| 09 | The Siphon | 04 | 4 | 0 |
+| 09 | The Siphon | 04 | 4 | 1 |
 | 10 | The Last Grain | 20 | 2 | 1 |
 | 11 | The Kickoff | 17 | 4 | 3 |
 | 12 | The Spillway | 22 | 2 | 3 |
-| 13 | The Heat Thief | 13 | 3 | 1 |
+| 13 | The Heat Thief | 13 | 3 | 2 |
 | 14 | The Undercroft | 24 | 2 | 7 |
 | 15 | The Counterweight | 23 | 4 | 3 |
 | 16 | The Plug | 29 | 4 | 3 |
@@ -44,7 +44,7 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 | 22 | The Conservatory | 38 | 2 | 6 |
 | 23 | First Draw | 39 | 4 | 0 |
 | 24 | The Skating Hall | 26 | 3 | 5 |
-| 25 | The Wet Fuse | 46 | 5 | 3 |
+| 25 | The Wet Fuse | 46 | 5 | 4 |
 | 26 | The Thaw Line | 31 | 4 | 4 |
 | 27 | The Foundry | 07 | 4 | 1 |
 | 28 | The Drip | 32 | 4 | 3 |
@@ -56,17 +56,17 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 | 34 | The Narrow Landing | 37 | 3 | 4 |
 | 35 | The Long Fuse | 09 | 4 | 2 |
 | 36 | The Cathedral | 28 | 2 | 6 |
-| 37 | The Thirsty Banks | 11 | 4 | 2 |
+| 37 | The Thirsty Banks | 11 | 3 | 1 |
 | 38 | The Firebreak | 12 | 4 | 2 |
 | 39 | The Frozen Sill | 05 | 4 | 1 |
-| 40 | The Tap | 40 | 4 | 1 |
+| 40 | The Tap | 40 | 3 | 0 |
 | 41 | Low Tide | 42 | 4 | 2 |
 | 42 | Three Chimneys | 14 | 5 | 6 |
 | 43 | The Hopper | 41 | 5 | 0 |
 | 44 | Return Flame | 44 | 5 | 2 |
 | 45 | The Chimney | 45 | 5 | 1 |
-| 46 | The Fork | 47 | 6 | 2 |
-| 47 | The Dry Well | 48 | 9 | 1 |
+| 46 | The Fork | 47 | 6 | 3 |
+| 47 | The Dry Well | 48 | 6 | 0 |
 | 48 | The Pump | 43 | 10 | 1 |
 | 49 | Rekindling | 50 | 11 | 2 |
 | 50 | The Pendulum | 49 | 12 | 2 |

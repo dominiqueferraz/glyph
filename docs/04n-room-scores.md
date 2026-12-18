@@ -8,13 +8,13 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br PHx Cr Pl` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
 
-The previous 228 successful strips covered 220 distinct solutions by the test below. The updated book has **255 successful strips and 245 distinct solutions**. Rooms with at least two distinct solutions rose from 89 to 94. The number of rooms with a demonstrated circuit rose from four to ten. Each also has a reference escape without that circuit. The number of observed outlets stayed at 160. Some gains come from discovering new ways through the same layouts. These counts measure demonstrated choices in the reference set, not every possible solution.
+The directional Transfer replay verified **254 successful strips and 246 distinct solutions**. There are 94 rooms with demonstrated alternatives, ten with a circuit and 160 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
 
 | Room | Change and check |
 |---|---|
 | 03 First Light | Three Take Liquid Nearby slots then Give Flammable Ahead alongside direct Transfer. The reserve and immediate donor differ. |
 | 33 The Shuttle | `Cz Pl D Pr` moves water, turns around the braid and exits below. Keep both the original timed delivery and the quick left exit. |
-| 46 The Wet Fuse | A dry beam over Nib competes with wet flax. `THM THM GWx B` heats the flax before the fall. Replacing GWx with GFx spends the reserve on dry fuel. A downward cast after the fall still allows an escape without the new star. |
+| 46 The Wet Fuse | A dry beam over Nib competes with wet flax. `THM THM THM GWx B` heats the flax before the fall. Replacing GWx with GFx spends the reserve on dry fuel. A downward cast after the fall still allows an escape without the new star. |
 | 54 A Foothold and 91 Banked Fire | Teach Take as warming fuel. Preserve the direct swim and the choice to spare charcoal. |
 | 60 Breakwater | `Pr GLl AM PHd` returns through the lower channel as cold changes. Both original exit goals remain. |
 | 62 Ballast and 64 Cross Current | `GLd AM PWr` and `GLu AM PWx` act on wet loose pieces. In 64 an unfiltered nearby push can recoil from a wall. Retain the old 62 circuit. |
@@ -55,17 +55,17 @@ C and V show before → after where changed. The other columns describe current 
 | 01 Kindling | 2 | 0 | 1 | 1 | 1 | – | – |
 | 02 Thin Glass | 2 | 0 | 1 | 1 | 1 | – | – |
 | 03 First Light | 2 | 0 → 2 | 2 | 2 | 1 | – | yes |
-| 04 The Siphon | 4 | 0 | 1 | 1 | 1 | – | – |
+| 04 The Siphon | 4 | 0 → 1 | 1 | 1 | 1 | – | yes |
 | 05 The Frozen Sill | 4 | 1 | 2 | 2 | 1 | – | – |
 | 06 The Other Diamond | 3 | 2 | 2 | 2 | 1 | – | yes |
 | 07 The Foundry | 4 | 1 | 2 | 2 | 1 | – | – |
 | 08 Cold Shoulder | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 09 The Long Fuse | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 10 The Cistern | 3 | 2 | 2 | 2 | 1 | – | yes |
-| 11 The Thirsty Banks | 4 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 11 The Thirsty Banks | 4 → 3 | 2 → 1 | 2 | 2 | 1 | – | – |
 | 12 The Firebreak | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 13 The Heat Thief | 3 | 1 | 2 | 2 | 1 | – | – |
-| 14 Three Chimneys | 5 | 6 | 6 | 5 | 3 | – | yes |
+| 13 The Heat Thief | 3 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 14 Three Chimneys | 5 | 6 | 5 | 5 | 3 | – | yes |
 | 15 The Cork Lift | 2 | 2 | 2 | 2 | 1 | – | yes |
 | 16 The Interval | 2 | 2 | 2 | 2 | 1 | – | yes |
 | 17 The Kickoff | 4 | 2 → 3 | 3 | 3 | 1 | – | yes |
@@ -91,15 +91,15 @@ C and V show before → after where changed. The other columns describe current 
 | 37 The Narrow Landing | 2 → 3 | 3 → 4 | 3 | 3 | 2 | – | yes |
 | 38 The Conservatory | 4 → 2 | 5 → 6 | 5 | 5 | 3 | – | yes |
 | 39 First Draw | 4 | 0 | 2 | 1 | 1 | – | – |
-| 40 The Tap | 4 | 1 | 2 | 1 | 1 | – | yes |
+| 40 The Tap | 4 → 3 | 1 → 0 | 2 | 1 | 1 | – | – |
 | 41 The Hopper | 5 | 0 | 2 | 1 | 1 | – | – |
 | 42 Low Tide | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 43 The Pump | 10 | 1 | 2 | 1 | 1 | – | yes |
 | 44 Return Flame | 5 | 2 | 2 | 2 | 1 | – | yes |
 | 45 The Chimney | 5 | 1 | 2 | 1 | 1 | – | yes |
-| 46 The Wet Fuse | 5 | 2 → 3 | 4 | 3 | 1 | – | yes |
-| 47 The Fork | 6 | 2 | 2 | 2 | 2 | – | – |
-| 48 The Dry Well | 9 | 1 | 2 | 1 | 1 | – | yes |
+| 46 The Wet Fuse | 5 | 3 → 4 | 4 | 4 | 1 | – | yes |
+| 47 The Fork | 6 | 2 → 3 | 2 | 2 | 2 | – | yes |
+| 48 The Dry Well | 9 → 6 | 1 → 0 | 2 | 1 | 1 | – | – |
 | 49 The Pendulum | 12 | 2 | 2 | 2 | 1 | – | yes |
 | 50 Rekindling | 11 | 2 | 2 | 2 | 1 | – | yes |
 | 51 First Rime | 4 | 2 | 2 | 2 | 1 | – | yes |

@@ -475,7 +475,7 @@ extension StarScoring on Attempt {
         bonus('Use all three chimneys', progress.exits.length >= 3);
         bonus(
           'Melt middle pane with water',
-          _events.waterHeatedPane && at(2, 3).full,
+          _events.waterHeatedPane && at(2, 4).full,
         );
       case Level.corkLift:
         bonus('Never Push or Pull a wall', !_events.wall);
@@ -673,7 +673,7 @@ extension StarScoring on Attempt {
         final burned = [at(5, 2), at(5, 6)].where((b) => !b.solid).length;
         bonus('Burn both exit timbers', burned == 2);
       case Level.dryWell:
-        compact(5);
+        compact(3);
         bonus('Leave water in the moss', only(Appearance.moss).boundWater > 0);
       case Level.pendulum:
         compact(6);

@@ -27,6 +27,53 @@ void beat(HeatEngine run) {
 
 void main() {
   const draw = 4 * quanta ~/ 5;
+  test('Transfer Ahead reaches three cells, then turns at the corner', () {
+    final east = HeatSource(4, 3, supply: 64);
+    final south = HeatSource(3, 4, supply: 64);
+    Body glass(int x, int y) =>
+        Body(x, y, property: Property.meltable, heatLimit: 64);
+    final side = glass(5, 3), gate = glass(3, 2);
+    final run = HeatEngine(
+      x: 1.5,
+      y: 3.5,
+      startingHeat: 12,
+      capacity: 12,
+      walls: List.generate(6, (y) => List.generate(7, (x) => x != 3 && y != 3)),
+      exitLeft: 3,
+      exitRight: 4,
+      bodies: [side, gate],
+      sockets: const {(3, 2), (5, 3), (3, 4), (4, 3)},
+      sources: [east, south],
+      program: const [
+        Rule(
+          Property.meltable,
+          Spell.ahead,
+          action: HeatAction.transfer,
+          source: Property.hot,
+        ),
+      ],
+    );
+    final hits = <ThermalCell>{};
+    while (run.outcome == null && run.step < 6 * HeatEngine.hz) {
+      beat(run);
+      if (run.casts.isEmpty) continue;
+      final cast = run.casts.single;
+      final target = cast.transfers.keys.single;
+      if (target == side) {
+        expect(hits, isNot(contains(gate)));
+        expect(cast.donor, same(east));
+        expect(run.x.floor(), greaterThanOrEqualTo(2));
+        if (hits.isEmpty) expect(run.x.floor(), 2);
+      } else {
+        expect(cast.donor, same(south));
+        expect(target, same(gate));
+        expect((run.x.floor(), run.y.floor()), (3, 3));
+      }
+      hits.add(target);
+    }
+    expect(hits, {side, gate});
+  });
+
   for (final direction in Spell.directions) {
     final (dx, dy) = direction.direction!;
     HeatEngine cast(
@@ -138,7 +185,7 @@ void main() {
     );
 
     test(
-      '${direction.name} keeps both ends in the first three cells from Nib',
+      '${direction.name} allows a three-cell line ahead of or across Nib',
       () {
         const move = HeatAction.transfer;
         final run = cast(move, 3);
@@ -146,6 +193,11 @@ void main() {
         expect(run.casts.single.donor, same(run.sources.single));
         expect(cast(move, 4).casts, isEmpty);
         expect(cast(move, 1, sourceDistance: 4).casts, isEmpty);
+        final across = cast(move, 1, sourceDistance: -1);
+        expect(across.visibleCasts.single.donor, same(across.sources.single));
+        expect(across.casts.single.delta(across.bodies.single), 4 * quanta);
+        expect(cast(move, -1, sourceDistance: 1).casts, isEmpty);
+        expect(cast(move, 2, sourceDistance: -1).casts, isEmpty);
         expect(cast(move, 3, sourceDistance: -1).casts, isEmpty);
         expect(cast(move, 3, sourceDistance: 0).casts, isEmpty);
         expect(
@@ -270,7 +322,7 @@ void main() {
     final reserve = HeatSource(0, 2, supply: 30);
     const move = Rule(
       Property.meltable,
-      Spell.ahead,
+      Spell.nearby,
       action: HeatAction.transfer,
       source: Property.liquid,
     );
@@ -310,7 +362,7 @@ void main() {
     expect(cold.received, 0);
   });
 
-  test('Ahead reaches lava through rock before Nib climbs out of range', () {
+  test('Ahead cannot reach lava off the travel line', () {
     for (final water in [Spell.ahead, Spell.nearby]) {
       for (final glass in [Spell.ahead, Spell.nearby]) {
         final marks = [
@@ -339,15 +391,9 @@ void main() {
           }
           expect(run.outcome, Outcome.stalled);
           expect(run.stallReason, StallReason.outOfReach);
-          if (glass == Spell.ahead) {
-            expect(donors, {run.sources.last, run.panes.first});
-            expect(run.sources.last.supplied, 20 * quanta);
-            expect(run.panes.last.received, 20 * quanta);
-          } else {
-            expect(donors, isEmpty);
-            expect(run.sources.every((s) => s.supplied == 0), isTrue);
-            expect(run.panes.every((p) => p.received == 0), isTrue);
-          }
+          expect(donors, isEmpty);
+          expect(run.sources.every((s) => s.supplied == 0), isTrue);
+          expect(run.panes.every((p) => p.received == 0), isTrue);
         }
       }
     }

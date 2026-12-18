@@ -22,11 +22,11 @@ To see why the Kindling glyph fails here, tap any of the four empty slots. Unuse
 
 Watch the glyph pulse three times. The last pulse uses the rest of Nib’s heat, then **Level failed** appears. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
 
-Keep the peaks on the right and the arch above. Draw a horizontal wave for **Transfer** and a triangle on the left for **Hot**. The left lava well now pays for each pulse. The middle timber catches and crumbles. Falling ash pushes Nib down before it parts around the flame. Nib climbs through the gap with all 10 heat.
+Keep the peaks on the right. Draw a horizontal wave for **Transfer**, a triangle on the left for **Hot** and a circle above the signs for **Nearby**. The wells pay for the pulses and all three timbers burn. Nib keeps all 10 heat.
 
-Replace the arch with ↑. The wells sit to either side of Nib, so neither can supply this arrow. Draw from the tail to the tip and trace both wings, returning to the tip between them. Count the neighbour as step 1 in all eight directions. Give and Take reach that cell. For Transfer, start at Nib and follow the arrow for three steps. Both the source and the target must lie on that line, in that order. Walls and empty cells count.
+Replace the circle with an arch. Transfer **Ahead** points straight up here, just like ↑. The wells sit to either side of Nib, so neither can supply this arrow. Draw from the tail to the tip and trace both wings, returning to the tip between them. Count the neighbour as step 1 in all eight directions. Give and Take reach that cell. For Transfer, look for a source followed by a target in the three cells ahead. The arrow can also connect opposite neighbours through Nib. Walls and empty cells count.
 
-Replace the arrow with a circle and play again. Once Nib reaches the row below the gate, both lava wells and all three timbers fit inside Nib’s 3×3. **Nearby** shares heat across the gate. When the first well runs dry the second takes over. Watch the whole gate burn.
+Try ↗ to light just one timber. The arrow stays fixed as Nib moves. Ahead would turn with Nib.
 
 Turn on **Glyph lines** to see where each glyph acts. Follow heat pulses between cells, arrows for Push and Pull, a bead for Pick up and a ripple for Drop.
 

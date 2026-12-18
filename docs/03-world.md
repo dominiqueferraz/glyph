@@ -40,7 +40,7 @@ The pair still totals −8 and Nib pays nothing. The two intermediate readings a
 | Propulsion limit | 2.25 force units | Empty Nib can change velocity by up to 2.25 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
-| Casting reach | Ahead follows the route. Every arrow starts at Nib. Give and Take reach the first neighbour. Transfer needs a source followed by a target in the next three cells along the arrow. | Empty cells and walls count. Nib senses through walls. Ahead checks each end independently within one step for Give and Take or three for Transfer. Nearby keeps all endpoints in Nib’s 3×3. |
+| Casting reach | Ahead follows the route. Give and Take reach the first neighbour. Transfer arrows connect a source to a target in the next three cells or cross Nib between opposite neighbours. | Empty cells and walls count. Nib senses through walls. Transfer Ahead uses the same pairs as an arrow pointed along the current leg of travel. Nearby keeps all endpoints in Nib’s 3×3. |
 | Flame Take | 4 heat per second per slot | Up to 0.8 per pass, shared across matching cells. Passive recovery is separate. |
 | Give, Transfer and Frost Take | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
 
@@ -58,7 +58,7 @@ A cell keeps its identity when its contents change. The [material simulation](..
 
 - **Ice** absorbs 8 heat to become one cell of cold water. [Frost](04f-frozen-coast.md) can reverse the change in whole or partial cells at that same rate. The energy of fusion stays in the ledger. The new liquid shares a surface with adjoining beds. When a timber divider burns through between two pools, its empty square adds space to the joined bed.
 - **Sponge** in [The Tide Caves](04h-tide-caves.md) starts loose and dry at ¼ mass. It draws up to ⅛ water per wet edge per beat and holds one measure. Each draw raises its mass by the amount removed from the pool. It becomes Heavy above ½ mass and sinks in deep water above one. Pick up can remove water from its pores.
-- **Iron** starts with 0 or 28 heat, with room-specific partial charges in The Heat Thief and Frost. Its capacity is 28. An iron edge exchanges one quarter of the temperature difference per beat, twice the ordinary rate. Price outgoing exchanges at cooler edges first so a nearly full recipient can accept heat as it loses some to its neighbours.
+- **Iron** starts with 0 or 28 heat, with room-specific partial charges in The Heat Thief, the Kilns and Frost. Its capacity is 28. An iron edge exchanges one quarter of the temperature difference per beat, twice the ordinary rate. Price outgoing exchanges at cooler edges first so a nearly full recipient can accept heat as it loses some to its neighbours.
 - **Rope** ignites at 4 heat and burns in eight batches. **Moss** ignites at 8 after drying and burns in twelve batches. Each sends up to 70% of its 24 chemical heat to intact fuel on shared edges, split between recipients. A neighbour ignited by a batch starts burning in the next batch, regardless of the order of the cells. Smoke and ash carry the balance. Ordinary timber keeps its original burn behaviour.
 - A moss cell holds one measure of water. Each touching water cell can supply up to one sixteenth of a measure per beat. Drying costs 20 heat per measure. The Firebreak starts with 0.4 in its moss, so the first 8 heat dry it.
 
@@ -214,7 +214,7 @@ Give to Meltable spends Nib’s own heat. At 32 heat a pane detaches with 40% of
 
 **Build 5** adds mechanical coupling between the existing gas flow and Nib. Use the local velocity and density of the plume, including how it loses vapour to condensation. A transfer of momentum takes a finite impulse from moving matter and gives the same vector to Nib. Cap it before the donor reverses or the transfer creates kinetic energy. Keep ambient current forces separate from a deliberate borrowed impulse. Test flow in an open shaft before testing a bend.
 
-All Ahead exchanges stop when the obstruction clears. Conduction can still warm the neighbouring pane. A Nearby glyph can continue to affect matching neighbours during the crossing. The same 24 and 32 heat thresholds govern softening and release throughout.
+Give and Take with Ahead stop when the obstruction clears. Conduction can still warm the neighbouring pane. A Nearby glyph can continue to affect matching neighbours during the crossing. The same 24 and 32 heat thresholds govern softening and release throughout.
 
 Released glass carries its heat and falls under gravity. Show its softening and the direction of the hanging drop before release. A direct hit can drag Nib down as the material wraps and drains. A rigid mass compressing Nib against a hard surface can crush it. Enough sideways displacement before release clears the footprint. The simulation must permit the miss without a tap or hidden evasion behaviour.
 
