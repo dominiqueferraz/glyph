@@ -80,6 +80,8 @@ The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives i
 
 ## Proposed rooms
 
+[Hollow Cube studies](hollow-cube-studies.md) place the unused Spark, Gale and Lodestone experiments in the maze, alongside earlier Flame and Frost proposals.
+
 Bladders, mesh, humidity, rotors, cords, vapour, quartz switches, crosswinds, dense grains, baffles, spring and clay pads, slick stone, resin, poppers, mirrors and light-sensitive contacts remain proposals outside the playable Gale rooms.
 
 ### Lodestone · 201–250
@@ -92,4 +94,4 @@ The [standalone rooms](04x-lodestone.md) start with a wide winding. Later, cross
 2. Trial adjustments in 03, 46, 54, 60, 70, 102, 109, 115 and 118 before adding rooms. Replay original solutions and stars. Review any newly universal shortcut. A small program is welcome when its physical explanation changes.
 3. Test the two decoys in 46 and 115 before designing combined strokes. Respect existing action eligibility, editor capacity and Transfer order. Verify the same drawing and assembled action agree.
 4. Build each new response in one small study with approval. Show a material alone, contrast it with a familiar one, then combine. If first-time players cannot predict what moves, burns, passes or stays, improve the cue before adding text. Treat optics, explosive impulses, phase bonding and low gravity as separable trials. Defer dependent briefs if their study fails.
-5. For each proposed return, record the shared junction, intervening change, new outcome and a control with that change prevented. Confirm a wrong decision somewhere and a viable alternative. Recheck all later chapters using that material. Maintain a separate Journey plan for persistent changes between rooms.
+5. For each proposed return, record the shared junction, intervening change, new outcome and a control with that change prevented. Confirm a wrong decision somewhere and a viable alternative. Recheck all later chapters using that material. Track persistent changes between rooms in [the Hollow Cube atlas](04j-hollow-cube.md#returning-to-a-familiar-room).

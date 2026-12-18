@@ -129,25 +129,17 @@ These ten layouts use a single initially charged capacitor. Later rooms add an e
 
 **Bring back a place before changing its rules.** Reuse one recognisable arrangement of cells. The player should be able to point to the old solution and explain why the new form offers a different one. Teach each environmental effect alone before combining it with another. Keep a place in the combination only when removing it changes an actual decision.
 
-**Proposed Journey landmark.** A pool, a raised iron gate and a ledge on the far side can recur at different scales. Flame burns a support. Frost catches the fall. Spark needs the gate to land across two contacts. Gale uses the falling gate to divert a current. Lodestone uses the falling gate to power a lift beside it.
+## The Hollow Cube
 
-**A later experiment with form choice.** Replay one mixed room with a choice of two starting forms. At the Thermal Divide, Flame could deliberately melt a support while Frost preserves it and sends the extracted heat elsewhere. Count the room once. Consider switching during a run only if two starting forms leave an interesting decision unexplored.
+[The Hollow Cube](04j-hollow-cube.md) connects 125 rooms. Nib starts beside the only way out as Flame. The [three restored marks](04j-hollow-cube.md#finding-the-light) combine into the glyph from Kindling. [Four one-time repairs](04j-hollow-cube.md#waking-the-chambers) restore Frost, Gale, Spark and Lodestone at all five stations. Each transformation reveals a little more of the energy that once powered the winter nursery. [The nursery wakes](04m-the-nursery-wakes.md) shows the first shoot lifting a shutter, the cup chain carrying water and ripe seeds drifting towards the North Door. Each repair leaves a visible trace on the return journey. [The child who named a flame](04j-hollow-cube.md#the-child-who-named-a-flame) ties the door puzzle to Nib’s origin and hides a handwritten message along the side paths. The room atlas includes spoilers.
 
-## Journey campaign
-
-Reserve retuned versions of familiar puzzles for a future Journey campaign. Keep the original rooms available as designed. On a return visit, let the player recognise the layout and spot what has changed before releasing Nib.
-
-- **Reversed roles.** Change the starting water level or how much water a sponge holds. A target that helped on the first visit could now draw a cast away from the intended path.
-- **Delayed consequences.** Opening a shortcut could free a block that settles across the return route. Give Nib an occasional reason to circle back and show the block moving while Nib is away.
-- **Changing targets.** Keep glyphs property-based. A sponge could become Heavy during the circuit, so the same Push that used a fixed wall on the way out moves the sponge on the way back.
-
-For a first trial, revisit [Ballast](04h-tide-caves.md#62--ballast) with a different water level. Replay the original strip and see whether the player can tell which cast needs to change and why.
+The 250 standalone rooms keep their original layouts and starting conditions. In the Cube, revisit [Ballast in Cork Loft and the Thermal Divide in Eastern Descent](04j-hollow-cube.md#returning-to-a-familiar-room). One changes while Nib is away. The other gives two forms different uses for the same shelf. The [Moon Foundry](04j-hollow-cube.md#the-moon-foundry) shares the Cube’s existing rooms.
 
 ### How Nib got a name
 
 In the proposed nursery story, the keeper’s child holds a reed pen against the lamp glass. The flame leans over until its forked tip touches the reflection of the split nib. From then on the child calls the flame Nib.
 
-Three repairs reveal the child’s handwriting. A tipping cup uncovers **N**, three open slats align to form **I**, and a rising shutter completes **B**. The letters appear beside the lamp at fixed heights. Read from root to tip, they spell **NIB** in any repair order. Keep them in the margin so the working glyph stays legible.
+The three [light puzzles](04j-hollow-cube.md#finding-the-light) reveal the child’s handwriting. A tipping cup uncovers **N**, three open slats align to form **I**, and a rising shutter completes **B**. The letters appear beside the lamp at fixed heights. Read from root to tip, they spell **NIB** in any repair order. Keep them in the margin so the working glyph stays legible.
 
 ## What to test first
 

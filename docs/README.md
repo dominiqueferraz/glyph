@@ -31,7 +31,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04D · The Kilns](04d-kilns.md) | Playable rooms 39–50 with twelve layouts, two escape programs per room and a comparison that breaks each feedback loop |
 | [04E · Fourth stars](04e-fourth-star-study.md) | Six variations that can earn a star on the first escape, with tested programs and comparisons |
 | [04F · The Frozen Coast](04f-frozen-coast.md) | Playable rooms 51–60, partial freezing, two solutions per room and a comparison that fails |
-| [04G · Five forms of Nib](04g-campaign.md) | Flame and Frost, proposed forms and mixed environments, and retuned puzzles for the [Journey campaign](04g-campaign.md#journey-campaign) |
+| [04G · Five forms of Nib](04g-campaign.md) | Five standalone chapters and [the Hollow Cube](04g-campaign.md#the-hollow-cube) |
 | [04G.1 · Frost finale](04g-frost-finale.md) | Playable rooms 81–100, dripstone, loose ice, charcoal and the last crossing |
 | [04H · The Tide Caves](04h-tide-caves.md) | Playable rooms 61–70, sponge buoyancy, shared properties, return trips and three exits in Undertow |
 | [04I · The Saltworks](04i-saltworks.md) | Playable rooms 71–80, brine, salt mortar, the circuit through a dissolved joint and three exits in Mother Liquor |
@@ -50,6 +50,11 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04P · Glyph audit](04p-glyph-audit.md) | Current Transfer examples and the earlier sweep of all rooms |
 | [04N · Comparing all 250 rooms](04n-room-scores.md) | Current complexity, variety, loops, solution evidence and ordering trials |
 | [04M · Progression, materials and returns](04m-progression.md) | Starting inventories, programmed actions, cell returns and recommendations for every playable room |
+| [Cube 1 · The Hollow Cube](04j-hollow-cube.md) | Maze proposal with five floor plans, 125 rooms, [four chamber repairs](04j-hollow-cube.md#waking-the-chambers), reusable form changes, [return visits](04j-hollow-cube.md#returning-to-a-familiar-room), clues and a complete route home |
+| [Cube 2 · The moth’s three letters](04k-moth-letters.md) | A fork, a hollow float and a basin spell the clue to sending a seed home across the Cube |
+| [Cube 3 · Five more puzzles that change the room](04l-return-puzzles.md) | Optional encounters for all five forms, with two new word puzzles and three clues taught through movement |
+| [Cube 4 · The nursery wakes](04m-the-nursery-wakes.md) | How Nib brings the Cube back to life, with five views of the Crossing and changes across all 125 rooms |
+| [Cube 5 · What changes on the way back](hollow-cube-studies.md) | Five optional return walks, material experiments, action joins and local rewind |
 | [05 · Playing on a phone](05-mobile.md) | Editing glyphs, reading the chamber, inspecting a run and comparing personal bests |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
 | [07 · Implementation plan](07-plan.md) | The original eight-build proposal and how it relates to the playable campaign |
