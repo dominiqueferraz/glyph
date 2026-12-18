@@ -32,7 +32,7 @@ Each comma separates slots. Arrows specify reach, Give uses Nearby and the numbe
 | 116 · The Handoff | Pull the jumper into Nib’s old square. The first reed can open while the other still carries the pulse. | Wait 1, Pull → |
 | 117 · In the Lee | Solder fixes the jumper as the lower shoe switches branches. The sheltered contact above it holds the longer route together. | Push →, Wait 3, Give |
 | 118 · Round Again | Seat both feeds before climbing. The side pocket on the right leaves room for a return. | Push ←, Push →, Give |
-| 119 · The Quiet Beat | Two stores share the floor. The right route runs through two rest sockets. Let the gusts pass before the pulse needs those pads. | Wait 1, Push →, Wait 2, Push ←, Give |
+| 119 · The Quiet Beat | Two stores share the floor. The right route runs through two rest sockets. Let the gusts pass before the pulse needs those pads. | Push →, Wait 3, Push ←, Give |
 | 120 · Eye of the Storm | Open the lower shutter first so Nib climbs during the second crossing. | Push ←, Push ←, Wait 3, Wait 2, Push →, Give |
 
 ## A circuit in Round Again

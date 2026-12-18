@@ -132,7 +132,7 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 |---:|---|---:|---:|---:|
 | 101 | Open Circuit | 101 | 2 | 0 |
 | 102 | The Steel Return | 104 | 4 | 2 |
-| 103 | Buried Copper | 121 | 2 | 0 |
+| 103 | Buried Copper | 121 | 4 | 0 |
 | 104 | In Series | 107 | 2 | 2 |
 | 105 | Soft Stop | 123 | 2 | 4 |
 | 106 | Second Skin | 124 | 2 | 0 |
@@ -142,14 +142,14 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 110 | False Twin | 115 | 4 | 2 |
 | 111 | The Handoff | 116 | 4 | 1 |
 | 112 | Twin Vaults | 145 | 4 | 0 |
-| 113 | Turnstile | 146 | 2 | 0 |
+| 113 | Twin Pools | 132 | 2 | 2 |
 | 114 | Round Again | 118 | 5 | 5 |
-| 115 | Twin Pools | 132 | 2 | 2 |
+| 115 | Turnstile | 146 | 2 | 0 |
 | 116 | High Bell | 142 | 2 | 0 |
 | 117 | Hot Wire | 128 | 4 | 2 |
 | 118 | Sea Fan | 131 | 2 | 0 |
 | 119 | Ballast Bell | 143 | 2 | 0 |
-| 120 | Empty Shell | 125 | 2 | 3 |
+| 120 | Empty Shell | 125 | 4 | 3 |
 | 121 | Glass Hook | 122 | 2 | 2 |
 | 122 | Salt Lace | 134 | 4 | 2 |
 | 123 | Draw In | 106 | 5 | 3 |
@@ -170,7 +170,7 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 138 | The Relay | 110 | 9 | 0 |
 | 139 | Silver Seam | 130 | 7 | 1 |
 | 140 | Break Before Make | 105 | 8 | 0 |
-| 141 | The Quiet Beat | 119 | 8 | 1 |
+| 141 | The Quiet Beat | 119 | 7 | 1 |
 | 142 | Backwash | 137 | 7 | 3 |
 | 143 | Ebb Line | 135 | 8 | 1 |
 | 144 | Two Tides | 140 | 8 | 1 |

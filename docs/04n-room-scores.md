@@ -43,13 +43,13 @@ The biggest jump in the Desert is 125 to 126, where two films and two shutters r
 
 The [campaign replays](../test/campaign_test.dart) now cover **97 strips, 91 families and 54 exits** across Spark. The earlier set had 61 strips, 59 families and 50 exits. Rooms with at least two families rose from 8 to 32. A changed target during a single run can raise V even when only one family is known. A second family can also be a small variation, such as pushing both contacts instead of one.
 
-Run `bin/flutter test --no-pub tool/spark_audit.dart -r expanded`. The [search](../tool/spark_audit.dart) tries idle, all 94 single glyphs, one replacement or insertion at every legal position, moving one slot, subsequences of the main strip and a leading Nearby scoop on each nonempty subsequence that leaves room. It retains a cheapest example per signature. The final layouts produced 34,648 distinct room and strip pairs. Of those, 800 were unresolved at the 180-second forecast horizon. The search cannot establish uniqueness or global minima.
+Run `bin/flutter test --no-pub tool/spark_audit.dart -r expanded`. The [search](../tool/spark_audit.dart) tries idle, all 94 single glyphs, one replacement or insertion at every legal position, moving one slot, subsequences of the main strip and a leading Nearby scoop on each nonempty subsequence that leaves room. It retains a cheapest example per signature. The final layouts produced 35,418 distinct room and strip pairs. Of those, 795 were unresolved at the 180-second forecast horizon. The search cannot establish uniqueness or global minima.
 
-- **Shortcuts.** One glyph worked in 101, 103–106, 109, 113, 115–116 and 118–121. In 119, Give → reaches the store on a later pass. Compare it with Wait 3 then Give ↗. Try `Pr Qx` in 117, `LHq Lr Qd` in 123, `3 PEx` in 124 and `Pl Pr 3 Qc` in 148.
-- **Exits.** In 105, `Pr 2` leaves on the left and `Pr PHz` on the right. In 120 compare `Pr` with `PHz Pr`. In 133 compare `Pr Qx` with `Pr PHz Qx LHq`. Push Heavy ↙ and Pull Heavy ↖ change the recoil at the fork. Both lights follow the same Escape goal. In 149 the right light also awards Mastery when Nib carries brine.
-- **Loops.** In 114 and 126, `PHx Pr Qx` closes a circuit in the same three slots as the direct `Pl Pr Qx`. In 148 the loop uses six slots against four on the direct route. See [Ebb Return](04s-drowned-exchange.md#verified-strips).
+- **Shortcuts.** One glyph worked in 101, 104–106, 109, 113, 115–116, 118–119 and 121. In 119, Give → reaches the store on a later pass. Compare it with Wait 3 then Give ↗. Try `Pr Qx` in 117, `LHq Lr Qd` in 123, `3 PEx` in 124 and `Pl Pr 3 Qc` in 148.
+- **Exits.** In 105, `Pr 2` leaves on the left and `Pr PHz` on the right. In 120 compare `1 Pr` with `1 Pr PHz PHz`. In 133 compare `Pr Qx` with `Pr PHz Qx LHq`. Push Heavy ↙ and Pull Heavy ↖ change the recoil at the fork. Both lights follow the same Escape goal. In 149 the right light also awards Mastery when Nib carries brine.
+- **Loops.** In 114, `PHx Pr Qx` closes a circuit in the same three slots as the direct `Pl Pr Qx`. In 126 the later gust makes that same Heavy strip go straight. Add `PHx Pl PHz` to the direct strip for the loop. The two rooms still share a second three-slot circuit, `Pl PHx Qx`. In 148 the loop uses six slots against four on the direct route. See [Ebb Return](04s-drowned-exchange.md#verified-strips).
 - **Balance.** In 128, moving the left stop back one cell lets a repeated push overshoot. Try `Pz 2` or `PHx 2`. In 150, moving the shallow drain below the stores prevents `Cx Qc` from splitting them immediately. The [pulse checks](../test/drowned_exchange_test.dart) still verify both crossings. The strip `Wz 3 3 Qz 3 Qc` reverses the opening order relative to the main route.
-- **One family in the retained set.** 101, 103, 106–109, 111–113, 116, 118–119, 129, 131, 137–138, 140 and 145. Some probes only add incidental wall contacts. Keep the simple introductions short. The late rooms worth testing next are 131, 137–138, 140 and 145.
+- **One family in the retained set.** 101, 103, 106–109, 111–112, 115–116, 118–119, 129, 131, 137–138, 140 and 145. Some probes only add incidental wall contacts. Keep the simple introductions short. The late rooms worth testing next are 131, 137–138, 140 and 145.
 
 ## Original ordering review
 
@@ -184,13 +184,13 @@ C and V show before → after where changed. The other columns describe current 
 | 116 The Handoff | 4 | 1 | 1 | 1 | 1 | – | yes |
 | 117 In the Lee | 6 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 118 Round Again | 5 | 0 → 5 | 3 | 3 | 1 | yes | yes |
-| 119 The Quiet Beat | 8 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 119 The Quiet Beat | 8 → 7 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 120 Eye of the Storm | 9 → 7 | 0 → 1 | 2 | 2 | 1 | – | – |
-| 121 Buried Copper | 2 | 0 | 1 | 1 | 1 | – | – |
+| 121 Buried Copper | 2 → 4 | 0 | 1 | 1 | 1 | – | – |
 | 122 Glass Hook | 2 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 123 Soft Stop | 4 → 2 | 0 → 4 | 3 | 3 | 2 | – | yes |
 | 124 Second Skin | 2 | 0 | 1 | 1 | 1 | – | – |
-| 125 Empty Shell | 2 | 0 → 3 | 2 | 2 | 2 | – | yes |
+| 125 Empty Shell | 2 → 4 | 0 → 3 | 2 | 2 | 2 | – | yes |
 | 126 Slow Lane | 8 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 127 Vanishing Film | 3 | 0 | 1 | 1 | 1 | – | – |
 | 128 Hot Wire | 5 → 4 | 0 → 2 | 4 | 3 | 1 | – | – |

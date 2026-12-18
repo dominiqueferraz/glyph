@@ -19,11 +19,11 @@ Each comma separates slots. Wait counts beats. Give uses Nearby. These [assemble
 
 | Room | Decision | Verified strip |
 |---|---|---|
-| 103 Buried Copper | Slide the hollow jumper past the panes. | Push → |
+| 103 Buried Copper | Stop the hollow jumper under the first exposed rail. | Push →, Wait 2 |
 | 121 Glass Hook | Reach the hook as brine mixes under the oil. | Push ← |
 | 105 Soft Stop | Leave time for the ceramic to slow down. | Push →, Wait 2 |
 | 106 Second Skin | Build speed to break the sleeve. | Push → |
-| 120 Empty Shell | Push the lighter contact to meet the rising rail. | Push → |
+| 120 Empty Shell | Time the lighter contact to cross the rail before it reaches the wall. | Wait 1, Push → |
 | 135 Slow Lane | Start the water side before moving the jumper on pitch. | Push →, Wait 3, Push ←, Wait 2, Give |
 | 129 Vanishing Film | Let the salt stop dissolve as the tray empties. | Push →, Push → |
 | 117 Hot Wire | Heat the strip on the way to the far coil. | Push →, Push →, Give |

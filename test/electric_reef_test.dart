@@ -48,7 +48,7 @@ void main() {
   test('Two Tides accepts either firing order', () {
     for (final (code, first) in [
       (sparkRoutes[Level.twoTides]!, (0, 4)),
-      ('Pr 3 Pl 2 Qx', (8, 1)),
+      ('3 Pr Pr Pl 2 Qx', (8, 1)),
     ]) {
       final run = Attempt(Level.twoTides, marks(code));
       final circuit = run.circuit!;

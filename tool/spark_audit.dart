@@ -12,16 +12,18 @@ import '../test/star_programs.dart' show sparkRoutes;
 import 'glyph_choices.dart' show choices, tag;
 import 'room_scores.dart' show Route;
 
+final sparkCodes = [
+  '1',
+  '2',
+  '3',
+  'D',
+  for (final p in ['P', 'L', 'PH', 'LH', 'PE', 'LE', 'C', 'Q', 'W'])
+    for (final d in ['r', 'l', 'x', 'u', 'd', 'z', 'c', 'e', 'q', '']) '$p$d',
+];
+
 String search(Level l) {
   final base = sparkRoutes[l]!.split(' ');
-  final pool = [
-    '1',
-    '2',
-    '3',
-    'D',
-    for (final p in ['P', 'L', 'PH', 'LH', 'PE', 'LE', 'C', 'Q', 'W'])
-      for (final d in ['r', 'l', 'x', 'u', 'd', 'z', 'c', 'e', 'q', '']) '$p$d',
-  ];
+  final pool = sparkCodes;
   final vocabulary = pool.map((m) => tag(marks(m).single)).toSet();
   if (vocabulary.length != pool.length ||
       !vocabulary.containsAll(choices(l).map(tag))) {

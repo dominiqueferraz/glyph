@@ -10,12 +10,12 @@ The [campaign](04o-campaign-order.md#spark) mixes locations. Read across for a f
 
 | Mechanism | First encounter | Practice and later combinations |
 |---|---|---|
-| Insulation and hollow mass | 102 The Steel Return, 103 Buried Copper | 109 Shelter, 115 Twin Pools, 120 Empty Shell, 124 Reef Crest |
-| One-way contacts | 104 In Series | 113 Turnstile, 115 Twin Pools, 119 Ballast Bell, 134 Oil Slick, 138 The Relay, 142 Backwash |
+| Insulation and hollow mass | 102 The Steel Return, 103 Buried Copper | 109 Shelter, 113 Twin Pools, 120 Empty Shell, 124 Reef Crest |
+| One-way contacts | 104 In Series | 113 Twin Pools, 115 Turnstile, 119 Ballast Bell, 134 Oil Slick, 138 The Relay, 142 Backwash |
 | Ceramic impact | 105 Soft Stop | 106 Second Skin, 116 High Bell, 133 The Rip Current |
 | Reeds and friction | 107 First Contact | 108 Afterthought, 111 The Handoff, 127 Crosswind, 135 Slow Lane, 139 Silver Seam |
-| Insulated sled | 110 False Twin | 115 Twin Pools, 116 High Bell |
-| Two stores | 112 Twin Vaults | 113 Turnstile, 117 Hot Wire, 125 In the Lee, 141 The Quiet Beat, 148 Ebb Return, 150 The Final Split |
+| Insulated sled | 110 False Twin | 113 Twin Pools, 116 High Bell |
+| Two stores | 112 Twin Vaults | 115 Turnstile, 117 Hot Wire, 125 In the Lee, 141 The Quiet Beat, 148 Ebb Return, 150 The Final Split |
 | Sealed and vented shells | 116 High Bell, 118 Sea Fan | 119 Ballast Bell, 120 Empty Shell |
 | Thermal expansion | 117 Hot Wire | 126 Return Span, 149 Last Spark |
 | Grates and oil | 118 Sea Fan, 121 Glass Hook | 128 Salt Pin, 134 Oil Slick |
@@ -46,7 +46,7 @@ Read left to right and repeat. Wait counts beats. The [campaign replays](../test
 | 119 Ballast Bell | Fire high, then aim at the store as the float sinks. | Wait 3, Give ↗ |
 | 128 Salt Pin | Aim diagonally to avoid overshooting the rail. | Push ↙, Wait 2 |
 | 112 Twin Vaults | Move one charge between disconnected stores. | Take ↙, Give ↘ |
-| 113 Turnstile | Choose the store that can reach the right rail. | Give ↘ |
+| 115 Turnstile | Choose the store that can reach the right rail. | Give ↘ |
 | 148 Ebb Return | Separate the stores before refilling the far one. | Take ↙, Push ←, Push →, Give ↙, Wait 3, Give ↘ |
 | 136 Cut Loose | Drain the braid while the pulse continues along the left rail. | Wait 3, Pick up ←, Give ↓ |
 | 149 Last Spark | Heat the strip, isolate the spent coil and fuse the right jumper. | Push →, Wait 3, Pick up ←, Give Nearby |

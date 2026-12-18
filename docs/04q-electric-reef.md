@@ -21,7 +21,7 @@ Give and Take use Nearby. Each comma separates slots. Wait counts beats.
 | Room | Decision | Verified strip |
 |---|---|---|
 | 118 Sea Fan | Follow one drip through the grate. The other tank floods the vented shell. | Push → |
-| 115 Twin Pools | Find the pad that retains a scoop and feeds the next square. | Push ← |
+| 113 Twin Pools | Find the pad that retains a scoop and feeds the next square. | Push ← |
 | 124 Reef Crest | Let the wick fill and catch the bent reed. | Wait 3, Wait 1, Push Loose + Electrically conductive Nearby |
 | 122 Salt Lace | Compare two equally wet braids. Only the salty one carries the pulse. | Wait 3, Push Loose + Electrically conductive Nearby |
 | 143 Ebb Line | Drain the braid after the pulse leaves it. Wait 2 instead and the crossing fails. | Push →, Wait 3, Pick up ←, Give |
@@ -29,6 +29,6 @@ Give and Take use Nearby. Each comma separates slots. Wait counts beats.
 | 142 Backwash | Drain the near branch after the first crossing. | Push ←, Wait 3, Push →, Wait 3, Pick up ↙, Give |
 | 147 Rain Fork | Intercept the draining pad before the second pulse takes the short path. | Push ←, Wait 3, Wait 1, Pick up →, Give |
 | 133 The Rip Current | Watch brine restore the right branch above the solder. | Push →, Give |
-| 144 Two Tides | Feed the lower coil first and let the wick rise. | Push ←, Push ←, Wait 3, Wait 2, Push →, Give |
+| 144 Two Tides | Feed the lower coil first and let the wick rise. | Push ←, Wait 3, Wait 2, Push →, Give |
 
-In **Backwash**, the diagonal scoop lands on beat seven. Try Pick up ↓, Push ←, Wait 2, Push Heavy ↓, Push →, Give. Nib takes a scoop from the left square on beat ten and returns to the starting cell with the near branch dry. Push →, Wait 1, Push ←, Give makes the same return without carrying water. In **Two Tides**, try the upper coil first with Push →, Wait 3, Push ←, Wait 2, Give. Both orders earn the same star.
+In **Backwash**, the diagonal scoop lands on beat seven. Try Pick up ↓, Push ←, Wait 2, Push Heavy ↓, Push →, Give. Nib takes a scoop from the left square on beat ten and returns to the starting cell with the near branch dry. Push →, Wait 1, Push ←, Give makes the same return without carrying water. In **Two Tides**, try the upper coil first with Wait 3, Push →, Push →, Push ←, Wait 2, Give. Both orders earn the same star.

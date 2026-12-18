@@ -22,6 +22,21 @@ void main() {
       }
     },
   );
+  test('Spark timing windows rule out repeated shortcuts', () {
+    for (final (room, code) in [
+      (Level.buriedLine, 'Pr'),
+      (Level.emptyShell, 'Pr'),
+      (Level.twoTides, 'Pl Pl 3 2 Pr Qx'),
+      (Level.ebbReturn, 'PHx Pr Qx'),
+    ]) {
+      final run = Attempt(room, marks(code));
+      while (run.outcome == null && run.step < forecastSteps) {
+        run.advance();
+      }
+      expect(run.outcome, isNot(Outcome.escaped), reason: room.title);
+    }
+  });
+
   test('Spark builds across pages with room for shorter puzzles', () {
     expect(rooms, unorderedEquals(sparkRoutes.keys));
     expect(rooms.first, Level.openCircuit);
