@@ -70,6 +70,10 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 | 131–140 | [The Electric Reef](04q-electric-reef.md) | Use a wick to wet a path. Drain a salty braid behind the first pulse to isolate a branch. |
 | 141–150 | [The Drowned Exchange](04s-drowned-exchange.md) | **Reef × Saltworks.** A falling waterline splits one circuit into two. In 150 charge the far store before the split and use the near store afterwards. |
 
+### 149–150 · A two-part grand finale
+
+[Last Spark and The Final Split](04s-drowned-exchange.md#two-part-finale) each have eight slots and four stars. In 149, a scoop cuts the spent branch and changes Nib’s recoil. Choose whether to drop the load or carry it into the right shaft. In 150, a falling waterline separates two stores. Recover a refill and send it across before the next automatic launch.
+
 ### The Copper Orchard trial
 
 **Designs 101–110 are playable in the level book.** They use the regular Draw and Assemble editor, physics, repeating strip, playback, inspector and completion screen. Each has an Escape star and a fewest-glyphs record. Each two-shutter room gives Nib one spare charge. Rooms 101, 104 and 107 have one shutter and rely on the capacitor alone. Unmarked Push and Pull in Spark target Loose. Add the existing Heavy sign to include walls. The jumper occupies one square and is too heavy to carry.

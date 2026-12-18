@@ -8,11 +8,11 @@ Card 1 and the chapter trials cover the playable rooms. Cards 2–8 are for prop
 
 ## The Drowned Exchange · designs 141–150
 
-In Ballast Bell, compare Wait 2 with Wait 3 before Give ↗. Which seat still carries the first pulse? In Cut Loose, drain while the first pulse is travelling. In The Final Split, compare [both routes](04s-drowned-exchange.md#verified-strips) and watch which side of the washed joint lights up.
+In Salt Pin, compare a left push with a diagonal push down and left. In Ballast Bell, compare Wait 2 with Wait 3 before Give ↗. Which seat still carries the first pulse? In Cut Loose, drain while the first pulse is travelling. In Last Spark, try both exits with and without a load. In The Final Split, compare the [Mastery route](04s-drowned-exchange.md#two-part-finale) with the same strip missing its second Take. Which shutter opens first?
 
 ## The Glass Desert · designs 121–130
 
-Try identical pushes in Soft Stop and Second Skin. Which ceramic should survive? In Return Span, follow the first pulse past the filament. Which gap has closed by the time the next pulse leaves?
+Try identical pushes in Soft Stop and Second Skin. Which ceramic should survive? Try the other light in Soft Stop, Empty Shell and The Rip Current. Watch how a push against a Heavy surface changes the turn. In Return Span, follow the first pulse past the filament. Which gap has closed by the time the next pulse leaves?
 
 ## The Electric Reef · designs 131–140
 

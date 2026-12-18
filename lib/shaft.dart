@@ -1933,8 +1933,8 @@ enum Level {
     'Soft Stop',
     0,
     [
-      '##.####',
-      '##..###',
+      '#.#.###',
+      '#...###',
       '##G#MO#',
       '##.#MKM',
       '##.aaKM',
@@ -1967,8 +1967,8 @@ enum Level {
     'Empty Shell',
     0,
     [
-      '####.####',
-      '###..#D##',
+      '###.#.###',
+      '###...D##',
       '##M#GOÜKM',
       '##M#.MüKM',
       '#MKM.aMKM',
@@ -2215,8 +2215,8 @@ enum Level {
     'The Rip Current',
     1,
     [
-      '####.#####',
-      '###..#####',
+      '###.#.####',
+      '###...####',
       '##MOG#####',
       '##Rr.MnMM#',
       '#MKKGMFOM#',
@@ -2306,7 +2306,7 @@ enum Level {
       '#MÜM.####',
       'MKßOG#M##',
       'MKKM.MKM#',
-      '#M.JPJ..#',
+      'M..JPJ..#',
       'MKKKCKKKM',
       '#MMMMMMM#',
     ],
@@ -2387,7 +2387,8 @@ enum Level {
     'Last Spark',
     1,
     [
-      '####.##M##',
+      '###.#.####',
+      '###...#M##',
       '####G#MOM#',
       '####.#MKM#',
       '###M.#MKM#',
@@ -2398,7 +2399,7 @@ enum Level {
       '##MKKKKM##',
     ],
     seed: 17,
-    slots: 6,
+    slots: 8,
     jumperMass: 1.35,
   ),
   theExchange(
@@ -2411,13 +2412,13 @@ enum Level {
       '#MM#.#MKM#',
       'MOKMG#MKM#',
       '#MKMPMMKM#',
-      '#MWCåAnKM#',
-      '#MWMBKßKM#',
-      '#MWMMMMM##',
+      '#MWCMAnKM#',
+      '#MWKåKßKM#',
+      '#MWMBMMM##',
       '#MDM######',
     ],
     seed: 17,
-    slots: 6,
+    slots: 8,
     jumperMass: 1.35,
   );
 
@@ -2610,6 +2611,7 @@ enum Level {
     bankedFire ||
     longBurn ||
     kilnMouth ||
+    drawIn ||
     roundAgain => 5,
     twoWells ||
     dryWell ||
@@ -2623,7 +2625,6 @@ enum Level {
     flue ||
     hotCoals ||
     emberStair ||
-    drawIn ||
     followThrough ||
     inTheLee => 6,
     shortBranch || priority || crosswind || eyeOfTheStorm => 7,
@@ -2634,17 +2635,17 @@ enum Level {
     pendulum => 12,
     buriedLine => 2,
     glassHook => 2,
-    softStop => 4,
+    softStop => 2,
     secondSkin => 2,
     emptyShell => 2,
     slowLane => 8,
     lowFlame => 3,
-    hotWire => 5,
+    hotWire => 4,
     returnSpan => 5,
     silverSeam => 7,
     seaFan => 2,
     twinPools => 2,
-    reefCrest => 5,
+    reefCrest => 4,
     saltLace => 4,
     ebbLine => 8,
     slackWater => 6,
@@ -2654,11 +2655,11 @@ enum Level {
     twoTides => 8,
     oilSlick => 5,
     highBell => 2,
-    ballastBell => 4,
+    ballastBell => 2,
     saltPin => 4,
     twinVaults => 4,
     turnstile => 2,
-    ebbReturn => 9,
+    ebbReturn => 7,
     cutLoose => 6,
     lastSpark => 8,
     theExchange => 9,

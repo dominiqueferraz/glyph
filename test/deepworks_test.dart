@@ -174,6 +174,53 @@ const routes = {
 };
 
 void main() {
+  test('physical glyphs reach diagonally across a closed corner', () {
+    for (final code in ['PHc', 'LHc', 'Cc', 'Cx']) {
+      final pickup = code.startsWith('C');
+      final pieces = [
+        if (pickup)
+          Body(
+            3,
+            3,
+            property: Property.loose,
+            heatLimit: 12,
+            free: true,
+            mass: .25,
+            bulk: .25,
+          ),
+      ];
+      final run = HeatEngine(
+        x: 2.5,
+        y: 2.5,
+        startingHeat: 12,
+        capacity: 12,
+        walls: List.generate(
+          5,
+          (y) => List.generate(
+            5,
+            (x) =>
+                y == 4 ||
+                (x, y) == (3, 2) ||
+                (x, y) == (2, 3) ||
+                !pickup && (x, y) == (3, 3),
+          ),
+        ),
+        exitLeft: 0,
+        exitRight: 0,
+        banks: benchBanks(pieces),
+        bodies: pieces,
+        program: [marks(code).single.compile()!],
+      );
+      advance(run, 1);
+      expect(run.interactions.values, [(3.5, 3.5)], reason: code);
+      if (pickup) {
+        expect(run.cargo?.mass, .25);
+      } else {
+        expect(run.vx.sign, code == 'PHc' ? -1 : 1);
+      }
+    }
+  });
+
   test('the complete delivery carries one portion to the pit and escapes', () {
     bool delivers(String program) {
       final a = run(Level.counterweight, program);

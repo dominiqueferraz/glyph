@@ -29,7 +29,7 @@ void main() {
     expect(replay(Level.slackWater, marks('Wx 2 Qx')).taken, greaterThan(0));
   });
   test('Backwash returns with brine and the near branch disconnected', () {
-    final a = Attempt(Level.backwash, marks('Cz Pl 2 PHd Pr Qx'));
+    final a = Attempt(Level.backwash, marks('Cd Pl 2 PHd Pr Qx'));
     final c = a.circuit!;
     final visits = <(int, int)>[];
     while (a.outcome == null && a.step < forecastSteps) {

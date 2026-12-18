@@ -52,7 +52,7 @@ void main() {
     ]) {
       final run = Attempt(level, marks(code));
       final visits = <(int, int, int)>[];
-      while (run.outcome == null && run.step < 1800) {
+      while (run.outcome == null && run.step < 24 * HeatEngine.hz) {
         final x = run.x.floor(), y = run.y.floor();
         if (visits.isEmpty || visits.last.$1 != x || visits.last.$2 != y) {
           final open = run.circuit!.coils.values.where((g) => !g.solid).length;
@@ -69,9 +69,13 @@ void main() {
           (4, 5, 1),
           (4, 4, 1),
           (5, 4, 1),
-          (5, 5, 2),
-          (4, 5, 2),
+          (4, 4, 2),
+          (5, 4, 2),
         ]);
+        expect(
+          visits.skip(start + 5),
+          containsAllInOrder([(5, 5, 2), (4, 5, 2)]),
+        );
       } else {
         expect(visits.map((v) => (v.$1, v.$2)), isNot(contains((5, 4))));
       }

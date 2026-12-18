@@ -6,6 +6,22 @@ import 'star_programs.dart' show sparkRoutes;
 
 void main() {
   final rooms = Level.campaign.where((l) => l.spark).toList();
+  test(
+    'Salt Pin resists repeated Nearby pushes and the split resists a scoop',
+    () {
+      for (final (l, code) in [
+        (Level.saltPin, 'Px'),
+        (Level.saltPin, 'Pl 2'),
+        (Level.theExchange, 'Cx Qc'),
+      ]) {
+        final a = Attempt(l, marks(code));
+        while (a.outcome == null && a.step < forecastSteps) {
+          a.advance();
+        }
+        expect(a.outcome, isNot(Outcome.escaped), reason: code);
+      }
+    },
+  );
   test('Spark builds across pages with room for shorter puzzles', () {
     expect(rooms, unorderedEquals(sparkRoutes.keys));
     expect(rooms.first, Level.openCircuit);

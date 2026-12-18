@@ -37,7 +37,7 @@ Each comma separates slots. Arrows specify reach, Give uses Nearby and the numbe
 
 ## A circuit in Round Again
 
-Append **Push Heavy Nearby, Push ←, Push Heavy ↙** to the three-slot strip. With the lower shutter open, Nib leaves the starting square, enters the shutter square and turns right into the pocket. The upper shutter opens as Nib drops toward the right jumper’s old square. Nib returns left to the starting square with both shutters open. The shorter strip skips the pocket.
+Append **Push Heavy Nearby, Push ←, Push Heavy ↙** to the three-slot strip. Nib first circles right and returns to the starting square with the lower shutter open. Nib climbs into the shutter square and turns right into the pocket. The upper shutter opens as Nib turns back. After revisiting the pocket and the right jumper’s old square, Nib returns to the start with both shutters open. The shorter strip skips the pocket.
 
 ## Two orders in the finale
 

@@ -2,7 +2,7 @@
 
 [Campaign order](04o-campaign-order.md) · [Electric Reef](04q-electric-reef.md) · [Simulation checks](../test/drowned_exchange_test.dart)
 
-**Spark · designs 141–150.** The tables use play numbers. Six slots, one Escape star and a fewest-glyphs record in each room. Hold a contact for readings. Use Give and Take with a direction to select a particular store.
+**Spark · designs 141–150.** The tables use play numbers. Designs 141–148 have six slots and one Escape star. The last two rooms have eight slots and four stars each. All track fewest glyphs. Hold a contact for readings. Use Give and Take with a direction to select a particular store.
 
 ## Where the ideas first appear
 
@@ -37,14 +37,14 @@ The [progression tests](../test/spark_progression_test.dart) replay Shelter and 
 
 ## Verified strips
 
-Read left to right and repeat. Wait counts beats. The [campaign replays](../test/campaign_test.dart) include both alternatives below.
+Read left to right and repeat. Wait counts beats. The [campaign replays](../test/campaign_test.dart) include the alternatives below.
 
 | Room | Decision | Strip |
 |---|---|---|
 | 134 Oil Slick | Let the near drain empty before the second launch. | Wait 3, Wait 3, Give ↓ |
 | 116 High Bell | Slide the left sleeve into the rising contact’s branch. | Push ← |
 | 119 Ballast Bell | Fire high, then aim at the store as the float sinks. | Wait 3, Give ↗ |
-| 128 Salt Pin | Keep the jumper under the rail while the stop washes away. | Push ←, Wait 2 |
+| 128 Salt Pin | Aim diagonally to avoid overshooting the rail. | Push ↙, Wait 2 |
 | 112 Twin Vaults | Move one charge between disconnected stores. | Take ↙, Give ↘ |
 | 113 Turnstile | Choose the store that can reach the right rail. | Give ↘ |
 | 148 Ebb Return | Separate the stores before refilling the far one. | Take ↙, Push ←, Push →, Give ↙, Wait 3, Give ↘ |
@@ -52,6 +52,19 @@ Read left to right and repeat. Wait counts beats. The [campaign replays](../test
 | 149 Last Spark | Heat the strip, isolate the spent coil and fuse the right jumper. | Push →, Wait 3, Pick up ←, Give Nearby |
 | 150 The Final Split | Feed the far store before the split and the near one afterwards. | Take ↙, Give ↘, Wait 3, Wait 3, Give ↙, Wait 3 |
 
-**Ebb Return.** Replace Wait 3 with Push Heavy Nearby to close a four-cell loop. The loop fills the far store before separation. The direct strip waits to fill it. Both launch from that store after separation.
+**Ebb Return.** Try Push ←, Push →, Wait 3, Give ↘ for a short escape. In the six-slot route above, replace Wait 3 with Push Heavy Nearby to close a four-cell loop. The loop fills the far store before separation. The direct strip waits to fill it. Both launch from that store after separation.
 
-**The Final Split.** Try Take ↙, Wait 3, Wait 3, Give ↙, Give ↘, Wait 3. The near coil opens first. The right drain has fallen below threshold by the time the second pulse leaves. It crosses the washed joint one square lower. Both programs use the same six slots.
+## Two-part finale
+
+**149 · Last Spark.** The four-glyph escape above takes the left light. Put Drop before the first Push to release the brine on the next pass. A longer route, `PHx Lr Pr 3 Cl Qx D Lr`, also drops the load. For Mastery, keep the scoop and use recoil to reach the right light.
+
+**150 · The Final Split.** The shallow drain sits one row below the stores, beyond the opening scoop. The main strip crosses the upper contact. Try `Wz 3 3 Qz 3 Qc` to open the lower shutter first. Move the last Wait after Give ↘ instead and the upper shutter opens first via the lower joint.
+
+| Mastery | Top row | Bottom row |
+|---|---|---|
+| Last Spark | Push →, Wait 1, Wait 2, Push Heavy Nearby | Push Heavy Nearby, Pick up ←, Give Nearby, Pull Heavy ↖ |
+| The Final Split | Take ↙, Wait 3, Wait 3, Give ↙ | Wait 1, Take ↙, Give ↘, Wait 3 |
+
+In The Final Split, Give ↙ refills the near store on beat 7. On beat 8, Take ↙ recovers that charge and Give ↘ sends it to the far store. Its pulse crosses the washed joint. Remove the second Take and Nib still escapes, but the lower shutter opens first and the redirection star stays dark.
+
+The [star replays](../test/star_routes_test.dart) test each eight-glyph Mastery route with every single omission. Each omission loses Mastery. Shorter escapes are intentional. See [the full goal list](04c-stars.md) and [strip notation](04n-room-scores.md).

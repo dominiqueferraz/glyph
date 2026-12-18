@@ -934,26 +934,29 @@ class _RoomState extends State<Room>
               Center(
                 child: Padding(
                   padding: EdgeInsets.only(top: inspecting ? 0 : 48),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (int row = 0; row < rows; row++) ...[
-                        if (row > 0) const SizedBox(height: gap),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (int col = 0; col < columns; col++) ...[
-                              if (col > 0) const SizedBox(width: gap),
-                              glyphSlot(
-                                context,
-                                row * columns + col,
-                                tile: tile,
-                              ),
+                  child: CustomPaint(
+                    foregroundPainter: GlyphBrackets(count, tiles: true),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (int row = 0; row < rows; row++) ...[
+                          if (row > 0) const SizedBox(height: gap),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (int col = 0; col < columns; col++) ...[
+                                if (col > 0) const SizedBox(width: gap),
+                                glyphSlot(
+                                  context,
+                                  row * columns + col,
+                                  tile: tile,
+                                ),
+                              ],
                             ],
-                          ],
-                        ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -1101,13 +1104,9 @@ class _RoomState extends State<Room>
               ActionButton('Settings', Icons.settings_outlined, openSettings),
             ),
           ),
-          ControlBand.glyphStrip(
-            context,
-            a.marks.length,
-            [for (var i = 0; i < a.marks.length; i++) glyphSlot(context, i)],
-            frame: _Brackets(a.marks.length),
-            erase: SizedBox.square(dimension: width, child: eraseButton),
-          ),
+          ControlBand.glyphStrip(context, a.marks.length, [
+            for (var i = 0; i < a.marks.length; i++) glyphSlot(context, i),
+          ], erase: SizedBox.square(dimension: width, child: eraseButton)),
           Align(
             alignment: Alignment.centerRight,
             child: Flex(
@@ -1484,40 +1483,6 @@ class _ChamberTrim extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_ChamberTrim old) => old.footer != footer;
-}
-
-class _Brackets extends CustomPainter {
-  const _Brackets(this.count);
-  final int count;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Frame just the ink within the taller tap targets.
-    final inset = count == 1 ? math.max(0.0, (size.width - 64) / 2) : 0.0;
-    final right = size.width - inset;
-    const top = 8.0, arm = 8.0;
-    final bottom = size.height - top;
-    canvas.drawPath(
-      Path()
-        ..moveTo(inset + arm, top)
-        ..lineTo(inset, top)
-        ..lineTo(inset, bottom)
-        ..lineTo(inset + arm, bottom)
-        ..moveTo(right - arm, top)
-        ..lineTo(right, top)
-        ..lineTo(right, bottom)
-        ..lineTo(right - arm, bottom),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = 2
-        ..color = paper.withValues(alpha: .68),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Brackets old) => old.count != count;
 }
 
 class _ResultDialog extends StatelessWidget {

@@ -18,6 +18,40 @@ void main() {
   Finder slot() => find.bySemanticsLabel(RegExp('Edit glyph 1\\.'));
   final board = find.byType(Chamber);
   final pad = find.byType(DrawingPad);
+  for (final size in [folded, openBook]) {
+    testWidgets('brackets enclose both rows on $size', (tester) async {
+      screen(tester, size);
+      for (final level in [
+        Level.softStop,
+        Level.lastSpark,
+        Level.theExchange,
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Room(
+              key: ValueKey(level),
+              settings: GameSettings(),
+              initial: Attempt(level),
+              onAttempt: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final frame = tester.getRect(
+          find.byWidgetPredicate(
+            (w) =>
+                w is CustomPaint &&
+                (w.painter is GlyphBrackets ||
+                    w.foregroundPainter is GlyphBrackets),
+          ),
+        );
+        final slots = find.bySemanticsLabel(RegExp('Edit glyph [0-9]'));
+        expect(slots, findsNWidgets(level.slotCount));
+        expect(frame.contains(tester.getCenter(slots.first)), isTrue);
+        expect(frame.contains(tester.getCenter(slots.last)), isTrue);
+      }
+    });
+  }
   testWidgets('opening the phone preserves ink, assembly and paused motion', (
     tester,
   ) async {
@@ -173,6 +207,7 @@ void main() {
         Level.firstLight,
         Level.drySpan,
         Level.buoyancy,
+        Level.lastSpark,
       ]) {
         await tester.pumpWidget(
           MaterialApp(

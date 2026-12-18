@@ -123,12 +123,7 @@ extension Mechanics on HeatEngine {
           col >= walls.first.length) {
         continue;
       }
-      if (col != x.floor() &&
-          row != y.floor() &&
-          _sealed(col, y.floor()) &&
-          _sealed(x.floor(), row)) {
-        continue;
-      }
+      // Glyphs reach diagonally even when both intervening faces are solid.
       final at = bodies.where(
         (b) => b.column == col && b.row == row && b.inPlace,
       );

@@ -547,7 +547,7 @@ void main() {
       );
     }
     expect(find.bySemanticsLabel('Water depth 100%'), findsOneWidget);
-    expect(inspectItem(game(tester), Landmark.exit).metrics['Columns'], '4–6');
+    expect(inspectItem(game(tester), Landmark.exit).metrics['Columns'], '4, 5');
     await tester.tap(find.bySemanticsLabel('Heat · 64'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Max 64'), findsOneWidget);

@@ -8,7 +8,7 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br PHx Cr Pl` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
 
-The campaign replay verified **288 successful strips and 280 distinct solutions**. There are 99 rooms with demonstrated alternatives, eleven with a circuit and 190 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
+The campaign replay verified **324 successful strips and 312 distinct solutions**. There are 123 rooms with demonstrated alternatives, eleven with a circuit and 194 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
 
 | Room | Change and check |
 |---|---|
@@ -39,7 +39,17 @@ Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` from the workt
 
 The biggest jump in the Desert is 125 to 126, where two films and two shutters require a timed refill. Room 135 adds a timed scoop after Salt Lace. The jump from 139 to 140 is four points. In 139 the first jumper already bridges a gap. In 140 Nib must position both jumpers and wait for the two reeds. The five-slot upper-first route and the six-slot lower-first route both work.
 
-Ebb Return rises from 2 to 9. It combines the two stores from 145–146 with the return path from 109 and 137. The Final Split has two verified crossings. Both use the same store cells, so the scoring rule groups them as one family. The [route test](../test/drowned_exchange_test.dart) also checks the actual pulse cells.
+## Spark audit · play numbers 101–150
+
+The [campaign replays](../test/campaign_test.dart) now cover **97 strips, 91 families and 54 exits** across Spark. The earlier set had 61 strips, 59 families and 50 exits. Rooms with at least two families rose from 8 to 32. A changed target during a single run can raise V even when only one family is known. A second family can also be a small variation, such as pushing both contacts instead of one.
+
+Run `bin/flutter test --no-pub tool/spark_audit.dart -r expanded`. The [search](../tool/spark_audit.dart) tries idle, all 94 single glyphs, one replacement or insertion at every legal position, moving one slot, subsequences of the main strip and a leading Nearby scoop on each nonempty subsequence that leaves room. It retains a cheapest example per signature. The final layouts produced 34,648 distinct room and strip pairs. Of those, 800 were unresolved at the 180-second forecast horizon. The search cannot establish uniqueness or global minima.
+
+- **Shortcuts.** One glyph worked in 101, 103–106, 109, 113, 115–116 and 118–121. In 119, Give → reaches the store on a later pass. Compare it with Wait 3 then Give ↗. Try `Pr Qx` in 117, `LHq Lr Qd` in 123, `3 PEx` in 124 and `Pl Pr 3 Qc` in 148.
+- **Exits.** In 105, `Pr 2` leaves on the left and `Pr PHz` on the right. In 120 compare `Pr` with `PHz Pr`. In 133 compare `Pr Qx` with `Pr PHz Qx LHq`. Push Heavy ↙ and Pull Heavy ↖ change the recoil at the fork. Both lights follow the same Escape goal. In 149 the right light also awards Mastery when Nib carries brine.
+- **Loops.** In 114 and 126, `PHx Pr Qx` closes a circuit in the same three slots as the direct `Pl Pr Qx`. In 148 the loop uses six slots against four on the direct route. See [Ebb Return](04s-drowned-exchange.md#verified-strips).
+- **Balance.** In 128, moving the left stop back one cell lets a repeated push overshoot. Try `Pz 2` or `PHx 2`. In 150, moving the shallow drain below the stores prevents `Cx Qc` from splitting them immediately. The [pulse checks](../test/drowned_exchange_test.dart) still verify both crossings. The strip `Wz 3 3 Qz 3 Qc` reverses the opening order relative to the main route.
+- **One family in the retained set.** 101, 103, 106–109, 111–113, 116, 118–119, 129, 131, 137–138, 140 and 145. Some probes only add incidental wall contacts. Keep the simple introductions short. The late rooms worth testing next are 131, 137–138, 140 and 145.
 
 ## Original ordering review
 
@@ -159,50 +169,50 @@ C and V show before → after where changed. The other columns describe current 
 | 101 Open Circuit | 2 | 0 | 1 | 1 | 1 | – | – |
 | 102 The Short Branch | 7 | 0 | 1 | 1 | 1 | – | – |
 | 103 Passing Contact | 8 | 0 | 1 | 1 | 1 | – | – |
-| 104 The Steel Return | 4 | 0 | 1 | 1 | 1 | – | – |
+| 104 The Steel Return | 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 105 Break Before Make | 8 | 0 | 1 | 1 | 1 | – | – |
-| 106 Draw In | 6 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 106 Draw In | 6 → 5 | 1 → 3 | 3 | 3 | 1 | – | yes |
 | 107 In Series | 5 → 2 | 0 → 2 | 2 | 2 | 1 | – | yes |
-| 108 Right of Way | 7 | 0 | 1 | 1 | 1 | – | – |
-| 109 Follow Through | 6 | 1 | 1 | 1 | 1 | – | yes |
+| 108 Right of Way | 7 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 109 Follow Through | 6 | 1 → 2 | 2 | 2 | 1 | – | yes |
 | 110 The Relay | 9 | 0 | 1 | 1 | 1 | – | – |
 | 111 First Contact | 4 | 0 | 1 | 1 | 1 | – | – |
-| 112 Crosswind | 7 | 0 | 1 | 1 | 1 | – | – |
+| 112 Crosswind | 7 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 113 Afterthought | 3 | 0 | 1 | 1 | 1 | – | – |
 | 114 Shelter | 3 → 2 | 0 | 1 | 1 | 1 | – | – |
-| 115 False Twin | 4 | 0 | 2 | 1 | 1 | – | – |
+| 115 False Twin | 4 | 0 → 2 | 3 | 2 | 1 | – | yes |
 | 116 The Handoff | 4 | 1 | 1 | 1 | 1 | – | yes |
-| 117 In the Lee | 6 | 0 | 1 | 1 | 1 | – | – |
-| 118 Round Again | 5 | 0 → 4 | 2 | 2 | 1 | yes | yes |
-| 119 The Quiet Beat | 8 | 0 | 1 | 1 | 1 | – | – |
+| 117 In the Lee | 6 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 118 Round Again | 5 | 0 → 5 | 3 | 3 | 1 | yes | yes |
+| 119 The Quiet Beat | 8 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 120 Eye of the Storm | 9 → 7 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 121 Buried Copper | 2 | 0 | 1 | 1 | 1 | – | – |
-| 122 Glass Hook | 2 | 0 | 1 | 1 | 1 | – | – |
-| 123 Soft Stop | 4 | 0 | 1 | 1 | 1 | – | – |
+| 122 Glass Hook | 2 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 123 Soft Stop | 4 → 2 | 0 → 4 | 3 | 3 | 2 | – | yes |
 | 124 Second Skin | 2 | 0 | 1 | 1 | 1 | – | – |
-| 125 Empty Shell | 2 | 0 | 1 | 1 | 1 | – | – |
-| 126 Slow Lane | 8 | 0 | 1 | 1 | 1 | – | – |
+| 125 Empty Shell | 2 | 0 → 3 | 2 | 2 | 2 | – | yes |
+| 126 Slow Lane | 8 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 127 Vanishing Film | 3 | 0 | 1 | 1 | 1 | – | – |
-| 128 Hot Wire | 5 | 0 | 1 | 1 | 1 | – | – |
-| 129 Return Span | 5 | 4 | 2 | 2 | 1 | yes | yes |
-| 130 Silver Seam | 7 | 0 | 1 | 1 | 1 | – | – |
+| 128 Hot Wire | 5 → 4 | 0 → 2 | 4 | 3 | 1 | – | – |
+| 129 Return Span | 5 | 4 → 5 | 3 | 3 | 1 | yes | yes |
+| 130 Silver Seam | 7 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 131 Sea Fan | 2 | 0 | 1 | 1 | 1 | – | – |
-| 132 Twin Pools | 2 | 0 | 1 | 1 | 1 | – | – |
-| 133 Reef Crest | 4 → 5 | 0 | 1 | 1 | 1 | – | – |
-| 134 Salt Lace | 4 | 1 | 1 | 1 | 1 | – | yes |
-| 135 Ebb Line | 8 | 0 | 1 | 1 | 1 | – | – |
+| 132 Twin Pools | 2 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 133 Reef Crest | 4 | 0 → 1 | 3 | 2 | 1 | – | – |
+| 134 Salt Lace | 4 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 135 Ebb Line | 8 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 136 Slack Water | 6 | 0 | 1 | 1 | 1 | – | – |
 | 137 Backwash | 7 | 3 | 3 | 3 | 1 | – | yes |
-| 138 Rain Fork | 9 | 0 | 1 | 1 | 1 | – | – |
-| 139 The Rip Current | 4 | 0 | 1 | 1 | 1 | – | – |
+| 138 Rain Fork | 9 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 139 The Rip Current | 4 | 0 → 3 | 2 | 2 | 2 | – | yes |
 | 140 Two Tides | 8 | 1 | 2 | 2 | 1 | – | – |
-| 141 Oil Slick | 5 | 0 | 1 | 1 | 1 | – | – |
+| 141 Oil Slick | 5 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 142 High Bell | 2 | 0 | 1 | 1 | 1 | – | – |
-| 143 Ballast Bell | 4 | 0 | 1 | 1 | 1 | – | – |
-| 144 Salt Pin | 4 | 0 | 1 | 1 | 1 | – | – |
+| 143 Ballast Bell | 4 → 2 | 0 | 2 | 1 | 1 | – | – |
+| 144 Salt Pin | 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 145 Twin Vaults | 4 | 0 | 1 | 1 | 1 | – | – |
 | 146 Turnstile | 2 | 0 | 1 | 1 | 1 | – | – |
-| 147 Ebb Return | 9 | 4 | 2 | 2 | 1 | yes | yes |
-| 148 Cut Loose | 6 | 0 | 1 | 1 | 1 | – | – |
-| 149 Last Spark | 8 | 0 | 1 | 1 | 1 | – | – |
-| 150 The Final Split | 9 | 0 | 2 | 1 | 1 | – | – |
+| 147 Ebb Return | 9 → 7 | 4 → 5 | 3 | 3 | 1 | yes | yes |
+| 148 Cut Loose | 6 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 149 Last Spark | 8 | 0 → 5 | 4 | 4 | 2 | – | yes |
+| 150 The Final Split | 9 | 0 → 1 | 4 | 2 | 1 | – | – |

@@ -281,7 +281,7 @@ Nib starts with 16 heat. The iron holds 24. At the top, Transfer Nearby reaches 
 
 | Run | Program | Result |
 |---|---|---|
-| A | Pick up ↙ / Give Meltable Nearby / Push → / Push → / Wait 3 / Wait 3 / Drop / Transfer Hot to Meltable Nearby | Escape · 24.89 s · 9 scoops |
+| A | Pick up ↙ / Give Meltable Nearby / Push → / Push → / Wait 3 / Wait 3 / Drop / Transfer Hot to Meltable Nearby | Escape · 24.89 s · 10 scoops |
 | B | Give Meltable Nearby / Pick up ↙ / Wait 1 / Drop / Push → / Transfer Hot to Meltable Nearby | Escape · 25.27 s · 17 scoops |
 | Mastery | Pick up ↙ / Give Meltable Nearby / Push → / Drop / Push ← / Transfer Hot to Meltable Nearby | Escape · 26.68 s · no Wait |
 | Compare | Omit the last Transfer of A | Extinguished · 19.80 s |

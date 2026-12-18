@@ -26,9 +26,9 @@ Give and Take use Nearby. Each comma separates slots. Wait counts beats.
 | 122 Salt Lace | Compare two equally wet braids. Only the salty one carries the pulse. | Wait 3, Push Loose + Electrically conductive Nearby |
 | 143 Ebb Line | Drain the braid after the pulse leaves it. Wait 2 instead and the crossing fails. | Push →, Wait 3, Pick up ←, Give |
 | 145 Slack Water | Hold the charge while the upper pad drains into the lower path. | Take, Wait 2, Give |
-| 142 Backwash | Drain the near branch after the first crossing. | Push ←, Wait 3, Push →, Pick up ↙, Give |
+| 142 Backwash | Drain the near branch after the first crossing. | Push ←, Wait 3, Push →, Wait 3, Pick up ↙, Give |
 | 147 Rain Fork | Intercept the draining pad before the second pulse takes the short path. | Push ←, Wait 3, Wait 1, Pick up →, Give |
 | 133 The Rip Current | Watch brine restore the right branch above the solder. | Push →, Give |
 | 144 Two Tides | Feed the lower coil first and let the wick rise. | Push ←, Push ←, Wait 3, Wait 2, Push →, Give |
 
-In **Backwash**, try Pick up ↙, Push ←, Wait 2, Push Heavy ↓, Push →, Give. Once the left jumper moves, Nib can reach the braid. On beat seven Nib takes a scoop, visits the left square and returns to the starting cell with the near branch dry. Push →, Wait 1, Push ←, Give makes the same return without carrying water. In **Two Tides**, try the upper coil first with Push →, Wait 3, Push ←, Wait 2, Give. Both orders earn the same star.
+In **Backwash**, the diagonal scoop lands on beat seven. Try Pick up ↓, Push ←, Wait 2, Push Heavy ↓, Push →, Give. Nib takes a scoop from the left square on beat ten and returns to the starting cell with the near branch dry. Push →, Wait 1, Push ←, Give makes the same return without carrying water. In **Two Tides**, try the upper coil first with Push →, Wait 3, Push ←, Wait 2, Give. Both orders earn the same star.

@@ -1560,6 +1560,46 @@ class _Ridge extends CustomClipper<Path> {
   bool shouldReclip(_Ridge old) => false;
 }
 
+class GlyphBrackets extends CustomPainter {
+  const GlyphBrackets(this.count, {this.tiles = false});
+  final bool tiles;
+  final int count;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Frame just the ink within the taller tap targets.
+    final inset = tiles
+        ? -9.0
+        : count == 1
+        ? math.max(0.0, (size.width - 64) / 2)
+        : 0.0;
+    final right = size.width - inset;
+    const top = 8.0, arm = 8.0;
+    final bottom = size.height - top;
+    canvas.drawPath(
+      Path()
+        ..moveTo(inset + arm, top)
+        ..lineTo(inset, top)
+        ..lineTo(inset, bottom)
+        ..lineTo(inset + arm, bottom)
+        ..moveTo(right - arm, top)
+        ..lineTo(right, top)
+        ..lineTo(right, bottom)
+        ..lineTo(right - arm, bottom),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = 2
+        ..color = paper.withValues(alpha: .68),
+    );
+  }
+
+  @override
+  bool shouldRepaint(GlyphBrackets old) =>
+      old.count != count || old.tiles != tiles;
+}
+
 /// The header fits the meters. The footer reserves room for the glyph marker.
 class ControlBand extends StatelessWidget {
   const ControlBand({
@@ -1615,12 +1655,11 @@ class ControlBand extends StatelessWidget {
     BuildContext context,
     int count,
     List<Widget> slots, {
-    CustomPainter? frame,
     Widget? erase,
     bool sidePanel = false,
   }) {
     final strip = CustomPaint(
-      painter: count > 4 ? null : frame,
+      painter: GlyphBrackets(count),
       child: count > 4
           ? Column(
               mainAxisSize: MainAxisSize.min,

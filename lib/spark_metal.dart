@@ -110,10 +110,10 @@ class _SparkIcon extends CustomPainter {
 /// Steel conducts along shared edges inside the grid. Outside
 /// the playable bounds the backdrop has no cells or electrical contacts.
 class MetalWalls extends CustomPainter {
-  const MetalWalls(this.view, this.grid, this.lamp);
+  const MetalWalls(this.view, this.cave);
   final ChamberView view;
-  final List<String> grid;
-  final Offset lamp;
+  final Cavern cave;
+  List<String> get grid => cave.grid;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -121,21 +121,9 @@ class MetalWalls extends CustomPainter {
     final paint = Paint();
     final field = Offset.zero & size;
     canvas.drawRect(field, paint..color = const Color(0xff13202a));
-    canvas.drawCircle(
-      lamp,
-      d * 2.8,
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0xfff7c569), Color(0xff644730), Color(0x0013202a)],
-          stops: [0, .25, 1],
-        ).createShader(Rect.fromCircle(center: lamp, radius: d * 2.8)),
-    );
-    canvas.drawCircle(lamp, d * .225, paint..color = sparkGold);
-    canvas.drawCircle(lamp, d * .155, paint..color = const Color(0xfffffaec));
     // Cut the passages out of one sheet. Union removes the internal edges
     // before the bevel is drawn, including at a bend in the shaft.
     final origin = view.position(0, 0);
-    final exit = grid.first.indexOf('.');
     final channel = Path();
     final corners = <(int, int)>{};
     void cut(int x, int y) {
@@ -153,8 +141,26 @@ class MetalWalls extends CustomPainter {
       }
     }
 
-    cut(exit, -2);
-    cut(exit, -1);
+    for (final light in cave.lights) {
+      final lamp = view.at(light.dx, light.dy);
+      canvas.drawCircle(
+        lamp,
+        d * 2.8,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [Color(0xfff7c569), Color(0xff644730), Color(0x0013202a)],
+            stops: [0, .25, 1],
+          ).createShader(Rect.fromCircle(center: lamp, radius: d * 2.8)),
+      );
+    }
+    for (final entry in cave._lights.entries) {
+      final lamp = view.at(entry.value.dx, entry.value.dy);
+      paint.style = PaintingStyle.fill;
+      canvas.drawCircle(lamp, d * .225, paint..color = sparkGold);
+      canvas.drawCircle(lamp, d * .155, paint..color = const Color(0xfffffaec));
+      cut(entry.key, -2);
+      cut(entry.key, -1);
+    }
     for (final (y, row) in grid.indexed) {
       for (var x = 0; x < row.length; x++) {
         if ('.PJVG'.contains(row[x])) cut(x, y);
@@ -290,5 +296,5 @@ class MetalWalls extends CustomPainter {
   bool shouldRepaint(MetalWalls oldDelegate) =>
       oldDelegate.grid != grid ||
       oldDelegate.view.scale != view.scale ||
-      oldDelegate.lamp != lamp;
+      oldDelegate.view.position(0, 0) != view.position(0, 0);
 }

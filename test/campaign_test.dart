@@ -14,7 +14,7 @@ import 'thaw_test.dart' as thaw;
 import 'frost_test.dart' as frost;
 import 'kilns_test.dart' as kilns;
 import 'wickworks_test.dart' as wick;
-import 'star_programs.dart' show sparkRoutes;
+import 'star_programs.dart' show sparkAlternatives, sparkMastery, sparkRoutes;
 import 'widget_test.dart' show screen;
 
 // Replay the same solutions as the engine tests through the room's release
@@ -73,6 +73,8 @@ final programs = <Level, List<List<Inscription>>>{
   for (final entry in sparkRoutes.entries)
     entry.key: [
       deep.marks(entry.value),
+      if (sparkMastery[entry.key] case final code?) deep.marks(code),
+      ...?sparkAlternatives[entry.key]?.map(deep.marks),
       if (entry.key == Level.falseTwin) deep.marks('Pl 3'),
       if (entry.key == Level.roundAgain) deep.marks('Pl Pr Qx PHx Pl PHz'),
       if (entry.key == Level.drawIn) deep.marks('Wx 2 Lr Qx'),
@@ -81,7 +83,7 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.returnSpan) deep.marks('Pl Pr Qx PHx Pl PHz'),
       if (entry.key == Level.backwash) ...[
         deep.marks('Pr 1 Pl Qx'),
-        deep.marks('Cz Pl 2 PHd Pr Qx'),
+        deep.marks('Cd Pl 2 PHd Pr Qx'),
       ],
       if (entry.key == Level.ebbReturn) deep.marks('Wz Pl Pr Qz PHx Qc'),
       if (entry.key == Level.theExchange) deep.marks('Wz 3 3 Qz Qc 3'),
@@ -126,12 +128,21 @@ void main() {
         expect(settings.isComplete(level), isTrue, reason: reason);
         if (level.outlets.isEmpty) {
           expect(a.isOutlet(a.x.floor()), isTrue, reason: reason);
-          if (level == Level.threeChimneys) chimneys.add(a.x.floor());
+          chimneys.add(a.x.floor());
         } else {
           exits.add(a.escapedThrough!);
         }
       }
       expect(exits, unorderedEquals(level.outlets));
+      if (level.spark) {
+        expect(
+          chimneys,
+          unorderedEquals([
+            for (var x = 0; x < level.grid.first.length; x++)
+              if (level.grid.first[x] == '.') x,
+          ]),
+        );
+      }
       if (level == Level.threeChimneys) {
         expect(chimneys, unorderedEquals([0, 2, 4]));
       }

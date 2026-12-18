@@ -1220,10 +1220,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                   ? CustomPaint(
                       painter: MetalWalls(
                         view.shifted(Offset(0, scenery.top)),
-                        a.grid,
-                        view
-                            .at(cave.sunlight.dx, cave.sunlight.dy)
-                            .translate(0, scenery.top),
+                        cave,
                       ),
                     )
                   : Grain(

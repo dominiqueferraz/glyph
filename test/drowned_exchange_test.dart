@@ -177,9 +177,9 @@ void main() {
       var crossed = false;
       while (a.outcome == null && a.step < forecastSteps) {
         a.advance();
-        if (c.pulse.firstOrNull == (3, 7)) {
+        if (c.pulse.firstOrNull == (3, 8)) {
           expect(c.spent, 1);
-          expect(c.conducts((3, 5)), isFalse);
+          expect(c.conducts((3, 6)), isFalse);
           crossed = true;
         }
       }
@@ -204,7 +204,7 @@ void main() {
         for (final entry in a.interactions.entries) {
           if (entry.key.action == HeatAction.give) {
             writes[(entry.value.$1.floor(), entry.value.$2.floor())] = c
-                .conducts((4, 6));
+                .conducts((4, 7));
           }
         }
       }

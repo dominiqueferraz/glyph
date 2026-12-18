@@ -161,12 +161,14 @@ class Cavern {
   Cavern(this.grid, this.seed, {int? stoneSeed, bool metal = false}) {
     if (metal) {
       _stoneSeed = stoneSeed ?? seed;
-      final exit = grid.first.indexOf('.');
-      sunlight = Offset(
-        470 + 144 * (exit + .5 - grid.first.length / 2),
-        sunlightY,
-      );
-      _lights[exit] = sunlight;
+      for (var x = 0; x < grid.first.length; x++) {
+        if (grid.first[x] != '.') continue;
+        _lights[x] = Offset(
+          470 + 144 * (x + .5 - grid.first.length / 2),
+          sunlightY,
+        );
+      }
+      sunlight = _lights.values.first;
       for (final (y, row) in grid.indexed) {
         for (var x = 0; x < row.length; x++) {
           if (row[x] == '#') {

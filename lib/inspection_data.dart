@@ -644,10 +644,10 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           },
         );
       }
-      final openings = RegExp(r'[^#]+').allMatches(run.grid.first);
-      final columns = openings.length == 1
-          ? '${run.exitLeft}–${run.exitRight}'
-          : openings.map((span) => span.start).join(', ');
+      final columns = [
+        for (var x = 0; x < run.grid.first.length; x++)
+          if (run.isOutlet(x)) x,
+      ].join(', ');
       return Inspection(
         run.clear ? 'Clear' : 'Blocked',
         {

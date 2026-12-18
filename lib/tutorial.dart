@@ -175,7 +175,7 @@ extension Lesson on Level {
     ),
     Level.softStop => (
       title: 'Brittle bridge',
-      detail: 'A hard impact breaks the bridge. Space out pushes.',
+      detail: 'A hard impact breaks the bridge. Try both exits.',
     ),
     Level.secondSkin => (
       title: 'Ceramic sleeve',
@@ -247,7 +247,7 @@ extension Lesson on Level {
     ),
     Level.saltPin => (
       title: 'Salt stop',
-      detail: 'Fresh water dissolves the white stop.',
+      detail: 'Fresh water dissolves the stop. Avoid overshooting the pad.',
     ),
     Level.twinVaults => (
       title: 'Two stores',
@@ -259,7 +259,7 @@ extension Lesson on Level {
     ),
     Level.ebbReturn => (
       title: 'Falling water',
-      detail: 'Take from the near store. Refill the far one after the split.',
+      detail: 'Watch the stores separate. Time the far refill.',
     ),
     Level.cutLoose => (
       title: 'Break the path',
@@ -267,11 +267,11 @@ extension Lesson on Level {
     ),
     Level.lastSpark => (
       title: 'One charge left',
-      detail: 'Heat the strip, then isolate the spent coil.',
+      detail: 'Isolate the spent coil. Try carrying brine to the right exit.',
     ),
     Level.theExchange => (
       title: 'Two routes',
-      detail: 'Charge the far store before the split. Try the lower joint too.',
+      detail: 'After the split, try taking a refill back and sending it across.',
     ),
     Level.quietBeat => (
       title: 'Still air',
@@ -776,7 +776,7 @@ extension RunLesson on Attempt {
     if (rule?.reach == Spell.nearby) {
       return (
         title: 'Nearby checks Nib’s 3×3',
-        detail: 'Nib senses matches through walls.',
+        detail: 'Nib reaches through walls and across closed corners.',
       );
     }
     if (rule != null && rule.reach.direction != null) return rule.meaning(form);

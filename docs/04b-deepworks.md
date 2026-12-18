@@ -6,7 +6,7 @@
 
 ## The rules a player can predict
 
-Nib seeks a marked exit on any edge. Prefer fewer obstructions, then the shorter path. Reconsider the route when a gap changes. **Ahead** follows that route and arrows stay fixed in the room. A bottom exit leaves gravity pointing down and steam rising. Draw daylight beyond each real opening. An ordinary pool bed stays closed.
+Nib seeks a marked exit on any edge. Prefer fewer obstructions, then the shorter path. Reconsider the route when a gap changes. Arrows and Nearby can target a diagonal cell even when both adjoining cells block movement. **Ahead** follows that route and arrows stay fixed in the room. A bottom exit leaves gravity pointing down and steam rising. Draw daylight beyond each real opening. An ordinary pool bed stays closed.
 
 Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull**. Carrying uses **Pick up** and **Drop**. **Wait** is the sole control glyph. The player programs the sequence and Nib flies autonomously.
 
@@ -52,7 +52,7 @@ The pocket starts with 0.54 measure so that braking under load puts the first re
 | Rooms | Available slots | Purpose |
 |---|---:|---|
 | 01–02 / 03–14 | 1 / 4 | Preserve existing levels, saved programs and timing. |
-| 15–22 | 4 | Introduce Push, Wait, Pull, Pick up and Drop through the layouts and glyph feedback. All physical glyphs are available from room 15. |
+| 15–22 | 4 | Introduce Push, Wait, Pull, Pick up and Drop through the layouts and glyph feedback. All physical glyphs are available from design 15. |
 | 23–48 | 6 | The Counterweight and The Shuttle both have six-slot deliveries. |
 | 49–50 | 8 | The Pendulum trades glyphs for fewer scoops. Rekindling can spare the upper resin. |
 

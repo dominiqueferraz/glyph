@@ -19,6 +19,7 @@ extension StarBook on Level {
     Level.falseTwin ||
     Level.roundAgain ||
     Level.eyeOfTheStorm => 3,
+    Level.lastSpark || Level.theExchange => 4,
     Level.kindling || Level.thinGlass || Level(spark: true) => 1,
     Level.wetFuse ||
     Level.shuttle ||
@@ -121,6 +122,7 @@ class StarRecord {
 class _StarEvents {
   bool heldCharge = false, warmedFlax = false;
   int? firstCoilRow;
+  bool upperContact = false, redirected = false, redirectedAcrossJoint = false;
   bool nearbyConductor = false;
   int pushes = 0, scoops = 0, transfers = 0;
   bool dropAndPush = false;
@@ -176,9 +178,28 @@ class _StarEvents {
       moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
     }
     if (a.step % HeatEngine.beat != 0) return;
-    if (a.level == Level.eyeOfTheStorm && firstCoilRow == null) {
+    if ((a.level == Level.eyeOfTheStorm || a.level == Level.theExchange) &&
+        firstCoilRow == null) {
       for (final gate in a.circuit!.coils.values) {
         if (!gate.solid) firstCoilRow ??= gate.initialRow;
+      }
+    }
+    if (a.level == Level.theExchange) {
+      final c = a.circuit!;
+      upperContact |= c.pulse.firstOrNull == (6, 6);
+      redirectedAcrossJoint |= redirected && c.pulse.firstOrNull == (6, 7);
+      // Recover a refill and supply the other store on the same beat.
+      if (!c.conducts((4, 7))) {
+        var recovered = false;
+        for (final e in a.interactions.entries) {
+          final cell = (e.value.$1.floor(), e.value.$2.floor());
+          if (e.key.action == HeatAction.take && cell == (3, 6)) {
+            recovered = true;
+          }
+          if (recovered && e.key.action == HeatAction.give && cell == (5, 6)) {
+            redirected = true;
+          }
+        }
       }
     }
     if (a.level == Level.drawIn &&
@@ -263,7 +284,9 @@ class _StarEvents {
       }
     }
     if (dropped &&
-        (a.level == Level.firstWash || a.level == Level.whiteMortar)) {
+        (a.level == Level.firstWash ||
+            a.level == Level.whiteMortar ||
+            a.level == Level.lastSpark)) {
       droppedWater = true;
     }
     if (dropped && pushes > previousPushes) dropAndPush = true;
@@ -435,11 +458,23 @@ extension StarScoring on Attempt {
           Level.turnstile ||
           Level.ebbReturn ||
           Level.cutLoose ||
-          Level.lastSpark ||
-          Level.theExchange ||
           Level.twoTides ||
           Level.quietBeat:
         break;
+      case Level.lastSpark:
+        compact(4);
+        bonus('Drop the brine', _events.droppedWater);
+        bonus(
+          'Carry brine through the right exit',
+          x.floor() == 5 && cargo != null,
+        );
+      case Level.theExchange:
+        bonus('Cross the upper contact', _events.upperContact);
+        bonus('Open the lower shutter first', _events.firstCoilRow == 4);
+        bonus(
+          'Redirect a refill across the lower joint',
+          _events.redirectedAcrossJoint,
+        );
       case Level.falseTwin:
         compact(2);
         bonus('Move the conductor with Nearby', _events.nearbyConductor);

@@ -29,7 +29,7 @@ void main() {
         final view = ChamberView(size, level.grid);
         final lamp = view.at(cave.sunlight.dx, cave.sunlight.dy);
         final recorder = PictureRecorder();
-        MetalWalls(view, level.grid, lamp).paint(Canvas(recorder), size);
+        MetalWalls(view, cave).paint(Canvas(recorder), size);
         final picture = recorder.endRecording();
         final image = await picture.toImage(
           size.width.toInt(),
@@ -90,6 +90,34 @@ void main() {
       }
     },
   );
+
+  test('both Spark shafts end in visible lights', () async {
+    const size = Size(320, 640);
+    for (final level in [
+      Level.softStop,
+      Level.emptyShell,
+      Level.undertowReef,
+    ]) {
+      final cave = Cavern.forLevel(level);
+      final view = ChamberView(size, level.grid);
+      expect(cave.lights, hasLength(2));
+      final recorder = PictureRecorder();
+      MetalWalls(view, cave).paint(Canvas(recorder), size);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(
+        size.width.toInt(),
+        size.height.toInt(),
+      );
+      final pixels = (await image.toByteData())!;
+      for (final light in cave.lights) {
+        final p = view.at(light.dx, light.dy);
+        final i = (p.dy.floor() * image.width + p.dx.floor()) * 4;
+        expect(pixels.getUint8(i + 1), greaterThan(230), reason: level.title);
+      }
+      image.dispose();
+      picture.dispose();
+    }
+  });
 
   test('coastal lighting changes water and leaves the ice alone', () async {
     const size = Size(240, 360);

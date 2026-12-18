@@ -28,7 +28,7 @@ i~~~iiiii
 iiiiiiiii
 ```
 
-Give cold downward. The first Heavy push acts on the sponge. On the next beat it finds anchored ice. With Push and Pull together Nib circles the four squares immediately left and diagonally below the sponge’s starting cell. The sponge has sunk farther by the time Nib returns. Remove Push for the shorter crossing.
+Give cold downward. The first Heavy push acts on the sponge. On the next beat it finds anchored ice. With both pushes and the pull, Nib circles columns 3 and 4 in rows 1 and 2. The sponge has sunk farther when Nib returns to (4, 1) and leaves to the right. Remove both pushes for the shorter crossing.
 
 ## 63 · A Competing Supply
 
@@ -49,7 +49,7 @@ The first two escapes earn different [bonus stars](04c-stars.md). The comparison
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
 | 61 Buoyancy | `GLl AM` | `GLu AM AMr` | `GLr AM` | — |
-| 62 Ballast | `GLd AM PHx LHe` | `GLd AM LHe` | `GLd AM PHx LHr` | — |
+| 62 Ballast | `GLd AM PHx PHx LHe` | `GLd AM LHe` | `GLd AM PHx LHr` | — |
 | 63 A Competing Supply | `GLl AM AMl` | `GLl AM Cx` | `GLr AM` | — |
 | 64 Cross Current | `GLu AM` | `GLx AM` | `GLd AMd` | — |
 | 65 Hot Spring | `GLr AMl` | `GLx AMl` | `THM` | — |

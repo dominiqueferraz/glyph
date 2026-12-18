@@ -147,7 +147,7 @@ class _Guide extends StatelessWidget {
           'Nib checks the path as the room changes. Every 200 ms, a beat starts. A glyph skips its turn if it finds no match in reach. Speed changes how fast you watch.',
         ),
         note(
-          'Nib reads slots from left to right, top row first. Each glyph sees the effects of earlier ones on that beat. Empty slots are skipped.',
+          'The brackets enclose one program. Nib reads slots from left to right, top row first. Each glyph sees the effects of earlier ones on that beat. Empty slots are skipped.',
         ),
         note(
           'In Settings, Glyph lines show what each cast touches. Debug mode lets you select objects and advance by one physics step or to the next beat.',
@@ -211,7 +211,7 @@ class _Guide extends StatelessWidget {
         entry(
           const Mark(Spell.nearby, layer: 2),
           'Nearby',
-          'Circle the signs to search Nib’s 3 × 3 square. Heat is shared across matches. Physical actions and charge use the nearest match.',
+          'Circle the signs to search Nib’s 3 × 3 square. Arrows and Nearby reach across closed corners. Heat is shared across matches. Physical actions and charge use the nearest match.',
         ),
         note(
           'Draw an arrow in one stroke. Return to the tip between wings. Give and Take aim at a neighbour. The arrow stays fixed when Nib turns.',

@@ -4,7 +4,7 @@
 
 Use the [campaign index](04o-campaign-order.md) to match the design numbers below to the level book.
 
-**Rooms 01–150 have 370 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–150 have 376 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -145,7 +145,12 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 **131–140 · The Electric Reef.** Each [Reef room](04q-electric-reef.md) awards one Escape star. Either opening order counts in Two Tides.
 
-**141–150 · The Drowned Exchange.** Each [Exchange room](04s-drowned-exchange.md) awards one Escape star and records the fewest glyphs. Both crossings of The Final Split qualify.
+**141–150 · The Drowned Exchange.** Each room awards Escape and records the fewest glyphs. The [two-part finale](04s-drowned-exchange.md#two-part-finale) adds three bonus goals per room.
+
+| Room | Ingenuity | Discovery | Mastery |
+|---|---|---|---|
+| 149 Last Spark | Use at most four glyphs | Drop the brine | Carry brine through the right exit |
+| 150 The Final Split | Cross the upper contact | Open the lower shutter first | After separation, take back a near refill and give to the far store on the same beat, then cross the lower joint |
 
 **Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take heat from the upper iron. Only a successful Take from that cell counts. In 70, leave by the upper exit. In 80 and 90, leave by the lower exit. In 99, circle four cells at the upper joint. In 100, swim through the original charcoal square, then escape with no cold left and a full load. Like the other stars, Mastery can be earned on any successful run.
 
@@ -222,7 +227,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 13 | `M AHd` keeps the ice solid | `M W` crosses the flood with 21 heat |
 | 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHl B` for right |
 | 15 | `P` pushes the cork without hitting a wall | `Pr 2 Cd` lowers the cork |
-| 16 | `P` leaves the cork on the left | `P Lz` sends it back to the right |
+| 16 | `P` leaves the cork on the left | `P PHd Lz` sends it back to the right |
 | 17 | `B Cr` burns the timber | `Pr 3 Cr` moves the cork instead |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
 | 19 | `Bx` heats the timber | `3 M` heats the adjoining glass and the timber catches |

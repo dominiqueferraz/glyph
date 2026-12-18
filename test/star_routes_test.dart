@@ -23,7 +23,7 @@ class _Escape {
       if (level == Level.ballast || level == Level.saltWheel) {
         visited.add((run.x.floor(), run.y.floor()));
         if (level == Level.ballast) {
-          circled = visited.containsAll([(3, 1), (2, 1), (2, 2), (3, 2)]);
+          circled = visited.containsAll([(3, 1), (4, 1), (4, 2), (3, 2)]);
         } else if (run.x.floor() == 8 && run.y.floor() == 1) {
           circled |= visited.containsAll([(8, 2), (7, 2), (7, 1)]);
         }
@@ -258,7 +258,7 @@ void main() {
   pair(
     Level.interval,
     'P',
-    'P Lz',
+    'P PHd Lz',
     (e) => e.slots == 1,
     (e) => e.only(Appearance.cork).column == 5,
   );
@@ -506,7 +506,7 @@ void main() {
     final careful = play('Cz Mx Pr Pr 3 3 D THMx');
     final continuous = play('Cz Mx Pr D Pl THMx');
     expect([compact.slots, careful.slots, continuous.slots], [6, 8, 6]);
-    expect([compact.pickups, careful.pickups, continuous.pickups], [17, 9, 11]);
+    expect([compact.pickups, careful.pickups, continuous.pickups], [17, 10, 11]);
     expect(compact.run.score(null)!.goals.map((g) => g.met), [
       true,
       true,
@@ -775,6 +775,35 @@ void main() {
     (e) => e.transferredToResin,
   );
   for (final route in sparkRoutes.entries) {
+    if (sparkMastery[route.key] case final mastery?) {
+      room(route.key, (play) {
+        final l = route.key;
+        expect(l.slotCount, 8);
+        final strips = [route.value, sparkAlternatives[l]!.first, mastery];
+        for (final (i, code) in strips.indexed) {
+          final result = play(code).run.score(null)!.record;
+          expect(
+            [result.ingenuity, result.discovery, result.mastery],
+            [i == 0, i == 1, i == 2],
+            reason: code,
+          );
+        }
+        final full = starProgram(mastery);
+        expect(full, hasLength(8));
+        for (var i = 0; i < full.length; i++) {
+          final a = Attempt(l, [...full]..removeAt(i));
+          while (a.outcome == null && a.step < forecastSteps) {
+            a.advance();
+          }
+          expect(
+            a.score(null)?.record.mastery,
+            isNot(true),
+            reason: 'Removed slot ${i + 1}',
+          );
+        }
+      });
+      continue;
+    }
     if (route.key == Level.roundAgain || route.key == Level.falseTwin) {
       final turn = route.key == Level.roundAgain;
       room(route.key, (play) {
@@ -833,6 +862,6 @@ void main() {
 
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 370);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 376);
   });
 }

@@ -32,7 +32,7 @@ The first two escapes earn different [bonus stars](04c-stars.md). The comparison
 | 72 The Shallows | `GLr AM Cx` | `GLd AM` | `GLr AM GLl Cx` | — |
 | 73 Split Pan | `GLr AM GLd Cx` | `GLl AMr` | `GLx AMd` | — |
 | 74 First Wash | `Cr D GLr AM` | `GLr Cx AM` | `GLl AM` | — |
-| 75 The Salt Wheel | `GLd AM PHx LHe Cx` | `GLd AM LHe` | `GLd AM` | — |
+| 75 The Salt Wheel | `GLd AM PHx LHe Cq PHq` | `GLd AM LHe` | `GLd AM` | — |
 | 76 White Mortar | `Cl Cr D GLl AM` | `GLl Cl AM` | `Cr AM` | — |
 | 77 Brine Lock | `GLl AM GLq` | `GLl AM GLu` | `GLr AM` | — |
 | 78 Salt Marsh | `GLr AM GLu` | `GLr AM Cu` | `GLl AM` | — |

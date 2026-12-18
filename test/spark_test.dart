@@ -44,6 +44,24 @@ Attempt replay(Level room, List<Inscription> marks) {
 }
 
 void main() {
+  test('exit inspector lists only open columns across Spark', () {
+    final rooms = Level.values.where((level) => level.form == PipForm.spark);
+    expect(rooms, hasLength(50));
+    for (final level in rooms) {
+      final run = Attempt(level);
+      final top = run.grid.first;
+      final expected = [
+        for (var x = 0; x < top.length; x++)
+          if (top[x] == '.') x,
+      ];
+      expect(
+        inspectItem(run, Landmark.exit).metrics['Columns'],
+        expected.join(', '),
+        reason: level.title,
+      );
+    }
+  });
+
   test('Give and a reach target Chargeable only in a Spark room', () {
     const signs = [GlyphStroke.give, GlyphStroke.nearby];
     final ink = [

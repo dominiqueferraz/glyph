@@ -6,7 +6,7 @@ Complexity (C) measures the cheapest demonstrated escape. Variety (V) records ev
 
 Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-The replay set covers 288 successful strips in 280 families, with alternatives in 99 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126 and 148. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
+The replay set covers 324 successful strips in 312 families, with alternatives in 123 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126 and 148. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
 
 - **01–10.** Learn the basic actions. Combine heat targets in The Other Diamond at 05. Use two actions in The Siphon at 09.
 - **11–20.** Scoop sand after clearing the way in The Kickoff. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
@@ -131,52 +131,52 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | Play | Room | Design | C | V |
 |---:|---|---:|---:|---:|
 | 101 | Open Circuit | 101 | 2 | 0 |
-| 102 | The Steel Return | 104 | 4 | 0 |
+| 102 | The Steel Return | 104 | 4 | 2 |
 | 103 | Buried Copper | 121 | 2 | 0 |
 | 104 | In Series | 107 | 2 | 2 |
-| 105 | Soft Stop | 123 | 4 | 0 |
+| 105 | Soft Stop | 123 | 2 | 4 |
 | 106 | Second Skin | 124 | 2 | 0 |
 | 107 | First Contact | 111 | 4 | 0 |
 | 108 | Afterthought | 113 | 3 | 0 |
 | 109 | Shelter | 114 | 2 | 0 |
-| 110 | False Twin | 115 | 4 | 0 |
+| 110 | False Twin | 115 | 4 | 2 |
 | 111 | The Handoff | 116 | 4 | 1 |
 | 112 | Twin Vaults | 145 | 4 | 0 |
 | 113 | Turnstile | 146 | 2 | 0 |
-| 114 | Round Again | 118 | 5 | 4 |
-| 115 | Twin Pools | 132 | 2 | 0 |
+| 114 | Round Again | 118 | 5 | 5 |
+| 115 | Twin Pools | 132 | 2 | 2 |
 | 116 | High Bell | 142 | 2 | 0 |
-| 117 | Hot Wire | 128 | 5 | 0 |
+| 117 | Hot Wire | 128 | 4 | 2 |
 | 118 | Sea Fan | 131 | 2 | 0 |
-| 119 | Ballast Bell | 143 | 4 | 0 |
-| 120 | Empty Shell | 125 | 2 | 0 |
-| 121 | Glass Hook | 122 | 2 | 0 |
-| 122 | Salt Lace | 134 | 4 | 1 |
-| 123 | Draw In | 106 | 6 | 2 |
-| 124 | Reef Crest | 133 | 5 | 0 |
-| 125 | In the Lee | 117 | 6 | 0 |
-| 126 | Return Span | 129 | 5 | 4 |
-| 127 | Crosswind | 112 | 7 | 0 |
-| 128 | Salt Pin | 144 | 4 | 0 |
+| 119 | Ballast Bell | 143 | 2 | 0 |
+| 120 | Empty Shell | 125 | 2 | 3 |
+| 121 | Glass Hook | 122 | 2 | 2 |
+| 122 | Salt Lace | 134 | 4 | 2 |
+| 123 | Draw In | 106 | 5 | 3 |
+| 124 | Reef Crest | 133 | 4 | 1 |
+| 125 | In the Lee | 117 | 6 | 1 |
+| 126 | Return Span | 129 | 5 | 5 |
+| 127 | Crosswind | 112 | 7 | 1 |
+| 128 | Salt Pin | 144 | 4 | 2 |
 | 129 | Vanishing Film | 127 | 3 | 0 |
-| 130 | Follow Through | 109 | 6 | 1 |
+| 130 | Follow Through | 109 | 6 | 2 |
 | 131 | The Short Branch | 102 | 7 | 0 |
-| 132 | Right of Way | 108 | 7 | 0 |
-| 133 | The Rip Current | 139 | 4 | 0 |
-| 134 | Oil Slick | 141 | 5 | 0 |
-| 135 | Slow Lane | 126 | 8 | 0 |
-| 136 | Cut Loose | 148 | 6 | 0 |
+| 132 | Right of Way | 108 | 7 | 1 |
+| 133 | The Rip Current | 139 | 4 | 3 |
+| 134 | Oil Slick | 141 | 5 | 1 |
+| 135 | Slow Lane | 126 | 8 | 1 |
+| 136 | Cut Loose | 148 | 6 | 1 |
 | 137 | Passing Contact | 103 | 8 | 0 |
 | 138 | The Relay | 110 | 9 | 0 |
-| 139 | Silver Seam | 130 | 7 | 0 |
+| 139 | Silver Seam | 130 | 7 | 1 |
 | 140 | Break Before Make | 105 | 8 | 0 |
-| 141 | The Quiet Beat | 119 | 8 | 0 |
+| 141 | The Quiet Beat | 119 | 8 | 1 |
 | 142 | Backwash | 137 | 7 | 3 |
-| 143 | Ebb Line | 135 | 8 | 0 |
+| 143 | Ebb Line | 135 | 8 | 1 |
 | 144 | Two Tides | 140 | 8 | 1 |
 | 145 | Slack Water | 136 | 6 | 0 |
 | 146 | Eye of the Storm | 120 | 7 | 1 |
-| 147 | Rain Fork | 138 | 9 | 0 |
-| 148 | Ebb Return | 147 | 9 | 4 |
-| 149 | Last Spark | 149 | 8 | 0 |
-| 150 | The Final Split | 150 | 9 | 0 |
+| 147 | Rain Fork | 138 | 9 | 2 |
+| 148 | Ebb Return | 147 | 7 | 5 |
+| 149 | Last Spark | 149 | 8 | 5 |
+| 150 | The Final Split | 150 | 9 | 1 |
