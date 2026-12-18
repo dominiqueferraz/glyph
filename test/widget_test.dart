@@ -912,6 +912,74 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  for (final size in [const Size(390, 844), const Size(1024, 768)]) {
+    testWidgets('inspect and browse without losing a draft on $size', (
+      tester,
+    ) async {
+      screen(tester, size);
+      await open(tester);
+      Future<void> tap(Finder target) async {
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
+      await tap(slot);
+      await tap(find.text('Ahead'));
+      await tap(find.text('Nearby'));
+      final timber = find.bySemanticsLabel('Middle timber');
+      await tester.longPress(timber);
+      await tester.pumpAndSettle();
+      expect(find.text('Middle timber'), findsOneWidget);
+      await tap(find.byTooltip('Browse objects'));
+      await tester.enterText(find.byType(EditableText), 'nib');
+      await tester.pumpAndSettle();
+      await tap(find.text('Nib'));
+      expect(find.text('Nib'), findsOneWidget);
+      await tap(find.byTooltip('Close'));
+      expect(game(tester).spell, Spell.ahead);
+      await tap(find.byTooltip('Confirm spell'));
+      expect(game(tester).spell, Spell.nearby);
+      await tap(slot);
+      await tap(timber);
+      expect(find.byTooltip('Confirm spell'), findsNothing);
+    });
+  }
+
+  testWidgets('a loose particle can be inspected without debug mode', (
+    tester,
+  ) async {
+    await open(tester, transfer: true);
+    await play(tester, 8);
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pumpAndSettle();
+    final grain = find
+        .bySemanticsLabel(RegExp(r'^(Ash|Smoke) [0-9]+$'))
+        .hitTestable()
+        .first;
+    await tester.longPress(grain);
+    await tester.pumpAndSettle();
+    expect(find.textContaining(RegExp(r'^(Ash|Smoke) [0-9]+$')), findsOneWidget);
+    expect(find.byTooltip('Browse objects'), findsOneWidget);
+  });
+
+  testWidgets('inspecting during the exit delays the result until close', (
+    tester,
+  ) async {
+    await open(tester, transfer: true);
+    await play(tester, 14);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(game(tester).outcome, Outcome.escaped);
+    await tester.longPress(find.bySemanticsLabel('Left lava'));
+    await tester.pumpAndSettle();
+    expect(find.text('Left lava'), findsOneWidget);
+    expect(find.text('Level complete!'), findsNothing);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Level complete!'), findsOneWidget);
+  });
+
   testWidgets('normal play ignores taps on the board and meters', (
     tester,
   ) async {

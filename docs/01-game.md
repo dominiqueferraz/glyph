@@ -47,7 +47,7 @@ A glyph describes a transfer between matching properties. A cell address, a mate
 
 ## A run
 
-1. **Look.** The world waits. The exit, Nib, obvious obstacles and initial heading are visible. Hold a material to see its current properties.
+1. **Look.** The world waits. The exit, Nib, obvious obstacles and initial heading are visible. Hold any object to see its properties at any time, including while editing. Browse the list to inspect objects hidden behind others.
 2. **Prepare.** Choose or edit a short sequence. Nib tries the glyphs from left to right. Each checks reach and the state left by the preceding glyphs. Empty slots are legal. In the opening heat puzzles, an empty program on a blocked route opens the edit prompt after the delay chosen in Settings (one second by default). In Frost rooms, Nib can still swim and cool water on contact.
 3. **Release.** Check the first barrier. If it can open, the room begins advancing. Nib tries to escape from the first instant, even while casting. The player may watch at normal or reduced speed.
 4. **Intervene through rules.** Opening a slot pauses the room. Cancel to keep the current attempt or confirm a change to restart it. Retry keeps the glyphs. Applying an edit mid-run is a later proposal.

@@ -87,14 +87,16 @@ class _RoomState extends State<Room>
     setState(() => selected = widget.settings.debug ? selected ?? a : null);
   }
 
+  Future<void>? endingInspection;
+
   void inspect(CellSnapshot cell) {
-    if (editing != null ||
-        ending.isAnimating ||
-        ModalRoute.of(context)?.isCurrent != true) {
-      return;
-    }
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     pause();
-    showCellProperties(context, cell);
+    final sheet = showCellProperties(context, cell, run: a);
+    if (ending.isAnimating) {
+      endingInspection = sheet;
+      ending.stop(canceled: false);
+    }
   }
 
   void select(Object item) {
@@ -259,6 +261,14 @@ class _RoomState extends State<Room>
           )
         : 0.0;
     await ending.forward(from: start);
+    // An inspection can interrupt the flight or the last beat. Resume at
+    // the same frame and present the result only once.
+    while (endingInspection != null) {
+      await endingInspection;
+      endingInspection = null;
+      if (!mounted) return;
+      await ending.forward();
+    }
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     final replay = await showDialog<bool>(
       context: context,
@@ -1182,30 +1192,27 @@ class _RoomState extends State<Room>
   }
 
   Widget chamber(EdgeInsets scenery, {EdgeInsets? boardInsets}) =>
-      IgnorePointer(
-        ignoring: editing != null,
-        child: AnimatedBuilder(
-          animation: ending,
-          builder: (context, _) => Chamber(
-            boardInsets: boardInsets,
-            scenery: scenery,
-            attempt: a,
-            showStarTarget: widget.settings.record(a.level) != null,
-            highlight: highlight,
-            editing: editing != null,
-            showLines: widget.settings.showLines,
-            selected: trackedItem(selected),
-            onSelect: select,
-            onInspect: inspect,
-            frame: finishing ? finalBeat * HeatEngine.beat : frame,
-            ending: ending.view,
-            blend: a.outcome == Outcome.escaped
-                ? flightBlend
-                : interpolating && a.outcome == null
-                ? frame
-                : 1,
-            finishing: finishing,
-          ),
+      AnimatedBuilder(
+        animation: ending,
+        builder: (context, _) => Chamber(
+          boardInsets: boardInsets,
+          scenery: scenery,
+          attempt: a,
+          showStarTarget: widget.settings.record(a.level) != null,
+          highlight: highlight,
+          editing: editing != null,
+          showLines: widget.settings.showLines,
+          selected: trackedItem(selected),
+          onSelect: select,
+          onInspect: inspect,
+          frame: finishing ? finalBeat * HeatEngine.beat : frame,
+          ending: ending.view,
+          blend: a.outcome == Outcome.escaped
+              ? flightBlend
+              : interpolating && a.outcome == null
+              ? frame
+              : 1,
+          finishing: finishing,
         ),
       );
 
@@ -1233,37 +1240,46 @@ class _RoomState extends State<Room>
       children: [
         Column(
           children: [
-            header(split: split),
+            AbsorbPointer(
+              absorbing: ending.isAnimating,
+              child: header(split: split),
+            ),
             Expanded(
-              child: ExcludeSemantics(
-                excluding: editing != null,
-                child: Column(
-                  children: [
-                    if (split)
-                      Expanded(
-                        child: editing == null
-                            ? program(inspecting)
-                            : const SizedBox.shrink(),
-                      )
-                    else
-                      Expanded(child: board((scenery) => chamber(scenery))),
-                    if (inspecting)
-                      Visibility(
-                        visible: editing == null,
-                        maintainSize: true,
-                        maintainState: true,
-                        maintainAnimation: true,
-                        child: inspector(split),
-                      ),
+              child: Column(
+                children: [
+                  if (split)
+                    Expanded(
+                      child: editing == null
+                          ? AbsorbPointer(
+                              absorbing: ending.isAnimating,
+                              child: program(inspecting),
+                            )
+                          : const SizedBox.shrink(),
+                    )
+                  else
+                    Expanded(child: board((scenery) => chamber(scenery))),
+                  if (inspecting)
                     Visibility(
                       visible: editing == null,
                       maintainSize: true,
                       maintainState: true,
                       maintainAnimation: true,
+                      child: AbsorbPointer(
+                        absorbing: ending.isAnimating,
+                        child: inspector(split),
+                      ),
+                    ),
+                  Visibility(
+                    visible: editing == null,
+                    maintainSize: true,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    child: AbsorbPointer(
+                      absorbing: ending.isAnimating,
                       child: footer(context, split: split),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -1273,27 +1289,30 @@ class _RoomState extends State<Room>
             top: split ? ControlBand.headerHeight + 6 : RoomControls.top,
             left: split ? 16 : safe.left + RoomControls.gap,
             right: split ? 16 : safe.right + RoomControls.gap,
-            child: Row(
-              mainAxisAlignment: split && record == null
-                  ? MainAxisAlignment.center
-                  : MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                indicators(),
-                if (record != null)
-                  SizedBox(
-                    width: RoomControls.starWidth(a.level),
-                    height: RoomControls.starHeight,
-                    child: starButton(record),
-                  ),
-              ],
+            child: AbsorbPointer(
+              absorbing: ending.isAnimating,
+              child: Row(
+                mainAxisAlignment: split && record == null
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  indicators(),
+                  if (record != null)
+                    SizedBox(
+                      width: RoomControls.starWidth(a.level),
+                      height: RoomControls.starHeight,
+                      child: starButton(record),
+                    ),
+                ],
+              ),
             ),
           ),
         if (editing != null) ...[
           Positioned.fill(
             top: ControlBand.headerHeight,
             child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+              behavior: HitTestBehavior.translucent,
               excludeFromSemantics: true,
               onTap: () => close(null),
             ),
@@ -1346,74 +1365,68 @@ class _RoomState extends State<Room>
         child: Scaffold(
           backgroundColor: rockBase,
           resizeToAvoidBottomInset: false,
-          body: AbsorbPointer(
-            absorbing: ending.isAnimating,
-            child: SafeArea(
-              top: !split,
-              bottom: !split,
-              left: split && layout.panelFirst,
-              right: split && !layout.panelFirst,
-              child: Row(
-                textDirection: layout.panelFirst
-                    ? TextDirection.rtl
-                    : TextDirection.ltr,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (split) ...[
-                    Expanded(
-                      child: ClipRect(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          excludeFromSemantics: true,
-                          onTap: editing == null ? null : () => close(null),
-                          child: ExcludeSemantics(
-                            excluding: editing != null,
-                            child: chamber(
-                              EdgeInsets.zero,
-                              boardInsets: layout.boardInsets,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const VerticalDivider(
-                      width: 3,
-                      thickness: 2,
-                      color: Etching.ruleColor,
-                    ),
-                  ],
-                  // Keep the same element (and unsaved drawing) across resizes.
-                  SizedBox(
-                    key: const ValueKey('room-panel'),
-                    width: split ? layout.panelWidth : media.size.width,
-                    child: SafeArea(
-                      left: false,
-                      right: false,
-                      child: Builder(
-                        builder: (context) => MediaQuery(
-                          // Only the board extends under the side inset.
-                          data: split
-                              ? MediaQuery.of(context)
-                                    .removePadding(
-                                      removeLeft: true,
-                                      removeRight: true,
-                                    )
-                                    .copyWith(
-                                      size: Size(
-                                        layout.panelWidth,
-                                        layout.size.height,
-                                      ),
-                                    )
-                              : MediaQuery.of(context),
-                          child: Builder(
-                            builder: (context) => panel(context, split),
-                          ),
+          body: SafeArea(
+            top: !split,
+            bottom: !split,
+            left: split && layout.panelFirst,
+            right: split && !layout.panelFirst,
+            child: Row(
+              textDirection: layout.panelFirst
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (split) ...[
+                  Expanded(
+                    child: ClipRect(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: editing == null ? null : () => close(null),
+                        child: chamber(
+                          EdgeInsets.zero,
+                          boardInsets: layout.boardInsets,
                         ),
                       ),
                     ),
                   ),
+                  const VerticalDivider(
+                    width: 3,
+                    thickness: 2,
+                    color: Etching.ruleColor,
+                  ),
                 ],
-              ),
+                // Keep the same element (and unsaved drawing) across resizes.
+                SizedBox(
+                  key: const ValueKey('room-panel'),
+                  width: split ? layout.panelWidth : media.size.width,
+                  child: SafeArea(
+                    left: false,
+                    right: false,
+                    child: Builder(
+                      builder: (context) => MediaQuery(
+                        // Only the board extends under the side inset.
+                        data: split
+                            ? MediaQuery.of(context)
+                                  .removePadding(
+                                    removeLeft: true,
+                                    removeRight: true,
+                                  )
+                                  .copyWith(
+                                    size: Size(
+                                      layout.panelWidth,
+                                      layout.size.height,
+                                    ),
+                                  )
+                            : MediaQuery.of(context),
+                        child: Builder(
+                          builder: (context) => panel(context, split),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

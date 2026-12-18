@@ -56,6 +56,18 @@ void main() {
       debugPrint('Panel ready');
       await tester.pump(const Duration(seconds: 12));
     }
+    await tester.longPress(find.bySemanticsLabel('Middle timber'));
+    await tester.pumpAndSettle();
+    check(find.text('Middle timber'));
+    await tap(find.byTooltip('Browse objects'));
+    await tap(find.text('Nib'));
+    check(find.text('Nib'));
+    if (const bool.fromEnvironment('GLYPH_INSPECTION_PREVIEW')) {
+      debugPrint('Inspection ready');
+      await tester.pump(const Duration(seconds: 12));
+    }
+    await tap(find.byTooltip('Close'));
+    check(find.byType(Editor));
     await tap(find.byTooltip('Confirm spell'));
     check(find.byTooltip('Release Nib'));
     await tester.tap(find.byTooltip('Release Nib'));

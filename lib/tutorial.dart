@@ -740,7 +740,7 @@ extension RunLesson on Attempt {
     return (
       title: rule.meaning(form).title,
       detail: level == Level.kindling
-          ? 'Press play. Hold a cell to inspect it.'
+          ? 'Hold any object to inspect it. Press play.'
           : 'Press play. The glyph repeats while it can.',
     );
   }

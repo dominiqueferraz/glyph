@@ -31,6 +31,26 @@ const _line = Color(0xff514743);
 const _ink = Color(0xff634f40);
 const _tint = Color(0xffefe0cb);
 
+Future<T?> _inspectionSheet<T>(BuildContext context, Widget child) {
+  final sidePanel = RoomLayout(MediaQuery.of(Navigator.of(context).context))
+      .split;
+  return showRoomSheet<T>(
+    context: context,
+    useSafeArea: true,
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: FractionallySizedBox(
+        heightFactor: MediaQuery.viewInsetsOf(context).bottom > 0
+            ? 1
+            : sidePanel
+            ? 1 - 70 / MediaQuery.sizeOf(context).height
+            : .82,
+        child: SafeArea(top: false, child: child),
+      ),
+    ),
+  );
+}
+
 class Inspector extends StatelessWidget {
   const Inspector({
     super.key,
@@ -51,29 +71,9 @@ class Inspector extends StatelessWidget {
 
   Object get item => trackedItem(selection)!;
 
-  Future<T?> _sheet<T>(BuildContext context, Widget child) {
-    pause();
-    return showRoomSheet<T>(
-      context: context,
-      useSafeArea: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: FractionallySizedBox(
-          heightFactor: MediaQuery.viewInsetsOf(context).bottom > 0
-              ? 1
-              : sidePanel
-              ? 1 - 70 / MediaQuery.sizeOf(context).height
-              : .82,
-          child: SafeArea(top: false, child: child),
-        ),
-      ),
-    );
-  }
-
   Future<void> choose(BuildContext context) async {
-    final next = await _sheet<Object>(
+    pause();
+    final next = await _inspectionSheet<Object>(
       context,
       _Picker(run: run, selected: item),
     );
@@ -81,7 +81,8 @@ class Inspector extends StatelessWidget {
   }
 
   void details(BuildContext context) {
-    _sheet<void>(
+    pause();
+    _inspectionSheet<void>(
       context,
       StatefulBuilder(
         builder: (context, refresh) {
@@ -478,7 +479,14 @@ class _Controls extends StatelessWidget {
 }
 
 class _SheetHeader extends StatelessWidget {
-  const _SheetHeader({required this.title, this.run, this.item, this.step});
+  const _SheetHeader({
+    required this.title,
+    this.run,
+    this.item,
+    this.step,
+    this.browse,
+  });
+  final VoidCallback? browse;
   final int? step;
   final String title;
   final Attempt? run;
@@ -518,6 +526,12 @@ class _SheetHeader extends StatelessWidget {
                 ],
               ),
             ),
+            if (browse != null)
+              IconButton(
+                tooltip: 'Browse objects',
+                icon: const Icon(Icons.list_rounded, color: teal),
+                onPressed: browse,
+              ),
             IconButton(
               tooltip: 'Close',
               icon: const Icon(Icons.close_rounded, color: basalt),
@@ -581,9 +595,9 @@ class _Section extends StatelessWidget {
 }
 
 class _Picker extends StatefulWidget {
-  const _Picker({required this.run, required this.selected});
+  const _Picker({required this.run, this.selected});
   final Attempt run;
-  final Object selected;
+  final Object? selected;
 
   @override
   State<_Picker> createState() => _PickerState();
@@ -595,6 +609,7 @@ class _PickerState extends State<_Picker> {
   late final groups = <String, List<Object>>{
     'Room': [run, run.spell, Landmark.exit, Landmark.stone],
     'Materials': [...run.bodies, ...run.slip.keys],
+    if (run.circuit case final circuit?) 'Circuit': [...circuit.fixed.keys],
     'Heat sources': [...run.sources],
     'Wet air': [...run.wetAir.keys],
     'Ash piles': [...run.deposits.values],

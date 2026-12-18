@@ -126,7 +126,7 @@ class _Guide extends StatelessWidget {
       entry(
         const Icon(Icons.touch_app_outlined, color: rust),
         'Find a path to the light',
-        'Nib moves automatically. Hold a square to inspect its properties and plan how to clear the way.',
+        'Nib moves automatically. Hold any object to inspect it, even while editing. Use the list to find hidden objects.',
       ),
       entry(
         const Mark(Spell.ahead),
@@ -136,7 +136,7 @@ class _Guide extends StatelessWidget {
       entry(
         const Icon(Icons.play_arrow_rounded, color: rust),
         'Release Nib',
-        'Tap Play to start. A glyph glows when it works. Pause to inspect a change or edit your plan.',
+        'Tap Play to start. A glyph glows when it works. Hold an object to pause and see what changed.',
       ),
       const Divider(color: Color(0xffdac6ad)),
       section('Controls and timing', [

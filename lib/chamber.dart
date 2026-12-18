@@ -290,7 +290,9 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
       wind!.stop();
       preview = null;
     }
-    if (a != oldWidget.attempt || widget.editing) pending = null;
+    if (a != oldWidget.attempt || widget.editing != oldWidget.editing) {
+      pending = null;
+    }
     if (a != oldWidget.attempt) {
       _glows.clear();
       _lastCast = null;
@@ -326,7 +328,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
       CellSnapshot.capture(item is (int, int) ? preview ?? a : a, item);
 
   void touch(PointerDownEvent event, Object? item) {
-    if (item == null || widget.onInspect == null || widget.editing) return;
+    if (item == null || widget.onInspect == null) return;
     hold.gestureSettings = MediaQuery.gestureSettingsOf(context);
     hold.addPointer(event);
     if (hold.primaryPointer == event.pointer) {
@@ -358,6 +360,9 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
     return a.openAir(col, row) ? (column: col, row: row) : null;
   }
 
+  bool get canSelect =>
+      widget.selected != null && !widget.editing && widget.ending.isCompleted;
+
   Widget object(Offset centre, double size, Object item, Widget child) =>
       Positioned.fromRect(
         rect: Rect.fromCenter(center: centre, width: size, height: size),
@@ -370,9 +375,9 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                   item is ThermalCell
               ? heatRole(item)
               : null,
-          button: widget.selected != null || canPreview(item),
+          button: canSelect || canPreview(item),
           hint: canPreview(item) ? 'Preview gusts' : null,
-          onLongPress: widget.onInspect == null || widget.editing
+          onLongPress: widget.onInspect == null
               ? null
               : () => widget.onInspect!(snapshot(item)),
           child: Listener(
@@ -381,7 +386,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
               behavior: HitTestBehavior.opaque,
               onTap: canPreview(item)
                   ? previewWind
-                  : widget.selected == null
+                  : !canSelect
                   ? null
                   : () => widget.onSelect(item),
               child: ExcludeSemantics(child: child),
@@ -939,7 +944,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
-                onTapUp: widget.selected == null
+                onTapUp: !canSelect
                     ? null
                     : (event) {
                         final item = backgroundAt(
@@ -1182,7 +1187,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                     ),
                   ),
                 ),
-            if (widget.selected != null && !widget.editing) ...[
+            if (widget.onInspect != null || canSelect)
               for (final p in a.particles)
                 if (!p.confined)
                   object(
@@ -1191,6 +1196,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                     p,
                     const SizedBox(),
                   ),
+            if (widget.selected != null && !widget.editing)
               for (final rect in focus(view, centre))
                 Positioned.fromRect(
                   rect: rect,
@@ -1203,7 +1209,6 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                     ),
                   ),
                 ),
-            ],
           ],
         ),
       );

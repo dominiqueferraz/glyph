@@ -88,7 +88,7 @@ Tap the speed button to cycle through **1× → 2× → 4× → ¼× → ½× �
 
 ### Inspecting a run
 
-**Hold any cell** to pause and see its properties. The sheet shows the instant you first touched the cell, even if it moved or changed while you held it. Properties with glyphs show their signs from Assemble. Compare **Heat now** with **Ignites at** or **Melts at**. The **Heat** tab separates what glyphs added and removed this beat from heat exchanged with neighbours since the start. Close the sheet and tap **Resume** to continue from where the run paused. This works with debug mode on or off.
+**Hold any object** to inspect it, even while editing a glyph or watching the ending. Your draft stays open. Use **Browse objects** to find overlapping objects by name. Items chosen from the list show the paused state. Closing the sheet leaves a run paused or resumes the ending. The first reading shows the instant you touched the cell, even if it moved or changed while you held it. Properties with glyphs show their signs from Assemble. Compare **Heat now** with **Ignites at** or **Melts at**. The **Heat** tab separates what glyphs added and removed this beat from heat exchanged with neighbours since the start. Close the sheet and tap **Resume** to continue from where the run paused. This works with debug mode on or off.
 
 In debug mode, tap an object to pause and see its state and live readings. Tap the object name to browse by group or filter by name. Choose **Glyph** to inspect the whole program. The panel follows the selection during playback and shows committed values while the scene animates each transfer.
 

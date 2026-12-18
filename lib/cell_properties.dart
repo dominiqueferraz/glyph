@@ -19,57 +19,80 @@ class CellSnapshot {
   late final Map<String, Readings> details, heat;
 }
 
-void showCellProperties(BuildContext context, CellSnapshot cell) {
-  showRoomSheet<void>(
+Future<void> showCellProperties(
+  BuildContext context,
+  CellSnapshot cell, {
+  Attempt? run,
+}) async {
+  await showRoomSheet<void>(
     context: context,
     useSafeArea: true,
     barrierColor: const Color(0x70201a19),
-    builder: (context) {
-      final large = MediaQuery.textScalerOf(context).scale(14) > 19;
-      final pages = {
-        'Properties': _Properties(cell, large: large),
-        if (cell.details.isNotEmpty) 'Details': _Groups(cell.details),
-        if (cell.heat.isNotEmpty) 'Heat': _Groups(cell.heat),
-      };
-      return SafeArea(
-        top: false,
-        child: DefaultTabController(
-          length: pages.length,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight:
-                  MediaQuery.sizeOf(context).height * (large ? .82 : .46),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _SheetHeader(title: cell.name, step: cell.step),
-                if (pages.length == 1)
-                  Flexible(child: pages.values.single)
-                else ...[
-                  TabBar(
-                    isScrollable: large,
-                    tabAlignment: large
-                        ? TabAlignment.start
-                        : TabAlignment.fill,
-                    labelPadding: EdgeInsets.symmetric(
-                      horizontal: large ? 12 : 4,
-                    ),
-                    indicatorColor: teal,
-                    dividerColor: const Color(0xffdfcdb6),
-                    labelColor: teal,
-                    unselectedLabelColor: _ink,
-                    labelStyle: GameText.label,
-                    tabs: [for (final label in pages.keys) Tab(text: label)],
+    builder: (context) => StatefulBuilder(
+      builder: (context, refresh) {
+        Future<void> browse() async {
+          final next = await _inspectionSheet<Object>(
+            context,
+            _Picker(run: run!),
+          );
+          if (next != null && context.mounted) {
+            refresh(() => cell = CellSnapshot.capture(run, next));
+          }
+        }
+
+        final large = MediaQuery.textScalerOf(context).scale(14) > 19;
+        final pages = {
+          'Properties': _Properties(cell, large: large),
+          if (cell.details.isNotEmpty) 'Details': _Groups(cell.details),
+          if (cell.heat.isNotEmpty) 'Heat': _Groups(cell.heat),
+        };
+        return SafeArea(
+          top: false,
+          child: DefaultTabController(
+            key: ObjectKey(cell),
+            length: pages.length,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight:
+                    MediaQuery.sizeOf(context).height * (large ? .82 : .46),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _SheetHeader(
+                    title: cell.name,
+                    step: cell.step,
+                    browse: run == null ? null : browse,
                   ),
-                  Expanded(child: TabBarView(children: pages.values.toList())),
+                  if (pages.length == 1)
+                    Flexible(child: pages.values.single)
+                  else ...[
+                    TabBar(
+                      isScrollable: large,
+                      tabAlignment: large
+                          ? TabAlignment.start
+                          : TabAlignment.fill,
+                      labelPadding: EdgeInsets.symmetric(
+                        horizontal: large ? 12 : 4,
+                      ),
+                      indicatorColor: teal,
+                      dividerColor: const Color(0xffdfcdb6),
+                      labelColor: teal,
+                      unselectedLabelColor: _ink,
+                      labelStyle: GameText.label,
+                      tabs: [for (final label in pages.keys) Tab(text: label)],
+                    ),
+                    Expanded(
+                      child: TabBarView(children: pages.values.toList()),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
 }
 
