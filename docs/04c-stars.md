@@ -4,7 +4,7 @@
 
 Use the [campaign index](04o-campaign-order.md) to match the design numbers below to the level book.
 
-**Rooms 01–200 have 432 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–250 have 488 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -183,6 +183,13 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 199 Storm Ladder | At most seven glyphs | Escape empty-handed | Launch the first jet by Transfer and leave carrying water |
 | 200 The Last Gale | At most seven glyphs | Take the left descent | Exit on the right with a full tank and an empty scoop |
 
+**[Lodestone](04x-lodestone.md) · 201–250 · 56 stars.** Escape and fewest glyphs in 201–248. Both finales have eight slots and independent goals.
+
+| Room | Ingenuity | Discovery | Mastery |
+|---|---|---|---|
+| 249 The Bell Rope | At most seven glyphs | Escape empty-handed | Launch with Transfer, trigger induction and leave with water |
+| 250 The Last Anchor | At most seven glyphs | Take the left exit | Trigger magnetic braking and escape on the right empty-handed |
+
 ## How to judge a run
 
 - **When.** Read the board on the first step that reports escape, before the exit animation advances the room. Commit the earned stars and any partial exit sets together. A stalled, looping or extinguished attempt contributes nothing.
@@ -197,7 +204,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 ## Verification and solutions
 
-The [route checks](../test/star_routes_test.dart) cover all 200 rooms, including comparisons that miss individual goals. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks and the room’s slot limit. The 40-second bound applies only to the tests.
+The [route checks](../test/star_routes_test.dart) cover all 250 rooms, including comparisons that miss individual goals. Run `bin/flutter test test/star_routes_test.dart` from the repository root. The checks use ordinary assembled marks and the room’s slot limit. The 40-second bound applies only to the tests.
 
 The examples verify attainable goals. A shorter solution can exist. Exit sets accumulate across successful runs. For the [original six variation goals](04e-fourth-star-study.md) and the later additions in 33, 46 and 60, the checks replay the variation first and verify that the star stays lit on another escape.
 

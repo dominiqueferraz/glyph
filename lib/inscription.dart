@@ -323,7 +323,7 @@ class Inscription {
     final ink = InkLines.unmodifiable(lines);
     // Preserve original ink order for undo and rendering. Only Transfer
     // assigns roles by position, independent of which stroke came first.
-    if (form == PipForm.gale ||
+    if (form.usesStores ||
         !ink.any((line) => line.symbol == GlyphStroke.transfer)) {
       final parts = parseGlyph(ink.map((line) => line.symbol), form: form);
       if (parts?.target == Property.wetFlammable && ink.joinSegment == null) {

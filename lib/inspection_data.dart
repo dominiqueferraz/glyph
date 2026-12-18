@@ -3,6 +3,11 @@ import 'shaft.dart';
 enum Landmark { stone, exit }
 
 String nameOf(Attempt run, Object item) => switch (item) {
+  Attempt() when run.level.lodestone => 'Lodestone Nib',
+  (int x, int y) when run.magnet?.hasPart((x, y)) == true =>
+    '${run.magnet!.label((x, y))} ($x, $y)',
+  Body b when run.magnet?.responds(b) == true =>
+    '${run.magnet!.striped(b) ? "Magnet" : "Iron"} (${b.column}, ${b.row})',
   Attempt() when run.level.gale => 'Gale Nib',
   (int x, int y) when run.gale?.tanks[item] != null =>
     '${run.gale!.tanks[item]!.vent ? "Vent" : "Air tank"} ($x, $y)',
@@ -157,6 +162,31 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       if (run.hasProperty(subject, property)) property.label,
   }.toList();
 
+  if (run.magnet case final field?) {
+    if (item is Attempt) {
+      return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
+        'Pulse': '${airReading(run.remaining)}%',
+        'Cargo': run.carriedMass.toStringAsFixed(2),
+        'Cell': _cell(run.x, run.y),
+      });
+    }
+    if (item case (int x, int y) when field.hasPart((x, y))) {
+      return Inspection(field.label((x, y)), {
+        'Cell': _cell(x, y),
+        if (field.pickups.containsKey(item))
+          'Signal': field.fired.contains(item) ? 'Sent' : 'Ready'
+        else
+          'Pulse': '${airReading((field.fill((x, y)) * quanta).round())}%',
+      });
+    }
+    if (item is Body && field.responds(item)) {
+      return Inspection(field.striped(item) ? 'Permanent magnet' : 'Iron', {
+        'Mass': item.movingMass.toStringAsFixed(2),
+        'Water': _volume(item.boundWater),
+        'Cell': _cell(item.column, item.row),
+      });
+    }
+  }
   if (run.gale case final wind?) {
     if (item is Attempt) {
       return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
@@ -713,7 +743,9 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         {
           'Slots': '${run.marks.length}',
           'Casts': '${run.casts.length + run.interactions.length}',
-          if (run.gale != null)
+          if (run.magnet != null)
+            'Pulse': '${airReading(run.remaining)}%'
+          else if (run.gale != null)
             'Air': '${airReading(run.remaining)}%'
           else if (run.circuit != null) ...{
             'Charge taken':
@@ -751,7 +783,7 @@ Readings _slot(Attempt run, int index, Inscription mark) {
     'Instruction': mark.label,
     if (rule != null &&
         (rule.action is PhysicalAction ||
-            run.level.gale ||
+            run.level.form.usesStores ||
             rule.target == Property.chargeable ||
             rule.target == Property.charged)) ...{
       'This tick': run.waitingRule == rule

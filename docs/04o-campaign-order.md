@@ -6,7 +6,7 @@ Complexity (C) measures the cheapest demonstrated escape. Variety (V) records ev
 
 Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-The replay set covers 410 successful strips in 391 families, with alternatives in 147 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126 and 148. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
+The replay set covers 505 successful strips in 486 families, with alternatives in 183 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126, 148, 209, 217 and 227. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
 
 - **01–10.** Learn the basic actions. Combine heat targets in The Other Diamond at 05. Use two actions in The Siphon at 09.
 - **11–20.** Scoop sand after clearing the way in The Kickoff. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
@@ -255,3 +255,78 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 198 | The Last Ledge | 198 | 13 | 2 |
 | 199 | Storm Ladder | 199 | 13 | 3 |
 | 200 | The Last Gale | 200 | 12 | 4 |
+
+## Lodestone · The Compass Mines
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 201 | Through Stone | 201 | 2 | 2 |
+| 202 | Two Teeth | 202 | 2 | 3 |
+| 203 | Featherweight | 203 | 2 | 2 |
+| 204 | Overhead | 204 | 2 | 1 |
+| 205 | Iron Ballast | 205 | 2 | 2 |
+| 206 | Across the Seam | 206 | 2 | 2 |
+| 207 | The Wedge | 207 | 5 | 1 |
+| 208 | Red Ends | 208 | 4 | 0 |
+| 209 | Runout | 209 | 4 | 4 |
+| 210 | Twin Galleries | 210 | 2 | 3 |
+
+## Lodestone · The Ironwood
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 211 | Heartwood | 211 | 2 | 0 |
+| 212 | Rain Seed | 212 | 4 | 2 |
+| 213 | Full Shell | 213 | 2 | 0 |
+| 214 | Waxwing | 214 | 4 | 4 |
+| 215 | Borrowed Lift | 215 | 2 | 1 |
+| 216 | Two Mouths | 216 | 6 | 2 |
+| 217 | Root Loop | 217 | 4 | 4 |
+| 218 | Split Bark | 218 | 7 | 2 |
+| 219 | The Graft | 219 | 4 | 1 |
+| 220 | Crown Fork | 220 | 2 | 3 |
+
+## Lodestone · Fault Lines
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 221 | Falling Star | 221 | 2 | 2 |
+| 222 | Broken Ring | 222 | 4 | 3 |
+| 223 | Backstroke | 223 | 4 | 0 |
+| 224 | Far Bank | 224 | 7 | 2 |
+| 225 | Soft Landing | 225 | 5 | 0 |
+| 226 | Breakaway | 226 | 7 | 2 |
+| 227 | Old Footing | 227 | 8 | 4 |
+| 228 | Narrow Window | 228 | 5 | 2 |
+| 229 | Split Pulse | 229 | 7 | 2 |
+| 230 | The Fault | 230 | 4 | 3 |
+
+## Lodestone · Back through the Mines
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 231 | Copper Twin | 231 | 6 | 3 |
+| 232 | Long Slide | 232 | 6 | 0 |
+| 233 | Blind Shaft | 233 | 6 | 1 |
+| 234 | Heavy Rain | 234 | 9 | 0 |
+| 235 | The Empty Husk | 235 | 8 | 2 |
+| 236 | Switch Yard | 236 | 6 | 2 |
+| 237 | Second Pass | 237 | 4 | 2 |
+| 238 | False Floor | 238 | 6 | 2 |
+| 239 | The Long Way Up | 239 | 9 | 1 |
+| 240 | Two Ways Home | 240 | 4 | 4 |
+
+## Lodestone · The Returning Sea
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 241 | Across the Pool | 241 | 4 | 3 |
+| 242 | Clear Water | 242 | 4 | 0 |
+| 243 | Warm Span | 243 | 6 | 2 |
+| 244 | Flood Line | 244 | 8 | 1 |
+| 245 | Salt Tongue | 245 | 7 | 2 |
+| 246 | The Last Pin | 246 | 9 | 0 |
+| 247 | Ice Seat | 247 | 9 | 2 |
+| 248 | The Underpass | 248 | 12 | 1 |
+| 249 | The Bell Rope | 249 | 13 | 3 |
+| 250 | The Last Anchor | 250 | 11 | 3 |

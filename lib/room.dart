@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'cavern.dart';
 import 'gale_art.dart';
+import 'lodestone_art.dart';
 import 'chamber.dart';
 import 'completion_mark.dart';
 import 'shaft.dart';
@@ -576,8 +577,11 @@ class _RoomState extends State<Room>
 
   Widget indicators() {
     final speed = a.speed;
-    final reserve = a.level.gale ? airReading(a.remaining) : amount(a.reserve);
+    final reserve = a.level.form.usesStores
+        ? airReading(a.remaining)
+        : amount(a.reserve);
     final (symbol, tint) = switch (a.form) {
+      PipForm.lodestone => (Icons.bolt_rounded, const Color(0xffd6b1ff)),
       PipForm.gale => (Icons.air_rounded, const Color(0xff85f5dc)),
       PipForm.flame => (Icons.local_fire_department_rounded, amber),
       PipForm.frost => (Icons.ac_unit_rounded, frostBlue),
@@ -592,6 +596,7 @@ class _RoomState extends State<Room>
       PipForm.frost =>
         'Give cold to freeze · Take cold to thaw · Max ${a.capacity}\n'
             'Loose ice rises in water and falls in air · Lingering freezes Nib',
+      PipForm.lodestone => 'Give powers a winding · Take recovers the pulse.\nTransfer moves it between windings.',
       PipForm.gale => 'Give fills a tank · Take draws air · Transfer bypasses Nib.\nMax 100 · A full vent blows upward for 3 seconds.',
       PipForm.spark when a.level.gusts.isNotEmpty =>
         'Tap a reed before release to preview the wind.\nTake before launch · Give to refill · Max ${a.capacity}',
@@ -1568,7 +1573,9 @@ class _ResultDialog extends StatelessWidget {
                             foregroundPainter: _Sparks(won),
                             child: SizedBox.square(
                               dimension: won ? 52 : 66,
-                              child: form == PipForm.gale
+                              child: form == PipForm.lodestone
+                                  ? const LodestonePip()
+                                  : form == PipForm.gale
                                   ? const GalePip()
                                   : form == PipForm.spark
                                   ? const SparkPip(size: 52)

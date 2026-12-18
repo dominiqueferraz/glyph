@@ -12,6 +12,7 @@ import 'package:glyph/cavern.dart'
         pipArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/gale_art.dart';
+import 'package:glyph/lodestone_art.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/room.dart';
@@ -2361,6 +2362,17 @@ void main() {
         guided ||
                 level.gale ||
                 const {
+                  Level.throughStone,
+                  Level.twoTeeth,
+                  Level.ironBallast,
+                  Level.acrossTheSeam,
+                  Level.redEnds,
+                  Level.wedge,
+                  Level.graft,
+                  Level.backstroke,
+                  Level.softLanding,
+                  Level.bellRope,
+                  Level.lastAnchor,
                   Level.corkLift,
                   Level.interval,
                   Level.drawbridge,
@@ -2485,7 +2497,9 @@ void main() {
         'Level ${level.number}, ${level.title}',
       );
       for (final label in [
-        level.gale
+        level.lodestone
+            ? 'Pulse ·'
+            : level.gale
             ? 'Air ·'
             : level.spark
             ? 'Charge ·'
@@ -2508,7 +2522,9 @@ void main() {
       }
       final pip = find.descendant(
         of: chamber,
-        matching: level.gale
+        matching: level.lodestone
+            ? find.byType(LodestonePip)
+            : level.gale
             ? find.byType(GalePip)
             : level.spark
             ? find.byType(SparkPip)
@@ -2519,14 +2535,15 @@ void main() {
       for (final taps in [
         <String>[],
         ['Assemble', 'Action', 'Give'],
-        if (level.spark || level.gale) ['Assemble', 'Action', 'Take', 'Nearby'],
-        if (level.gale) ['Assemble', 'Action', 'Transfer', 'Nearby'],
+        if (level.spark || level.form.usesStores)
+          ['Assemble', 'Action', 'Take', 'Nearby'],
+        if (level.form.usesStores) ['Assemble', 'Action', 'Transfer', 'Nearby'],
         ['Assemble', 'Reach'],
         [
           'Assemble',
           'Action',
           'Give',
-          if (!level.spark && !level.gale) ...[
+          if (!level.spark && !level.form.usesStores) ...[
             'Target',
             level == Level.siphon ? 'Liquid' : 'Flammable',
           ],

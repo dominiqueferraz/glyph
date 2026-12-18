@@ -913,8 +913,8 @@ class _EditorState extends State<Editor> {
               ? const Icon(Icons.bolt_outlined, color: basalt)
               : actionIcon(draft.action!),
         ),
-        if (transfer && widget.form != PipForm.gale) material(true),
-        if (widget.form != PipForm.gale &&
+        if (transfer && !widget.form.usesStores) material(true),
+        if (!widget.form.usesStores &&
                 widget.form != PipForm.spark &&
                 draft.action is! PhysicalAction ||
             draft.action == PhysicalAction.push ||
@@ -1023,11 +1023,17 @@ class _EditorState extends State<Editor> {
             actionIcon(action),
             hint: switch (action) {
               PhysicalAction a => a.explanationFor(widget.form),
-              HeatAction.give when widget.form == PipForm.gale =>
+              HeatAction.give when widget.form == PipForm.lodestone =>
+                'Power a winding',
+              HeatAction.take when widget.form == PipForm.lodestone =>
+                'Recover the remaining pulse',
+              HeatAction.transfer when widget.form == PipForm.lodestone =>
+                'Move a pulse between windings',
+              HeatAction.give when widget.form.usesStores =>
                 'Fill a tank with compressed air',
-              HeatAction.take when widget.form == PipForm.gale =>
+              HeatAction.take when widget.form.usesStores =>
                 'Draw air from a tank into Nib',
-              HeatAction.transfer when widget.form == PipForm.gale =>
+              HeatAction.transfer when widget.form.usesStores =>
                 'Move air between tanks along the arrow',
               HeatAction.give when widget.form == PipForm.spark =>
                 'Charge an empty capacitor',
@@ -1047,13 +1053,12 @@ class _EditorState extends State<Editor> {
             tap: () => change((
               action: action == draft.action ? null : action,
               source:
-                  widget.form == PipForm.gale &&
+                  widget.form.usesStores &&
                       action == HeatAction.transfer &&
                       draft.action != action
                   ? Property.pressurized
                   : null,
-              target:
-                  widget.form == PipForm.gale || widget.form == PipForm.spark
+              target: widget.form.usesStores || widget.form == PipForm.spark
                   ? draft.action != action
                         ? widget.form.implicitTarget(action)
                         : null
@@ -1191,7 +1196,7 @@ class _EditorState extends State<Editor> {
   }
 
   String? get pairFeedback {
-    if (widget.form == PipForm.gale || widget.form == PipForm.spark) {
+    if (widget.form.usesStores || widget.form == PipForm.spark) {
       return null;
     }
     final materials = lines.materialSigns.toList();

@@ -55,7 +55,7 @@ void main() {
           }
         }
         for (final reach in Spell.reaches) {
-          if (form == PipForm.gale) {
+          if (form.usesStores) {
             for (final action in form.actions) {
               check(
                 (

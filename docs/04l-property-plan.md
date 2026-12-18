@@ -4,7 +4,7 @@
 
 [Five forms](04g-campaign.md) · [Property register](03d-register.md) · [Progression audit](04m-progression.md) · [Room design studies](03c-library.md)
 
-Planning pass for 250 rooms. Rooms 01–200 have tested routes. The final 50 are room briefs, subject to playtests and approval of each new mechanic. Keep the established places and form boundaries. Do not give every property a glyph. One visible example can introduce several familiar properties while the player learns one new decision.
+Planning pass for 250 rooms. Rooms 01–250 have tested routes. Keep the established places and form boundaries. Do not give every property a glyph. One visible example can introduce several familiar properties while the player learns one new decision.
 
 | Form | Player’s question | Reuse one iron gate, a pool and a ledge |
 |---|---|---|
@@ -12,7 +12,7 @@ Planning pass for 250 rooms. Rooms 01–200 have tested routes. The final 50 are
 | Frost 51–100 | Where can I take cold back? | Freeze a landing. Take cold from the cord to release the gate. |
 | Spark 101–150 | When should I give or take charge? | Let the gate bridge a gap. Withdraw a stored pulse before the wrong branch connects. |
 | Gale 151–200 | What else travels in this current? | Divert wind with the gate. Return carrying enough mass to pass under the jet. |
-| Lodestone 201–250 | What else responds to the same field? | Lift the gate through a partition. Brace it and draw Nib to the ledge. |
+| Lodestone 201–250 | What else responds to the same field? | Trigger a relay with a falling magnet. |
 
 Spark can Give or Take charge. See [106](04j-spark-trials.md) for a withdrawal that changes the second route. A travelling or spent pulse cannot be recovered. Track every charge. Keep the same thermal words across Flame and Frost. Gale stores compressed air in tanks and Nib. A full vent blows for three seconds. Light can remain an environmental system. Reconsider a sixth form only if players need direct control of light across several distinct puzzles.
 
@@ -82,45 +82,9 @@ The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives i
 
 Bladders, mesh, humidity, rotors, cords, vapour, quartz switches, crosswinds, dense grains, baffles, spring and clay pads, slick stone, resin, poppers, mirrors and light-sensitive contacts remain proposals outside the playable Gale rooms.
 
-### Lodestone · 201–210 · The Compass Mines
+### Lodestone · 201–250
 
-- **201** Pull iron through a field across a partition while copper stays. **202** Brace one of two iron pieces against a stop.
-- **203** Move light iron beside heavy granite. **204** Draw Nib toward fixed iron.
-- **205** Use a marked permanent magnet for repulsion. **206** Compare it with unmagnetised iron under reversed polarity.
-- **207 · Return** Leave the loose weight wedged. Use it as an anchor on the way back. **208** Free it after clearing the gap.
-- **209** Move iron without disturbing a copper bridge. **210** Balance simultaneous motion on both sides of a divider to choose an exit.
-
-### Lodestone · 211–220 · The Ironwood
-
-- **211** Draw an iron seed through a hollow trunk. **212** Wet its porous husk to slow it.
-- **213** Fill a hollow shell to change which seed arrives first. **214** Let a waxed husk pass a dripping branch.
-- **215** Carry a nonmagnetic chip on sticky sap. **216** Give humidity time to weight a hanging husk.
-- **217 · Return** Let the first seed drain while Nib circles. It now overtakes the wet one. **218** Draw the second seed into a catch before the first arrives.
-- **219** Separate the pair with a wick and a stop. **220** Leave one seed lodged to open the high route or reclaim both for the low route.
-
-### Lodestone · 221–230 · Fault Lines
-
-- **221** Compress felt beneath an iron load. **222** Release a spring under a second load.
-- **223** Leave a permanent dent in clay. **224** Move a ceramic support slowly to preserve it.
-- **225** Break the cracked support by impact. **226** Shift tension between two cords before a travelling flame arrives.
-- **227 · Return** Pull the load before collapse and revisit the lowered passage after it settles. **228** Strike quartz with the returning weight to open a shutter.
-- **229** Dilute silt to release one sliding foot. **230** Compare rescuing the upper route before failure with clearing the lower one after it.
-
-### Lodestone · 231–240 · The Moon Foundry
-
-- **231** Compare the same iron throw under familiar and reduced gravity in two bays. **232** Brake over polished stone with an opposing field on a marked magnet.
-- **233** Turn a striped magnetic rotor without translating it. **234** Aim a mounted mirror with the rotor.
-- **235** Slide an ice lens to move the focus. **236** Warm a fusible joint and let the seam set.
-- **237 · Return** Leave a lamp on. Its lit tile now conducts when Nib passes again. **238** Shade the tile by moving an iron screen.
-- **239** Brake a long throw before it breaks a pane. **240** Choose a reflected path or a low-gravity crossing to restart the works.
-
-### Lodestone · 241–250 · The Returning Sea
-
-- **241** Recognise the gate and pool. Lower iron across two copper pads. **242** Move the bridge only after the pulse clears the gap.
-- **243** Use filament heat to extend a rod. **244** Catch a floating iron hull before it fills.
-- **245** Follow a brine front to decide which rail will conduct. **246** Hold the gate while a salt joint washes away.
-- **247** Redirect a beam with the remaining ice lens. **248** Warm a dark plate enough to free the counterweight.
-- **249 · Return** Take the upper path while the bridge carries current. Return beneath it after its support thaws. **250** Make the falling bridge Nib’s final anchor. Preserve an alternative approach that delays the thaw until the far bank.
+The [standalone rooms](04x-lodestone.md) start with a wide winding. Later, crossing a pickup brakes the magnet and triggers remote relays. The Moon Foundry studies move to Hollow Cube planning.
 
 ## Gates before building
 

@@ -1,3 +1,5 @@
+import 'lodestone_routes.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/room.dart';
@@ -90,7 +92,8 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.theExchange) deep.marks('Wz 3 3 Qz Qc 3'),
       if (entry.key == Level.twoTides) deep.marks('3 Pr Pr Pl 2 Qx'),
     ],
-  for (final e in galeRoutes.entries) e.key: e.value.map(airStrip).toList(),
+  for (final e in {...galeRoutes, ...lodestoneRoutes}.entries)
+    e.key: e.value.map(airStrip).toList(),
 };
 
 void main() {

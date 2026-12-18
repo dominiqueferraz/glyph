@@ -1,4 +1,4 @@
-# 04N · Comparing all 200 rooms
+# 04N · Comparing all 250 rooms
 
 Room numbers here refer to the original designs. Look up the [playable order by form and complexity](04o-campaign-order.md).
 
@@ -8,7 +8,7 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br PHx Cr Pl` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
 
-The campaign replay verified **410 successful strips and 391 distinct solutions**. There are 147 rooms with demonstrated alternatives, eleven with a circuit and 249 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
+The campaign replay verified **505 successful strips and 486 distinct solutions**. There are 183 rooms with demonstrated alternatives, fourteen with a circuit and 313 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
 
 | Room | Change and check |
 |---|---|
@@ -266,3 +266,53 @@ C and V show before → after where changed. The other columns describe current 
 | 198 The Last Ledge | 13 | 2 | 2 | 2 | 1 | – | yes |
 | 199 Storm Ladder | 13 | 3 | 3 | 3 | 1 | – | yes |
 | 200 The Last Gale | 12 | 4 | 3 | 3 | 2 | – | yes |
+| 201 Through Stone | 2 | 2 | 2 | 2 | 2 | – | – |
+| 202 Two Teeth | 2 | 3 | 3 | 3 | 1 | – | yes |
+| 203 Featherweight | 2 | 2 | 2 | 2 | 2 | – | – |
+| 204 Overhead | 2 | 1 | 2 | 2 | 1 | – | – |
+| 205 Iron Ballast | 2 | 2 | 2 | 2 | 2 | – | – |
+| 206 Across the Seam | 2 | 2 | 2 | 2 | 2 | – | – |
+| 207 The Wedge | 5 | 1 | 1 | 1 | 1 | – | yes |
+| 208 Red Ends | 4 | 0 | 1 | 1 | 1 | – | – |
+| 209 Runout | 4 | 4 | 2 | 2 | 1 | yes | yes |
+| 210 Twin Galleries | 2 | 3 | 3 | 3 | 2 | – | – |
+| 211 Heartwood | 2 | 0 | 1 | 1 | 1 | – | – |
+| 212 Rain Seed | 4 | 2 | 2 | 2 | 2 | – | – |
+| 213 Full Shell | 2 | 0 | 1 | 1 | 1 | – | – |
+| 214 Waxwing | 4 | 4 | 3 | 3 | 2 | – | yes |
+| 215 Borrowed Lift | 2 | 1 | 2 | 2 | 1 | – | – |
+| 216 Two Mouths | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 217 Root Loop | 4 | 4 | 2 | 2 | 1 | yes | yes |
+| 218 Split Bark | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 219 The Graft | 4 | 1 | 2 | 2 | 1 | – | – |
+| 220 Crown Fork | 2 | 3 | 3 | 3 | 2 | – | – |
+| 221 Falling Star | 2 | 2 | 2 | 2 | 2 | – | – |
+| 222 Broken Ring | 4 | 3 | 2 | 2 | 2 | – | yes |
+| 223 Backstroke | 4 | 0 | 1 | 1 | 1 | – | – |
+| 224 Far Bank | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 225 Soft Landing | 5 | 0 | 1 | 1 | 1 | – | – |
+| 226 Breakaway | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 227 Old Footing | 8 | 4 | 2 | 2 | 1 | yes | yes |
+| 228 Narrow Window | 5 | 2 | 2 | 2 | 1 | – | yes |
+| 229 Split Pulse | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 230 The Fault | 4 | 3 | 3 | 3 | 2 | – | – |
+| 231 Copper Twin | 6 | 3 | 3 | 3 | 1 | – | yes |
+| 232 Long Slide | 6 | 0 | 1 | 1 | 1 | – | – |
+| 233 Blind Shaft | 6 | 1 | 1 | 1 | 1 | – | yes |
+| 234 Heavy Rain | 9 | 0 | 1 | 1 | 1 | – | – |
+| 235 The Empty Husk | 8 | 2 | 2 | 2 | 1 | – | yes |
+| 236 Switch Yard | 6 | 2 | 2 | 2 | 2 | – | – |
+| 237 Second Pass | 4 | 2 | 2 | 2 | 1 | – | yes |
+| 238 False Floor | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 239 The Long Way Up | 9 | 1 | 1 | 1 | 1 | – | yes |
+| 240 Two Ways Home | 4 | 4 | 3 | 3 | 2 | – | yes |
+| 241 Across the Pool | 4 | 3 | 3 | 3 | 1 | – | yes |
+| 242 Clear Water | 4 | 0 | 1 | 1 | 1 | – | – |
+| 243 Warm Span | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 244 Flood Line | 8 | 1 | 1 | 1 | 1 | – | yes |
+| 245 Salt Tongue | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 246 The Last Pin | 9 | 0 | 1 | 1 | 1 | – | – |
+| 247 Ice Seat | 9 | 2 | 2 | 2 | 1 | – | yes |
+| 248 The Underpass | 12 | 1 | 1 | 1 | 1 | – | yes |
+| 249 The Bell Rope | 13 | 3 | 3 | 3 | 1 | – | yes |
+| 250 The Last Anchor | 11 | 3 | 2 | 2 | 2 | – | yes |

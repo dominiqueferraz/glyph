@@ -22,10 +22,13 @@ extension StarBook on Level {
     Level.lastSpark ||
     Level.theExchange ||
     Level.stormLadder ||
+    Level.bellRope ||
+    Level.lastAnchor ||
     Level.theLastGale => 4,
     Level.kindling ||
     Level.thinGlass ||
     Level(spark: true) ||
+    Level(lodestone: true) ||
     Level(gale: true) => 1,
     Level.wetFuse ||
     Level.shuttle ||
@@ -119,7 +122,7 @@ class StarRecord {
       exits: read('exits'),
       shortExits: read('shortExits'),
       fewest: best('fewest', level.slotCount),
-      mostHeat: level.spark || level.gale
+      mostHeat: level.spark || level.form.usesStores
           ? null
           : best('mostHeat', level.capacity),
     );
@@ -409,7 +412,7 @@ extension StarScoring on Attempt {
       fewest: glyphCount < (old.fewest ?? level.slotCount + 1)
           ? glyphCount
           : old.fewest,
-      mostHeat: level.spark || level.gale
+      mostHeat: level.spark || level.form.usesStores
           ? null
           : score > (old.mostHeat ?? -1)
           ? score
@@ -530,6 +533,76 @@ extension StarScoring on Attempt {
           Level.threeBends ||
           Level.theLastLedge ||
           Level.quietBeat:
+        break;
+      case Level.bellRope:
+        compact(7);
+        bonus('Escape empty-handed', cargo == null);
+        bonus(
+          'Transfer, induce and leave with water',
+          magnet!.launched &&
+              magnet!.induced &&
+              cargo?.loads.singleOrNull?.property == Property.liquid,
+        );
+      case Level.lastAnchor:
+        compact(7);
+        bonus(
+          'Take the left exit',
+          (escapedThrough?.x ?? double.infinity) < level.grid.first.length / 2,
+        );
+        bonus(
+          'Brake on the right and leave empty-handed',
+          (escapedThrough?.x ?? -1) > level.grid.first.length / 2 &&
+              magnet!.induced &&
+              cargo == null,
+        );
+      case Level.throughStone ||
+          Level.twoTeeth ||
+          Level.featherweight ||
+          Level.overhead ||
+          Level.ironBallast ||
+          Level.acrossTheSeam ||
+          Level.wedge ||
+          Level.redEnds ||
+          Level.runout ||
+          Level.twinGalleries ||
+          Level.heartwood ||
+          Level.rainSeed ||
+          Level.fullShell ||
+          Level.waxwing ||
+          Level.borrowedLift ||
+          Level.twoMouths ||
+          Level.rootLoop ||
+          Level.splitBark ||
+          Level.graft ||
+          Level.crownFork ||
+          Level.fallingStar ||
+          Level.brokenRing ||
+          Level.backstroke ||
+          Level.farBank ||
+          Level.softLanding ||
+          Level.breakaway ||
+          Level.oldFooting ||
+          Level.narrowWindow ||
+          Level.splitPulse ||
+          Level.fault ||
+          Level.copperTwin ||
+          Level.longSlide ||
+          Level.blindShaft ||
+          Level.heavyRain ||
+          Level.emptyHusk ||
+          Level.switchYard ||
+          Level.secondPass ||
+          Level.falseFloor ||
+          Level.longWayUp ||
+          Level.twoWaysHome ||
+          Level.acrossThePool ||
+          Level.clearWater ||
+          Level.warmSpan ||
+          Level.floodLine ||
+          Level.saltTongue ||
+          Level.lastPin ||
+          Level.iceSeat ||
+          Level.underpass:
         break;
       case Level.stormLadder:
         compact(7);

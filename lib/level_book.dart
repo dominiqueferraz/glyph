@@ -49,6 +49,15 @@ class LevelBook extends StatelessWidget {
     if (level.index < Level.corkLift.index) return 'The Thaw';
     if (level.index < Level.plug.index) return 'The Deepworks';
     if (level.index < Level.firstDraw.index) return 'The Wickworks';
+    if (level.lodestone) {
+      return const [
+        'The Compass Mines',
+        'The Ironwood',
+        'Fault Lines',
+        'Back through the Mines',
+        'The Returning Sea',
+      ][(level.number - 201) ~/ 10];
+    }
     if (level.index >= Level.rainScreen.index) return 'The Storm Canopy';
     if (level.index >= Level.corkSpire.index) return 'The High Vents';
     if (level.index >= Level.sandLift.index) return 'The Black Dunes';

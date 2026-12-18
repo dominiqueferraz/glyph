@@ -300,6 +300,17 @@ class _Guide extends StatelessWidget {
           'A reserve capacitor starts empty. Aim Give or Take at one store at a time. If both can launch, the upper store goes first, then the left on a tie.',
         ),
       ]),
+      section('Lodestone', [
+        note(
+          'Give powers a winding. Take recovers a pulse from a battery or winding. Transfer moves it along the arrow. Use just a reach.',
+        ),
+        note(
+          'White arrows repel striped magnets. Twin arrows cover three columns through stone. A plus sign powers the copper ceiling, which attracts iron and Nib. Pick up water to lighten a magnet.',
+        ),
+        note(
+          'A magnet crossing a pickup slows and fires it once. Violet responds on the rise, blue on the fall. Matching arrows switch on. A violet battery stores a pulse for later.',
+        ),
+      ]),
       section('Gale', [
         note(
           'Use one action and a reach. Give fills a tank. Take stores its air in Nib. Transfer follows the arrow from one tank to another without using Nib’s reserve. An aimed Transfer can reach three cells ahead. Nearby chooses the closest match.',

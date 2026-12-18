@@ -4,6 +4,8 @@
 
 Working design for five forms. All room numbers below are design references to teaching opportunities, including possible revisions to playable rooms. Only [current rules](02-glyphs.md) describe the editor. No new glyph, physics or room change is approved by inclusion here.
 
+See [Lodestone](04x-lodestone.md) for the playable polarity, pickup and braking rules.
+
 ## Reading a room
 
 **A surprise is fair when the player can reconstruct its cause.** A property follows the material and its current state across all rooms. Check the [live material table](03-world.md) before planning a decoy. Try the same sign on the decoy, then change one variable and check that the result follows the same rule. Use [the campaign audit](04p-glyph-audit.md) to find examples.
@@ -28,48 +30,48 @@ Read each entry as a test a player could make. The suggested windows place the f
 
 | Property or scale | Test and visible contrast | First focus → reuse |
 |---|---|---|
-| Heavy / Light | Compare free loads against the carrying limit. Show anchors separately. A bulky light piece may still exceed the volume limit. | 15–22 → 151, 201 |
-| Loose / fixed | A shove moves an unattached piece. A riveted one sends Nib the other way. | 15–22 → 104, 201 |
-| Hollow | A cutaway shows room inside a shell. Filling adds mass without enlarging it. | 125 → 213 |
-| Elastic | A squeezed spring pad regains its shape. Track rebound separately. | 181 → 222 |
-| Plastic | A clay pad retains the dent after unloading. Use “keeps its shape after pressing” in a demonstration. | 182 → 223 |
-| Brittle | A sharp hit cracks a ceramic tile before it bends. A slow push can move it intact. | 123 → 225 |
+| Heavy / Light | Compare free loads against the carrying limit. Show anchors separately. A bulky light piece may still exceed the volume limit. | 15–22 → 151, 205 |
+| Loose / fixed | A shove moves an unattached piece. A riveted one sends Nib the other way. | 15–22 → 104, 202 |
+| Hollow | A cutaway shows room inside a shell. Filling adds mass without enlarging it. | 125 |
+| Elastic | A squeezed spring pad regains its shape. Track rebound separately. | 181 |
+| Plastic | A clay pad retains the dent after unloading. Use “keeps its shape after pressing” in a demonstration. | 182 |
+| Brittle | A sharp hit cracks a ceramic tile before it bends. A slow push can move it intact. | 123 |
 | Flexible | A reed bends under a gust. A thick rod holds its line. | 111 → 192 |
-| Compressible | An air bladder loses volume under load. A liquid-filled bladder chiefly changes shape. | 163 → 221 |
-| Adhesive | Resin carries a chip away when lifted. Rough stone leaves it behind. | 185 → 215 |
-| Slippery / Rough | Compare sideways travel after the same glancing impact on polished stone and tufa. | 183 → 232 |
-| Taut | Only the straightened rope bears the weight. Moving the load changes the taut side. | 47 → 167, 226 |
-| Magnetic | Iron responds across a gap. Copper carries current yet stays put. Mark permanent poles only where orientation matters. | 201 → 241 |
+| Compressible | An air bladder loses volume under load. A liquid-filled bladder chiefly changes shape. | 163 |
+| Adhesive | Resin carries a chip away when lifted. Rough stone leaves it behind. | 185 |
+| Slippery / Rough | Compare sideways travel after the same glancing impact on polished stone and tufa. | 183 |
+| Taut | Only the straightened rope bears the weight. Moving the load changes the taut side. | 47 → 167 |
+| Magnetic | Iron responds across a gap. Copper carries current yet stays put. Stripes identify permanent magnets. White arrows repel them and copper ceilings attract iron. | 201 → 241 |
 | Explosive | A stamped popper produces one brief impulse and leaves a torn wrapper. | 187 → 197 |
 | Liquid | A scoop changes the free surface. An ice shelf may share the square. | 04 → 51 |
 | Porous / Absorbent | Pores indicate capacity. A rising internal fill demonstrates uptake. | 11 → 61, 212 |
 | Permeable | Water exits the far face. Blind pores retain water. A grate passes it with little storage. Specify the medium. | 131 → 164 |
 | Capillary | A wick raises a wet edge above the source. A coarse drain cannot. | 29–38 → 133 |
 | Soluble | A salt joint shrinks and enriches the adjacent solution. Show grains leaving the joint. | 71 → 127, 144, 150 |
-| Buoyant | A free immersed piece rises in this fluid. Compare its mass with displaced fluid at full immersion. | 61 → 142, 244 |
+| Buoyant | A free immersed piece rises in this fluid. Compare its mass with displaced fluid at full immersion. | 61 → 142 |
 | Viscous | Equal slopes and volumes give a long trailing neck of pitch and a faster water front. | 111 → 126, 172 |
-| Hydrophobic | Water beads and rolls off a waxed seed while its twin darkens. | 159 → 214 |
-| Miscible | Fresh water blends with brine beneath a separate 2/8 oil layer. | 122 → 141, 245 |
+| Hydrophobic | Water beads and rolls off a waxed seed while its twin darkens. | 159 |
+| Miscible | Fresh water blends with brine beneath a separate 2/8 oil layer. | 122 → 141 |
 | Volatile | A shallow petrol film retreats until its pad closes. | 113 → 127, 168 |
-| Hygroscopic | A dry suspended pad gains moisture from damp air without touching the pool. | 165 → 216 |
+| Hygroscopic | A dry suspended pad gains moisture from damp air without touching the pool. | 165 |
 | Flammable | A char front travels along timber or rope. Wet fuel may need drying. | 01 → 46, 93 |
 | Meltable | A pane runs and ice becomes water. Their products behave differently. | 02 → 06, 49 |
 | Thermally conductive / Insulating | Compare travel of heat along iron and across a ceramic break. | 07 → 128 |
-| Expansive | Spark strips expand two beats after filament contact and stay connected for the attempt. | 95 → 129, 243 |
-| Fusible | Two softened ends cool into one load-bearing seam. Simple melting need not make a bond. | 117 → 130, 149, 236 |
+| Expansive | Spark strips expand two beats after filament contact and stay connected for the attempt. | 95 → 129 |
+| Fusible | Two softened ends cool into one load-bearing seam. Simple melting need not make a bond. | 117 → 130, 149 |
 | Electrically conductive / Insulating | A pulse crosses connected steel or copper and stops at striped mica. A Reef pad needs at least 2/8 water and 25% salt saturation. | 101 → 115, 134 |
 | Charged / Chargeable | A store holds charge after disconnection. Chargeable describes available space. | 106 → 119, 145–150 |
 | Pressurized / Refillable | A tank can supply air or accept more. A partly filled tank can do both. | 151 → 153, 158, 160 |
-| Resistive | A marked filament visibly warms when current passes. Account for energy spent. | 128 → 243 |
-| Piezoelectric | A quartz plate flashes under a changing load. A stationary weight cannot supply endless charge. | 169 → 228 |
-| Photoconductive | A lit tile completes a path. Shade breaks it. | 194 → 237 |
+| Resistive | A marked filament visibly warms when current passes. Account for energy spent. | 128 |
+| Piezoelectric | A quartz plate flashes under a changing load. A stationary weight cannot supply endless charge. | 169 |
+| Photoconductive | A lit tile completes a path. Shade breaks it. | 194 |
 | Polarised | A stripe shows which way a contact passes a pulse. Keep directional conduction distinct from magnetic poles. | 107 → 146, 198 |
 | Transparent | A beam continues through a clear pane. | 121 → 193 |
-| Reflective | A polished face sends a beam off at the matching angle. | 193 → 234 |
-| Refractive | A visible bend at a shaped clear boundary moves a spot. | 235 → 247 |
-| Luminous | A powered lamp provides a visible light source. | 191 → 237 |
-| Photosensitive | A shutter responds to illumination. Photoconduction is one possible response. | 194 → 238 |
-| Absorptive | A dark plate warms in the beam while a mirror redirects it. Specify light absorption. | 196 → 248 |
+| Reflective | A polished face sends a beam off at the matching angle. | 193 |
+| Refractive | A visible bend at a shaped clear boundary moves a spot. | Hollow Cube study |
+| Luminous | A powered lamp provides a visible light source. | 191 |
+| Photosensitive | A shutter responds to illumination. Photoconduction is one possible response. | 194 |
+| Absorptive | A dark plate warms in the beam while a mirror redirects it. Specify light absorption. | 196 |
 
 ### Changing state
 
@@ -81,11 +83,11 @@ Read each entry as a test a player could make. The suggested windows place the f
 | Charged | A store shows three lit bars until launch or withdrawal. A wire carrying a pulse need not store it. | 106 → 119, 145–150 |
 | Burning | A moving flame front consumes fuel. Warm unlit wood is a counterexample. | 09 → 93 |
 | Moving / Falling | Use velocity trails. Falling adds a downward trajectory under gravity. Avoid two marks unless separating them matters. | 15 → 174 |
-| Spinning | A striped rotor shows angular motion even at a stationary centre. | 166 → 233 |
-| Compressed | A shortened spring can be compressed even when motion stops. | 163 → 222 |
-| Taut | Tension follows the load. Re-evaluate after a release. | 47 → 226 |
-| Submerged / Floating | Show the waterline. A submerged sponge can still be rising. Floating describes support at the surface. | 61 → 125, 131, 142–143, 244 |
-| Cracked | A persistent fracture warns of the next impact. Brittle describes susceptibility before damage. | 123 → 225 |
+| Spinning | A striped rotor shows angular motion even at a stationary centre. | 166 |
+| Compressed | A shortened spring can be compressed even when motion stops. | 163 |
+| Taut | Tension follows the load. Re-evaluate after a release. | 47 |
+| Submerged / Floating | Show the waterline. A submerged sponge can still be rising. Floating describes support at the surface. | 61 → 125, 131, 142–143 |
+| Cracked | A persistent fracture warns of the next impact. Brittle describes susceptibility before damage. | 123 |
 
 ### Combining properties
 

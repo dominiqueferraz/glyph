@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign proposal · 200 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–200 are playable, including fifty Spark circuits. Rooms 201–250 remain proposals.
+**Campaign · 250 playable rooms.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Each form has fifty rooms.
 
 See the [property register](03d-register.md), [room-by-room teaching plan](04l-property-plan.md) and [review of all playable rooms](04m-progression.md). The [Draw In replay](04j-spark-trials.md) shows how Take delays a pulse.
 
@@ -10,7 +10,7 @@ See the [property register](03d-register.md), [room-by-room teaching plan](04l-p
 
 Nib still seeks an exit. The player still programs a repeating strip. A reach selects a place, a property selects a valid target, and a missed action skips. A change of form should let the player see a new use for something they already understand.
 
-**Give** sends heat as Flame, cold as Frost, charge as Spark and compressed air as Gale. Take recovers the current resource where available. The property determines the eligible cell. Transfer moves heat between cells in Flame and Frost, or compressed air between tanks in Gale. See the [glyph rules](02-glyphs.md#what-give-sends).
+**Give** sends heat as Flame, cold as Frost, charge as Spark, compressed air as Gale and a pulse as Lodestone. Take recovers the current resource where available. The property determines the eligible cell. Transfer moves heat between cells in Flame and Frost, compressed air between tanks in Gale or a pulse between stores in Lodestone. See the [glyph rules](02-glyphs.md#what-give-sends).
 
 | Rooms | Nib | What the player decides | A familiar object seen differently |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Nib still seeks an exit. The player still programs a repeating strip. A reach se
 | 51–100 | Frost | Where can I take back the cold I give? | Freeze a pool to catch that same load. |
 | 101–150 | Spark | Which contacts should be joined when the pulse arrives? | A falling load can complete a circuit and then break it. |
 | 151–200 | Gale | What else will travel in the current I make? | Keep the load aloft while a second object passes beneath. |
-| 201–250 | Lodestone | What else will move if I pull this piece? | Move an iron load on the far side of a divider while keeping another in place. |
+| 201–250 | Lodestone | What else will move if I power this winding? | Aim left to open the drop or right to lift the pair. |
 
 **Keep powers and places independent.** Each room initially fixes Nib’s form. A place determines which materials, forces and supplies are present. A frozen room can contain a working kiln. A wind tunnel can contain a live circuit. Those systems keep working even when Nib has no direct power over them. Mixed rooms count once, under the form the player controls.
 
@@ -115,23 +115,21 @@ These ten layouts use a single initially charged capacitor. Later rooms add an e
 
 ## Lodestone · 201–250
 
-**First sight.** A stone divider separates Nib from two iron pieces. A field moves both. One opens the passage while the other closes it. Brace one against the divider or move out of range before repeating the pulse.
-
-Lodestone attracts or repels susceptible bodies within a visible field. A magnetic body can be light, and Heavy granite can ignore the field. Fixed iron can pull Nib towards it. Keep field effects distinct from Push and Pull by making simultaneous motion across a barrier essential to the first study.
+[Standalone routes and finale goals](04x-lodestone.md) · Four places, fifty rooms. The first room has two wide windings. One lifts a single magnet over a drop and the other lifts a pair. Later, a moving magnet triggers a distant winding and a pickup brakes its travel.
 
 | Rooms | Place | Central challenge |
 |---|---|---|
-| 201–210 | The Compass Mines | Reach iron on the other side of a rock partition. Use the wall as a stop for one piece and an anchor for Nib. |
-| 211–220 | The Ironwood | Pull iron seeds through hollow trunks. Drain or wet their porous husks to make one lag behind another in the same field. |
-| 221–230 | Fault Lines | **Mines × Tide Caves.** Dilute silt or compress a felt support to change which iron load can move. Pull before the collapse to save the high route or afterwards to clear the low one. |
-| 231–240 | The Moon Foundry | Inside a sealed low-gravity works, a released load crosses a shaft before it falls. Use the opposite field to brake. Compare the same throw at familiar gravity first. |
-| 241–250 | The Returning Sea | **Foundry × Frozen Coast × Copper Orchard.** Start with pairs of systems. In 250 an iron bridge carries a pulse, its warmed support thaws and the falling bridge becomes Nib’s final anchor. |
+| 201–210 | The Compass Mines | Compare a wide field with a single winding. Lift iron from above. |
+| 211–220 | The Ironwood | Lighten a magnet and trigger the first pickup. |
+| 221–230 | Fault Lines | Use the downstroke of a magnet to trigger a second lift. |
+| 231–240 | Back through the mines | Revisit familiar places with changed loads, contacts and paths. |
+| 241–250 | The Returning Sea | Cross a stone pit, drain a braid and carry a pulse into the last descent. |
 
 ## When worlds meet
 
 **Bring back a place before changing its rules.** Reuse one recognisable arrangement of cells. The player should be able to point to the old solution and explain why the new form offers a different one. Teach each environmental effect alone before combining it with another. Keep a place in the combination only when removing it changes an actual decision.
 
-**One landmark across the journey.** A pool, a raised iron gate and a ledge on the far side can recur at different scales. Flame burns a support. Frost catches the fall. Spark needs the gate to land across two contacts. Gale uses the falling gate to divert a current. Lodestone raises the spent gate into a ceiling recess and pulls Nib up after it.
+**Proposed Journey landmark.** A pool, a raised iron gate and a ledge on the far side can recur at different scales. Flame burns a support. Frost catches the fall. Spark needs the gate to land across two contacts. Gale uses the falling gate to divert a current. Lodestone uses the falling gate to power a lift beside it.
 
 **A later experiment with form choice.** Replay one mixed room with a choice of two starting forms. At the Thermal Divide, Flame could deliberately melt a support while Frost preserves it and sends the extracted heat elsewhere. Count the room once. Consider switching during a run only if two starting forms leave an interesting decision unexplored.
 

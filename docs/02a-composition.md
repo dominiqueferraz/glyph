@@ -10,6 +10,8 @@ In [The Copper Orchard](04j-spark-trials.md), draw the same vertical Give wave a
 
 In [The Seed Vault](04t-seed-vault.md), draw Give, Take or Transfer with a reach alone. Gale infers both air properties. Aim the horizontal wave’s arrow from the pressurized tank toward the refillable one.
 
+In [Lodestone](04x-lodestone.md) use those same three marks with just a reach. A battery stores a pulse. A winding spends it. Transfer from the battery across Nib in 206.
+
 ### Combining properties
 
 - **Wet + Flammable** in Flame or Frost. Touch the drop to the three peaks in either order with Give or Take and a reach. Draw bridges a gap of up to 20 units on the 300-unit pad and marks the join. Only the two property strokes count. Keep visible space around action and reach signs in both editors and saved slots. Draw opens a gap at incidental contacts after lift, preserving the sampled strokes for recognition and erasing. Assemble shows the drop touching the middle peak as one Target. On a horizontal Transfer wave the same two signs are separate endpoints, so their left and right positions still matter. Switching to Transfer clears this combined target.

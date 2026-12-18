@@ -1,3 +1,5 @@
+import 'lodestone_routes.dart';
+
 // Verify the physical results as well as the stars awarded for docs/04c-stars.md.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
@@ -10,7 +12,10 @@ import 'star_programs.dart';
 
 class _Escape {
   _Escape(Level level, String code)
-    : run = Attempt(level, level.gale ? airStrip(code) : starProgram(code)) {
+    : run = Attempt(
+        level,
+        level.form.usesStores ? airStrip(code) : starProgram(code),
+      ) {
     final reason = '${level.title} · $code';
     expect(run.program, hasLength(slots), reason: reason);
     final cork = level == Level.drawbridge ? only(Appearance.cork) : null;
@@ -865,7 +870,7 @@ void main() {
     }
   });
 
-  for (final e in galeRoutes.entries) {
+  for (final e in {...galeRoutes, ...lodestoneRoutes}.entries) {
     room(e.key, (play) {
       for (final code in e.value) {
         play(code);
@@ -874,6 +879,6 @@ void main() {
   }
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 432);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 488);
   });
 }

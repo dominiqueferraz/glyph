@@ -156,7 +156,7 @@ class Cavern {
         level.grid,
         level.seed,
         metal: level.spark,
-        gale: level.gale,
+        gale: level.form.usesStores,
         stoneSeed: 17 * 3719 + (level.index + 1) * 149,
       );
 

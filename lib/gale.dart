@@ -1,18 +1,25 @@
 part of 'engine.dart';
 
-/// A full tank supplies three seconds of thrust. Air uses the same fixed-point
-/// units as Nib's other reserves, so a partial Take never rounds up.
-class AirTank {
-  AirTank(this.cell, this.vent, this.air);
+/// The same fixed-point transfer works for both compressed air and a pulse.
+class PulseStore {
+  PulseStore(this.cell, this.enabled, this.units);
   final (int, int) cell;
-  final bool vent;
-  int air;
-  bool get blowing => vent && air > 0;
-  double get fill => air / quanta;
+  final bool enabled;
+  int units;
+  bool get active => enabled && units > 0;
+  double get fill => units / quanta;
 }
 
-class Gale {
-  Gale(this.run, List<String> grid) {
+class AirTank extends PulseStore {
+  AirTank(super.cell, super.enabled, super.units);
+  bool get vent => enabled;
+  bool get blowing => active;
+  int get air => units;
+  set air(int value) => units = value;
+}
+
+class Gale extends PulseStores<AirTank> {
+  Gale(super.run, List<String> grid) {
     for (final (y, row) in grid.indexed) {
       for (final (x, c) in row.split('').indexed) {
         if (tiles.contains(c)) {
@@ -29,11 +36,6 @@ class Gale {
   static const tiles = '012';
   static const force = 2.8;
   static const drain = quanta ~/ (3 * HeatEngine.hz);
-  final HeatEngine run;
-  final tanks = <(int, int), AirTank>{};
-  final transfers = <Rule, ((int, int), (int, int))>{};
-  int exhausted = 0;
-
   // The first solid face catches the wind and shelters everything above it.
   double top(AirTank tank) {
     final (x, y) = tank.cell;
@@ -52,6 +54,7 @@ class Gale {
     return edge;
   }
 
+  @override
   void flow() {
     for (final t in tanks.values) {
       if (!t.blowing) continue;
@@ -79,6 +82,15 @@ class Gale {
       }
     }
   }
+}
+
+abstract class PulseStores<T extends PulseStore> {
+  PulseStores(this.run);
+  void flow();
+  final HeatEngine run;
+  final tanks = <(int, int), T>{};
+  final transfers = <Rule, ((int, int), (int, int))>{};
+  int exhausted = 0;
 
   // Aimed Transfer can start just behind Nib, but the pair must fit in
   // the same three-cell span as a heat transfer.
@@ -117,29 +129,29 @@ class Gale {
       final t = tanks[cell];
       if (t == null) continue;
       if (rule.action == HeatAction.give) {
-        final n = math.min(run.remaining, quanta - t.air);
+        final n = math.min(run.remaining, quanta - t.units);
         if (n <= 0) continue;
-        t.air += n;
+        t.units += n;
         run.remaining -= n;
       } else if (rule.action == HeatAction.take) {
-        final n = math.min(t.air, run.capacity * quanta - run.remaining);
+        final n = math.min(t.units, run.capacity * quanta - run.remaining);
         if (n <= 0) continue;
-        t.air -= n;
+        t.units -= n;
         run.remaining += n;
       } else {
-        if (t.air == 0) continue;
-        AirTank? receiver;
+        if (t.units == 0) continue;
+        T? receiver;
         for (final dest in cells) {
           final other = tanks[dest];
-          if (other == null || other == t || other.air == quanta) continue;
+          if (other == null || other == t || other.units == quanta) continue;
           if (direction != null && !_aligned(cell, dest, direction)) continue;
           receiver = other;
           break;
         }
         if (receiver == null) continue;
-        final n = math.min(t.air, quanta - receiver.air);
-        t.air -= n;
-        receiver.air += n;
+        final n = math.min(t.units, quanta - receiver.units);
+        t.units -= n;
+        receiver.units += n;
         transfers[rule] = (cell, receiver.cell);
       }
       run.interactions[rule] = (cell.$1 + .5, cell.$2 + .5);

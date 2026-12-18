@@ -88,6 +88,50 @@ extension Lesson on Level {
       title: 'Liquid',
       detail: 'The drop selects water and molten lava. Transferring heat from water can freeze it.',
     ),
+    Level.throughStone => (
+      title: 'Twin arrows',
+      detail: 'Give down-left for one magnet or down-right for both.',
+    ),
+    Level.twoTeeth => (
+      title: 'Pulse bank',
+      detail: 'Take from a battery. Give to the winding under the magnet.',
+    ),
+    Level.ironBallast => (
+      title: 'Water adds weight',
+      detail: 'Pick up the blue drop to lift the left magnet.',
+    ),
+    Level.acrossTheSeam => (
+      title: 'Transfer',
+      detail: 'Point from the battery to the winding.',
+    ),
+    Level.redEnds => (
+      title: 'Iron',
+      detail: 'Power the plus sign. The copper ceiling pulls plain iron up.',
+    ),
+    Level.wedge => (
+      title: 'Recover a pulse',
+      detail: 'Take from a live winding after passing the first magnet.',
+    ),
+    Level.graft => (
+      title: 'Induction',
+      detail: 'A rising magnet slows at the violet ring and powers its matching arrow.',
+    ),
+    Level.backstroke => (
+      title: 'Downstroke',
+      detail: 'The blue pickup fires on the way down. Let the magnet fall.',
+    ),
+    Level.softLanding => (
+      title: 'Relay bank',
+      detail: 'The violet pickup fills the marked battery. Take its pulse.',
+    ),
+    Level.bellRope => (
+      title: 'Three crossings',
+      detail: 'Launch by Transfer. Watch what the last scoop carries.',
+    ),
+    Level.lastAnchor => (
+      title: 'Two descents',
+      detail: 'Trigger a pickup. Follow its pulse to the lower bank.',
+    ),
     Level.firstBreath => (
       title: 'Give + arrow',
       detail: 'Fill a vent below a seed. Stone is too heavy to lift.',
@@ -805,8 +849,10 @@ extension GlyphLesson on Rule {
       Property.liquid => 'liquid',
       Property.meltable => 'meltable material',
       Property.hot => 'hot material',
-      Property.refillable => 'a tank with space',
-      Property.pressurized => 'a tank with air',
+      Property.refillable =>
+        form == PipForm.lodestone ? 'a winding' : 'a tank with space',
+      Property.pressurized =>
+        form == PipForm.lodestone ? 'a live winding' : 'a tank with air',
       Property.chargeable => 'an empty capacitor',
       Property.charged => 'a charged capacitor',
       _ => throw StateError('Invalid heat target'),
@@ -816,6 +862,8 @@ extension GlyphLesson on Rule {
       PhysicalAction() => action.label,
       HeatAction.give => 'Nib gives $resource to $material',
       HeatAction.take => 'Nib takes $resource from $material',
+      HeatAction.transfer when form == PipForm.lodestone =>
+        'Move a pulse between windings',
       HeatAction.transfer when form == PipForm.gale =>
         'Move air directly between tanks',
       HeatAction.transfer =>
@@ -824,7 +872,7 @@ extension GlyphLesson on Rule {
     return (
       title: title,
       detail: switch (reach) {
-        Spell.nearby when form == PipForm.spark || form == PipForm.gale =>
+        Spell.nearby when form == PipForm.spark || form.usesStores =>
           'Check Nib’s 3 × 3.',
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
@@ -875,7 +923,7 @@ extension RunLesson on Attempt {
       }
       return 'Use ${op.label} with a reach. Heavy is optional.';
     }
-    if (form == PipForm.gale) {
+    if (form.usesStores) {
       return 'Draw Give, Take or Transfer with just a reach.';
     }
     if (form == PipForm.spark) {

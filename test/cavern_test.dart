@@ -42,7 +42,7 @@ void main() {
 
   test('Gale walls keep the passages and exit lights clear', () async {
     for (final level in Level.values) {
-      expect(Cavern.forLevel(level).gale, level.gale);
+      expect(Cavern.forLevel(level).gale, level.form.usesStores);
     }
     for (final level in [
       Level.ballastReturn,

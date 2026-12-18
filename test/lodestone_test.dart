@@ -1,0 +1,107 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/shaft.dart';
+
+import 'gale_routes.dart';
+import 'lodestone_routes.dart';
+
+Attempt play(Level room, String code) {
+  final a = Attempt(room, airStrip(code));
+  while (a.outcome == null && a.step < forecastSteps) {
+    a.advance();
+  }
+  return a;
+}
+
+void main() {
+  test('Lodestone has five pages and 56 stars', () {
+    expect(lodestoneRoutes.keys, orderedEquals(Level.campaign.skip(200)));
+    expect(lodestoneRoutes.keys.fold(0, (n, l) => n + l.starCount), 56);
+  });
+  for (final room in lodestoneRoutes.keys) {
+    test('${room.title} requires a strip and all its exits are reachable', () {
+      expect(play(room, '').outcome, Outcome.stalled);
+      final exits = <Outlet>{};
+      for (final code in lodestoneRoutes[room]!) {
+        final a = play(room, code);
+        expect(a.outcome, Outcome.escaped, reason: code);
+        expect(a.remaining, inInclusiveRange(0, quanta));
+        exits.add(a.escapedThrough!);
+      }
+      expect(exits, unorderedEquals(room.outlets));
+    });
+  }
+  for (final room in [Level.runout, Level.rootLoop, Level.oldFooting]) {
+    test('${room.title} offers a circuit and a direct escape', () {
+      final routes = lodestoneRoutes[room]!;
+      for (final code in routes) {
+        final loop = code == routes.last;
+        final run = Attempt(room, airStrip(code));
+        final path = <(int, int)>[];
+        while (run.outcome == null && run.step < forecastSteps) {
+          final cell = (run.x.floor(), run.y.floor());
+          if (path.isEmpty || path.last != cell) path.add(cell);
+          run.advance();
+        }
+        expect(run.outcome, Outcome.escaped, reason: code);
+        final side = room == Level.runout ? 5 : 3;
+        final circuit = [(4, 4), (side, 4), (side, 3), (4, 3), (4, 4)];
+        final match = containsAllInOrder(circuit);
+        expect(path, loop ? match : isNot(match), reason: code);
+        if (room != Level.runout) {
+          final upperBank = run.magnet!.tanks[(3, 2)]!;
+          expect(upperBank.units, loop ? lessThan(quanta) : equals(quanta));
+        }
+      }
+    });
+  }
+  test('one wide pulse launches two separate magnets', () {
+    final a = Attempt(Level.throughStone, airStrip('Gc'));
+    for (int i = 0; i < HeatEngine.beat * 2; i++) {
+      a.advance();
+    }
+    expect(a.bodies.where((b) => b.rising), hasLength(2));
+    expect(
+      a.remaining +
+          a.magnet!.exhausted +
+          a.magnet!.tanks.values.fold<int>(0, (n, t) => n + t.units),
+      quanta,
+    );
+  });
+  test('water blocks induction until the slider is drained', () {
+    final wet = play(Level.graft, 'Tc');
+    expect(wet.magnet!.induced, isFalse);
+    expect(wet.outcome, Outcome.stalled);
+    expect(play(Level.graft, 'Tc Cr').magnet!.induced, isTrue);
+  });
+  test('the downstroke waits for the return, then brakes once', () {
+    final a = Attempt(Level.backstroke, airStrip('Al Gc'));
+    final field = a.magnet!;
+    final b = a.bodies.firstWhere((b) => b.initialColumn == 3);
+    var passed = false;
+    while (a.outcome == null && a.step < forecastSteps && !field.induced) {
+      a.advance();
+      if (b.rising && b.top < 3) {
+        passed = true;
+        expect(field.induced, isFalse);
+      }
+    }
+    expect(passed, isTrue);
+    expect(field.fired, hasLength(1));
+    expect(b.rising, isFalse);
+    expect(field.relays.values.single.active, isTrue);
+  });
+  for (final level in [Level.bellRope, Level.lastAnchor]) {
+    test('${level.title} Mastery depends on every glyph', () {
+      final code = lodestoneRoutes[level]!.firstWhere(
+        (s) => play(level, s).score(null)!.record.mastery,
+      );
+      final words = code.split(' ');
+      expect(words, hasLength(8));
+      for (var i = 0; i < words.length; i++) {
+        final shorter = (words.toList()..removeAt(i)).join(' ');
+        final run = play(level, shorter);
+        expect(run.score(null)?.record.mastery, isNot(true), reason: shorter);
+      }
+    });
+  }
+}

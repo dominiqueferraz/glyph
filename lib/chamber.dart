@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' hide Flow;
 
 import 'cavern.dart';
 import 'gale_art.dart';
+import 'lodestone_art.dart';
 import 'completion_mark.dart' show StarIcon;
 import 'glyph.dart' show ControlBand, Etching;
 import 'shaft.dart';
@@ -350,6 +351,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
         col >= 0 &&
         col < a.grid.first.length;
     // Debug taps can also select the decorative rock around Flame rooms.
+    if (inside && a.magnet?.hasPart((col, row)) == true) return (col, row);
     if (a.gale?.tanks.containsKey((col, row)) == true) return (col, row);
     if (a.level.spark) {
       if (!inside) return null;
@@ -434,7 +436,9 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
         view.cell,
         b,
         CustomPaint(
-          painter: SeedFace(material == Appearance.waxedSeed, b.boundWater > 0),
+          painter: a.level.lodestone
+              ? MagneticFace(a.magnet!.piece(b), 0, wet: b.boundWater > 0)
+              : SeedFace(material == Appearance.waxedSeed, b.boundWater > 0),
         ),
       );
     }
@@ -921,7 +925,9 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           maxHeight: flameSize,
           minWidth: flameSize,
           minHeight: flameSize,
-          child: a.level.gale
+          child: a.level.lodestone
+              ? LodestonePip(full: a.remaining > 0)
+              : a.level.gale
               ? GalePip(full: a.remaining > 0)
               : a.level.spark
               ? SparkPip(size: flameSize, charged: a.remaining > 0)
@@ -970,6 +976,22 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                       },
               ),
             ),
+            if (a.magnet case final field?) ...[
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: FieldLines(field, view.position(0, 0), size),
+                ),
+              ),
+              for (final cell in field.parts)
+                object(
+                  view.position(cell.$1 + .5, cell.$2 + .5),
+                  size,
+                  cell,
+                  CustomPaint(
+                    painter: MagneticFace(field.tile(cell), field.fill(cell)),
+                  ),
+                ),
+            ],
             if (a.gale case final wind?) ...[
               for (final t in wind.tanks.values)
                 object(

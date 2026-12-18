@@ -96,8 +96,15 @@ void main() {
     ]);
     final spark = Attempt(Level.shortBranch, [give]);
     final gale = Attempt(Level.firstBreath, airStrip('Gc'));
-    expect([flame.form, frost.form, spark.form, gale.form], PipForm.values);
-    for (final run in [flame, frost, spark, gale]) {
+    final stone = Attempt(Level.throughStone, airStrip("Gc"));
+    expect([
+      flame.form,
+      frost.form,
+      spark.form,
+      gale.form,
+      stone.form,
+    ], PipForm.values);
+    for (final run in [flame, frost, spark, gale, stone]) {
       expect(run.program.first.action.stroke, GlyphStroke.give);
     }
     advance(flame, 20);

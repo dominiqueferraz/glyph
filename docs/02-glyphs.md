@@ -31,6 +31,7 @@ Give sends Nib’s current resource to an eligible cell. Take brings the same re
 | Frost | Spend cold to cool a target. Liquid can freeze. | Recover cold by warming a target. Ice can thaw. | Move heat between two cells. |
 | Spark | Send one charge to a Chargeable cell. | Recover one charge from a Charged capacitor. | Unavailable |
 | Gale | Fill a tank from Nib. | Recover unspent air. | Move air directly between tanks. |
+| [Lodestone](04x-lodestone.md) | Power a winding, switch or bank. | Recover a stored pulse. | Move the pulse between stores. |
 
 In [The Seed Vault](04t-seed-vault.md), add a reach to the action. The editors infer Pressurized and Refillable. Nearby chooses the closest eligible tank for each role. A Transfer arrow runs from source to receiver.
 
@@ -40,7 +41,7 @@ In [The Seed Vault](04t-seed-vault.md), add a reach to the action. The editors i
 
 **Loose + Wet.** In Flame or Frost add a drop to Push or Pull, or select Loose + Wet under Optional. Only a loose solid with moisture qualifies. A dry cork, a fixed wall and the surrounding liquid all fail this test. Try Push + Loose + Wet Nearby in Cross Current.
 
-**Other glyphs.** Push and Pull keep their direction, recoil and optional Heavy filter. In the circuit rooms an unmarked force looks for Loose, so a fixed wall beside the jumper does not intercept the push. Pick up still needs a reachable portion that fits. Drop still needs cargo. Neither can move a whole jumper. Wait 1, 2 and 3 delay the strip while the world continues. Ahead, Nearby and all eight arrows keep their geometry. The [editor checks](../test/inscription_test.dart) cover these combinations across all four forms.
+**Other glyphs.** Push and Pull keep their direction, recoil and optional Heavy filter. In the circuit rooms an unmarked force looks for Loose, so a fixed wall beside the jumper does not intercept the push. Pick up still needs a reachable portion that fits. Drop still needs cargo. Neither can move a whole jumper. Wait 1, 2 and 3 delay the strip while the world continues. Ahead, Nearby and all eight arrows keep their geometry. The [editor checks](../test/inscription_test.dart) cover these combinations across all five forms.
 
 Steel conducts along shared edges. The jumper’s exposed pads conduct above and below. Mica blocks the connection. Fixed steel and mica both match Heavy.
 

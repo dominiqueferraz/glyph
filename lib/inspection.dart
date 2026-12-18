@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
 import 'gale_art.dart';
+import 'lodestone_art.dart';
 import 'glyph.dart' show Mark;
 import 'inspection_data.dart';
 import 'room_layout.dart';
@@ -218,6 +219,27 @@ class _Symbol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (run.magnet case final field?) {
+      if (item is Attempt) {
+        return const SizedBox.square(dimension: 26, child: LodestonePip());
+      }
+      if (item case (int x, int y) when field.hasPart((x, y))) {
+        return SizedBox.square(
+          dimension: 26,
+          child: CustomPaint(
+            painter: MagneticFace(field.tile((x, y)), field.fill((x, y))),
+          ),
+        );
+      }
+      if (item case Body b when field.responds(b)) {
+        return SizedBox.square(
+          dimension: 26,
+          child: CustomPaint(
+            painter: MagneticFace(field.piece(b), 0, wet: b.boundWater > 0),
+          ),
+        );
+      }
+    }
     if (run.level.gale) {
       if (item is Attempt) {
         return const SizedBox.square(dimension: 26, child: GalePip());

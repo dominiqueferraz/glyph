@@ -6,6 +6,7 @@ part 'conduction.dart';
 part 'connected.dart';
 part 'gravity.dart';
 part 'gale.dart';
+part 'lodestone.dart';
 part 'frost.dart';
 part 'mechanics.dart';
 part 'navigation.dart';
@@ -489,7 +490,10 @@ enum PipForm {
   flame('Flame'),
   frost('Frost'),
   spark('Spark'),
-  gale('Gale');
+  gale('Gale'),
+  lodestone('Lodestone');
+
+  bool get usesStores => this == gale || this == lodestone;
 
   const PipForm(this.title);
   final String title;
@@ -499,16 +503,18 @@ enum PipForm {
     frost => 'Cold',
     spark => 'Charge',
     gale => 'Air',
+    lodestone => 'Pulse',
   };
 
   List<HeatAction> get actions => switch (this) {
-    flame || frost || gale => HeatAction.values,
+    flame || frost || gale || lodestone => HeatAction.values,
     spark => const [HeatAction.give, HeatAction.take],
   };
 
   Property? implicitTarget(GlyphAction? action) => switch ((this, action)) {
-    (gale, HeatAction.give || HeatAction.transfer) => Property.refillable,
-    (gale, HeatAction.take) => Property.pressurized,
+    (gale || lodestone, HeatAction.give || HeatAction.transfer) =>
+      Property.refillable,
+    (gale || lodestone, HeatAction.take) => Property.pressurized,
     (spark, HeatAction.give) => Property.chargeable,
     (spark, HeatAction.take) => Property.charged,
     _ => null,
@@ -725,8 +731,12 @@ class HeatEngine {
   final int startingHeat, capacity, exitLeft, exitRight;
   final bool frost;
   Gale? get gale => null;
+  Lodestone? get magnet => null;
+  PulseStores<PulseStore>? get stores => magnet ?? gale;
   Circuit? get circuit => null;
-  PipForm get form => gale != null
+  PipForm get form => magnet != null
+      ? PipForm.lodestone
+      : gale != null
       ? PipForm.gale
       : frost
       ? PipForm.frost
@@ -750,7 +760,7 @@ class HeatEngine {
       frost || outlets.isNotEmpty || _hasFreeBlocks || _inertial;
   bool _inertial = false;
   late final bool _dynamic =
-      form == PipForm.gale ||
+      form.usesStores ||
       form == PipForm.spark ||
       frost ||
       _hasSolutions ||
@@ -1103,7 +1113,7 @@ class HeatEngine {
       (tx - x) * (tx - x) + (ty - y) * (ty - y);
 
   void _cast() {
-    gale?.transfers.clear();
+    stores?.transfers.clear();
     casts.clear();
     coreLimited.clear();
     interactions.clear();
@@ -1123,8 +1133,8 @@ class HeatEngine {
           return;
         }
         _act(rule, action);
-      } else if (gale != null) {
-        gale!.cast(rule);
+      } else if (stores != null) {
+        stores!.cast(rule);
       } else if (form == PipForm.spark) {
         circuit!.exchange(rule);
       } else {
@@ -1274,8 +1284,9 @@ class HeatEngine {
       changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),
-        if (gale case final wind?)
-          for (final tank in wind.tanks.values) tank.air,
+        if (magnet case final field?) ...field.state,
+        if (stores case final wind?)
+          for (final tank in wind.tanks.values) tank.units,
         if (circuit case final spark?) ...[
           ...spark.charged,
           ...spark.pulse,
@@ -1424,7 +1435,7 @@ class HeatEngine {
     if (step == 0) _recordFills();
     previousX = x;
     previousY = y;
-    gale?.flow();
+    stores?.flow();
     _move();
     _resolveMotion();
     _moveMatter();
