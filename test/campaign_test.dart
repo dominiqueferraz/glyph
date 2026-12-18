@@ -6,6 +6,7 @@ import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import 'gale_routes.dart';
 import 'deepworks_test.dart' as deep;
 import 'glacier_routes.dart' as glacier;
 import 'salt_routes.dart' as salt;
@@ -89,6 +90,7 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.theExchange) deep.marks('Wz 3 3 Qz Qc 3'),
       if (entry.key == Level.twoTides) deep.marks('3 Pr Pr Pl 2 Qx'),
     ],
+  for (final e in galeRoutes.entries) e.key: e.value.map(airStrip).toList(),
 };
 
 void main() {

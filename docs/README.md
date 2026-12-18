@@ -1,12 +1,12 @@
 # Nib and the Living Script
 
-**Game design and playtest plan · Playable rooms 01–150 · 18 December 2026**
+**Game design and playtest plan · Playable rooms 01–200 · 18 December 2026**
 
 Nib wants to get out. You decide what Nib should do whenever the right things come within reach. The dungeon decides what follows.
 
 ![The Siphon with four slots, Rekindling with eight and Frost Nib beside the ice tunnel in First Rime](images/flame-and-frost.png)
 
-*The Siphon, Rekindling and First Rime in the iOS app before reordering and the directional Transfer revision. Their current play numbers are 09, 49 and 52. The snowflake now shows Frost Nib’s remaining cold. The gold lines frame the chamber in all fifteen groups.*
+*The Siphon, Rekindling and First Rime in the iOS app before reordering and the directional Transfer revision. Their current play numbers are 09, 49 and 52. The snowflake now shows Frost Nib’s remaining cold. The gold lines frame the chamber in all twenty groups.*
 
 ## Where to start
 
@@ -40,10 +40,14 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04R · The Glass Desert](04r-glass-desert.md) | Designs 121–130, impact, films and thermal contacts |
 | [04Q · The Electric Reef](04q-electric-reef.md) | Designs 131–140 and both finale routes |
 | [04S · The Drowned Exchange](04s-drowned-exchange.md) | Designs 141–150, both finale routes and earlier Spark lessons |
-| [04L · Teaching materials through five forms](04l-property-plan.md) | Rooms 01–150 and individual proposals for 151–250 |
+| [04T · The Seed Vault](04t-seed-vault.md) | Gale 151–160, compressed air, seed weight and both exits |
+| [04U · The Organ Cliffs](04u-organ-cliffs.md) | Gale 161–170, long transfers, successive lifts and cargo |
+| [04V · The Black Dunes](04v-black-dunes.md) | Gale 171–180, sand, stone pits and return passages |
+| [04W · The High Vents and The Storm Canopy](04w-gale-finale.md) | Gale 181–200, cork, braid, rain and both four-star finales |
+| [04L · Teaching materials through five forms](04l-property-plan.md) | Rooms 01–200 and individual proposals for 201–250 |
 | [04O · Campaign order](04o-campaign-order.md) | Play numbers, original design numbers, complexity and variety |
 | [04P · Glyph audit](04p-glyph-audit.md) | Current Transfer examples and the earlier sweep of all rooms |
-| [04N · Comparing all 150 rooms](04n-room-scores.md) | Current complexity, variety, loops, solution evidence and ordering trials |
+| [04N · Comparing all 200 rooms](04n-room-scores.md) | Current complexity, variety, loops, solution evidence and ordering trials |
 | [04M · Progression, materials and returns](04m-progression.md) | Starting inventories, programmed actions, cell returns and recommendations for every playable room |
 | [05 · Playing on a phone](05-mobile.md) | Editing glyphs, reading the chamber, inspecting a run and comparing personal bests |
 | [06 · Technical design](06-technical.md) | Mobile project, simulation boundaries, saved attempts, level authoring and verification |
@@ -68,15 +72,16 @@ Use **Nib and the Living Script** on the cover and in the accessible title. Use 
 
 Location guides and older screenshots use the original design numbers. See the [current order](04o-campaign-order.md) for their equivalents.
 
-The [fifteen groups](05-mobile.md) contain **150 playable rooms and [376 stars](04c-stars.md)**. All rooms are open. The [How to Play dialog](05-mobile.md#how-to-play) contains the entire glyph and material guide from the start. Home keeps stars and records across launches. Each room keeps its glyphs and paused run for the session.
+The [twenty groups](05-mobile.md) contain **200 playable rooms and [432 stars](04c-stars.md)**. All rooms are open. The [How to Play dialog](05-mobile.md#how-to-play) contains the entire glyph and material guide from the start. Home keeps stars and records across launches. Each room keeps its glyphs and paused run for the session.
 
 - **Flame · 01–50.** After the four opening lessons, short rooms alternate with programs using multiple glyphs. The first optional circuit is in 14 The Undercroft. The first joined-property lesson is in 17 The Leak. Learn heat transfer in the [tutorials and The Thaw](04-dungeons.md). Use momentum and cargo in [The Deepworks and The Wickworks](04b-deepworks.md). [The Kilns](04d-kilns.md) ends with two eight-slot puzzles, The Pendulum and Rekindling.
 - **Frost · 51–100.** Swim through [The Frozen Coast](04f-frozen-coast.md). Give cold to liquid to build a shelf and take cold from ice to open a path. A long stay can freeze Nib in place. [Connected water](03a-water.md#swimming-under-the-ice) can refill a breach or carry a loose block up through it. In [The Tide Caves](04h-tide-caves.md), change a sponge’s weight by freezing its supply or taking water from its pores. In [The Saltworks](04i-saltworks.md), compare the heat and dissolving capacity of two liquids. In [the final Frost chapters](04g-frost-finale.md), control the dripstone, free hanging ice and light charcoal.
-- **Spark · 101–150.** In [The Copper Orchard](04g-campaign.md#the-copper-orchard-trial), use [conducting walls](04j-spark-trials.md) and sliding contacts to reach a coil. Each Spark room awards an Escape star. In [The Thunder Reeds](04k-thunder-reeds.md), preview the gusts and time the crossing. In [The Glass Desert](04r-glass-desert.md), break ceramic and expand a strip. In [The Electric Reef](04q-electric-reef.md), drain wet contacts and try both firing orders. In [The Drowned Exchange](04s-drowned-exchange.md), separate two stores and try both crossings. Later forms remain proposals.
+- **Spark · 101–150.** In [The Copper Orchard](04g-campaign.md#the-copper-orchard-trial), use [conducting walls](04j-spark-trials.md) and sliding contacts to reach a coil. Each Spark room awards an Escape star. In [The Thunder Reeds](04k-thunder-reeds.md), preview the gusts and time the crossing. In [The Glass Desert](04r-glass-desert.md), break ceramic and expand a strip. In [The Electric Reef](04q-electric-reef.md), drain wet contacts and try both firing orders. In [The Drowned Exchange](04s-drowned-exchange.md), separate two stores and try both crossings.
+- **Gale · 151–200.** In [The Seed Vault](04t-seed-vault.md), recover compressed air, aim jets under seeds and use water as ballast. In [The Organ Cliffs](04u-organ-cliffs.md), time three lifts and clear both sides of Full Chorus. In [The Black Dunes](04v-black-dunes.md), lighten sand and time a push over a pit. [The High Vents and The Storm Canopy](04w-gale-finale.md) combine these skills with cork and wet braid. The last two rooms each have four stars.
 
-The following room references use original design numbers. Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–48 have six. Rooms 49–100 have eight. Rooms 101–102 have four and 103–148 have six. The Spark finale in 149–150 returns to eight slots and four stars per room. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29, 34, 39 and 44 introduce a material with a brief hint before the first glyph. Room 37 shows what happens when a wick loses its support. Rooms 61–63 introduce sponge weight and competing supplies. Rooms 81, 82, 87 and 91 give hints about dripstone, wet rushes, hanging ice and charcoal. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
+The following room references use original design numbers. Kindling and Thin Glass have one slot. Rooms 03–22 have four. Rooms 23–48 have six. Rooms 49–100 have eight. Rooms 101–102 have four and 103–148 have six. The Spark finale in 149–150 returns to eight slots and four stars per room. Gale slot counts follow the room guides for [The Seed Vault](04t-seed-vault.md), [The Organ Cliffs](04u-organ-cliffs.md), [The Black Dunes](04v-black-dunes.md) and [the final twenty rooms](04w-gale-finale.md). The last four rooms use two rows of four. Slots and both editor drafts start empty. The first four rooms explain the next part and show what each glyph does during play. Rooms 29, 34, 39 and 44 introduce a material with a brief hint before the first glyph. Room 37 shows what happens when a wick loses its support. Rooms 61–63 introduce sponge weight and competing supplies. Rooms 81, 82, 87 and 91 give hints about dripstone, wet rushes, hanging ice and charcoal. Draw freely or assemble a separate mark from parts. The same grammar works across rooms. Each recognised stroke stays coloured throughout editing. A pulse shows which objects were reached. In [The Deepworks](04b-deepworks.md), five numbered rooms teach physical actions with trace guides and highlighted choices. Dots below a Wait glyph show its duration. One filled dot clears each beat.
 
-The [Flutter app](../README.md) targets iOS and Android. All fifteen groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Nib sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
+The [Flutter app](../README.md) targets iOS and Android. All twenty groups use the same glyph editor and simulation. The artwork and layouts come from the existing [Nib sequence](../concepts/pip/sequence.png), [cavern study](../concepts/walls/README.md) and [material library](../concepts/sprites/README.md).
 
 ## Decisions to make through play
 

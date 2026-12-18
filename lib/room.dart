@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'cavern.dart';
+import 'gale_art.dart';
 import 'chamber.dart';
 import 'completion_mark.dart';
 import 'shaft.dart';
@@ -575,8 +576,9 @@ class _RoomState extends State<Room>
 
   Widget indicators() {
     final speed = a.speed;
-    final reserve = amount(a.reserve);
+    final reserve = a.level.gale ? airReading(a.remaining) : amount(a.reserve);
     final (symbol, tint) = switch (a.form) {
+      PipForm.gale => (Icons.air_rounded, const Color(0xff85f5dc)),
       PipForm.flame => (Icons.local_fire_department_rounded, amber),
       PipForm.frost => (Icons.ac_unit_rounded, frostBlue),
       PipForm.spark => (Icons.bolt_rounded, sparkGold),
@@ -590,6 +592,7 @@ class _RoomState extends State<Room>
       PipForm.frost =>
         'Give cold to freeze · Take cold to thaw · Max ${a.capacity}\n'
             'Loose ice rises in water and falls in air · Lingering freezes Nib',
+      PipForm.gale => 'Give fills a tank · Take draws air · Transfer bypasses Nib.\nMax 100 · A full vent blows upward for 3 seconds.',
       PipForm.spark when a.level.gusts.isNotEmpty =>
         'Tap a reed before release to preview the wind.\nTake before launch · Give to refill · Max ${a.capacity}',
       PipForm.spark =>
@@ -922,7 +925,7 @@ class _RoomState extends State<Room>
       child: LayoutBuilder(
         builder: (context, box) {
           final compact = inspecting && box.maxHeight < 180;
-          final columns = count == 1 || (compact && count == 4)
+          final columns = count <= 3 || (compact && count == 4)
               ? count
               : count ~/ 2;
           final rows = count ~/ columns;
@@ -1565,7 +1568,9 @@ class _ResultDialog extends StatelessWidget {
                             foregroundPainter: _Sparks(won),
                             child: SizedBox.square(
                               dimension: won ? 52 : 66,
-                              child: form == PipForm.spark
+                              child: form == PipForm.gale
+                                  ? const GalePip()
+                                  : form == PipForm.spark
                                   ? const SparkPip(size: 52)
                                   : form == PipForm.frost
                                   ? const FrostPip()

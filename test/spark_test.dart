@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'gale_routes.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/inspection_data.dart';
 import 'package:glyph/recognizer.dart';
@@ -93,8 +95,9 @@ void main() {
       )),
     ]);
     final spark = Attempt(Level.shortBranch, [give]);
-    expect([flame.form, frost.form, spark.form], PipForm.values);
-    for (final run in [flame, frost, spark]) {
+    final gale = Attempt(Level.firstBreath, airStrip('Gc'));
+    expect([flame.form, frost.form, spark.form, gale.form], PipForm.values);
+    for (final run in [flame, frost, spark, gale]) {
       expect(run.program.first.action.stroke, GlyphStroke.give);
     }
     advance(flame, 20);

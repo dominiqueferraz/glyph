@@ -5,6 +5,7 @@ import 'progress.dart';
 part 'conduction.dart';
 part 'connected.dart';
 part 'gravity.dart';
+part 'gale.dart';
 part 'frost.dart';
 part 'mechanics.dart';
 part 'navigation.dart';
@@ -40,6 +41,8 @@ enum Property {
   needsCeiling,
   retainsLiquid,
   supportsDeposits,
+  pressurized,
+  refillable,
   chargeable,
   charged,
   electrical,
@@ -481,11 +484,12 @@ enum HeatAction implements GlyphAction { give, take, transfer }
 
 /// Give is a single verb. The form supplies the resource, the property
 /// selects a recipient and the reach limits where Nib can send it.
-/// Only Give and Take involve Nib. Transfer always moves heat between cells.
+/// Only Give and Take involve Nib. Transfer bypasses Nib.
 enum PipForm {
   flame('Flame'),
   frost('Frost'),
-  spark('Spark');
+  spark('Spark'),
+  gale('Gale');
 
   const PipForm(this.title);
   final String title;
@@ -494,14 +498,17 @@ enum PipForm {
     flame => 'Heat',
     frost => 'Cold',
     spark => 'Charge',
+    gale => 'Air',
   };
 
   List<HeatAction> get actions => switch (this) {
-    flame || frost => HeatAction.values,
+    flame || frost || gale => HeatAction.values,
     spark => const [HeatAction.give, HeatAction.take],
   };
 
   Property? implicitTarget(GlyphAction? action) => switch ((this, action)) {
+    (gale, HeatAction.give || HeatAction.transfer) => Property.refillable,
+    (gale, HeatAction.take) => Property.pressurized,
     (spark, HeatAction.give) => Property.chargeable,
     (spark, HeatAction.take) => Property.charged,
     _ => null,
@@ -537,6 +544,7 @@ class Rule {
   }) : assert((action == HeatAction.transfer) == (source != null)),
        assert(
          source == null ||
+             source == Property.pressurized && target == Property.refillable ||
              source == Property.flammable ||
              source == Property.liquid ||
              source == Property.meltable ||
@@ -546,6 +554,11 @@ class Rule {
          target == Property.flammable ||
              target == Property.wetFlammable &&
                  (action == HeatAction.give || action == HeatAction.take) ||
+             target == Property.refillable &&
+                 (action == HeatAction.give ||
+                     action == HeatAction.transfer &&
+                         source == Property.pressurized) ||
+             target == Property.pressurized && action == HeatAction.take ||
              target == Property.chargeable && action == HeatAction.give ||
              target == Property.charged && action == HeatAction.take ||
              target == Property.liquid ||
@@ -711,8 +724,11 @@ class HeatEngine {
 
   final int startingHeat, capacity, exitLeft, exitRight;
   final bool frost;
+  Gale? get gale => null;
   Circuit? get circuit => null;
-  PipForm get form => frost
+  PipForm get form => gale != null
+      ? PipForm.gale
+      : frost
       ? PipForm.frost
       : circuit != null
       ? PipForm.spark
@@ -734,6 +750,7 @@ class HeatEngine {
       frost || outlets.isNotEmpty || _hasFreeBlocks || _inertial;
   bool _inertial = false;
   late final bool _dynamic =
+      form == PipForm.gale ||
       form == PipForm.spark ||
       frost ||
       _hasSolutions ||
@@ -1086,6 +1103,7 @@ class HeatEngine {
       (tx - x) * (tx - x) + (ty - y) * (ty - y);
 
   void _cast() {
+    gale?.transfers.clear();
     casts.clear();
     coreLimited.clear();
     interactions.clear();
@@ -1105,6 +1123,8 @@ class HeatEngine {
           return;
         }
         _act(rule, action);
+      } else if (gale != null) {
+        gale!.cast(rule);
       } else if (form == PipForm.spark) {
         circuit!.exchange(rule);
       } else {
@@ -1254,6 +1274,8 @@ class HeatEngine {
       changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
         (x, y, vx, velocity, remaining, _leg),
+        if (gale case final wind?)
+          for (final tank in wind.tanks.values) tank.air,
         if (circuit case final spark?) ...[
           ...spark.charged,
           ...spark.pulse,
@@ -1402,6 +1424,7 @@ class HeatEngine {
     if (step == 0) _recordFills();
     previousX = x;
     previousY = y;
+    gale?.flow();
     _move();
     _resolveMotion();
     _moveMatter();

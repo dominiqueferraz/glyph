@@ -245,7 +245,7 @@ class _Strokes extends CustomPainter {
       }
     }
 
-    if (transfer) {
+    if (transfer && target != Property.refillable) {
       // One centred wave bridges the two endpoints. A ring leaves a
       // narrower chord at the bottom than an open arch.
       sign(action.stroke, heatInk, 32, arrow ? 31 : 21, arrow ? 24 : 25);
@@ -294,7 +294,10 @@ class _Strokes extends CustomPainter {
       );
       return;
     }
-    if (target == Property.chargeable || target == Property.charged) {
+    if (target == Property.pressurized ||
+        target == Property.refillable ||
+        target == Property.chargeable ||
+        target == Property.charged) {
       sign(
         action.stroke,
         heatInk,
@@ -910,8 +913,10 @@ class _EditorState extends State<Editor> {
               ? const Icon(Icons.bolt_outlined, color: basalt)
               : actionIcon(draft.action!),
         ),
-        if (transfer) material(true),
-        if (widget.form != PipForm.spark && draft.action is! PhysicalAction ||
+        if (transfer && widget.form != PipForm.gale) material(true),
+        if (widget.form != PipForm.gale &&
+                widget.form != PipForm.spark &&
+                draft.action is! PhysicalAction ||
             draft.action == PhysicalAction.push ||
             draft.action == PhysicalAction.pull)
           material(false),
@@ -1018,6 +1023,12 @@ class _EditorState extends State<Editor> {
             actionIcon(action),
             hint: switch (action) {
               PhysicalAction a => a.explanationFor(widget.form),
+              HeatAction.give when widget.form == PipForm.gale =>
+                'Fill a tank with compressed air',
+              HeatAction.take when widget.form == PipForm.gale =>
+                'Draw air from a tank into Nib',
+              HeatAction.transfer when widget.form == PipForm.gale =>
+                'Move air between tanks along the arrow',
               HeatAction.give when widget.form == PipForm.spark =>
                 'Charge an empty capacitor',
               HeatAction.take when widget.form == PipForm.spark =>
@@ -1035,8 +1046,14 @@ class _EditorState extends State<Editor> {
             selected: draft.action == action,
             tap: () => change((
               action: action == draft.action ? null : action,
-              source: null,
-              target: widget.form == PipForm.spark
+              source:
+                  widget.form == PipForm.gale &&
+                      action == HeatAction.transfer &&
+                      draft.action != action
+                  ? Property.pressurized
+                  : null,
+              target:
+                  widget.form == PipForm.gale || widget.form == PipForm.spark
                   ? draft.action != action
                         ? widget.form.implicitTarget(action)
                         : null
@@ -1174,7 +1191,9 @@ class _EditorState extends State<Editor> {
   }
 
   String? get pairFeedback {
-    if (widget.form == PipForm.spark) return null;
+    if (widget.form == PipForm.gale || widget.form == PipForm.spark) {
+      return null;
+    }
     final materials = lines.materialSigns.toList();
     if (materials.length != 2) return null;
     final transfer = lines.any((l) => l.symbol == GlyphStroke.transfer);

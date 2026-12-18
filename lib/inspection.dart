@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
+import 'gale_art.dart';
 import 'glyph.dart' show Mark;
 import 'inspection_data.dart';
 import 'room_layout.dart';
@@ -217,6 +218,30 @@ class _Symbol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (run.level.gale) {
+      if (item is Attempt) {
+        return const SizedBox.square(dimension: 26, child: GalePip());
+      }
+      if (run.gale?.tanks[item] case final tank?) {
+        return SizedBox.square(
+          dimension: 26,
+          child: CustomPaint(painter: TankFace(tank)),
+        );
+      }
+      if (item case Body b
+          when run.appearance(b) == Appearance.seed ||
+              run.appearance(b) == Appearance.waxedSeed) {
+        return SizedBox.square(
+          dimension: 26,
+          child: CustomPaint(
+            painter: SeedFace(
+              run.appearance(b) == Appearance.waxedSeed,
+              b.boundWater > 0,
+            ),
+          ),
+        );
+      }
+    }
     if (run.level.spark) {
       if (item is Attempt) {
         return SparkPip(size: 26, charged: run.remaining > 0);

@@ -6,7 +6,7 @@ Complexity (C) measures the cheapest demonstrated escape. Variety (V) records ev
 
 Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-The replay set covers 324 successful strips in 312 families, with alternatives in 123 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126 and 148. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
+The replay set covers 410 successful strips in 391 families, with alternatives in 147 rooms. Try loops in 14, 19, 20, 58, 64, 78, 91, 94, 114, 126 and 148. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
 
 - **01–10.** Learn the basic actions. Combine heat targets in The Other Diamond at 05. Use two actions in The Siphon at 09.
 - **11–20.** Scoop sand after clearing the way in The Kickoff. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
@@ -180,3 +180,78 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 148 | Ebb Return | 147 | 7 | 5 |
 | 149 | Last Spark | 149 | 8 | 5 |
 | 150 | The Final Split | 150 | 9 | 1 |
+
+## Gale · The Seed Vault
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 151 | First Breath | 151 | 2 | 0 |
+| 152 | Air Pocket | 152 | 4 | 0 |
+| 153 | Cross Draft | 153 | 2 | 0 |
+| 154 | Wet Husk | 154 | 4 | 0 |
+| 155 | Seed Exchange | 155 | 4 | 1 |
+| 156 | Short Gust | 156 | 2 | 0 |
+| 157 | Ballast Return | 157 | 6 | 0 |
+| 158 | Catch the Gust | 158 | 6 | 1 |
+| 159 | Twin Lift | 159 | 5 | 3 |
+| 160 | Split Sky | 160 | 6 | 4 |
+
+## Gale · The Organ Cliffs
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 161 | Pipe Mouth | 161 | 2 | 2 |
+| 162 | Borrowed Breath | 162 | 4 | 0 |
+| 163 | High Register | 163 | 2 | 0 |
+| 164 | Counterflow | 164 | 6 | 1 |
+| 165 | Echo Chamber | 165 | 4 | 1 |
+| 166 | Rain Organ | 166 | 8 | 2 |
+| 167 | Upper Gallery | 167 | 8 | 0 |
+| 168 | Third Stop | 168 | 8 | 1 |
+| 169 | Off Beat | 169 | 6 | 2 |
+| 170 | Full Chorus | 170 | 6 | 3 |
+
+## Gale · The Black Dunes
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 171 | Sand Lift | 171 | 6 | 2 |
+| 172 | Stone Skip | 172 | 6 | 2 |
+| 173 | Dust Line | 173 | 4 | 1 |
+| 174 | Wind Stair | 174 | 7 | 2 |
+| 175 | Stone Sieve | 175 | 10 | 2 |
+| 176 | Dry Bank | 176 | 9 | 2 |
+| 177 | Reverse Drift | 177 | 9 | 2 |
+| 178 | Sandglass | 178 | 8 | 1 |
+| 179 | Brake Dust | 179 | 8 | 2 |
+| 180 | Dune Divide | 180 | 9 | 4 |
+
+## Gale · The High Vents
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 181 | Cork Spire | 181 | 7 | 2 |
+| 182 | Two Speeds | 182 | 6 | 2 |
+| 183 | The Plummet | 183 | 8 | 2 |
+| 184 | Tight Weave | 184 | 9 | 0 |
+| 185 | Cross Stitch | 185 | 9 | 2 |
+| 186 | Under Pressure | 186 | 10 | 1 |
+| 187 | High Shelf | 187 | 6 | 1 |
+| 188 | Needle Eye | 188 | 7 | 2 |
+| 189 | Crosswind Cut | 189 | 10 | 1 |
+| 190 | Forked Spire | 190 | 9 | 3 |
+
+## Gale · The Storm Canopy
+
+| Play | Room | Design | C | V |
+|---|---|---|---|---|
+| 191 | Rain Screen | 191 | 6 | 0 |
+| 192 | The Downpour | 192 | 6 | 2 |
+| 193 | Windfall | 193 | 6 | 1 |
+| 194 | Stone Orchard | 194 | 8 | 1 |
+| 195 | Over Under | 195 | 10 | 1 |
+| 196 | Rainshadow | 196 | 10 | 1 |
+| 197 | Three Bends | 197 | 14 | 1 |
+| 198 | The Last Ledge | 198 | 13 | 2 |
+| 199 | Storm Ladder | 199 | 13 | 3 |
+| 200 | The Last Gale | 200 | 12 | 4 |

@@ -204,6 +204,8 @@ void main() {
       screen(tester, size);
       for (final level in [
         Level.kindling,
+        Level.pipeMouth,
+        Level.echoChamber,
         Level.firstLight,
         Level.drySpan,
         Level.buoyancy,

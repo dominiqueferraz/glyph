@@ -2,13 +2,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'gale_routes.dart';
 import 'glacier_routes.dart' as glacier;
 import 'salt_routes.dart' as salt;
 import 'tide_routes.dart' as tide;
 import 'star_programs.dart';
 
 class _Escape {
-  _Escape(Level level, String code) : run = Attempt(level, starProgram(code)) {
+  _Escape(Level level, String code)
+    : run = Attempt(level, level.gale ? airStrip(code) : starProgram(code)) {
     final reason = '${level.title} · $code';
     expect(run.program, hasLength(slots), reason: reason);
     final cork = level == Level.drawbridge ? only(Appearance.cork) : null;
@@ -506,7 +508,10 @@ void main() {
     final careful = play('Cz Mx Pr Pr 3 3 D THMx');
     final continuous = play('Cz Mx Pr D Pl THMx');
     expect([compact.slots, careful.slots, continuous.slots], [6, 8, 6]);
-    expect([compact.pickups, careful.pickups, continuous.pickups], [17, 10, 11]);
+    expect(
+      [compact.pickups, careful.pickups, continuous.pickups],
+      [17, 10, 11],
+    );
     expect(compact.run.score(null)!.goals.map((g) => g.met), [
       true,
       true,
@@ -860,8 +865,15 @@ void main() {
     }
   });
 
+  for (final e in galeRoutes.entries) {
+    room(e.key, (play) {
+      for (final code in e.value) {
+        play(code);
+      }
+    });
+  }
   test('the star routes cover the playable book in order', () {
     expect(covered, orderedEquals(Level.values));
-    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 376);
+    expect(covered.fold<int>(0, (n, level) => n + level.starCount), 432);
   });
 }

@@ -6,6 +6,22 @@ Card 1 and the chapter trials cover the playable rooms. Cards 2–8 are for prop
 
 **Always available** — Release Nib, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
 
+## The High Vents and The Storm Canopy · 181–200
+
+Watch which material rises in Cork Spire. Try scooping through the braid in Tight Weave. Find both routes in Forked Spire. Compare rain on wax and porous seeds. Push the stone left and finish Storm Ladder empty-handed, then use Transfer for the first lift and carry water out. Find the left exit in The Last Gale and drain the braid and finish on the right with a full tank and an empty scoop.
+
+## The Black Dunes · 171–180
+
+Try two ways past the first dune. In Stone Skip, compare waiting with dropping a load. In Wind Stair, watch when the return vent comes into reach. Find both lower exits of Dune Divide.
+
+## The Organ Cliffs · 161–170
+
+Compare the two lower supply rooms. In High Register, can Nib stay empty? In Third Stop, count the scoops when the last seed comes into reach. Compare Upper Gallery with Off Beat. Try both exits of Full Chorus.
+
+## The Seed Vault · 151–160
+
+Compare the two vents in First Breath. In Cross Draft, can you fill the vent while Nib stays empty? In Ballast Return, watch what rises when Nib takes the water. Watch both seeds in Twin Lift before casting. Find both exits in Split Sky.
+
 ## The Drowned Exchange · designs 141–150
 
 In Salt Pin, compare a left push with a diagonal push down and left. In Ballast Bell, compare Wait 2 with Wait 3 before Give ↗. Which seat still carries the first pulse? In Cut Loose, drain while the first pulse is travelling. In Last Spark, try both exits with and without a load. In The Final Split, compare the [Mastery route](04s-drowned-exchange.md#two-part-finale) with the same strip missing its second Take. Which shutter opens first?

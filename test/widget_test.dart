@@ -11,6 +11,7 @@ import 'package:glyph/cavern.dart'
         paper,
         pipArt;
 import 'package:glyph/chamber.dart';
+import 'package:glyph/gale_art.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/room.dart';
@@ -418,6 +419,86 @@ void main() {
       reach: Spell.ahead,
     ));
   });
+
+  test('Gale distinguishes fixed pumice from tanks and vents', () {
+    final run = Attempt(Level.theLastGale);
+    expect(nameOf(run, (0, 0)), 'Pumice wall (0, 0)');
+    expect(nameOf(run, Landmark.stone), 'Pumice wall');
+    expect(inspectItem(run, (0, 0)).states, contains('Heavy'));
+    expect(nameOf(run, (8, 3)), 'Air tank (8, 3)');
+    expect(nameOf(run, (9, 5)), 'Vent (9, 5)');
+    expect(inspectItem(run, (8, 3)).metrics['Air'], '100%');
+    expect(inspectItem(run, (9, 5)).metrics['Air'], '0%');
+  });
+
+  testWidgets('Gale reserves zero and 100 for empty and full', (tester) async {
+    screen(tester, const Size(320, 568));
+    for (final (units, expected) in [
+      (0, '0'),
+      (1, '1'),
+      (quanta ~/ 5, '20'),
+      (quanta - 1, '99'),
+      (quanta, '100'),
+    ]) {
+      final run = Attempt(Level.theLastGale)..remaining = units;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: ValueKey(units),
+            initial: run,
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(inspectItem(run, run).metrics['Air'], '$expected%');
+      final meter = find.bySemanticsLabel('Air · $expected');
+      expect(meter, findsOneWidget);
+      expect(tester.getSize(meter), const Size(48, 52));
+      expect(
+        find.descendant(of: meter, matching: find.text(expected)),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets(
+    'Gale Transfer goes straight from action to arrow and opens the shaft',
+    (tester) async {
+      screen(tester, const Size(320, 568));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            initial: Attempt(Level.crossDraft),
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final target in [
+        find.bySemanticsLabel(RegExp('Edit glyph 1')),
+        find.text('Assemble'),
+        find.text('Transfer'),
+        find.bySemanticsLabel('Down right'),
+        find.byTooltip('Confirm spell'),
+      ]) {
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+      final run = game(tester);
+      expect(run.program.single.source, Property.pressurized);
+      expect(run.program.single.target, Property.refillable);
+      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(run.gale!.tanks[(3, 5)]!.air, quanta);
+      expect(run.remaining, 0);
+    },
+  );
 
   testWidgets('the compass keeps the selected arrow when the action changes', (
     tester,
@@ -960,7 +1041,10 @@ void main() {
         .first;
     await tester.longPress(grain);
     await tester.pumpAndSettle();
-    expect(find.textContaining(RegExp(r'^(Ash|Smoke) [0-9]+$')), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^(Ash|Smoke) [0-9]+$')),
+      findsOneWidget,
+    );
     expect(find.byTooltip('Browse objects'), findsOneWidget);
   });
 
@@ -2054,7 +2138,10 @@ void main() {
       'Heat removed': '0.8',
       'Net change': '+3.2',
     });
-    expect(cell.heat['By glyph this beat'], {'Glyph 1': '+4', 'Glyph 2': '−0.8'});
+    expect(cell.heat['By glyph this beat'], {
+      'Glyph 1': '+4',
+      'Glyph 2': '−0.8',
+    });
     expect(cell.metrics['Thermal energy'], '3');
     expect(cell.metrics['Ignites at'], '12');
   });
@@ -2272,6 +2359,7 @@ void main() {
       expect(
         find.byType(TutorialBubble),
         guided ||
+                level.gale ||
                 const {
                   Level.corkLift,
                   Level.interval,
@@ -2397,7 +2485,9 @@ void main() {
         'Level ${level.number}, ${level.title}',
       );
       for (final label in [
-        level.spark
+        level.gale
+            ? 'Air ·'
+            : level.spark
             ? 'Charge ·'
             : level.frost
             ? 'Cold ·'
@@ -2418,7 +2508,9 @@ void main() {
       }
       final pip = find.descendant(
         of: chamber,
-        matching: level.spark
+        matching: level.gale
+            ? find.byType(GalePip)
+            : level.spark
             ? find.byType(SparkPip)
             : find.image(const AssetImage(pipArt)),
       );
@@ -2427,13 +2519,14 @@ void main() {
       for (final taps in [
         <String>[],
         ['Assemble', 'Action', 'Give'],
-        if (level.spark) ['Assemble', 'Action', 'Take', 'Nearby'],
+        if (level.spark || level.gale) ['Assemble', 'Action', 'Take', 'Nearby'],
+        if (level.gale) ['Assemble', 'Action', 'Transfer', 'Nearby'],
         ['Assemble', 'Reach'],
         [
           'Assemble',
           'Action',
           'Give',
-          if (!level.spark) ...[
+          if (!level.spark && !level.gale) ...[
             'Target',
             level == Level.siphon ? 'Liquid' : 'Flammable',
           ],

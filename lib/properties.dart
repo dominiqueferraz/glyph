@@ -41,6 +41,8 @@ extension MaterialProperties on HeatEngine {
       item is Body ? item.soluble : (circuit?.pads[item]?.stopUnits ?? 0) > 0,
     Property.solutionSaturated => item is Solution && item.solutionSaturated,
     Property.saturated => item is Body && item.saturated,
+    Property.pressurized => (gale?.tanks[item]?.air ?? 0) > 0,
+    Property.refillable => (gale?.tanks[item]?.air ?? quanta) < quanta,
     Property.charged => circuit?.charged.contains(item) ?? false,
     Property.chargeable =>
       circuit?.stores.contains(item) == true &&

@@ -29,8 +29,25 @@ void main() {
             ? PipForm.flame
             : i < 100
             ? PipForm.frost
-            : PipForm.spark,
+            : i < 150
+            ? PipForm.spark
+            : PipForm.gale,
       );
+      if (level.gale) {
+        expect(
+          LevelBook.location(level),
+          i < 160
+              ? 'The Seed Vault'
+              : i < 170
+              ? 'The Organ Cliffs'
+              : i < 180
+              ? 'The Black Dunes'
+              : i < 190
+              ? 'The High Vents'
+              : 'The Storm Canopy',
+        );
+        continue;
+      }
       if (level.spark) {
         expect(
           LevelBook.location(level),
@@ -91,7 +108,7 @@ void main() {
     );
     expect(find.text('All levels'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.byType(Card), findsNWidgets(15));
+    expect(find.byType(Card), findsNWidgets(20));
     expect(find.byType(ListTile), findsNothing);
     final cards = find.byType(Card);
     for (final i in [0, 2]) {
@@ -105,7 +122,7 @@ void main() {
       tester.getBottomLeft(cards.first).dy,
       lessThan(tester.getTopLeft(cards.at(2)).dy),
     );
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(15));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(20));
     expect(find.byType(ExpansionTile), findsNothing);
     final headings = [
       'Flame · 01–10',
@@ -123,6 +140,11 @@ void main() {
       'Spark · 121–130',
       'Spark · 131–140',
       'Spark · 141–150',
+      'Gale · 151–160',
+      'Gale · 161–170',
+      'Gale · 171–180',
+      'Gale · 181–190',
+      'Gale · 191–200',
     ];
     for (final (page, heading) in headings.indexed) {
       final rooms = Level.campaign.sublist(page * 10, page * 10 + 10);
@@ -207,7 +229,7 @@ void main() {
     );
     expect(find.text('26 / 26'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(14));
+    expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(19));
     await tester.tap(find.text('Flame · 01–10'));
     await tester.pumpAndSettle();
     expect(find.text('26 / 26'), findsOneWidget);
@@ -274,7 +296,7 @@ void main() {
         find.bySemanticsLabel('Flame · 01–10, 3 of 26 stars'),
         findsOneWidget,
       );
-      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(15));
+      expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(20));
       void checkStars() {
         final stars = tester.widgetList<Icon>(
           find.byWidgetPredicate(

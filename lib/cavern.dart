@@ -9,6 +9,7 @@ import 'shaft.dart'
     show CoastSetting, Level, Outlet, gridOutlets, Load, Property, Body;
 
 part 'etched_stone.dart';
+part 'gale_walls.dart';
 part 'coast.dart';
 part 'spark_metal.dart';
 part 'specimen.dart';
@@ -155,10 +156,19 @@ class Cavern {
         level.grid,
         level.seed,
         metal: level.spark,
+        gale: level.gale,
         stoneSeed: 17 * 3719 + (level.index + 1) * 149,
       );
 
-  Cavern(this.grid, this.seed, {int? stoneSeed, bool metal = false}) {
+  final bool gale;
+
+  Cavern(
+    this.grid,
+    this.seed, {
+    int? stoneSeed,
+    bool metal = false,
+    this.gale = false,
+  }) {
     if (metal) {
       _stoneSeed = stoneSeed ?? seed;
       for (var x = 0; x < grid.first.length; x++) {
@@ -442,8 +452,8 @@ class Cavern {
   );
   final List<String> grid;
   // A cut on any edge uses the same board coordinates as the solver.
-  // Expose a single continuous silhouette at the first arch. The other
-  // apertures terminate in lit pockets just outside the board.
+  // Gale ends every shaft in a lit pocket. Older stone rooms leave
+  // their first arch open to the edge of the screen.
   final openings = <Outlet, Offset>{};
   Offset getLight(Outlet? port, int column) =>
       openings[port] ?? lightAt(column);
@@ -513,11 +523,14 @@ class Cavern {
       final light = centre + dir * 166;
       openings[p] = light;
       _lights[i] = light;
-      final outer = centre + dir * (i == 0 ? 6000 : 175);
+      final outer = centre + dir * (!gale && i == 0 ? 6000 : 175);
       final cut = Rect.fromPoints(centre, outer).inflate(72);
       air.addRRect(RRect.fromRectAndRadius(cut, const Radius.circular(62)));
     }
     sunlight = openings.values.first;
+    // With every exit enclosed, the passage is a hole in the outer wall.
+    // Preserve that hole when copying the combined contours into rock.
+    if (gale) rock.fillType = PathFillType.evenOdd;
     rock.addPath(
       Path.combine(
         PathOperation.difference,
@@ -961,7 +974,11 @@ class CavernPainter extends CustomPainter {
         canvas.drawPath(p, line);
       }
     }
-    cave.paintRock(canvas, grain: grain);
+    if (cave.gale) {
+      _paintGaleWalls(canvas, size, cave, view, grain);
+    } else {
+      cave.paintRock(canvas, grain: grain);
+    }
     for (final (p, s) in cave.plants) {
       grass(canvas, p, s);
     }

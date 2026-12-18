@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign proposal · 150 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–150 are playable, including fifty Spark circuits. Rooms 151–250 remain proposals.
+**Campaign proposal · 200 playable rooms · about 250 in all.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Rooms 01–200 are playable, including fifty Spark circuits. Rooms 201–250 remain proposals.
 
 See the [property register](03d-register.md), [room-by-room teaching plan](04l-property-plan.md) and [review of all playable rooms](04m-progression.md). The [Draw In replay](04j-spark-trials.md) shows how Take delays a pulse.
 
@@ -10,7 +10,7 @@ See the [property register](03d-register.md), [room-by-room teaching plan](04l-p
 
 Nib still seeks an exit. The player still programs a repeating strip. A reach selects a place, a property selects a valid target, and a missed action skips. A change of form should let the player see a new use for something they already understand.
 
-**Give** sends heat as Flame, cold as Frost and charge as Spark. Take recovers the current resource where available. The property determines the eligible cell. Transfer moves heat directly between two cells. See the [glyph rules](02-glyphs.md#what-give-sends).
+**Give** sends heat as Flame, cold as Frost, charge as Spark and compressed air as Gale. Take recovers the current resource where available. The property determines the eligible cell. Transfer moves heat between cells in Flame and Frost, or compressed air between tanks in Gale. See the [glyph rules](02-glyphs.md#what-give-sends).
 
 | Rooms | Nib | What the player decides | A familiar object seen differently |
 |---|---|---|---|
@@ -103,17 +103,15 @@ These ten layouts use a single initially charged capacitor. Later rooms add an e
 
 ## Gale · 151–200
 
-**First sight.** A seed and a stone rest in the same shaft. One sustained updraft lifts the seed while the stone stays down. Wet the seed and see the separation change. Motes trace the entire current, including the sheltered side of a wall.
-
-Gale redirects finite airflow through open passages. Push gives a single impulse. A current keeps acting on exposed bodies, Nib and released cargo until the flow is diverted or its source runs out. Give the player a reason to stop a current as often as to start one.
+**Playable in 151–200.** Compare the two vents in First Breath. A three-second jet lifts the dry seed and leaves the stone grounded. A solid shelters the space above it. Take can stop a jet and recover the remaining air.
 
 | Rooms | Place | Central challenge |
 |---|---|---|
-| 151–160 | The Seed Vault | Lift a light obstruction past a side passage. Return carrying a scoop and find that Nib can now slip underneath the same stream. |
-| 161–170 | The Organ Cliffs | Open one pipe to steal pressure from another. Show the diversion with motes. The change in pitch is an extra cue. |
-| 171–180 | The Black Dunes | Sort ordinary sand from dense black sand in a crosswind. A full scoop of black sand uses Nib’s entire weight allowance and changes the landing. |
-| 181–190 | The High Vents | Send a load around a bend, then brake against a wall. Compare a springy surface with rough tufa on the return. |
-| 191–200 | The Storm Canopy | **Organ Cliffs × Thunder Reeds.** A gust moves a contact and Nib together. In 200 keep a circuit closed long enough to open the upper vent, then use that vent to break the circuit. |
+| 151–160 | [The Seed Vault](04t-seed-vault.md) | Drain a soaked seed and reuse one supply for successive lifts. |
+| 161–170 | [The Organ Cliffs](04u-organ-cliffs.md) | Route air across a wall, drain three seeds and choose a side in Full Chorus. |
+| 171–180 | [The Black Dunes](04v-black-dunes.md) | Scoop enough sand for an updraft to lift it, send a stone into a pit and reverse direction under the first crossing. |
+| 181–190 | [The High Vents](04w-gale-finale.md) | Lift cork, drain braid and choose a side in Forked Spire. |
+| 191–200 | [The Storm Canopy](04w-gale-finale.md) | Manage rain and falling loads. Cross three floors, then choose a descent and finish with air to spare. |
 
 ## Lodestone · 201–250
 

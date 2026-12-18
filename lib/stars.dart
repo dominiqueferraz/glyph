@@ -19,8 +19,14 @@ extension StarBook on Level {
     Level.falseTwin ||
     Level.roundAgain ||
     Level.eyeOfTheStorm => 3,
-    Level.lastSpark || Level.theExchange => 4,
-    Level.kindling || Level.thinGlass || Level(spark: true) => 1,
+    Level.lastSpark ||
+    Level.theExchange ||
+    Level.stormLadder ||
+    Level.theLastGale => 4,
+    Level.kindling ||
+    Level.thinGlass ||
+    Level(spark: true) ||
+    Level(gale: true) => 1,
     Level.wetFuse ||
     Level.shuttle ||
     Level.breakwater ||
@@ -113,13 +119,16 @@ class StarRecord {
       exits: read('exits'),
       shortExits: read('shortExits'),
       fewest: best('fewest', level.slotCount),
-      mostHeat: level.spark ? null : best('mostHeat', level.capacity),
+      mostHeat: level.spark || level.gale
+          ? null
+          : best('mostHeat', level.capacity),
     );
   }
 }
 
 // Count events on the simulation clock, including manual steps and pauses.
 class _StarEvents {
+  bool? transferredLaunch;
   bool heldCharge = false, warmedFlax = false;
   int? firstCoilRow;
   bool upperContact = false, redirected = false, redirectedAcrossJoint = false;
@@ -178,6 +187,19 @@ class _StarEvents {
       moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
     }
     if (a.step % HeatEngine.beat != 0) return;
+    if (a.level == Level.stormLadder && transferredLaunch == null) {
+      // A same-beat Take and Give can undo a Transfer before any air flows.
+      const launch = (3, 4);
+      final wind = a.gale!;
+      if (!wind.tanks[launch]!.blowing) return;
+      transferredLaunch =
+          wind.transfers.values.any((pair) => pair.$2 == launch) &&
+          !a.interactions.entries.any(
+            (entry) =>
+                entry.key.action == HeatAction.take &&
+                (entry.value.$1.floor(), entry.value.$2.floor()) == launch,
+          );
+    }
     if ((a.level == Level.eyeOfTheStorm || a.level == Level.theExchange) &&
         firstCoilRow == null) {
       for (final gate in a.circuit!.coils.values) {
@@ -387,7 +409,7 @@ extension StarScoring on Attempt {
       fewest: glyphCount < (old.fewest ?? level.slotCount + 1)
           ? glyphCount
           : old.fewest,
-      mostHeat: level.spark
+      mostHeat: level.spark || level.gale
           ? null
           : score > (old.mostHeat ?? -1)
           ? score
@@ -459,8 +481,71 @@ extension StarScoring on Attempt {
           Level.ebbReturn ||
           Level.cutLoose ||
           Level.twoTides ||
+          Level.firstBreath ||
+          Level.airPocket ||
+          Level.crossDraft ||
+          Level.wetHusk ||
+          Level.seedExchange ||
+          Level.shortGust ||
+          Level.ballastReturn ||
+          Level.catchTheGust ||
+          Level.twinLift ||
+          Level.splitSky ||
+          Level.pipeMouth ||
+          Level.borrowedBreath ||
+          Level.highRegister ||
+          Level.counterflow ||
+          Level.echoChamber ||
+          Level.rainOrgan ||
+          Level.upperGallery ||
+          Level.thirdStop ||
+          Level.offBeat ||
+          Level.fullChorus ||
+          Level.sandLift ||
+          Level.stoneSkip ||
+          Level.dustLine ||
+          Level.windStair ||
+          Level.stoneSieve ||
+          Level.dryBank ||
+          Level.reverseDrift ||
+          Level.sandglass ||
+          Level.brakeDust ||
+          Level.duneDivide ||
+          Level.corkSpire ||
+          Level.twoSpeeds ||
+          Level.thePlummet ||
+          Level.tightWeave ||
+          Level.crossStitch ||
+          Level.underPressure ||
+          Level.highShelf ||
+          Level.needleEye ||
+          Level.crosswindCut ||
+          Level.forkedSpire ||
+          Level.rainScreen ||
+          Level.theDownpour ||
+          Level.windfall ||
+          Level.stoneOrchard ||
+          Level.overUnder ||
+          Level.rainshadow ||
+          Level.threeBends ||
+          Level.theLastLedge ||
           Level.quietBeat:
         break;
+      case Level.stormLadder:
+        compact(7);
+        bonus('Escape empty-handed', cargo == null);
+        bonus(
+          'Launch by Transfer and carry water out',
+          _events.transferredLaunch == true &&
+              cargo?.loads.singleOrNull?.property == Property.liquid,
+        );
+      case Level.theLastGale:
+        compact(7);
+        bonus('Take the left descent', escapedThrough?.x == 9);
+        bonus(
+          'Exit right with full air and empty hands',
+          escapedThrough?.x == 11 && remaining == quanta && cargo == null,
+        );
       case Level.lastSpark:
         compact(4);
         bonus('Drop the brine', _events.droppedWater);

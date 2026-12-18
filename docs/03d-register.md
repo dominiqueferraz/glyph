@@ -48,7 +48,7 @@ Read each entry as a test a player could make. The suggested windows place the f
 | Soluble | A salt joint shrinks and enriches the adjacent solution. Show grains leaving the joint. | 71 → 127, 144, 150 |
 | Buoyant | A free immersed piece rises in this fluid. Compare its mass with displaced fluid at full immersion. | 61 → 142, 244 |
 | Viscous | Equal slopes and volumes give a long trailing neck of pitch and a faster water front. | 111 → 126, 172 |
-| Hydrophobic | Water beads and rolls off a waxed seed while its twin darkens. | 152 → 214 |
+| Hydrophobic | Water beads and rolls off a waxed seed while its twin darkens. | 159 → 214 |
 | Miscible | Fresh water blends with brine beneath a separate 2/8 oil layer. | 122 → 141, 245 |
 | Volatile | A shallow petrol film retreats until its pad closes. | 113 → 127, 168 |
 | Hygroscopic | A dry suspended pad gains moisture from damp air without touching the pool. | 165 → 216 |
@@ -59,6 +59,7 @@ Read each entry as a test a player could make. The suggested windows place the f
 | Fusible | Two softened ends cool into one load-bearing seam. Simple melting need not make a bond. | 117 → 130, 149, 236 |
 | Electrically conductive / Insulating | A pulse crosses connected steel or copper and stops at striped mica. A Reef pad needs at least 2/8 water and 25% salt saturation. | 101 → 115, 134 |
 | Charged / Chargeable | A store holds charge after disconnection. Chargeable describes available space. | 106 → 119, 145–150 |
+| Pressurized / Refillable | A tank can supply air or accept more. A partly filled tank can do both. | 151 → 153, 158, 160 |
 | Resistive | A marked filament visibly warms when current passes. Account for energy spent. | 128 → 243 |
 | Piezoelectric | A quartz plate flashes under a changing load. A stationary weight cannot supply endless charge. | 169 → 228 |
 | Photoconductive | A lit tile completes a path. Shade breaks it. | 194 → 237 |

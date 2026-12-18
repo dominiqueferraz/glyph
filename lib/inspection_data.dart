@@ -3,6 +3,10 @@ import 'shaft.dart';
 enum Landmark { stone, exit }
 
 String nameOf(Attempt run, Object item) => switch (item) {
+  Attempt() when run.level.gale => 'Gale Nib',
+  (int x, int y) when run.gale?.tanks[item] != null =>
+    '${run.gale!.tanks[item]!.vent ? "Vent" : "Air tank"} ($x, $y)',
+  (int x, int y) when run.level.gale => 'Pumice wall ($x, $y)',
   Attempt() when run.level.spark => 'Spark Nib',
   Attempt() => run.frost ? 'Frost Nib' : 'Nib',
   AirCell cell => 'Air (${cell.column}, ${cell.row})',
@@ -19,6 +23,8 @@ String nameOf(Attempt run, Object item) => switch (item) {
       when run.circuit?.materialOf(item)?.slider == true =>
     '${run.circuit!.materialOf(item)!.label} ($column, $row)',
   Body(:final column, :final row) => switch (run.appearance(item)) {
+    Appearance.seed => 'Porous seed ($column, $row)',
+    Appearance.waxedSeed => 'Waxed seed ($column, $row)',
     Appearance.water when run.level == Level.siphon =>
       '${const ['Left', 'Middle', 'Right'][run.waters.indexOf(item)]} water',
     Appearance.braid => 'Cork braid ($column, $row)',
@@ -49,11 +55,18 @@ String nameOf(Attempt run, Object item) => switch (item) {
     '${run.circuit!.fixed[item]!.label} ($x, $y)',
   (int x, int y) =>
     run.slip.containsKey(item) ? 'Polished basalt ($x, $y)' : 'Stone ($x, $y)',
-  Landmark.stone => 'Stone',
+  Landmark.stone => run.level.gale ? 'Pumice wall' : 'Stone',
   Landmark.exit => 'Exit',
   Spell() => 'Glyph',
   _ => throw ArgumentError.value(item),
 };
+
+// Keep 100 for a truly full tank and zero for a completely empty one.
+String airReading(int units) {
+  if (units == 0) return '0';
+  if (units == quanta) return '100';
+  return '${(100 * units / quanta).round().clamp(1, 99)}';
+}
 
 /// Preserve the distinction between an empty resource and a trace of it.
 String amount(double value) =>
@@ -123,6 +136,8 @@ Object? trackedItem(Object? selection) => switch (selection) {
 
 Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   const overview = [
+    Property.pressurized,
+    Property.refillable,
     Property.liquid,
     Property.flammable,
     Property.electrical,
@@ -142,6 +157,39 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       if (run.hasProperty(subject, property)) property.label,
   }.toList();
 
+  if (run.gale case final wind?) {
+    if (item is Attempt) {
+      return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
+        'Air': '${airReading(run.remaining)}%',
+        'Cargo': run.carriedMass.toStringAsFixed(2),
+        'Cell': _cell(run.x, run.y),
+      });
+    }
+    if (wind.tanks[item] case final tank?) {
+      return Inspection.states(
+        stateOf(item, [
+          tank.vent ? 'Vent' : 'Sealed',
+          if (tank.blowing) 'Blowing',
+        ]),
+        {
+          'Air': '${airReading(tank.air)}%',
+          if (tank.vent) 'Lift left': '${(tank.fill * 3).toStringAsFixed(2)} s',
+        },
+      );
+    }
+    if (item is Body &&
+        (run.appearance(item) == Appearance.seed ||
+            run.appearance(item) == Appearance.waxedSeed)) {
+      return Inspection.states(
+        stateOf(item, [item.porous ? 'Porous' : 'Waxed']),
+        {
+          'Mass': item.movingMass.toStringAsFixed(2),
+          'Water': _volume(item.boundWater),
+          'Cell': _cell(item.column, item.row),
+        },
+      );
+    }
+  }
   if (run.circuit case final circuit?) {
     if (item is Attempt) {
       return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
@@ -665,7 +713,9 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         {
           'Slots': '${run.marks.length}',
           'Casts': '${run.casts.length + run.interactions.length}',
-          if (run.circuit != null) ...{
+          if (run.gale != null)
+            'Air': '${airReading(run.remaining)}%'
+          else if (run.circuit != null) ...{
             'Charge taken':
                 '${run.interactions.keys.where((r) => r.action == HeatAction.take).length}',
             'Charge given':
@@ -701,6 +751,7 @@ Readings _slot(Attempt run, int index, Inscription mark) {
     'Instruction': mark.label,
     if (rule != null &&
         (rule.action is PhysicalAction ||
+            run.level.gale ||
             rule.target == Property.chargeable ||
             rule.target == Property.charged)) ...{
       'This tick': run.waitingRule == rule

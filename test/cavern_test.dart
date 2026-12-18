@@ -19,6 +19,74 @@ void main() {
     }
   });
 
+  test('Every Gale shaft closes just beyond its exit light', () {
+    for (final level in Level.values.where((level) => level.gale)) {
+      final cave = Cavern.forLevel(level);
+      for (final entry in cave.openings.entries) {
+        final port = entry.key;
+        final direction = Offset(port.dx.toDouble(), port.dy.toDouble());
+        final across = Offset(-direction.dy, direction.dx);
+        final light = entry.value;
+        final reason = '${level.title} $port';
+        for (final axis in [direction, across, -across]) {
+          expect(
+            cave.rock.contains(light + axis * (Cavern.lightRadius + 10)),
+            isFalse,
+            reason: reason,
+          );
+          expect(cave.rock.contains(light + axis * 90), isTrue, reason: reason);
+        }
+      }
+    }
+  });
+
+  test('Gale walls keep the passages and exit lights clear', () async {
+    for (final level in Level.values) {
+      expect(Cavern.forLevel(level).gale, level.gale);
+    }
+    for (final level in [
+      Level.ballastReturn,
+      Level.fullChorus,
+      Level.duneDivide,
+      Level.stormLadder,
+      Level.theLastGale,
+    ]) {
+      final cave = Cavern.forLevel(level);
+      for (final size in [const Size(320, 640), const Size(640, 360)]) {
+        final view = ChamberView(size, level.grid);
+        final recorder = PictureRecorder();
+        CavernPainter(cave, view, null).paint(Canvas(recorder), size);
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(
+          size.width.toInt(),
+          size.height.toInt(),
+        );
+        final pixels = (await image.toByteData())!;
+        image.dispose();
+        picture.dispose();
+        Color at(Offset point) {
+          final i =
+              (point.dy.floor() * size.width.toInt() + point.dx.floor()) * 4;
+          return Color.fromARGB(
+            pixels.getUint8(i + 3),
+            pixels.getUint8(i),
+            pixels.getUint8(i + 1),
+            pixels.getUint8(i + 2),
+          );
+        }
+
+        final wall = at(const Offset(6, 6));
+        expect(wall.g, greaterThan(wall.r));
+        final row = level.grid.indexWhere((line) => line.contains('P'));
+        final column = level.grid[row].indexOf('P');
+        expect(at(view.position(column + .5, row + .5)), paper);
+        for (final lamp in cave.lights) {
+          expect(at(view.at(lamp.dx, lamp.dy)), amber);
+        }
+      }
+    }
+  });
+
   test(
     'steel reaches the chamber edges without extending the circuit',
     () async {

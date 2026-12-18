@@ -176,7 +176,7 @@ class _Guide extends StatelessWidget {
         ),
         action(
           HeatAction.transfer,
-          'Move heat between two cells, even through walls. Draw the source on the left and the target on the right. Keep their signs apart. Nib’s reserve stays unchanged.',
+          'In Gale, move air from tank to tank with just a reach. In Flame and Frost, move heat between two cells, even through walls. Draw the source on the left and the target on the right. Keep their signs apart. Nib’s reserve stays unchanged.',
         ),
         target(
           Property.flammable,
@@ -211,7 +211,7 @@ class _Guide extends StatelessWidget {
         entry(
           const Mark(Spell.nearby, layer: 2),
           'Nearby',
-          'Circle the signs to search Nib’s 3 × 3 square. Arrows and Nearby reach across closed corners. Heat is shared across matches. Physical actions and charge use the nearest match.',
+          'Circle the signs to search Nib’s 3 × 3 square. Arrows and Nearby reach across closed corners. Heat is shared across matches. Physical actions, charge and compressed air use the nearest match.',
         ),
         note(
           'Draw an arrow in one stroke. Return to the tip between wings. Give and Take aim at a neighbour. The arrow stays fixed when Nib turns.',
@@ -298,6 +298,27 @@ class _Guide extends StatelessWidget {
         ),
         note(
           'A reserve capacitor starts empty. Aim Give or Take at one store at a time. If both can launch, the upper store goes first, then the left on a tie.',
+        ),
+      ]),
+      section('Gale', [
+        note(
+          'Use one action and a reach. Give fills a tank. Take stores its air in Nib. Transfer follows the arrow from one tank to another without using Nib’s reserve. An aimed Transfer can reach three cells ahead. Nearby chooses the closest match.',
+        ),
+        note(
+          'The wind meter reads 100 when full. A capped tank holds air. A full vent blows upward for three seconds. The first solid block catches the current. Stone stays down. A dry seed rises.',
+        ),
+        note(
+          'Pick up water from a porous seed to lighten it. Wax sheds water. Carried water helps Nib descend against a jet.',
+        ),
+      ]),
+      section('The Black Dunes', [
+        note(
+          'Each scoop lightens a dune. Lift the rest with air or Drop and scoop again. Save air for the next gate. Empty the scoop before switching between sand and water.',
+        ),
+      ]),
+      section('The High Vents and The Storm Canopy', [
+        note(
+          'Lift cork with a jet. Pick up water from the braid to open a shaft. Watch the rain above porous seeds. The last two rooms each have four stars. To launch by Transfer, let the first jet blow before taking its air back. For the last Mastery star, exit right with 100 air and an empty scoop.',
         ),
       ]),
       section('Physical actions', [

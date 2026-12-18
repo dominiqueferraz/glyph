@@ -1,6 +1,6 @@
 # Nib and the Living Script
 
-Nib and the Living Script is a puzzle game for iOS and Android. You compose glyphs while Nib finds a way out. Play 50 rooms as Flame Nib, swim through 50 as Frost Nib and test fifty circuits as Spark Nib.
+Nib and the Living Script is a puzzle game for iOS and Android. You compose glyphs while Nib finds a way out. Play 50 rooms as Flame Nib, swim through 50 as Frost Nib, test fifty circuits as Spark Nib and explore fifty rooms as Gale Nib.
 
 Home lists ten rooms per page. Flame alternates focused lessons with longer puzzles after the first four rooms. Frost progresses by complexity. Spark revisits materials from all five locations across 101–150. Locations mix freely. See the [campaign order and original room numbers](docs/04o-campaign-order.md).
 
@@ -14,13 +14,21 @@ Home lists ten rooms per page. Flame alternates focused lessons with longer puzz
 
 **[The Drowned Exchange](docs/04s-drowned-exchange.md) · designs 141–150.** Follow the stripes, watch the floating contacts and aim Give at one of two stores. Try the upper crossing and the washed joint in The Final Split.
 
+**[The Seed Vault](docs/04t-seed-vault.md) · 151–160.** Give compressed air to a vent, Take back what remains or Transfer it between tanks. Draw the action and a reach. Lift a dry seed, drain a soaked one and carry the water to descend faster.
+
+**[The Organ Cliffs](docs/04u-organ-cliffs.md) · 161–170.** Transfer air across a wall, carry it down from a high gallery and make space for a third scoop. Try both exits in Full Chorus.
+
+**[The Black Dunes](docs/04v-black-dunes.md) · 171–180.** Lighten sand with a scoop, lift the rest on a jet and push stones into pits. Try the two return passages in Dune Divide.
+
+**[The High Vents and The Storm Canopy](docs/04w-gale-finale.md) · 181–200.** Lift cork, drain a wet braid and time a crossing in the rain. Storm Ladder and The Last Gale each have eight slots and four stars. Try both descents and refill the tank on the right.
+
 See [Lessons from the playable rooms](docs/09-design-decisions.md) for the reasoning behind the controls, artwork and physical interactions.
 
-Home shows fifteen groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. The completion screen compares each new record with your previous best. Every room tracks fewest glyphs. Flame also tracks most heat left and Frost tracks least cold left. Paused climbs and glyphs last for the session.
+Home shows twenty groups in two columns. The star beside each total fills when you earn every star in that group. Tap a group to open its page of rooms. Settings is in the top-right corner of Home. Each room shows its stars. After relaunching, opening the last group brings the room you played into view. Your device remembers stars and personal bests across launches. The completion screen compares each new record with your previous best. Every room tracks fewest glyphs. Flame also tracks most heat left and Frost tracks least cold left. Paused climbs and glyphs last for the session.
 
-**How to Play** is available from Home and inside every room. Open it at any time to review controls, timing, all three forms, glyphs, materials and properties. The whole guide is available from the start.
+**How to Play** is available from Home and inside every room. Open it at any time to review controls, timing, all four forms, glyphs, materials and properties. The whole guide is available from the start.
 
-**Collect 376 stars.** Rooms 03–100, 110, 114, 123, 146, 149 and 150 reveal bonus goals on escape. The other rooms have one star each. Rooms 18, 19, 22, 25, 27, 36, 42, 46 and 58 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 64, 69, 75, 78, 79, 149 and 150 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
+**Collect 432 stars.** Rooms 03–100, 110, 114, 123, 146, 149, 150, 199 and 200 reveal bonus goals on escape. The other rooms have one star each. Rooms 18, 19, 22, 25, 27, 36, 42, 46 and 58 each have a fourth star for a [variation](docs/04e-fourth-star-study.md). Rooms 49, 50, 64, 69, 75, 78, 79, 149, 150, 199 and 200 also offer a fourth star for Mastery. You can earn a fourth star on your first escape. Tap the stars at the upper right of the chamber to pause and review the goals and personal bests. Each filled slot counts as one glyph, including Wait and duplicate marks. A repeating glyph still uses one slot. The amber square marks a destination for a replay goal. All rooms stay open. See [the goals and verified solutions](docs/04c-stars.md).
 
 **149 Last Spark and 150 The Final Split** close Spark with eight slots and four stars each. Read everything inside the brackets as one repeating program, top row first. Try the right exit with brine, then redirect a refill after the two stores separate. See the [finale routes](docs/04s-drowned-exchange.md#two-part-finale).
 
@@ -70,7 +78,7 @@ Watch the crystal ring. After five beats in the same water square, Nib starts co
 
 Tap **+** to edit an empty slot. **Draw** keeps your handwriting. Lift between strokes. Recognised strokes stay coloured while you edit. Unfamiliar lines stay plain. Tap the check to save any mark. The game reads the complete drawing in any order. An unknown, incomplete or conflicting mark stays in its slot and does nothing. **Assemble** offers a separate draft with selectable parts. Switching tools keeps each draft separate until you confirm one.
 
-In **Assemble**, pick an action on the right. The highlight moves to the next missing part. Tap any part on the left to change it or fill the glyph in another order. Check the finished preview and tap the check to save. **Give** (vertical wave) sends heat in Flame, cold in Frost or charge in Spark. Spark automatically selects Chargeable. In Flame and Frost, choose a target property. **Take** (V) draws heat in Flame or cold in Frost until Nib is full. **Transfer** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell.
+In **Assemble**, pick an action on the right. The highlight moves to the next missing part. Tap any part on the left to change it or fill the glyph in another order. Check the finished preview and tap the check to save. **Give** (vertical wave) sends heat in Flame, cold in Frost, charge in Spark or compressed air in Gale. Spark automatically selects Chargeable. In Flame and Frost, choose a target property. **Take** (V) draws heat in Flame or cold in Frost until Nib is full. In Gale all three actions need only a reach. In Flame and Frost, **Transfer** (horizontal wave) adds a **Source** row. Choose both properties. The source pays for the heat delivered to a different cell.
 
 **Ahead** aims Give and Take at the adjacent barrier. Transfer uses an arrow that turns with Nib’s direction of travel. An **arrow** (↑ ↗ → ↘ ↓ ↙ ← ↖) stays fixed when Nib turns. With **Give** and **Take**, it points from Nib to a neighbour. For **Transfer**, point from source to target. Both can lie in the next three cells ahead of Nib, or they can be opposite neighbours with Nib between them. For ↘, go down one cell for every cell to the right. Draw the shaft to the tip, trace one wing, return to the tip and trace the other wing without lifting. You can also tap an arrow in **Assemble**.
 

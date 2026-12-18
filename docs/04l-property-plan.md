@@ -4,7 +4,7 @@
 
 [Five forms](04g-campaign.md) · [Property register](03d-register.md) · [Progression audit](04m-progression.md) · [Room design studies](03c-library.md)
 
-Planning pass for 250 rooms. Rooms 01–150 have tested routes. The final 100 are room briefs, subject to playtests and approval of each new mechanic. Keep the established places and form boundaries. Do not give every property a glyph. One visible example can introduce several familiar properties while the player learns one new decision.
+Planning pass for 250 rooms. Rooms 01–200 have tested routes. The final 50 are room briefs, subject to playtests and approval of each new mechanic. Keep the established places and form boundaries. Do not give every property a glyph. One visible example can introduce several familiar properties while the player learns one new decision.
 
 | Form | Player’s question | Reuse one iron gate, a pool and a ledge |
 |---|---|---|
@@ -14,7 +14,7 @@ Planning pass for 250 rooms. Rooms 01–150 have tested routes. The final 100 ar
 | Gale 151–200 | What else travels in this current? | Divert wind with the gate. Return carrying enough mass to pass under the jet. |
 | Lodestone 201–250 | What else responds to the same field? | Lift the gate through a partition. Brace it and draw Nib to the ledge. |
 
-Spark can Give or Take charge. See [106](04j-spark-trials.md) for a withdrawal that changes the second route. A travelling or spent pulse cannot be recovered. Track every charge. Keep the same thermal words across Flame and Frost. Gale and Lodestone need visible sources, range and duration. Neither requires invented stores for Give and Take. Light can remain an environmental system. Reconsider a sixth form only if players need direct control of light across several distinct puzzles.
+Spark can Give or Take charge. See [106](04j-spark-trials.md) for a withdrawal that changes the second route. A travelling or spent pulse cannot be recovered. Track every charge. Keep the same thermal words across Flame and Frost. Gale stores compressed air in tanks and Nib. A full vent blows for three seconds. Light can remain an environmental system. Reconsider a sixth form only if players need direct control of light across several distinct puzzles.
 
 ## Progression in the playable rooms
 
@@ -45,47 +45,42 @@ The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives i
 - **131–140** Change branches behind a pulse. Return to the sleeve and the oil layer. Compare drag directly, then scoop brine behind a travelling pulse. Revisit solder on a pitch rail.
 - **141–150** Combine two stores with reeds. Time drainage and wicks, choose a firing order and cross a falling waterline. Last Spark combines heat, drainage and solder. The Final Split accepts two crossings.
 
-## Proposed rooms
-
 ### Gale · 151–160 · The Seed Vault
 
-- **151** Lift a seed past a stone. **152** Wet one seed while its waxed twin sheds drops.
-- **153** Dry the slower seed in a stream. **154** Carry a scoop under the same stream.
-- **155** Use the seed as a temporary windbreak. **156** Stop the current before it carries Nib past the exit.
-- **157 · Return** Ride up unloaded and pass back under the jet carrying water. **158** Release the scoop to change the seed’s flight.
-- **159** Choose which of two seeds lands in the vent. **160** Rescue the floating seed or sink its soaked twin to reach a second exit.
+- **151–153** Compare a seed with a stone, refill Nib and transfer air across Nib.
+- **154–156** Drain a soaked seed, recover air underfoot and connect two tanks ahead.
+- **157–158** Drain the launch seed and carry its water around the bend. Rescue air from a running vent.
+- **159–160** Lift a seed before the rain and reverse direction under the waxed twin. Drain one or two seeds to pick an exit in Split Sky. See [all ten strips](04t-seed-vault.md).
 
 ### Gale · 161–170 · The Organ Cliffs
 
-- **161** Feed a pipe with a finite gust. **162** Open the second pipe to weaken the first.
-- **163** Compress an air bladder and watch it recover. **164** Compare an air mesh with a water drain. Mark which medium passes.
-- **165** Let a suspended pad gain weight in humid air. **166** Read the striped rotor’s spin after airflow stops.
-- **167 · Return** Shift a hanging weight. The other cord is now taut and pulls the vent on the way back. **168** Follow a visible vapour front through the pipe before it disperses.
-- **169** Drop a weight on quartz to generate a single pulse. **170** Time a second impact after a reed changes the connected coil.
+- **161–163** Combine a scoop with a transfer. Move air from an open vent, then reach past a wall.
+- **164–166** Recover air from under a waxed seed, manage a third lift and compare two seeds in rain.
+- **167–169** Fetch air from a gallery and transfer on the return. Drop water to make space. Climb through wet braid to reach a second gallery.
+- **170** Take either of two routes through three lifts. See [The Organ Cliffs](04u-organ-cliffs.md).
 
 ### Gale · 171–180 · The Black Dunes
 
-- **171** Separate pale and dense dark grains with a crosswind. **172** Trap the lighter grains in viscous pitch.
-- **173** Carry equal volumes and compare braking. **174** Intercept falling grains while a sideways stream continues.
-- **175** Drop sand into a pan to tilt a baffle. **176** Keep a dry sample away from the wet bank.
-- **177 · Return** Deposit ballast and circle back through the newly diverted stream. **178** Recover only enough to clear a low gap.
-- **179** Use heavy cargo to resist the stream and a wall to brake. **180** Choose the upper exit with an empty scoop or a lower one using ballast.
+- **171–173** Reduce the load above a vent. Send a stone over an edge. Repeat one diagonal Transfer to lift sand and wax.
+- **174–176** Reverse direction on a lower floor, revisit the stone pit and switch from braid to sand to water.
+- **177–179** Use a different tank after a bend, make space for two falling piles and combine recoil with cargo.
+- **180** Choose a side and return along the lower passage. See [both escapes](04v-black-dunes.md).
 
 ### Gale · 181–190 · The High Vents
 
-- **181** Rebound from a spring pad. **182** Compare a clay pad that keeps the dent.
-- **183** Slide across polished stone and stop on rough tufa. **184** Change the approach angle to keep sideways speed.
-- **185** Lift a chip on tacky resin. **186** Compress a wet sponge to release water onto the slippery return.
-- **187** Watch a light paper popper push a cork beside an ordinary streamer. **188** Move the popper into the correct airflow before its single burst.
-- **189 · Return** Use the burst to displace a baffle and come back along the rough wall. **190** Choose a spring route or a one-shot impulse. Keep the spring route if bursts are cut.
+- **181–183** Compare cork with stone, then with a waxed seed. Transfer a live supply under the cork.
+- **184–187** Combine braid with cork. Clear a dune and reverse aim on a lower floor. Recover air from a vent or a high tank.
+- **188–190** Carry the solution around a bend. Climb through braid to pick a dune in Forked Spire.
 
 ### Gale · 191–200 · The Storm Canopy
 
-- **191** Light a lamp with a familiar circuit. **192** Divert the gust to hold its reed upright.
-- **193** Turn a mirror in the wind to send a beam through glass. **194** Illuminate one photosensitive contact to conduct.
-- **195** Shade the tile after the pulse clears it. **196** Warm a dark absorbing plate with the same beam.
-- **197** Use a single burst to rotate a vane, or feed it a sustained breeze. **198** Hold the one-way contact while the rotor coasts.
-- **199 · Return** Power the vent and ride back through the breeze it creates. **200** Maintain contact until the upper vent opens, then use the vent to break the circuit.
+- **191–194** Compare wax with a porous seed in rain. Time a scoop under falling sand, then clear a stone before a wet seed.
+- **195–198** Return under a lift, revisit rain at a turn, cross three floors and time a push at a ledge.
+- **199–200** Use eight slots for two [four-star finales](04w-gale-finale.md). Time a push between two lifts, then drain the right braid and exit with a full tank and an empty scoop.
+
+## Proposed rooms
+
+Bladders, mesh, humidity, rotors, cords, vapour, quartz switches, crosswinds, dense grains, baffles, spring and clay pads, slick stone, resin, poppers, mirrors and light-sensitive contacts remain proposals outside the playable Gale rooms.
 
 ### Lodestone · 201–210 · The Compass Mines
 

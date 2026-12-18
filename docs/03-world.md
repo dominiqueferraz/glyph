@@ -240,3 +240,7 @@ Flame Take moves up to 0.8 heat per pass. Other thermal glyphs move up to 4. A l
 ## Checks before balancing levels
 
 Compare equal amounts heated together and separately. Verify the mixed pool calculation. Repeat a straight bounce, a glancing bounce and a resting contact with every presentation speed. Check that cargo doubles neither water nor energy across pickup and deposit. Compare an entire replay across different display rates. If a resource budget balances only at a particular frame rate, fix the clock before changing the room.
+
+## Compressed air
+
+In [The Seed Vault](04t-seed-vault.md), an open vent consumes a full tank in three seconds. The updraft acts on Nib and the first exposed solid. The same force lifts a dry seed and leaves a soaked seed grounded. A scoop moves water from the seed to Nib, changing both masses. A capped tank stores its air until a glyph moves it.

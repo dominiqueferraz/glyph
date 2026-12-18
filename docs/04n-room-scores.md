@@ -1,4 +1,4 @@
-# 04N · Comparing all 150 rooms
+# 04N · Comparing all 200 rooms
 
 Room numbers here refer to the original designs. Look up the [playable order by form and complexity](04o-campaign-order.md).
 
@@ -8,7 +8,7 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br PHx Cr Pl` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
 
-The campaign replay verified **324 successful strips and 312 distinct solutions**. There are 123 rooms with demonstrated alternatives, eleven with a circuit and 194 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
+The campaign replay verified **410 successful strips and 391 distinct solutions**. There are 147 rooms with demonstrated alternatives, eleven with a circuit and 249 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
 
 | Room | Change and check |
 |---|---|
@@ -216,3 +216,53 @@ C and V show before → after where changed. The other columns describe current 
 | 148 Cut Loose | 6 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 149 Last Spark | 8 | 0 → 5 | 4 | 4 | 2 | – | yes |
 | 150 The Final Split | 9 | 0 → 1 | 4 | 2 | 1 | – | – |
+| 151 First Breath | 2 | 0 | 1 | 1 | 1 | – | – |
+| 152 Air Pocket | 4 | 0 | 1 | 1 | 1 | – | – |
+| 153 Cross Draft | 2 | 0 | 1 | 1 | 1 | – | – |
+| 154 Wet Husk | 4 | 0 | 2 | 1 | 1 | – | – |
+| 155 Seed Exchange | 4 | 1 | 1 | 1 | 1 | – | yes |
+| 156 Short Gust | 2 | 0 | 1 | 1 | 1 | – | – |
+| 157 Ballast Return | 6 | 0 | 2 | 1 | 1 | – | – |
+| 158 Catch the Gust | 6 | 1 | 1 | 1 | 1 | – | yes |
+| 159 Twin Lift | 5 | 3 | 3 | 3 | 1 | – | yes |
+| 160 Split Sky | 6 | 4 | 3 | 3 | 2 | – | yes |
+| 161 Pipe Mouth | 2 | 2 | 2 | 2 | 1 | – | yes |
+| 162 Borrowed Breath | 4 | 0 | 1 | 1 | 1 | – | – |
+| 163 High Register | 2 | 0 | 1 | 1 | 1 | – | – |
+| 164 Counterflow | 6 | 1 | 1 | 1 | 1 | – | yes |
+| 165 Echo Chamber | 4 | 1 | 1 | 1 | 1 | – | yes |
+| 166 Rain Organ | 8 | 2 | 2 | 2 | 1 | – | yes |
+| 167 Upper Gallery | 8 | 0 | 2 | 1 | 1 | – | – |
+| 168 Third Stop | 8 | 1 | 2 | 1 | 1 | – | yes |
+| 169 Off Beat | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 170 Full Chorus | 6 | 3 | 2 | 2 | 2 | – | yes |
+| 171 Sand Lift | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 172 Stone Skip | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 173 Dust Line | 4 | 1 | 1 | 1 | 1 | – | yes |
+| 174 Wind Stair | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 175 Stone Sieve | 10 | 2 | 2 | 2 | 1 | – | yes |
+| 176 Dry Bank | 9 | 2 | 2 | 2 | 1 | – | yes |
+| 177 Reverse Drift | 9 | 2 | 2 | 2 | 1 | – | yes |
+| 178 Sandglass | 8 | 1 | 1 | 1 | 1 | – | yes |
+| 179 Brake Dust | 8 | 2 | 2 | 2 | 1 | – | yes |
+| 180 Dune Divide | 9 | 4 | 3 | 3 | 2 | – | yes |
+| 181 Cork Spire | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 182 Two Speeds | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 183 The Plummet | 8 | 2 | 2 | 2 | 1 | – | yes |
+| 184 Tight Weave | 9 | 0 | 1 | 1 | 1 | – | – |
+| 185 Cross Stitch | 9 | 2 | 2 | 2 | 1 | – | yes |
+| 186 Under Pressure | 10 | 1 | 1 | 1 | 1 | – | yes |
+| 187 High Shelf | 6 | 1 | 1 | 1 | 1 | – | yes |
+| 188 Needle Eye | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 189 Crosswind Cut | 10 | 1 | 1 | 1 | 1 | – | yes |
+| 190 Forked Spire | 9 | 3 | 2 | 2 | 2 | – | yes |
+| 191 Rain Screen | 6 | 0 | 1 | 1 | 1 | – | – |
+| 192 The Downpour | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 193 Windfall | 6 | 1 | 1 | 1 | 1 | – | yes |
+| 194 Stone Orchard | 8 | 1 | 2 | 1 | 1 | – | yes |
+| 195 Over Under | 10 | 1 | 2 | 1 | 1 | – | yes |
+| 196 Rainshadow | 10 | 1 | 1 | 1 | 1 | – | yes |
+| 197 Three Bends | 14 | 1 | 2 | 1 | 1 | – | yes |
+| 198 The Last Ledge | 13 | 2 | 2 | 2 | 1 | – | yes |
+| 199 Storm Ladder | 13 | 3 | 3 | 3 | 1 | – | yes |
+| 200 The Last Gale | 12 | 4 | 3 | 3 | 2 | – | yes |

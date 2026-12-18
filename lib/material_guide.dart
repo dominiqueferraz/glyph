@@ -13,6 +13,26 @@ const _materials = <(String, String, List<Property>)>[
     [Property.wet],
   ),
   (
+    'Air tank',
+    'A brass cap holds compressed air until Take or Transfer draws it out.',
+    [Property.pressurized, Property.refillable],
+  ),
+  (
+    'Vent',
+    'Three chevrons point up. A full vent blows for three seconds.',
+    [Property.refillable],
+  ),
+  (
+    'Porous seed',
+    'Holds a quarter cell of water. When soaked it stays down until you scoop the water out.',
+    [Property.loose, Property.porous],
+  ),
+  (
+    'Waxed seed',
+    'The shiny coat keeps rain out. Its mass stays at 0.5.',
+    [Property.loose],
+  ),
+  (
     'Ash',
     'Falling grains pile up on ledges. Remove their support and they fall again.',
     [],
@@ -202,6 +222,11 @@ const _materials = <(String, String, List<Property>)>[
     'Either heat target below can melt this support.',
     [Property.flammable, Property.meltable],
   ),
+  (
+    'Pumice wall',
+    'Fixed rock with small air pockets in Gale.',
+    [Property.heavy],
+  ),
   ('Polished basalt', 'Nib brakes more slowly here.', [Property.heavy]),
   (
     'Pumice',
@@ -303,6 +328,8 @@ String _explain(Property property) => switch (property) {
   Property.needsCeiling => 'Hangs from a support above it.',
   Property.retainsLiquid => 'Forms a barrier that can hold liquid back.',
   Property.supportsDeposits => 'Solid particles can collect on top of it.',
+  Property.pressurized => 'Contains compressed air.',
+  Property.refillable => 'Has room for air.',
   Property.chargeable => 'Empty and ready to receive charge.',
   Property.charged => 'Holds charge ready to release.',
   Property.electrical => 'Can carry electricity through connected contacts.',

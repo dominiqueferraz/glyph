@@ -88,6 +88,209 @@ extension Lesson on Level {
       title: 'Liquid',
       detail: 'The drop selects water and molten lava. Transferring heat from water can freeze it.',
     ),
+    Level.firstBreath => (
+      title: 'Give + arrow',
+      detail: 'Fill a vent below a seed. Stone is too heavy to lift.',
+    ),
+    Level.airPocket => (
+      title: 'Take + arrow',
+      detail: 'Draw air from the capped tank. Give it to a vent.',
+    ),
+    Level.crossDraft => (
+      title: 'Transfer + arrow',
+      detail: 'Aim from a full tank across Nib to a vent. No other signs.',
+    ),
+    Level.wetHusk => (
+      title: 'Water adds weight',
+      detail: 'Pick up water from the dark seed. Wax sheds drops.',
+    ),
+    Level.seedExchange => (
+      title: 'One supply',
+      detail: 'Take back air before the first vent runs dry.',
+    ),
+    Level.shortGust => (
+      title: 'Short gust',
+      detail: 'A full vent blows for three seconds.',
+    ),
+    Level.ballastReturn => (
+      title: 'Return trip',
+      detail: 'Drain the seed above the jet. Carry its water down.',
+    ),
+    Level.catchTheGust => (
+      title: 'Catch the gust',
+      detail: 'Take air from a blowing vent before it runs dry.',
+    ),
+    Level.twinLift => (
+      title: 'Two lifts',
+      detail: 'The nearer drip soaks the porous seed. Wax stays dry.',
+    ),
+    Level.splitSky => (
+      title: 'Two exits',
+      detail: 'Drain one seed on the left or two on the right.',
+    ),
+    Level.pipeMouth => (
+      title: 'Wet pipe',
+      detail: 'Lighten the seed, then send air across the gap.',
+    ),
+    Level.borrowedBreath => (
+      title: 'Live supply',
+      detail: 'Transfer from the blowing vent, then drain the seed.',
+    ),
+    Level.highRegister => (
+      title: 'High register',
+      detail: 'An arrow reaches three cells. Look beyond the wall.',
+    ),
+    Level.counterflow => (
+      title: 'Reverse the flow',
+      detail: 'Save air from the waxed seed to lift the wet one.',
+    ),
+    Level.echoChamber => (
+      title: 'Repeat the lift',
+      detail: 'Recover the air underfoot to reach all three seeds.',
+    ),
+    Level.rainOrgan => (
+      title: 'Rain organ',
+      detail: 'Send air left before the rain. The second seed is soaked.',
+    ),
+    Level.upperGallery => (
+      title: 'Upper gallery',
+      detail: 'Take air high up. On the return, transfer before taking.',
+    ),
+    Level.thirdStop => (
+      title: 'Three scoops',
+      detail: 'Make space for water before the last lift.',
+    ),
+    Level.offBeat => (
+      title: 'Overhead braid',
+      detail: 'Scoop upwards through the wet braid. Look for a second supply.',
+    ),
+    Level.fullChorus => (
+      title: 'Full chorus',
+      detail: 'Both exits need three lifts. Which side needs more scoops?',
+    ),
+    Level.sandLift => (
+      title: 'Lighten the dune',
+      detail: 'Scoop sand and lift the rest. Save air for the waxed seed.',
+    ),
+    Level.stoneSkip => (
+      title: 'Over the edge',
+      detail: 'Push the stone into the pit. Leave time to scoop.',
+    ),
+    Level.dustLine => (
+      title: 'Dust line',
+      detail: 'Look for two pairs of tanks on the same diagonal.',
+    ),
+    Level.windStair => (
+      title: 'Wind stair',
+      detail: 'Aim the other way after the turn. Look up for air.',
+    ),
+    Level.stoneSieve => (
+      title: 'Stone sieve',
+      detail: 'Clear the sand and stone. Look above the last vent.',
+    ),
+    Level.dryBank => (
+      title: 'Dry bank',
+      detail: 'Empty the scoop between braid, sand and seed.',
+    ),
+    Level.reverseDrift => (
+      title: 'Reverse drift',
+      detail: 'Find the lower tank. Empty the scoop before taking water.',
+    ),
+    Level.sandglass => (
+      title: 'Falling sand',
+      detail: 'Clear both falling piles. Save air for the return.',
+    ),
+    Level.brakeDust => (
+      title: 'Brake dust',
+      detail: 'Recoil can carry Nib back under the first seed.',
+    ),
+    Level.duneDivide => (
+      title: 'Dune divide',
+      detail: 'Drain the braid at either turn before the return crossing.',
+    ),
+    Level.corkSpire => (
+      title: 'Cork floats',
+      detail: 'Lift the cork on the left. Refill after the turn.',
+    ),
+    Level.twoSpeeds => (
+      title: 'Light and heavy',
+      detail:
+          'Recover air as the cork rises. The waxed seed rises more slowly.',
+    ),
+    Level.thePlummet => (
+      title: 'Lower supply',
+      detail: 'Send the first jet left. Look up for air after the drop.',
+    ),
+    Level.tightWeave => (
+      title: 'Wet braid',
+      detail: 'Drain the braid. Transfer across the lower passage.',
+    ),
+    Level.crossStitch => (
+      title: 'Change cargo',
+      detail:
+          'Drain the braid, empty the scoop and save air for the last lift.',
+    ),
+    Level.underPressure => (
+      title: 'Against the jet',
+      detail: 'Descend against the jet. Reverse your aim after the turn.',
+    ),
+    Level.highShelf => (
+      title: 'Overhead supply',
+      detail: 'Drain the braid above you to reach the high tank.',
+    ),
+    Level.needleEye => (
+      title: 'Narrow return',
+      detail: 'Transfer along the bottom row. Drain the braid at the bend.',
+    ),
+    Level.crosswindCut => (
+      title: 'Two diagonals',
+      detail: 'Transfer through the cork lift. The same angle works below.',
+    ),
+    Level.forkedSpire => (
+      title: 'Two routes',
+      detail: 'Drain the braid overhead. Compare the two dunes.',
+    ),
+    Level.rainScreen => (
+      title: 'Early rain',
+      detail: 'Transfer before rain soaks the first seed. Wax sheds the drops.',
+    ),
+    Level.theDownpour => (
+      title: 'Washed braid',
+      detail: 'Drain the braid. Wax sheds the rain below.',
+    ),
+    Level.windfall => (
+      title: 'Falling sand',
+      detail: 'Drain the seed and free the scoop before the sand lands.',
+    ),
+    Level.stoneOrchard => (
+      title: 'Stone and seed',
+      detail: 'Push the stone over the edge. The tank is beyond it.',
+    ),
+    Level.overUnder => (
+      title: 'Lower crossing',
+      detail: 'Lift the cork and drain the hanging braid before turning left.',
+    ),
+    Level.rainshadow => (
+      title: 'Rain and braid',
+      detail:
+          'Catch the first lift before the rain. Drain the braid at the bend.',
+    ),
+    Level.threeBends => (
+      title: 'Three floors',
+      detail: 'Aim Push at Heavy. Leave time for the stone to fall.',
+    ),
+    Level.theLastLedge => (
+      title: 'Air after impact',
+      detail: 'Push the stone into the pit. Leave a beat to cross.',
+    ),
+    Level.stormLadder => (
+      title: 'Three crossings',
+      detail: 'Pause between pushes. Watch what the last scoop carries.',
+    ),
+    Level.theLastGale => (
+      title: 'Two descents',
+      detail: 'Drain the right braid. Leave with full air and empty hands.',
+    ),
     Level.openCircuit => (
       title: 'Push · Loose',
       detail: 'Spark pushes loose pieces. Align the jumper’s contacts.',
@@ -271,7 +474,8 @@ extension Lesson on Level {
     ),
     Level.theExchange => (
       title: 'Two routes',
-      detail: 'After the split, try taking a refill back and sending it across.',
+      detail:
+          'After the split, try taking a refill back and sending it across.',
     ),
     Level.quietBeat => (
       title: 'Still air',
@@ -601,6 +805,8 @@ extension GlyphLesson on Rule {
       Property.liquid => 'liquid',
       Property.meltable => 'meltable material',
       Property.hot => 'hot material',
+      Property.refillable => 'a tank with space',
+      Property.pressurized => 'a tank with air',
       Property.chargeable => 'an empty capacitor',
       Property.charged => 'a charged capacitor',
       _ => throw StateError('Invalid heat target'),
@@ -610,13 +816,16 @@ extension GlyphLesson on Rule {
       PhysicalAction() => action.label,
       HeatAction.give => 'Nib gives $resource to $material',
       HeatAction.take => 'Nib takes $resource from $material',
+      HeatAction.transfer when form == PipForm.gale =>
+        'Move air directly between tanks',
       HeatAction.transfer =>
         'Move heat from ${source!.label} to ${target.label}',
     };
     return (
       title: title,
       detail: switch (reach) {
-        Spell.nearby when form == PipForm.spark => 'Check Nib’s 3 × 3.',
+        Spell.nearby when form == PipForm.spark || form == PipForm.gale =>
+          'Check Nib’s 3 × 3.',
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
           'Ahead checks the adjacent barrier.',
@@ -665,6 +874,9 @@ extension RunLesson on Attempt {
         return 'Use ${op.label} with a reach. Add Heavy or a bolt, never both.';
       }
       return 'Use ${op.label} with a reach. Heavy is optional.';
+    }
+    if (form == PipForm.gale) {
+      return 'Draw Give, Take or Transfer with just a reach.';
     }
     if (form == PipForm.spark) {
       return 'Draw a Give wave or Take V with just a reach.';

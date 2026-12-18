@@ -55,6 +55,22 @@ void main() {
           }
         }
         for (final reach in Spell.reaches) {
+          if (form == PipForm.gale) {
+            for (final action in form.actions) {
+              check(
+                (
+                  action: action,
+                  source: action == HeatAction.transfer
+                      ? Property.pressurized
+                      : null,
+                  target: form.implicitTarget(action),
+                  reach: reach,
+                ),
+                [action.stroke, reach.stroke],
+              );
+            }
+            continue;
+          }
           if (form == PipForm.spark) {
             check(
               (

@@ -35,6 +35,12 @@ extension Reading on Composition {
       return reach == Spell.empty ? null : reach;
     }
     if (target != null &&
+        target == PipForm.gale.implicitTarget(action) &&
+        source ==
+            (action == HeatAction.transfer ? Property.pressurized : null)) {
+      return reach;
+    }
+    if (target != null &&
         target == PipForm.spark.implicitTarget(action) &&
         source == null) {
       return reach;
@@ -163,6 +169,7 @@ Composition? parseGlyph(
   if (form.implicitTarget(action) case final property?) {
     if (target != null) return null;
     target = property;
+    if (action == HeatAction.transfer) source = Property.pressurized;
   }
   if (form != PipForm.spark &&
       (action == PhysicalAction.push || action == PhysicalAction.pull) &&
@@ -316,7 +323,8 @@ class Inscription {
     final ink = InkLines.unmodifiable(lines);
     // Preserve original ink order for undo and rendering. Only Transfer
     // assigns roles by position, independent of which stroke came first.
-    if (!ink.any((line) => line.symbol == GlyphStroke.transfer)) {
+    if (form == PipForm.gale ||
+        !ink.any((line) => line.symbol == GlyphStroke.transfer)) {
       final parts = parseGlyph(ink.map((line) => line.symbol), form: form);
       if (parts?.target == Property.wetFlammable && ink.joinSegment == null) {
         return Inscription._(null, ink);

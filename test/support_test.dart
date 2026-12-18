@@ -4,6 +4,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/shaft.dart';
 
+// Gale encloses its passage. Tanks can support interior rock that is
+// separate from the outer pumice in the drawing but fixed in the simulation.
+int galeOutlines(List<String> grid) {
+  final rock = {
+    for (final (y, row) in grid.indexed)
+      for (var x = 0; x < row.length; x++)
+        if (row[x] == '#') (x, y),
+  };
+  var outlines = 2; // Outer wall and the passage inside it.
+  while (rock.isNotEmpty) {
+    final pending = [rock.first];
+    var exterior = false;
+    while (pending.isNotEmpty) {
+      final cell = pending.removeLast();
+      if (!rock.remove(cell)) continue;
+      final (x, y) = cell;
+      if (x == 0 ||
+          y == 0 ||
+          x == grid.first.length - 1 ||
+          y == grid.length - 1) {
+        exterior = true;
+      }
+      pending.addAll([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]);
+    }
+    if (!exterior) outlines++;
+  }
+  return outlines;
+}
+
 void main() {
   test('the outline rejects a rock island', () {
     expect(
@@ -102,12 +131,20 @@ void main() {
         }
       }
     });
-    final wall = level.spark ? 'separate steel panels' : 'one rock mass';
+    final wall = switch (level.form) {
+      PipForm.spark => 'separate steel panels',
+      PipForm.gale => 'an enclosed pumice passage',
+      _ => 'one rock mass',
+    };
     test('${level.title} has $wall and supported starting cells', () {
       final run = Attempt(level);
       final grid = level.grid;
       final cave = Cavern.forLevel(level);
-      final outlines = level.spark ? '#'.allMatches(grid.join()).length : 1;
+      final outlines = switch (level.form) {
+        PipForm.spark => '#'.allMatches(grid.join()).length,
+        PipForm.gale => galeOutlines(grid),
+        _ => 1,
+      };
       expect(cave.rock.computeMetrics().length, outlines);
       expect(run.spillRisks, isEmpty);
       for (final entry in run.banks.entries) {

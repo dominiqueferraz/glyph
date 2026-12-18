@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart' show LongPressGestureRecognizer;
 import 'package:material_ui/material_ui.dart' hide Flow;
 
 import 'cavern.dart';
+import 'gale_art.dart';
 import 'completion_mark.dart' show StarIcon;
 import 'glyph.dart' show ControlBand, Etching;
 import 'shaft.dart';
@@ -349,6 +350,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
         col >= 0 &&
         col < a.grid.first.length;
     // Debug taps can also select the decorative rock around Flame rooms.
+    if (a.gale?.tanks.containsKey((col, row)) == true) return (col, row);
     if (a.level.spark) {
       if (!inside) return null;
       if (a.walls[row][col]) return (col, row);
@@ -426,6 +428,16 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
 
   Widget block(ChamberView view, Body b) {
     final material = a.appearance(b);
+    if (material == Appearance.seed || material == Appearance.waxedSeed) {
+      return object(
+        cellCentre(view, b),
+        view.cell,
+        b,
+        CustomPaint(
+          painter: SeedFace(material == Appearance.waxedSeed, b.boundWater > 0),
+        ),
+      );
+    }
     final art = spriteRoot(
       a.grid[b.initialRow][b.initialColumn],
       b.initialColumn,
@@ -909,7 +921,9 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           maxHeight: flameSize,
           minWidth: flameSize,
           minHeight: flameSize,
-          child: a.level.spark
+          child: a.level.gale
+              ? GalePip(full: a.remaining > 0)
+              : a.level.spark
               ? SparkPip(size: flameSize, charged: a.remaining > 0)
               : spent
               ? const SpentPip()
@@ -956,6 +970,26 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                       },
               ),
             ),
+            if (a.gale case final wind?) ...[
+              for (final t in wind.tanks.values)
+                object(
+                  view.position(t.cell.$1 + .5, t.cell.$2 + .5),
+                  size,
+                  t.cell,
+                  CustomPaint(painter: TankFace(t)),
+                ),
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: JetTrails(
+                    wind,
+                    view.cell,
+                    view.position(0, 0),
+                    motion ? a.step / HeatEngine.hz : 0,
+                    widget.showTargets,
+                  ),
+                ),
+              ),
+            ],
             if (a.circuit case final circuit?) ...[
               IgnorePointer(
                 child: CustomPaint(
@@ -1354,6 +1388,7 @@ class InteractionLines extends CustomPainter {
     required this.strength,
   }) {
     for (final entry in interactions.entries) {
+      if (entry.key.action == HeatAction.transfer) continue;
       final (x, y) = entry.value;
       final contact = view.position(x, y);
       (targets[contact] ??= {}).add(entry.key.action);
