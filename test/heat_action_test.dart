@@ -5,6 +5,7 @@ HeatEngine scene(
   List<Rule> rules, {
   List<Body> bodies = const [],
   List<HeatSource> lava = const [],
+  Map<(int, int), double> banks = const {},
   int start = 12,
 }) => HeatEngine(
   x: 1.5,
@@ -17,6 +18,7 @@ HeatEngine scene(
   bodies: bodies,
   program: rules,
   sources: lava,
+  banks: banks,
 );
 
 void beat(HeatEngine run) {
@@ -465,7 +467,12 @@ void main() {
     () {
       for (final count in [1, 2]) {
         final source = HeatSource.lava(0, 3, supply: 30);
-        final run = scene(List.filled(count, takeHot), lava: [source])
+        // Keep the donor in reach for all five pulses.
+        final run = scene(
+          List.filled(count, takeHot),
+          lava: [source],
+          banks: const {(1, 3): 1},
+        )
           ..y = 3.5
           ..walls[4][0] = true;
         for (var step = 0; step < HeatEngine.hz; step++) {

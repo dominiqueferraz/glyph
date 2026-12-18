@@ -69,7 +69,7 @@ const _materials = <(String, String, List<Property>)>[
   ),
   (
     'Glass',
-    'The pane warms first, then melts into slag as you add more heat.',
+    'Heat softens glass. Slag stops spreading as it cools.',
     [Property.meltable, Property.supportsDeposits],
   ),
   (
@@ -99,7 +99,7 @@ const _materials = <(String, String, List<Property>)>[
   ),
   (
     'Lava',
-    'Starts hot. Drawing heat cools it. Touching cells share their supply.',
+    'Flows while hot. At 15% heat or less it hardens into rock.',
     [Property.liquid, Property.hot, Property.conductive],
   ),
   (

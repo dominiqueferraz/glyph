@@ -389,7 +389,12 @@ void main() {
               expect(slag.toIce, 8 * quanta);
               expect(slag.toWater, greaterThan(0));
               expect(slag.heat + slag.conducted + slag.returned, 32 * quanta);
-              expect(slag.rivulets, hasLength(4));
+              // The last fraction hardens on contact with the ice.
+              expect(slag.rivulets, hasLength(2));
+              expect(slag.mobile, isFalse);
+              expect(slag.coating, isFalse);
+              expect(slag.drain, lessThan(1));
+              expect(slag.settled, isTrue);
               for (final d in slag.rivulets) {
                 expect(d.submergedAt, isNotNull);
                 expect(d.y + d.radius, closeTo(7, 1e-8));

@@ -24,7 +24,7 @@ extension MaterialProperties on HeatEngine {
             col >= 0 &&
             col < walls[row].length &&
             _fixedWall(col, row),
-      HeatSource source => !source.isLava,
+      HeatSource source => !source.molten,
       Body b =>
         b.solid && (attached(b) || b.movingMass > HeatEngine.payloadLimit),
       Load l => l.mass > HeatEngine.payloadLimit,
@@ -54,7 +54,7 @@ extension MaterialProperties on HeatEngine {
           (item.property == Property.flammable ||
               item.combustible && item.property == Property.meltable) &&
           (item.contraction == 0 || item.faceBottom > item.faceTop),
-    Property.liquid when item is HeatSource => item.isLava,
+    Property.liquid when item is HeatSource => item.molten,
     Property.liquid when item is Flow || item is Runoff || item is Condensate =>
       hasProperty(item, Property.spillable),
     Property.conductive => item is ThermalCell && item.conductive,
@@ -81,7 +81,7 @@ extension MaterialProperties on HeatEngine {
               sockets.contains((item.column, item.initialRow)),
     Property.needsCeiling => item is Body && item.solid && item.hangs,
     Property.retainsLiquid => switch (item) {
-      HeatSource source => !source.isLava,
+      HeatSource source => !source.molten,
       Body b => b.solid && !b.hangs && !b.porous,
       _ => false,
     },
@@ -91,11 +91,13 @@ extension MaterialProperties on HeatEngine {
               item.solid &&
               (item.supportsDeposits || item.frozenBed),
     Property.spillable => switch (item) {
-      HeatSource source => source.isLava,
+      HeatSource source => source.molten,
       Body b => b.property == Property.liquid && b.inPlace,
-      Flow f => !f.settled && (!f.caught || f.coating),
+      Flow f => f.mobile && (!f.caught || f.coating),
       Runoff drop =>
-        drop.landedAt == null && !_immersed(drop.x, drop.y, drop.radius),
+        drop.landedAt == null &&
+            !_immersed(drop.x, drop.y, drop.radius) &&
+            !flows.any((f) => !f.mobile && f.rivulets.contains(drop)),
       Condensate bead => bead.phase != Phase.vapour,
       _ => false,
     },

@@ -624,7 +624,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
     final time = motion ? motionStep(a, widget.blend) / HeatEngine.hz : 0.0;
     for (final source in room.sources) {
       final art = spriteRoot(
-        room.grid[source.initialRow][source.column],
+        source.isLava ? 'L' : room.grid[source.initialRow][source.column],
         source.column,
         source.initialRow,
       );
@@ -637,29 +637,35 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
         cellCentre(v, source),
         size,
         source,
-        Stack(
-          fit: StackFit.expand,
-          children: [
-            if (a.isCopper(source))
-              CustomPaint(painter: Specimen('K', heat: reserve))
-            else if (a.isIron(source)) ...[
-              Image.asset('$art/png/iron.png'),
-              Opacity(
-                opacity: warmth,
-                child: Image.asset('$art/states/png/iron-heated.png'),
-              ),
-            ] else ...[
-              Image.asset('$art/png/lava.png'),
-              Opacity(
-                opacity: 1 - warmth,
-                child: Image.asset('$art/states/png/lava-cooled.png'),
-              ),
-              if (warmth > 0)
-                CustomPaint(painter: LavaBubbles(time, source.column, warmth)),
+        FractionallySizedBox(
+          heightFactor: source.depth,
+          alignment: Alignment.bottomCenter,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (a.isCopper(source))
+                CustomPaint(painter: Specimen('K', heat: reserve))
+              else if (a.isIron(source)) ...[
+                Image.asset('$art/png/iron.png'),
+                Opacity(
+                  opacity: warmth,
+                  child: Image.asset('$art/states/png/iron-heated.png'),
+                ),
+              ] else ...[
+                Image.asset('$art/png/lava.png'),
+                Opacity(
+                  opacity: 1 - warmth,
+                  child: Image.asset('$art/states/png/lava-cooled.png'),
+                ),
+                if (source.molten)
+                  CustomPaint(
+                    painter: LavaBubbles(time, source.column, warmth),
+                  ),
+              ],
+              if (active && widget.showTargets)
+                DecoratedBox(decoration: matchGlow(source)),
             ],
-            if (active && widget.showTargets)
-              DecoratedBox(decoration: matchGlow(source)),
-          ],
+          ),
         ),
       );
     }

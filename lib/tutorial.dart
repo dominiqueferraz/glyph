@@ -86,7 +86,7 @@ extension Lesson on Level {
     ),
     Level.cistern => (
       title: 'Liquid',
-      detail: 'The drop selects water and lava. Transferring heat from water can freeze it.',
+      detail: 'The drop selects water and molten lava. Transferring heat from water can freeze it.',
     ),
     Level.openCircuit => (
       title: 'Push · Loose',
@@ -321,7 +321,8 @@ extension Lesson on Level {
       Level.kindling => 'Light the timber to open Nib’s exit.',
       Level.thinGlass => 'Melt the glass to clear Nib’s path.',
       Level.firstLight => 'Transfer, or use three Take Liquid Nearby slots then Give Flammable.',
-      Level.siphon => 'Lava shares heat. Lower the pool, then melt the glass.',
+      Level.siphon =>
+        'Molten lava shares heat. Lower the pool, then melt the glass.',
       _ => throw StateError('No introduction for $title'),
     };
     return (
@@ -640,10 +641,10 @@ extension RunLesson on Attempt {
   }
 
   Prompt get waiting {
-    if (sources.any((cell) => cell.isLava && cell.falling)) {
+    if (sources.any((cell) => cell.molten && cell.falling)) {
       return (
         title: 'Lava flows down',
-        detail: 'It needs support directly below.',
+        detail: 'It spreads while hot and hardens at 15% heat.',
       );
     }
     if (program.length > 1) {

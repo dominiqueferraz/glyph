@@ -397,12 +397,12 @@ void main() {
           expect((reserves.first - reserves.last).abs(), lessThanOrEqualTo(1));
           expect(reserves.reduce((a, b) => a + b) + supplied(), 60 * quanta);
           final split = water == Spell.nearby;
-          expect(supplied() / quanta, closeTo(split ? 55.91 : 40, .01));
+          expect(supplied() / quanta, closeTo(split ? 58.43 : 40, .01));
           expect(run.flows.last.toWater, greaterThan(0));
           final right = run.waters.last;
-          // Mixing the lava keeps the local donor warm through the last
-          // split. Only Nearby sends a net glyph pulse to the far cell.
-          expect(right.received - right.conducted, split ? 5305 : 0);
+          // Hardened lava still supplies Hot but leaves the Liquid targets.
+          // Nearby can draw more from the far water than it returns.
+          expect(right.received - right.conducted, split ? -647 : 0);
           expect(run.outcome, Outcome.escaped);
           expect(path, isNot(contains((2, 7))));
           expect(phases, containsAll(Phase.values));
@@ -426,8 +426,8 @@ void main() {
             run.heat,
             closeTo(
               glass == Spell.nearby
-                  ? (split ? 9.07 : 9.72)
-                  : (split ? 22.52 : 23.17),
+                  ? (split ? 9.02 : 9.72)
+                  : (split ? 22.47 : 23.17),
               .01,
             ),
           );

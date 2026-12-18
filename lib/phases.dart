@@ -135,7 +135,7 @@ class Flow {
       y = parent.top + .5,
       speed = parent._fallSpeed;
   final Body parent;
-  final double x;
+  double x;
   double y, speed, liquid = .4, drain = 0;
   late double previousY = y;
   final int releasedAt;
@@ -151,14 +151,16 @@ class Flow {
       (heat + (conducted - _previousConducted) * (1 - phase)) /
       parent.heatLimit;
   double get halfHeight => .5 - .35 * liquid;
-  bool get coating => caught && drain < 1;
+  bool get mobile => heat > 0 && heat >= parent.warmup;
+  bool get coating => caught && drain < 1 && mobile;
+  bool get shed => caught && drain < 1 && !mobile;
   double get carriedMass => coating ? parent.mass * (1 - drain) : 0.0;
   int get heat => parent.received - returned - conducted;
 
   // Recheck the actual surface each beat. The splash timestamp alone
   // cannot tell whether there is still water around the glass.
   bool touchesWater(Body pool) =>
-      !caught && pool._immerses(x, y, halfHeight) ||
+      (!caught || shed) && pool._immerses(x, y, halfHeight) ||
       rivulets.any((d) => pool._immerses(d.x, d.y, d.radius));
 
   // Drops sample the same pane. Count one thermal contact per face even
@@ -168,7 +170,7 @@ class Flow {
         x >= support.column &&
         x < support.column + support.width &&
         (base - support.top).abs() < 1e-9;
-    return !caught && settled && touches(x, y + halfHeight) ||
+    return (!caught || shed) && settled && touches(x, y + halfHeight) ||
         rivulets.any((d) => touches(d.x, d.y + d.radius));
   }
 }
@@ -178,7 +180,8 @@ class Flow {
 class Runoff {
   Runoff(this.x, this.y, this.vy, this.radius, {this.releasedAt = 0});
   final int releasedAt;
-  final double x, radius;
+  double x;
+  final double radius;
   double y, vy;
   late double previousY = y;
   int? submergedAt, landedAt;
@@ -660,6 +663,13 @@ extension _Phases on HeatEngine {
       f.previousDrain = f.drain;
       for (final drop in f.rivulets) {
         drop.previousY = drop.y;
+        if (f.mobile && drop.landedAt != null) {
+          drop.x = _downhill(
+            drop.x,
+            (drop.y + drop.radius).round() - 1,
+            f.liquid,
+          );
+        }
         final wet = _immersed(drop.x, drop.y, drop.radius);
         drop.vy = Gravity.fall(drop.vy, limit: wet ? 1.65 : 3.6);
         final next = drop.y + drop.vy * dt;
@@ -674,11 +684,14 @@ extension _Phases on HeatEngine {
       }
       if (f.settled) {
         final base = (f.y + f.halfHeight).round();
+        if (f.mobile && !f.caught && _supportsDeposits(f.x.floor(), base)) {
+          f.x = _downhill(f.x, base - 1, f.liquid);
+        }
         if (_supportsDeposits(f.x.floor(), base)) continue;
         f.settledAt = null;
       }
       // Retained heat diffuses inward. More fluid material drains faster.
-      if (f.heat >= f.parent.warmup) {
+      if (f.mobile) {
         f.liquid = math.min(1, f.liquid + .38 * dt);
       }
       if (f.coating) {
@@ -713,7 +726,7 @@ extension _Phases on HeatEngine {
         f.speed = velocity + .6;
         continue;
       }
-      final limit = !f.caught && _immersed(f.x, f.y, f.halfHeight)
+      final limit = (!f.caught || f.shed) && _immersed(f.x, f.y, f.halfHeight)
           ? 1.45
           : Gravity.terminalSpeed;
       f.speed = Gravity.fall(f.speed, limit: limit);
@@ -730,7 +743,7 @@ extension _Phases on HeatEngine {
         f.caughtAt = nextStep;
         continue;
       }
-      if (!f.caught) {
+      if (!f.caught || f.shed) {
         f.submergedAt ??= _splash(f.x, f.y, f.halfHeight, f.speed);
       }
       final floor = base.floor();

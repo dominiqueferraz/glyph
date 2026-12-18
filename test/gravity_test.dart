@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'bench_banks.dart';
 import 'deepworks_test.dart' show advance, marks;
 
 HeatEngine shaft({
@@ -18,6 +19,7 @@ HeatEngine shaft({
   walls: List.generate(floor + 1, (row) => List.filled(16, row == floor)),
   exitLeft: 0,
   exitRight: 0,
+  banks: benchBanks([...pieces, ...sources], row: floor - 1),
   bodies: pieces,
   sources: sources,
   program: [for (final m in marks(program)) m.compile()!],

@@ -2807,7 +2807,7 @@ class Attempt extends HeatEngine {
   final List<Rule?> instructions;
   Spell get spell => marks.first.reach;
   bool isCopper(HeatSource source) =>
-      level.grid[source.initialRow][source.column] == 'K';
+      !source.isLava && level.grid[source.initialRow][source.column] == 'K';
   bool isIron(HeatSource source) => !source.isLava && !isCopper(source);
   late final fuel = bodies.where((b) => art[b] == Appearance.timber).toList();
   late final panes = bodies.where((b) => art[b] == Appearance.glass).toList();

@@ -34,6 +34,7 @@ HeatEngine wellBench(String code) => HeatEngine(
   ),
   exitLeft: 0,
   exitRight: 0,
+  banks: const {(2, 1): 1},
   bodies: [
     Body(
       1,
@@ -366,6 +367,7 @@ void main() {
         walls: List.generate(4, (y) => List.filled(5, y == 3)),
         exitLeft: 0,
         exitRight: 0,
+        banks: const {(1, 2): 1, (2, 2): 1, (3, 2): 1, (4, 2): 1},
         bodies: [well, ice],
         program: [
           Rule(
@@ -426,6 +428,7 @@ void main() {
         walls: List.generate(3, (y) => List.filled(5, y == 2)),
         exitLeft: 0,
         exitRight: 0,
+        banks: const {(1, 1): 1, (2, 1): 1},
         bodies: [water, pane],
         program: [
           Rule(

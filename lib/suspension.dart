@@ -118,7 +118,7 @@ extension Suspension on HeatEngine {
         (x, x - 1, 'left'),
         (x + cell.width, x + cell.width, 'right'),
       ]) {
-        final depth = cell is Body ? 1 - cell.gap : 1.0;
+        final depth = cell is Body ? 1 - cell.gap : (cell as HeatSource).depth;
         if ((banks[(edge, y)] ?? 0) + 1e-9 < depth && !sealed(neighbour, y)) {
           yield (column: x, row: y, face: face);
         }

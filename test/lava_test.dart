@@ -92,6 +92,7 @@ void main() {
     final upper = HeatSource.lava(1, 1, supply: 30);
     final lower = HeatSource.lava(1, 2, supply: 30);
     final run = shaft([upper, lower]);
+    run.walls[4][2] = run.walls[5][2] = true;
     run.advance();
     expect(lower.falling, isTrue);
     expect(upper.top, greaterThan(1));
@@ -121,7 +122,7 @@ void main() {
     )..received = 12 * quanta;
     final pane = Body(2, 5, property: Property.meltable, heatLimit: 32);
     final run = shaft([lava], bodies: [timber, pane]);
-    run.walls[6][2] = true;
+    run.walls[1][2] = run.walls[6][2] = true;
     for (var i = 0; i < 60 && timber.solid; i++) {
       run.advance();
       expect(lava.top, 1);

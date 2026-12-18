@@ -62,6 +62,8 @@ For a test with 12 supplied heat and 24 chemical energy released, one possible f
 
 ## Worked case 2 · A pane softens around Nib
 
+Hot glass creeps over a lip into an open drop. A standard pane stops flowing below its 24-heat softening point. Any coating still on Nib breaks away as a solid fragment. Existing drops can fall but stop spreading. The sheet and all its drops retain one shared heat budget. The threshold approximates the [viscosity change around glass softening](https://www.us.schott.com/shop/medias/schott-optical-glass-pocket-catalog-jan-2018-us.pdf?context=bWFzdGVyfHJvb3R8MjA0MzU5OXxhcHBsaWNhdGlvbi9wZGZ8aGVlL2hkNy84ODE3NDEwMzEwMTc0LnBkZnw5Mzg2NGIyZWI4Y2ZlNDNkZmJmMzcxYzI2ZGFkZWI1NTEwYTQyMzRkY2ZhNjg4MTZkN2NlZmVlMTk0ZTM5MDk0#page=42).
+
 Heat first softens a layer while the interior still supports a load. The mobile fraction grows, bonds weaken and the hanging material stretches under gravity. When support fails, a dense, partly molten lump can still contain cooler solid fragments.
 
 | What Nib encounters | Predicted motion under the same propulsion |

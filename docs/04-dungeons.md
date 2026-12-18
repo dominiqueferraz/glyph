@@ -116,7 +116,7 @@ P.###.
 
 Nib travels under the ledge to the water. Both lava cells rest on stone one row above the pool. The right well touches the water only at a corner, so no heat conducts directly from lava into the pool. Transfer from Hot to Liquid and Give to Meltable work in either slot order.
 
-**Transfer · Hot → Liquid.** From the start, ↘ reaches the right well at step two and water at step three. Ahead misses the wells. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. After each cast the remaining heat spreads across both. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. The diagonal heats the left cell as water flows into it. Nearby splits heat between matching cells in range. Water can give heat back to a lava cell with space to receive it. As Nib crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Nib reaches the glass, both the pool and the lava are out of range.
+**Transfer · Hot → Liquid.** From the start, ↘ reaches the right well at step two and water at step three. Ahead misses the wells. Nearby draws from the right well at the pool. The two squares share a heat reserve across their common edge. Each cast shares the remaining heat across the cells that were molten when the pulse began. At 4.5 heat or less a 30-heat cell solidifies and leaves the Liquid targets. Each starts with 30 heat. Each water cell needs 4 heat to warm and another 16 to evaporate. The diagonal heats the left cell as water flows into it. Nearby splits heat between matching cells in range. Water can give heat back to a molten lava cell with space to receive it. As Nib crosses the pool, lava leaves reach. Water that is still warm can supply a neighbouring cell. By the time Nib reaches the glass, both the pool and the lava are out of range.
 
 **Give · Meltable.** Nib gives heat from its own core. A pane starts softening at 24 heat and falls at 32. The coating initially weighs three times as much as Nib. It pulls Nib down about 2.4 cells before Nib recovers, compared with 1.7 cells under the ash shower in First Light. Heat flows back to Nib as the coating continues to melt, drains and settles below. **Ahead** heats the right pane directly. Its neighbour warms through their shared edge. Once the opening clears, Ahead stops spending heat. The other pane stays below its softening point. **Nearby** divides one pulse among all matching surfaces in reach.
 
@@ -124,8 +124,8 @@ Nib travels under the ledge to the water. Both lava cells rest on stone one row 
 |---|---|---:|---:|---:|
 | ↘ | Ahead | 20.00 | 1 | 23.17 |
 | ↘ | Nearby | 20.00 | 2 | 9.72 |
-| Nearby | Ahead | 4.09 | 1 | 22.52 |
-| Nearby | Nearby | 4.09 | 2 | 9.07 |
+| Nearby | Ahead | 1.57 | 1 | 22.47 |
+| Nearby | Nearby | 1.57 | 2 | 9.02 |
 
 As Nib climbs, the glass drains into the rightmost water cell. Watch for another plume after the lava is out of reach. The heat comes from the falling slag.
 

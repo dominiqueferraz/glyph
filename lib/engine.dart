@@ -12,6 +12,7 @@ part 'materials.dart';
 part 'phases.dart';
 part 'properties.dart';
 part 'smoke.dart';
+part 'spreading.dart';
 part 'suspension.dart';
 part 'stall.dart';
 part 'spark.dart';
@@ -420,18 +421,40 @@ class HeatSource extends ThermalCell {
     int? initial,
     super.conductivity,
   }) : isLava = false,
-       supply = supply * quanta,
+       _capacity = supply * quanta,
+       fullCapacity = supply * quanta,
        initialHeat = (initial ?? supply) * quanta;
   HeatSource.lava(this.column, this.initialRow, {required int supply})
     : isLava = true,
-      supply = supply * quanta,
+      _capacity = supply * quanta,
+      fullCapacity = supply * quanta,
       initialHeat = supply * quanta;
 
   final bool isLava;
   final int initialHeat;
   @override
   final int column, initialRow;
-  final int supply;
+  int _capacity;
+  int get supply => _capacity;
+  final int fullCapacity;
+  double get depth => isLava && fullCapacity > 0 ? supply / fullCapacity : 1;
+  // Stored heat is relative to this parcel's size. A cool crust can
+  // still conduct heat and fall as a solid after losing its support.
+  static const cutoff = .15;
+  bool get molten => isLava && remaining > supply * cutoff;
+  double get mobility =>
+      molten ? (remaining / supply - cutoff) / (1 - cutoff) : 0;
+
+  HeatSource._spill(HeatSource parent, this.column, this.initialRow, int amount)
+    : isLava = true,
+      initialHeat = 0,
+      _capacity = amount,
+      fullCapacity = parent.fullCapacity {
+    conducted = parent.remaining * amount ~/ parent.supply;
+    parent.conducted -= conducted;
+    parent._capacity -= amount;
+    parent._previousRemaining = parent.remaining;
+  }
   int supplied = 0;
   int get remaining => initialHeat - supplied + conducted;
   int? _previousRemaining;
@@ -628,12 +651,13 @@ class HeatEngine {
     required this.exitRight,
     required List<Body> bodies,
     required this.program,
-    this.sources = const [],
+    List<HeatSource> sources = const [],
     this.sockets = const {},
     this.banks = const {},
     this.outlets = const [],
     this.slip = const {},
-  }) : bodies = frost ? [...bodies] : bodies,
+  }) : bodies = [...bodies],
+       sources = [...sources],
        walls = sources.isNotEmpty
            ? [
                for (final row in walls) [...row],
@@ -1120,6 +1144,13 @@ class HeatEngine {
     // every beat would let a depleted Nib survive on rounding alone.
     final base = pulse ~/ targets.length;
     final extra = pulse % targets.length;
+    // A pulse draws from the molten faces that were connected when
+    // it began. Evaluate solidification after that heat is shared.
+    final moltenPools =
+        sources.length > 1 &&
+            (source is HeatSource || targets.any((c) => c is HeatSource))
+        ? _lavaPools.toList()
+        : null;
     final transfers = <ThermalCell, int>{};
     final bodyDeltas = <Body, int>{};
     for (final (index, cell) in targets.indexed) {
@@ -1157,7 +1188,7 @@ class HeatEngine {
         }
     }
     _applyHeat(bodyDeltas);
-    _mixLava();
+    _mixLava(moltenPools);
     casts.add(cast);
     if (rule.reach == Spell.nearby) nearbyCentre = (x.floor(), y.floor());
   }
@@ -1227,7 +1258,7 @@ class HeatEngine {
           for (final b in bodies) (b.soluteUnits, b.binderUnits),
         for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
         for (final source in sources)
-          (source.remaining, source._drop, source._fallSpeed),
+          (source.remaining, source.supply, source._drop, source._fallSpeed),
         for (final b in bodies) (b._drop, b._fallSpeed),
         for (final b in bodies)
           (
@@ -1311,6 +1342,7 @@ class HeatEngine {
       _recordFills();
       _burnFuel();
       if (sceneStep % beat == 0) {
+        _spreadLiquids();
         _snapshotBodies();
         _conductSlag();
       }
@@ -1373,6 +1405,7 @@ class HeatEngine {
     if (step % beat == 0) {
       // A surface can lose heat by conduction and receive a glyph on
       // the same tick. Interpolate their net effect from one snapshot.
+      _spreadLiquids();
       _snapshotBodies();
       for (final source in sources) {
         source._previousRemaining = source.remaining;

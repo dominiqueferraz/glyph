@@ -26,13 +26,13 @@ extension ConnectedMatter on HeatEngine {
   // A seam retains each tile's identity for aiming, cooling and drawing.
   // Flow redistributes heat, never the amount attributed to a cast.
   Iterable<List<HeatSource>> get _lavaPools => _components(
-    sources.where((s) => s.isLava),
+    sources.where((s) => s.molten),
     _contacts.whereType<(HeatSource, HeatSource)>(),
   );
 
-  void _mixLava() {
+  void _mixLava([List<List<HeatSource>>? before]) {
     if (sources.length < 2 || !sources.any((s) => s.isLava)) return;
-    for (final pool in _lavaPools) {
+    for (final pool in before ?? _lavaPools) {
       if (pool.length < 2) continue;
       var heat = pool.fold(0, (n, c) => n + c.remaining);
       var capacity = pool.fold(0, (n, c) => n + c.supply);
@@ -49,7 +49,7 @@ extension ConnectedMatter on HeatEngine {
   /// Lit timber is still a physical link until its last batch burns.
   /// Each flame heats only its immediate neighbours.
   List<ThermalCell> connectedTo(ThermalCell cell) {
-    if (cell is HeatSource && cell.isLava) {
+    if (cell is HeatSource && cell.molten) {
       return _lavaPools.firstWhere((g) => g.contains(cell));
     }
     if (cell is Body) {

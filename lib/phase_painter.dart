@@ -1079,14 +1079,14 @@ class FlowPainter extends CustomPainter {
       final drain = f == null
           ? 0.0
           : ui.lerpDouble(f.previousDrain, f.drain, blend)!;
-      final hit = f?.caughtAt;
+      final hit = f?.shed == true ? null : f?.caughtAt;
       final contact = hit != null && sample >= hit;
       final spread = contact
           ? Curves.easeOut.transform(
               ((sample - hit) / (.27 * HeatEngine.hz)).clamp(0.0, 1.0),
             )
           : 0.0;
-      final px = body.column + .5;
+      final px = f?.x ?? body.column + .5;
       final pipY = run.outcome == Outcome.escaped
           ? run.y
           : ui.lerpDouble(run.previousY, run.y, blend)!;

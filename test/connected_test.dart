@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'bench_banks.dart';
 import 'deepworks_test.dart' show advance, marks, run;
 import 'thaw_test.dart' show totals;
 
@@ -30,6 +31,7 @@ HeatEngine tank(
   exitRight: 0,
   bodies: cells,
   program: rules,
+  banks: benchBanks(sources),
   sources: sources,
   sockets: sockets,
 );

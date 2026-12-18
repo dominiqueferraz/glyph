@@ -790,7 +790,7 @@ class _EditorState extends State<Editor> {
           Property.meltable => 'Target · Meltable selects glass or ice.',
           _ when drawing && transfer =>
             'Place the ${example.targetSign} to the right of the triangle.',
-          Property.liquid => 'Target · Liquid selects water and lava.',
+          Property.liquid => 'Target · Liquid selects water and molten lava.',
           _ => 'Target · Flammable selects fuel, including cork.',
         },
         Mark(Spell.ahead, layer: 1, size: 33, slot: lessonTarget, ink: amber),

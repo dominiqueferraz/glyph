@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'bench_banks.dart';
+
 HeatEngine scene(
   List<Body> bodies,
   List<Rule> rules, {
@@ -19,6 +21,7 @@ HeatEngine scene(
     for (final b in bodies)
       if (b.initialRow == 0) (b.column, 0),
   },
+  banks: benchBanks(bodies),
   bodies: bodies,
   program: rules,
 );
@@ -525,7 +528,13 @@ void main() {
         run.advance();
       }
       expect(run.outcome, Outcome.stalled);
-      expect(run.flows.single.toWater, greaterThan(0));
+      if (level == Level.threeChimneys) {
+        // The blocked run ends as soon as the crust lands on the ice.
+        expect(run.flows.single.toIce, 8 * quanta);
+        expect(run.flows.single.mobile, isFalse);
+      } else {
+        expect(run.flows.single.toWater, greaterThan(0));
+      }
     });
   }
 

@@ -309,9 +309,11 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       return Inspection.states(
         stateOf(source, [
           source.falling
-              ? source.isLava
+              ? source.molten
                     ? 'Flowing'
                     : 'Falling'
+              : source.isLava && !source.molten
+              ? 'Solid rock'
               : source.heat == 0
               ? 'Cooled'
               : 'In place',
@@ -319,6 +321,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
         {
           'Thermal energy': _energy(source.heat / quanta),
           'Capacity': _heat(source.supply),
+          if (source.isLava) 'Hardens at': _percent(HeatSource.cutoff),
           'Starting energy': _energy(source.initialHeat / quanta),
         },
         details: () => {
@@ -348,7 +351,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           stateOf(flow, [state]),
           {
             'Thermal energy': _energy(flow.heat / quanta),
-            'Still molten': _percent(flow.liquid),
+            'Still molten': _percent(flow.mobile ? flow.liquid : 0),
             'Cell': _cell(flow.x, flow.y),
           },
           heat: () => {

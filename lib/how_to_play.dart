@@ -239,6 +239,9 @@ class _Guide extends StatelessWidget {
           'Touching conductors exchange heat before casting. Heat flows from warmer cells to cooler ones.',
         ),
         note(
+          'Free liquid falls first and spreads through open sides. Lava hardens at 15% heat. Cooled glass stops draining and falls away.',
+        ),
+        note(
           'Fuel must dry before it ignites. Water adds mass and takes heat to evaporate. Touching wet fibres can replenish it. Inspect the stored water to see whether drying is keeping up.',
         ),
       ]),

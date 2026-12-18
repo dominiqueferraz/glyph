@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/engine.dart';
 
+import 'bench_banks.dart';
+
 // No catalogue, sprites, level definitions or cell codes in these tests.
 HeatEngine fixture(
   List<Body> bodies,
@@ -32,6 +34,7 @@ HeatEngine fixture(
   ),
   exitLeft: 1,
   exitRight: 2,
+  banks: benchBanks(bodies),
   bodies: bodies,
   program: program,
   sources: sources,

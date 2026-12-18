@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'bench_banks.dart';
 import 'thaw_test.dart' show totals;
 
 // Each word denotes one editor slot. Uppercase gives the operation,
@@ -126,6 +127,7 @@ HeatEngine bench(List<Body> pieces, String code, {bool wall = false}) {
     ),
     exitLeft: 0,
     exitRight: 0,
+    banks: benchBanks(pieces),
     bodies: pieces,
     program: [for (final mark in marks(code)) mark.compile()!],
   );

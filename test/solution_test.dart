@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'bench_banks.dart';
 import 'deepworks_test.dart' show advance, marks;
 import 'thaw_test.dart' show totals;
 
@@ -29,7 +30,7 @@ HeatEngine _scene(List<Body> bodies, {bool bank = false, bool thaw = false}) =>
         for (final b in bodies)
           if (b.solid) (b.column, b.row),
       },
-      banks: {if (bank) (3, 3): 1},
+      banks: {...benchBanks(bodies), if (bank) (3, 3): 1},
     );
 
 Body _pool(int x, {double salt = 0}) => Body(

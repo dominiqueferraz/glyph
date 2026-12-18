@@ -47,6 +47,9 @@ Map<(int, int), double> containerWalls(List<String> grid) {
             peak = math.max(peak, volume / (i + 1));
           }
         }
+        // A scoop can remove the sand beside an empty catch basin.
+        // A low lip retains a half-load after the sand is gone.
+        if (peak == 0 && row[outside] == 'S') peak = .5;
         if (peak > 0) banks[(edge, y)] = math.min(1.0, peak + .04);
       }
     }

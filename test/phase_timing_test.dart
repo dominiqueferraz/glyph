@@ -211,10 +211,10 @@ void main() {
   test('simultaneous impacts use the combined incoming momentum', () {
     for (final reverse in [false, true]) {
       final run = fixture([], [])..x = 1;
-      final left = Flow(pane(0, mass: 2))
+      final left = Flow(pane(0, mass: 2)..received = 2 * quanta)
         ..y = 1.23
         ..speed = 1;
-      final right = Flow(pane(1))
+      final right = Flow(pane(1)..received = 2 * quanta)
         ..y = 1.23
         ..speed = 2;
       run.flows.addAll(reverse ? [right, left] : [left, right]);
