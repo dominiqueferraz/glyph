@@ -227,7 +227,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 24 | `Mx Px` circles four squares | `Pl 3 Mx` exits below with the timber intact |
 | 25 | `Cd Bd` exits below | `Br Cr` reaches the right exit with the rush dry |
 | 26 | `Cz D` uses two slots | `Cd 1 Pl B` and `Cd Bu M` carry sand out through both exits |
-| 27 | `Mc Cr` exits right with solid ice | `Mz Cd` melts the ice before exiting below |
+| 27 | `Mc Cr` exits right with solid ice | `Ml Cd` melts the ice before exiting below |
 | 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 Lu` for right and `Cz 2 D` for the bottom |
 | 29 | `Cu D` opens the top | `Cq D Cr` wets the rush and exits below |
 | 30 | `GWx Cd` heats the wet braid | `Bu 1 Cr` opens the right path |
@@ -248,7 +248,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 45 | `Bd Bd THMx` leaves 11 heat in the iron | `Bd Bd THMx THMx Bl` empties the iron and lights the timber |
 | 46 | `THM THM Cr D 1 THFr` keeps heat by drawing water | `THM THM Bd` leaves without scooping |
 | 47 | `Br Br AFx THF` takes the upper exit | `Br Br TFFc TFFx` spares the upper beam and exits below |
-| 48 | `THM Cl D` uses three slots | `THM THM Cl D` leaves 1/16 measure in the moss |
+| 48 | `THM Cl D` uses three slots | `THMx THMx Cl D` leaves water in the moss |
 | 49 | `Mx Cz 1 D Pr THMx` uses six slots and takes 17 scoops | `Cz Mx Pr Pr 3 3 D THMx` leaves the iron hot after nine scoops |
 | 50 | `Bd Bd THMx Cr Cc D AHe B` spares the upper knot | `Bd Bd THMx Cr Cc D Be` burns both knots |
 

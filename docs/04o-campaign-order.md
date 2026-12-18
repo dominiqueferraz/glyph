@@ -6,7 +6,7 @@ Complexity (C) measures the cheapest demonstrated escape. Variety (V) records ev
 
 Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-Of 254 successful strips, 246 represent distinct solution families. 94 rooms have alternatives. To try a loop, open 14, 19, 20, 58, 65, 75, 78, 90, 94 or 109. Each also has an escape without a loop.
+Of 252 successful strips, 245 represent distinct solution families. 95 rooms have alternatives. To try a loop, open 14, 19, 20, 58, 64, 78, 91, 94 or 109. Each also has an escape without a loop.
 
 The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame has 12, Frost one and Spark two. Only the first four Flame rooms have consecutive single-glyph solutions in the forecast.
 
@@ -49,7 +49,7 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 | 27 | The Foundry | 07 | 4 | 1 |
 | 28 | The Drip | 32 | 4 | 3 |
 | 29 | Cold Shoulder | 08 | 4 | 2 |
-| 30 | The Copper Tree | 27 | 4 | 4 |
+| 30 | The Copper Tree | 27 | 4 | 2 |
 | 31 | The Dry Span | 21 | 4 | 2 |
 | 32 | The Wrong Bank | 35 | 4 | 3 |
 | 33 | The Copper Fork | 36 | 4 | 3 |
@@ -66,7 +66,7 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 | 44 | Return Flame | 44 | 5 | 2 |
 | 45 | The Chimney | 45 | 5 | 1 |
 | 46 | The Fork | 47 | 6 | 3 |
-| 47 | The Dry Well | 48 | 6 | 0 |
+| 47 | The Dry Well | 48 | 6 | 2 |
 | 48 | The Pump | 43 | 10 | 1 |
 | 49 | Rekindling | 50 | 11 | 2 |
 | 50 | The Pendulum | 49 | 12 | 2 |
@@ -84,13 +84,13 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 | 57 | The Short Pool | 58 | 4 | 2 |
 | 58 | Breakwater | 60 | 4 | 6 |
 | 59 | Buoyancy | 61 | 4 | 2 |
-| 60 | A Competing Supply | 63 | 4 | 2 |
-| 61 | Cross Current | 64 | 4 | 4 |
-| 62 | Hot Spring | 65 | 4 | 2 |
-| 63 | Twin Bells | 67 | 4 | 3 |
-| 64 | The Keel | 68 | 4 | 3 |
-| 65 | Undertow | 70 | 4 | 8 |
-| 66 | The Salt Line | 71 | 4 | 2 |
+| 60 | Cross Current | 64 | 4 | 4 |
+| 61 | Hot Spring | 65 | 4 | 2 |
+| 62 | Twin Bells | 67 | 4 | 3 |
+| 63 | The Keel | 68 | 4 | 3 |
+| 64 | Undertow | 70 | 4 | 8 |
+| 65 | The Salt Line | 71 | 4 | 2 |
+| 66 | The Shallows | 72 | 4 | 2 |
 | 67 | Split Pan | 73 | 4 | 3 |
 | 68 | Double Wash | 79 | 4 | 2 |
 | 69 | Mother Liquor | 80 | 4 | 5 |
@@ -99,24 +99,24 @@ The [glyph audit](04p-glyph-audit.md) found one-glyph escapes in 15 rooms. Flame
 | 72 | High Water | 83 | 4 | 3 |
 | 73 | Ice Raft | 87 | 4 | 2 |
 | 74 | The Calving | 88 | 4 | 3 |
-| 75 | The Icefall | 90 | 4 | 7 |
+| 75 | The Icefall | 90 | 4 | 5 |
 | 76 | Fire Tongue | 93 | 4 | 2 |
 | 77 | Cinder Lake | 97 | 4 | 3 |
 | 78 | The Undertide | 99 | 4 | 6 |
 | 79 | The Last Crossing | 100 | 4 | 4 |
-| 80 | The Loom | 69 | 5 | 2 |
-| 81 | Brine Lock | 77 | 5 | 2 |
-| 82 | Salt Marsh | 78 | 5 | 2 |
-| 83 | Twin Falls | 85 | 5 | 2 |
-| 84 | Thin Neck | 86 | 5 | 2 |
-| 85 | Cold Storage | 89 | 5 | 2 |
-| 86 | Banked Fire | 91 | 5 | 2 |
-| 87 | The Long Burn | 92 | 5 | 3 |
-| 88 | The Kiln Mouth | 96 | 5 | 2 |
-| 89 | The Two Wells | 53 | 6 | 2 |
-| 90 | Ballast | 62 | 6 | 5 |
-| 91 | Slipstream | 66 | 6 | 2 |
-| 92 | The Shallows | 72 | 6 | 2 |
+| 80 | A Competing Supply | 63 | 5 | 2 |
+| 81 | The Loom | 69 | 5 | 2 |
+| 82 | Brine Lock | 77 | 5 | 2 |
+| 83 | Salt Marsh | 78 | 5 | 2 |
+| 84 | Twin Falls | 85 | 5 | 2 |
+| 85 | Thin Neck | 86 | 5 | 2 |
+| 86 | Cold Storage | 89 | 5 | 2 |
+| 87 | Banked Fire | 91 | 5 | 2 |
+| 88 | The Long Burn | 92 | 5 | 3 |
+| 89 | The Kiln Mouth | 96 | 5 | 2 |
+| 90 | The Two Wells | 53 | 6 | 2 |
+| 91 | Ballast | 62 | 6 | 5 |
+| 92 | Slipstream | 66 | 6 | 2 |
 | 93 | First Wash | 74 | 6 | 2 |
 | 94 | The Salt Wheel | 75 | 6 | 4 |
 | 95 | White Mortar | 76 | 6 | 2 |

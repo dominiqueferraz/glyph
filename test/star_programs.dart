@@ -31,7 +31,7 @@ const sparkRoutes = {
 const variations = {
   Level.wetFuse: 'THM THM THM GWx B',
   Level.shuttle: 'Cz Pl D Pr',
-  Level.breakwater: 'Pr GLl AM PHd',
+  Level.breakwater: 'PHd GLz AMd',
   Level.icefall: glacier.lower,
   Level.afterglow: glacier.circuit,
   Level.lastCrossing: glacier.fullLoad,

@@ -253,13 +253,13 @@ HHHPGX.##
 ######v##
 ```
 
-Nib starts with 10 heat. Each iron holds 22. Watch the moss below the flax.
+Nib starts with 10 heat. Each iron holds 21. Watch the moss below the flax.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Transfer Hot to Meltable / Pick up ← / Drop | Escape · 13.85s |
-| B | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up ← / Drop | Escape · 13.65s |
-| Compare | Give Flammable ↑ / Give Flammable ↑ / Transfer Hot to Meltable / Pick up ← / Drop | Stall · 21.20s |
+| A | Transfer Hot to Meltable / Pick up ← / Drop | Escape · 15.25s |
+| B | Transfer Hot to Meltable Nearby / Transfer Hot to Meltable Nearby / Pick up ← / Drop | Escape · 14.25s |
+| Compare | Give Flammable ↑ / Give Flammable ↑ / Transfer Hot to Meltable / Pick up ← / Drop | Stall · 21.00s |
 
 The three-slot route burns the moss. A second transfer leaves it holding 1/16 measure of water.
 

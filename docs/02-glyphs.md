@@ -62,7 +62,7 @@ Steel conducts along shared edges. The jumper’s exposed pads conduct above and
 
 ### What changes between glyphs in The Thaw
 
-Ice and glass both match Meltable. A thawed cell immediately joins its pool and matches Liquid. Timber, rope, moss, cork, braid, rush, wick, sponge, flax, resin, pitch and charcoal match Flammable. Pitch melts before it can ignite. A wet target spends incoming heat on drying before it can ignite. Iron gains and loses Hot like any other store. These materials need no new signs. See the [shared material rules](03-world.md#the-thaw).
+Ice and glass both match Meltable. At 0 thermal energy, ice becomes water, joins its pool and matches Liquid. It takes a further positive amount of heat to match Hot. Timber, rope, moss, cork, braid, rush, wick, sponge, flax, resin, pitch and charcoal match Flammable. Pitch melts before it can ignite. A wet target spends incoming heat on drying before it can ignite. Iron gains and loses Hot like any other store. These materials need no new signs. See the [shared material rules](03-world.md#the-thaw).
 
 ## Match a heat rule
 

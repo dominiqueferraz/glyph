@@ -130,9 +130,9 @@ void main() {
     expect(sponge.row, greaterThan(sponge.initialRow));
     expect(trail, containsAllInOrder([(9, 1), (9, 2), (8, 2), (8, 1), (9, 1)]));
     expect(a.score(null)!.record.mastery, isTrue);
-    final loaded = replay(Level.afterglow, '$circuit Cx', Outcome.escaped);
-    expect(loaded.mouth, Mouth.right);
-    expect(loaded.score(null)!.record.count, 1);
+    final direct = replay(Level.afterglow, 'GLd AM PHx LHe', Outcome.escaped);
+    expect(direct.mouth, Mouth.right);
+    expect(direct.score(null)!.record.count, 1);
   });
 
   test('100 · the resin route carries water through the washed joint', () {
@@ -150,7 +150,7 @@ void main() {
     expect(a.score(null)!.record.discovery, isTrue);
     final withoutTransfer = replay(
       Level.lastCrossing,
-      'GLl AF AM AM Cx',
+      'GLq AFz AM AMd Cx',
       Outcome.escaped,
     );
     expect(withoutTransfer.mouth, Mouth.bottom);
@@ -159,7 +159,7 @@ void main() {
   });
 
   test('100 · only the charcoal crossing earns Mastery with no cold and a full load', () {
-    for (final code in [fullLoad, 'GLu AM Cx']) {
+    for (final code in [fullLoad, 'GLu AM Cd']) {
       final a = replay(Level.lastCrossing, code, Outcome.escaped);
       final coal = a.art.keys.singleWhere(
         (b) => a.art[b] == Appearance.charcoal,

@@ -64,11 +64,10 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.motherLiquor) deep.marks(salt.lower),
       if (entry.key == Level.crossCurrent) deep.marks('GLu AM PWx'),
       if (entry.key == Level.ballast) deep.marks('GLd AM PWr'),
-      if (entry.key == Level.breakwater) deep.marks('Pr GLl AM PHd'),
+      if (entry.key == Level.breakwater) deep.marks('PHd GLz AMd'),
       if (entry.key == Level.undertow) ...[
         deep.marks(tide.upper),
-        deep.marks('PHe GLu Pz AMd'),
-        deep.marks('GLu Pc Pq AMd'),
+        deep.marks('GLu Pc Pl AMd'),
       ],
     ],
   for (final entry in sparkRoutes.entries)

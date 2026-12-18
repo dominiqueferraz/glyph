@@ -147,7 +147,7 @@ enum Level {
     55,
     ['####.#', '####..', '#####.', '###.#.', '##PG#.', '##H.#.', 'WWIsss'],
     seed: 83,
-    ironHeat: 18,
+    ironHeat: 8,
   ),
   threeChimneys('Three Chimneys', 42, [
     '.#.#B#',
@@ -327,6 +327,7 @@ enum Level {
     ],
     seed: 17,
     slots: 6,
+    ironHeat: 6,
   ),
   cathedral(
     'The Cathedral',
@@ -619,7 +620,7 @@ enum Level {
     ],
     seed: 17,
     slots: 6,
-    ironHeat: 22,
+    ironHeat: 21,
   ),
   pendulum(
     'The Pendulum',
@@ -864,7 +865,7 @@ enum Level {
       'iii~~i~ii',
       'iii~~i~~→',
       'ii~p~iiii',
-      'ii~~~iiii',
+      'ii~~iiiii',
       'ii~~~~iii',
       'ii~~i~iii',
       'iii↓iFLLi',
@@ -882,7 +883,7 @@ enum Level {
       'iii~iiiii',
       'ii~pUiiii',
       'iii~~~~~i',
-      'iii~~~~~→',
+      'iii~~~i~→',
       'iii~~iiii',
       'iiiiiiiii',
     ],
@@ -985,7 +986,7 @@ enum Level {
     0,
     [
       'iiii↑iiii',
-      'iiii~iiii',
+      'iiiiiiiii',
       'iiiB~~~~i',
       'i~~~~N~~i',
       'i~~~p~~~→',
@@ -1023,7 +1024,7 @@ enum Level {
     [
       'iiii↑iiii',
       'iii~~Niii',
-      'i~~~~iiii',
+      'i~iii~iii',
       'i~U~~~~~→',
       'i~~~p~~~i',
       'i~N~~~iii',
@@ -1059,7 +1060,7 @@ enum Level {
       'iiiiiiiii',
       'iiiii~~ii',
       'iii~ip~ii',
-      '←~~bbbiii',
+      '←i~bbbiii',
       'ii~iii~ii',
       'ii~~~i~ii',
       'iiiiiiiii',
@@ -1076,7 +1077,7 @@ enum Level {
       'iiiiiiiii',
       'iii~iiiii',
       'iii~i~~ii',
-      '←~i~p~~~→',
+      '←~iip~ii→',
       'ii~~ib~ii',
       'iii~iiiii',
       'iiiiiiiii',
@@ -1140,7 +1141,7 @@ enum Level {
   brineLock(
     'Brine Lock',
     0,
-    ['iiiiiiiii', 'iii~~iiii', 'ii~~piiii', 'iiiiiEbb→', 'iiiiHiiii'],
+    ['iiiiiiiii', 'iii~~iiii', 'ii~ipiiii', 'iiiiiEbb→', 'iiiiHiiii'],
     seed: 17,
     slots: 8,
     frost: true,
@@ -1197,8 +1198,8 @@ enum Level {
       'iiii~iiii',
       'iiii~iiii',
       '←~~~~~~~→',
-      'iii~~~iii',
-      'iii~~~iii',
+      'iii~~iiii',
+      'iii~i~iii',
       'iiii↓iiii',
     ],
     seed: 17,
@@ -1213,7 +1214,7 @@ enum Level {
       'iiiiiiiii',
       'iiViiiiii',
       'ii~~~iiii',
-      'ii~p~~~~→',
+      'ii~p~~~i→',
       'ii~ii~~~i',
       'ii~ii~~ii',
       'iiiiiiiii',
@@ -1231,7 +1232,7 @@ enum Level {
       'ii~~p~iii',
       'iiiiA~iii',
       '←~i~~iiii',
-      'ii~~~iiii',
+      'iii~~iiii',
       'iii~~iiii',
       'iiiiiiiii',
     ],
@@ -1244,9 +1245,9 @@ enum Level {
     0,
     [
       'iiii↑iiii',
-      'iiiV~~iii',
+      'iiiVi~iii',
       'iii~~~iii',
-      'iii~p~~~→',
+      'iii~p~~i→',
       'iii~~biii',
       'iii~~iiii',
       'iiiiiiiii',
@@ -1327,7 +1328,7 @@ enum Level {
     0,
     [
       'iiiiiiiii',
-      'iiii~~i~→',
+      'iiii~i~~→',
       'ii~ii~~~i',
       'ii~p~~~~i',
       'ii~~~N~~i',
@@ -1364,10 +1365,10 @@ enum Level {
       'iiiiiiiii',
       'iiiVp~iii',
       'iii~Aiiii',
-      'iiii~iiii',
+      'iii~iiiii',
       'iii~~~iii',
       '←~~~~~~~→',
-      'iii~~~iii',
+      'iiii~~iii',
       'iii~~iiii',
       'iiii↓iiii',
     ],
@@ -1471,7 +1472,7 @@ enum Level {
     [
       'iiiiiiiii',
       'ii~~~~~~→',
-      'iiO~p~iii',
+      'iiOip~iii',
       'ii~i~~iii',
       'ii~i~~iii',
       'iiii~iiii',
@@ -2044,7 +2045,7 @@ enum Level {
     tradingPlaces ||
     shortPool ||
     buoyancy ||
-    competingSupply ||
+    shallows ||
     crossCurrent ||
     hotSpring ||
     twinBells ||
@@ -2071,6 +2072,7 @@ enum Level {
     returnFlame ||
     chimney ||
     wetFuse ||
+    competingSupply ||
     theLoom ||
     brineLock ||
     saltMarsh ||
@@ -2086,7 +2088,6 @@ enum Level {
     fork ||
     ballast ||
     slipstream ||
-    shallows ||
     firstWash ||
     saltWheel ||
     whiteMortar ||

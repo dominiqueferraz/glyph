@@ -18,13 +18,13 @@
 
 ## Two-part finale
 
-**99 · The Undertide.** A sponge takes on water and sinks. Below the brine channel, fresh water dissolves a support and frees an ice block to rise. Give cold upward to open the lower seal. Give cold downward and the return route changes. Nib reaches the marked square above the seal, freezes the way down and swims back to the right exit. For Mastery, add Push and Pull. Nib circles four cells through the washed upper joint and returns with room to take the last cold from the seal. Adding a scoop changes the turn and breaks the circuit.
+**99 · The Undertide.** A sponge takes on water and sinks. Below the brine channel, fresh water dissolves a support and frees an ice block to rise. Give cold upward to open the lower seal. Give cold downward and the return route changes. Nib reaches the marked square above the seal, freezes the way down and swims back to the right exit. For Mastery, add Push, Pull and Pick up. Nib circles four cells through the washed upper joint and returns with room to take the last cold from the seal. Omitting the scoop leads straight to the right exit.
 
 **100 · The Last Crossing.** Each route uses a different passage. The loose pumice below the charcoal absorbs water like a sponge. Its mineral surface leaves the charcoal as the only fuel on that part of the route.
 
 - Cut down through the left ice and leave both fuels intact.
 - Cross the upper channel, pass through the washed joint and transfer heat to the resin. Take cold from the resin to finish the job. With the same cargo, this route draws less heat from water than Take alone.
-- Aim Take down to light the central charcoal. Nib doubles back through the opening beside the iron footing. Mastery requires crossing that square and escaping with no cold left and half a measure of cargo. The left ice passage can empty the cold reserve and fill the cargo hold while missing the charcoal.
+- Aim Take down and left to light the central charcoal. Nib doubles back through the opening beside the iron footing. Mastery requires crossing that square and escaping with no cold left and half a measure of cargo. The left ice passage can empty the cold reserve and fill the cargo hold while missing the charcoal.
 
 ## Playtest key
 
@@ -37,20 +37,20 @@ The first two escapes earn different [bonus stars](04c-stars.md). The comparison
 | 81 First Drops | `GLz AM` | `GLz AM Cl` | `GLz AM 3 Cl` | — |
 | 82 Rain Shadow | `GLr AM` | `GLc AM` | `GLl AM` | — |
 | 83 High Water | `GLz AMu` | `GLx AMr` | `GLu AM` | — |
-| 84 The Catch Basin | `GLl AM Cu` | `Cr D GLl AM` | `GLr AM` | — |
-| 85 Twin Falls | `GLr GLz AM` | `GLr Cq D AM` | `GLl AM` | — |
+| 84 The Catch Basin | `GLl AM Cu` | `Cr D GLl AM GLl` | `GLr AM` | — |
+| 85 Twin Falls | `GLr GLz AM` | `GLr Cq D AM` | `GLl AMr` | — |
 | 86 Thin Neck | `GLl AM GLz` | `GLl AM GLu` | `GLr AM` | — |
 | 87 Ice Raft | `GLr AM` | `GLx AMl` | `GLr AMu` | — |
 | 88 The Calving | `GLu AM` | `GLd AM` | `GLx AMd` | — |
 | 89 Cold Storage | `GLr AM GLz` | `GLr Cl AM` | `GLl AM` | — |
-| 90 The Icefall | `GLr AMl` | `GLu GLl AMr` | `GLx AMr` | `GLq GLe AMd` |
+| 90 The Icefall | `GLr AMl` | `GLd AM` | `GLx AMr` | `GLz GLc AMd` |
 | 91 Banked Fire | `GLl AF AM` | `GLu AF AM` | `GLl AM` | — |
-| 92 The Long Burn | `GLc AFl AM` | `GLu AFr AM GLz` | `GLz AFr AM` | — |
+| 92 The Long Burn | `GLc AFl AM` | `GLu AFr AM GLz AFr` | `GLz AFr AM` | — |
 | 93 Fire Tongue | `GLl AFr AM` | `GLl AM` | `GLr AF AM` | — |
-| 94 The Flue | `GLr AF AM GLz` | `GLz AF AM Cl` | `GLx AF AM` | — |
+| 94 The Flue | `GLr AF AM GLz` | `GLz AF Cd AMr` | `GLx AF AM` | — |
 | 95 Hot Coals | `GLl AFl GLx AM` | `THMx GLx AM` | `THM` | — |
 | 96 The Kiln Mouth | `GLq AF AM` | `GLl AF AM Cx` | `GLr AF AM` | — |
 | 97 Cinder Lake | `GLu AMd` | `GLl AM` | `GLx AM` | — |
 | 98 Ember Stair | `GLr AFc AM GLu` | `GLr AFc AM GLu GLq` | `GLr AFc AM` | — |
-| 99 The Undertide | `GLu AM` | `GLd AM` | `GLx AM` | `GLd AM PHx LHe` |
-| 100 The Last Crossing | `GLu AM` | `GLl THF AF AM AM Cx` | `GLl THF AM AM Cx` | `GLe AFd AM AM Cx` |
+| 99 The Undertide | `GLu AM` | `GLd AM` | `GLx AM` | `GLd AM PHx LHe C` |
+| 100 The Last Crossing | `GLu AM` | `GLl THF AF AM AM Cx` | `GLl THF AM AM Cx` | `GLu AFz AM Cd` |

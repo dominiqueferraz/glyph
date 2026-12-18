@@ -32,6 +32,48 @@ void main() {
     }
   });
 
+  test('melting ice never releases its absorbed heat to a neighbour', () {
+    Body ice() => Body(
+      1,
+      3,
+      property: Property.meltable,
+      heatLimit: 8,
+      meltsToWater: true,
+    )..received = 4 * quanta;
+    final iron = HeatSource(0, 3, supply: 28, initial: 0, conductivity: 2);
+    final thawing = ice();
+    final cold = sealedRoom([thawing], [iron]);
+    for (var i = 0; i < 4; i++) {
+      beat(cold);
+    }
+    expect(thawing.received, 4 * quanta);
+    expect(iron.heat, 0);
+    expect(cold.hasProperty(iron, Property.hot), isFalse);
+
+    final timber = Body(
+      0,
+      3,
+      property: Property.flammable,
+      heatLimit: 12,
+      mass: 42,
+      batches: 24,
+      chemicalHeat: 24,
+    );
+    final beside = ice();
+    final fuel = sealedRoom([beside, timber], []);
+    beat(fuel);
+    expect(timber.received, 0);
+    expect(beside.received, 4 * quanta);
+
+    // A warmer neighbour still melts the ice.
+    final warm = HeatSource(0, 3, supply: 28, initial: 8, conductivity: 2);
+    final melting = ice();
+    final run = sealedRoom([melting], [warm]);
+    beat(run);
+    expect(melting.received, greaterThan(4 * quanta));
+    expect(warm.heat + melting.received, 12 * quanta);
+  });
+
   test('uneven lava reserves converge without crossing or cycling', () {
     for (final odd in [0, 1]) {
       final left = HeatSource(0, 3, supply: 30);
@@ -133,14 +175,23 @@ void main() {
         expect(water.heat, 3 * quanta + quanta ~/ 2);
         beat(run);
         expect(ice.solid, isTrue);
+        expect(ice.thermalEnergy, isNegative);
+        expect(run.hasProperty(ice, Property.hot), isFalse);
         beat(run);
         expect(ice.property, Property.liquid);
         expect(ice.fusionHeat, 8 * quanta);
         expect(ice.heat, 0);
+        expect(ice.thermalEnergy, 0);
+        expect(run.hasProperty(ice, Property.hot), isFalse);
+        expect(run.hasProperty(ice, Property.meltable), isFalse);
         expect(ice.basin, contains(water));
         expect(water.heat, 3 * quanta);
         expect(water.conducted, -quanta);
         expect(ice.conducted, quanta);
+        // A single quantum above the melting point is enough, before rounding.
+        ice.received++;
+        expect(ice.thermalEnergy, 1);
+        expect(run.hasProperty(ice, Property.hot), isTrue);
         expect(run.casts, isEmpty);
       }
     },

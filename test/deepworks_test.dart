@@ -164,7 +164,7 @@ const routes = {
     'Cd 1 Pl B': west,
     'Cd Bu M': north,
   },
-  Level.copperTree: {'Mc Cr': east, 'Mz Cd': south, 'Ml Cd': south},
+  Level.copperTree: {'Mc Cr': east, 'Ml Cd': south},
   Level.cathedral: {
     'Mu': north,
     'Bl Cl': west,

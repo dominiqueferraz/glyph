@@ -265,8 +265,9 @@ extension _Phases on HeatEngine {
     final surfaces = <double>[], radiation = <double>[];
     for (final p in drops) {
       final face = bodies.where(p.onSurface).firstOrNull;
-      // Latent heat spent melting a sea seal does not warm its surface.
-      final warmth = face == null || face.sea && face.meltsToWater
+      // Latent heat spent melting ice or a sea seal does not warm its surface.
+      final warmth =
+          face == null || face.atMeltingPoint || face.sea && face.meltsToWater
           ? 0.0
           : face.heat / face.heatLimit;
       surfaces.add(math.min(p.latent.toDouble(), p.originalLatent * warmth));
@@ -502,8 +503,9 @@ extension _Phases on HeatEngine {
               p.x < b.column + b.width,
         )
         .firstOrNull;
-    // Latent heat spent melting a sea seal does not warm its surface.
-    final warmth = face == null || face.sea && face.meltsToWater
+    // Latent heat spent melting ice or a sea seal does not warm its surface.
+    final warmth =
+        face == null || face.atMeltingPoint || face.sea && face.meltsToWater
         ? 0.0
         : face.heat / face.heatLimit;
     final radiant = p.evaporation != null && pipPresent

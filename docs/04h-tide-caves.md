@@ -48,13 +48,13 @@ The first two escapes earn different [bonus stars](04c-stars.md). The comparison
 
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
-| 61 Buoyancy | `GLl AM` | `GLu AM` | `GLr AM` | — |
+| 61 Buoyancy | `GLl AM` | `GLu AM AMr` | `GLr AM` | — |
 | 62 Ballast | `GLd AM PHx LHe` | `GLd AM LHe` | `GLd AM PHx LHr` | — |
-| 63 A Competing Supply | `GLl AM` | `GLl AM Cx` | `GLr AM` | — |
-| 64 Cross Current | `GLu AM` | `GLx AM` | `GLd AM` | — |
+| 63 A Competing Supply | `GLl AM AMl` | `GLl AM Cx` | `GLr AM` | — |
+| 64 Cross Current | `GLu AM` | `GLx AM` | `GLd AMd` | — |
 | 65 Hot Spring | `GLr AMl` | `GLx AMl` | `THM` | — |
 | 66 Slipstream | `GLl AM Cx` | `GLl AM LHe` | `GLl AM` | — |
 | 67 Twin Bells | `GLl AMr` | `GLr AM` | `GLu AM` | — |
-| 68 The Keel | `GLd AMu` | `GLu AMr` | `GLx AMu` | — |
-| 69 The Loom | `GLl GLz AM` | `GLl AM Cu` | `GLr AM` | — |
+| 68 The Keel | `GLr AMu` | `GLu AMr` | `GLx AMu` | — |
+| 69 The Loom | `GLl GLz AM` | `GLl AM Cu` | `GLd AM` | — |
 | 70 Undertow | `GLu AMd` | `GLx AMr` | `GLx AMd` | `GLd AMu` |

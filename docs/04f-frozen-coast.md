@@ -33,24 +33,24 @@ Each pair earns different bonuses. Times run from release. All ten empty strips 
 
 | Room | First escape | Second escape | Comparison |
 |---|---|---|---|
-| 51 · First Rime | `GLu AM` · 14.09 s · Follow the bend around the ice tongue. | `GLu AMr Cx` · 6.87 s · Cut through to the right and carry water out. | `GLd AMr` opens the right edge two squares above the exit. |
-| 52 · A Cold Spark | `GLd AMu` · Cut straight up through the shelf. It refreezes behind Nib. | `GLr AM` · Turn left under the shelf and leave it intact. | `GLu AMu` freezes the approach. |
-| 53 · The Two Wells | `GLz GLc AMu AMu` · Give cold to both wells beneath the granite. | `GLz GLc AMu AMu 3 3` · Space out the pulses to leave exactly half of each well frozen. | `GLx GLx AMu AMu` freezes Nib between the wells. |
-| 54 · A Foothold | `GLu GLl AFr AFr AMr PHl` · 6.58 s · Burn through the beam and push off the ice on the left. | `GLl AM` · 9.58 s · Swim over the hull without burning it. | `GLd GLl AFr AMr` leaves Nib circling the beam. |
-| 55 · The Last Degree | `THMx GLx AMr Pl` · 8.60 s · Transfer from the iron and push off before the water freezes. | `THMx THMx 3 GLx GLx AMr AMr` · 12.44 s · Transfer twice and wait before cooling the water. No push needed. | `THMx GLx AMr` melts the inner seal but traps Nib in the starting pocket. |
-| 56 · Let It Sink | `GLx AMr` · 10.40 s · Cross the upper hold as the granite sinks. | `GLl Pr AMr AMr 2` · 9.38 s · Push the granite right and cross the lower hold. | `GLl AMu` misses the right seal. |
-| 57 · Trading Places | `GLr AM` · 5.20 s · Freeze to the right and swim up. | `GLu AM` · 5.40 s · Freeze above and swim right. | `GLl AMr` leaves Nib under the upper seal. |
-| 58 · The Short Pool | `GLl GLl GLx AMr AMr` · 6.73 s · Cut straight through the double wall. | `GLl AMr` · 7.58 s · Follow the warm channel below the wall. | `GLl AMu` leaves the outer seal shut. |
-| 59 · Borrowed Fire | `GLl AM` · 4.02 s · Give cold to the left and use up all cold. | `TLM` · 4.06 s · Transfer from Liquid to Meltable along the route. | `THMx` spreads the heat too widely. |
-| 60 · Breakwater | `GLl GLx AMr AMu` · Give cold to the left first. Cut under the rising ice and thaw the exit above. | `GLu AM` · Freeze above Nib and swim down to the lower exit. | `THMx` leaves Nib beneath the right exit. |
+| 51 · First Rime | `GLu AM` · 13.38 s · Follow the bend around the ice tongue. | `GLu AMr Cx` · 6.44 s · Cut through to the right and carry water out. | `GLd AMr` opens the right edge three squares above the exit. |
+| 52 · A Cold Spark | `GLd AMu AMq` · 6.82 s · Cut straight up through the shelf, then thaw the exit up and to the left. It refreezes behind Nib. | `GLl AM` · 6.78 s · Turn left under the shelf and leave it intact. | `GLu AMu` freezes the approach. |
+| 53 · The Two Wells | `GLz GLc AMu AMu` · 5.47 s · Give cold to both wells beneath the granite. | `GLz GLc AMu AMu 3 3` · 5.87 s · Space out the pulses to leave exactly half of each well frozen. | `GLx GLx AMu AMu` freezes Nib between the wells. |
+| 54 · A Foothold | `GLu GLl AFr AFr AMr PHl` · 7.05 s · Burn through the beam and push off the ice on the left. | `GLl AM` · 9.44 s · Swim over the hull without burning it. | `GLu GLl AFr AMr` freezes Nib in the starting pocket. |
+| 55 · The Last Degree | `THMx GLx AMr Pl` · 7.98 s · Transfer from the iron and push off before the water freezes. | `THMx 3 THMx GLx AMr` · 10.09 s · Transfer, wait, then transfer again before cooling the water. No push needed. | `THMx GLx AMr` melts the inner seal but traps Nib in the starting pocket. |
+| 56 · Let It Sink | `GLx AMr` · 10.18 s · Cross the upper hold as the granite sinks. | `GLl Pr AMr AMr 2` · 9.38 s · Push the granite right and cross the lower hold. | `GLl AMu` misses the right seal. |
+| 57 · Trading Places | `GLr AM` · 5.00 s · Freeze to the right and swim up. | `GLu AM` · 5.20 s · Freeze above and swim right. | `GLl AMr` leaves Nib under the upper seal. |
+| 58 · The Short Pool | `GLl GLl GLx AMr AMr` · 6.73 s · Cut straight through the double wall. | `GLl AMr` · 8.03 s · Follow the warm channel below the wall. | `GLl AMu` leaves the outer seal shut. |
+| 59 · Borrowed Fire | `GLl AM` · 4.00 s · Give cold to the left and use up all cold. | `TLM` · 3.98 s · Transfer from Liquid to Meltable along the route. | `THMx` spreads the heat too widely. |
+| 60 · Breakwater | `GLl GLx AMr AMu` · 6.81 s · Give cold to the left first. Cut under the rising ice and thaw the exit above. | `GLu AM` · 5.00 s · Freeze above Nib and swim down to the lower exit. | `THMx` leaves Nib beneath the right exit. |
 
 ## What to watch
 
-- **51 · First Rime.** Ahead takes Nib through the upper bend. Change only Ahead to Right to swim straight through the wall in 6.67 seconds. Both routes thaw the seal in the last column. Try Take Liquid ↓ followed by Give Liquid → to see vapour trapped under a new shelf after 5.2 seconds.
+- **51 · First Rime.** Ahead takes Nib through the upper bend. Aim right and scoop to cut through the wall. Both routes thaw the seal in the last column. Try Take Liquid ↓ followed by Give Liquid → to see vapour trapped under a new shelf after 5.2 seconds.
 - **52 · A Cold Spark.** Try two Give Liquid ↑, two Take Liquid ↓ and four Wait 3. Bubbles rise to the new shelf and condense. A scoop at depth lowers the connected surface beneath the ceiling.
 - **53 · The Two Wells.** The fast strip leaves roughly 92% ice in each well. Two waits hold both shelves at 50%. The granite displaces liquid, so the remaining liquid need not fill the rest of the square.
 - **54 · A Foothold.** The timber opening floods from the surrounding water. The other route preserves the beam and goes over it.
-- **55 · The Last Degree.** The iron starts with 20 heat. Skip the push on the first route and Nib freezes at 4.80 seconds. The second route delays its Give until after two transfers.
+- **55 · The Last Degree.** The iron starts with 20 heat. Skip the push on the first route and Nib freezes at 4.20 seconds. The second route waits between its transfers and delays its Give until after both.
 - **56 · Let It Sink.** The granite can displace the last liquid above a partial shelf. The ice underneath still supports it. Try changing Wait 2 to Wait 1 to cross in fewer turns.
 - **59 · Borrowed Fire.** The direct transfer uses no heat from Nib. The two routes reach the same exit about 0.04 seconds apart.
 - **60 · Breakwater.** Cut the ice tongue loose and watch it rise. Without the first Give, Nib reaches the right edge below the exit and freezes. An empty strip freezes after 18.40 seconds.

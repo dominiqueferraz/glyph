@@ -106,7 +106,7 @@ Each sequence repeats in reading order. An unqualified Push or Pull can act on a
 | 24 | Left · Give Meltable Nearby / Wait 2 / Pull ↑ | Down · Push ← / Wait 3 / Give Meltable Nearby |
 | 25 | Down · Pick up ↓ / Give Flammable ↓ | Right · Give Flammable → / Pick up → |
 | 26 | Left · Pick up ↙ / Drop | Up · Give Flammable ↑ / Give Meltable Ahead |
-| 27 | Right · Give Meltable ↘ / Pick up → | Down · Give Meltable ↙ / Pick up ↓ |
+| 27 | Right · Give Meltable ↘ / Pick up → | Down · Give Meltable ← / Pick up ↓ |
 | 28 | Up · Give Meltable ↑ | Right · Give Meltable Nearby / Wait 2 / Pull ↑ |
 | 28 | Down · Pick up ↙ / Wait 2 / Drop | Left · Give Flammable ← / Pick up ← |
 

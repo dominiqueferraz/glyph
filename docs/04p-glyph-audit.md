@@ -23,7 +23,7 @@ A separate sweep tried every [single instruction](../tool/glyph_choices.dart) in
 
 | Play | Room | Change | Attempts | Unresolved |
 |---|---|---|---:|---:|
-| 13 | The Heat Thief | Start the iron at 18 so Take ↓ can keep the ice solid. | 260 | 0 |
+| 13 | The Heat Thief | Start the iron at 8 so Take ↓ can keep the ice solid. | 260 | 0 |
 | 25 | The Wet Fuse | Align iron behind Nib and leave the dry beam above. | 334 | 0 |
 | 40 | The Tap | Put copper behind Nib and glass ahead. | 334 | 0 |
 | 42 | Three Chimneys | Lower the middle pane so water can supply it across Nib. Start with 42 heat. | 260 | 0 |

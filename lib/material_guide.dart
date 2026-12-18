@@ -79,7 +79,7 @@ const _materials = <(String, String, List<Property>)>[
   ),
   (
     'Ice',
-    'Melts into water as it gains heat. Loose ice rises in water.',
+    'Turns to water at 0 thermal energy. Loose ice rises in water.',
     [Property.meltable, Property.supportsDeposits],
   ),
   (
@@ -166,7 +166,7 @@ const _materials = <(String, String, List<Property>)>[
   ('Shutter', 'Blocks the passage until its coil fires.', [Property.heavy]),
   (
     'Slag',
-    'Molten glass can melt ice or boil water. A coating weighs Nib down until it drains.',
+    'Molten glass can melt ice or boil water. Glyphs can’t select it. A coating weighs Nib down until it drains.',
     [Property.liquid, Property.spillable, Property.hot],
   ),
   ('Smoke', 'Rises from burning fuel and carries heat away.', []),

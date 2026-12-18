@@ -8,7 +8,7 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br PHx Cr Pl` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
 
-The directional Transfer replay verified **254 successful strips and 246 distinct solutions**. There are 94 rooms with demonstrated alternatives, ten with a circuit and 160 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
+The directional Transfer replay verified **252 successful strips and 245 distinct solutions**. There are 95 rooms with demonstrated alternatives, nine with a circuit and 160 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
 
 | Room | Change and check |
 |---|---|
@@ -16,9 +16,9 @@ The directional Transfer replay verified **254 successful strips and 246 distinc
 | 33 The Shuttle | `Cz Pl D Pr` moves water, turns around the braid and exits below. Keep both the original timed delivery and the quick left exit. |
 | 46 The Wet Fuse | A dry beam over Nib competes with wet flax. `THM THM THM GWx B` heats the flax before the fall. Replacing GWx with GFx spends the reserve on dry fuel. A downward cast after the fall still allows an escape without the new star. |
 | 54 A Foothold and 91 Banked Fire | Teach Take as warming fuel. Preserve the direct swim and the choice to spare charcoal. |
-| 60 Breakwater | `Pr GLl AM PHd` returns through the lower channel as cold changes. Both original exit goals remain. |
+| 60 Breakwater | `PHd GLz AMd` returns through the lower channel as cold changes. Both original exit goals remain. |
 | 62 Ballast and 64 Cross Current | `GLd AM PWr` and `GLu AM PWx` act on wet loose pieces. In 64 an unfiltered nearby push can recoil from a wall. Retain the old 62 circuit. |
-| 70 Undertow | Compare `PHe GLu Pz AMd` and `GLu Pc Pq AMd`. The paths circle opposite sides of the junction before escaping below. All three exits remain. |
+| 70 Undertow | Try `GLu Pc Pl AMd` for a return through the junction. All three exits remain. |
 | 102 The Short Branch | Take can withdraw the initial charge. Try the wrong direction and see the pulse launch. A reversal only works before launch. |
 | 106 Draw In | `Wx 2 Lr Qx` holds the second charge between beats. Removing Take loses a pulse. The original three-slot route earns a separate star. |
 | 107 In Series | A one-slot Heavy wall solution and two separate jumper pushes are both valid. The simpler solution explains the drop in measured complexity. |
@@ -78,7 +78,7 @@ C and V show before → after where changed. The other columns describe current 
 | 24 The Undercroft | 6 → 2 | 3 → 7 | 4 | 4 | 2 | yes | yes |
 | 25 The Rain Room | 2 → 4 | 3 → 6 | 3 | 3 | 2 | yes | yes |
 | 26 The Skating Hall | 8 → 3 | 3 → 5 | 4 | 4 | 2 | – | yes |
-| 27 The Copper Tree | 2 → 4 | 3 → 4 | 3 | 3 | 2 | – | yes |
+| 27 The Copper Tree | 2 → 4 | 3 → 2 | 2 | 2 | 2 | – | – |
 | 28 The Cathedral | 2 | 6 | 4 | 4 | 4 | – | yes |
 | 29 The Plug | 4 | 2 → 3 | 2 | 2 | 2 | – | yes |
 | 30 The Leak | 2 → 4 | 2 → 4 | 3 | 3 | 2 | – | yes |
@@ -99,7 +99,7 @@ C and V show before → after where changed. The other columns describe current 
 | 45 The Chimney | 5 | 1 | 2 | 1 | 1 | – | yes |
 | 46 The Wet Fuse | 5 | 3 → 4 | 4 | 4 | 1 | – | yes |
 | 47 The Fork | 6 | 2 → 3 | 2 | 2 | 2 | – | yes |
-| 48 The Dry Well | 9 → 6 | 1 → 0 | 2 | 1 | 1 | – | – |
+| 48 The Dry Well | 9 → 6 | 1 → 2 | 2 | 2 | 1 | – | yes |
 | 49 The Pendulum | 12 | 2 | 2 | 2 | 1 | – | yes |
 | 50 Rekindling | 11 | 2 | 2 | 2 | 1 | – | yes |
 | 51 First Rime | 4 | 2 | 2 | 2 | 1 | – | yes |
@@ -114,16 +114,16 @@ C and V show before → after where changed. The other columns describe current 
 | 60 Breakwater | 4 | 3 → 6 | 3 | 3 | 2 | yes | yes |
 | 61 Buoyancy | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 62 Ballast | 6 | 4 → 5 | 3 | 3 | 1 | yes | yes |
-| 63 A Competing Supply | 4 | 2 | 2 | 2 | 1 | – | yes |
+| 63 A Competing Supply | 4 → 5 | 2 | 2 | 2 | 1 | – | yes |
 | 64 Cross Current | 4 | 3 → 4 | 3 | 3 | 2 | – | yes |
 | 65 Hot Spring | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 66 Slipstream | 6 | 2 | 2 | 2 | 1 | – | yes |
 | 67 Twin Bells | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 68 The Keel | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 69 The Loom | 5 | 2 | 2 | 2 | 1 | – | yes |
-| 70 Undertow | 4 | 5 → 8 | 5 | 5 | 3 | yes | yes |
+| 70 Undertow | 4 | 5 → 8 | 4 | 4 | 3 | yes | yes |
 | 71 The Salt Line | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 72 The Shallows | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 72 The Shallows | 6 → 4 | 2 | 2 | 2 | 1 | – | yes |
 | 73 Split Pan | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 74 First Wash | 6 | 2 | 2 | 2 | 1 | – | yes |
 | 75 The Salt Wheel | 6 | 4 | 2 | 2 | 1 | yes | yes |
@@ -141,7 +141,7 @@ C and V show before → after where changed. The other columns describe current 
 | 87 Ice Raft | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 88 The Calving | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 89 Cold Storage | 5 | 2 | 2 | 2 | 1 | – | yes |
-| 90 The Icefall | 4 | 7 | 3 | 3 | 3 | yes | yes |
+| 90 The Icefall | 4 | 7 → 5 | 3 | 3 | 3 | – | yes |
 | 91 Banked Fire | 5 | 2 | 2 | 2 | 1 | – | yes |
 | 92 The Long Burn | 5 | 3 | 2 | 2 | 2 | – | yes |
 | 93 Fire Tongue | 4 | 2 | 2 | 2 | 1 | – | yes |

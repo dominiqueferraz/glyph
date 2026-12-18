@@ -7,14 +7,10 @@ import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 // Two escapes and a nearby miss. GL gives cold to Liquid, AM takes cold from Meltable.
 const routes = {
   Level.firstRime: ('GLu AM', 'GLu AMr Cx', 'GLd AMr'),
-  Level.coldSpark: ('GLd AMu', 'GLr AM', 'GLu AMu'),
+  Level.coldSpark: ('GLd AMu AMq', 'GLl AM', 'GLu AMu'),
   Level.twoWells: ('GLz GLc AMu AMu', 'GLz GLc AMu AMu 3 3', 'GLx GLx AMu AMu'),
-  Level.foothold: ('GLu GLl AFr AFr AMr PHl', 'GLl AM', 'GLd GLl AFr AMr'),
-  Level.fourthBeat: (
-    'THMx GLx AMr Pl',
-    'THMx THMx 3 GLx GLx AMr AMr',
-    'THMx GLx AMr',
-  ),
+  Level.foothold: ('GLu GLl AFr AFr AMr PHl', 'GLl AM', 'GLu GLl AFr AMr'),
+  Level.fourthBeat: ('THMx GLx AMr Pl', 'THMx 3 THMx GLx AMr', 'THMx GLx AMr'),
   Level.letItSink: ('GLx AMr', 'GLl Pr AMr AMr 2', 'GLl AMu'),
   Level.tradingPlaces: ('GLr AM', 'GLu AM', 'GLl AMr'),
   Level.shortPool: ('GLl GLl GLx AMr AMr', 'GLl AMr', 'GLl AMu'),
@@ -140,13 +136,13 @@ void main() {
 
   test('Nib can swim into a melted border away from the exit', () {
     final a = Attempt(Level.firstRime, marks('GLd AMr'));
-    final edge = a.bodies.singleWhere((b) => b.column == 8 && b.row == 3);
+    final edge = a.bodies.singleWhere((b) => b.column == 8 && b.row == 2);
     expect(a.canPass(edge), isFalse);
     for (var i = 0; i < 200 && a.x < 8 && a.outcome == null; i++) {
       advance(a, 1);
     }
     expect(a.x, inExclusiveRange(8, 9));
-    expect(a.y, inExclusiveRange(3, 4));
+    expect(a.y, inExclusiveRange(2, 3));
     expect(a.canPass(edge), isTrue);
     expect(a.outcome, isNull);
     advance(a, 200);

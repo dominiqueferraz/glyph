@@ -323,8 +323,9 @@ extension StarScoring on Attempt {
   }
 
   bool get _fullSand =>
-      cargo?.loads.singleOrNull?.property == Property.loose &&
-      _near(cargo?.mass ?? 0, HeatEngine.payloadLimit);
+      cargo?.loads.singleOrNull?.property == Property.loose && _fullLoad;
+
+  bool get _fullLoad => _near(cargo?.mass ?? 0, HeatEngine.payloadLimit);
 
   String? get replayCounter => switch (level) {
     Level.tap || Level.returnFlame => 'Transfers × ${_events.transfers}',
@@ -741,7 +742,7 @@ extension StarScoring on Attempt {
         bonus('Freeze the water on the right', at(5, 4).frozenBed);
         bonus('Refreeze the exit', at(0, 4).iceDepth > 0);
       case Level.slipstream:
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
         bonus('Escape without a scoop', _events.scoops == 0);
       case Level.twinBells:
         bonus('Take the right exit', exit == Mouth.right);
@@ -754,7 +755,7 @@ extension StarScoring on Attempt {
           'Freeze the water below the first sponge',
           at(2, 2).iceDepth == 1,
         );
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
       case Level.undertow:
         bonus('Take the lower exit', exit == Mouth.bottom);
         bonus('Take the right exit', exit == Mouth.right);
@@ -763,26 +764,26 @@ extension StarScoring on Attempt {
         bonus('Leave ice at the start', at(3, 2).iceDepth > 0);
         bonus('Leave ice above the start', at(3, 1).iceDepth > 0);
       case Level.shallows:
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
         bonus('Melt the marked shortcut', !at(4, 2).solid);
       case Level.splitPan:
         bonus('Take the left exit', exit == Mouth.left);
         bonus('Take the right exit', exit == Mouth.right);
       case Level.firstWash:
         bonus('Drop water before escaping', _events.droppedWater);
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
       case Level.saltWheel:
         bonus('Circle four squares', _events.circuit);
         bonus('Escape without pushing', _events.pushes == 0);
       case Level.whiteMortar:
         bonus('Drop water before escaping', _events.droppedWater);
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
       case Level.brineLock:
         bonus('Freeze the upper left square', at(3, 1).frozenBed);
         bonus('Freeze the upper right square', at(4, 1).frozenBed);
       case Level.saltMarsh:
         bonus('Refreeze the salt passage', at(5, 2).iceDepth > 0);
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
       case Level.doubleWash:
         bonus('Leave ice in the right brine', at(6, 5).iceDepth > 0);
         emptyCold();
@@ -792,7 +793,7 @@ extension StarScoring on Attempt {
         bonus('Take the lower exit', exit == Mouth.bottom);
       case Level.firstDrops:
         compact(2);
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
       case Level.rainShadow:
         emptyCold();
         bonus(
@@ -806,10 +807,10 @@ extension StarScoring on Attempt {
         emptyCold();
         bonus('Leave the lower right water ice-free', at(7, 5).iceDepth == 0);
       case Level.twinFalls:
-        bonus('Keep the upper stone full', at(2, 1).boundWater == .75);
+        bonus('Keep the upper stone full', _near(at(2, 1).boundWater, .75));
         bonus(
           'Drain water from the upper stone',
-          at(2, 1).boundWater < at(2, 1).poreCapacity,
+          at(2, 1).boundWater < at(2, 1).poreCapacity - 1e-9,
         );
       case Level.thinNeck:
         bonus('Leave the brine liquid', at(5, 1).iceDepth == 0);
@@ -841,13 +842,13 @@ extension StarScoring on Attempt {
         bonus('Spare the charcoal', spared(only(Appearance.charcoal)));
       case Level.flue:
         emptyCold();
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
       case Level.hotCoals:
         bonus('Burn the charcoal', only(Appearance.charcoal).reacted > 0);
         bonus('Spare the charcoal', spared(only(Appearance.charcoal)));
       case Level.kilnMouth:
         compact(3);
-        bonus('Carry a full load out', cargo?.mass == HeatEngine.payloadLimit);
+        bonus('Carry a full load out', _fullLoad);
       case Level.cinderLake:
         bonus('Take the lower exit', exit == Mouth.bottom);
         bonus('Take the right exit', exit == Mouth.right);
@@ -855,7 +856,7 @@ extension StarScoring on Attempt {
         bonus('Keep water under the stone ice-free', at(2, 2).iceDepth == 0);
         bonus(
           'Keep the stone full',
-          only(Appearance.dripstone).boundWater == .75,
+          _near(only(Appearance.dripstone).boundWater, .75),
         );
       case Level.afterglow:
         bonus('Take the lower exit', exit == Mouth.bottom);
@@ -872,9 +873,7 @@ extension StarScoring on Attempt {
         bonus('Transfer heat to resin', _events.transferredToResin);
         bonus(
           'No cold + full load via charcoal',
-          _events.crossedCharcoal &&
-              reserve.round() == 0 &&
-              cargo?.mass == HeatEngine.payloadLimit,
+          _events.crossedCharcoal && reserve.round() == 0 && _fullLoad,
         );
       case Level.breakwater:
         bonus('Take the right exit', exit == Mouth.right);

@@ -342,7 +342,7 @@ void main() {
   pair(
     Level.copperTree,
     'Mc Cr',
-    'Mz Cd',
+    'Ml Cd',
     (e) => e.exit == right && e.only(Appearance.ice).solid,
     (e) => e.exit == down && !e.only(Appearance.ice).solid,
   );
@@ -494,7 +494,7 @@ void main() {
   pair(
     Level.dryWell,
     'THM Cl D',
-    'THM THM Cl D',
+    'THMx THMx Cl D',
     (e) => e.slots <= 3,
     (e) => e.only(Appearance.moss).boundWater > 0,
   );
@@ -561,8 +561,8 @@ void main() {
   );
   pair(
     Level.coldSpark,
-    'GLd AMu',
-    'GLr AM',
+    'GLd AMu AMq',
+    'GLl AM',
     (e) => e.heat == 8,
     (e) => e.at(4, 3).solid && !e.at(4, 3).frozenBed,
   );
@@ -583,7 +583,7 @@ void main() {
   pair(
     Level.fourthBeat,
     'THMx GLx AMr Pl',
-    'THMx THMx 3 GLx GLx AMr AMr',
+    'THMx 3 THMx GLx AMr',
     (e) => e.slots <= 4,
     (e) => e.pushes == 0,
   );

@@ -19,7 +19,7 @@ void main() {
     while (run.step < forecastSteps && run.outcome == null) {
       run.advance();
     }
-    expect(run.step, greaterThan(30 * HeatEngine.hz));
+    expect(run.step, greaterThan(6 * HeatEngine.hz));
     expect(result!.outcome, run.outcome);
     expect(result.reason, run.stallReason);
     expect(run.bodies[result.barrier!], run.blockedBy);

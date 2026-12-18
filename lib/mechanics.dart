@@ -583,16 +583,22 @@ extension Mechanics on HeatEngine {
           l.divisible &&
           contact.property == l.property &&
           ny + r >= contact.faceTop) {
-        final v = math.min(l.volume, 1 - contact.bulk);
-        if (v > 0 &&
-            _overlapsPip(
-              contact.left,
-              contact.faceTop - v,
-              contact.left + contact.faceWidth,
-              contact.faceTop,
-            )) {
+        var v = math.min(l.volume, 1 - contact.bulk);
+        // A pile stores no more heat than its limit. Only the part of a
+        // warm scoop whose heat fits can merge. The rest waits on top.
+        final room = math.max(0, contact.heatLimit - contact.received);
+        final hot = v > 0 && l.heat > room;
+        if (hot) v = math.min(v, l.volume * room / l.heat);
+        if (hot && v <= 1e-8 ||
+            v > 0 &&
+                _overlapsPip(
+                  contact.left,
+                  contact.faceTop - v,
+                  contact.left + contact.faceWidth,
+                  contact.faceTop,
+                )) {
           // Keep a falling scoop separate until it can settle without
-          // raising the surface through Nib.
+          // raising the surface through Nib or overfilling its heat.
           l.y = contact.faceTop - r;
           l.vy = 0;
           l.vx = contact.drift;
@@ -601,7 +607,7 @@ extension Mechanics on HeatEngine {
         }
         if (v > 0) {
           final m = l.mass * v / l.volume;
-          final h = (l.heat * v / l.volume).round();
+          final h = math.min(room, (l.heat * v / l.volume).round());
           contact
             ..bulk += v
             ..mass += m

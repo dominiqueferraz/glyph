@@ -28,6 +28,14 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
     for (final b in world.bodies)
       if (b.swelling > 0 && b.solid) (b.column, b.row),
   };
+  // A connected pool is one obstruction however many squares it covers.
+  Object? section(_Cell cell) {
+    final body = occupied[cell];
+    return body != null && body.property == Property.liquid
+        ? body._basin
+        : body;
+  }
+
   final start = (
     world.x.floor().clamp(0, width - 1),
     world.y.floor().clamp(0, height - 1),
@@ -65,6 +73,7 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
       }
       return legs;
     }
+    // A fixed search order settles equal routes the same way every time.
     for (final (dx, dy) in const [(0, -1), (-1, 0), (1, 0), (0, 1)]) {
       final next = (x + dx, y + dy);
       final (nx, ny) = next;
@@ -83,7 +92,7 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
       // Its anchored edge still prevents crossing through it from the left.
       if (dx != 0 && braids.contains(dx > 0 ? next : cell)) continue;
       // A new obstruction costs more than the longest simple open route.
-      final enters = occupied[next] != null && occupied[next] != occupied[cell];
+      final enters = occupied[next] != null && section(next) != section(cell);
       final cost = distance[cell]! + 1 + (enters ? width * height : 0);
       if (distance.containsKey(next) && distance[next]! <= cost) continue;
       distance[next] = cost;

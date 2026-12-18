@@ -192,7 +192,7 @@ class _Guide extends StatelessWidget {
           'A triangle selects any material with thermal energy above 0.',
         ),
         note(
-          'In Flame and Frost rooms, Transfer from Liquid can freeze water as the target warms. Freezing a full cell of water at 0 releases 8 heat. Melting the ice takes 8 heat. Heating a full cell of water from 0 takes 4 heat to start boiling and 16 more to evaporate.',
+          'In Flame and Frost rooms, Transfer from Liquid can freeze water as the target warms. Freezing a full cell of water at 0 releases 8 heat. A full ice cell starts at −8 and becomes water at 0. Only warmer water is Hot. Heating a full cell of water from 0 takes 4 heat to start boiling and 16 more to evaporate.',
         ),
         target(
           Property.wetFlammable,
@@ -236,7 +236,7 @@ class _Guide extends StatelessWidget {
           'Each Flame Take slot draws up to 0.8 heat per beat (4 per second). Give and Transfer move up to 4 per beat. Supply and space limit each pulse.',
         ),
         note(
-          'Touching conductors exchange heat before casting. Heat flows from warmer cells to cooler ones.',
+          'Touching conductors exchange heat before casting. Heat flows from warmer cells to cooler ones. Ice absorbs heat until it melts at 0.',
         ),
         note(
           'Free liquid falls first and spreads through open sides. Lava hardens at 15% heat. Cooled glass stops draining and falls away.',

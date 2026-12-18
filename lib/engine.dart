@@ -191,6 +191,9 @@ class Body extends ThermalCell with Solution {
   bool get rising => _fallSpeed < 0;
   final bool _ice, supportsDeposits;
   bool get meltsToWater => _ice || frozenBed;
+  // Ice conducts at the melting point. Heat already absorbed is
+  // latent, so it can never warm a neighbour or a surface film.
+  bool get atMeltingPoint => meltsToWater && solid;
   // Net volume deficit apart from steam, in latent-heat units. Inflow
   // can make this negative when a square boils more than its initial fill.
   int missing;

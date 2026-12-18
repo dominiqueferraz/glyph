@@ -728,4 +728,87 @@ void main() {
     expect(run.outcome, Outcome.escaped);
     expect(run.spentHeat, 8);
   });
+
+  List<List<bool>> rock(List<String> rows) => [
+    for (final row in rows) [for (final tile in row.split('')) tile == '#'],
+  ];
+
+  test('a flooded passage counts as one obstruction on the route', () {
+    Body water(int y) => Body(
+      1,
+      y,
+      property: Property.liquid,
+      heatLimit: Body.waterLimit,
+      warmup: Body.waterWarmup,
+    );
+    final pool = [water(2), water(3)];
+    final timber = Body(
+      5,
+      2,
+      property: Property.flammable,
+      heatLimit: 12,
+      mass: 42,
+      batches: 24,
+      chemicalHeat: 24,
+    );
+    final run = HeatEngine(
+      x: 3.5,
+      y: 4.5,
+      startingHeat: 8,
+      capacity: 8,
+      walls: rock([
+        '##.####',
+        '#.....#',
+        '#.###.#',
+        '#.###.#',
+        '#.....#',
+        '#######',
+      ]),
+      exitLeft: 2,
+      exitRight: 3,
+      bodies: [...pool, timber],
+      program: const [],
+    );
+    expect(pool.first.basin, containsAll(pool));
+    // Two squares of one pool count as one obstruction, the same as the
+    // single timber. The flooded route is two steps shorter.
+    expect(run.obstacle, isIn(pool));
+  });
+
+  test('a warm scoop merges into a pile only as far as its heat fits', () {
+    final pile = Body(
+      1,
+      2,
+      property: Property.loose,
+      heatLimit: 12,
+      divisible: true,
+      free: true,
+      mass: .5,
+      bulk: .5,
+    )..received = 10 * quanta;
+    final run = HeatEngine(
+      x: 3.5,
+      y: 1.5,
+      startingHeat: 8,
+      capacity: 8,
+      walls: rock(['#####', '#...#', '#...#', '#####']),
+      exitLeft: -1,
+      exitRight: -1,
+      bodies: [pile],
+      program: const [],
+    );
+    final scoop = Load(Property.loose, .25, .25, 4 * quanta, divisible: true)
+      ..x = 1.5
+      ..y = 1.2;
+    run.released.add(scoop);
+    for (var i = 0; i < 8 * HeatEngine.beat; i++) {
+      run.advance();
+    }
+    expect(pile.received, pile.heatLimit);
+    expect(pile.bulk, closeTo(.625, 1e-9));
+    expect(run.released, [scoop]);
+    expect(scoop.volume, closeTo(.125, 1e-9));
+    expect(scoop.heat, 2 * quanta);
+    expect(scoop.settled, isTrue);
+  });
 }

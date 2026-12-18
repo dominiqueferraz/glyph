@@ -133,12 +133,18 @@ extension _Conduction on HeatEngine {
     if (changes.isNotEmpty) _applyHeat(changes);
   }
 
+  // Melting ice has no sensible heat to pass on.
+  int _sensible(ThermalCell cell, [int? pending]) =>
+      cell is Body && cell.atMeltingPoint ? 0 : cell.heat + (pending ?? 0);
+
   void _conduct() {
     final changes = <ThermalCell, int>{};
     // Account for simultaneous heat leaving a nearly full cell before
     // capping incoming heat. Keep the original order at equal temperature.
     // Read each edge's starting heat once; the comparator runs many times.
-    final keys = [for (final (a, b) in _contacts) math.max(a.heat, b.heat)];
+    final keys = [
+      for (final (a, b) in _contacts) math.max(_sensible(a), _sensible(b)),
+    ];
     final order = List<int>.generate(_contacts.length, (i) => i)
       ..sort((i, j) {
         final diff = keys[i].compareTo(keys[j]);
@@ -171,15 +177,16 @@ extension _Conduction on HeatEngine {
       }
       // Use the same starting temperatures for every edge, so identical
       // neighbours warm equally. Ordinary edges take 1/8 of the difference.
-      final diff = a.heat * b.width - b.heat * a.width;
+      final diff = _sensible(a) * b.width - _sensible(b) * a.width;
       if (diff == 0) continue;
       final (hot, cold) = diff > 0 ? (a, b) : (b, a);
+      if (hot is Body && hot.atMeltingPoint) continue;
       final rate = math.max(a.conductivity, b.conductivity);
       final share = _share(diff.abs(), rate: rate, width: a.width * b.width);
       // Include other pending transfers in the cap. Never cross the
       // balance point, even when rounding down to the last heat quantum.
-      final outgoing = hot.heat + (changes[hot] ?? 0);
-      final incoming = cold.heat + (changes[cold] ?? 0);
+      final outgoing = _sensible(hot, changes[hot]);
+      final incoming = _sensible(cold, changes[cold]);
       final balance =
           (outgoing * cold.width - incoming * hot.width) ~/
           (hot.width + cold.width);

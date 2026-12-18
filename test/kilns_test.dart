@@ -14,7 +14,7 @@ const routes = {
   Level.chimney: ('Bd Bd THMx', 'Bd Bd THMx THMx', 'Bd Bd THMx 2'),
   Level.wetFuse: ('THM THM Cr D 1 THFr', 'THM THM Bd', 'THM THM Br Br'),
   Level.fork: ('Br Br AFx THF', 'Br Br TFFc TFFx', 'Br Br TFFe'),
-  Level.dryWell: ('THM Cl D', 'THM THM Cl D', 'Bu Bu THM Cl D'),
+  Level.dryWell: ('THM Cl D', 'THMx THMx Cl D', 'Bu Bu THM Cl D'),
   Level.pendulum: (
     'Cz Mx Pr Pr 3 3 D THMx',
     'Mx Cz 1 D Pr THMx',
