@@ -258,7 +258,8 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   final separation = Offset(gap.dx / box.width, gap.dy / box.height);
   if (separation.distance < .52) {
     if (aspect < .35 || aspect > 1.8) return null;
-    final loop = _matchLoop(_sample(path));
+    final ink = _sample(path);
+    final loop = _matchLoop(ink) ?? _crossedTriangle(ink);
     // A drop drawn around a slim wave can be taller than the other loops.
     return aspect >= .55 || loop == GlyphStroke.liquid ? loop : null;
   }
@@ -281,11 +282,13 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
 
   // Uneven peaks can also trace a wave. Check all candidates before
   // choosing so that the order of the checks never breaks a tie.
+  final peaks = aspect >= 1.25 ? _peaks(points, box) : null;
   final matches = [
-    if (aspect >= 1.25 && _threePeaks(points, box)) GlyphStroke.flammable,
+    if (peaks != null) GlyphStroke.flammable,
     if (aspect <= 3.8 && _error(line, GlyphStroke.take) < .125)
       GlyphStroke.take,
-    if (aspect >= .9 &&
+    if (peaks != _Peaks.flatFinish &&
+        aspect >= .9 &&
         gap.dy.abs() < gap.dx.abs() * maxLean &&
         _heatWave(points.map((p) => Offset(p.dy, p.dx)), box.height))
       GlyphStroke.transfer,
@@ -339,8 +342,10 @@ Offset? _arrowAxis(List<Offset> points) {
   // The return to the tip can overshoot the initial turn.
   final farthest = points[tip] - tail;
   for (var i = 1; i < tip; i++) {
-    if ((points[i] - points[tip]).distanceSquared <
-        .012 * farthest.distanceSquared) {
+    if ((points[i + 1] - tail).distanceSquared <
+            (points[i] - tail).distanceSquared &&
+        (points[i] - points[tip]).distanceSquared <
+            .012 * farthest.distanceSquared) {
       tip = i;
       break;
     }
@@ -359,7 +364,7 @@ Offset? _arrowAxis(List<Offset> points) {
     } else {
       if (along < .32 || across.abs() > .75) return null;
       if (wing != 0 && along > .80 && across.abs() < .18) returned = true;
-      if (across.abs() > .18 && along < .88) {
+      if (across.abs() > .15 && along < .88) {
         if (wing == 0) wing = across.sign.toInt();
         if (returned && across.sign == -wing && i == points.length - 1) {
           return farthest;
@@ -405,20 +410,21 @@ double _error(List<Offset> ink, GlyphStroke stroke) {
   return math.sqrt(error / ink.length);
 }
 
+enum _Peaks { full, flatFinish }
+
 // Measure each slope from its own turning point. A shallow valley can sit
 // above the midpoint of the whole stroke. Use the stroke's corners because even
 // spacing can skip a narrow peak. Always walk from left to right.
-bool _threePeaks(List<Offset> points, Rect box) {
-  if (points.first.dy < box.center.dy || points.last.dy < box.center.dy) {
-    return false;
-  }
+_Peaks? _peaks(List<Offset> points, Rect box) {
   final line = points.first.dx < points.last.dx ? points : points.reversed;
+  if (line.first.dy < box.center.dy) return null;
   final threshold = box.height * .23;
   var turns = 0;
+  double? crestStart;
   var extreme = line.first.dy;
   var right = line.first.dx;
   for (final p in line) {
-    if (p.dx < right - box.width * .10) return false;
+    if (p.dx < right - box.width * .10) return null;
     right = math.max(right, p.dx);
     final rising = turns.isEven;
     if (rising ? p.dy > extreme : p.dy < extreme) {
@@ -427,8 +433,20 @@ bool _threePeaks(List<Offset> points, Rect box) {
       turns++;
       extreme = p.dy;
     }
+    if (turns == 5 && p.dy <= box.top + box.height * .3) {
+      crestStart ??= p.dx;
+    }
   }
-  return turns == 6;
+  if (turns == 6 && line.last.dy >= box.center.dy) return _Peaks.full;
+  // A long, nearly level third crest can end before the last downstroke.
+  // The raised endpoint tilts the wave baseline through the first two peaks.
+  if (turns == 5 &&
+      crestStart != null &&
+      line.last.dx - crestStart >= box.width * .15 &&
+      line.last.dy - extreme <= box.height * .15) {
+    return _Peaks.flatFinish;
+  }
+  return null;
 }
 
 const _loopTolerance = .09;
@@ -459,6 +477,30 @@ double _loopError(List<Offset> ink, GlyphStroke stroke, {int turns = 1}) {
     }
   }
   return math.sqrt(best / ink.length);
+}
+
+// A short hook past a corner stretches the bounding box. Only retry a
+// triangle when the two ends actually cross within a tenth of the outline.
+GlyphStroke? _crossedTriangle(List<Offset> ink) {
+  double cross(Offset a, Offset b) => a.dx * b.dy - a.dy * b.dx;
+  for (var i = 0; i < 3; i++) {
+    final a = ink[i], u = ink[i + 1] - a;
+    for (var j = _steps; j > _steps - 3; j--) {
+      final b = ink[j], v = ink[j - 1] - b;
+      final det = cross(u, v);
+      if (det == 0) continue;
+      final t = cross(b - a, v) / det, s = cross(b - a, u) / det;
+      if (t < 0 || t > 1 || s < 0 || s > 1) continue;
+      final corner = a + u * t;
+      final outline = Path()
+        ..addPolygon([corner, ...ink.sublist(i + 1, j), corner], false);
+      if (outline.getBounds().isEmpty) return null;
+      return _matchLoop(_sample(outline)) == GlyphStroke.hot
+          ? GlyphStroke.hot
+          : null;
+    }
+  }
+  return null;
 }
 
 GlyphStroke? _matchLoop(List<Offset> ink) {

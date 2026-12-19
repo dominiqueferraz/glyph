@@ -47,7 +47,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
-| 15 The Cork Lift | Avoid pushing walls | Dip the cork lower |
+| 15 The Cork Lift | Avoid pushing walls | Dip the cork halfway through the water line |
 | 16 The Interval | Use 1 glyph | Burn away the cork |
 | 17 The Kickoff | Use at most 2 glyphs | Spare the timber |
 | 18 The Drawbridge | Never Push or Pull a wall | Return the cork to its starting cell |
@@ -166,7 +166,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 47 The Fork | Burn both exit timbers |
 | 60 Breakwater | Circle four squares |
 
-**Pacing.** The guided examples still earn Escape. In 15, the cork can float back up after it dips. In 16, the cork must finish burning before Nib escapes. Lighting it alone earns no bonus. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
+**Pacing.** The guided examples still earn Escape. In 15 (play order 04), the cork can float back up after its centre reaches the water line. In 16, the cork must finish burning before Nib escapes. Lighting it alone earns no bonus. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
 
 **151–160 · The Seed Vault.** Each room awards one Escape star. Either exit in Split Sky earns it. Track fewest glyphs only. See the [reference strips](04t-seed-vault.md).
 
@@ -197,7 +197,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 - **Actions.** Count successful interactions once on the beat they fire. In 40 and 44, Transfer must move heat on the beat Wait starts. In 39, check the load at the pause. A missed Push or empty pickup adds zero. Keep action counts off the star bar. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 15 a successful wall Push breaks the goal. In 18 either a Push or a Pull on a fixed wall breaks it. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed. In 100, Discovery requires a Transfer that sends positive heat to the resin. Take alone can light it without earning the star.
 - **Heat.** Compare the displayed flame with its starting capacity and an empty iron against zero. In The Thirsty Banks, draining means zero heat left. Untouched means no glyph moved heat into or out of the lava, even if a later cast replenished it. Use the snowflake meter for an empty cold reserve.
 - **Circuit.** In Ballast, The Salt Wheel and The Undertide, enter four distinct squares in succession across shared edges and re-enter the first. In The Undertide the circuit must include the upper mortar square. Its separate Discovery goal requires entering the marked cell above the lower exit before escaping to the right. Crossing a boundary between casts counts. Reversing along a corridor cannot earn this goal.
-- **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A wet rush holds some water. In 22 the pool must still contain liquid at escape. In 15, measure the solid cork’s downward travel from its starting height on every simulation step. Half a cell counts even if the cork rises again before escape. In 18, mark the cork’s starting cell for its return. In 18 the cork must have left its original cell at least once.
+- **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A wet rush holds some water. In 22 the pool must still contain liquid at escape. In 15, check the solid cork’s centre against the water surface in its column on every simulation step. Half submerged counts even if the cork rises again before escape. Lowering the water also lowers the threshold. In 18, mark the cork’s starting cell for its return. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand or water. Room 23 checks for released sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
 - **Variations.** In 14 water must transfer positive heat to the middle pane and that pane must melt. In 19 the glass must melt and the timber must be spared. In 28 the pile must lose sand and regain its full 0.6 in its starting cell. In 38 all 0.6 must be in the marked cell directly above the rush. Both sand goals require the left exit. In 47 check the two outer timbers beside the exits. Both must finish burning in the same escape.
 - **Exits.** Record the mouth Nib actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set.
@@ -248,7 +248,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 12 | `Tx B` leaves the moss wet | `Fx B` bypasses the glass |
 | 13 | `M AHd` keeps the ice solid | `M W` crosses the flood with 21 heat |
 | 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHl B` for right |
-| 15 | `P` pushes the cork without hitting a wall | `Pl Pr` dips the cork about 0.57 cells before it floats back up |
+| 15 | `P` pushes the cork without hitting a wall | `Pl Pr` uses wall recoil to reach the cork again. At 1.4 and 1.6 s, Nib is above its centre and pushes it down. It dips 0.57 cells before returning to 0.38, the same final depth as `P`. |
 | 16 | `P` leaves the cork on the left | `B B` burns away the cork |
 | 17 | `B Cr` burns the timber | `Pr 3 Cr` moves the cork instead |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |

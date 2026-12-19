@@ -79,6 +79,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Assemble'));
       await tester.pumpAndSettle();
+      for (final icon in [
+        Icons.arrow_back_rounded,
+        Icons.chevron_right_rounded,
+      ]) {
+        expect(
+          find.descendant(of: find.byType(Editor), matching: find.byIcon(icon)),
+          findsNothing,
+        );
+      }
       for (final label in ['Wait 1', 'Wait 2', 'Wait 3', 'Pull', 'Pick up']) {
         expect(find.text(label), findsNothing);
       }
@@ -86,7 +95,11 @@ void main() {
       await tester.tap(find.text('Push'));
       await tester.pumpAndSettle();
       expect(find.text('Optional'), findsNothing);
-      expect(find.text('Ahead'), findsOneWidget);
+      final ahead = tester.getCenter(find.text('Ahead')).dy;
+      final nearby = tester.getCenter(find.text('Nearby')).dy;
+      final up = tester.getCenter(find.bySemanticsLabel('Up')).dy;
+      expect(ahead, lessThan(nearby));
+      expect(nearby, lessThan(up));
     }
   });
 
@@ -185,7 +198,60 @@ void main() {
     });
   }
 
-  testWidgets('tracing Push earns a completion mark for the numbered room', (
+  test('lowering the pool does not count as dipping the cork halfway', () {
+    final run = Attempt(Level.corkLift, marks('P Cd'));
+    advance(run, 30);
+    final cork = run.art.keys.singleWhere((b) => run.art[b] == Appearance.cork);
+    expect(cork.top, greaterThan(cork.initialRow + .5));
+    expect(cork.top + .5, lessThan(run.waters.last.faceTop));
+    final goal = run.starGoals(const StarRecord()).last;
+    expect(goal.title, 'Dip the cork halfway through the water line');
+    expect(goal.met, isFalse);
+  });
+
+  testWidgets('physical tips stay above an unmarked drawing pad', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    for (final level in Level.campaign.where(
+      (l) => l.physicalExamples.isNotEmpty,
+    )) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: ValueKey(level),
+            initial: Attempt(level),
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final (i, example) in level.physicalExamples.indexed) {
+        await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
+        await tester.pumpAndSettle();
+        final pad = find.byType(DrawingPad);
+        final tip = find.text('Try ${Inscription.assembled(example).label}');
+        expect(
+          tester.getBottomLeft(tip).dy,
+          lessThan(tester.getTopLeft(pad).dy),
+        );
+        final surface = find
+            .ancestor(of: pad, matching: find.byType(ClipRRect))
+            .first;
+        final paints = find.descendant(
+          of: surface,
+          matching: find.byType(CustomPaint),
+        );
+        expect(tester.widget<CustomPaint>(paints).painter, isA<Handwriting>());
+        expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
+        await tester.tap(find.byTooltip('Cancel changes'));
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
+  testWidgets('drawing Push earns a completion mark for the numbered room', (
     tester,
   ) async {
     screen(tester, const Size(320, 568));
@@ -238,7 +304,7 @@ void main() {
     await tester.tap(find.text(Level.corkLift.title));
     await tester.pumpAndSettle();
     expect(game(tester).marks.first.ink, hasLength(2));
-    expect(find.byType(StrokeGuide), findsNothing);
+    expect(find.byType(DrawingPad), findsNothing);
   }, variant: TargetPlatformVariant.mobile());
 
   testWidgets(
@@ -275,7 +341,10 @@ void main() {
           ),
         );
         if (mark.parts!.reach case final reach?) {
-          await tap(find.bySemanticsLabel(reach.reachLabel));
+          final direction = find.bySemanticsLabel(reach.reachLabel);
+          await tester.ensureVisible(direction);
+          await tester.pumpAndSettle();
+          await tap(direction);
         }
         expect(find.bySemanticsLabel('Example matched'), findsOneWidget);
         await tap(find.byTooltip('Confirm spell'));

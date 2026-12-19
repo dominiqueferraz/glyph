@@ -27,36 +27,49 @@ class TutorialBubble extends StatelessWidget {
       liveRegion: true,
       label: detail == null ? label : '$label. $detail',
       excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: CustomPaint(
-          painter: _BubbleShape(direction, endInset),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (example != null) ...[example!, const SizedBox(width: 8)],
-                Column(
+      child: LayoutBuilder(
+        builder: (context, bounds) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: bounds.maxWidth),
+            child: CustomPaint(
+              painter: _BubbleShape(direction, endInset),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 8,
+                ),
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: example == null
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      label,
-                      style: GameText.action.copyWith(
-                        color: detail == null ? paper : amber,
+                    if (example != null) ...[
+                      example!,
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: example == null
+                            ? CrossAxisAlignment.center
+                            : CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            label,
+                            style: GameText.action.copyWith(
+                              color: detail == null ? paper : amber,
+                            ),
+                          ),
+                          if (detail != null)
+                            Text(
+                              detail!,
+                              style: GameText.detail.copyWith(color: paper),
+                            ),
+                        ],
                       ),
                     ),
-                    if (detail != null)
-                      Text(
-                        detail!,
-                        style: GameText.detail.copyWith(color: paper),
-                      ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

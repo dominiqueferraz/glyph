@@ -564,11 +564,6 @@ class Specimen extends CustomPainter {
               i.isEven ? dark : light,
             );
           }
-          for (final y in [26.0, 68.0]) {
-            line(5, y, 95, y, dark, 6);
-            line(5, y - 3, 95, y - 3, light, 2);
-          }
-          line(5, 78, 95, 78, const Color(0xff8edbde), 4);
         case 'Q' || 'q':
           // Stagger 3–2–3–2–3 pores around the centre of the comb.
           for (var i = 0; i < 13; i++) {

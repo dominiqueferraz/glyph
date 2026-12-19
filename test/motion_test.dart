@@ -404,6 +404,36 @@ void main() {
     }
   });
 
+  testWidgets('the last Give pulse continues through the failure delay in 04', (
+    tester,
+  ) async {
+    screen(tester, const Size(390, 844));
+    final run = Attempt(Level.corkLift, marks('B'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(initial: run, settings: GameSettings(), onAttempt: (_) {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.pump();
+    Chamber board() => tester.widget<Chamber>(find.byType(Chamber));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(run.step, (i + 1) * HeatEngine.beat);
+      expect(run.casts.single.rule.action, HeatAction.give);
+    }
+    expect(run.remaining, 0);
+    expect(run.outcome, isNull);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(board().frame, HeatEngine.beat / 2);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(run.outcome, Outcome.extinguished);
+    expect(board().finishing, isFalse);
+    expect(find.byType(SpentNib), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
   test('motion and moisture interpolate without changing gameplay', () {
     final a = Attempt(Level.plug, marks('Cu 2'));
     final braid = a.bodies.singleWhere((b) => b.swelling > 0);

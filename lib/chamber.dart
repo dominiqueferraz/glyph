@@ -411,7 +411,10 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
   }
 
   BoxDecoration matchGlow(ThermalCell cell) {
-    final strength = widget.highlight * _power(a.visibleActivity(cell));
+    // Bring the target up over the first few frames instead of snapping
+    // from the gap between casts to a full-strength border.
+    final onset = animateMaterials ? (phase * 5).clamp(0.0, 1.0) : 1.0;
+    final strength = onset * widget.highlight * _power(a.visibleActivity(cell));
     return BoxDecoration(
       color: amber.withValues(alpha: .08 * strength),
       borderRadius: BorderRadius.circular(5),
@@ -1636,7 +1639,12 @@ class _Effects extends CustomPainter {
         Offset endpoint(ThermalCell cell) =>
             cast.rule.aimedTransfer ? v.centreOf(cell, blend) : contact(cell);
         final end = endpoint(b);
-        final progress = Curves.easeInOut.transform(phase);
+        // The next cast starts back at the donor. Travel at constant speed
+        // and fade the bead at both ends so it never visibly jumps back.
+        final progress = phase;
+        final opacity = motion
+            ? (math.min(phase, 1 - phase) * 6).clamp(0.0, 1.0)
+            : 1.0;
         final donor = cast.donor;
         final origin = donor == null ? nib : endpoint(donor);
         final line = Path()..moveTo(origin.dx, origin.dy);
@@ -1672,10 +1680,18 @@ class _Effects extends CustomPainter {
             cast.rule.action == HeatAction.take ? 1 - progress : progress,
           )!;
         }
-        _thread(canvas, line, 1.4 + power * (1 - .6 * phase), .8 + .2 * power);
-        void point(Offset at, double radius, Color core) {
-          canvas.drawCircle(at, radius + 1.1, paint..color = basalt);
-          canvas.drawCircle(at, radius, paint..color = core);
+        _thread(canvas, line, 1.4 + .7 * power, .8 + .2 * power);
+        void point(Offset at, double radius, Color core, [double alpha = 1]) {
+          canvas.drawCircle(
+            at,
+            radius + 1.1,
+            paint..color = basalt.withValues(alpha: alpha),
+          );
+          canvas.drawCircle(
+            at,
+            radius,
+            paint..color = core.withValues(alpha: alpha),
+          );
         }
 
         if (donor != null) point(origin, 3.5, paper);
@@ -1684,8 +1700,13 @@ class _Effects extends CustomPainter {
           pulse,
           2 + 2 * power,
           a.frost && donor == null ? frostBlue : amber,
+          opacity,
         );
-        canvas.drawCircle(pulse, 1.6 * power, paint..color = paper);
+        canvas.drawCircle(
+          pulse,
+          1.6 * power,
+          paint..color = paper.withValues(alpha: opacity),
+        );
       }
     }
     // The etched edges extend slightly beyond their square collision faces.

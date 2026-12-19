@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/recognizer.dart';
+import 'package:glyph/shaft.dart';
 
 import 'freehand.dart';
 
@@ -20,6 +21,39 @@ void expectReading(List<Offset> points, GlyphStroke? expected) {
 }
 
 void main() {
+  for (final entry in wideTransfer.entries) {
+    test('wide pad with short finishing strokes: ${entry.key}', () {
+      final points = [for (final p in entry.value) p / 3.75];
+      expectReading(points, entry.key);
+      expectReading([
+        points.first,
+        for (var i = 1; i < points.length; i++)
+          for (var j = 1; j <= 6; j++)
+            Offset.lerp(points[i - 1], points[i], j / 6)!,
+      ], entry.key);
+    });
+  }
+  test('a hooked base crossing the left edge still reads as Hot', () {
+    final triangle = wideTransfer[GlyphStroke.hot]!;
+    expectReading([
+      const Offset(211, 444),
+      ...triangle,
+      const Offset(185, 446),
+    ], GlyphStroke.hot);
+  });
+
+  test('wide pad transfers Hot to Flammable diagonally', () {
+    final mark = Inscription.drawn([
+      for (final line in wideTransfer.values) [for (final p in line) p / 3.75],
+    ]);
+    expect(mark.parts, (
+      action: HeatAction.transfer,
+      source: Property.hot,
+      target: Property.flammable,
+      reach: Spell.upRight,
+    ));
+  });
+
   test('precise palette outlines work at compact and ordinary sizes', () {
     for (final symbol in GlyphStroke.values) {
       final path = strokePath(symbol);

@@ -497,7 +497,51 @@ enum _Menu { preview, actions, sources, targets, reaches }
 
 enum _Cue { action, source, target, reach, undo, save, back }
 
-class _EditorState extends State<Editor> {
+String _strokeLabel(GlyphStroke symbol) {
+  for (final action in <GlyphAction>[
+    ...HeatAction.values,
+    ...PhysicalAction.values,
+  ]) {
+    if (action.stroke == symbol) return action.label;
+  }
+  for (final property in Property.heatTargets) {
+    if (property.stroke == symbol) return property.label;
+  }
+  return switch (symbol) {
+    GlyphStroke.heavy => Property.heavy.label,
+    GlyphStroke.bolt => Property.looseElectrical.label,
+    GlyphStroke.bracket => Spell.nearby.reachLabel,
+    _ =>
+      Spell.reaches.singleWhere((reach) => reach.stroke == symbol).reachLabel,
+  };
+}
+
+class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
+  late final recognition = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 950),
+    animationBehavior: AnimationBehavior.preserve,
+  );
+
+  @override
+  void dispose() {
+    recognition.dispose();
+    super.dispose();
+  }
+
+  void finishStroke(InkStroke stroke) {
+    changeInk([...lines, stroke]);
+    if (stroke.symbol != null) recognition.forward(from: 0);
+  }
+
+  double get emphasis {
+    if (!recognition.isAnimating) return 0;
+    if (MediaQuery.disableAnimationsOf(context)) return 1;
+    final t = recognition.value;
+    return const Interval(0, .12).transform(t) *
+        (1 - const Interval(.66, 1).transform(t));
+  }
+
   Inscription get original => widget.original;
   Inscription get drawingMark =>
       Inscription.fromStrokes(lines, form: widget.form);
@@ -542,11 +586,13 @@ class _EditorState extends State<Editor> {
   });
 
   void changeInk(InkLines next) => setState(() {
+    recognition.reset();
     inkHistory.add(lines);
     lines = next;
   });
 
   void undo() => setState(() {
+    recognition.reset();
     if (drawing) {
       lines = inkHistory.isEmpty
           ? lines.sublist(0, lines.length - 1)
@@ -592,7 +638,6 @@ class _EditorState extends State<Editor> {
     Widget mark, {
     required VoidCallback tap,
     bool selected = false,
-    bool guide = false,
     String? hint,
   }) {
     final screen = MediaQuery.sizeOf(context);
@@ -615,8 +660,6 @@ class _EditorState extends State<Editor> {
             ),
           ),
           if (selected) const Icon(Icons.check, color: rust, size: 18),
-          if (guide && (lesson != null || widget.example != null))
-            const Icon(Icons.arrow_back_rounded, color: rust, size: 20),
         ],
       ),
     );
@@ -868,7 +911,7 @@ class _EditorState extends State<Editor> {
                         ),
                   ),
                 ),
-                if (active)
+                if (active && widget.lessons.isEmpty && widget.example == null)
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
@@ -1012,9 +1055,6 @@ class _EditorState extends State<Editor> {
   );
 
   Widget get choices {
-    final showDirectionFirst =
-        widget.example?.reach != null && draft.action == suggested;
-    final nextCue = cue;
     final choosingSource = menu == _Menu.sources;
     final selected = choosingSource ? draft.source : draft.target;
 
@@ -1061,7 +1101,6 @@ class _EditorState extends State<Editor> {
               HeatAction.transfer =>
                 'Move heat between cells, even through walls',
             },
-            guide: nextCue == _Cue.action && action == suggested,
             selected: draft.action == action,
             tap: () => change((
               action: action == draft.action ? null : action,
@@ -1114,9 +1153,6 @@ class _EditorState extends State<Editor> {
                 : property == Property.hot
                 ? 'Any material with stored heat'
                 : null,
-            guide: choosingSource
-                ? nextCue == _Cue.source && property == Property.hot
-                : nextCue == _Cue.target && property == lessonTarget,
             selected: selected == property,
             tap: () {
               final next = selected == property ? null : property;
@@ -1130,7 +1166,6 @@ class _EditorState extends State<Editor> {
           ),
       ],
       _Menu.reaches => [
-        if (showDirectionFirst) compass,
         for (final reach in [
           Spell.ahead,
           if (widget.palette.reached(Level.firstLight)) Spell.nearby,
@@ -1141,8 +1176,7 @@ class _EditorState extends State<Editor> {
             selected: draft.reach == reach,
             tap: () => chooseReach(reach),
           ),
-        if (!showDirectionFirst && widget.palette.reached(Level.firstLight))
-          compass,
+        if (widget.palette.reached(Level.firstLight)) compass,
       ],
       _Menu.preview => [Center(child: preview(136))],
     };
@@ -1171,7 +1205,10 @@ class _EditorState extends State<Editor> {
         selected: selected,
         child: TextButton(
           style: paperButtonStyle(primary: selected, compact: true),
-          onPressed: () => setState(() => drawing = draw),
+          onPressed: () => setState(() {
+            recognition.reset();
+            drawing = draw;
+          }),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
@@ -1259,14 +1296,16 @@ class _EditorState extends State<Editor> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      if (widget.example case final example?)
-                        IgnorePointer(child: StrokeGuide(example, lines)),
                       // Several strokes can finish before the pad rebuilds.
-                      DrawingPad(
-                        lines: lines,
-                        onStroke: (stroke) => changeInk([...lines, stroke]),
-                        onRemove: (stroke) =>
-                            changeInk([...lines]..remove(stroke)),
+                      AnimatedBuilder(
+                        animation: recognition,
+                        builder: (context, _) => DrawingPad(
+                          lines: lines,
+                          emphasis: emphasis,
+                          onStroke: finishStroke,
+                          onRemove: (stroke) =>
+                              changeInk([...lines]..remove(stroke)),
+                        ),
                       ),
                       if ((widget.example == null ? pairFeedback : null)
                           case final feedback?)
@@ -1277,14 +1316,10 @@ class _EditorState extends State<Editor> {
                           child: IgnorePointer(
                             child: Semantics(
                               liveRegion: true,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  feedback,
-                                  style: GameText.detail.copyWith(
-                                    color: basalt,
-                                  ),
-                                ),
+                              child: Text(
+                                feedback,
+                                textAlign: TextAlign.center,
+                                style: GameText.detail.copyWith(color: basalt),
                               ),
                             ),
                           ),
@@ -1567,17 +1602,36 @@ class _EditorState extends State<Editor> {
         ),
       ),
     );
-    if (lesson == null) return panel;
+    if (lesson == null && !drawing) return panel;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         panel,
         Positioned(
-          top: -66,
-          height: 56,
+          top: -10,
           left: inset,
           right: inset,
-          child: Center(child: instruction()),
+          child: FractionalTranslation(
+            translation: const Offset(0, -1),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: screen.height * .21),
+                child: AnimatedBuilder(
+                  animation: recognition,
+                  child: lesson == null ? null : instruction(),
+                  builder: (context, hint) {
+                    if (!recognition.isAnimating) {
+                      return hint ?? const SizedBox.shrink();
+                    }
+                    return Opacity(
+                      opacity: emphasis,
+                      child: TutorialBubble(_strokeLabel(lines.last.symbol!)),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );

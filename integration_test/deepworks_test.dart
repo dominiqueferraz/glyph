@@ -111,7 +111,10 @@ void main() {
       );
       if (i == 0) {
         await capture(tester, 'assemble');
-        await tap(find.bySemanticsLabel('Down left'));
+        final direction = find.bySemanticsLabel('Down left');
+        await tester.ensureVisible(direction);
+        await tester.pumpAndSettle();
+        await tap(direction);
       }
       await tap(find.byTooltip('Confirm spell'));
     }

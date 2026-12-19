@@ -16,6 +16,37 @@ import 'freehand.dart';
 import 'widget_test.dart' show open, screen, game;
 
 void main() {
+  testWidgets(
+    'a recognised sign pulses above a fixed pad and restores the wrapped hint',
+    (tester) async {
+      screen(tester, const Size(320, 568));
+      await open(tester, compose: false);
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+      await tester.pumpAndSettle();
+      final pad = find.byType(DrawingPad);
+      final rect = tester.getRect(pad);
+      final detail = find.textContaining('Four strokes in one slot');
+      expect(tester.getSize(detail).height, greaterThan(30));
+      final stroke = wideTransfer[GlyphStroke.hot]!;
+      Offset map(Offset p) =>
+          rect.center + (p - const Offset(640, 262)) * (rect.width / 1125);
+      final pen = await tester.startGesture(map(stroke.first));
+      for (final point in stroke.skip(1)) {
+        await pen.moveTo(map(point));
+      }
+      await pen.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(tester.getBottomLeft(find.text('Hot')).dy, lessThan(rect.top));
+      expect(tester.widget<DrawingPad>(pad).emphasis, 1);
+      expect(tester.getRect(pad), rect);
+      await tester.pumpAndSettle();
+      expect(find.text('Hot'), findsNothing);
+      expect(tester.widget<DrawingPad>(pad).emphasis, 0);
+      expect(tester.getRect(pad), rect);
+    },
+  );
+
   for (final level in [Level.firstLight, Level.siphon]) {
     testWidgets(
       '${level.title} identifies and repairs an incomplete Transfer',

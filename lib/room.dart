@@ -74,8 +74,19 @@ class _RoomState extends State<Room>
   double get frame => remainder / stepUnits;
   double get lastBeatMs =>
       HeatEngine.beat * 4000 / (HeatEngine.hz * speed.quarters);
+  // A delayed failure can hold the solver at the start of the last cast.
+  // Finish painting it during that delay, then resume without replaying it.
+  double heldBeat = 0;
   double get finalBeat =>
-      (ending.value * (lastBeatMs + 750) / lastBeatMs).clamp(0.0, 1.0);
+      (heldBeat + ending.value * (lastBeatMs + 750) / lastBeatMs).clamp(
+        0.0,
+        1.0,
+      );
+  double get pulseFrame => finishing
+      ? finalBeat * HeatEngine.beat
+      : heldBeat > 0
+      ? heldBeat * HeatEngine.beat
+      : frame;
   bool get finishing => a.outcome == Outcome.extinguished && finalBeat < 1;
 
   Future<void> openSettings() async {
@@ -167,7 +178,7 @@ class _RoomState extends State<Room>
       return 0;
     }
     if (MediaQuery.disableAnimationsOf(context)) return flash.value;
-    final phase = (a.step % HeatEngine.beat + frame) / HeatEngine.beat;
+    final phase = (a.step % HeatEngine.beat + pulseFrame) / HeatEngine.beat;
     return (1 - phase / .85).clamp(0.0, flash.value);
   }
 
@@ -216,6 +227,12 @@ class _RoomState extends State<Room>
       return;
     }
     setState(() {
+      if (a.needsHeat && a.remaining == 0 && a.step > 0) {
+        heldBeat = math.min(
+          1,
+          heldBeat + dt.inMicroseconds / (1000 * lastBeatMs),
+        );
+      }
       a.playFrame(dt, widget.settings.failureDelay.duration, () {
         remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
         while (remainder >= stepUnits && a.outcome == null) {
@@ -315,6 +332,7 @@ class _RoomState extends State<Room>
     setState(() {
       remainder = 0;
       interpolating = false;
+      heldBeat = 0;
       flash.reset();
       lastPulse = null;
       a = Attempt(a.level, marks);
@@ -963,7 +981,6 @@ class _RoomState extends State<Room>
                       (box.maxHeight - 48 + height * rows + gap * (rows - 1)) /
                           2 +
                       12,
-                  height: 56,
                   left: 0,
                   right: 0,
                   child: Center(child: lessonBubble(prompt)),
@@ -1165,7 +1182,14 @@ class _RoomState extends State<Room>
             right: inset + ControlBand.speedInset(context, a.marks.length),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 56),
+                constraints: BoxConstraints(
+                  // Keep the prompt below the tutorial floor and low exits.
+                  maxHeight:
+                      a.level.guided ||
+                          (a.frost && a.level.outlets.any((p) => p.dy > 0))
+                      ? 60
+                      : 104,
+                ),
                 child: lessonBubble(prompt),
               ),
             ),
@@ -1188,7 +1212,7 @@ class _RoomState extends State<Room>
           selected: trackedItem(selected),
           onSelect: select,
           onInspect: inspect,
-          frame: finishing ? finalBeat * HeatEngine.beat : frame,
+          frame: pulseFrame,
           ending: ending.view,
           blend: a.outcome == Outcome.escaped
               ? flightBlend

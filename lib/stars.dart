@@ -153,11 +153,19 @@ class _StarEvents {
 
   void observe(Attempt a) {
     final undertide = a.level == Level.afterglow;
-    // The cork can bob back up before escape. Measure its displacement
-    // from the starting position, independent of the pool's waterline.
+    // The cork can bob back up before escape. The surface can also fall.
     if (a.level == Level.corkLift && !corkDipped) {
       final cork = a.art.keys.firstWhere((b) => a.art[b] == Appearance.cork);
-      corkDipped = cork.solid && cork.top >= cork.initialRow + .5;
+      final centre = cork.top + .5;
+      corkDipped =
+          cork.solid &&
+          a.waterCells.any(
+            (water) =>
+                water.inPlace &&
+                water.column == cork.column &&
+                water.faceTop <= centre &&
+                centre <= water.faceBottom,
+          );
     }
     if (undertide && !reachedMarker) {
       final (x, y, _) = a.level.starTarget!;
@@ -701,7 +709,10 @@ extension StarScoring on Attempt {
         );
       case Level.corkLift:
         bonus('Avoid pushing walls', !_events.pushedWall);
-        bonus('Dip the cork lower', _events.corkDipped);
+        bonus(
+          'Dip the cork halfway through the water line',
+          _events.corkDipped,
+        );
       case Level.interval:
         compact(1);
         bonus('Burn away the cork', !only(Appearance.cork).solid);

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 
 import 'cavern.dart';
-import 'engine.dart' show Spell;
 import 'inscription.dart';
 import 'recognizer.dart';
 
@@ -25,9 +24,11 @@ class DrawingPad extends StatefulWidget {
     super.key,
     required this.lines,
     required this.onStroke,
+    this.emphasis = 0,
     required this.onRemove,
   });
   final InkLines lines;
+  final double emphasis;
   final ValueChanged<InkStroke> onStroke, onRemove;
 
   @override
@@ -152,6 +153,7 @@ class _DrawingPadState extends State<DrawingPad> {
             widget.lines,
             live: List.of(ink),
             candidate: candidate,
+            emphasis: widget.emphasis,
           ),
         ),
       ),
@@ -161,15 +163,21 @@ class _DrawingPadState extends State<DrawingPad> {
 
 /// Recognised strokes keep their colours only in the editor and its preview.
 class Handwriting extends CustomPainter {
-  const Handwriting.editor(this.lines, {this.live, this.candidate})
-    : editing = true;
+  const Handwriting.editor(
+    this.lines, {
+    this.live,
+    this.candidate,
+    this.emphasis = 0,
+  }) : editing = true;
   const Handwriting.slot(this.lines)
     : editing = false,
+      emphasis = 0,
       candidate = null,
       live = null;
 
   final InkLines lines;
   final bool editing;
+  final double emphasis;
   final InkStroke? candidate;
   final List<Offset>? live;
 
@@ -262,6 +270,15 @@ class Handwriting extends CustomPainter {
       }
     }
 
+    if (emphasis > 0 && lines.isNotEmpty) {
+      final last = lines.last;
+      canvas.drawPath(
+        Path()..addPolygon(last.points, false),
+        pen
+          ..color = strokeColor(last).withValues(alpha: emphasis * .24)
+          ..strokeWidth = width + 8,
+      );
+    }
     if (candidate case final selected?) {
       final cue = Paint()
         ..color = amber.withValues(alpha: .38)
@@ -347,96 +364,7 @@ class Handwriting extends CustomPainter {
   bool shouldRepaint(Handwriting old) =>
       lines != old.lines ||
       editing != old.editing ||
+      emphasis != old.emphasis ||
       candidate != old.candidate ||
       live != old.live;
-}
-
-/// Trace the same paths as the recognizer. The guide never adds ink.
-class StrokeGuide extends StatelessWidget {
-  const StrokeGuide(this.example, this.lines, {super.key});
-  final Composition example;
-  final InkLines lines;
-
-  @override
-  Widget build(BuildContext context) {
-    final remaining = [
-      example.action!.stroke,
-      if (example.reach case final reach?) reach.stroke,
-    ]..removeWhere((sign) => lines.any((line) => line.symbol == sign));
-    if (remaining.isEmpty) return const SizedBox.shrink();
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(remaining.first),
-      tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 1500),
-      builder: (_, t, _) =>
-          CustomPaint(painter: _Trace(remaining, example.reach != null, t)),
-    );
-  }
-}
-
-class _Trace extends CustomPainter {
-  const _Trace(this.signs, this.hasArrow, this.progress);
-  final List<GlyphStroke> signs;
-  final bool hasArrow;
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (final sign in signs) {
-      final arrow = Spell.reaches.any((reach) => reach.stroke == sign);
-      final path = strokePath(sign);
-      final bounds = path.getBounds();
-      final scale =
-          size.shortestSide *
-          (arrow
-              ? .25
-              : hasArrow
-              ? .46
-              : .60) /
-          bounds.longestSide;
-      final center = Offset(
-        size.width / 2,
-        size.height *
-            (arrow
-                ? .21
-                : hasArrow
-                ? .64
-                : .5),
-      );
-      final color = arrow ? basalt : heatInk;
-      final pen = Paint()
-        ..strokeWidth = 4 / scale
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round
-        ..color = color.withValues(alpha: .29);
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.scale(scale);
-      canvas.translate(-bounds.center.dx, -bounds.center.dy);
-      canvas.drawPath(path, pen);
-      final metric = path.computeMetrics().first;
-      final start = metric.getTangentForOffset(0)!.position;
-      if (sign == signs.first && progress < 1) {
-        final distance = metric.length * progress;
-        canvas.drawPath(
-          metric.extractPath(0, distance),
-          pen..color = color.withValues(alpha: .6),
-        );
-        canvas.drawCircle(
-          metric.getTangentForOffset(distance)!.position,
-          11 / scale,
-          Paint()..color = color.withValues(alpha: .35),
-        );
-      }
-      canvas.drawCircle(start, 5 / scale, Paint()..color = color);
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Trace old) =>
-      old.progress != progress ||
-      old.signs != signs ||
-      old.hasArrow != hasArrow;
 }
