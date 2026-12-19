@@ -39,7 +39,7 @@ extension on Attempt {
 // Both groups share the header rule as their vertical reference. Their
 // hit targets extend beyond the visible pills, clear of the Back button.
 abstract final class RoomControls {
-  static const gap = 6.0;
+  static const gap = 10.0;
   static const inkInset = 4.5;
   static const top =
       ControlBand.headerHeight - Etching.ruleInset + gap - inkInset;

@@ -2562,7 +2562,7 @@ void main() {
         'Cargo',
       ]) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
-        expect(rect.top, tester.getRect(back).bottom + 5.5);
+        expect(rect.top, tester.getRect(back).bottom + 9.5);
         expect(rect.size, const Size(48, 52));
       }
       if (guided) {
@@ -2686,8 +2686,8 @@ void main() {
         tester.getSize(target),
         tester.getSize(find.byTooltip('Erase all glyphs')),
       );
-      expect(heat.left, 6);
-      expect(meter.top - header.top, 66.5);
+      expect(heat.left, 10);
+      expect(meter.top - header.top, 70.5);
       expect(header.height, 85);
       expect(controls.height, 84);
       final chamber = tester.getRect(find.byType(Chamber));

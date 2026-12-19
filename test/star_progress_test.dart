@@ -122,8 +122,8 @@ void main() {
         final controls = RoomControls.bounds(size, level, EdgeInsets.zero);
         final view = Chamber.viewFor(size, level, cave);
         final reason = '${level.title} at $viewport';
-        expect(controls.meters.left, 6, reason: reason);
-        expect(controls.stars.right, size.width - 6, reason: reason);
+        expect(controls.meters.left, 10, reason: reason);
+        expect(controls.stars.right, size.width - 10, reason: reason);
         expect(controls.stars.height, greaterThanOrEqualTo(48), reason: reason);
         expect(controls.stars.top, controls.meters.top, reason: reason);
         expect(
@@ -193,7 +193,7 @@ void main() {
       final rule = header.bottom - (level.frost ? 5 : 20);
       final meters = tester.getRect(find.byKey(const ValueKey('meter-pill')));
       final stars = tester.getRect(find.byKey(const ValueKey('star-pill')));
-      expect(meters.top, rule + 6);
+      expect(meters.top, rule + 10);
       expect(stars.top, meters.top);
       expect(stars.height, meters.height);
       expect(
@@ -204,8 +204,8 @@ void main() {
         findsNothing,
         reason: level.title,
       );
-      expect(meters.left, 6);
-      expect(header.right - stars.right, 6);
+      expect(meters.left, 10);
+      expect(header.right - stars.right, 10);
       final board = tester.getRect(find.byType(Chamber));
       final controls = RoomControls.bounds(board.size, level, EdgeInsets.zero);
       expect(
@@ -255,7 +255,7 @@ void main() {
       await tester.pumpAndSettle();
       final stars = tester.getRect(find.byTooltip('Star goals'));
       final title = tester.getRect(find.text(level.title));
-      expect(stars.right, 314);
+      expect(stars.right, 310);
       expect(stars.top, greaterThan(title.bottom));
       expect(tester.getRect(find.bySemanticsLabel('Heat · 42')).top, stars.top);
       await tester.tap(find.byTooltip('Star goals'));
