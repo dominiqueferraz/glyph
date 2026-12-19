@@ -45,7 +45,7 @@ Inscription _read(Level level, String text) {
   };
   final parts = parseGlyph([
     action.stroke,
-    for (final property in properties) property.stroke,
+    for (final property in properties) ...property.signs,
     if (reach != null) reach.stroke,
   ], form: level.form);
   if (parts == null) fail('${level.title} cannot read "$text"');

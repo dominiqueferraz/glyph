@@ -23,7 +23,7 @@ Heat uses **Give**, **Take** and **Transfer**. Momentum uses **Push** and **Pull
 
 **Small loads.** Nib has [empty mass 1](03-world.md#nibs-body) and can hold 0.5 mass and 0.5 volume. Each scoop of loose matter takes at most 0.25 volume. A large light object can fail the size check and a small dense one can fail the weight check. Loose grains and water can divide. A solid must fit whole. Mix momentum on pickup. Drop releases cargo at Nib's position with Nib's velocity. It can miss, spill or land on a different surface. The same impulse produces 80% of the empty velocity change at 0.25 added mass and about 67% at 0.5, before other forces.
 
-**One carrying rule.** Pick up uses reach alone. All portions share one size and weight budget, even when Nib carries more than one material. Drop takes no arguments. When its slot runs, Nib releases the entire load here, even after barely moving. An empty Drop skips. No material, direction, opening or change of surroundings triggers release. Pick up followed immediately by Drop is a useful failed experiment.
+**One carrying rule.** Pick up requires Loose and a reach. It collects free pieces or scoops liquid, including liquid held inside a fixed object. All portions share one size and weight budget, even when Nib carries more than one material. Drop takes no arguments. When its slot runs, Nib releases the entire load here, even after barely moving. An empty Drop skips. No material, direction, opening or change of surroundings triggers release. Pick up followed immediately by Drop is a useful failed experiment.
 
 Pick up skips a rush if removing water would unfold its fibres into Nib. A scoop that lands on a moving sand pile travels with it until the surface can rise clear of Nib. Water that would swell a braid into Nib waits in the scoop, pool or wick until there is room.
 
@@ -36,7 +36,7 @@ Use the [existing 200 ms beat](02-glyphs.md#execution-order). Programs without W
 - Wait always runs, even after a missed pickup or a skipped Push. It has no target and never checks the environment. While it runs, Nib steers, objects move, water flows, heat conducts and fires spread. Escape or extinction ends the run immediately. Pausing freezes both clocks.
 - Keep the next slot and remaining beats in saved attempts, forecasts and loop comparisons. A running countdown alone cannot establish a stall. Retry starts at slot one with no outstanding delay. A repeating program of only waits must still allow a genuine stall to be detected.
 
-**Worked example.** In room 23 try `Pick up → | Push ← | Wait 2 | Pull ← | Drop | Give Flammable ↘`.
+**Worked example.** In The Counterweight (design 23) try `Pick up Loose → | Push Loose or Heavy ← | Wait 2 | Pull Loose or Heavy ← | Drop | Give Flammable ↘`.
 
 | Beat | Time | What happens |
 |---|---|---|
@@ -91,7 +91,7 @@ Dimensions are columns × rows of square cells. Each material has its own cell a
 
 ### Replayed routes
 
-Each sequence repeats in reading order. In these Flame rooms an unqualified Push or Pull can act on a loose body or an attached face. Assemble introduces the optional Heavy and Loose + Wet filters later, in Frost. An arrow is a fixed reach. The exit direction is the actual result of the simulation.
+Each sequence repeats in reading order. In the shorthand below, Push and Pull include Loose or Heavy and Pick up includes Loose unless a narrower property is shown. See [full inputs](solutions.md). An arrow is a fixed reach. The exit direction is the actual result of the simulation.
 
 | Room | First escape | Another escape |
 |---|---|---|

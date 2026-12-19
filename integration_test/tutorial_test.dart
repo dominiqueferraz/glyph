@@ -60,7 +60,7 @@ void main() {
       final lines = tester.widget<DrawingPad>(pad).lines;
       expect(lines, isEmpty);
       if (level == Level.firstLight) {
-        expect(find.text('Draw a horizontal wave'), findsOneWidget);
+        expect(find.text('Draw an action'), findsOneWidget);
         break;
       }
       if (level == Level.thinGlass) {
@@ -73,14 +73,14 @@ void main() {
         await capture('target');
         await tap(find.text('Draw'));
       }
-      expect(find.text('Draw a vertical wave'), findsOneWidget);
+      expect(find.text('Draw an action'), findsOneWidget);
       await capture('${level.name}-editor');
       await draw([
         for (final point in liquidAhead[GlyphStroke.give]!)
           point * .8 + Offset(0, level == Level.kindling ? -14 : 20),
       ]);
       if (level == Level.thinGlass) {
-        expect(find.textContaining('diamond'), findsOneWidget);
+        expect(find.text('Choose a target'), findsOneWidget);
         await capture('diamond');
         await draw(const [
           Offset(0, -43),
@@ -90,7 +90,7 @@ void main() {
           Offset(0, -43),
         ]);
       } else {
-        expect(find.textContaining('peaks'), findsOneWidget);
+        expect(find.text('Choose a target'), findsOneWidget);
         await capture('peaks');
         await draw(const [
           Offset(-72, 60),
@@ -102,7 +102,7 @@ void main() {
           Offset(72, 60),
         ]);
       }
-      expect(find.text('Draw an arch above'), findsOneWidget);
+      expect(find.text('Choose a reach'), findsOneWidget);
       await capture('${level.name}-arch');
       await draw(liquidAhead[GlyphStroke.ahead]!);
       expect(find.text('Save'), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 40));
       }
       expect(run.casts, isNotEmpty);
-      expect(find.textContaining('Nib →'), findsOneWidget);
+      expect(find.textContaining('Nib gives heat'), findsOneWidget);
       if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
         await tester.pump(const Duration(milliseconds: 80));
         final name = '${level.name}-pulse';

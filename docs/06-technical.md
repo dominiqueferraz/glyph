@@ -20,7 +20,7 @@ The [motion and cargo solver](../lib/mechanics.dart) applies a unit impulse divi
 
 The [asset manifest](../pubspec.yaml) bundles selected sprite PNGs and the grain textures. The control previews, comparison boards, archived screenshots and downloadable sprite ZIP are reference material. The [room catalog](../lib/room_catalog.dart) supplies the playable grids. Each [level profile](../lib/shaft.dart) supplies the seed, resource settings and slot count. Campaign playback, forecasts and the [offline constructor](constructor.md) all use the same room plan and simulation.
 
-[Gale](../lib/gale.dart) and [Lodestone](../lib/lodestone.dart) use the same store actions. Nib can Give, Take or Transfer with a reach. Air drives jets and pulses power magnetic fields. The [meter](../lib/inspection_data.dart) reserves 0 and 100 for genuinely empty and full stores.
+[Gale](../lib/gale.dart) and [Lodestone](../lib/lodestone.dart) use the same store actions. Give needs Refillable, Take needs Pressurized and Transfer needs Pressurized on the left and Refillable on the right. Every exchange needs a reach. Air drives jets and pulses power magnetic fields. The [meter](../lib/inspection_data.dart) reserves 0 and 100 for genuinely empty and full stores.
 
 ### Interface typography
 

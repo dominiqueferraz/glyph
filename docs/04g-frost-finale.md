@@ -2,7 +2,7 @@
 
 [Campaign](04g-campaign.md) · [Room grids](../lib/room_catalog.dart) · [Star goals](04c-stars.md) · [Replays](../test/glacier_test.dart)
 
-**Designs 81–100 · 63 stars.** See [play order](04o-campaign-order.md#frost) for room numbers. Frost Nib starts with eight cold and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
+**Designs 81–100 · 63 stars.** See [play order](04o-campaign-order.md#frost) for room numbers. Frost Nib starts with eight cold and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up requires Loose and a reach. It collects free pieces or scoops liquid, including liquid held inside a fixed object.
 
 ## The Hanging Glacier
 
@@ -30,7 +30,7 @@ In The Icefall, `GLd AMu` repeatedly thaws drifting ice against a rush. The [reg
 
 ## Playtest key
 
-Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **THF** transfers from Hot to Flammable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
+Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **THF** transfers from Hot to Flammable. **PH** pushes Heavy and **LH** pulls Heavy. **PA** and **LA** select Loose or Heavy. **C** picks up Loose and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
 
 The first two escapes earn different [bonus stars](04c-stars.md). Most comparison strips freeze Nib. In 90 The Icefall the route stalls after 7 seconds. In 98 Ember Stair it loops after 7.6 seconds. [Campaign replays](../test/campaign_test.dart) cover every exit through the Release button.
 

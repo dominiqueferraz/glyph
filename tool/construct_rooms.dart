@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/shaft.dart';
+import 'package:glyph/tutorial.dart';
 
 import '../test/campaign_test.dart' show programs;
 import 'glyph_choices.dart';
@@ -106,13 +107,22 @@ Iterable<Strip> strips(List<Inscription> menu, int length) sync* {
 class Search {
   Search(
     this.profile,
-    this.menu,
+    List<Inscription> menu,
     this.minimum,
     this.maximum,
     this.families, {
     this.requiredActions = const {},
     this.allSingles = false,
-  });
+  }) : menu = List.unmodifiable(menu) {
+    // A missing target must not silently shorten a candidate strip.
+    for (final mark in this.menu) {
+      if (mark.compile(form: profile.form) == null ||
+          (mark.parts!.action is PhysicalAction &&
+              !profile.hasPhysicalGlyphs)) {
+        throw ArgumentError('Invalid glyph for ${profile.name}: ${mark.label}');
+      }
+    }
+  }
   final Set<String> requiredActions;
   final bool allSingles;
   final Level profile;

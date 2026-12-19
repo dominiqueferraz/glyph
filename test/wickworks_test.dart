@@ -5,22 +5,26 @@ import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 import 'thaw_test.dart' show totals;
 
 const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
-const shuttle = 'Cz Pl 3 D Pr 3';
+const shuttle = 'Cz PAl 3 D PAr 3';
 const routes = {
   Level.plug: {'Cu D': north, 'Cq D Cr': south},
   Level.leak: {'GWx Cd': south, 'Cz 2 D Cd': south, 'Bu 1 Cr': east},
   Level.thawLine: {'Cu D': north, 'Mz Cr': south, 'Cr Bd': south},
-  Level.drip: {'D Cd': south, 'Cd Pr 1 D Cl': west},
+  Level.drip: {'D Cd': south, 'Cd PAr 1 D Cl': west},
   Level.shuttle: {shuttle: south, 'Bq Cl': west},
   Level.overTheCrest: {'Md 2 3 2 Cl': west, 'Br Cr': east},
   Level.wrongBank: {'Cu D': north, 'Bl Cl': west},
   Level.copperFork: {'Mc 2 D Cd': south, 'Br Cr': east},
-  Level.narrowLanding: {'Cd Pl 1 D Cd': south, 'Cu Mu': north, 'GWx Mu': north},
+  Level.narrowLanding: {
+    'Cd PAl 1 D Cd': south,
+    'Cu Mu': north,
+    'GWx Mu': north,
+  },
   Level.conservatory: {
     'Cu Mu': north,
     'GWx Mu': north,
-    'Bl Ll Cl': west,
-    'Cu Pl 2 D': south,
+    'Bl LAl Cl': west,
+    'Cu PAl 2 D': south,
   },
 };
 
@@ -130,11 +134,11 @@ void main() {
 
   test('moving the release by two beats misses the narrow landing', () {
     expect(
-      run(Level.narrowLanding, 'Cd Pl 3 D Cd').outcome,
+      run(Level.narrowLanding, 'Cd PAl 3 D Cd').outcome,
       isNot(Outcome.escaped),
     );
     expect(
-      run(Level.conservatory, 'Cu Pl 3 D').outcome,
+      run(Level.conservatory, 'Cu PAl 3 D').outcome,
       isNot(Outcome.escaped),
     );
   });

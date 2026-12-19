@@ -1,3 +1,4 @@
+import 'lesson_routes.dart';
 import 'lodestone_routes.dart';
 
 import 'package:flutter/widgets.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
-import 'package:glyph/tutorial.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'lesson_order.dart';
@@ -49,7 +49,7 @@ final programs = <Level, List<List<Inscription>>>{
       if (const {Level.spillway, Level.conservatory}.contains(entry.key))
         deep.marks('B'),
       if (entry.key == Level.undercroft) deep.marks('Bx'),
-      if (entry.key == Level.shuttle) deep.marks('Cz Pl D Pr'),
+      if (entry.key == Level.shuttle) deep.marks('Cz PAl D PAr'),
     ],
   for (final entry in {
     ...kilns.routes,
@@ -91,11 +91,11 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.lastCrossing) deep.marks(glacier.fullLoad),
       if (entry.key == Level.motherLiquor) deep.marks(salt.lower),
       if (entry.key == Level.crossCurrent) deep.marks('GLu AM PWx'),
-      if (entry.key == Level.ballast) deep.marks('GLd AM Pr'),
+      if (entry.key == Level.ballast) deep.marks('GLd AM PAr'),
       if (entry.key == Level.breakwater) deep.marks('PHd GLz AMd'),
       if (entry.key == Level.undertow) ...[
         deep.marks(tide.upper),
-        deep.marks('GLu Pc Pl AMd'),
+        deep.marks('GLu PAc PAl AMd'),
       ],
     ],
   for (final entry in sparkRoutes.entries)

@@ -14,7 +14,7 @@ The [room scores](04n-room-scores.md) measure the least complex verified strip f
 | 161–170 | 5.2 | 5.4 |
 | 171–180 | 7.5 | 7.6 |
 | 181–190 | 5.9 | 8.1 |
-| 191–200 | 9.5 | 9.6 |
+| 191–200 | 9.5 | 9.2 |
 
 - **167 Upper Gallery.** On the return, Transfer must act before Take reaches the lower tank. Reversing the order stalls the reference route.
 - **176 Dry Bank.** The braid fills the scoop before sand and water compete for it.
@@ -24,11 +24,24 @@ The [room scores](04n-room-scores.md) measure the least complex verified strip f
 
 ## Finales
 
-**199 Storm Ladder.** Transfer sends air from the overhead tank into the vent beneath the waxed seed. Take Nearby can withdraw that air on the same beat and cancel the launch. Take ↑ preserves the transfer. Removing Transfer from the Mastery strip stalls Nib at the first seed. Push left on the middle floor and wait two beats to get past the stone. On the last floor, compare Pick up ↓ for an empty exit with Pick up Nearby for a water delivery.
+**199 Storm Ladder.** Transfer sends air from the overhead tank into the vent beneath the waxed seed. Take Nearby can withdraw that air on the same beat and cancel the launch. Take ↑ preserves the transfer. Removing Transfer from the Mastery strip stalls Nib at the first seed. Both cargo goals require that launch. For Ingenuity, Push Loose skips the wall and saves the wait. On the last floor, compare Pick up ↓ for an empty exit with Pick up Nearby for a water delivery.
 
-**200 The Last Gale.** Push left or right to send a separate stone into each pit. The seven-glyph left route earns both Ingenuity and Discovery. On the right, scoop through the braid. The seven-glyph right route finishes with no air. With Take ↗ it finishes full but still carries water. Mastery requires both a full tank and an empty scoop. In the eight-glyph route with Take ↑, use Wait 3 then Drop. Changing the wait to two beats still escapes but leaves the meter at zero.
+**200 The Last Gale.** Push left or right to send a separate stone into each pit. The seven-glyph left route earns Discovery. The six-glyph right route earns Ingenuity. On the right, scoop through the braid. On the timed right route with Wait 2, Take ↗ leaves Nib full but still carrying water. Mastery requires both a full tank and an empty scoop. In the eight-glyph route with Take ↑, use Wait 3 then Drop. Changing the wait to two beats still escapes but leaves the meter at zero.
 
-Compare [the four-star goals](04c-stars.md) with Flame 49–50, Frost 99–100 and Spark 149–150 in play order. The cheapest demonstrated escapes in 197–200 score 13, 14, 13 and 12. The final two Mastery routes score 15 and 14.
+Compare [the four-star goals](04c-stars.md) with Flame 49–50, Frost 99–100 and Spark 149–150 in play order. The cheapest demonstrated escapes in 197–200 score 13, 14, 11 and 10. The final two Mastery routes score 15 and 14.
+
+## Loose targeting check
+
+The simulator tried the empty strip, all single glyphs, finale strips from both forms, and variations on the recorded solutions. It changed Push or Pull and the target at the same reach, then omitted up to two slots. The search included the earlier solutions. Each room counted an identical strip once.
+
+| Room | Strips | Escapes | Forecast limit | Shortest escape observed |
+|---|---:|---:|---:|---:|
+| 199 Storm Ladder | 816 | 12 | 54 | 6 |
+| 200 The Last Gale | 1,131 | 14 | 118 | 6 |
+| 249 The Bell Rope | 1,285 | 9 | 183 | 6 |
+| 250 The Last Anchor | 1,098 | 7 | 112 | 5 |
+
+Only the compact left escape in The Last Anchor earned two optional stars together. The other three rooms separated all optional goals in this sample. The [regression checks](../test/lodestone_test.dart) cover the two returning magnets, the shortened braking attempt and reuse between corresponding finales. Runs at the forecast limit remain unresolved.
 
 ## Earlier search and limits
 
@@ -42,9 +55,9 @@ Run `bin/flutter test --no-pub tool/gale_audit.dart --name 'compare recurring|wh
 | Same 81 strips after this balance pass | 13 | 3 |
 | Updated 87 distinct strips after this balance pass | 15 | 3 |
 
-The updated search includes the current reference solutions and additional common combinations. Take Nearby, Pick up →, Give ↘ clears 158, 160 and 171. Later solutions that happen to work in earlier rooms also count towards overlap. For example, a solution from 196 clears 180. Looking only at solutions taught earlier, none escaped a later room from 172 onwards within the forecast.
+The earlier search included the reference solutions from before explicit Loose targeting and additional common combinations. Take Nearby, Pick up →, Give ↘ clears 158, 160 and 171. Later solutions that happen to work in earlier rooms also count towards overlap. For example, a solution from 196 clears 180. Looking only at solutions taught earlier, none escaped a later room from 172 onwards within the forecast.
 
-Each of the six reference solutions for 199 and 200 escaped only its own room in this search. The short right route from 200 reached the time limit in 198 and 199. The two Mastery strips resolved in every room where they fit.
+Each of the six earlier reference solutions for 199 and 200 escaped only its own room in that search. The short right route from 200 reached the time limit in 198 and 199. The two Mastery strips resolved in every room where they fit.
 
 The one-slot search tried 104 glyphs in each room. It found escapes in 151, 153, 155, 161 and 163. Of 5,200 attempts, 838 reached the forecast limit. No one-slot escape was observed in the High Vents. A timeout leaves the result open.
 

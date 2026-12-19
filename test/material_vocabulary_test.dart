@@ -1,7 +1,8 @@
+import 'lesson_routes.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/inspection_data.dart';
 import 'package:glyph/shaft.dart';
-import 'package:glyph/tutorial.dart';
 
 import 'deepworks_test.dart' show marks;
 
@@ -96,10 +97,7 @@ void main() {
           reach: level.examples.first.reach,
         )),
       ]);
-      expect(
-        run.missingExamples(1).any((r) => r.action == HeatAction.transfer),
-        isFalse,
-      );
+      expect(run.program.single.source, Property.liquid);
       while (run.casts.isEmpty &&
           run.step < 10 * HeatEngine.hz &&
           run.outcome == null) {

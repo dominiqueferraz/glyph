@@ -7,6 +7,7 @@ class CellSnapshot {
       step = run.step {
     final info = inspectItem(run, item, allProperties: true);
     states = info.states;
+    liquid = run.containedLiquid(item)?.name;
     metrics = info.metrics;
     details = info.details?.call() ?? const {};
     heat = info.heat?.call() ?? const {};
@@ -15,6 +16,7 @@ class CellSnapshot {
   final String name;
   final int step;
   late final List<String> states;
+  late final String? liquid;
   late final Readings metrics;
   late final Map<String, Readings> details, heat;
 }
@@ -115,6 +117,22 @@ class _Properties extends StatelessWidget {
           runSpacing: 8,
           children: [for (final state in cell.states) _Trait(state)],
         ),
+        if (cell.liquid case final liquid?) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Contains $liquid',
+                style: GameText.label.copyWith(color: _ink),
+              ),
+              _Trait(Property.loose.label),
+              _Trait(Property.liquid.label),
+            ],
+          ),
+        ],
         if (large)
           _Section(title: 'Overview', rows: cell.metrics)
         else ...[
@@ -165,6 +183,9 @@ class _Trait extends StatelessWidget {
     for (final property in [
       ...Property.heatTargets,
       Property.heavy,
+      Property.loose,
+      ...Property.stores,
+      ...Property.capacitors,
       Property.wetFlammable,
       Property.looseElectrical,
       Property.looseWet,

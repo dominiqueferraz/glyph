@@ -260,15 +260,15 @@ void main() {
     expect(runs.map((e) => e.run.x.floor()), [4, 2, 0]);
   });
 
-  pair(Level.corkLift, 'P', 'Pl Pr', (e) => !e.targetedWall, (e) {
+  pair(Level.corkLift, 'PA', 'PAl PAr', (e) => !e.targetedWall, (e) {
     expect(e.run.level.starTarget, isNull);
     expect(e.only(Appearance.cork).top, lessThan(2.5));
     return e.lowestCorkTop >= 2.5;
   });
   pair(
     Level.interval,
-    'P',
-    'Pl 2',
+    'PA',
+    'PAl 2',
     (e) => e.slots == 1,
     (e) => e.pushes > 1 && e.run.program.last.action == PhysicalAction.wait2,
   );
@@ -279,7 +279,7 @@ void main() {
     (e) => e.slots == 2,
     (e) => e.spared(e.only(Appearance.timber)),
   );
-  pair(Level.drawbridge, 'L 3', 'Pe Lc', (e) => !e.targetedWall, (e) {
+  pair(Level.drawbridge, 'LA 3', 'PAe LAc', (e) => !e.targetedWall, (e) {
     final cork = e.only(Appearance.cork);
     return e.corkMoved &&
         cork.column == cork.initialColumn &&
@@ -302,7 +302,7 @@ void main() {
   pair(
     Level.drySpan,
     'Br Cd',
-    'Lr Mx 3 Cd',
+    'LAr Mx 3 Cd',
     (e) => e.slots == 2,
     (e) => e.run.fuel.where(e.spared).length == 2,
   );
@@ -318,7 +318,7 @@ void main() {
   pair(
     Level.counterweight,
     'Cr Be',
-    'Cr Pl 2 Ll D Bc',
+    'Cr PAl 2 LAl D Bc',
     (e) => e.exit == up && e.slots <= 2,
     (e) {
       final sand = e.run.released.singleOrNull;
@@ -332,8 +332,8 @@ void main() {
   );
   pair(
     Level.undercroft,
-    'Mx Px',
-    'Pl 3 Mx',
+    'Mx PAx',
+    'PAl 3 Mx',
     (e) => e.exit == left && e.slots == 2,
     (e) => e.exit == down && e.spared(e.only(Appearance.timber)),
   );
@@ -345,7 +345,7 @@ void main() {
     (e) => e.exit == right && e.only(Appearance.rush).boundWater == 0,
   );
   room(Level.skatingHall, (play) {
-    final runs = [play('Cz D'), play('Cd 1 Pl B'), play('Cd Bu M')];
+    final runs = [play('Cz D'), play('Cd 1 PAl B'), play('Cd Bu M')];
     expect(runs.map((e) => e.slots <= 2), [true, false, false]);
     expect(runs.where((e) => e.fullSand).map((e) => e.exit), [left, up]);
   });
@@ -357,7 +357,7 @@ void main() {
     (e) => e.exit == down && !e.only(Appearance.ice).solid,
   );
   room(Level.cathedral, (play) {
-    final runs = [play('Mu'), play('Bl Cl'), play('Mx 2 Lu'), play('Cz 2 D')];
+    final runs = [play('Mu'), play('Bl Cl'), play('Mx 2 LAu'), play('Cz 2 D')];
     expect(runs.where((e) => e.slots <= 2).map((e) => e.exit), [up, left]);
     expect(runs.map((e) => e.exit), [up, left, right, down]);
   });
@@ -385,14 +385,14 @@ void main() {
   pair(
     Level.drip,
     'D Cd',
-    'Cd Pr 1 D Cl',
+    'Cd PAr 1 D Cl',
     (e) => e.slots <= 2,
     (e) => e.exit == left && e.only(Appearance.pumice).boundWater == 0,
   );
   pair(
     Level.shuttle,
     'Bq Cl',
-    'Cz Pl 3 D Pr 3',
+    'Cz PAl 3 D PAr 3',
     (e) => e.exit == left && e.slots <= 2,
     (e) =>
         e.exit == down &&
@@ -429,12 +429,12 @@ void main() {
   pair(
     Level.narrowLanding,
     'GWx Mu',
-    'Cd Pl 1 D Cd',
+    'Cd PAl 1 D Cd',
     (e) => e.exit == up && e.slots <= 2,
     (e) => e.exit == down && e.only(Appearance.glass).solid,
   );
   room(Level.conservatory, (play) {
-    final runs = [play('Cu Mu'), play('Bl Ll Cl'), play('Cu Pl 2 D')];
+    final runs = [play('Cu Mu'), play('Bl LAl Cl'), play('Cu PAl 2 D')];
     expect(runs.map((e) => e.slots <= 2), [true, false, false]);
     expect(runs.map((e) => e.exit), [up, left, down]);
   });
@@ -462,14 +462,14 @@ void main() {
   pair(
     Level.lowTide,
     'Cc D',
-    'Cd Pr 2 D',
+    'Cd PAr 2 D',
     (e) => e.slots <= 2,
     (e) => e.run.cargo?.mass == .25,
   );
   pair(
     Level.pump,
-    'Cz Pr Pr 3 3 D',
-    'Cz 3 3 D Pr Pr',
+    'Cz PAr PAr 3 3 D',
+    'Cz 3 3 D PAr PAr',
     (e) => !e.dropAndPush,
     (e) => e.dropAndPush,
   );
@@ -509,12 +509,12 @@ void main() {
     (e) => e.only(Appearance.moss).boundWater > 0,
   );
   room(Level.pendulum, (play) {
-    final compact = play('Mx Cz 1 D Pr THMx');
-    final drained = play('Mx Cz 1 D Pr THMx AHx');
+    final compact = play('Mx Cz 1 D PAr THMx');
+    final drained = play('Mx Cz 1 D PAr THMx AHx');
     expect(drained.run.sources.single.remaining, 0);
     expect(drained.run.score(null)!.record.discovery, isFalse);
-    final careful = play('Cz Mx Pr Pr 3 3 D THMx');
-    final continuous = play('Cz Mx Pr D Pl THMx');
+    final careful = play('Cz Mx PAr PAr 3 3 D THMx');
+    final continuous = play('Cz Mx PAr D PAl THMx');
     expect([compact.slots, careful.slots, continuous.slots], [6, 8, 6]);
     expect(
       [compact.pickups, careful.pickups, continuous.pickups],
@@ -595,7 +595,7 @@ void main() {
   );
   pair(
     Level.fourthBeat,
-    'THMx GLx AMr Pl',
+    'THMx GLx AMr PAl',
     'THMx 3 THMx GLx AMr',
     (e) => e.slots <= 4,
     (e) => e.pushes == 0,
@@ -603,7 +603,7 @@ void main() {
   pair(
     Level.letItSink,
     'GLx AMr',
-    'GLl Pr AMr AMr 2',
+    'GLl PAr AMr AMr 2',
     (e) => e.slots == 2,
     (e) => e.only(Appearance.granite).column >= 5,
   );
@@ -863,8 +863,8 @@ void main() {
   test('timing and position matter even on successful left exits', () {
     for (final (level, code, mass) in [
       (Level.cathedral, 'Bl Cl 1 D', 0.0),
-      (Level.cathedral, 'Bl Ll Cl D', .6),
-      (Level.conservatory, 'Bl Ll Cl 1 D', .35),
+      (Level.cathedral, 'Bl LAl Cl D', .6),
+      (Level.conservatory, 'Bl LAl Cl 1 D', .35),
     ]) {
       final e = _Escape(level, code);
       expect(e.exit, left);

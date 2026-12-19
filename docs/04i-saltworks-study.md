@@ -10,7 +10,7 @@ Fresh water and brine both match Liquid. In this trial the salt amount measures 
 
 This is a puzzle rule. For a phone trial, show a crystalline rim as concentration rises and a distinct crust at saturation. Let the player inspect the freezable fraction before release. Keep the existing glyphs, eight slots and eight starting cold.
 
-In the layouts, `#` is rock, `.` air, `P` Nib, `W` fresh water and `S` brine. Read the strips in order. Give targets Liquid, Take targets Meltable, Push targets Heavy and Pick up uses only a reach.
+In the layouts, `#` is rock, `.` air, `P` Nib, `W` fresh water and `S` brine. Read the strips in order. Give targets Liquid, Take targets Meltable, Push targets Heavy and Pick up targets Loose.
 
 ## 71 · The Salt Line
 

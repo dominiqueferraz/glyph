@@ -1,5 +1,15 @@
 part of 'engine.dart';
 
+/// A view of a liquid held by a solid. The host owns the mass and dissolved
+/// material, so draining it cannot leave a second copy in the simulation.
+final class LiquidPart {
+  const LiquidPart._(this.host);
+  final Solution host;
+  bool get present =>
+      host is Body ? (host as Body).boundWater > 0 : host.waterUnits > 0;
+  String get name => host.soluteUnits > 0 ? 'Brine' : 'Water';
+}
+
 /// Derive each property from the current state. A thaw or loss of support
 /// must be visible to the next query without updating a second set of flags.
 extension MaterialProperties on HeatEngine {
@@ -9,14 +19,29 @@ extension MaterialProperties on HeatEngine {
       ? 1 - b.iceDepth >= HeatEngine.minimumGap
       : b.passable;
 
+  LiquidPart? containedLiquid(Object item) {
+    final host = switch (item) {
+      Body b when b.property != Property.liquid => b,
+      ReefPad pad => pad,
+      _ => circuit?.pads[item],
+    };
+    if (host == null) return null;
+    final part = LiquidPart._(host);
+    return part.present ? part : null;
+  }
+
+  // An impulse needs a whole object. A pool and the liquid inside a
+  // porous piece can be scooped but never receive a separate impulse.
+  bool _looseObject(Object item) =>
+      (item is Body && item.solid || item is Load) &&
+      hasProperty(item, Property.loose);
+
   bool hasProperty(Object item, Property property) => switch (property) {
     Property.wetFlammable =>
       hasProperty(item, Property.flammable) && hasProperty(item, Property.wet),
-    Property.looseWet =>
-      hasProperty(item, Property.loose) && hasProperty(item, Property.wet),
+    Property.looseWet => _looseObject(item) && hasProperty(item, Property.wet),
     Property.looseElectrical =>
-      hasProperty(item, Property.loose) &&
-          hasProperty(item, Property.electrical),
+      _looseObject(item) && hasProperty(item, Property.electrical),
     Property.heavy => switch (item) {
       (int col, int row) =>
         row >= 0 &&
@@ -30,7 +55,13 @@ extension MaterialProperties on HeatEngine {
       Load l => l.mass > HeatEngine.payloadLimit,
       _ => false,
     },
-    Property.loose => item is Body && item.solid && !attached(item),
+    Property.loose => switch (item) {
+      Load l => released.contains(l),
+      Body b when b.solid => !attached(b),
+      _ => hasProperty(item, Property.liquid),
+    },
+    Property.looseOrHeavy =>
+      hasProperty(item, Property.loose) || hasProperty(item, Property.heavy),
     Property.porous =>
       item is Body ? item.porous : circuit?.pads[item]?.exposed ?? false,
     Property.absorbent =>
@@ -60,6 +91,7 @@ extension MaterialProperties on HeatEngine {
           (item.property == Property.flammable ||
               item.combustible && item.property == Property.meltable) &&
           (item.contraction == 0 || item.faceBottom > item.faceTop),
+    Property.liquid when item is LiquidPart => item.present,
     Property.liquid when item is HeatSource => item.molten,
     Property.liquid when item is Flow || item is Runoff || item is Condensate =>
       hasProperty(item, Property.spillable),

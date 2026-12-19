@@ -19,7 +19,9 @@ In rooms with multiple slots, drag a glyph to move it. Its old slot becomes empt
 | Scope | Nearby, Ahead or one of eight arrows | Which relationships qualify? |
 | Distribution | Focus or share | Where does the available amount go? |
 
-Designs 15–250 support physical actions, starting with The Cork Lift in play order. Assemble shows the [signs taught so far](05-mobile.md) through the current room, including on replay. Draw still recognises the full physical vocabulary in these rooms. Designs 01–14 keep their original heat actions wherever they appear in the [campaign](04o-campaign-order.md). Physical actions include **Push** and **Pull** with a reach and optional Heavy filter. **Pick up** takes a reach alone. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
+Designs 15–250 support physical actions, starting with The Cork Lift in play order. Assemble shows the [signs taught so far](05-mobile.md) through the current room, including on replay. Draw still recognises the full physical vocabulary in these rooms. Designs 01–14 keep their original heat actions wherever they appear in the [campaign](04o-campaign-order.md). Push and Pull require a target in every form. The open curve selects Loose, including free heavy blocks. The square selects Heavy, including fixed walls. Draw both signs for Loose or Heavy to act on the first match in reach. Pick up requires Loose and a reach. It collects free pieces or scoops liquid, including liquid held inside a fixed object. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
+
+Push and Pull target whole objects. A soaked block moves with its contents. A pool or the liquid inside a block cannot receive an impulse on its own. See [wet objects and their contents](03c-library.md#a-wet-object-and-its-contents).
 
 Push and Pull change the current velocity of a loose object and give Nib the opposite impulse. A socketed face takes the force through the wall. Gravity continues between casts, including during Wait. Picking up a moving portion combines its momentum with Nib’s. Drop preserves that velocity, then the released load rises or falls under gravity.
 
@@ -35,15 +37,15 @@ Give sends Nib’s current resource to an eligible cell. Take brings the same re
 | Gale | Fill a tank from Nib. | Recover unspent air. | Move air directly between tanks. |
 | [Lodestone](04x-lodestone.md) | Power a winding, switch or bank. | Recover a stored pulse. | Move the pulse between stores. |
 
-In [The Seed Vault](04t-seed-vault.md), add a reach to the action. The editors infer Pressurized and Refillable. Nearby chooses the closest eligible tank for each role. A Transfer arrow runs from source to receiver.
+In [The Seed Vault](04t-seed-vault.md), add a reach and the store properties. Give needs Refillable, Take needs Pressurized and Transfer needs Pressurized on the left and Refillable on the right. Nearby chooses the closest eligible tank for each role. A Transfer arrow runs from source to receiver.
 
-**Nib directs Transfer.** The player chooses From and To. Heat moves from the source to the target even when the target is warmer or both are equally warm. The source supplies the heat directly, leaving Nib’s reserve unchanged. Passive conduction follows the temperature gradient. In [The Copper Orchard](04j-spark-trials.md) and [The Thunder Reeds](04k-thunder-reeds.md) Give targets Chargeable and Take targets Charged. Draw and Assemble supply these properties automatically. A full capacitor skips Give without consuming a charge. Take can withdraw a stored charge before release. Travelling, spent and lost pulses cannot be withdrawn.
+**Nib directs Transfer.** The player chooses From and To. Heat moves from the source to the target even when the target is warmer or both are equally warm. The source supplies the heat directly, leaving Nib’s reserve unchanged. Passive conduction follows the temperature gradient. In [The Copper Orchard](04j-spark-trials.md) and [The Thunder Reeds](04k-thunder-reeds.md) Give targets Chargeable and Take targets Charged. Draw or select the corresponding sign. A full capacitor skips Give without consuming a charge. Take can withdraw a stored charge before release. Travelling, spent and lost pulses cannot be withdrawn.
 
 **Two properties on one object.** In Flame and Frost, Give and Take accept **Wet + Flammable**. Touch the drop to the peaks in either order or pick the joined sign in Assemble. Leave Transfer endpoints apart, source on the left. The same fuel must hold moisture when the slot runs. Nearby shares only among eligible wet fuels. A pool beside dry timber never completes the pair. Flame and Frost Transfer moves heat between separate cells. In Spark, Push and Pull accept **Loose + Electrically conductive**. Choose the nearest eligible moving part in reach, skipping mica, fixed conductors and released cargo. The Heavy square and this bolt are alternatives.
 
-**Loose + Wet.** In Flame, Frost, Gale or Lodestone add a drop to Push or Pull, or select Loose + Wet under Optional. Only a loose solid with moisture qualifies. A dry cork, a fixed wall and the surrounding liquid all fail this test. Try Pull · Loose + Wet · Nearby in 161 Pipe Mouth. It clears the room in one slot.
+**Loose + Wet.** In Flame, Frost, Gale or Lodestone draw the open curve and drop with Push or Pull, or select Loose + Wet under Target. Only a loose solid with moisture qualifies. A dry cork, a fixed wall and the surrounding liquid all fail this test. Try Pull · Loose + Wet · Nearby in 161 Pipe Mouth. It clears the room in one slot.
 
-**Other glyphs.** Push and Pull keep their direction, recoil and optional Heavy filter. In the circuit rooms an unmarked force looks for Loose, so a fixed wall beside the jumper does not intercept the push. Pick up still needs a reachable portion that fits. Drop still needs cargo. Neither can move a whole jumper. Wait 1, 2 and 3 delay the strip while the world continues. Ahead, Nearby and all eight arrows keep their geometry. The [editor checks](../test/inscription_test.dart) cover these combinations across all five forms.
+**Other glyphs.** Select Loose to move a jumper past a fixed wall. Add the bolt to limit the match to loose conductors. Pick up still needs a reachable portion that fits. Drop still needs cargo. Neither can move a whole jumper. Wait 1, 2 and 3 delay the strip while the world continues. Ahead, Nearby and all eight arrows keep their geometry. The [editor checks](../test/inscription_test.dart) cover these combinations across all five forms.
 
 Steel conducts along shared edges. The jumper’s exposed pads conduct above and below. Mica blocks the connection. Fixed steel and mica both match Heavy.
 
@@ -53,14 +55,14 @@ Steel conducts along shared edges. The jumper’s exposed pads conduct above and
 |---|---|
 | Heat flammable material ahead | Nib gives heat to the first flammable obstruction on the intended route within reach, up to ignition. |
 | Heat nearby flammable material | Split one pulse across all flammable cells in the 3×3 square centred on Nib’s cell. |
-| Give · Nearby in Spark | Send one charge to an empty capacitor in Nib’s 3×3 square. |
+| Give · Chargeable · Nearby in Spark | Send one charge to an empty capacitor in Nib’s 3×3 square. |
 | Give · Liquid · ↑ in Frost | Spend up to four cold to cool water above Nib and start a shelf. |
 | Take · Meltable · Ahead in Frost | Recover cold by thawing ice in Nib’s path. |
 | Take · Hot · Ahead in Flame | The next obstruction gives stored heat to Nib if it is Hot and in reach, up to capacity. |
 | Transfer · Hot → Liquid · Ahead | Follow the direction of travel from a Hot source to water on the same line. |
-| Transfer · Liquid → Meltable | Draw from a liquid. Water can freeze to release heat, even at 0. Lava supplies its stored heat. |
+| Transfer · Liquid → Meltable · Nearby | Draw from a liquid. Water can freeze to release heat, even at 0. Lava supplies its stored heat. |
 | Heat the brittle barrier | Nib gives heat to the first solid brittle obstruction ahead. Remains valid while it softens and still qualifies. |
-| Pick up ↓ | Take a portion of loose matter directly below Nib if it fits. |
+| Pick up · Loose · ↓ | Take a portion of loose matter directly below Nib if it fits. |
 | Drop | Release the full load at Nib’s current velocity. The landing surface determines what happens next. |
 | Push · Heavy · ← | Recoil from a fixed face or move a Heavy body to the left. |
 

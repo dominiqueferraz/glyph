@@ -141,6 +141,8 @@ Object? trackedItem(Object? selection) => switch (selection) {
 
 Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   const overview = [
+    Property.loose,
+    Property.heavy,
     Property.pressurized,
     Property.refillable,
     Property.liquid,
@@ -159,7 +161,9 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   List<String> stateOf(Object subject, List<String> states) => {
     ...states,
     for (final property in allProperties ? Property.values : overview)
-      if (run.hasProperty(subject, property)) property.label,
+      if (property != Property.looseOrHeavy &&
+          run.hasProperty(subject, property))
+        property.label,
   }.toList();
 
   if (run.magnet case final field?) {
@@ -171,7 +175,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       });
     }
     if (item case (int x, int y) when field.hasPart((x, y))) {
-      return Inspection(field.label((x, y)), {
+      return Inspection.states(stateOf(item, [field.label((x, y))]), {
         'Cell': _cell(x, y),
         if (field.pickups.containsKey(item))
           'Signal': field.fired.contains(item) ? 'Sent' : 'Ready'
@@ -180,11 +184,14 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
       });
     }
     if (item is Body && field.responds(item)) {
-      return Inspection(field.striped(item) ? 'Permanent magnet' : 'Iron', {
-        'Mass': item.movingMass.toStringAsFixed(2),
-        'Water': _volume(item.boundWater),
-        'Cell': _cell(item.column, item.row),
-      });
+      return Inspection.states(
+        stateOf(item, [field.striped(item) ? 'Permanent magnet' : 'Iron']),
+        {
+          'Mass': item.movingMass.toStringAsFixed(2),
+          'Water': _volume(item.boundWater),
+          'Cell': _cell(item.column, item.row),
+        },
+      );
     }
   }
   if (run.gale case final wind?) {

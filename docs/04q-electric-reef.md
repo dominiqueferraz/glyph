@@ -18,6 +18,8 @@ Flow advances before the travelling pulse checks its next edge. Then Nib casts a
 
 Give and Take use Nearby. Each comma separates slots. Wait counts beats.
 
+**Route shorthand.** Give selects Chargeable and Take selects Charged. Push and Pull use Loose unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
+
 | Room | Decision | Verified strip |
 |---|---|---|
 | 118 Sea Fan | Follow one drip through the grate. The other tank floods the vented shell. | Push → |

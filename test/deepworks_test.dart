@@ -7,6 +7,7 @@ import 'thaw_test.dart' show totals;
 // Each word denotes one editor slot. Uppercase gives the operation,
 // lowercase selects a reach, and a digit is a fixed Wait.
 Inscription glyph(String code) {
+  // P/L mean Loose, PA/LA mean Loose or Heavy. C means Pick up Loose.
   // T takes two letters, donor then recipient. An optional direction follows.
   const heat = {
     'L': Property.liquid,
@@ -40,9 +41,12 @@ Inscription glyph(String code) {
       'G' || 'A' => code[1] == 'L' ? Property.liquid : heat[code[1]]!,
       'K' => code.startsWith('KH') ? Property.hot : Property.liquid,
       'F' => Property.meltable,
+      'C' => Property.loose,
+      'P' || 'L' when code.contains('A') => Property.looseOrHeavy,
       'P' || 'L' when code.contains('W') => Property.looseWet,
       'P' || 'L' when code.contains('E') => Property.looseElectrical,
       'P' || 'L' when code.contains('H') => Property.heavy,
+      'P' || 'L' => Property.loose,
       'T' => heat[code[2]],
       'M' => Property.meltable,
       'B' => Property.flammable,
@@ -58,6 +62,8 @@ Inscription glyph(String code) {
                 : explicit ||
                       code.contains('H') ||
                       code.contains('E') ||
+                      code.startsWith('PA') ||
+                      code.startsWith('LA') ||
                       code.startsWith('PW') ||
                       code.startsWith('LW')
                 ? 2
@@ -147,37 +153,37 @@ Body block(double mass, {double bulk = 1}) => Body(
 
 const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
 const routes = {
-  Level.corkLift: {'Pr': north, 'Pl Pr': north},
-  Level.interval: {'Pl 2': west, 'P': west},
-  Level.kickoff: {'Pr 3 Cr': east, 'B Cr': east, 'B Pl Cr': east},
-  Level.drawbridge: {'Lc': east, 'Lc 3': east},
-  Level.elbow: {'Md 3 Lu': south, 'Bx': south},
+  Level.corkLift: {'PAr': north, 'PAl PAr': north},
+  Level.interval: {'PAl 2': west, 'PA': west},
+  Level.kickoff: {'PAr 3 Cr': east, 'B Cr': east, 'B PAl Cr': east},
+  Level.drawbridge: {'LAc': east, 'LAc 3': east},
+  Level.elbow: {'Md 3 LAu': south, 'Bx': south},
   Level.lastGrain: {'Cl': west, 'Bq': west},
-  Level.drySpan: {'Lr Mx 3 Cd': south, 'Br Cd': south},
-  Level.spillway: {'Cz 2 D': south, 'Cz 2 Lr D': south},
-  Level.counterweight: {'Cr Pl 2 Ll D Bc': east, 'Cr Be': north},
-  Level.undercroft: {'Mx 2 Lu': west, 'Pl 3 Mx': south, 'Mx Px': west},
-  Level.rainRoom: {'Cd Bd': south, 'Br Cr': east, 'Br Px Cr L': east},
+  Level.drySpan: {'LAr Mx 3 Cd': south, 'Br Cd': south},
+  Level.spillway: {'Cz 2 D': south, 'Cz 2 LAr D': south},
+  Level.counterweight: {'Cr PAl 2 LAl D Bc': east, 'Cr Be': north},
+  Level.undercroft: {'Mx 2 LAu': west, 'PAl 3 Mx': south, 'Mx PAx': west},
+  Level.rainRoom: {'Cd Bd': south, 'Br Cr': east, 'Br PAx Cr LA': east},
   Level.skatingHall: {
     'Cz D': west,
     'Bu M': north,
-    'Cd 1 Pl B': west,
+    'Cd 1 PAl B': west,
     'Cd Bu M': north,
   },
   Level.copperTree: {'Mc Cr': east, 'Ml Cd': south},
   Level.cathedral: {
     'Mu': north,
     'Bl Cl': west,
-    'Mx 2 Lu': east,
+    'Mx 2 LAu': east,
     'Cz 2 D': south,
   },
 };
 
 void main() {
   test('The Interval rewards two beats between actual pushes', () {
-    for (final code in ['P 2', 'Pl 3', 'B B', 'Pl 2']) {
+    for (final code in ['PA 2', 'PAl 3', 'B B', 'PAl 2']) {
       final a = run(Level.interval, code);
-      expect(a.score(null)!.record.discovery, code == 'Pl 2', reason: code);
+      expect(a.score(null)!.record.discovery, code == 'PAl 2', reason: code);
     }
   });
 
@@ -263,7 +269,7 @@ void main() {
           a.released.single.y > 10;
     }
 
-    const code = 'Cr Pl 2 Ll D Bc';
+    const code = 'Cr PAl 2 LAl D Bc';
     expect(delivers(code), isTrue);
     for (int i = 0; i < 6; i++) {
       final short = code.split(' ')..removeAt(i);
@@ -274,23 +280,77 @@ void main() {
       );
     }
     for (final altered in [
-      'Cr Pl 1 Ll D Bc',
-      'Cr Pl 3 Ll D Bc',
-      'Cr Pl 2 D Ll Bc',
+      'Cr PAl 1 LAl D Bc',
+      'Cr PAl 3 LAl D Bc',
+      'Cr PAl 2 D LAl Bc',
     ]) {
       expect(delivers(altered), isFalse, reason: altered);
     }
   });
+  test('Loose collects free pieces and liquid with the same sign', () {
+    final water = Body(
+      1,
+      2,
+      property: Property.liquid,
+      heatLimit: 20,
+      warmup: 4,
+    );
+    final piece = block(.2, bulk: .2);
+    expect(bench([piece], 'Cr').cargo!.mass, .2);
+    final run = bench([water], 'Cl');
+    expect(run.cargo!.mass, .25);
+    expect(run.hasProperty(water, Property.loose), isTrue);
+    expect(run.hasProperty(water, Property.looseWet), isFalse);
+  });
+  test('Push and Pull move whole pieces without extracting liquid', () {
+    for (final action in ['P', 'L']) {
+      final pool = Body(
+        3,
+        2,
+        property: Property.liquid,
+        heatLimit: 20,
+        warmup: 4,
+      );
+      final still = bench([pool], '${action}r');
+      expect(still.interactions, isEmpty);
+      expect(pool.gap, 0);
+      final sponge = Body(
+        3,
+        2,
+        property: Property.porous,
+        free: true,
+        mass: .25,
+        heatLimit: 12,
+        poreCapacity: .25,
+        boundWater: .25,
+      );
+      final moved = bench([sponge], '${action}r');
+      expect(moved.interactions, isNotEmpty);
+      expect(sponge.boundWater, .25);
+      expect(sponge.drift * sponge.movingMass, closeTo(-moved.vx, 1e-10));
+      expect(moved.released, isEmpty);
+    }
+  });
+  test('Loose skips walls and matches free blocks at either weight', () {
+    for (final (verb, recoil) in [('P', -1), ('L', 1)]) {
+      expect(bench([], '${verb}r', wall: true).vx, 0);
+      expect(bench([], '${verb}Hr', wall: true).vx, recoil);
+      for (final mass in [.38, 2.0]) {
+        expect(bench([block(mass)], '${verb}r').vx, recoil);
+        expect(bench([block(mass)], '${verb}Hr').vx, mass > .5 ? recoil : 0);
+      }
+    }
+  });
   test('equal and opposite default impulses, fixed and free Heavy faces', () {
     expect(Mechanics.defaultMomentum, 1);
-    final wall = bench([], 'Pr', wall: true);
+    final wall = bench([], 'PAr', wall: true);
     expect(wall.hasProperty((3, 2), Property.heavy), isTrue);
     expect(wall.vx, -1);
-    expect(bench([], 'Lr', wall: true).vx, 1);
-    expect(bench([], 'Pr').vx, 0);
+    expect(bench([], 'LAr', wall: true).vx, 1);
+    expect(bench([], 'PAr').vx, 0);
     for (final m in [.38, 2.0]) {
       final body = block(m);
-      final a = bench([body], 'Pr');
+      final a = bench([body], 'PAr');
       expect(a.hasProperty(body, Property.heavy), m > .5);
       expect(a.vx, -1);
       expect(a.vx + m * body.drift, closeTo(0, 1e-10));
@@ -311,7 +371,7 @@ void main() {
           bulk: .25,
           heatLimit: 12,
         );
-        final a = bench([loose], 'Cl Pr D', wall: true);
+        final a = bench([loose], 'Cl PAr D', wall: true);
         expect(a.vx, closeTo(-1 / (1 + m), 1e-10));
         expect(a.released.single.vx, a.vx);
         expect(a.released.single.mass, m);
@@ -473,7 +533,7 @@ void main() {
   });
 
   test('sand, cargo and released quantities conserve mass', () {
-    final a = Attempt(Level.counterweight, marks('Cr Pl 2 Ll D Bc'));
+    final a = Attempt(Level.counterweight, marks('Cr PAl 2 LAl D Bc'));
     final pile = a.bodies.singleWhere((b) => b.divisible);
     final initial = pile.mass;
     for (var i = 0; i < 16; i++) {
@@ -517,9 +577,9 @@ void main() {
     );
   }
   test('timing changes a turn even with the same two actions', () {
-    final quick = run(Level.cathedral, 'Mx Lu');
+    final quick = run(Level.cathedral, 'Mx LAu');
     expect(quick.escapedThrough?.dy, -1);
-    expect(run(Level.elbow, 'Md 2 Lu').outcome, Outcome.extinguished);
+    expect(run(Level.elbow, 'Md 2 LAu').outcome, Outcome.extinguished);
   });
   test('pumice drains into a lower reservoir without a glyph', () {
     final a = Attempt(Level.rainRoom);
@@ -535,7 +595,7 @@ void main() {
     );
   });
   test('Wait holds the cursor while the payload travels, then Drop releases it once', () {
-    final a = Attempt(Level.counterweight, marks('Cr Pl 2 Ll D Bc'));
+    final a = Attempt(Level.counterweight, marks('Cr PAl 2 LAl D Bc'));
     advance(a, 1);
     expect(a.cargo!.mass, .25);
     expect(a.beatsLeft, 2);
@@ -601,7 +661,7 @@ void main() {
   });
 
   test('a final Wait spaces repeated pushes across empty slots', () {
-    final a = bench([], 'Pr 3', wall: true);
+    final a = bench([], 'PAr 3', wall: true);
     expect(a.beatsLeft, 3);
     advance(a, 2);
     expect(a.interactions, isEmpty);
@@ -611,35 +671,13 @@ void main() {
     expect(a.interactions.containsKey(a.program.first), isTrue);
   });
 
-  test('physical grammar has no material-specific cargo or delay', () {
+  test('only Wait and Drop accept a bare action', () {
     for (final action in PhysicalAction.values) {
-      final read = parseGlyph([
-        action.stroke,
-        if (action.needsReach) Spell.left.stroke,
-      ]);
-      expect(read?.action, action);
-      expect(Inscription.assembled(read!).compile()?.action, action);
-      final drop = parseGlyph([
-        action.stroke,
-        Property.liquid.stroke,
-        Spell.down.stroke,
-      ]);
-      if (action == PhysicalAction.push || action == PhysicalAction.pull) {
-        expect(drop?.target, Property.looseWet);
-      } else {
-        expect(drop, isNull);
-      }
-      if (!action.needsReach) {
-        expect(parseGlyph([action.stroke, Spell.down.stroke]), isNull);
-      }
+      expect(
+        parseGlyph([action.stroke]),
+        action.needsReach ? isNull : isNotNull,
+      );
+      expect(parseGlyph([action.stroke, Spell.down.stroke]), isNull);
     }
-    expect(
-      parseGlyph([
-        PhysicalAction.pull.stroke,
-        Property.heavy.stroke,
-        Spell.up.stroke,
-      ])?.target,
-      Property.heavy,
-    );
   });
 }

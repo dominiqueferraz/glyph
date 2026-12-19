@@ -187,6 +187,11 @@ class Handwriting extends CustomPainter {
     if (!editing) return paper;
     final small = live == null;
     return switch (line.symbol) {
+      GlyphStroke.loose ||
+      GlyphStroke.charged ||
+      GlyphStroke.chargeable ||
+      GlyphStroke.pressurized ||
+      GlyphStroke.refillable ||
       GlyphStroke.bolt ||
       GlyphStroke.heavy => small ? const Color(0xff7fe6d3) : teal,
       GlyphStroke.push ||

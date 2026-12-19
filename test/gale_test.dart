@@ -51,10 +51,10 @@ void main() {
       (Level.underPressure, 'Cr Gc D Cd Au Gz'),
       (Level.rainshadow, 'Cd D Ae Cr Gz Gc'),
       (Level.rainshadow, 'Cr Gc D Cd Au Gz'),
-      (Level.threeBends, 'Pr Cr Gc Au Gz Cd 3 D'),
+      (Level.threeBends, 'PAr Cr Gc Au Gz Cd 3 D'),
       (Level.stormLadder, 'Cr D Ax Cd Cl Gz Gc'),
-      (Level.theLastGale, 'Pr Cr Gc Au Gz 2'),
-      (Level.theLastGale, 'Pr Cr Gc Au Gz 3 D'),
+      (Level.theLastGale, 'PAr Cr Gc Au Gz 2'),
+      (Level.theLastGale, 'PAr Cr Gc Au Gz 3 D'),
     ]) {
       expect(
         play(level, code).outcome,
@@ -69,52 +69,59 @@ void main() {
     expect(play(Level.upperGallery, 'Tz Ae Cr Gc').escapedThrough!.dx, -1);
   });
 
-  test(
-    'Storm Ladder requires a transfer that actually powers the first lift',
-    () {
-      const level = Level.stormLadder;
-      expect(level.slotCount, 8);
-      StarRecord score(String code) => play(level, code).score(null)!.record;
-      final compact = score('Cr D Ax Cx Pl Gc 2');
-      expect(compact.ingenuity, isTrue);
-      expect(compact.mastery, isFalse);
-      expect(compact.discovery, isFalse);
-      expect(play(level, 'Cr D Ax Cx Pl Gc 1').outcome, isNot(Outcome.escaped));
-      final light = score('Cr Tc D Au Cd Pl Gc 2');
-      expect(light.discovery, isTrue);
-      expect(light.ingenuity, isFalse);
-      expect(light.mastery, isFalse);
-      // Nearby withdraws the just-transferred air on the same beat.
-      final cancelled = play(level, 'Cr Tc D Ax Cx Pl Gc 2');
-      expect(cancelled.score(null)!.record.mastery, isFalse);
-      final run = play(level, 'Cr Tc D Au Cx Pl Gc 2');
-      expect(run.score(null)!.record.mastery, isTrue);
-      expect(run.score(null)!.record.discovery, isFalse);
-      expect(run.score(null)!.record.ingenuity, isFalse);
-      expect(run.cargo!.loads.single.property, Property.liquid);
-      expect(play(level, 'Cr D Au Cx Pl Gc 2').outcome, Outcome.stalled);
-    },
-  );
+  test('Storm Ladder requires a transfer that actually powers the first lift', () {
+    const level = Level.stormLadder;
+    expect(level.slotCount, 8);
+    StarRecord score(String code) => play(level, code).score(null)!.record;
+    final compact = score('Cr D Ax Cx Pl Gc');
+    expect(compact.ingenuity, isTrue);
+    expect(compact.mastery, isFalse);
+    expect(compact.discovery, isFalse);
+    expect(play(level, 'Cr D Ax Cx PAl Gc 1').outcome, isNot(Outcome.escaped));
+    // The shorter scoop can also finish empty, but never launched by Transfer.
+    final dry = score('Cr D Ax Cd Pl Gc');
+    expect(dry.ingenuity, isTrue);
+    expect(dry.discovery, isFalse);
+    for (final scoop in ['Cd', 'Cx']) {
+      final loose = score('Cr Tc D Au $scoop Pl Gc');
+      expect(loose.ingenuity, isFalse);
+      expect(loose.discovery, scoop == 'Cd');
+      expect(loose.mastery, scoop == 'Cx');
+    }
+    final light = score('Cr Tc D Au Cd PAl Gc 2');
+    expect(light.discovery, isTrue);
+    expect(light.ingenuity, isFalse);
+    expect(light.mastery, isFalse);
+    // Nearby withdraws the just-transferred air on the same beat.
+    final cancelled = play(level, 'Cr Tc D Ax Cx PAl Gc 2');
+    expect(cancelled.score(null)!.record.mastery, isFalse);
+    final run = play(level, 'Cr Tc D Au Cx PAl Gc 2');
+    expect(run.score(null)!.record.mastery, isTrue);
+    expect(run.score(null)!.record.discovery, isFalse);
+    expect(run.score(null)!.record.ingenuity, isFalse);
+    expect(run.cargo!.loads.single.property, Property.liquid);
+    expect(play(level, 'Cr D Au Cx PAl Gc 2').outcome, Outcome.stalled);
+  });
 
   test('The Last Gale separates a compact escape from a full refill', () {
     const level = Level.theLastGale;
     expect(level.slotCount, 8);
-    final left = play(level, 'Pl 1 Cl Au Gc Cr D').score(null)!.record;
+    final left = play(level, 'PAl 1 Cl Au Gc Cr D').score(null)!.record;
     expect(left.discovery, isTrue);
-    expect(left.ingenuity, isTrue);
+    expect(left.ingenuity, isFalse);
     expect(left.mastery, isFalse);
-    final short = play(level, 'Pr Cr Gc Au Gz Cd 2');
+    final short = play(level, 'Pr Cr Gc Au Gz Cd');
     expect(short.escapedThrough!.x, 11);
     expect(short.score(null)!.record.ingenuity, isTrue);
     expect(short.score(null)!.record.mastery, isFalse);
-    final loaded = play(level, 'Pr Cr Gc Ae Gz Cd 2');
+    final loaded = play(level, 'PAr Cr Gc Ae Gz Cd 2');
     expect(loaded.remaining, quanta);
     expect(loaded.cargo, isNotNull);
     expect(loaded.score(null)!.record.mastery, isFalse);
-    final early = play(level, 'Pr Cr Gc Au Gz Cd 2 D');
+    final early = play(level, 'PAr Cr Gc Au Gz Cd 2 D');
     expect(early.remaining, 0);
     expect(early.score(null)!.record.mastery, isFalse);
-    final spare = play(level, 'Pr Cr Gc Au Gz Cd 3 D');
+    final spare = play(level, 'PAr Cr Gc Au Gz Cd 3 D');
     expect(spare.remaining, quanta);
     expect(spare.score(null)!.record.mastery, isTrue);
     expect(spare.score(null)!.record.discovery, isFalse);
@@ -146,7 +153,7 @@ void main() {
     for (final (level, code) in [
       (Level.sandLift, 'Cr D'),
       (Level.dustLine, 'Cl D'),
-      (Level.stoneSieve, 'Pl Cl D'),
+      (Level.stoneSieve, 'PAl Cl D'),
       (Level.sandglass, 'Cr D'),
       (Level.sandglass, 'Cl D'),
       (Level.crossStitch, 'Cd D Cl'),
@@ -288,7 +295,7 @@ void main() {
     expect(play(Level.sandLift, 'Gc').outcome, Outcome.stalled);
   });
   test('a stone drops into the pit before the sand crossing', () {
-    final a = play(Level.stoneSkip, 'Pr 2 Cr');
+    final a = play(Level.stoneSkip, 'PAr 2 Cr');
     expect(a.bodies.first.top, greaterThan(2));
     expect(a.escapedThrough!.dx, 1);
   });

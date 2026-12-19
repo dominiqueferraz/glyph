@@ -1,3 +1,5 @@
+import 'lesson_routes.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/level_book.dart';
 import 'package:glyph/drawing_pad.dart';
@@ -42,9 +44,15 @@ void main() {
       (Property.hot, 3),
       (Property.liquid, 3),
       (Property.wetFlammable, 17),
-      (Property.heavy, 54),
+      (Property.loose, 4),
+      (Property.heavy, 4),
+      (Property.looseOrHeavy, 4),
       (Property.looseWet, 65),
       (Property.looseElectrical, 110),
+      (Property.charged, 101),
+      (Property.chargeable, 101),
+      (Property.pressurized, 151),
+      (Property.refillable, 151),
     ]) {
       for (final room in Level.campaign) {
         expect(
@@ -79,15 +87,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Assemble'));
       await tester.pumpAndSettle();
-      for (final icon in [
-        Icons.arrow_back_rounded,
-        Icons.chevron_right_rounded,
-      ]) {
-        expect(
-          find.descendant(of: find.byType(Editor), matching: find.byIcon(icon)),
-          findsNothing,
-        );
-      }
+      expect(
+        find.descendant(
+          of: find.byType(Editor),
+          matching: find.byIcon(Icons.arrow_back_rounded),
+        ),
+        findsNothing,
+      );
       for (final label in ['Wait 1', 'Wait 2', 'Wait 3', 'Pull', 'Pick up']) {
         expect(find.text(label), findsNothing);
       }
@@ -95,6 +101,8 @@ void main() {
       await tester.tap(find.text('Push'));
       await tester.pumpAndSettle();
       expect(find.text('Optional'), findsNothing);
+      await tester.tap(find.text('Loose'));
+      await tester.pumpAndSettle();
       final ahead = tester.getCenter(find.text('Ahead')).dy;
       final nearby = tester.getCenter(find.text('Nearby')).dy;
       final up = tester.getCenter(find.bySemanticsLabel('Up')).dy;
@@ -103,21 +111,21 @@ void main() {
     }
   });
 
-  testWidgets('new signs appear on an empty strip and leave the editor free', (
+  testWidgets('room prompts explain mechanics without showing a glyph', (
     tester,
   ) async {
     screen(tester, const Size(320, 568));
-    for (final (level, sign) in [
-      (Level.spillway, PhysicalAction.drop),
-      (Level.rainRoom, PhysicalAction.drop),
-      (Level.cistern, Property.liquid),
-      (Level.leak, Property.wetFlammable),
-      (Level.wetFuse, Property.wetFlammable),
-      (Level.foothold, Property.heavy),
-      (Level.crossCurrent, Property.looseWet),
-      (Level.falseTwin, Property.looseElectrical),
-      (Level.roundAgain, HeatAction.give),
-      (Level.drawIn, HeatAction.take),
+    for (final level in [
+      Level.spillway,
+      Level.rainRoom,
+      Level.cistern,
+      Level.leak,
+      Level.wetFuse,
+      Level.foothold,
+      Level.crossCurrent,
+      Level.falseTwin,
+      Level.roundAgain,
+      Level.drawIn,
     ]) {
       final run = Attempt(level);
       await tester.pumpWidget(
@@ -132,10 +140,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       final bubble = find.byType(TutorialBubble);
-      final mark = tester.widget<Mark>(
+      expect(bubble, findsOneWidget);
+      expect(
         find.descendant(of: bubble, matching: find.byType(Mark)),
+        findsNothing,
       );
-      expect(mark.parts?.action ?? mark.slot, sign, reason: level.title);
       await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
       await tester.pumpAndSettle();
       expect(bubble, findsNothing);
@@ -143,10 +152,22 @@ void main() {
     }
   });
 
+  test('room guidance avoids quantities and recipes across the campaign', () {
+    for (final level in Level.campaign) {
+      final prompt = level.guided ? level.introduction : level.materialLesson;
+      if (prompt == null) continue;
+      expect(
+        '${prompt.title} ${prompt.detail}',
+        isNot(matches(r'[0-9¼½%]|Try |→')),
+        reason: level.title,
+      );
+    }
+  });
+
   const lessons = {
-    Level.corkLift: 'Pr',
-    Level.interval: 'Pl 2',
-    Level.drawbridge: 'Lc',
+    Level.corkLift: 'PAr',
+    Level.interval: 'PAl 2',
+    Level.drawbridge: 'LAc',
     Level.lastGrain: 'Cl',
     Level.spillway: 'Cz 2 D',
   };
@@ -199,7 +220,7 @@ void main() {
   }
 
   test('lowering the pool does not count as dipping the cork halfway', () {
-    final run = Attempt(Level.corkLift, marks('P Cd'));
+    final run = Attempt(Level.corkLift, marks('PA Cd'));
     advance(run, 30);
     final cork = run.art.keys.singleWhere((b) => run.art[b] == Appearance.cork);
     expect(cork.top, greaterThan(cork.initialRow + .5));
@@ -209,9 +230,7 @@ void main() {
     expect(goal.met, isFalse);
   });
 
-  testWidgets('physical tips stay above an unmarked drawing pad', (
-    tester,
-  ) async {
+  testWidgets('physical tips leave the drawing pad unmarked', (tester) async {
     screen(tester, const Size(320, 568));
     for (final level in Level.campaign.where(
       (l) => l.physicalExamples.isNotEmpty,
@@ -227,15 +246,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      for (final (i, example) in level.physicalExamples.indexed) {
+      for (final (i, _) in level.physicalExamples.indexed) {
         await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
         await tester.pumpAndSettle();
         final pad = find.byType(DrawingPad);
-        final tip = find.text('Try ${Inscription.assembled(example).label}');
-        expect(
-          tester.getBottomLeft(tip).dy,
-          lessThan(tester.getTopLeft(pad).dy),
-        );
+        expect(find.textContaining('Try '), findsNothing);
+        expect(find.byType(TutorialBubble), findsNothing);
         final surface = find
             .ancestor(of: pad, matching: find.byType(ClipRRect))
             .first;
@@ -266,14 +282,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(game(tester).level, Level.corkLift);
     expect(find.byType(TutorialBubble), findsOneWidget);
-    expect(find.text('Push + arrow'), findsOneWidget);
+    expect(find.text('Push'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     await tester.pumpAndSettle();
-    expect(find.text('Try Push · Right'), findsOneWidget);
+    expect(find.text('Try Push · Right'), findsNothing);
     expect(tester.widget<DrawingPad>(find.byType(DrawingPad)).lines, isEmpty);
     final pad = tester.getRect(find.byType(DrawingPad));
     for (final (stroke, y, extent) in [
       (GlyphStroke.push, .64, .46),
+      (GlyphStroke.loose, .66, .28),
       (GlyphStroke.right, .21, .25),
     ]) {
       final path = strokePath(stroke);
@@ -291,10 +308,10 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
     }
-    expect(find.bySemanticsLabel('Example matched'), findsOneWidget);
+    expect(find.bySemanticsLabel('Example matched'), findsNothing);
     await tester.tap(find.byTooltip('Confirm spell'));
     await tester.pumpAndSettle();
-    expect(game(tester).marks.first.ink, hasLength(2));
+    expect(game(tester).marks.first.ink, hasLength(3));
     await tester.tap(find.byTooltip('Release Nib'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(settings.completed, {Level.corkLift});
@@ -303,7 +320,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(Level.corkLift.title));
     await tester.pumpAndSettle();
-    expect(game(tester).marks.first.ink, hasLength(2));
+    expect(game(tester).marks.first.ink, hasLength(3));
     expect(find.byType(DrawingPad), findsNothing);
   }, variant: TargetPlatformVariant.mobile());
 
@@ -332,21 +349,27 @@ void main() {
       expect(game(tester).marks, hasLength(4));
       for (final (i, mark) in marks('Cz 2 D').indexed) {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
-        expect(find.text('Try ${mark.label}'), findsOneWidget);
+        expect(find.text('Try ${mark.label}'), findsNothing);
         await tap(find.text('Assemble'));
-        await tap(
-          find.descendant(
-            of: find.byType(Editor),
-            matching: find.text(mark.parts!.action!.label),
-          ),
+        final action = find.descendant(
+          of: find.byType(Editor),
+          matching: find.text(mark.parts!.action!.label),
         );
+        await tester.ensureVisible(action);
+        await tester.pumpAndSettle();
+        await tap(action);
+        if (mark.parts!.target case final property?) {
+          await tester.ensureVisible(find.text(property.label));
+          await tester.pumpAndSettle();
+          await tap(find.text(property.label));
+        }
         if (mark.parts!.reach case final reach?) {
           final direction = find.bySemanticsLabel(reach.reachLabel);
           await tester.ensureVisible(direction);
           await tester.pumpAndSettle();
           await tap(direction);
         }
-        expect(find.bySemanticsLabel('Example matched'), findsOneWidget);
+        expect(find.bySemanticsLabel('Example matched'), findsNothing);
         await tap(find.byTooltip('Confirm spell'));
         expect(game(tester).marks[i].parts, mark.parts);
         expect(cached, same(game(tester)));

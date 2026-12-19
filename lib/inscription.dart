@@ -24,33 +24,32 @@ extension Reading on Composition {
       if (!op.needsReach) {
         return reach == null && target == null ? Spell.empty : null;
       }
-      if (op == PhysicalAction.pickUp
-          ? target != null
-          : target != null &&
-                target != Property.heavy &&
-                target != Property.looseWet &&
-                target != Property.looseElectrical) {
-        return null;
-      }
-      return reach == Spell.empty ? null : reach;
+      final targets = op == PhysicalAction.pickUp
+          ? Property.scoops
+          : Property.impulses;
+      return targets.contains(target) && reach != Spell.empty ? reach : null;
     }
-    if (target != null &&
-        target == NibForm.gale.implicitTarget(action) &&
-        source ==
-            (action == HeatAction.transfer ? Property.pressurized : null)) {
-      return reach;
+    if (action == null || reach == Spell.empty) return null;
+    if (Property.stores.contains(target)) {
+      return NibForm.gale.targets(action).contains(target) &&
+              source ==
+                  (action == HeatAction.transfer ? Property.pressurized : null)
+          ? reach
+          : null;
     }
-    if (target != null &&
-        target == NibForm.spark.implicitTarget(action) &&
-        source == null) {
-      return reach;
+    if (Property.capacitors.contains(target)) {
+      return NibForm.spark.actions.contains(action) &&
+              NibForm.spark.targets(action).contains(target) &&
+              source == null
+          ? reach
+          : null;
     }
     if (target == Property.wetFlammable &&
         source == null &&
         (action == HeatAction.give || action == HeatAction.take)) {
       return reach;
     }
-    if (action == null || !Property.heatTargets.contains(target)) return null;
+    if (!Property.heatTargets.contains(target)) return null;
     if (action == HeatAction.transfer) {
       if (!Property.heatTargets.contains(source)) return null;
     } else if (source != null) {
@@ -92,8 +91,22 @@ extension ReachStroke on Spell {
 }
 
 extension GlyphProperty on Property {
+  List<GlyphStroke> get signs => switch (this) {
+    Property.looseOrHeavy ||
+    Property.looseWet ||
+    Property.looseElectrical => [GlyphStroke.loose, stroke],
+    Property.wetFlammable => [GlyphStroke.liquid, GlyphStroke.flammable],
+    _ => [stroke],
+  };
+
   GlyphStroke get stroke => switch (this) {
     Property.heavy => GlyphStroke.heavy,
+    Property.loose => GlyphStroke.loose,
+    Property.chargeable => GlyphStroke.chargeable,
+    Property.charged => GlyphStroke.charged,
+    Property.refillable => GlyphStroke.refillable,
+    Property.pressurized => GlyphStroke.pressurized,
+    Property.looseOrHeavy => GlyphStroke.heavy,
     Property.looseWet => GlyphStroke.liquid,
     Property.looseElectrical => GlyphStroke.bolt,
     Property.flammable => GlyphStroke.flammable,
@@ -118,12 +131,29 @@ Composition? parseGlyph(
     switch (symbol) {
       case null:
         return null;
-      case GlyphStroke.bolt:
-        if (form != NibForm.spark || target != null) return null;
-        target = Property.looseElectrical;
-      case GlyphStroke.heavy:
-        if (target != null) return null;
-        target = Property.heavy;
+      case GlyphStroke.bolt ||
+          GlyphStroke.heavy ||
+          GlyphStroke.loose ||
+          GlyphStroke.charged ||
+          GlyphStroke.chargeable ||
+          GlyphStroke.refillable ||
+          GlyphStroke.pressurized ||
+          GlyphStroke.flammable ||
+          GlyphStroke.liquid ||
+          GlyphStroke.meltable ||
+          GlyphStroke.hot:
+        if (source != null) return null;
+        source = target;
+        target = switch (symbol) {
+          GlyphStroke.bolt => Property.looseElectrical,
+          GlyphStroke.loose => Property.loose,
+          GlyphStroke.heavy => Property.heavy,
+          GlyphStroke.charged => Property.charged,
+          GlyphStroke.chargeable => Property.chargeable,
+          GlyphStroke.refillable => Property.refillable,
+          GlyphStroke.pressurized => Property.pressurized,
+          _ => Property.heatTargets.singleWhere((p) => p.stroke == symbol),
+        };
       case GlyphStroke.push ||
           GlyphStroke.pull ||
           GlyphStroke.pickUp ||
@@ -136,13 +166,6 @@ Composition? parseGlyph(
       case GlyphStroke.give || GlyphStroke.take || GlyphStroke.transfer:
         if (action != null) return null;
         action = HeatAction.values.singleWhere((a) => a.stroke == symbol);
-      case GlyphStroke.flammable ||
-          GlyphStroke.liquid ||
-          GlyphStroke.meltable ||
-          GlyphStroke.hot:
-        if (source != null) return null;
-        source = target;
-        target = Property.heatTargets.singleWhere((p) => p.stroke == symbol);
       case GlyphStroke.nearby:
         // Accept older drawings that traced the ring twice.
         if (rings == 0 && reach != null) return null;
@@ -166,15 +189,21 @@ Composition? parseGlyph(
   }
   if (action == null) return null;
   if (action is HeatAction && !form.actions.contains(action)) return null;
-  if (form.implicitTarget(action) case final property?) {
-    if (target != null) return null;
-    target = property;
-    if (action == HeatAction.transfer) source = Property.pressurized;
-  }
-  if (form != NibForm.spark &&
-      (action == PhysicalAction.push || action == PhysicalAction.pull) &&
-      target == Property.liquid) {
-    target = Property.looseWet;
+  if (action is PhysicalAction) {
+    if (source != null) {
+      if (source != Property.loose && target != Property.loose) return null;
+      final other = source == Property.loose ? target : source;
+      target = switch (other) {
+        Property.heavy => Property.looseOrHeavy,
+        Property.liquid => Property.looseWet,
+        Property.looseElectrical => Property.looseElectrical,
+        _ => null,
+      };
+      if (target == null) return null;
+      source = null;
+    } else if (target == Property.looseElectrical) {
+      return null;
+    }
   }
   // A drop qualifies the peaks only for a direct exchange. Transfer
   // always keeps its ordered pair of distinct endpoints.
@@ -183,6 +212,10 @@ Composition? parseGlyph(
           (source == Property.flammable && target == Property.liquid))) {
     source = null;
     target = Property.wetFlammable;
+  }
+  if (target != null && !form.targets(action).contains(target)) return null;
+  if (source != null && !form.targets(action, source: true).contains(source)) {
+    return null;
   }
   final Composition result = (
     action: action,
@@ -270,8 +303,12 @@ const _joinTolerance = 20.0;
 typedef InkLines = List<InkStroke>;
 
 extension TransferPlacement on InkLines {
-  Iterable<InkStroke> get materialSigns =>
-      where((line) => Property.heatTargets.any((p) => p.stroke == line.symbol));
+  Iterable<InkStroke> get materialSigns => where(
+    (line) => [
+      ...Property.heatTargets,
+      ...Property.stores,
+    ].any((p) => p.stroke == line.symbol),
+  );
 
   bool get wetFuelSigns {
     final signs = materialSigns.map((line) => line.symbol).toList();
@@ -323,8 +360,7 @@ class Inscription {
     final ink = InkLines.unmodifiable(lines);
     // Preserve original ink order for undo and rendering. Only Transfer
     // assigns roles by position, independent of which stroke came first.
-    if (form.usesStores ||
-        !ink.any((line) => line.symbol == GlyphStroke.transfer)) {
+    if (!ink.any((line) => line.symbol == GlyphStroke.transfer)) {
       final parts = parseGlyph(ink.map((line) => line.symbol), form: form);
       if (parts?.target == Property.wetFlammable && ink.joinSegment == null) {
         return Inscription._(null, ink);
@@ -349,10 +385,23 @@ class Inscription {
   bool get isEmpty => parts == emptySlot;
   Spell get reach => parts?.program ?? Spell.empty;
 
-  Rule? compile() {
+  Rule? compile({NibForm? form}) {
+    if (form != null && parts != null) {
+      final action = parts!.action;
+      if (action is HeatAction && !form.actions.contains(action)) return null;
+      if (parts!.target != null &&
+          !form.targets(action).contains(parts!.target)) {
+        return null;
+      }
+      if (parts!.source != null &&
+          !form.targets(action, source: true).contains(parts!.source)) {
+        return null;
+      }
+    }
     if (parts?.action case PhysicalAction op) {
       if (parts!.program == null) return null;
-      return Rule(parts!.target ?? Property.loose, reach, action: op);
+      if (!op.needsReach) return Rule.standalone(op);
+      return Rule(parts!.target!, reach, action: op);
     }
     final target = parts?.target;
     if (target == null || reach == Spell.empty) return null;

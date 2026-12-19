@@ -176,19 +176,19 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 **181–198 · The High Vents and The Storm Canopy.** Award one Escape star and track fewest glyphs. Either side counts in Forked Spire.
 
-**199–200 · Gale finale.** Both rooms have eight slots. Stars accumulate across escapes. In 200, seven glyphs on the left earn Ingenuity and Discovery together. See the [tested strips](04w-gale-finale.md#four-star-escapes).
+**199–200 · Gale finale.** Both rooms have eight slots. Stars accumulate across escapes. In 200, the compact route goes right. The left descent earns Discovery. See the [tested strips](04w-gale-finale.md#four-star-escapes).
 
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
-| 199 Storm Ladder | Use at most 7 glyphs | Escape empty-handed | Launch by Transfer and carry water out |
-| 200 The Last Gale | Use at most 7 glyphs | Take the left descent | Exit right with full air and empty hands |
+| 199 Storm Ladder | Use at most 6 glyphs | Launch by Transfer and leave empty-handed | Launch by Transfer and carry water out |
+| 200 The Last Gale | Use at most 6 glyphs | Take the left descent | Exit right with full air and empty hands |
 
 **[Lodestone](04x-lodestone.md) · 201–250 · 56 stars.** Escape and fewest glyphs in 201–248. Both finales have eight slots and independent goals.
 
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
-| 249 The Bell Rope | Use at most 7 glyphs | Escape empty-handed | Transfer, induce and leave with water |
-| 250 The Last Anchor | Use at most 7 glyphs | Take the left exit | Brake on the right and leave empty-handed |
+| 249 The Bell Rope | Use at most 6 glyphs | Full pulse and empty hands | Transfer, full pulse and water |
+| 250 The Last Anchor | Use at most 5 glyphs | Take the left exit | Brake on the right and leave empty-handed |
 
 ## How to judge a run
 
@@ -220,7 +220,8 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | `B`, `M`, `W` | Give to Flammable, Meltable, Liquid respectively |
 | `F`, `T`, `H` | Transfer from Hot to Flammable, Meltable, Liquid respectively |
 | `THM`, `THF`, `TFF` | Transfer from Hot to Meltable, Hot to Flammable, Flammable to Flammable respectively |
-| `P`, `L`, `C`, `D` | Push, Pull, Pick up, Drop |
+| `P`, `L`, `C`, `D` | Push Loose, Pull Loose, Pick up Loose, Drop |
+| `PA`, `LA` | Push or Pull with Loose or Heavy |
 | `1`, `2`, `3` | Wait 1, Wait 2, Wait 3 |
 | `THL`, `TWM` | Transfer from Hot to Liquid, Liquid to Meltable respectively |
 | `AH`, `AF` | Take from Hot, Flammable respectively |
@@ -248,52 +249,52 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 12 | `Tx B` leaves the moss wet | `Fx B` bypasses the glass |
 | 13 | `M AHd` keeps the ice solid | `M W` crosses the flood with 21 heat |
 | 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHl B` for right |
-| 15 | `P` pushes the cork without hitting a wall | `Pl Pr` uses wall recoil to reach the cork again. At 1.4 and 1.6 s, Nib is above its centre and pushes it down. It dips 0.57 cells before returning to 0.38, the same final depth as `P`. |
-| 16 | `P` leaves the cork on the left | `Pl 2` spaces pushes two beats apart |
-| 17 | `B Cr` burns the timber | `Br Br Cr` burns the cork instead. `Pr 3 Cr` moves it |
-| 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
+| 15 | `PA` pushes the cork without hitting a wall | `PAl PAr` uses wall recoil to reach the cork again. At 1.4 and 1.6 s, Nib is above its centre and pushes it down. It dips 0.57 cells before returning to 0.38, the same final depth as `PA`. |
+| 16 | `PA` leaves the cork on the left | `PAl 2` spaces pushes two beats apart |
+| 17 | `B Cr` burns the timber | `Br Br Cr` burns the cork instead. `PAr 3 Cr` moves it |
+| 18 | `LA 3` pulls only the cork | `PAe LAc` lifts it a cell before it falls back |
 | 19 | `Bx` heats the timber | `3 M` heats the adjoining glass and the timber catches |
 | 20 | `Cl` takes two scoops | `Bq` opens the higher path |
-| 21 | `Br Cd` burns timber | `Lr Mx 3 Cd` spares both timbers |
+| 21 | `Br Cd` burns timber | `LAr Mx 3 Cd` spares both timbers |
 | 22 | `D Cz` empties the pool | `Cz 3 D` wets the rush and leaves water in the pool |
-| 23 | `Cr Be` climbs with sand | `Cr Pl 2 Ll D Bc` brakes, drops sand in the pit and opens the right exit |
-| 24 | `Mx Px` circles four squares | `Pl 3 Mx` exits below with the timber intact |
+| 23 | `Cr Be` climbs with sand | `Cr PAl 2 LAl D Bc` brakes, drops sand in the pit and opens the right exit |
+| 24 | `Mx PAx` circles four squares | `PAl 3 Mx` exits below with the timber intact |
 | 25 | `Cd Bd` exits below | `Br Cr` reaches the right exit with the rush dry |
-| 26 | `Cz D` uses two slots | `Cd 1 Pl B` and `Cd Bu M` carry sand out through both exits |
+| 26 | `Cz D` uses two slots | `Cd 1 PAl B` and `Cd Bu M` carry sand out through both exits |
 | 27 | `Mc Cr` exits right with solid ice | `Ml Cd` melts the ice before exiting below |
-| 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 Lu` for right and `Cz 2 D` for the bottom |
+| 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 LAu` for right and `Cz 2 D` for the bottom |
 | 29 | `Cu D` opens the top | `Cq D Cr` wets the rush and exits below |
 | 30 | `GWx Cd` heats the wet braid | `Bu 1 Cr` opens the right path |
 | 31 | `Cu D` keeps the ice solid | `Mz Cr` spares the timber |
-| 32 | `D Cd` uses two slots | `Cd Pr 1 D Cl` leaves the pumice dry and exits left |
-| 33 | `Bq Cl` opens the left path | `Cz Pl 3 D Pr 3` waters both rushes on different passes |
+| 32 | `D Cd` uses two slots | `Cd PAr 1 D Cl` leaves the pumice dry and exits left |
+| 33 | `Bq Cl` opens the left path | `Cz PAl 3 D PAr 3` waters both rushes on different passes |
 | 34 | `Md 2 3 2 Cl` spares the timber | `Br Cr` keeps the ice solid |
 | 35 | `Cu D` spares the timber | `Bl Cl` exits left |
 | 36 | `Mc 2 D Cd` spares the timber | `Br Cr` keeps both ice cells solid |
-| 37 | `GWx Mu` melts the upper pane | `Cd Pl 1 D Cd` leaves the pane standing and exits below |
-| 38 | `Cu Mu` exits at the top | Add `Bl Ll Cl` for the left and `Cu Pl 2 D` for the bottom |
+| 37 | `GWx Mu` melts the upper pane | `Cd PAl 1 D Cd` leaves the pane standing and exits below |
+| 38 | `Cu Mu` exits at the top | Add `Bl LAl Cl` for the left and `Cu PAl 2 D` for the bottom |
 | 39 | `Cl D` drops immediately | `Cl 2 D` waits with water aboard |
 | 40 | `THM THM THF` transfers heat 16 times | `THM THM THF 2` transfers heat 13 times |
 | 41 | `Cl Cz D` clears the sand | `Cl Cz 2 D` leaves sand above the granite |
-| 42 | `Cc D` drops the last load | `Cd Pr 2 D` leaves with water |
-| 43 | `Cz Pr Pr 3 3 D` separates pushes from drops | `Cz 3 3 D Pr Pr` drops and pushes together |
+| 42 | `Cc D` drops the last load | `Cd PAr 2 D` leaves with water |
+| 43 | `Cz PAr PAr 3 3 D` separates pushes from drops | `Cz 3 3 D PAr PAr` drops and pushes together |
 | 44 | `Be Be TFFr` uses three slots | `Be Be TFFr 2` waits after a transfer |
 | 45 | `Bd Bd THMx` leaves 11 heat in the iron | `Bd Bd THMx THMx Bl` empties the iron and lights the timber |
 | 46 | `THM THM Cr D 1 THFr` keeps heat by drawing water | `THM THM Bd` leaves without scooping |
 | 47 | `Br Br AFx THF` takes the upper exit | `Br Br TFFc TFFx` spares the upper beam and exits below |
 | 48 | `THM Cl D` uses three slots | `THMx THMx Cl D` leaves water in the moss |
-| 49 | `Mx Cz 1 D Pr THMx` uses six slots and takes 17 scoops | `Cz Mx Pr Pr 3 3 D THMx` leaves the iron hot after nine scoops |
+| 49 | `Mx Cz 1 D PAr THMx` uses six slots and takes 17 scoops | `Cz Mx PAr PAr 3 3 D THMx` leaves the iron hot after nine scoops |
 | 50 | `Bd Bd THMx Cr Cc D AHe B` spares the upper knot | `Bd Bd THMx Cr Cc D Be` burns both knots |
 
 **Additional variation routes**
 
-- **33** · `Cz Pl D Pr` circles the braid.
+- **33** · `Cz PAl D PAr` circles the braid.
 - **46** · `THM THM THM GWx B` heats the wet flax before it falls.
-- **60** · `Pr GLl AM PHd` completes the circuit.
+- **60** · `PAr GLl AM PHd` completes the circuit.
 
 **Mastery routes**
 
-- **49** · `Cz Mx Pr D Pl THMx` uses opposing pushes and takes 11 scoops without a Wait.
+- **49** · `Cz Mx PAr D PAl THMx` uses opposing pushes and takes 11 scoops without a Wait.
 - **50** · `Bd Bd THMx Cr Cc D KHc Be` takes heat from the upper iron.
 
 </details>

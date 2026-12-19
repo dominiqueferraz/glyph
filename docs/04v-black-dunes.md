@@ -14,6 +14,8 @@ See the [tested alternatives](solutions.md#171180) for the same rooms in play or
 
 Every room awards one Escape star and records fewest glyphs. In Dune Divide either lower exit counts.
 
+**Route shorthand.** Give uses Refillable, Take uses Pressurized and Transfer uses Pressurized to Refillable. Push and Pull use Loose or Heavy unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
+
 | Room | Slots | Repeating strip | What to watch |
 |---|---:|---|---|
 | 171 Sand Lift | 3 | Pick up →, Give ↘, Take ↓ | Lighten the dune. Recover air underfoot or use the capped tank with Pick up →, Give ↘, Take ↑. |

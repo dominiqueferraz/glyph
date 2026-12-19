@@ -106,6 +106,11 @@ void main() {
       );
       for (final tip in level.tips) {
         expect(tip.trim(), isNotEmpty);
+        expect(
+          tip,
+          isNot(matches(r'[0-9¼½%↑↗→↘↓↙←↖]|\b(?:two|three|four|twice)\b')),
+          reason: level.name,
+        );
       }
     }
   });
@@ -155,7 +160,7 @@ void main() {
 
   test('finale stars survive reload and a different escape', () {
     for (final (level, first, other) in [
-      (Level.pendulum, 'Cz Mx Pr D Pl THMx', 'Cz Mx Pr Pr 3 3 D THMx'),
+      (Level.pendulum, 'Cz Mx PAr D PAl THMx', 'Cz Mx PAr PAr 3 3 D THMx'),
       (
         Level.rekindling,
         'Bd Bd THMx Cr Cc D KHc Be',
@@ -402,9 +407,9 @@ void main() {
   test('Cork Lift bonuses accumulate across runs and survive a later miss', () {
     final settings = GameSettings();
     expect(settings.finish(run(Level.corkLift, 'P'))!.record.count, 2);
-    final first = settings.finish(run(Level.corkLift, 'Pl Pr'))!;
+    final first = settings.finish(run(Level.corkLift, 'PAl PAr'))!;
     expect(first.record.count, 3);
-    final next = settings.finish(run(Level.corkLift, 'Pr'))!;
+    final next = settings.finish(run(Level.corkLift, 'PAr'))!;
     expect(next.goals.map((goal) => goal.met), [true, false, false]);
     expect(next.record.count, 3);
     expect(next.record.fewest, 1);
@@ -637,7 +642,7 @@ void main() {
     expect(settings.record(Level.skatingHall)!.exits, {Mouth.top});
     expect(settings.record(Level.skatingHall)!.count, 2);
     expect(
-      settings.finish(run(Level.skatingHall, 'Cd 1 Pl B'))!.record.count,
+      settings.finish(run(Level.skatingHall, 'Cd 1 PAl B'))!.record.count,
       3,
     );
   });

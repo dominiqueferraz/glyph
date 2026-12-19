@@ -549,16 +549,19 @@ extension StarScoring on Attempt {
           Level.quietBeat:
         break;
       case Level.bellRope:
-        compact(7);
-        bonus('Escape empty-handed', cargo == null);
+        compact(6);
         bonus(
-          'Transfer, induce and leave with water',
+          'Full pulse and empty hands',
+          remaining == quanta && cargo == null,
+        );
+        bonus(
+          'Transfer, full pulse and water',
           magnet!.launched &&
-              magnet!.induced &&
+              remaining == quanta &&
               cargo?.loads.singleOrNull?.property == Property.liquid,
         );
       case Level.lastAnchor:
-        compact(7);
+        compact(5);
         bonus(
           'Take the left exit',
           (escapedThrough?.x ?? double.infinity) < level.grid.first.length / 2,
@@ -619,15 +622,18 @@ extension StarScoring on Attempt {
           Level.underpass:
         break;
       case Level.stormLadder:
-        compact(7);
-        bonus('Escape empty-handed', cargo == null);
+        compact(6);
+        bonus(
+          'Launch by Transfer and leave empty-handed',
+          _events.transferredLaunch == true && cargo == null,
+        );
         bonus(
           'Launch by Transfer and carry water out',
           _events.transferredLaunch == true &&
               cargo?.loads.singleOrNull?.property == Property.liquid,
         );
       case Level.theLastGale:
-        compact(7);
+        compact(6);
         bonus('Take the left descent', escapedThrough?.x == 9);
         bonus(
           'Exit right with full air and empty hands',

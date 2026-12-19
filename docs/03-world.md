@@ -50,7 +50,7 @@ Record passive recovery separately from glyphs and environmental transfers. Paus
 
 ## Motion and cargo
 
-The [mechanics solver](../lib/mechanics.dart) accepts physical properties and geometry. Push and Pull change momentum by 1 along the line of action. Divide the impulse by each moving mass. Heavy is a filter. A fixed wall transfers its share to the terrain. A loose block can be Heavy. A light slab can be too bulky to carry. Picking up matter mixes velocities by mass. Drop releases the load at the current velocity. See the [material key and delivery replay](04b-deepworks.md#material-key).
+The [mechanics solver](../lib/mechanics.dart) accepts physical properties and geometry. Push and Pull change momentum by 1 along the line of action. Divide the impulse by each moving mass. Choose Loose for free objects, Heavy for heavy objects and fixed faces, or Loose or Heavy for either. A force acts on the whole object and its contents. A fixed wall transfers its share to the terrain. A loose block can be Heavy. A light slab can be too bulky to carry. Picking up matter mixes velocities by mass. Drop releases the load at the current velocity. See the [material key and delivery replay](04b-deepworks.md#material-key).
 
 ## The Thaw
 
@@ -74,14 +74,14 @@ Nib’s flame supports its own mass. Carried weight uses some of the available t
 
 ### Physical properties
 
-The engine [queries physical properties](../lib/properties.dart) from the current state. Heat glyphs match Flammable, Liquid, Meltable and Hot. Push and Pull can filter by Heavy. Wet and the physical properties below can coexist with them. A cell can lose one property and gain another during the same beat.
+The engine [queries physical properties](../lib/properties.dart) from the current state. Heat glyphs match Flammable, Liquid, Meltable and Hot. Push, Pull and Pick up require an explicit target. Pick up always targets Loose. Wet and the physical properties below can coexist with them. A cell can lose one property and gain another during the same beat.
 
 | Property | Where it applies | What the engine checks |
 |---|---|---|
 | Liquid | Water, brine, molten lava and mobile liquid drops | A glyph needs a cell to act on. Free drops and runoff can spill and exchange heat by contact. |
 | Flammable | Timber, rope, moss, cork, braid, rush, wick, natural sponge, flax, resin, pitch and charcoal | A fully folded rush has no exposed fibre face. Bound water takes heat to dry. Pitch melts first. |
 | Electrically conductive | Iron, copper, charcoal, brine, brine in pores and conducting circuit parts | Dissolved salt needs liquid water. Conducting charge through a circuit still needs Spark and a connected path. |
-| Loose | Unattached solids | A joint no longer holds the solid. It can still be Heavy if it exceeds Nib’s carrying limit. |
+| Loose | Unattached solids, released loads and liquids | A free solid can also be Heavy. Stored liquid is a [separate part](03c-library.md#a-wet-object-and-its-contents) of its host. |
 | Porous | Any solid with pore space, including flammable moss | Capacity is positive. A wet film alone adds no pores. |
 | Wet | Moist air, surface films, free and retained water | The current moisture is positive. |
 | Saturated | Porous solids | Retained water fills the pores. Removing water clears this state immediately. |
@@ -108,7 +108,7 @@ Water from a pool or a dropped scoop warms the host up to its dry heat limit. He
 
 **Between solids.** Before the pool draw, a capillary solid passes stored water across each shared edge up to its own rate. Two capillary neighbours exchange up to half the difference in their stored water. Each donor spends only water present at the start of this step. A lamp wick passes up to 1/32 measure per edge. Moss stores water and draws from pools without passing it along.
 
-When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. It acquires Spillable and Liquid while water remains. The old support releases its ash on that step. A dry bed retains no free water. A film can still make a rigid surface Wet.
+When ice thaws it loses Needs attachment, Retains liquid and Supports deposits. The water becomes Spillable, Loose and Liquid while it remains. The old support releases its ash on that step. A dry bed retains no free water. A film can still make a rigid surface Wet.
 
 **Spillable** describes molten lava, free water including thawed ice, liquid condensate and mobile molten glass. It is a physical property in the inspector. It adds no heat target. Dry beds, frozen ice, water held inside fibres and vapour have no free liquid to spill.
 
@@ -179,7 +179,7 @@ Store quantities on each instance. A material definition supplies the initial co
 | Air and vapour | Mass, temperature, velocity, available space | A rising plume can carry energy and momentum out of a passage. |
 | Nib and cargo | Core energy, payload mass, payload energy, velocity | A chilled Nib can still carry a warm drop. Those are separate stores. |
 
-Free water is wet and liquid. Bound moisture makes its host wet without turning it into a liquid target. A hot liquid might be molten glass. A transparent pane blocks movement and radiant warmth. Glyphs can sense through it. A warmed pane can be Hot, Wet and Meltable together. Released slag remains Hot while it carries heat. Only material cells still in place can supply a glyph.
+Free water is Wet, Loose and Liquid. A wet host and its liquid have separate properties. A fixed host stays fixed when Pick up draws the loose portion from it. A hot liquid might be molten glass. A transparent pane blocks movement and radiant warmth. Glyphs can sense through it. A warmed pane can be Hot, Wet and Meltable together. Released slag remains Hot while it carries heat. Only material cells still in place can supply a glyph.
 
 Use the [existing state artwork](../concepts/sprites/states.json) as a visual vocabulary. The presence of a rusted iron sprite, for example, does not introduce corrosion into the planned rooms.
 

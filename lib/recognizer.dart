@@ -32,6 +32,11 @@ enum GlyphStroke {
   wait2,
   wait3,
   bolt,
+  loose,
+  charged,
+  chargeable,
+  pressurized,
+  refillable,
 }
 
 // Use the same paths for the assembly palette and the templates.
@@ -64,6 +69,37 @@ Path strokePath(GlyphStroke stroke) => switch (stroke) {
       ..lineTo(14, 35)
       ..lineTo(50, 29)
       ..lineTo(18, 61),
+  GlyphStroke.loose =>
+    Path()
+      ..moveTo(55, 12)
+      ..quadraticBezierTo(47, 5, 32, 5)
+      ..cubicTo(16, 5, 5, 16, 5, 32)
+      ..cubicTo(5, 48, 16, 59, 32, 59)
+      ..quadraticBezierTo(47, 59, 55, 52),
+  GlyphStroke.charged =>
+    Path()
+      ..moveTo(5, 56)
+      ..lineTo(5, 8)
+      ..lineTo(59, 56)
+      ..lineTo(59, 8),
+  GlyphStroke.chargeable =>
+    Path()
+      ..moveTo(5, 8)
+      ..lineTo(5, 56)
+      ..lineTo(59, 8)
+      ..lineTo(59, 56),
+  GlyphStroke.pressurized =>
+    Path()
+      ..moveTo(6, 58)
+      ..lineTo(6, 32)
+      ..lineTo(58, 32)
+      ..lineTo(58, 6),
+  GlyphStroke.refillable =>
+    Path()
+      ..moveTo(6, 6)
+      ..lineTo(6, 32)
+      ..lineTo(58, 32)
+      ..lineTo(58, 58),
   GlyphStroke.heavy => Path()..addRect(const Rect.fromLTWH(6, 6, 52, 52)),
   GlyphStroke.wait1 =>
     Path()

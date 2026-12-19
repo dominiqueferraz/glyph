@@ -35,7 +35,10 @@ void main() {
           await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
           await tap(find.text('Assemble'));
           await tap(find.text(reach.isEmpty ? 'Drop' : 'Pick up'));
-          if (reach.isNotEmpty) await tap(find.bySemanticsLabel(reach));
+          if (reach.isNotEmpty) {
+            await tap(find.text('Loose'));
+            await tap(find.bySemanticsLabel(reach));
+          }
           await tap(find.byTooltip('Confirm spell'));
         }
         for (final (slot, action, property) in [

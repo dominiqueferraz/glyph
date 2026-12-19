@@ -91,9 +91,11 @@ void main() {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
         await tap(find.text('Assemble'));
         await tap(find.text(mark.parts!.action!.label));
-        if (mark.parts!.target == Property.looseElectrical) {
-          await tap(find.text('Optional'));
-          await tap(find.text(Property.looseElectrical.label));
+        for (final property in [
+          mark.parts!.source,
+          mark.parts!.target,
+        ].whereType<Property>()) {
+          await tap(find.text(property.label));
         }
         if (mark.reach != Spell.empty) {
           await tap(

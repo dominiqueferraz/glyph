@@ -105,6 +105,11 @@ abstract class PulseStores<T extends PulseStore> {
 
   void cast(Rule rule) {
     final x = run.x.floor(), y = run.y.floor();
+    if (!run.form.targets(rule.action).contains(rule.target) ||
+        rule.action == HeatAction.transfer &&
+            rule.source != Property.pressurized) {
+      return;
+    }
     final direction = run._direction(rule);
     final cells = rule.aimedTransfer
         ? [

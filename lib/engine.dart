@@ -49,7 +49,19 @@ enum Property {
   electrical,
   wetFlammable,
   looseWet,
-  looseElectrical;
+  looseElectrical,
+  looseOrHeavy;
+
+  static const impulses = [
+    loose,
+    heavy,
+    looseOrHeavy,
+    looseWet,
+    looseElectrical,
+  ];
+  static const scoops = [loose];
+  static const stores = [refillable, pressurized];
+  static const capacitors = [chargeable, charged];
 
   static const heatTargets = [flammable, liquid, meltable, hot];
 }
@@ -511,14 +523,32 @@ enum NibForm {
     spark => const [HeatAction.give, HeatAction.take],
   };
 
-  Property? implicitTarget(GlyphAction? action) => switch ((this, action)) {
-    (gale || lodestone, HeatAction.give || HeatAction.transfer) =>
-      Property.refillable,
-    (gale || lodestone, HeatAction.take) => Property.pressurized,
-    (spark, HeatAction.give) => Property.chargeable,
-    (spark, HeatAction.take) => Property.charged,
-    _ => null,
-  };
+  // Choices are offered explicitly. A single legal choice still needs a sign.
+  List<Property> targets(GlyphAction? action, {bool source = false}) {
+    if (action is PhysicalAction) {
+      if (!action.needsReach) return const [];
+      if (action == PhysicalAction.pickUp) return Property.scoops;
+      return [
+        Property.loose,
+        Property.heavy,
+        Property.looseOrHeavy,
+        if (this == spark) Property.looseElectrical else Property.looseWet,
+      ];
+    }
+    if (usesStores) {
+      return source || action == HeatAction.take
+          ? const [Property.pressurized]
+          : const [Property.refillable];
+    }
+    if (this == spark) {
+      return action == HeatAction.take
+          ? const [Property.charged]
+          : const [Property.chargeable];
+    }
+    return action == HeatAction.transfer
+        ? Property.heatTargets
+        : const [...Property.heatTargets, Property.wetFlammable];
+  }
 }
 
 enum PhysicalAction implements GlyphAction {
@@ -543,11 +573,12 @@ typedef Outlet = ({int x, int y, int dx, int dy});
 
 class Rule {
   const Rule(
-    this.target,
+    Property target,
     this.reach, {
     this.action = HeatAction.give,
     this.source,
-  }) : assert((action == HeatAction.transfer) == (source != null)),
+  }) : target = target,
+       assert((action == HeatAction.transfer) == (source != null)),
        assert(
          source == null ||
              source == Property.pressurized && target == Property.refillable ||
@@ -573,7 +604,17 @@ class Rule {
              action is PhysicalAction,
        );
   final Property? source;
-  final Property target;
+  const Rule.standalone(PhysicalAction op)
+    : assert(
+        op != PhysicalAction.push &&
+            op != PhysicalAction.pull &&
+            op != PhysicalAction.pickUp,
+      ),
+      target = null,
+      source = null,
+      reach = Spell.empty,
+      action = op;
+  final Property? target;
   final Spell reach;
   final GlyphAction action;
 
@@ -1053,7 +1094,7 @@ class HeatEngine {
       }
       // Prefer a separate supply so a warming pool doesn't immediately
       // displace its own donor. Matching both roles is still legal.
-      final alsoTarget = hasProperty(cell, rule.target);
+      final alsoTarget = hasProperty(cell, rule.target!);
       if (!overlap && alsoTarget) continue;
       final (tx, ty) = _face(cell);
       final d = _distanceSquared(tx, ty);
@@ -1097,7 +1138,7 @@ class HeatEngine {
   List<ThermalCell> _matches(Rule rule) {
     final matches = <ThermalCell>[];
     for (final cell in _within(rule)) {
-      if (!cell.inPlace || !hasProperty(cell, rule.target)) continue;
+      if (!cell.inPlace || !hasProperty(cell, rule.target!)) continue;
       if (_cools(rule)
           ? _availableHeat(rule, cell) <= 0
           : cell.headroom <= 0 || cell is Body && cell.boiled) {

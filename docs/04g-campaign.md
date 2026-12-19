@@ -76,7 +76,7 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 
 ### The Copper Orchard trial
 
-**Designs 101–110 are playable in the level book.** They use the regular Draw and Assemble editor, physics, repeating strip, playback, inspector and completion screen. Each has an Escape star and a fewest-glyphs record. Each two-shutter room gives Nib one spare charge. Rooms 101, 104 and 107 have one shutter and rely on the capacitor alone. Unmarked Push and Pull in Spark target Loose. Add the existing Heavy sign to include walls. The jumper occupies one square and is too heavy to carry.
+**Designs 101–110 are playable in the level book.** They use the regular Draw and Assemble editor, physics, repeating strip, playback, inspector and completion screen. Each has an Escape star and a fewest-glyphs record. Each two-shutter room gives Nib one spare charge. Rooms 101, 104 and 107 have one shutter and rely on the capacitor alone. Push and Pull require a target in every form. The open curve selects Loose, including free heavy blocks. The square selects Heavy, including fixed walls. Draw both signs for Loose or Heavy to act on the first match in reach. The jumper occupies one square and is too heavy to carry.
 
 - **Spark Nib.** A gold lightning crest distinguishes Spark in the chamber and on the result screen. A gold bolt marks the charge count. Two small sparks disappear when Nib gives away the spare charge.
 - **Walls.** One weathered steel sheet surrounds the passages. Steel is Heavy and conducts on all four edges. Striped mica is Heavy and insulates. Hold a steel cell for its properties and connected cell count. With the inspector enabled, select it to highlight the whole connected group. See the [wall experiments](04j-spark-trials.md).

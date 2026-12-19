@@ -7,26 +7,10 @@ Iterable<Inscription> choices(Level level) sync* {
     if (level.hasPhysicalGlyphs) ...PhysicalAction.values,
   ]) {
     final transfer = action == HeatAction.transfer;
-    final impulse =
-        action == PhysicalAction.push || action == PhysicalAction.pull;
     final needsReach = action is! PhysicalAction || action.needsReach;
-    final targets = action is PhysicalAction
-        ? [
-            null,
-            if (impulse) ...[
-              Property.heavy,
-              level.spark ? Property.looseElectrical : Property.looseWet,
-            ],
-          ]
-        : level.spark || level.form.usesStores
-        ? [level.form.implicitTarget(action)]
-        : [...Property.heatTargets, if (!transfer) Property.wetFlammable];
+    final targets = needsReach ? level.form.targets(action) : [null];
     for (final source
-        in transfer
-            ? (level.form.usesStores
-                  ? [Property.pressurized]
-                  : Property.heatTargets)
-            : [null]) {
+        in transfer ? level.form.targets(action, source: true) : [null]) {
       for (final target in targets) {
         for (final reach in needsReach ? Spell.reaches : [null]) {
           final mark = Inscription.assembled((
@@ -35,7 +19,9 @@ Iterable<Inscription> choices(Level level) sync* {
             target: target,
             reach: reach,
           ));
-          if (mark.compile() == null) throw StateError(mark.label);
+          if (mark.compile(form: level.form) == null) {
+            throw StateError(mark.label);
+          }
           yield mark;
         }
       }

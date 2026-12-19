@@ -98,7 +98,7 @@ const sparkAlternatives = {
 
 const variations = {
   Level.wetFuse: 'THM THM THM GWx B',
-  Level.shuttle: 'Cz Pl D Pr',
+  Level.shuttle: 'Cz PAl D PAr',
   Level.breakwater: 'PHd GLz AMd',
   Level.icefall: glacier.lower,
   Level.afterglow: glacier.circuit,
@@ -109,7 +109,7 @@ const variations = {
   Level.threeChimneys: 'Tx TWM M B',
   Level.elbow: 'Md TFMx',
   Level.cathedral: 'Bl Cl 2 D',
-  Level.conservatory: 'Bl Ll Cl D',
+  Level.conservatory: 'Bl LAl Cl D',
   Level.fork: 'Br Br TFFe TFFc Bu THF',
 };
 

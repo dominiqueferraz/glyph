@@ -38,7 +38,7 @@ void main() {
     expect(moved, isTrue);
     expect(a.outcome, Outcome.escaped);
     expect(
-      run(Level.crossCurrent, 'GLu AM Px').outcome,
+      run(Level.crossCurrent, 'GLu AM PAx').outcome,
       isNot(Outcome.escaped),
     );
   });

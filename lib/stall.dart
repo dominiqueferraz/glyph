@@ -141,7 +141,7 @@ extension _Stalls on HeatEngine {
           continue;
         }
         for (final cell in options) {
-          if (!_canMatch(cell, rule.target, warm)) continue;
+          if (!_canMatch(cell, rule.target!, warm)) continue;
           if (rule.source == null ||
               (rule.source == Property.liquid ? warm.followedBy(donors) : warm)
                   .any(
@@ -268,7 +268,7 @@ extension _Stalls on HeatEngine {
             (r) =>
                 r.action == HeatAction.transfer &&
                 available(r.source) &&
-                available(r.target),
+                available(r.target!),
           ) &&
           bodies
               .where((b) => b.property == Property.liquid)
@@ -346,7 +346,7 @@ extension _Stalls on HeatEngine {
         if (rule.action == HeatAction.take) continue;
         if (!_within(rule).any(
           (cell) =>
-              suppliers.contains(cell) && _canMatch(cell, rule.target, warm),
+              suppliers.contains(cell) && _canMatch(cell, rule.target!, warm),
         )) {
           continue;
         }
@@ -379,7 +379,7 @@ extension _Stalls on HeatEngine {
     if (_dynamic) return StallReason.noProgress;
     if (barrier == null) return StallReason.noProgress;
     final matching = program.where(
-      (r) => r.action != HeatAction.take && hasProperty(barrier, r.target),
+      (r) => r.action != HeatAction.take && hasProperty(barrier, r.target!),
     );
     if (matching.isEmpty) return StallReason.noMatch;
     if (matching.any((r) => r.action == HeatAction.give)) {

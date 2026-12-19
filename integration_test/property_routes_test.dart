@@ -61,10 +61,7 @@ void main() {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${index + 1}')));
         await tap(find.text('Assemble'));
         await tap(find.text(part.action!.label));
-        if (part.action is PhysicalAction) {
-          await tap(find.text('Optional'));
-        }
-        if (level != Level.drawIn) await tap(find.text(part.target!.label));
+        await tap(find.text(part.target!.label));
         await tap(
           part.reach == Spell.nearby
               ? find.text('Nearby')

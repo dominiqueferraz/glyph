@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
+import 'package:glyph/tutorial.dart';
 
 import '../tool/construct_rooms.dart' hide main;
 import '../tool/glyph_choices.dart';
@@ -16,6 +17,105 @@ void main() {
       expect(Attempt(level).grid, same(level.grid));
     }
   });
+
+  test('constructor menus and drawn signs agree for every profile', () {
+    for (final level in Level.campaign) {
+      final menu = choices(level).toList();
+      final byTag = {for (final mark in menu) tag(mark): mark};
+      expect(byTag, hasLength(menu.length), reason: level.name);
+      for (final mark in menu) {
+        final parts = mark.parts!;
+        final read = parseGlyph([
+          parts.action!.stroke,
+          if (parts.source case final p?) ...p.signs,
+          if (parts.target case final p?) ...p.signs,
+          if (parts.reach case final r?) r.stroke,
+        ], form: level.form);
+        if (read != parts) fail('${level.name}: ${tag(mark)} reads as $read');
+      }
+      if (level.hasPhysicalGlyphs) {
+        for (final verb in ['push', 'pull', 'pickUp']) {
+          expect(byTag, contains('$verb.loose.ahead'), reason: level.name);
+          expect(byTag, isNot(contains('$verb.ahead')), reason: level.name);
+        }
+      }
+      final plan = RoomPlan(level, level.grid);
+      for (final strip in programs[level]!) {
+        final marks = [
+          for (final mark in strip)
+            if (mark.isEmpty)
+              mark
+            else
+              byTag[tag(mark)] ??
+                  (throw StateError('${level.name}: ${mark.label}')),
+        ];
+        final proposal = Attempt(plan, marks);
+        while (proposal.outcome == null && proposal.step < forecastSteps) {
+          proposal.advance();
+        }
+        expect(
+          proposal.outcome,
+          Outcome.escaped,
+          reason:
+              '${level.name} ${key(marks.where((m) => !m.isEmpty).toList())}',
+        );
+        expect(
+          proposal.program,
+          hasLength(strip.where((m) => !m.isEmpty).length),
+          reason: level.name,
+        );
+        expect(
+          marks.map((m) => m.parts),
+          strip.map((m) => m.parts),
+          reason: level.name,
+        );
+      }
+    }
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  test(
+    'search rejects missing properties and mismatched forms before simulation',
+    () {
+      for (final level in Level.campaign) {
+        for (final action in <GlyphAction>[
+          ...level.form.actions,
+          PhysicalAction.push,
+          PhysicalAction.pull,
+          PhysicalAction.pickUp,
+        ]) {
+          final bare = Inscription.assembled((
+            action: action,
+            source: null,
+            target: null,
+            reach: Spell.right,
+          ));
+          expect(
+            () => Search(level, [bare], 1, 1, 1),
+            throwsArgumentError,
+            reason: '${level.name} $action',
+          );
+        }
+      }
+      final push = choices(Level.corkLift)
+          .firstWhere((m) => tag(m) == 'push.loose.right');
+      expect(
+        () => Search(Level.kindling, [push], 1, 1, 1),
+        throwsArgumentError,
+      );
+      final give = choices(Level.openCircuit)
+          .firstWhere((m) => tag(m) == 'give.chargeable.nearby');
+      expect(
+        () => Search(Level.firstBreath, [give], 1, 1, 1),
+        throwsArgumentError,
+      );
+      expect(
+        Attempt(RoomPlan(Level.firstBreath, Level.firstBreath.grid), [
+          give,
+        ]).program,
+        isEmpty,
+      );
+    },
+  );
 
   test('candidate layouts are isolated and reject ambiguous starts', () {
     final grid = ['#####', 'P.B.>', '#####'];

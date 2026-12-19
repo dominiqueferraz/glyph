@@ -22,7 +22,13 @@ String code(Rule r, {bool direction = true}) {
           _ => '${(act as PhysicalAction).beats}',
         };
   return tag +
-      (r.target == Property.heavy ? 'H' : '') +
+      switch (r.target) {
+        Property.heavy => 'H',
+        Property.looseOrHeavy => 'A',
+        Property.looseWet => 'W',
+        Property.looseElectrical => 'E',
+        _ => '',
+      } +
       (!direction
           ? ''
           : switch (r.reach) {

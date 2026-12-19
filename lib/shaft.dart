@@ -638,13 +638,13 @@ enum Level implements RoomPlan {
     longFuse ||
     narrowLanding ||
     skatingHall ||
-    otherDiamond ||
     cistern ||
     heatThief ||
     afterthought ||
     thirstyBanks ||
     tap => 3,
     shelter => 2,
+    otherDiamond ||
     competingSupply ||
     theLoom ||
     brineLock ||
@@ -810,8 +810,8 @@ enum Level implements RoomPlan {
     rainshadow => 10,
     threeBends => 14,
     theLastLedge => 13,
-    stormLadder => 13,
-    theLastGale => 12,
+    stormLadder => 11,
+    theLastGale => 10,
     throughStone => 2,
     twoTeeth => 2,
     featherweight => 2,
@@ -860,8 +860,8 @@ enum Level implements RoomPlan {
     lastPin => 9,
     iceSeat => 9,
     underpass => 12,
-    bellRope => 13,
-    lastAnchor => 11,
+    bellRope => 11,
+    lastAnchor => 9,
   };
 
   // Flame alternates short lessons with applications. Sorting only by the
@@ -1069,6 +1069,7 @@ extension PropertyLabel on Property {
     Property.hot => 'Hot',
     Property.heavy => 'Heavy',
     Property.loose => 'Loose',
+    Property.looseOrHeavy => 'Loose or Heavy',
     Property.porous => 'Porous',
     Property.wet => 'Wet',
     Property.wetFlammable => 'Wet + Flammable',
@@ -1107,26 +1108,24 @@ extension ActionLabel on GlyphAction {
 }
 
 extension PhysicalHint on PhysicalAction {
-  String explanationFor(NibForm form) =>
-      form == NibForm.spark &&
-          (this == PhysicalAction.push || this == PhysicalAction.pull)
-      ? 'Loose by default. Bolt for conductors. Heavy includes walls and heavy pieces.'
-      : explanation;
+  String explanationFor(NibForm form) => explanation;
 
   String get explanation => switch (this) {
-    PhysicalAction.push => 'Push off a face or deflect a falling object.',
+    PhysicalAction.push => 'Push a matching object away. Nib recoils.',
     PhysicalAction.pull =>
       'Pull a loose object closer or brake against a wall.',
-    PhysicalAction.pickUp => 'Scoop up to ¼. Carry up to ½ mass and ½ volume.',
+    PhysicalAction.pickUp =>
+      'Scoop loose pieces or liquid. Weight and space limit what fits.',
     PhysicalAction.drop =>
       'Release at Nib’s velocity. Sand and braids wait for Nib to pass.',
-    _ => 'Pause casting for ${beats * 200} ms. Nib keeps moving.',
+    _ => 'Pause casting while Nib keeps moving.',
   };
 }
 
 extension InscriptionLabel on Inscription {
   String get label {
     if (isEmpty) return 'Empty slot';
+    if (parts?.program == null) return 'Unreadable';
     if (parts?.action case PhysicalAction action) {
       return [
         action.label,
@@ -1147,10 +1146,10 @@ extension InscriptionLabel on Inscription {
 const transferDistance = '${Rule.transferRange} cells';
 
 const transferAheadHint =
-    'Ahead turns with Nib. Line up the source and target in the next $transferDistance or on opposite sides of Nib.';
+    'Ahead turns with Nib. Line up the source and target ahead or on opposite sides of Nib.';
 
 const transferArrowHint =
-    'Follow the arrow from source to target in $transferDistance ahead of Nib, or from one neighbour across Nib to the other.';
+    'Follow the arrow from source to target ahead of Nib or across Nib between opposite neighbours.';
 
 extension SpellLabel on Spell {
   String get reachLabel => switch (this) {
@@ -1546,7 +1545,7 @@ class Attempt extends HeatEngine {
       }
     }
     return Attempt._(plan, level, grid, art, x, y, sources, marks, [
-      for (final mark in marks) mark.compile(),
+      for (final mark in marks) mark.compile(form: level.form),
     ]);
   }
 

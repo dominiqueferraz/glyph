@@ -22,7 +22,7 @@ The replay set covers 536 successful strips in 512 families, with alternatives i
 | 02 | Thin Glass | 02 | 2 | 0 |
 | 03 | First Light | 03 | 2 | 2 |
 | 04 | The Cork Lift | 15 | 2 | 2 |
-| 05 | The Other Diamond | 06 | 3 | 2 |
+| 05 | The Other Diamond | 06 | 4 | 2 |
 | 06 | The Interval | 16 | 2 | 2 |
 | 07 | The Cistern | 10 | 3 | 2 |
 | 08 | The Drawbridge | 18 | 2 | 1 |
@@ -253,8 +253,8 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 196 | Rainshadow | 196 | 10 | 1 |
 | 197 | The Last Ledge | 197 | 13 | 2 |
 | 198 | Three Bends | 198 | 14 | 1 |
-| 199 | Storm Ladder | 199 | 13 | 3 |
-| 200 | The Last Gale | 200 | 12 | 4 |
+| 199 | Storm Ladder | 199 | 11 | 3 |
+| 200 | The Last Gale | 200 | 10 | 4 |
 
 ## Lodestone · The Compass Mines
 
@@ -328,5 +328,5 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 246 | The Last Pin | 246 | 9 | 0 |
 | 247 | Ice Seat | 247 | 9 | 2 |
 | 248 | The Underpass | 248 | 12 | 1 |
-| 249 | The Bell Rope | 249 | 13 | 3 |
-| 250 | The Last Anchor | 250 | 11 | 3 |
+| 249 | The Bell Rope | 249 | 11 | 3 |
+| 250 | The Last Anchor | 250 | 9 | 3 |

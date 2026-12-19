@@ -109,6 +109,41 @@ void main() {
     expect(other.hasProperty(wick, Property.flammable), isTrue);
   });
 
+  test('fixed braid and its loose liquid keep separate properties', () {
+    for (final salt in [0, Body.waterLatent ~/ 16]) {
+      final run = Attempt(Level.plug, [
+        const Inscription.assembled((
+          action: PhysicalAction.pickUp,
+          target: Property.loose,
+          source: null,
+          reach: Spell.up,
+        )),
+      ]);
+      final braid = run.bodies.firstWhere(
+        (b) => run.appearance(b) == Appearance.braid,
+      );
+      braid.soluteUnits = salt;
+      final liquid = run.containedLiquid(braid)!;
+      expect(liquid.name, salt == 0 ? 'Water' : 'Brine');
+      expect(run.hasProperty(braid, Property.wet), isTrue);
+      expect(run.hasProperty(braid, Property.loose), isFalse);
+      expect(run.hasProperty(braid, Property.looseWet), isFalse);
+      expect(run.hasProperty(liquid, Property.loose), isTrue);
+      expect(run.hasProperty(liquid, Property.liquid), isTrue);
+      expect(CellSnapshot.capture(run, braid).liquid, liquid.name);
+      beat(run);
+      final scoop = run.cargo!.loads.single;
+      expect(scoop.property, Property.liquid);
+      expect(scoop.volume + braid.boundWater, .5);
+      expect(scoop.soluteUnits, salt ~/ 2);
+      expect(braid.soluteUnits + scoop.soluteUnits, salt);
+      expect(run.attached(braid), isTrue);
+      braid.boundWater = 0;
+      expect(run.hasProperty(liquid, Property.loose), isFalse);
+      expect(run.containedLiquid(braid), isNull);
+    }
+  });
+
   test('retained water adds Wet without replacing the material property', () {
     final fibre = Body(
       0,

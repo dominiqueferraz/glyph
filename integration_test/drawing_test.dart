@@ -29,9 +29,7 @@ Future<void> drawStroke(WidgetTester tester, List<Offset> path) async {
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('two endpoints override the Give prompt in Thin Glass', (
-    tester,
-  ) async {
+  testWidgets('Thin Glass explains the drawn transfer', (tester) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(LevelBook.group(Level.thinGlass)));
@@ -41,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     await tester.pumpAndSettle();
-    expect(find.text('Draw a vertical wave'), findsOneWidget);
+    expect(find.text('Draw an action'), findsOneWidget);
     for (final stroke in [
       GlyphStroke.hot,
       GlyphStroke.liquid,
@@ -50,7 +48,7 @@ void main() {
     ]) {
       await drawStroke(tester, transferAhead[stroke]!);
       if (stroke == GlyphStroke.liquid || stroke == GlyphStroke.ahead) {
-        expect(find.text('Draw a horizontal wave'), findsOneWidget);
+        expect(find.text('Draw an action'), findsOneWidget);
       }
     }
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
@@ -113,14 +111,14 @@ void main() {
           for (final p in transferAhead[GlyphStroke.liquid]!)
             p - const Offset(55, 0),
         ]);
-        expect(find.text('Liquid → Hot is reversed'), findsOneWidget);
+        expect(find.text('Liquid → Hot'), findsOneWidget);
         await drawStroke(tester, nearbyCircle);
         await tap(find.byTooltip('Confirm spell'));
-        expect(find.text('Glyph 2 · Liquid → Hot'), findsOneWidget);
+        expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
         await tap(find.byTooltip('Release Nib'));
         expect(find.text('Nib can’t get through.'), findsOneWidget);
         await tap(find.text('Edit glyph'));
-        expect(find.text('Liquid → Hot is reversed'), findsOneWidget);
+        expect(find.text('Liquid → Hot'), findsOneWidget);
         await capture('reversed');
         final pad = find.byType(DrawingPad);
         final saved = tester.widget<DrawingPad>(pad).lines;
@@ -133,8 +131,7 @@ void main() {
         // Keep the corrected triangle outside the drop's 20-unit join radius.
         final shift = tester.getSize(pad).longestSide * .12;
         await drawStroke(tester, [
-          for (final p in transferAhead[GlyphStroke.hot]!)
-            p - Offset(shift, 0),
+          for (final p in transferAhead[GlyphStroke.hot]!) p - Offset(shift, 0),
         ]);
       } else {
         for (final symbol in [
@@ -158,10 +155,10 @@ void main() {
       await capture('drawing');
       await tap(find.byTooltip('Confirm spell'));
       if (water) {
-        expect(find.text('Add a second glyph'), findsOneWidget);
+        expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 3')));
         await drawStroke(tester, liquidAhead[GlyphStroke.give]!);
-        expect(find.text('Draw a diamond'), findsOneWidget);
+        expect(find.text('Choose a target'), findsOneWidget);
         // Cross the first edge a little above the diamond's top corner.
         await drawStroke(tester, const [
           Offset(-14, -77),
@@ -268,7 +265,7 @@ void main() {
         expect(ink.lines.last.symbol, entry.key);
         expect(ink.strokeColor(ink.lines.first), heatInk);
         if (entry.key == GlyphStroke.transfer) {
-          expect(find.text('Draw a triangle on the left'), findsOneWidget);
+          expect(find.text('Transfer moves heat'), findsOneWidget);
         }
         if (entry.key == GlyphStroke.liquid) {
           expect(ink.strokeColor(ink.lines.last), teal);

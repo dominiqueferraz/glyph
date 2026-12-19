@@ -121,44 +121,75 @@ class _Guide extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460, maxHeight: 680),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 10, 10, 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    namesRoute: true,
-                    child: const Text('How to Play', style: GameText.title),
+      child: DefaultTabController(
+        length: 3,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 10, 10, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      namesRoute: true,
+                      child: const Text('How to Play', style: GameText.title),
+                    ),
                   ),
-                ),
-                ActionButton(
-                  'Close',
-                  Icons.close_rounded,
-                  () => Navigator.pop(context),
-                  onPaper: true,
-                ),
-              ],
-            ),
-          ),
-          const Divider(height: 1, color: Color(0xffdac6ad)),
-          Expanded(
-            child: Scrollbar(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: contents(),
-                ),
+                  ActionButton(
+                    'Close',
+                    Icons.close_rounded,
+                    () => Navigator.pop(context),
+                    onPaper: true,
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            Builder(
+              builder: (context) {
+                final large =
+                    MediaQuery.textScalerOf(context).scale(14) > 16 ||
+                    MediaQuery.sizeOf(context).width < 350;
+                return TabBar(
+                  isScrollable: large,
+                  tabAlignment: large ? TabAlignment.start : TabAlignment.fill,
+                  labelPadding: EdgeInsets.symmetric(
+                    horizontal: large ? 10 : 2,
+                  ),
+                  indicatorColor: rust,
+                  labelColor: rust,
+                  unselectedLabelColor: basalt,
+                  labelStyle: GameText.caption,
+                  tabs: const [
+                    Tab(text: 'Play'),
+                    Tab(text: 'Materials'),
+                    Tab(text: 'Properties'),
+                  ],
+                );
+              },
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  SingleChildScrollView(
+                    key: const PageStorageKey('play'),
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: contents(),
+                    ),
+                  ),
+                  const GuideCatalog(),
+                  const GuideCatalog(properties: true),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
+
   List<Widget> contents() {
     return [
       entry(
@@ -188,7 +219,7 @@ class _Guide extends StatelessWidget {
           'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The bottom-left eraser clears the current glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
         ),
         note(
-          'Nib checks the path as objects change. Every 200 ms, a beat starts. A glyph skips its turn if it finds no match in reach. Speed changes how fast you watch.',
+          'Nib checks the path as objects change. On each beat, a glyph skips its turn if nothing matches in reach. Playback speed only changes how fast you watch.',
         ),
         note(
           'The brackets enclose one program. Nib reads slots from left to right, top row first. Each glyph sees the effects of earlier ones on that beat. Empty slots are skipped.',
@@ -217,7 +248,7 @@ class _Guide extends StatelessWidget {
         ),
         action(
           HeatAction.transfer,
-          'In Gale, move air from tank to tank with just a reach. In Flame and Frost, move heat between two cells, even through walls. Draw the source on the left and the target on the right. Keep their signs apart. Nib’s reserve stays unchanged.',
+          'Move air between tanks, send a pulse to a winding or move heat between cells. Draw the source on the left and the target on the right. Keep their signs apart. Nib’s reserve stays unchanged.',
         ),
         target(
           Property.flammable,
@@ -228,19 +259,29 @@ class _Guide extends StatelessWidget {
           'A diamond selects a material that melts as it warms.',
         ),
         target(Property.liquid, 'A drop selects liquid.'),
-        target(
-          Property.hot,
-          'A triangle selects any material with thermal energy above 0.',
-        ),
+        target(Property.hot, 'A triangle selects materials with stored heat.'),
         note(
-          'With Flame or Frost, Transfer from Liquid can freeze water as the target warms. Freezing a full cell of water at 0 releases 8 heat. A full ice cell starts at −8 and becomes water at 0. Only warmer water is Hot. Heating a full cell of water from 0 takes 4 heat to start boiling and 16 more to evaporate.',
+          'Transfer draws heat from a liquid to warm another material. The source can freeze. Heated water boils away as steam.',
         ),
         target(
           Property.wetFlammable,
           'Join the drop and peaks for Give or Take. This skips dry fuel. Keep the other signs separate.',
         ),
-        note(
-          'For Spark, choose just the charge action and reach. Give selects Chargeable and Take selects Charged automatically.',
+        target(
+          Property.chargeable,
+          'Spark can Give charge to an empty capacitor.',
+        ),
+        target(
+          Property.charged,
+          'Spark can Take charge from a full capacitor.',
+        ),
+        target(
+          Property.pressurized,
+          'Take from a tank with air or a device holding a pulse. Use this as the source for Transfer.',
+        ),
+        target(
+          Property.refillable,
+          'Give or Transfer to a tank or winding with room to spare.',
         ),
       ]),
       section('Reach', [
@@ -252,7 +293,7 @@ class _Guide extends StatelessWidget {
         entry(
           const Mark(Spell.nearby, layer: 2),
           'Nearby',
-          'Circle the signs to search Nib’s 3 × 3 square. Arrows and Nearby reach across closed corners. Heat is shared across matches. Physical actions, charge and compressed air use the nearest match.',
+          'Circle the signs to search Nib’s cell and its neighbours, including diagonals. Nearby shares heat across matches. Physical actions, charge and air use the nearest match.',
         ),
         note(
           'Draw an arrow in one stroke. Return to the tip between wings. Give and Take aim at a neighbour. The arrow stays fixed when Nib turns.',
@@ -271,16 +312,16 @@ class _Guide extends StatelessWidget {
       ]),
       section('Flame', [
         note(
-          'Keep the flame alight. Give spends heat from the meter. Nib recovers 3 heat every 5 seconds up to the starting amount. Reaching zero extinguishes Nib.',
+          'Give spends heat. Nib slowly recovers heat while the flame is lit. An empty meter means the flame goes out.',
         ),
         note(
-          'Each Flame Take slot draws up to 0.8 heat per beat (4 per second). Give and Transfer move up to 4 per beat. Two Give slots can send up to 8 heat in one beat, before water draws heat away. Supply and space limit each pulse.',
+          'Take draws heat more slowly than Give or Transfer. Repeated glyphs can heat a target faster than water cools it.',
         ),
         note(
-          'Touching conductors exchange heat before casting. Heat flows from warmer cells to cooler ones. Ice absorbs heat until it melts at 0.',
+          'Before casting, heat flows from warmer conductors to cooler ones touching them. Ice can melt as it warms.',
         ),
         note(
-          'Free liquid falls first and spreads through open sides. Lava hardens at 15% heat. Cooled glass stops draining and falls away.',
+          'Liquid falls and spreads through open sides. Lava hardens as it cools. Cooled glass stops draining and falls away.',
         ),
         note(
           'Fuel must dry before it ignites. Water adds mass and takes heat to evaporate. Touching wet fibres can replenish it. Inspect the stored water to see whether drying is keeping up.',
@@ -288,10 +329,10 @@ class _Guide extends StatelessWidget {
       ]),
       section('Frost', [
         note(
-          'Nib starts with 8 cold. Give spends cold and Take restores it. A pause mark shows when storage limits a cast. A full pulse can freeze half a cell after the water cools.',
+          'Give spends cold and Take restores it. A pause mark shows when storage limits a cast. Water cools before it freezes.',
         ),
         note(
-          'Cross a water cell in five beats or less to avoid chilling it. Each extra beat draws out ¼ heat. Ice grows from below and can trap Nib. Watch the ring of crystals.',
+          'Lingering in water chills it. Ice grows from below and can trap Nib. The crystal ring warns of freezing.',
         ),
         note(
           'Removing heat from liquid can freeze the source as it warms the target. Thawing ice opens space again. Loose pieces rise or sink with their density.',
@@ -311,15 +352,15 @@ class _Guide extends StatelessWidget {
           'An open coil still attracts pulses. Routes of equal length are checked up, right, down, then left. A pulse keeps its original route.',
         ),
         note(
-          'Before release, tap a reed to preview its 16-beat gust cycle. Hold it to inspect the schedule. The shoe takes one beat to change contacts.',
+          'Tap a reed before release to preview the gusts. Hold it to inspect the schedule. The shoe briefly loses contact as it moves.',
         ),
       ]),
       section('Lodestone', [
         note(
-          'Give powers a winding. Take recovers a pulse from a battery or winding. Transfer moves it along the arrow. Use just a reach.',
+          'Give powers a winding. Take recovers a pulse from a battery or winding. Transfer moves it along the arrow.',
         ),
         note(
-          'White arrows repel striped magnets. Twin arrows cover three columns through stone. A plus sign powers the copper ceiling, which attracts iron and Nib. Pick up water to lighten a magnet.',
+          'White arrows repel striped magnets. Twin arrows spread the field sideways through stone. A plus sign powers the copper ceiling, which attracts iron and Nib. Pick up water to lighten a magnet.',
         ),
         note(
           'A magnet crossing a pickup slows and fires it once. Violet responds on the rise, blue on the fall. Matching arrows switch on. A violet battery stores a pulse for later.',
@@ -327,10 +368,10 @@ class _Guide extends StatelessWidget {
       ]),
       section('Gale', [
         note(
-          'Use one action and a reach. Give fills a tank. Take stores its air in Nib. Transfer follows the arrow from one tank to another without using Nib’s reserve. An aimed Transfer can reach three cells ahead. Nearby chooses the closest match.',
+          'Give fills a tank. Take stores its air in Nib. Transfer follows the arrow from one tank to another without using Nib’s reserve. Nearby chooses the closest match.',
         ),
         note(
-          'The wind meter reads 100 when full. A capped tank holds air. A full vent blows upward for three seconds. The first solid block catches the current. Stone stays down. A dry seed rises.',
+          'A capped tank holds air. A full vent blows upward until empty. The first solid block catches the current. A dry seed rises. Stone stays down.',
         ),
         note(
           'Pick up water from a porous seed to lighten it. Wax sheds water. Carried water helps Nib descend against a jet.',
@@ -340,28 +381,49 @@ class _Guide extends StatelessWidget {
         note(
           'Momentum is mass times velocity. An impulse moves Nib and the target in opposite directions. A lighter piece changes speed more. A fixed wall stays put and Nib takes the recoil.',
         ),
-        for (final op in PhysicalAction.values)
+        for (final op in PhysicalAction.values.where((op) => op.beats == 0))
           action(
             op,
             op == PhysicalAction.drop
                 ? 'Release cargo at Nib’s current velocity. Use this sign alone.'
                 : op.explanation,
           ),
-        note(
-          'Put Wait in its own slot. Nib keeps moving while casting pauses. After 1, 2 or 3 beats, continue with the next slot. If Wait came last, repeat from the start.',
+        entry(
+          const Mark(
+            Spell.ahead,
+            layer: 0,
+            parts: (
+              action: PhysicalAction.wait1,
+              source: null,
+              target: null,
+              reach: null,
+            ),
+          ),
+          'Wait',
+          'Wait pauses casting while Nib keeps moving. Casting resumes at the next slot or wraps back to the start.',
         ),
         note('Cargo adds mass, so the same impulse changes Nib’s speed less.'),
+        target(
+          Property.loose,
+          'Draw an open curve for Loose. Push and Pull move whole objects with their contents. Pick up collects pieces or liquid.',
+        ),
+        note(
+          'Wet describes the host. The liquid it holds is Loose. Pick up can draw water or brine while the host stays in place.',
+        ),
+        target(
+          Property.looseOrHeavy,
+          'Push or Pull the first match, including walls.',
+        ),
         target(Property.heavy, 'Select heavy pieces and fixed walls.'),
         target(
           Property.looseWet,
-          'Add the drop to move wet pieces and skip fixed walls.',
+          'Push or Pull only pieces that are both loose and wet.',
         ),
         target(
           Property.looseElectrical,
-          PhysicalAction.pull.explanationFor(NibForm.spark),
+          'In Spark, Push or Pull only loose conductors.',
         ),
       ]),
-      section('Materials and properties', [const GuideCatalog()]),
     ];
   }
 }

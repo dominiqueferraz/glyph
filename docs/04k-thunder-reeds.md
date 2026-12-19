@@ -22,6 +22,8 @@ The [same contact check](../lib/spark.dart) drives the route, the inspector and 
 
 Each comma separates slots. Arrows specify reach, Give uses Nearby and the numbers after Wait are beats. These are [working examples](../test/star_programs.dart). Other programs can escape.
 
+**Route shorthand.** Give selects Chargeable and Take selects Charged. Push and Pull use Loose unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
+
 | Room | What to watch | Repeating strip |
 |---|---|---|
 | 111 · First Contact | Give the jumper time to settle. Wait 2 instead loses contact on beat 7. | Push →, Wait 3 |

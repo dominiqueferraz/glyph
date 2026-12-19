@@ -6,23 +6,23 @@
 
 Flame and Frost normally use three signs for Give and Take. Transfer adds a fourth sign for the source. Keep the same strokes visible when a spell is edited, previewed or running. A player who recognises a glyph should be able to reuse it, change one part and predict the difference.
 
-In [The Copper Orchard](04j-spark-trials.md), draw the same vertical Give wave and a reach. A circle around the wave gives charge nearby. Draw a V with a reach to Take a stored charge. Assemble goes straight from either action to Reach. Both methods infer Chargeable for Give and Charged for Take. Adding a heat property makes the mark unreadable in Spark. A wave and reach without a property remain incomplete in Flame and Frost.
+In [The Copper Orchard](04j-spark-trials.md), draw the action, capacitor property and reach. Choose Chargeable for Give and Charged for Take. Charged looks like an N. Chargeable mirrors it. Adding a heat property makes the mark unreadable in Spark. A wave and reach without a property remain incomplete in Flame and Frost.
 
-In [The Seed Vault](04t-seed-vault.md), draw Give, Take or Transfer with a reach alone. Gale infers both air properties. Aim the horizontal wave’s arrow from the pressurized tank toward the refillable one.
+In [The Seed Vault](04t-seed-vault.md), add the store signs and a reach. Give needs Refillable, Take needs Pressurized and Transfer needs Pressurized on the left and Refillable on the right. Pressurized steps upward from left to right. Refillable steps downward. Aim the horizontal wave’s arrow from the pressurized tank toward the refillable one.
 
-In [Lodestone](04x-lodestone.md) use those same three marks with just a reach. A battery stores a pulse. A winding spends it. Transfer from the battery across Nib in 206.
+In [Lodestone](04x-lodestone.md) use the same store signs as in Gale. A battery stores a pulse. A winding spends it. Transfer from the battery across Nib in 206.
 
 ### Combining properties
 
 - **Wet + Flammable** in Flame or Frost. Touch the drop to the three peaks in either order with Give or Take and a reach. Draw bridges a gap of up to 20 units on the 300-unit pad and marks the join. Only the two property strokes count. Keep visible space around action and reach signs in both editors and saved slots. Draw opens a gap at incidental contacts after lift, preserving the sampled strokes for recognition and erasing. Assemble shows the drop touching the middle peak as one Target. On a horizontal Transfer wave the same two signs are separate endpoints, so their left and right positions still matter. Switching to Transfer clears this combined target.
-- **Loose + Wet** in Flame, Frost, Gale and Lodestone. Add a drop to Push or Pull. The same piece must be free and wet. In Assemble use Optional.
-- **Loose + Electrically conductive** in Spark. Add one lightning bolt to Push or Pull and a reach. Draw down-left, across to the right and down-left again. In Assemble tap Optional and choose the bolt. The jumper qualifies, the mica sled and fixed steel do not.
+- **Loose + Wet** in Flame, Frost, Gale and Lodestone. Add a drop beside the Loose curve for Push or Pull. The same piece must be free and wet. In Assemble choose Loose + Wet under Target.
+- **Loose + Electrically conductive** in Spark. Add the Loose curve, a lightning bolt and a reach to Push or Pull. Draw down-left, across to the right and down-left again. In Assemble choose Loose + Electrically conductive under Target. The jumper qualifies, the mica sled and fixed steel do not.
 
 ### Drawing in each room
 
-Every new slot opens with blank paper and an empty assembly. Kindling and Thin Glass explain each stroke beside an example above the pad. First Light adds a source on the left. Draw all four strokes in one slot. Draw a circle above the wave for Nearby so the wells beside Nib are in reach. An arch would aim straight up between them. In The Siphon either glyph can come first. The next suggestion depends on the actions and both endpoints across the other slots. A completed mark gets a plain-language reading of its action, materials and reach. Players can use another combination or draw the signs in a different order.
+Every new slot opens with blank paper and an empty assembly. Guided rooms explain the role of each missing part. A completed mark gets a plain-language reading of its actual action, materials and reach. Players can use another combination or draw the signs in a different order.
 
-In First Light and The Siphon, show the direction as soon as the player reverses the two suggested signs. Show the intended pair with an arrow. Keep the saved direction and point to the slot that needs repair. A long press erases just the triangle so the player can redraw it to the left. In Assemble, name the two fields to change. In a fresh Siphon slot, suggest the other glyph.
+For Transfer, read the source on the left and the target on the right. Show the direction the player drew or assembled. A long press erases an individual stroke. In Assemble, change From and To independently.
 
 **Draw** opens blank paper or the original ink. Lift after each part. The pen leaves the line where it was drawn. Each recognised stroke takes its colour on lift and keeps it while you edit, including when you reopen the drawing. Unknown strokes stay plain. This works even when the whole drawing is incomplete or contradictory. There is no tracing guide or snapping. Long press a stroke to erase it. **Undo** removes the last addition or restores erased ink in its original position. The check saves any drawing, including a single unfamiliar stroke.
 
@@ -196,6 +196,6 @@ Keep the cell language if people can infer a new combination from familiar parts
 
 ## Deepworks strokes
 
-In [the five introductory levels](04b-deepworks.md#rooms-1528), follow the dot on the sheet. Lift between the action and the arrow. Each recognised sign clears its guide. In Assemble, the suggested action appears first and the suggested arrow has a coloured border. Both tools start empty. Guide paths come from the stroke library and never enter the ink or affect recognition.
+In [the introductory levels](04b-deepworks.md#rooms-1528), the opening bubble explains the mechanic. The pad stays blank until the player draws. Assemble uses its usual action order and highlights only the player’s selection.
 
-Use a right-facing chevron for Push and a left-facing one for Pull. An optional square selects Heavy. Draw an open-topped square cup for Pick up. Add a reach to all three. Draw a Z alone for Drop. For Wait, begin with a downward stroke followed by a rightward stroke. For each additional beat add another vertical leg in the opposite direction and continue to the right. All legs form one continuous sign. Assemble shows the same shapes. The two editors use the same [grammar](02-glyphs.md).
+Use a right-facing chevron for Push and a left-facing one for Pull. Push and Pull require a target in every form. The open curve selects Loose, including free heavy blocks. The square selects Heavy, including fixed walls. Draw both signs for Loose or Heavy to act on the first match in reach. Draw an open-topped square cup for Pick up. Pick up requires Loose and a reach. It collects free pieces or scoops liquid, including liquid held inside a fixed object. A drop beside the curve means Loose + Wet for Push or Pull. Pick up uses the curve alone as its target. Add a reach to all three actions. Draw a Z alone for Drop. For Wait, begin with a downward stroke followed by a rightward stroke. For each additional beat add another vertical leg in the opposite direction and continue to the right. All legs form one continuous sign. Assemble shows the same shapes. The two editors use the same [grammar](02-glyphs.md).

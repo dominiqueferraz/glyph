@@ -103,6 +103,51 @@ void main() {
     expect(b.rising, isFalse);
     expect(field.relays.values.single.active, isTrue);
   });
+  test('The Bell Rope separates the compact route from both full returns', () {
+    const room = Level.bellRope;
+    for (final (code, expected) in [
+      ('Cl D Ax Cx Pr Gz', [true, false, false]),
+      ('Cl Tz D Ac Cd PAr Gz 2', [false, true, false]),
+      ('Cl Tz D Ac Cx PAr Gz 2', [false, false, true]),
+      ('Cl Tz D Ac Cx Pr Gz', [false, true, false]),
+      ('Cl Tz D Ad Cx Pr Gz', [false, false, false]),
+    ]) {
+      final run = play(room, code);
+      expect(run.magnet!.fired, unorderedEquals([(9, 2), (5, 10)]));
+      final score = run.score(null)!.record;
+      expect(
+        [score.ingenuity, score.discovery, score.mastery],
+        expected,
+        reason: code,
+      );
+    }
+  });
+
+  test('Gale and Lodestone finales require different strips', () {
+    for (final (wind, field) in [
+      (Level.stormLadder, Level.bellRope),
+      (Level.theLastGale, Level.lastAnchor),
+    ]) {
+      for (final code in galeRoutes[wind]!) {
+        expect(play(field, code).outcome, isNot(Outcome.escaped), reason: code);
+      }
+      for (final code in lodestoneRoutes[field]!) {
+        expect(play(wind, code).outcome, isNot(Outcome.escaped), reason: code);
+      }
+    }
+  });
+
+  test('The Last Anchor keeps braking separate from a compact exit', () {
+    const room = Level.lastAnchor;
+    final left = play(room, 'Gz Pl Cr Au Gc').score(null)!.record;
+    expect(left.ingenuity && left.discovery, isTrue);
+    expect(left.mastery, isFalse);
+    expect(play(room, 'Pr Cl Gc Au Gz Cd D').outcome, isNot(Outcome.escaped));
+    final right = play(room, 'Pr Cl Gc Au Gz Cd 3 D').score(null)!.record;
+    expect(right.mastery, isTrue);
+    expect(right.ingenuity || right.discovery, isFalse);
+  });
+
   for (final level in [Level.bellRope, Level.lastAnchor]) {
     test('${level.title} Mastery depends on every glyph', () {
       final code = lodestoneRoutes[level]!.firstWhere(

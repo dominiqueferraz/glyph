@@ -64,7 +64,7 @@ void main() {
     }
   });
 
-  test('Give and a reach target Chargeable only in a Spark room', () {
+  test('Spark Give requires the Chargeable sign', () {
     const signs = [GlyphStroke.give, GlyphStroke.nearby];
     final ink = [
       liquidAhead[GlyphStroke.give]!,
@@ -73,10 +73,14 @@ void main() {
           Offset.fromDirection(i * math.pi / 20, 70),
       ],
     ];
-    expect(Inscription.drawn(ink, form: NibForm.spark).parts, give.parts);
+    expect(Inscription.drawn(ink, form: NibForm.spark).parts, isNull);
     expect(Inscription.drawn(ink, form: NibForm.frost).parts, isNull);
     expect(parseGlyph(signs), isNull);
-    expect(parseGlyph(signs, form: NibForm.spark), give.parts);
+    expect(parseGlyph(signs, form: NibForm.spark), isNull);
+    expect(
+      parseGlyph([...signs, GlyphStroke.chargeable], form: NibForm.spark),
+      give.parts,
+    );
     expect(
       parseGlyph([...signs, GlyphStroke.hot], form: NibForm.spark),
       isNull,
@@ -113,8 +117,8 @@ void main() {
     expect(frost.casts.map((cast) => cast.coreCost), [4 * quanta, -4 * quanta]);
     expect(frost.heat, 0);
     expect(frost.reserve, 8);
-    expect(frost.pulseLesson.title, contains('4 cold'));
-    expect(frost.pulseLesson.detail, contains('4 cold'));
+    expect(frost.pulseLesson.title, contains('cold'));
+    expect(frost.pulseLesson.detail, contains('cold'));
     final info = inspectItem(frost, Spell.ahead);
     expect(info.metrics['Cold moved'], '8');
     expect(info.metrics['Heat transferred'], '0');

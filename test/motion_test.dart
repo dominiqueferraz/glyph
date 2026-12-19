@@ -99,7 +99,12 @@ void main() {
               .widget<CustomPaint>(find.byType(CustomPaint))
               .painter!;
           for (final side in [40, 144]) {
-            if (await shapes(tester, painter, side) != (transfer ? 4 : 3)) {
+            if (await shapes(tester, painter, side) !=
+                (transfer ||
+                        target == Property.looseWet ||
+                        target == Property.looseElectrical
+                    ? 4
+                    : 3)) {
               failures.add('$action $target $reach $side');
             }
           }
@@ -294,7 +299,7 @@ void main() {
   for (final (level, code) in [
     (Level.kindling, 'B'),
     (Level.spillway, 'Cz 2 D'),
-    (Level.narrowLanding, 'Cd Pl 1 D'),
+    (Level.narrowLanding, 'Cd PAl 1 D'),
   ]) {
     testWidgets('${level.title} keeps slot ink centred while editing', (
       tester,
@@ -392,10 +397,10 @@ void main() {
     advance(relay, 25);
     expect(relay.y, greaterThan(5.6));
     await check(relay, 1);
-    final falling = Attempt(Level.narrowLanding, marks('Cd Pl 1 D'));
+    final falling = Attempt(Level.narrowLanding, marks('Cd PAl 1 D'));
     advance(falling, 2);
     expect(falling.bodies.any((b) => b.falling), isTrue);
-    final moving = Attempt(Level.corkLift, marks('Pr'));
+    final moving = Attempt(Level.corkLift, marks('PAr'));
     advance(moving, 1);
     moving.advance();
     for (final blend in [0.0, .5, 1.0]) {
@@ -443,7 +448,7 @@ void main() {
     expect(braid.quantityAt(36), .375);
     expect(braid.quantityAt(48), .25);
 
-    final c = Attempt(Level.corkLift, marks('Pr'));
+    final c = Attempt(Level.corkLift, marks('PAr'));
     advance(c, 1);
     final cork = c.bodies.firstWhere((b) => b.free);
     final left = cork.left;
@@ -451,7 +456,7 @@ void main() {
     expect(cork.left, isNot(left));
     expect(cork.leftAt(.5), closeTo((left + cork.left) / 2, 1e-9));
 
-    final b = Attempt(Level.counterweight, marks('Cr Pl 2 Ll D Bc'));
+    final b = Attempt(Level.counterweight, marks('Cr PAl 2 LAl D Bc'));
     advance(b, 3);
     final drop = b.released.single;
     final x = drop.x, y = drop.y;
@@ -536,7 +541,7 @@ void main() {
     tester,
   ) async {
     screen(tester, const Size(390, 844));
-    final a = Attempt(Level.conservatory, marks('Cu Pl 2 D'));
+    final a = Attempt(Level.conservatory, marks('Cu PAl 2 D'));
     await tester.pumpWidget(
       MaterialApp(
         home: Room(
@@ -574,7 +579,7 @@ void main() {
   testWidgets(
     'physical lines share a contact and follow the glyph line preference',
     (tester) async {
-      final a = Attempt(Level.corkLift, marks('Pl Pl Ll'));
+      final a = Attempt(Level.corkLift, marks('PAl PAl LAl'));
       advance(a, 1);
       expect(a.interactions, hasLength(3));
       final lines = find.byWidgetPredicate(
@@ -615,7 +620,7 @@ void main() {
       await render(a, editing: true);
       expect(lines, findsNothing);
 
-      final nearby = Attempt(Level.corkLift, marks('Px'));
+      final nearby = Attempt(Level.corkLift, marks('PAx'));
       advance(nearby, 1);
       await render(nearby);
       expect(nearby.nearbyCentre, (nearby.x.floor(), nearby.y.floor()));
@@ -639,7 +644,7 @@ void main() {
       'stable slots and identical Conservatory escape at ${speed.label}',
       (tester) async {
         screen(tester, const Size(390, 844));
-        const program = 'Cu Pl 2 D';
+        const program = 'Cu PAl 2 D';
         final a = Attempt(Level.conservatory, marks(program));
         final reference = run(Level.conservatory, program);
         await tester.pumpWidget(

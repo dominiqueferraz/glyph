@@ -52,9 +52,8 @@ Iterable<Inscription> singleGlyphs() sync* {
     }
   }
   for (final action in PhysicalAction.values) {
-    final impulse =
-        action == PhysicalAction.push || action == PhysicalAction.pull;
-    for (final target in impulse ? [null, Property.heavy] : [null]) {
+    for (final target
+        in action.needsReach ? NibForm.frost.targets(action) : [null]) {
       for (final reach in action.needsReach ? Spell.reaches : [null]) {
         yield Inscription.assembled((
           action: action,

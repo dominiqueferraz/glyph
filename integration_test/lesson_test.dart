@@ -30,7 +30,7 @@ void main() {
       await tester.pumpAndSettle();
       final bubble = find.byType(TutorialBubble);
       final sign = find.descendant(of: bubble, matching: find.byType(Mark));
-      expect(tester.widget<Mark>(sign).slot, Property.wetFlammable);
+      expect(sign, findsNothing);
       expect(find.text('Wet + Flammable'), findsOneWidget);
       expect(attempt.program, isEmpty);
       if (Platform.isIOS &&

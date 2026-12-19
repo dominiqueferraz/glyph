@@ -8,6 +8,8 @@
 
 The [campaign](04o-campaign-order.md#spark) mixes locations. Read across for a first encounter, a chance to practise and a later use. A material may be present without being required for every solution.
 
+**Route shorthand.** Give selects Chargeable and Take selects Charged. Push and Pull use Loose unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
+
 | Mechanism | First encounter | Practice and later combinations |
 |---|---|---|
 | Insulation and hollow mass | 102 The Steel Return, 103 Buried Copper | 109 Shelter, 113 Twin Pools, 120 Empty Shell, 124 Reef Crest |

@@ -34,6 +34,7 @@ import 'package:material_ui/material_ui.dart'
         Tab,
         TabBar,
         TabBarView,
+        TextField,
         TextButton;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -228,16 +229,20 @@ void main() {
     }
     await expand('Glyphs');
     await expand('Physical actions');
-    await expand('Materials and properties');
     for (final op in <GlyphAction>[
       ...HeatAction.values,
-      ...PhysicalAction.values,
+      ...PhysicalAction.values.where((op) => op.beats == 0),
     ]) {
       expect(find.text(op.label), findsOneWidget);
     }
+    expect(find.text('Wait'), findsOneWidget);
+    await expand('Materials');
+    await tester.enterText(find.byType(TextField), 'timber');
+    await tester.pumpAndSettle();
     expect(find.text('Timber'), findsOneWidget);
-    expect(find.text('Glass'), findsOneWidget);
-    expect(find.text('Capacitor'), findsOneWidget);
+    expect(find.text('Flammable'), findsOneWidget);
+    await expand('Properties');
+    expect(find.text('Absorbent'), findsOneWidget);
   });
 
   testWidgets('Wait counts down only beneath its own glyph', (tester) async {
@@ -425,7 +430,7 @@ void main() {
     await tap(find.text('Liquid'));
     await tap(find.text('Meltable'));
     expect(find.text('3 cells'), findsOneWidget);
-    expect(find.text('Choose Nearby'), findsOneWidget);
+    expect(find.text('Choose a reach'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(Editor),
@@ -494,7 +499,7 @@ void main() {
   });
 
   testWidgets(
-    'Gale Transfer goes straight from action to arrow and opens the shaft',
+    'Gale Transfer requires both store properties and opens the shaft',
     (tester) async {
       screen(tester, const Size(320, 568));
       await tester.pumpWidget(
@@ -511,6 +516,8 @@ void main() {
         find.bySemanticsLabel(RegExp('Edit glyph 1')),
         find.text('Assemble'),
         find.text('Transfer'),
+        find.text('Pressurized'),
+        find.text('Refillable'),
         find.bySemanticsLabel('Down right'),
         find.byTooltip('Confirm spell'),
       ]) {
@@ -661,7 +668,7 @@ void main() {
     expect(inspectItem(game(tester), Landmark.exit).metrics['Columns'], '4, 5');
     await tester.tap(find.bySemanticsLabel('Heat · 64'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Max 64'), findsOneWidget);
+    expect(find.textContaining('Give spends heat'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close debug mode'));
@@ -1011,8 +1018,8 @@ void main() {
     expect(scale(debit), closeTo(cost, .001));
     await tester.tap(meter);
     await tester.pumpAndSettle();
-    expect(find.textContaining('3 heat every 5 seconds'), findsOneWidget);
-    expect(find.textContaining('4 spent · <1 recovered'), findsOneWidget);
+    expect(find.textContaining('slowly recovers heat'), findsOneWidget);
+    expect(find.textContaining('4 spent'), findsNothing);
   });
 
   testWidgets('Reduce Motion shows the transfer without an indicator pulse', (
@@ -1436,7 +1443,7 @@ void main() {
     expect(fresh, isNot(same(before)));
     expect(fresh.step, 0);
     expect(fresh.marks.every((mark) => mark.isEmpty), isTrue);
-    expect(find.text('Use the heat in lava'), findsOneWidget);
+    expect(find.text('Lava stores heat'), findsOneWidget);
   }, variant: TargetPlatformVariant.mobile());
 
   test('glyphs default to the right and remember either side', () async {
@@ -2395,7 +2402,7 @@ void main() {
     expect(game(tester).outcome, isNull);
     expect(
       tester.widget<TutorialBubble>(find.byType(TutorialBubble)).label,
-      'Use the heat in lava',
+      'Lava stores heat',
     );
     expect(find.text('Path blocked'), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
@@ -2607,14 +2614,32 @@ void main() {
         <String>[],
         ['Assemble', 'Action', 'Give'],
         if (level.spark || level.form.usesStores)
-          ['Assemble', 'Action', 'Take', 'Nearby'],
-        if (level.form.usesStores) ['Assemble', 'Action', 'Transfer', 'Nearby'],
+          [
+            'Assemble',
+            'Action',
+            'Take',
+            level.spark ? 'Charged' : 'Pressurized',
+            'Nearby',
+          ],
+        if (level.form.usesStores)
+          [
+            'Assemble',
+            'Action',
+            'Transfer',
+            'Pressurized',
+            'Refillable',
+            'Nearby',
+          ],
         ['Assemble', 'Reach'],
         [
           'Assemble',
           'Action',
           'Give',
-          if (!level.spark && !level.form.usesStores) ...[
+          if (level.spark)
+            'Chargeable'
+          else if (level.form.usesStores)
+            'Refillable'
+          else ...[
             'Target',
             level == Level.siphon ? 'Liquid' : 'Flammable',
           ],

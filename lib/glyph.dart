@@ -40,69 +40,6 @@ class Mark extends StatelessWidget {
   );
 }
 
-// Show the new sign without specifying a solution or filling an editor slot.
-extension LessonIllustration on Level {
-  Widget? get lessonExample {
-    Mark action(GlyphAction op) => Mark(
-      Spell.ahead,
-      layer: 0,
-      parts: (action: op, target: null, source: null, reach: null),
-      size: 34,
-      ink: amber,
-    );
-    Mark target(Property property) =>
-        Mark(Spell.ahead, layer: 1, slot: property, size: 38, ink: amber);
-    Mark reach(Spell spell) => Mark(spell, layer: 2, size: 32, ink: amber);
-    return switch (this) {
-      Level.firstLight => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [action(HeatAction.take), reach(Spell.nearby)],
-      ),
-      Level.corkLift || Level.drawbridge => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          action(physicalExamples.first.action!),
-          reach(physicalExamples.first.reach!),
-        ],
-      ),
-      Level.interval => action(PhysicalAction.wait2),
-      Level.kickoff => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 2; i++)
-            const Mark(
-              Spell.right,
-              parts: (
-                action: HeatAction.give,
-                source: null,
-                target: Property.flammable,
-                reach: Spell.right,
-              ),
-              ink: amber,
-              size: 34,
-            ),
-        ],
-      ),
-      Level.elbow => reach(Spell.nearby),
-      Level.lastGrain => action(PhysicalAction.pickUp),
-      Level.rainRoom || Level.spillway => action(PhysicalAction.drop),
-      Level.cistern => target(Property.liquid),
-      Level.leak || Level.wetFuse => target(Property.wetFlammable),
-      Level.borrowedFire => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [action(HeatAction.give), action(HeatAction.take)],
-      ),
-      Level.foothold || Level.ballast => target(Property.heavy),
-      Level.crossCurrent => target(Property.looseWet),
-      Level.openCircuit => action(PhysicalAction.push),
-      Level.falseTwin => target(Property.looseElectrical),
-      Level.roundAgain => action(HeatAction.give),
-      Level.drawIn || Level.shortBranch => action(HeatAction.take),
-      _ => null,
-    };
-  }
-}
-
 class _Strokes extends CustomPainter {
   const _Strokes(this.spell, this.ink, this.layer, this.parts, this.slot);
   final Property slot;
@@ -199,6 +136,11 @@ class _Strokes extends CustomPainter {
           sign(GlyphStroke.flammable, flammableInk, 32, 47, 52, width: 4);
           return;
         }
+        if (slot.signs.length == 2) {
+          sign(GlyphStroke.loose, teal, 16, 32, 27, width: 4);
+          sign(slot.stroke, teal, 49, 32, 27, width: 4);
+          return;
+        }
         sign(slot.stroke, materialInk(slot), 32, 32, 53, width: 5);
         return;
       case 2:
@@ -223,6 +165,12 @@ class _Strokes extends CustomPainter {
         return;
       }
       if (parts?.reach != null) sign(spell.stroke, basalt, 32, 10, 18);
+      if (parts?.target case final property? when property.signs.length == 2) {
+        sign(action.stroke, heatInk, 10, 44, 17);
+        sign(GlyphStroke.loose, teal, 32, 44, 16);
+        sign(property.stroke, teal, 54, 44, 16);
+        return;
+      }
       sign(
         action.stroke,
         heatInk,
@@ -255,7 +203,7 @@ class _Strokes extends CustomPainter {
       }
     }
 
-    if (transfer && target != Property.refillable) {
+    if (transfer) {
       // One centred wave bridges the two endpoints. A ring leaves a
       // narrower chord at the bottom than an open arch.
       sign(action.stroke, heatInk, 32, arrow ? 31 : 21, arrow ? 24 : 25);
@@ -304,17 +252,10 @@ class _Strokes extends CustomPainter {
       );
       return;
     }
-    if (target == Property.pressurized ||
-        target == Property.refillable ||
-        target == Property.chargeable ||
-        target == Property.charged) {
-      sign(
-        action.stroke,
-        heatInk,
-        32,
-        ring || parts?.reach == null ? 32 : 41,
-        30,
-      );
+    if (Property.stores.contains(target) ||
+        Property.capacitors.contains(target)) {
+      if (showAction) sign(action.stroke, heatInk, 19, 39, 17);
+      sign(target!.stroke, teal, 44, 39, 18);
       return;
     }
     if (target == null || target == Property.flammable) {
@@ -480,9 +421,7 @@ class Editor extends StatefulWidget {
     required this.palette,
     this.sidePanel = false,
     this.form = NibForm.flame,
-    this.example,
     required this.marks,
-    required this.lessons,
     required this.index,
     required this.restarting,
     required this.close,
@@ -490,11 +429,9 @@ class Editor extends StatefulWidget {
   final Level palette;
   final bool sidePanel, assembleDrawings;
   final NibForm form;
-  final Composition? example;
   final List<Inscription> marks;
   Inscription get original => marks[index];
   int get count => marks.length;
-  final List<Rule> lessons;
   final int index;
   final bool restarting;
   final ValueChanged<Inscription?> close;
@@ -512,14 +449,23 @@ String _strokeLabel(GlyphStroke symbol) {
     ...HeatAction.values,
     ...PhysicalAction.values,
   ]) {
-    if (action.stroke == symbol) return action.label;
+    if (action.stroke == symbol) {
+      return action is PhysicalAction && action.beats > 0
+          ? 'Wait'
+          : action.label;
+    }
   }
   for (final property in Property.heatTargets) {
     if (property.stroke == symbol) return property.label;
   }
   return switch (symbol) {
+    GlyphStroke.loose => Property.loose.label,
+    GlyphStroke.charged => Property.charged.label,
+    GlyphStroke.chargeable => Property.chargeable.label,
+    GlyphStroke.pressurized => Property.pressurized.label,
+    GlyphStroke.refillable => Property.refillable.label,
     GlyphStroke.heavy => Property.heavy.label,
-    GlyphStroke.bolt => Property.looseElectrical.label,
+    GlyphStroke.bolt => Property.electrical.label,
     GlyphStroke.bracket => Spell.nearby.reachLabel,
     _ =>
       Spell.reaches.singleWhere((reach) => reach.stroke == symbol).reachLabel,
@@ -570,10 +516,8 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     if (draft.action == HeatAction.transfer && draft.source == null) {
       return _Menu.sources;
     }
-    if (draft.action case PhysicalAction op) {
-      return op.needsReach && draft.reach == null
-          ? _Menu.reaches
-          : _Menu.preview;
+    if (draft.action case PhysicalAction op when !op.needsReach) {
+      return _Menu.preview;
     }
     if (draft.target == null) return _Menu.targets;
     if (draft.reach == null) return _Menu.reaches;
@@ -688,36 +632,25 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     parts: (action: action, source: null, target: null, reach: null),
   );
 
-  Rule? get lesson => widget.lessons.forDraft(drawing ? lines : null, draft);
-
   Rule get completedRule =>
       (drawing ? drawingMark : Inscription.assembled(draft)).compile()!;
 
   bool get earlierMiss =>
       lines.last.symbol != null && lines.any((line) => line.symbol == null);
 
-  // Follow the player's action, even when it differs from the example.
-  GlyphAction get suggested {
-    final action = widget.example?.action ?? lesson?.action ?? HeatAction.give;
-    return drawing ? lines.missingAction(action) : action;
-  }
-
-  Property get lessonTarget => lesson?.target ?? Property.flammable;
-
   _Cue get cue {
     if (!drawing) {
       return switch (menu) {
-        _Menu.actions => draft.action == suggested ? _Cue.back : _Cue.action,
-        _Menu.targets => draft.target == lessonTarget ? _Cue.back : _Cue.target,
-        _Menu.reaches => draft.reach != null ? _Cue.back : _Cue.reach,
-        _Menu.sources => draft.source == Property.hot ? _Cue.back : _Cue.source,
+        _Menu.actions => draft.action == null ? _Cue.action : _Cue.back,
+        _Menu.targets => draft.target == null ? _Cue.target : _Cue.back,
+        _Menu.reaches => draft.reach == null ? _Cue.reach : _Cue.back,
+        _Menu.sources => draft.source == null ? _Cue.source : _Cue.back,
         _Menu.preview => _Cue.save,
       };
     }
-
     return switch (lines.nextStep) {
       DrawingStep.action => _Cue.action,
-      DrawingStep.source => _Cue.source,
+      DrawingStep.endpoints => _Cue.source,
       DrawingStep.target => _Cue.target,
       DrawingStep.reach => _Cue.reach,
       DrawingStep.complete => _Cue.save,
@@ -727,154 +660,44 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
 
   Widget instruction() {
     final step = cue;
-    final example = lesson!;
-    if (example.action == HeatAction.transfer &&
-        (step == _Cue.reach || step == _Cue.save)) {
-      final signs = drawing ? lines.transferSigns : null;
-      final reversed = drawing
-          ? lines.any((line) => line.symbol == GlyphStroke.transfer) &&
-                signs?.first.symbol == example.target.stroke &&
-                signs?.last.symbol == example.source!.stroke
-          : draft.action == HeatAction.transfer &&
-                draft.source == example.target &&
-                draft.target == example.source;
-      if (reversed) {
-        return TutorialBubble(
-          '${example.backwards} is reversed',
-          detail: drawing
-              ? 'Hold the triangle. Redraw it left of the ${example.targetSign}.'
-              : example.repairDirection(false),
-          example: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Mark(
-                Spell.ahead,
-                layer: 1,
-                slot: Property.hot,
-                size: 28,
-                ink: amber,
-              ),
-              const Icon(Icons.arrow_forward_rounded, color: amber, size: 16),
-              Mark(
-                Spell.ahead,
-                layer: 1,
-                slot: example.target,
-                size: 28,
-                ink: amber,
-              ),
-            ],
-          ),
-        );
-      }
-    }
     if (step == _Cue.save) {
-      final rule = completedRule;
-      final matches = rule.matchesExample(lesson!);
-      final meaning = rule.meaning(widget.form);
-      return TutorialBubble(
-        meaning.title,
-        detail: matches ? meaning.detail : 'Try ${lesson!.suggestion}.',
-      );
+      final meaning = completedRule.meaning(widget.form);
+      return TutorialBubble(meaning.title, detail: meaning.detail);
     }
     if (step == _Cue.undo) {
       return TutorialBubble(
         earlierMiss ? 'Hold the plain line to erase it' : 'Check the drawing',
-        detail: lines.correction(suggested, level: widget.palette),
+        detail: lines.correction(level: widget.palette),
       );
     }
-    if (step == _Cue.back) {
-      if (menu == _Menu.reaches && draft.reach?.direction != null) {
-        return TutorialBubble(
-          'Aim ${draft.reach!.reachLabel.toLowerCase()}',
-          detail: switch (draft.action) {
-            HeatAction.transfer =>
-              'Aim from source to target ahead of Nib or across Nib.',
-            null => 'The arrow stays fixed when Nib turns.',
-            _ => 'Only the neighbouring cell counts.',
-          },
-        );
-      }
-      return const TutorialBubble(
+    return switch (step) {
+      _Cue.action => TutorialBubble(
+        drawing ? 'Draw an action' : 'Choose an action',
+        detail: drawing
+            ? 'Draw each sign separately or use Assemble.'
+            : 'The action sets what Nib does.',
+      ),
+      _Cue.source when drawing => TutorialBubble(
+        'Transfer moves heat',
+        detail: lines.correction(),
+      ),
+      _Cue.source => const TutorialBubble(
+        'Choose a source',
+        detail: 'Heat comes from the property on the left.',
+      ),
+      _Cue.target => const TutorialBubble(
+        'Choose a target',
+        detail: 'The target matches a material by its properties.',
+      ),
+      _Cue.reach => const TutorialBubble(
+        'Choose a reach',
+        detail: 'Reach sets where Nib looks for a match.',
+      ),
+      _ => const TutorialBubble(
         'This part is set',
         detail: 'Choose a replacement or tap another part.',
-      );
-    }
-    final transfer = drawing
-        ? lines.any((line) => line.symbol == GlyphStroke.transfer)
-        : draft.action == HeatAction.transfer;
-    final (shape, choice, detail, mark) = switch (step) {
-      _Cue.action => (
-        suggested == HeatAction.give
-            ? 'Draw a vertical wave'
-            : 'Draw a horizontal wave',
-        suggested.label,
-        suggested == HeatAction.give
-            ? 'Give · Nib supplies the ${widget.form.resource.toLowerCase()}.'
-            : drawing
-            ? 'Four strokes in one slot. Lift after each.'
-            : 'Transfer · Move heat between cells.',
-        Mark(
-          Spell.ahead,
-          parts: (action: suggested, source: null, target: null, reach: null),
-          layer: 0,
-          size: 33,
-          ink: amber,
-        ),
-      ),
-      _Cue.source => (
-        'Draw a triangle on the left',
-        'Hot',
-        drawing
-            ? 'Source · Close the triangle for Hot.'
-            : 'Source · Hot includes nearby lava.',
-        const Mark(
-          Spell.ahead,
-          layer: 1,
-          slot: Property.hot,
-          size: 33,
-          ink: amber,
-        ),
-      ),
-      _Cue.target => (
-        switch (lessonTarget) {
-          Property.meltable => 'Draw a diamond',
-          Property.liquid =>
-            transfer ? 'Draw a drop on the right' : 'Draw a drop',
-          _ =>
-            transfer
-                ? 'Draw three joined peaks on the right'
-                : 'Draw three joined peaks',
-        },
-        lessonTarget.label,
-        switch (lessonTarget) {
-          Property.meltable => 'Target · Meltable selects glass or ice.',
-          _ when drawing && transfer =>
-            'Place the ${example.targetSign} to the right of the triangle.',
-          Property.liquid => 'Target · Liquid selects water and molten lava.',
-          _ => 'Target · Flammable selects fuel, including cork.',
-        },
-        Mark(Spell.ahead, layer: 1, size: 33, slot: lessonTarget, ink: amber),
-      ),
-      _ when transfer && example.reach == Spell.nearby => (
-        'Draw a circle above',
-        'Nearby',
-        widget.palette == Level.firstLight && !drawing
-            ? 'Nearby reaches Nib’s 3×3. Arrows aim in one direction.'
-            : 'Nearby · Both cells must be in Nib’s 3×3.',
-        const Mark(Spell.nearby, layer: 2, size: 33, ink: amber),
-      ),
-      _ => (
-        'Draw an arch above',
-        'Ahead',
-        transfer ? transferAheadHint : 'Ahead · Aim at the adjacent barrier.',
-        const Mark(Spell.ahead, layer: 2, size: 33, ink: amber),
       ),
     };
-    return TutorialBubble(
-      drawing ? shape : 'Choose $choice',
-      detail: detail,
-      example: mark,
-    );
   }
 
   Widget part(_Menu section, String role, String? value, Widget icon) {
@@ -921,7 +744,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                         ),
                   ),
                 ),
-                if (active && widget.lessons.isEmpty && widget.example == null)
+                if (active && !widget.palette.guided)
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
@@ -946,11 +769,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
           : 'To ';
       return part(
         source ? _Menu.sources : _Menu.targets,
-        source
-            ? 'Source'
-            : draft.action is PhysicalAction
-            ? 'Optional'
-            : 'Target',
+        source ? 'Source' : 'Target',
         property == null ? null : '$prefix${property.label}',
         property == null
             ? Icon(
@@ -972,13 +791,11 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
               ? const Icon(Icons.bolt_outlined, color: basalt)
               : actionIcon(draft.action!),
         ),
-        if (transfer && !widget.form.usesStores) material(true),
-        if (!widget.form.usesStores &&
-                widget.form != NibForm.spark &&
-                draft.action is! PhysicalAction ||
-            (draft.action == PhysicalAction.push ||
-                    draft.action == PhysicalAction.pull) &&
-                widget.palette.introducesTarget(Property.heavy))
+        if (transfer) material(true),
+        if (draft.action is PhysicalAction
+            ? (draft.action as PhysicalAction).needsReach
+            : draft.action != null ||
+                  (!widget.form.usesStores && widget.form != NibForm.spark))
           material(false),
         if (draft.action is! PhysicalAction ||
             (draft.action as PhysicalAction).needsReach)
@@ -1003,10 +820,6 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
 
   Widget compassCell(Spell? reach) {
     final selected = reach != null && reach == draft.reach;
-    final guided =
-        reach != null &&
-        reach == widget.example?.reach &&
-        draft.action == widget.example?.action;
     return Expanded(
       child: SizedBox(
         height: 48,
@@ -1032,10 +845,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                   borderRadius: BorderRadius.circular(12),
                   child: Ink(
                     decoration: BoxDecoration(
-                      color: selected || guided
-                          ? const Color(0xffffe4b8)
-                          : null,
-                      border: guided ? Border.all(color: rust, width: 2) : null,
+                      color: selected ? const Color(0xffffe4b8) : null,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
@@ -1071,7 +881,6 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     final rows = switch (menu) {
       _Menu.actions => [
         for (final action in <GlyphAction>{
-          ?widget.example?.action,
           ...widget.form.actions,
           if (widget.palette.hasPhysicalGlyphs) ...PhysicalAction.values,
         }.where(widget.palette.introducesAction))
@@ -1079,19 +888,13 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
             action.label,
             actionIcon(action),
             hint: switch (action) {
-              PhysicalAction.push || PhysicalAction.pull
-                  when widget.form == NibForm.spark &&
-                      !widget.palette.introducesTarget(
-                        Property.looseElectrical,
-                      ) =>
-                'Loose by default. Heavy includes walls and heavy pieces.',
               PhysicalAction a => a.explanationFor(widget.form),
               HeatAction.give when widget.form == NibForm.lodestone =>
                 'Power a winding',
               HeatAction.take when widget.form == NibForm.lodestone =>
                 'Recover the remaining pulse',
               HeatAction.transfer when widget.form == NibForm.lodestone =>
-                'Move a pulse between windings',
+                'Move a pulse to a winding',
               HeatAction.give when widget.form.usesStores =>
                 'Fill a tank with compressed air',
               HeatAction.take when widget.form.usesStores =>
@@ -1114,20 +917,10 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
             selected: draft.action == action,
             tap: () => change((
               action: action == draft.action ? null : action,
-              source:
-                  widget.form.usesStores &&
-                      action == HeatAction.transfer &&
-                      draft.action != action
-                  ? Property.pressurized
-                  : null,
-              target: widget.form.usesStores || widget.form == NibForm.spark
-                  ? draft.action != action
-                        ? widget.form.implicitTarget(action)
-                        : null
-                  : action is PhysicalAction ||
-                        draft.action is PhysicalAction ||
-                        action == HeatAction.transfer &&
-                            draft.target == Property.wetFlammable
+              source: null,
+              target:
+                  action == draft.action ||
+                      !widget.form.targets(action).contains(draft.target)
                   ? null
                   : draft.target,
               reach: action is PhysicalAction && !action.needsReach
@@ -1138,19 +931,8 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
       ],
       _Menu.sources || _Menu.targets => [
         for (final property
-            in (draft.action is PhysicalAction
-                    ? [
-                        Property.heavy,
-                        if (widget.form == NibForm.spark)
-                          Property.looseElectrical
-                        else
-                          Property.looseWet,
-                      ]
-                    : [
-                        ...Property.heatTargets,
-                        if (draft.action != HeatAction.transfer)
-                          Property.wetFlammable,
-                      ])
+            in widget.form
+                .targets(draft.action, source: choosingSource)
                 .where(widget.palette.introducesTarget))
           row(
             property.label,
@@ -1159,7 +941,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                 widget.form == NibForm.frost &&
                     property == Property.liquid &&
                     draft.action == HeatAction.give
-                ? 'Cool first, then freeze up to half a cell'
+                ? 'Water cools before it freezes'
                 : property == Property.hot
                 ? 'Any material with stored heat'
                 : null,
@@ -1237,32 +1019,36 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget exampleStrip(Composition example) {
-    final mark = Inscription.assembled(example);
-    final matches = (drawing ? drawingMark.parts : draft) == example;
-    return Row(
-      children: [
-        Mark(mark.reach, parts: example, size: 44),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            'Try ${mark.label}',
-            style: GameText.action.copyWith(color: basalt),
-          ),
-        ),
-        if (matches)
-          const Icon(
-            Icons.check_circle_rounded,
-            color: teal,
-            semanticLabel: 'Example matched',
-          ),
-      ],
-    );
-  }
-
   String? get pairFeedback {
-    if (widget.form.usesStores || widget.form == NibForm.spark) {
-      return null;
+    final actions = <GlyphAction>[
+      ...widget.form.actions,
+      ...PhysicalAction.values,
+    ].where((a) => lines.any((l) => l.symbol == a.stroke));
+    if (actions.length == 1 &&
+        lines.any(
+          (line) =>
+              Spell.reaches.any((r) => r.stroke == line.symbol) ||
+              line.symbol == GlyphStroke.bracket,
+        )) {
+      final action = actions.single;
+      final signs = lines.where(
+        (l) =>
+            l.symbol != action.stroke &&
+            l.symbol != GlyphStroke.bracket &&
+            !Spell.reaches.any((r) => r.stroke == l.symbol),
+      );
+      if (action == HeatAction.transfer && signs.length < 2) {
+        return 'Add a source and a target';
+      }
+      if ((action == PhysicalAction.push || action == PhysicalAction.pull) &&
+          signs.length == 1 &&
+          (signs.single.symbol == GlyphStroke.bolt ||
+              signs.single.symbol == GlyphStroke.liquid)) {
+        return 'Add the Loose sign';
+      }
+      if (signs.isEmpty && widget.form.targets(action).isNotEmpty) {
+        return 'Add a target property';
+      }
     }
     final materials = lines.materialSigns.toList();
     if (materials.length != 2) return null;
@@ -1281,8 +1067,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     if (transfer) {
       final ordered = lines.transferSigns;
       if (ordered == null) return 'Draw one property on each side';
-      String label(InkStroke s) =>
-          Property.heatTargets.singleWhere((p) => p.stroke == s.symbol).label;
+      String label(InkStroke s) => _strokeLabel(s.symbol!);
       return '${label(ordered.first)} → ${label(ordered.last)}';
     }
     return null;
@@ -1317,8 +1102,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                               changeInk([...lines]..remove(stroke)),
                         ),
                       ),
-                      if ((widget.example == null ? pairFeedback : null)
-                          case final feedback?)
+                      if (pairFeedback case final feedback?)
                         Positioned(
                           top: 4,
                           left: 8,
@@ -1374,7 +1158,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     alignment: Alignment.center,
     children: [
       button,
-      if (lesson != null &&
+      if (widget.palette.guided &&
           (drawing || menu != _Menu.reaches) &&
           cue == step &&
           !(step == _Cue.undo && earlierMiss))
@@ -1496,11 +1280,6 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                             'Physical glyphs are unavailable here.',
                             style: GameText.detail.copyWith(color: rust),
                           ),
-                        if (widget.example case final example?)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: exampleStrip(example),
-                          ),
                         workArea(height),
                         tools,
                       ],
@@ -1583,9 +1362,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                             canConfirm ? confirm : null,
                             primary: true,
                           ),
-                          if (lesson != null &&
-                              cue == _Cue.save &&
-                              completedRule.matchesExample(lesson!))
+                          if (widget.palette.guided && cue == _Cue.save)
                             Positioned(
                               right: 62,
                               child: ConstrainedBox(
@@ -1612,7 +1389,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         ),
       ),
     );
-    if (lesson == null && !drawing) return panel;
+    if (!widget.palette.guided && !drawing) return panel;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1628,14 +1405,23 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                 constraints: BoxConstraints(maxHeight: screen.height * .21),
                 child: AnimatedBuilder(
                   animation: recognition,
-                  child: lesson == null ? null : instruction(),
+                  child: !widget.palette.guided ? null : instruction(),
                   builder: (context, hint) {
                     if (!recognition.isAnimating) {
                       return hint ?? const SizedBox.shrink();
                     }
                     return Opacity(
                       opacity: emphasis,
-                      child: TutorialBubble(_strokeLabel(lines.last.symbol!)),
+                      child: TutorialBubble(
+                        lines.last.symbol == GlyphStroke.liquid &&
+                                lines.any(
+                                  (l) =>
+                                      l.symbol == GlyphStroke.push ||
+                                      l.symbol == GlyphStroke.pull,
+                                )
+                            ? Property.wet.label
+                            : _strokeLabel(lines.last.symbol!),
+                      ),
                     );
                   },
                 ),

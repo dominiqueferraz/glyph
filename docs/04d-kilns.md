@@ -30,7 +30,7 @@ The flax shows a wet edge across fine fibres. A bead in a timber joint marks the
 
 Each symbol occupies one cell. `#` rock, `.` air, `P` Nib, `< > ^ v` exits. `W` water, `J` lamp wick, `A` pleated rush, `C` cork, `S` sand, `N` granite, `I` ice, `G` glass, `H` hot iron, `K` copper, `B` timber, `M` moss, `X` flax, `O` resin. Sand starts at 0.6. Each iron cell starts with the listed iron heat. Seed 17 throughout.
 
-Read the slots in order, repeating the strip. A slash separates slots. In **Transfer**, the first property supplies the second. An omitted reach means Ahead. For Transfer this follows one straight line in the direction of travel. Use the [same offsets as a fixed arrow](02-glyphs.md). Wait numbers count 0.2 s beats. Times are simulation seconds from release. Most pairs are alternative programs for one exit. The two programs in 47 lead to different exits.
+Read the slots in order, repeating the strip. A slash separates slots. Pick up means Pick up Loose. Push and Pull use Loose or Heavy unless a narrower target is shown. In **Transfer**, the first property supplies the second. An omitted reach means Ahead. For Transfer this follows one straight line in the direction of travel. Use the [same offsets as a fixed arrow](02-glyphs.md). Wait numbers count 0.2 s beats. Times are simulation seconds from release. Most pairs are alternative programs for one exit. The two programs in 47 lead to different exits.
 
 ## 39 · First Draw
 

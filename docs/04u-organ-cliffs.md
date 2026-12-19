@@ -8,6 +8,8 @@ The first three rooms reward precision. The [solution key](solutions.md#161170) 
 
 Read each strip from left to right and let it repeat. Arrows after Transfer point from the donor to the receiver.
 
+**Route shorthand.** Give uses Refillable, Take uses Pressurized and Transfer uses Pressurized to Refillable. Push and Pull use Loose or Heavy unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
+
 | Room | Slots | Strip | What changes |
 |---|---:|---|---|
 | 161 Pipe Mouth | 2 | Pick up →, Transfer ↘ | Drain the seed and send air across Nib. A separate one-slot escape uses Pull with Loose + Wet and Nearby. |

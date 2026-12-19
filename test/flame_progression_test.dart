@@ -31,7 +31,7 @@ void main() {
   }
 
   test('the rain room has a direct and a circling route to the same exit', () {
-    for (final code in ['Br Cr', 'Br Px Cr L']) {
+    for (final code in ['Br Cr', 'Br PAx Cr LA']) {
       final a = Attempt(Level.rainRoom, marks(code));
       final walk = Walk()..sample(a);
       while (a.outcome == null && a.step < forecastSteps) {
@@ -39,7 +39,7 @@ void main() {
         walk.sample(a);
       }
       expect(a.mouth, Mouth.right);
-      expect(walk.size >= 4, code == 'Br Px Cr L');
+      expect(walk.size >= 4, code == 'Br PAx Cr LA');
     }
   });
 
@@ -63,7 +63,7 @@ void main() {
 
   test('the first circuit rewards a detour, with a direct way out too', () {
     final direct = run(Level.undercroft, 'Mx');
-    final loop = run(Level.undercroft, 'Mx Px');
+    final loop = run(Level.undercroft, 'Mx PAx');
     expect(direct.mouth, Mouth.left);
     expect(loop.mouth, Mouth.left);
     expect(direct.score(null)!.record.ingenuity, isFalse);

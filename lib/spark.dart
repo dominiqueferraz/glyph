@@ -276,14 +276,14 @@ class Circuit {
   }
 
   void exchange(Rule rule) {
-    if (run.form.implicitTarget(rule.action) != rule.target) return;
+    if (!run.form.targets(rule.action).contains(rule.target)) return;
     final taking = rule.action == HeatAction.take;
     if (taking ? charge >= run.capacity : charge == 0) return;
     // Keep compass order for equal distances, starting above Nib.
     (int, int)? target;
     var nearest = double.infinity;
     for (final cell in run._faces(rule.reach)) {
-      if (!run.hasProperty(cell, rule.target)) continue;
+      if (!run.hasProperty(cell, rule.target!)) continue;
       final distance = run._distanceSquared(cell.$1 + .5, cell.$2 + .5);
       if (distance < nearest) {
         nearest = distance;

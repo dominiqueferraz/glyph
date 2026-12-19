@@ -28,7 +28,7 @@ void main() {
   testWidgets('Push and Pick up share a beat in The Conservatory', (
     tester,
   ) async {
-    final run = Attempt(Level.conservatory, marks('Cu Pl 2 D'));
+    final run = Attempt(Level.conservatory, marks('Cu PAl 2 D'));
     final settings = GameSettings();
     await tester.pumpWidget(
       MaterialApp(
@@ -106,10 +106,15 @@ void main() {
       if (i == 0) await capture(tester, 'lesson');
       if (i == 2) await capture(tester, 'drop');
       await tap(find.text('Assemble'));
-      await tap(
-        find.descendant(of: find.byType(Editor), matching: find.text(op)),
+      final choice = find.descendant(
+        of: find.byType(Editor),
+        matching: find.text(op),
       );
+      await tester.ensureVisible(choice);
+      await tester.pumpAndSettle();
+      await tap(choice);
       if (i == 0) {
+        await tap(find.text('Loose'));
         await capture(tester, 'assemble');
         final direction = find.bySemanticsLabel('Down left');
         await tester.ensureVisible(direction);
@@ -170,6 +175,8 @@ void main() {
       await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}\\.')));
       await tap(find.text('Assemble'));
       await tap(find.text(op));
+      if (op == 'Pick up') await tap(find.text('Loose'));
+      if (op == 'Push' || op == 'Pull') await tap(find.text('Loose or Heavy'));
       if (op == 'Give') await tap(find.text('Flammable'));
       if (direction.isNotEmpty) await tap(find.bySemanticsLabel(direction));
       await tap(find.byTooltip('Confirm spell'));

@@ -17,6 +17,8 @@ The [Exchange guide](04s-drowned-exchange.md) gives the oil, sealed shell and sa
 
 Each comma separates slots. Wait counts beats. Give uses Nearby. These [assembled programs](../test/star_programs.dart) repeat until escape.
 
+**Route shorthand.** Give selects Chargeable and Take selects Charged. Push and Pull use Loose unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
+
 | Room | Decision | Verified strip |
 |---|---|---|
 | 103 Buried Copper | Stop the hollow jumper under the first exposed rail. | Push →, Wait 2 |

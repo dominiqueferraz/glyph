@@ -265,7 +265,7 @@ void main() {
         while (run.step < 30 * HeatEngine.hz && run.outcome == null) {
           run.advance();
           for (final rule in run.casts.map((c) => c.rule)) {
-            if (sequence.lastOrNull != rule.target) sequence.add(rule.target);
+            if (sequence.lastOrNull != rule.target) sequence.add(rule.target!);
           }
           for (final f in run.flows) {
             separated |= f.coating && f.rivulets.any((r) => r.y > run.y + .6);

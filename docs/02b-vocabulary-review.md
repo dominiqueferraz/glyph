@@ -53,7 +53,7 @@ A new mark earns a place if two legal targets share a reach, the player can see 
 
 Each row shows the first [campaign reference strip](../test/campaign_test.dart) and the outcome of changing every aimed slot in it to Nearby, including Ahead. Standalone actions, order and timing stay fixed. The **Probe** column for Frost lists winning first reaches followed by Take Meltable Ahead. For Spark it counts winning reference strips. A question mark and number count unresolved probes. Flame has individual substitution results above.
 
-**Reading the strips.** G gives, A takes and T transfers from the first property to the second. F means Flammable, M Meltable, L Liquid, H Hot and GC Spark Give to Chargeable. P pushes, L at the start pulls, H after either selects Heavy, C picks up, D drops and numbers wait that many beats. An arrow aims, · means Ahead and x means Nearby. Each space starts a new slot.
+**Reading the strips.** G gives, A takes and T transfers from the first property to the second. F means Flammable, M Meltable, L Liquid, H Hot and GC Spark Give to Chargeable. P pushes and L at the start pulls. In these historical strips use Loose in Spark and Loose or Heavy elsewhere, unless H selects Heavy. C picks up Loose, D drops and numbers wait that many beats. An arrow aims, · means Ahead and x means Nearby. Each space starts a new slot.
 
 
 ### Tutorials
@@ -88,7 +88,7 @@ Each row shows the first [campaign reference strip](../test/campaign_test.dart) 
 | 16 The Interval | `P← 2` | escaped | — | **Keep** · The repeated push needs an interval. Do not encode a favourable moment in a property. |
 | 17 The Kickoff | `P→ 3` | loop | — | **Trial** · Compare a wall recoil with moving the cork. This is the earliest useful demonstration of explicit Loose versus a general push. |
 | 18 The Drawbridge | `L↘` | loop | — | **Trial** · Use the no-wall star to test Loose. If the mark guarantees that star, keep the original reach challenge. |
-| 19 The Elbow | `GM↓ 3 L↑` | extinguished | — | **Keep** · The ceiling provides braking recoil. An unmarked Pull must still work on fixed surfaces in Flame. |
+| 19 The Elbow | `GM↓ 3 L↑` | extinguished | — | **Keep** · The ceiling provides braking recoil. Use Pull Heavy for a fixed surface, or Pull Loose or Heavy for either kind of contact. |
 | 20 The Last Grain | `C←` | escaped | — | **Keep** · Teach the load limit with sand. Weight and the amount a scoop can carry are different questions. |
 | 21 The Dry Span | `L→ 2 GMx` | loop | — | **Keep** · A rush and an ice barrier change on different clocks. Preserve the choice of when to pull. |
 | 22 The Spillway | `C↙ 2 D` | loop | — | **Keep** · The destination needs water, but Drop releases cargo at Nib. A target on Drop would change the action. |

@@ -55,7 +55,7 @@ String compare(Level level) {
   if (level.spark) {
     for (final (i, m) in base.indexed) {
       final p = m.parts!;
-      if (p.target != null ||
+      if (p.target != Property.loose ||
           p.action != PhysicalAction.push && p.action != PhysicalAction.pull) {
         continue;
       }

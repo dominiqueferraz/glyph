@@ -9,7 +9,6 @@ class TutorialBubble extends StatelessWidget {
   const TutorialBubble(
     this.label, {
     super.key,
-    this.example,
     this.detail,
     this.direction = AxisDirection.down,
     this.endInset,
@@ -17,7 +16,6 @@ class TutorialBubble extends StatelessWidget {
 
   final String label;
   final String? detail;
-  final Widget? example;
   final AxisDirection direction;
   final double? endInset;
 
@@ -39,34 +37,22 @@ class TutorialBubble extends StatelessWidget {
                   horizontal: 13,
                   vertical: 8,
                 ),
-                child: Row(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (example != null) ...[
-                      example!,
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: example == null
-                            ? CrossAxisAlignment.center
-                            : CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            label,
-                            style: GameText.action.copyWith(
-                              color: detail == null ? paper : amber,
-                            ),
-                          ),
-                          if (detail != null)
-                            Text(
-                              detail!,
-                              style: GameText.detail.copyWith(color: paper),
-                            ),
-                        ],
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: GameText.action.copyWith(
+                        color: detail == null ? paper : amber,
                       ),
                     ),
+                    if (detail != null)
+                      Text(
+                        detail!,
+                        textAlign: TextAlign.center,
+                        style: GameText.detail.copyWith(color: paper),
+                      ),
                   ],
                 ),
               ),

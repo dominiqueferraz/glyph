@@ -13,7 +13,9 @@ Inscription airMark(String code) {
   return Inscription.assembled((
     action: action,
     source: action == HeatAction.transfer ? Property.pressurized : null,
-    target: NibForm.gale.implicitTarget(action),
+    target: action == HeatAction.take
+        ? Property.pressurized
+        : Property.refillable,
     reach: glyph('P${code.substring(1)}').reach,
   ));
 }
@@ -43,14 +45,14 @@ const galeRoutes = {
   Level.offBeat: ['Cu Ax Gz', 'Cu Aq Gz Ad'],
   Level.fullChorus: ['Au Gz Cl', 'Ax Gc Cr D'],
   Level.sandLift: ['Cr Gc Ad', 'Cr Gc Au'],
-  Level.stoneSkip: ['Pr 2 Cr', 'Pr Cr D'],
+  Level.stoneSkip: ['PAr 2 Cr', 'PAr Cr D'],
   Level.dustLine: ['Cl Tz'],
   Level.windStair: ['Cr Gc Au Gz', 'Cr D Ax Gz'],
-  Level.stoneSieve: ['Pl Cl D Ax Gz', 'Cl Gz PHl D Ax'],
+  Level.stoneSieve: ['PAl Cl D Ax Gz', 'Cl Gz PHl D Ax'],
   Level.dryBank: ['Cd D Ax Cr Gc', 'Cd D Au Cr Gc Ad'],
   Level.reverseDrift: ['Cl D Ax Gc Cr', 'Cl Tz D Au Cr Gc'],
   Level.sandglass: ['Cl D Ax Gc'],
-  Level.brakeDust: ['Pr Cr Gc D', 'PHr Cr Gc Ad D'],
+  Level.brakeDust: ['PAr Cr Gc D', 'PHr Cr Gc Ad D'],
   Level.duneDivide: ['Cl D Au Cd Gc Cr', 'Cr Gc D Cd Au Gz', 'Cr D Ax Gz Cd'],
   Level.corkSpire: ['Gz Ad Gc Cr', 'Tz Ad Gc Cr'],
   Level.twoSpeeds: ['Cd Au Gz Ad', 'Cd Ax Gz'],
@@ -65,19 +67,24 @@ const galeRoutes = {
   Level.rainScreen: ['Tr Au Gc', 'Tr Ax Gc'],
   Level.theDownpour: ['Cd Au Gc', 'Cd Ax Gc'],
   Level.windfall: ['Cr Gc D'],
-  Level.stoneOrchard: ['Pr Ax Cr Gc', 'Pr Cr Ax Gc', 'Pr Au Cr Gc', 'Pr Tx Cr'],
+  Level.stoneOrchard: [
+    'PAr Ax Cr Gc',
+    'PAr Cr Ax Gc',
+    'PAr Au Cr Gc',
+    'PAr Tx Cr',
+  ],
   Level.overUnder: ['Gc Cd Au Gz Cl D', 'Gc Cd D Cl Gz Au'],
   Level.rainshadow: ['Ax Cd Gz Cr Gc D'],
-  Level.theLastLedge: ['Pr 1 Ax Cr Gc Cl D', 'Pr Ax Cr Gc Cl D 3'],
+  Level.theLastLedge: ['PAr 1 Ax Cr Gc Cl D', 'PAr Ax Cr Gc Cl D 3'],
   Level.threeBends: ['PHr 2 Gc Cd Au Gz Cr D', 'PHr 2 Gc Cd Au Gz D Cr'],
   Level.stormLadder: [
-    'Cr D Ax Cx Pl Gc 2',
-    'Cr Tc D Au Cd Pl Gc 2',
-    'Cr Tc D Au Cx Pl Gc 2',
+    'Cr D Ax Cx Pl Gc',
+    'Cr Tc D Au Cd PAl Gc 2',
+    'Cr Tc D Au Cx PAl Gc 2',
   ],
   Level.theLastGale: [
-    'Pl 1 Cl Au Gc Cr D',
-    'Pr Cr Gc Au Gz Cd 2',
-    'Pr Cr Gc Au Gz Cd 3 D',
+    'PAl 1 Cl Au Gc Cr D',
+    'Pr Cr Gc Au Gz Cd',
+    'PAr Cr Gc Au Gz Cd 3 D',
   ],
 };

@@ -8,11 +8,11 @@ Card 1 covers play numbers 01, 02, 03 and 09. Chapter trials use [design numbers
 
 ## Lodestone · 201–250
 
-Compare the two descents in Through Stone. In Across the Seam, predict which winding can draw from the opposite bank. In the Ironwood, watch a wet magnet before and after a scoop. Follow a striped magnet through a pickup. Does crossing the ring in the other direction change the result? In The Bell Rope and The Last Anchor, compare the shortest escape you find with a run that earns the fourth star.
+Compare the two descents in Through Stone. In Across the Seam, predict which winding can draw from the opposite bank. In the Ironwood, watch a wet magnet before and after a scoop. Follow a striped magnet through a pickup. Does crossing the ring in the other direction change the result? In The Bell Rope, watch the lower bank as each magnet rises. Try leaving with a full pulse, first empty-handed and then carrying water. In The Last Anchor, compare a compact left escape with a braking run on the right.
 
 ## The High Vents and The Storm Canopy · 181–200
 
-Watch which material rises in Cork Spire. Try scooping through the braid in Tight Weave. Find both routes in Forked Spire. Compare rain on wax and porous seeds. Push the stone left and finish Storm Ladder empty-handed, then use Transfer for the first lift and carry water out. Find the left exit in The Last Gale and drain the braid and finish on the right with a full tank and an empty scoop.
+Watch which material rises in Cork Spire. Try scooping through the braid in Tight Weave. Find both routes in Forked Spire. Compare rain on wax and porous seeds. In Storm Ladder, use Transfer for the first lift. Finish empty-handed, then carry water out. In The Last Gale, compare the left exit with the compact route on the right. Can you finish on the right with a full tank and an empty scoop?
 
 ## The Black Dunes · 171–180
 

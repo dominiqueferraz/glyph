@@ -23,7 +23,7 @@ Compared with the preceding 505-strip set, cheaper escapes lowered C in 25 rooms
 | 106 Draw In | `Wx 2 Lr Qx` holds the second charge between beats. Removing Take loses a pulse. The original three-slot route earns a separate star. |
 | 107 In Series | A one-slot Heavy wall solution and two separate jumper pushes are both valid. The simpler solution explains the drop in measured complexity. |
 | 109 Follow Through | Show the reason to climb. `Pr 1 Qx` loses contact while `Pr 2 Qx` keeps it. Preserve the directional refill. |
-| 115 False Twin | Mica now competes on the opposite side. `PEx 1 3` and `Pl 3` work. Unqualified `Px 1 3` stalls and `PHx 1 3` loops. Those two wins move the same piece. Across all three retained strips the metric counts two physical families. |
+| 115 False Twin | Mica now competes on the opposite side. `PEx 1 3` and `Pl 3` work. Loose-only `Px 1 3` stalls and `PHx 1 3` loops. Those two wins move the same piece. Across all three retained strips the metric counts two physical families. |
 | 118 Round Again | The new side gap permits a four-cell circuit through the lower shutter. `Pl Pr Qx PHx Pl PHz` comes back with the upper gate open. Keep `Pl Pr Qx` for the compact solution. |
 | 120 Eye of the Storm | The two opening orders have separate stars. `Pr 1 Pl Qx` opens the upper shutter first. The longer lower-first strip exits sooner. |
 
@@ -35,11 +35,11 @@ Each column runs from the first page of a form to its last. C measures the least
 
 | Form | Mean C by page | Mean V by page | Rooms with alternatives by page |
 |---|---|---|---|
-| Flame | 2.4, 3.3, 3.5, 3.6, 6.8 | 1.3, 3.9, 3.1, 2.3, 2.1 | 6, 10, 9, 9, 7 |
+| Flame | 2.5, 3.3, 3.5, 3.6, 6.8 | 1.3, 3.9, 3.1, 2.3, 2.1 | 6, 10, 9, 9, 7 |
 | Frost | 3.8, 4.0, 4.0, 4.2, 4.2 | 3.0, 3.3, 3.1, 2.9, 3.2 | 10, 10, 10, 10, 10 |
 | Spark | 2.9, 3.1, 4.6, 6.8, 7.5 | 1.0, 1.3, 1.9, 1.1, 1.7 | 4, 4, 9, 7, 8 |
-| Gale | 4.1, 5.4, 7.6, 8.1, 9.6 | 1.3, 1.4, 2.0, 1.6, 2.0 | 5, 5, 8, 6, 6 |
-| Lodestone | 2.7, 3.7, 5.3, 6.3, 8.3 | 2.0, 1.9, 2.0, 1.7, 1.7 | 8, 8, 8, 6, 6 |
+| Gale | 4.1, 5.4, 7.6, 8.1, 9.2 | 1.3, 1.4, 2.0, 1.6, 2.0 | 5, 5, 8, 6, 6 |
+| Lodestone | 2.7, 3.7, 5.3, 6.3, 7.9 | 2.0, 1.9, 2.0, 1.7, 1.7 | 8, 8, 8, 6, 6 |
 
 - **Flame.** Moving The Cathedral to 26 and The Thaw Line to 36 removes the dip between pages three and four. The four-point rise at 48 leads into three deliveries in The Pump, followed by the two eight-slot challenges.
 - **Frost.** Shorter escapes in 19 rooms exposed a long plateau. The [pair check](../tool/frost_pairs.dart) tries twelve common freeze and thaw programs in each room. In the previous order four programs each escaped ten rooms in succession. The new maximum in this sample is three. A single pair can still clear 31 rooms in total. Judge later puzzles by their exits, deliveries and extra stars too. The Undertide and The Last Crossing finish the form.
@@ -91,7 +91,7 @@ This table uses design numbers. [Play order](04o-campaign-order.md) uses the num
 | 03 First Light | 2 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 04 The Siphon | 4 | 0 → 1 | 1 | 1 | 1 | – | yes |
 | 05 The Frozen Sill | 4 | 1 | 2 | 2 | 1 | – | – |
-| 06 The Other Diamond | 3 | 2 | 2 | 2 | 1 | – | yes |
+| 06 The Other Diamond | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 07 The Foundry | 4 | 1 | 2 | 2 | 1 | – | – |
 | 08 Cold Shoulder | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 09 The Long Fuse | 4 → 3 | 2 → 3 | 3 | 3 | 1 | – | yes |
@@ -284,8 +284,8 @@ This table uses design numbers. [Play order](04o-campaign-order.md) uses the num
 | 196 Rainshadow | 10 | 1 | 1 | 1 | 1 | – | yes |
 | 197 The Last Ledge | 13 | 2 | 2 | 2 | 1 | – | yes |
 | 198 Three Bends | 14 | 1 | 2 | 1 | 1 | – | yes |
-| 199 Storm Ladder | 13 | 3 | 3 | 3 | 1 | – | yes |
-| 200 The Last Gale | 12 | 4 | 3 | 3 | 2 | – | yes |
+| 199 Storm Ladder | 11 | 3 | 3 | 3 | 1 | – | yes |
+| 200 The Last Gale | 10 | 4 | 3 | 3 | 2 | – | yes |
 | 201 Through Stone | 2 | 2 | 2 | 2 | 2 | – | – |
 | 202 Two Teeth | 2 | 3 | 3 | 3 | 1 | – | yes |
 | 203 Featherweight | 2 | 2 | 2 | 2 | 2 | – | – |
@@ -334,5 +334,5 @@ This table uses design numbers. [Play order](04o-campaign-order.md) uses the num
 | 246 The Last Pin | 9 | 0 | 1 | 1 | 1 | – | – |
 | 247 Ice Seat | 9 | 2 | 2 | 2 | 1 | – | yes |
 | 248 The Underpass | 12 | 1 | 1 | 1 | 1 | – | yes |
-| 249 The Bell Rope | 13 | 3 | 3 | 3 | 1 | – | yes |
-| 250 The Last Anchor | 11 | 3 | 2 | 2 | 2 | – | yes |
+| 249 The Bell Rope | 11 | 3 | 3 | 3 | 1 | – | yes |
+| 250 The Last Anchor | 9 | 3 | 2 | 2 | 2 | – | yes |

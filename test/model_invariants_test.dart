@@ -70,9 +70,9 @@ void main() {
 
   for (final (level, program, outcome) in [
     (Level.cathedral, 'Bl Cl 2 D', Outcome.escaped),
-    (Level.conservatory, 'Bl Ll Cl D', Outcome.escaped),
+    (Level.conservatory, 'Bl LAl Cl D', Outcome.escaped),
     (Level.hopper, 'Cl Cz 2 D', Outcome.escaped),
-    (Level.drip, 'Cd Pr 1 D Cl', Outcome.escaped),
+    (Level.drip, 'Cd PAr 1 D Cl', Outcome.escaped),
     (Level.drip, 'Cd 2 D C', Outcome.escaped),
     (Level.drip, 'D Cd', Outcome.escaped),
     (Level.conservatory, 'Cx 1 D', Outcome.loop),
@@ -135,7 +135,7 @@ void main() {
   });
 
   for (final (level, program) in [
-    (Level.drySpan, 'Lr Mx 3 Cd'),
+    (Level.drySpan, 'LAr Mx 3 Cd'),
     (Level.copperTree, 'Mc Cr'),
   ]) {
     test('${level.title} clears retaining banks', () {

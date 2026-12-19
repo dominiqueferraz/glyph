@@ -6,7 +6,20 @@
 
 ## Which properties matter?
 
-Heat glyphs match Flammable, Meltable, Liquid and Hot. Give and Take also accept Wet + Flammable. Push and Pull can filter for Heavy, Loose + Wet outside Spark or Loose + Electrically conductive in Spark. A fixed wall and a free block may both match. Pick up uses reach alone. Drop takes no arguments. Porosity affects the landing and the subsequent movement of water. Wait only delays the program.
+Heat glyphs match Flammable, Meltable, Liquid and Hot. Give and Take also accept Wet + Flammable. Push and Pull select Loose, Heavy or Loose or Heavy. Use Loose + Wet outside Spark or Loose + Electrically conductive in Spark to narrow the match. A fixed wall and a free block may both match. Pick up requires Loose and a reach. It collects free pieces or scoops liquid, including liquid held inside a fixed object. Drop takes no arguments. Porosity affects the landing and the subsequent movement of water. Wait only delays the program.
+
+### A wet object and its contents
+
+A liquid is **Loose**. A solid is Loose only while it is free of its attachments. **Wet** describes a host carrying liquid on its surface or in its pores. The host and its contents can have different properties. Hold the object to inspect its stored liquid separately.
+
+| Object | Push or Pull | Pick up · Loose |
+|---|---|---|
+| Fixed wet cork braid | Heavy matches the braid and gives Nib recoil. Loose skips it. | Draw liquid from the braid. The anchor stays in place. |
+| Free soaked sponge | Loose moves the whole sponge with its contents. Loose + Wet skips dry sponges. | Draw the liquid before collecting any solid that fits. |
+| Water or brine in a pool | A pool has no separate object to push or pull. | Take a portion with its share of heat and dissolved salt. |
+| Liquid released by Drop | The released portion moves as a whole until it joins another body. | Recover a portion that fits. |
+
+The liquid and its host share one supply. A scoop removes liquid from the host and transfers its mass and dissolved material to cargo. When the host dries, the liquid entry disappears. Surface condensation can make a face Wet without filling its pores. Molten lava is Loose and Liquid, but Nib cannot carry it.
 
 | Property to vary | Read it in the room | What to compare |
 |---|---|---|

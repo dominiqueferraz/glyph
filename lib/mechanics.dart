@@ -128,7 +128,7 @@ extension Mechanics on HeatEngine {
         (b) => b.column == col && b.row == row && b.inPlace,
       );
       if (action == PhysicalAction.pickUp) {
-        if (_pick(col, row, at)) {
+        if (_pick(col, row, at, rule.target!)) {
           _inertial = true;
           interactions[rule] = (col + .5, row + .5);
           _replan();
@@ -136,31 +136,17 @@ extension Mechanics on HeatEngine {
         }
         continue;
       }
-      // Spark's unmarked impulse selects Loose. Heavy includes the wall,
-      // so the same motion solver can give Nib recoil on the return pass.
-      final looseOnly =
-          rule.target == Property.looseWet ||
-          rule.target == Property.looseElectrical ||
-          circuit != null && rule.target == Property.loose;
-      final fixed = !looseOnly && hasProperty((col, row), Property.heavy);
+      // Push and Pull consider the whole body, never its liquid part.
+      final fixed = hasProperty((col, row), rule.target!);
       final piece = at
-          .where(
-            (b) =>
-                b.solid &&
-                (!looseOnly || hasProperty(b, rule.target)) &&
-                (rule.target != Property.heavy ||
-                    hasProperty(b, Property.heavy)),
-          )
+          .where((b) => b.solid && hasProperty(b, rule.target!))
           .firstOrNull;
       final loose = released
           .where(
             (l) =>
                 l.x.floor() == col &&
                 l.y.floor() == row &&
-                rule.target != Property.looseWet &&
-                rule.target != Property.looseElectrical &&
-                (rule.target != Property.heavy ||
-                    hasProperty(l, Property.heavy)),
+                hasProperty(l, rule.target!),
           )
           .firstOrNull;
       if (!fixed && piece == null && loose == null) continue;
@@ -202,7 +188,8 @@ extension Mechanics on HeatEngine {
             !canPass(b),
       );
 
-  bool _pick(int col, int row, Iterable<Body> at) {
+  bool _pick(int col, int row, Iterable<Body> at, Property target) {
+    if (target != Property.loose) return false;
     final held = cargo;
     final room = math.min(portion, capacityVolume - (held?.volume ?? 0));
     final weight = HeatEngine.payloadLimit - (held?.mass ?? 0);
@@ -224,7 +211,7 @@ extension Mechanics on HeatEngine {
     }
 
     final pad = circuit?.pads[(col, row)];
-    if (pad != null && pad.waterUnits > 0) {
+    if (pad != null && containedLiquid(pad) != null) {
       final units = math.min(
         pad.waterUnits,
         (math.min(room, weight) * Body.waterLatent).floor(),
@@ -238,6 +225,7 @@ extension Mechanics on HeatEngine {
       if (l.x.floor() != col || l.y.floor() != row) {
         continue;
       }
+      if (!hasProperty(l, target)) continue;
       final fraction = l.divisible
           ? math.min(1.0, math.min(room / l.volume, weight / l.mass))
           : 1.0;
@@ -269,10 +257,11 @@ extension Mechanics on HeatEngine {
     }
     for (final b in at) {
       final liquid = b.property == Property.liquid;
-      if (!liquid && b.boundWater <= 0 && (attached(b) || b.mass <= 0)) {
-        continue;
-      }
-      final kind = liquid || b.boundWater > 0 ? Property.liquid : b.property;
+      // A wet solid and the liquid in its pores are different targets.
+      final contents = b.boundWater > 0 ? containedLiquid(b) : null;
+      if (!hasProperty(contents ?? b, target)) continue;
+      final kind = liquid || contents != null ? Property.liquid : b.property;
+      if (kind != Property.liquid && b.mass <= 0) continue;
       if (kind == Property.liquid) {
         final amount = math.min(room, weight);
         if (liquid) {

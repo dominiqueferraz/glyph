@@ -35,7 +35,7 @@ extension on Attempt {
     }
     if (outcome != Outcome.stalled) return null;
     final invalid = unreadable;
-    if (invalid >= 0) return 'Nib couldn’t read glyph ${invalid + 1}.';
+    if (invalid >= 0) return 'Nib couldn’t read the drawing.';
     if (stallReason == StallReason.frozen) return 'Nib froze in place.';
     return 'Nib can’t get through.';
   }
@@ -619,21 +619,13 @@ class _RoomState extends State<Room>
       NibForm.spark => (Icons.bolt_rounded, sparkGold),
     };
     final detail = switch (a.form) {
-      NibForm.flame =>
-        '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.capacity}\n'
-            '${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
-            '${a.taken > 0 ? ' · ${glyphHeat(a.taken)} taken' : ''}'
-            '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
-      NibForm.frost =>
-        'Give cold to freeze · Take cold to thaw · Max ${a.capacity}\n'
-            'Loose ice rises in water and falls in air · Lingering freezes Nib',
-      NibForm.lodestone => 'Give powers a winding · Take recovers the pulse.\nTransfer moves it between windings.',
-      NibForm.gale => 'Give fills a tank · Take draws air · Transfer bypasses Nib.\nMax 100 · A full vent blows upward for 3 seconds.',
-      NibForm.spark when a.level.gusts.isNotEmpty =>
-        'Tap a reed before release to preview the wind.\nTake before launch · Give to refill · Max ${a.capacity}',
+      NibForm.flame => 'Give spends heat. Take draws it back. Nib slowly recovers heat while the flame is lit.',
+      NibForm.frost => 'Give cold to freeze. Take cold to thaw. Lingering in water can trap Nib in ice.',
+      NibForm.lodestone => 'Give powers a winding. Take recovers a pulse. Transfer moves it directly between cells.',
+      NibForm.gale =>
+        'Give fills a tank. Take draws air. A full vent blows upward.',
       NibForm.spark =>
-        'Take before launch · Give to refill · Max ${a.capacity}\n'
-            'A pulse moves one edge per beat.',
+        'Take holds a charge before launch. Give refills an empty capacitor.',
     };
     final cargo = a.cargo;
     final fullness = cargo == null
@@ -797,12 +789,6 @@ class _RoomState extends State<Room>
     final cast = a.outcome == null || finishing
         ? a.casts.where((c) => c.rule == a.instructions[index]).firstOrNull
         : null;
-    final example =
-        mark.isEmpty &&
-            !playing &&
-            index == a.marks.indexWhere((m) => m.isEmpty)
-        ? a.level.physicalExamples.elementAtOrNull(index)
-        : null;
     final rule = a.instructions[index];
     final beats = switch (rule?.action) {
       PhysicalAction action => action.beats,
@@ -810,9 +796,6 @@ class _RoomState extends State<Room>
     };
     final remaining = rule != null && rule == a.waitingRule ? a.beatsLeft : 0;
     Widget? status() {
-      if (example != null) {
-        return const Icon(Icons.arrow_drop_up_rounded, color: amber, size: 20);
-      }
       if (beats > 0) {
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -875,9 +858,6 @@ class _RoomState extends State<Room>
                 : null
           : '$remaining ${remaining == 1 ? "beat" : "beats"} left',
       label: 'Edit glyph ${index + 1}. ${mark.label}',
-      hint: example == null
-          ? null
-          : 'Try ${Inscription.assembled(example).label}',
       child: InkWell(
         onTap: () => edit(index),
         child: SizedBox(
@@ -1014,13 +994,8 @@ class _RoomState extends State<Room>
     return a.waiting;
   }
 
-  Widget lessonBubble(Prompt prompt) => TutorialBubble(
-    prompt.title,
-    detail: prompt.detail,
-    example: a.step == 0 && a.program.isEmpty && a.unreadable < 0
-        ? a.level.lessonExample
-        : null,
-  );
+  Widget lessonBubble(Prompt prompt) =>
+      TutorialBubble(prompt.title, detail: prompt.detail);
 
   Widget program(bool inspecting) {
     final count = a.marks.length;
@@ -1440,9 +1415,7 @@ class _RoomState extends State<Room>
                   sidePanel: split,
                   palette: a.level,
                   form: a.form,
-                  example: a.level.physicalExamples.elementAtOrNull(editing!),
                   marks: a.marks,
-                  lessons: a.missingExamples(editing!).toList(),
                   index: editing!,
                   restarting: a.step > 0,
                   close: close,

@@ -36,6 +36,12 @@ void main() {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
         await tap(find.text('Assemble'));
         await tap(find.text(mark.parts!.action!.label));
+        for (final property in [
+          mark.parts!.source,
+          mark.parts!.target,
+        ].whereType<Property>()) {
+          await tap(find.text(property.label));
+        }
         if (mark.reach != Spell.empty) {
           await tap(
             mark.reach == Spell.nearby

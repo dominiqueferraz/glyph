@@ -4,37 +4,51 @@ import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets(
-    'guide covers every property, circuit part and changing material',
-    (tester) async {
+  testWidgets('search covers circuit parts, materials and every property', (
+    tester,
+  ) async {
+    for (final properties in [false, true]) {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: SingleChildScrollView(child: GuideCatalog())),
+        MaterialApp(
+          home: Scaffold(
+            body: GuideCatalog(
+              key: ValueKey(properties),
+              properties: properties,
+            ),
+          ),
         ),
       );
-      for (final property in Property.values) {
-        expect(find.text(property.label), findsWidgets);
-      }
-      for (final part in SparkMaterial.values) {
+      for (final name
+          in properties
+              ? Property.values.map((p) => p.label)
+              : [
+                  for (final part in SparkMaterial.values)
+                    part == SparkMaterial.copper ? 'Copper rail' : part.label,
+                  'Timber',
+                  'Glass',
+                  'Slag',
+                  'Brine',
+                  'Ash',
+                  'Steam',
+                  'Smoke',
+                  'Ice',
+                  'Water',
+                ]) {
+        await tester.enterText(find.byType(TextField), name);
+        await tester.pumpAndSettle();
         expect(
-          find.text(part == SparkMaterial.copper ? 'Copper rail' : part.label),
-          findsOneWidget,
+          find
+              .text(name, findRichText: false)
+              .evaluate()
+              .where((e) => e.widget is Text),
+          isNotEmpty,
+          reason: name,
         );
+        for (final text in tester.widgetList<Text>(find.byType(Text))) {
+          expect(text.data, isNot(matches(r'[0-9¼½%]')), reason: name);
+        }
+        expect(tester.takeException(), isNull);
       }
-      for (final name in [
-        'Timber',
-        'Glass',
-        'Slag',
-        'Brine',
-        'Ash',
-        'Steam',
-        'Smoke',
-        'Ice',
-        'Water',
-      ]) {
-        expect(find.text(name), findsOneWidget);
-      }
-      expect(tester.takeException(), isNull);
-    },
-  );
+    }
+  });
 }

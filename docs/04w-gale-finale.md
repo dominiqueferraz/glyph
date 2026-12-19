@@ -6,6 +6,8 @@ The High Vents introduce cork and combine it with the wet braid from Off Beat. T
 
 ## The High Vents
 
+**Route shorthand.** Give uses Refillable, Take uses Pressurized and Transfer uses Pressurized to Refillable. Push and Pull use Loose or Heavy unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
+
 | Room | Slots | Repeating strip | What to watch |
 |---|---:|---|---|
 | 181 Cork Spire | 4 | Give ↙, Take ↓, Give ↘, Pick up → | Lift the cork on the left and refill underfoot on the lower floor. Transfer ↙ can also launch the cork from the tank above the stone. |
@@ -31,24 +33,26 @@ The High Vents introduce cork and combine it with the wet braid from Off Beat. T
 | 196 Rainshadow | 6 | Take Nearby, Pick up ↓, Give ↙, Pick up →, Give ↘, Drop | Take from the tank beside Nib before the rain. Drain the braid and turn towards the wet seed. |
 | 197 The Last Ledge | 8 | Push →, Wait 1, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop | Compare with Push →, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop, Wait 3. |
 | 198 Three Bends | 8 | Push Heavy →, Wait 2, Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up →, Drop | Wait for the heavy stone to fall. Drain the wet seed on the third floor. |
-| 199 Storm Ladder | 8 | Pick up →, Drop, Take Nearby, Pick up Nearby, Push ←, Give ↘, Wait 2 | Pause between pushes so Nib can pass the pit. Compare the last scoop with the routes below. |
-| 200 The Last Gale | 8 | Push ←, Wait 1, Pick up ←, Take ↑, Give ↘, Pick up →, Drop | Push the left stone towards its pit. Compare the two pauses on the right below. |
+| 199 Storm Ladder | 8 | Pick up Loose →, Drop, Take Pressurized Nearby, Pick up Loose Nearby, Push Loose ←, Give Refillable ↘ | Push Loose moves the stone without catching the wall on the next turn. |
+| 200 The Last Gale | 8 | Push Loose or Heavy ←, Wait 1, Pick up Loose ←, Take Pressurized ↑, Give Refillable ↘, Pick up Loose →, Drop | Follow the stone into the left branch. The compact route goes right. |
 
 ## Four-star escapes
 
-Both rooms have eight slots. All four stars accumulate across escapes. Storm Ladder asks for different cargo at the same exit. In The Last Gale, the left route earns Ingenuity and Discovery together. The right route can earn Mastery.
+The eight slots support three different challenges in each room. Play each row from a fresh start. Stars carry over between escapes.
 
 | Room | Goal | Repeating strip |
 |---|---|---|
-| 199 | Seven glyphs | Pick up →, Drop, Take Nearby, Pick up Nearby, Push ←, Give ↘, Wait 2 |
-| 199 | Escape empty-handed | Pick up →, Transfer ↘, Drop, Take ↑, Pick up ↓, Push ←, Give ↘, Wait 2 |
-| 199 | Launch by Transfer and carry water out | Pick up →, Transfer ↘, Drop, Take ↑, Pick up Nearby, Push ←, Give ↘, Wait 2 |
-| 200 | Left descent in seven glyphs | Push ←, Wait 1, Pick up ←, Take ↑, Give ↘, Pick up →, Drop |
-| 200 | Seven glyphs on the right | Push →, Pick up →, Give ↘, Take ↑, Give ↙, Pick up ↓, Wait 2 |
-| 200 | Full tank and empty scoop on the right | Push →, Pick up →, Give ↘, Take ↑, Give ↙, Pick up ↓, Wait 3, Drop |
+| 199 | Six glyphs | Pick up Loose →, Drop, Take Pressurized Nearby, Pick up Loose Nearby, Push Loose ←, Give Refillable ↘ |
+| 199 | Launch by Transfer and leave empty-handed | Pick up Loose →, Transfer Pressurized to Refillable ↘, Drop, Take Pressurized ↑, Pick up Loose ↓, Push Loose or Heavy ←, Give Refillable ↘, Wait 2 |
+| 199 | Launch by Transfer and carry water out | Pick up Loose →, Transfer Pressurized to Refillable ↘, Drop, Take Pressurized ↑, Pick up Loose Nearby, Push Loose or Heavy ←, Give Refillable ↘, Wait 2 |
+| 200 | Left descent | Push Loose or Heavy ←, Wait 1, Pick up Loose ←, Take Pressurized ↑, Give Refillable ↘, Pick up Loose →, Drop |
+| 200 | Six glyphs on the right | Push Loose →, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ↓ |
+| 200 | Full tank and empty scoop on the right | Push Loose or Heavy →, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ↓, Wait 3, Drop |
 
-In Storm Ladder, Transfer must power the first jet. Take Nearby can withdraw that air on the same beat. Take ↑ lets the first jet blow. Removing Transfer from the last route for 199 stalls Nib at the waxed seed. In The Last Gale, Pick up ↓ opens the braid on the right. For Mastery, Nib needs a full tank and an empty scoop. To test the refill, change Wait 3 to Wait 2 before Drop. Nib still escapes on the right, but the wind meter ends at 0 instead of 100.
+In Storm Ladder, Transfer must power the first jet for either cargo goal. Take Nearby can withdraw the air on the same beat. Take ↑ lets the jet blow. Compare the last scoop in the two Transfer routes.
+
+In The Last Gale, Pick up ↓ opens the braid on the right. For Mastery, Nib needs a full tank and an empty scoop. Changing Wait 3 to Wait 2 before Drop still opens the right exit, but leaves the air meter empty.
 
 ### Comparison with earlier finales
 
-The [campaign order](04o-campaign-order.md) distinguishes design numbers from play positions. Compare Frost’s rooms 99–100, The Undertide and The Last Crossing. The [verified complexity scores](04n-room-scores.md) are 11 and 12 for Flame, 4 and 4 for Frost, 8 and 7 for Spark and 13 and 12 for Gale. These scores measure demonstrated strips and their actions. They do not measure how long a player needs to find a solution.
+The [campaign order](04o-campaign-order.md) distinguishes design numbers from play positions. The [verified complexity scores](04n-room-scores.md) for the final pair in each form are 11 and 12 for Flame, 4 and 4 for Frost, 8 and 7 for Spark, 11 and 10 for Gale and 11 and 9 for Lodestone. These scores measure demonstrated strips and their actions. They do not measure how long a player needs to find a solution.

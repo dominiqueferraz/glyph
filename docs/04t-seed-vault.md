@@ -4,7 +4,7 @@
 
 ## Where the air goes
 
-Draw a vertical wave for **Give**, a valley for **Take** or a horizontal wave for **Transfer**. Add a reach. Assemble uses these same two parts. Gale automatically looks for a pressurized source and a receiver with space.
+Draw a vertical wave for **Give**, a valley for **Take** or a horizontal wave for **Transfer**. Give needs Refillable, Take needs Pressurized and Transfer needs Pressurized on the left and Refillable on the right. Add a reach. The route sketches abbreviate these properties. Pick up always uses Loose. See [full inputs](solutions.md).
 
 - **Give** sends air from Nib to the nearest eligible tank in reach. An open vent blows immediately. A capped tank holds the air.
 - **Take** draws the unspent air into Nib. Emptying a live vent cuts the jet. Air already blown away is gone.

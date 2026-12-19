@@ -12,15 +12,87 @@ List<Offset> trace(GlyphStroke symbol) {
 }
 
 void main() {
+  test('no campaign room supplies a missing target or Transfer endpoint', () {
+    for (final level in Level.campaign) {
+      for (final action in <GlyphAction>[
+        ...level.form.actions,
+        PhysicalAction.push,
+        PhysicalAction.pull,
+        PhysicalAction.pickUp,
+      ]) {
+        final bare = Inscription.assembled((
+          action: action,
+          source: null,
+          target: null,
+          reach: Spell.right,
+        ));
+        expect(bare.compile(form: level.form), isNull);
+        if (action == PhysicalAction.pickUp) {
+          expect(level.form.targets(action), [Property.loose]);
+          for (final signs in [
+            [GlyphStroke.liquid],
+            [GlyphStroke.loose, GlyphStroke.liquid],
+          ]) {
+            expect(
+              parseGlyph([
+                action.stroke,
+                ...signs,
+                GlyphStroke.right,
+              ], form: level.form),
+              isNull,
+            );
+          }
+        }
+        if (action == PhysicalAction.push || action == PhysicalAction.pull) {
+          expect(level.form.targets(action), contains(Property.loose));
+          for (final sign in [GlyphStroke.bolt, GlyphStroke.liquid]) {
+            expect(
+              parseGlyph([
+                action.stroke,
+                sign,
+                GlyphStroke.right,
+              ], form: level.form),
+              isNull,
+            );
+          }
+        }
+        expect(
+          parseGlyph([action.stroke, GlyphStroke.right], form: level.form),
+          isNull,
+        );
+        if (action == HeatAction.transfer) {
+          for (final property in [
+            ...level.form.targets(action),
+            ...level.form.targets(action, source: true),
+          ]) {
+            expect(
+              parseGlyph([
+                action.stroke,
+                ...property.signs,
+                GlyphStroke.right,
+              ], form: level.form),
+              isNull,
+            );
+          }
+        }
+      }
+    }
+  });
   for (final form in NibForm.values) {
     test(
       '${form.name} uses the same action and reach in Draw and Assemble',
       () {
         void check(Composition expected, List<GlyphStroke> strokes) {
-          final drawn = Inscription.drawn(
-            strokes.map(trace).toList(),
-            form: form,
-          );
+          final drawn = Inscription.drawn([
+            for (final stroke in strokes)
+              [
+                for (final point in trace(stroke))
+                  if (stroke == GlyphStroke.pressurized)
+                    point - const Offset(300, 0)
+                  else
+                    point,
+              ],
+          ], form: form);
           expect(drawn.parts, expected, reason: strokes.toString());
           final actual = drawn.compile()!;
           final assembled = Inscription.assembled(expected).compile()!;
@@ -32,22 +104,13 @@ void main() {
 
         for (final action in PhysicalAction.values) {
           for (final reach in action.needsReach ? Spell.reaches : [null]) {
-            for (final target in <Property?>[
-              null,
-              if (action == PhysicalAction.push ||
-                  action == PhysicalAction.pull) ...[
-                Property.heavy,
-                if (form == NibForm.spark)
-                  Property.looseElectrical
-                else
-                  Property.looseWet,
-              ],
-            ]) {
+            for (final target
+                in action.needsReach ? form.targets(action) : [null]) {
               check(
                 (action: action, reach: reach, source: null, target: target),
                 [
                   action.stroke,
-                  if (target != null) target.stroke,
+                  if (target != null) ...target.signs,
                   if (reach != null) reach.stroke,
                 ],
               );
@@ -63,10 +126,19 @@ void main() {
                   source: action == HeatAction.transfer
                       ? Property.pressurized
                       : null,
-                  target: form.implicitTarget(action),
+                  target: action == HeatAction.take
+                      ? Property.pressurized
+                      : Property.refillable,
                   reach: reach,
                 ),
-                [action.stroke, reach.stroke],
+                [
+                  action.stroke,
+                  if (action == HeatAction.transfer) GlyphStroke.pressurized,
+                  action == HeatAction.take
+                      ? GlyphStroke.pressurized
+                      : GlyphStroke.refillable,
+                  reach.stroke,
+                ],
               );
             }
             continue;
@@ -79,7 +151,7 @@ void main() {
                 target: Property.chargeable,
                 reach: reach,
               ),
-              [GlyphStroke.give, reach.stroke],
+              [GlyphStroke.give, GlyphStroke.chargeable, reach.stroke],
             );
             check(
               (
@@ -88,7 +160,7 @@ void main() {
                 target: Property.charged,
                 reach: reach,
               ),
-              [GlyphStroke.take, reach.stroke],
+              [GlyphStroke.take, GlyphStroke.charged, reach.stroke],
             );
             for (final action in [HeatAction.take, HeatAction.transfer]) {
               expect(
@@ -147,7 +219,12 @@ void main() {
         ...PhysicalAction.values,
         ...HeatAction.values,
       ]) {
-        final signs = [GlyphStroke.bolt, action.stroke, GlyphStroke.ahead];
+        final signs = [
+          GlyphStroke.loose,
+          GlyphStroke.bolt,
+          action.stroke,
+          GlyphStroke.ahead,
+        ];
         final valid =
             form == NibForm.spark &&
             (action == PhysicalAction.push || action == PhysicalAction.pull);
@@ -170,10 +247,7 @@ void main() {
       ])
         InkStroke(trace(sign)),
     ];
-    expect(
-      lines.correction(HeatAction.give),
-      'Keep either the arch or the arrow.',
-    );
+    expect(lines.correction(), 'Keep either the arch or the arrow.');
     expect(Inscription.fromStrokes(lines).compile(), isNull);
   });
 
@@ -181,7 +255,7 @@ void main() {
   const peaks = GlyphStroke.flammable;
   const ring = GlyphStroke.nearby;
   test(
-    'two material signs before the action suggest Transfer even in Thin Glass',
+    'partial glyphs explain missing roles without prescribing the action',
     () {
       final lines = [
         InkStroke([
@@ -194,11 +268,19 @@ void main() {
       final attempt = Attempt(Level.thinGlass, [
         Inscription.fromStrokes(lines),
       ]);
-      expect(attempt.correctionFor(0), 'Add a horizontal wave for Transfer.');
+      expect(attempt.correctionFor(0), 'An action tells Nib what to do.');
       for (final action in [GlyphStroke.give, GlyphStroke.take]) {
         expect(
           [...lines, InkStroke(trace(action))].nextStep,
           DrawingStep.conflict,
+        );
+      }
+      for (final endpoint in lines.take(2)) {
+        final partial = [InkStroke(trace(GlyphStroke.transfer)), endpoint];
+        expect(partial.nextStep, DrawingStep.endpoints);
+        expect(
+          partial.correction(),
+          'Transfer reads the source on the left and the target on the right.',
         );
       }
       lines.add(InkStroke(trace(GlyphStroke.transfer)));
@@ -230,15 +312,12 @@ void main() {
             expect(lines.joinPoint, (a + b) / 2);
             expect(rule?.target, Property.wetFlammable);
             expect(lines.nextStep, DrawingStep.complete);
-            expect(
-              [drop, fuel].missingAction(HeatAction.transfer),
-              HeatAction.give,
-            );
+            expect([drop, fuel].nextStep, DrawingStep.action);
           } else {
             expect(lines.joinPoint, isNull);
             expect(rule, isNull);
             expect(lines.nextStep, DrawingStep.join);
-            expect(lines.correction(HeatAction.give), contains('Touch'));
+            expect(lines.correction(), contains('Touch'));
           }
         }
       }

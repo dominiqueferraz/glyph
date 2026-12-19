@@ -1,3 +1,5 @@
+import 'lesson_routes.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/level_book.dart';
@@ -56,7 +58,7 @@ void main() {
       await tap(slot);
       final pad = find.byType(DrawingPad);
       expect(
-        prompt('Draw a vertical wave').bottom,
+        prompt('Draw an action').bottom,
         lessThan(tester.getRect(pad).top),
       );
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
@@ -69,14 +71,20 @@ void main() {
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(find.text('Assemble'));
       for (final choice in ['Give', target.label, 'Ahead']) {
-        prompt('Choose $choice');
+        prompt(
+          choice == 'Give'
+              ? 'Choose an action'
+              : choice == 'Ahead'
+              ? 'Choose a reach'
+              : 'Choose a target',
+        );
         await tap(find.text(choice));
       }
       await tap(find.text('Draw'));
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(find.text('Assemble'));
       await tap(find.byTooltip('Erase glyph'));
-      prompt('Choose Give');
+      prompt('Choose an action');
       await tap(find.byTooltip('Undo'));
       expect(
         prompt('Save').right,
@@ -105,11 +113,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       final material = level == Level.kindling ? 'timber' : 'glass';
-      prompt('Nib → $material · 4 heat');
-      expect(find.textContaining('4 of '), findsOneWidget);
+      prompt('Nib gives heat to $material');
+      expect(find.text(run.pulseLesson.detail), findsOneWidget);
+      expect(run.pulseLesson.detail, isNot(matches(r'[0-9]')));
       await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
-      prompt('Nib → $material · 4 heat');
+      prompt('Nib gives heat to $material');
       await tester.tap(find.byTooltip('Resume'));
       await tester.pump();
       for (var i = 0; i < 40 && run.casts.isNotEmpty; i++) {
@@ -118,7 +127,7 @@ void main() {
       expect(run.reaction, isNotNull);
       prompt(run.reaction!.title);
       if (level == Level.kindling) {
-        expect(find.text('Three pulses lit the timber'), findsOneWidget);
+        expect(find.text('The timber caught fire'), findsOneWidget);
       }
       await tester.pumpAndSettle();
       expect(run.outcome, Outcome.escaped);
@@ -142,7 +151,7 @@ void main() {
     }, variant: TargetPlatformVariant.mobile());
   }
 
-  testWidgets('The Siphon suggests the other barrier in either slot', (
+  testWidgets('The Siphon explains the actual glyph in either slot', (
     tester,
   ) async {
     screen(tester, const Size(390, 844));
@@ -161,19 +170,27 @@ void main() {
     await tester.ensureVisible(find.text(Level.siphon.title));
     await tester.pumpAndSettle();
     await tap(find.text(Level.siphon.title));
-    expect(find.text('Combine two glyphs'), findsOneWidget);
+    expect(find.text('Boiling water'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
-    expect(find.text('Draw a horizontal wave'), findsOneWidget);
+    expect(find.text('Draw an action'), findsOneWidget);
     await tap(find.text('Assemble'));
     for (final choice in ['Transfer', 'Hot', 'Liquid', 'Nearby']) {
-      expect(find.text('Choose $choice'), findsOneWidget);
+      expect(
+        find.text(switch (choice) {
+          'Transfer' => 'Choose an action',
+          'Hot' => 'Choose a source',
+          'Liquid' => 'Choose a target',
+          _ => 'Choose a reach',
+        }),
+        findsOneWidget,
+      );
       await tap(find.text(choice));
     }
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
     await tap(find.byTooltip('Confirm spell'));
-    expect(find.text('Add a second glyph'), findsOneWidget);
+    expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
-    expect(find.text('Draw a vertical wave'), findsOneWidget);
+    expect(find.text('Draw an action'), findsOneWidget);
     await tap(find.text('Assemble'));
     for (final choice in [
       'Action',
@@ -219,11 +236,11 @@ void main() {
     ]) {
       await tap(find.text(label));
     }
-    expect(find.text('Set From to Hot and To to Liquid.'), findsOneWidget);
+    expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
     await tap(find.byTooltip('Confirm spell'));
-    expect(find.text('Glyph 1 · Liquid → Hot'), findsOneWidget);
+    expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
-    expect(find.text('Draw a vertical wave'), findsOneWidget);
+    expect(find.text('Draw an action'), findsOneWidget);
     await tap(find.byTooltip('Cancel changes'));
     await tap(find.byTooltip('Release Nib'));
     expect(game(tester).step, 0);
@@ -235,11 +252,11 @@ void main() {
       await tap(find.text(label));
     }
     await tap(find.byTooltip('Confirm spell'));
-    expect(find.text('Add a second glyph'), findsOneWidget);
-    expect(find.text('Give · Meltable'), findsOneWidget);
+    expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
+    expect(find.textContaining('Try '), findsNothing);
   }, variant: TargetPlatformVariant.mobile());
 
-  test('a reversed transfer or taking water cannot satisfy the lesson', () {
+  test('alternative casts are described without prescribing a solution', () {
     for (final level in [Level.firstLight, Level.siphon]) {
       final target = level.examples.first.target;
       final reversed = Inscription.assembled((
@@ -258,18 +275,13 @@ void main() {
           reach: Spell.ahead,
         )),
       ]);
-      expect(run.ready.title, 'Glyph 2 · ${target.label} → Hot');
-      expect(run.ready.detail, 'Set From to Hot and To to ${target.label}.');
-      expect(run.repairSlot, 1);
-      expect(run.missingExamples(1).first.action, HeatAction.transfer);
-      if (level == Level.siphon) {
-        expect(run.missingExamples(0).first.target, Property.meltable);
-      }
+      expect(run.ready.title, 'Nib tries glyphs from left to right');
+      expect(run.instructions[1]!.source, target);
       expect(run.checkRelease(), isTrue);
     }
   });
 
-  test('four successful slots all appear in pass order', () {
+  test('a long sequence explains the effect of cast order', () {
     final run = Attempt(
       Level.siphon,
       List.filled(
@@ -286,8 +298,8 @@ void main() {
       run.advance();
     }
     expect(run.casts.map((cast) => cast.rule), run.program);
-    expect(run.pulseLesson.title, matches(r'Glyph 1 .*Glyph 2 '));
-    expect(run.pulseLesson.detail, matches(r'Glyph 3 .*Glyph 4 '));
+    expect(run.pulseLesson.title, 'Glyphs act in order');
+    expect(run.pulseLesson.detail, isNot(matches(r'[0-9]')));
   });
 
   test('Nearby explains a split, then the result of burning the gate', () {
@@ -303,8 +315,8 @@ void main() {
       run.advance();
     }
     expect(run.casts.single.transfers, hasLength(3));
-    expect(run.pulseLesson.title, contains('3 cells'));
-    expect(run.pulseLesson.detail, contains('splits one pulse'));
+    expect(run.pulseLesson.title, contains('nearby matches'));
+    expect(run.pulseLesson.detail, contains('shares the pulse'));
     while (run.outcome == null && run.step < 3000) {
       run.advance();
     }
@@ -312,7 +324,7 @@ void main() {
   });
 
   for (final level in [Level.firstLight, Level.siphon]) {
-    test('${level.title} explains the actual giver, recipient and slot', () {
+    test('${level.title} explains the actual giver and recipient', () {
       final first = level.examples.first;
       final second = level.examples.last;
       final run = Attempt(level, [
@@ -339,10 +351,10 @@ void main() {
       }
       expect(run.outcome, Outcome.escaped);
       if (level == Level.firstLight) {
-        expect(events, contains('lava → timber · 4 heat'));
+        expect(events, contains('lava supplies heat to timber'));
       } else {
-        expect(events.first, 'Glyph 2 · lava → water · 4 heat');
-        expect(events, contains('Glyph 1 · Nib → glass · 4 heat'));
+        expect(events.first, 'lava supplies heat to water');
+        expect(events, contains('Nib gives heat to glass'));
       }
     });
   }

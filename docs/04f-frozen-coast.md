@@ -27,7 +27,7 @@ The [campaign replays](../test/campaign_test.dart) cover 128 Frost escapes. The 
 
 ## Playtest key
 
-Read left to right. GL gives cold to Liquid, AM takes cold from Meltable, AF takes cold from Flammable, TLM transfers heat from Liquid to Meltable. THM transfers from Hot to Meltable, C picks up, P pushes and PH pushes Heavy. Aim up (u), down (d), left (l), right (r), up left (q), down left (z), down right (c) or Nearby (x). No suffix means Ahead. A number waits that many beats. The strip repeats.
+Read left to right. GL gives cold to Liquid, AM takes cold from Meltable, AF takes cold from Flammable, TLM transfers heat from Liquid to Meltable. THM transfers from Hot to Meltable, C picks up Loose, PA pushes Loose or Heavy and PH pushes Heavy. Aim up (u), down (d), left (l), right (r), up left (q), down left (z), down right (c) or Nearby (x). No suffix means Ahead. A number waits that many beats. The strip repeats.
 
 Each pair earns different bonuses. Times run from release. All ten empty strips froze Nib in 4.6–18.4 seconds. The comparison strips also froze Nib. The replay tests cover these examples and every exit. Other solutions may exist.
 
@@ -37,8 +37,8 @@ Each pair earns different bonuses. Times run from release. All ten empty strips 
 | 52 · A Cold Spark | `GLd AMu AMq` · 6.82 s · Cut straight up through the shelf, then thaw the exit up and to the left. It refreezes behind Nib. | `GLl AM` · 6.78 s · Turn left under the shelf and leave it intact. | `GLu AMu` freezes the approach. |
 | 53 · The Two Wells | `GLz GLc AMu AMu` · 5.47 s · Give cold to both wells beneath the granite. | `GLz GLc AMu AMu 3 3` · 5.87 s · Space out the pulses to leave exactly half of each well frozen. | `GLx GLx AMu AMu` freezes Nib between the wells. |
 | 54 · A Foothold | `GLu GLl AFr AFr AMr PHl` · 7.05 s · Burn through the beam and push off the ice on the left. | `GLl AM` · 9.44 s · Swim over the hull without burning it. | `GLu GLl AFr AMr` freezes Nib in the starting pocket. |
-| 55 · The Last Degree | `THMx GLx AMr Pl` · 7.98 s · Transfer from the iron and push off before the water freezes. | `THMx 3 THMx GLx AMr` · 10.09 s · Transfer, wait, then transfer again before cooling the water. No push needed. | `THMx GLx AMr` melts the inner seal but traps Nib in the starting pocket. |
-| 56 · Let It Sink | `GLx AMr` · 10.18 s · Cross the upper hold as the granite sinks. | `GLl Pr AMr AMr 2` · 9.38 s · Push the granite right and cross the lower hold. | `GLl AMu` misses the right seal. |
+| 55 · The Last Degree | `THMx GLx AMr PAl` · 7.98 s · Transfer from the iron and push off before the water freezes. | `THMx 3 THMx GLx AMr` · 10.09 s · Transfer, wait, then transfer again before cooling the water. No push needed. | `THMx GLx AMr` melts the inner seal but traps Nib in the starting pocket. |
+| 56 · Let It Sink | `GLx AMr` · 10.18 s · Cross the upper hold as the granite sinks. | `GLl PAr AMr AMr 2` · 9.38 s · Push the granite right and cross the lower hold. | `GLl AMu` misses the right seal. |
 | 57 · Trading Places | `GLr AM` · 5.00 s · Freeze to the right and swim up. | `GLu AM` · 5.20 s · Freeze above and swim right. | `GLl AMr` leaves Nib under the upper seal. |
 | 58 · The Short Pool | `GLl GLl GLx AMr AMr` · 6.73 s · Cut straight through the double wall. | `GLl AMr` · 8.03 s · Follow the warm channel below the wall. | `GLl AMu` leaves the outer seal shut. |
 | 59 · Borrowed Fire | `GLl AM` · 4.00 s · Give cold to the left and use up all cold. | `TLM` · 3.98 s · Transfer from Liquid to Meltable along the route. | `THMx` spreads the heat too widely. |

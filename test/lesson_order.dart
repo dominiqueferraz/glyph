@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
 
-// Check the actual route, including optional filters. A successful engine
+// Check the actual route, including every property sign. A successful engine
 // replay alone cannot tell whether the player could assemble it at this point.
 void expectTaught(Level level, Iterable<Inscription> strip) {
   for (final mark in strip) {
@@ -11,18 +11,20 @@ void expectTaught(Level level, Iterable<Inscription> strip) {
     final action = parts.action!;
     final reason = '${level.numberLabel} ${level.title} · ${mark.label}';
     expect(level.introducesAction(action), isTrue, reason: reason);
+    if (action is! PhysicalAction || action.needsReach) {
+      expect(parts.target, isNotNull, reason: reason);
+      expect(
+        level.form.targets(action),
+        contains(parts.target),
+        reason: reason,
+      );
+    }
     if (action is PhysicalAction) {
       expect(level.hasPhysicalGlyphs, isTrue, reason: reason);
     } else {
       expect(level.form.actions, contains(action), reason: reason);
     }
     for (final target in [parts.source, parts.target].whereType<Property>()) {
-      if (target == Property.refillable ||
-          target == Property.pressurized ||
-          target == Property.chargeable ||
-          target == Property.charged) {
-        continue;
-      }
       expect(level.introducesTarget(target), isTrue, reason: reason);
     }
     if (parts.reach != null && parts.reach != Spell.ahead) {

@@ -11,9 +11,9 @@ import 'playback.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final (level, resource, count, hint) in [
-    (Level.firstLight, 'Heat', 10, '3 heat every 5 seconds'),
+    (Level.firstLight, 'Heat', 10, 'slowly recovers heat'),
     (Level.firstRime, 'Cold', 8, 'Give cold to freeze'),
-    (Level.breakBeforeMake, 'Charge', 1, 'Give charge to an empty capacitor'),
+    (Level.breakBeforeMake, 'Charge', 1, 'Give refills an empty capacitor'),
   ]) {
     testWidgets('Inspect $resource in ${level.title}', (tester) async {
       final run = Attempt(
@@ -56,7 +56,7 @@ void main() {
       await tap(find.bySemanticsLabel(title));
       expect(find.text(title), findsOneWidget);
       expect(find.textContaining(hint), findsOneWidget);
-      expect(find.textContaining('Max ${run.capacity}'), findsOneWidget);
+      expect(find.textContaining('Max '), findsNothing);
       await tap(find.byTooltip('Close'));
     });
   }

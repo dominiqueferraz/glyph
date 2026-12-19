@@ -10,7 +10,7 @@ A loose sponge occupies one square. Its dry mass is ¼ and its pores hold one me
 
 - **Heavy** depends on mass. Two full draws bring the sponge to ½. The third puts it over the limit, even if all three happen on the same beat.
 - **Buoyancy** depends on displacement. A fully submerged sponge can displace one measure. At six full draws its mass equals that measure. At eight it weighs 1¼ and sinks.
-- **Targeting** stays property-based. The same Heavy glyph can act on the loose sponge, a fixed wall or a newly frozen bed. Pick up still takes only a reach. All ten rooms use the same glyphs as The Frozen Coast.
+- **Targeting** stays property-based. The same Heavy glyph can act on the loose sponge, a fixed wall or a newly frozen bed. Pick up requires Loose and a reach. It collects free pieces or scoops liquid, including liquid held inside a fixed object. All ten rooms use the same glyphs as The Frozen Coast.
 
 In these layouts, `p` places Nib in water, `~` is water, `i` is meltable ice and arrows are sealed exits. The loose pieces are sponge (`U`), cork (`C`) and granite (`N`). Other cells include a rush (`A`), iron (`H`), timber (`B`) and occasional fixed rock (`#`).
 
@@ -42,7 +42,7 @@ Pick up water while the ice thaws. A change in the water level can release the f
 
 ## Playtest key
 
-Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **PH** pushes Heavy and **LH** pulls Heavy. **C** picks up and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
+Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **PH** pushes Heavy and **LH** pulls Heavy. **PA** and **LA** select Loose or Heavy. **C** picks up Loose and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
 
 The first two escapes earn different [bonus stars](04c-stars.md). The comparison strips freeze Nib except in 69 The Loom, where the route stalls after 13.4 seconds. [Campaign replays](../test/campaign_test.dart) cover every exit through the Release button.
 

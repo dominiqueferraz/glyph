@@ -62,6 +62,21 @@ The [search](../tool/construct_rooms.dart) checks the cavern outline and physica
 
 [Route families](../tool/room_scores.dart) distinguish exits, loops, opened coils and action contacts. A direction scores its lowest observed family complexity plus one per additional family. The ranking adds both directions and shows distinct first solution pairs before repeats. Similar solutions can still arise from different grids. Inspect the witnesses for meaningful choices.
 
+### Explicit targets
+
+Use the same signs in a search as in Draw and Assemble. Each tag names the action, any source, the target and the reach in order. Only Drop and Wait stand alone. The constructor rejects incomplete tags and properties from another form. MENU can use any glyph in the profile’s drawing vocabulary. The search tests the selected menu. Check the [lesson order](../test/lesson_order.dart) for the choices already visible in Assemble.
+
+| Example menu tag | Meaning |
+| --- | --- |
+| `push.loose.right` | Push a free object to the right. Fixed walls are skipped. |
+| `pull.heavy.left` | Pull a heavy object or recoil toward a fixed wall. |
+| `push.looseOrHeavy.ahead` | Use both signs to match either kind of object. |
+| `pickUp.loose.down` | Scoop a free piece or liquid below Nib, including liquid held by a fixed object. |
+| `give.chargeable.nearby` | Give charge to an empty capacitor in Spark. |
+| `transfer.pressurized.refillable.downRight` | Move air or a pulse from a store to a receiver with space. |
+
+Push and Pull act on [whole objects](03c-library.md#a-wet-object-and-its-contents). Wet describes the host. Its liquid is a separate loose part. A scoop can remove brine without moving the host. The [constructor tests](../test/constructor_test.dart) check the signs, tags and recorded strips for every campaign profile.
+
 ## Build a maze variant
 
 ```sh
