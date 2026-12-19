@@ -26,14 +26,14 @@ void main() {
       expect(
         level.form,
         i < 50
-            ? PipForm.flame
+            ? NibForm.flame
             : i < 100
-            ? PipForm.frost
+            ? NibForm.frost
             : i < 150
-            ? PipForm.spark
+            ? NibForm.spark
             : i < 200
-            ? PipForm.gale
-            : PipForm.lodestone,
+            ? NibForm.gale
+            : NibForm.lodestone,
       );
       if (level.lodestone) {
         expect(LevelBook.location(level), isNotEmpty);
@@ -70,7 +70,7 @@ void main() {
         continue;
       }
       if (i < 4) continue;
-      if (level.form == PipForm.flame) {
+      if (level.form == NibForm.flame) {
         if (i >= 4) {
           expect(
             [level, Level.campaign[i - 1]].any((l) => l.complexity > 2),

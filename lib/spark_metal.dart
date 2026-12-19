@@ -3,8 +3,8 @@ part of 'cavern.dart';
 const sparkGold = Color(0xffffdb67);
 
 /// One silhouette for the moving core and result screen.
-class SparkPip extends StatelessWidget {
-  const SparkPip({super.key, required this.size, this.charged = true});
+class SparkNib extends StatelessWidget {
+  const SparkNib({super.key, required this.size, this.charged = true});
   final double size;
   final bool charged;
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">
-  <title>Ember Mark • Faceted cavern with Pip</title>
+  <title>Ember Mark • Faceted cavern with Nib</title>
   <desc>Three adjacent square timber cells and a flame in the bottom center cell. Cell pitch 144, board origin (254,370).</desc>
   <defs>
     <clipPath id="cellBounds"><rect width="144" height="144"/></clipPath>
@@ -38,15 +38,15 @@
     <path fill="#ba6716" d="M0 22C19 39 57 21 63 0H81Q67 44 24 43Q8 43 0 52ZM0 70C35 42 89 62 99 0H112C106 76 26 57 0 95ZM13 144C25 75 117 77 144 5V46C116 94 46 82 30 144ZM61 144Q62 97 144 79V94Q91 107 78 144ZM101 144Q106 119 144 111V127L121 144Z"/>
     <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#713912" stroke-width="3"/></g>
   </g>
-  <g id="pip" data-material="wisp" data-x="398" data-y="1378" data-state="pip" data-variant="0" transform="translate(398 1378)">
+  <g id="nib" data-material="wisp" data-x="398" data-y="1378" data-state="nib" data-variant="0" transform="translate(398 1378)">
     <rect width="144" height="144" fill="none" pointer-events="all"/>
     <g clip-path="url(#cellBounds)"><defs>
-    <linearGradient id="pip-glow" x1="0%" y1="0%" x2="100%" y2="80%">
+    <linearGradient id="nib-glow" x1="0%" y1="0%" x2="100%" y2="80%">
     <stop stop-color="#f73808"/>
     <stop offset="1" stop-color="#df4904"/>
     </linearGradient>
     </defs>
-    <path fill="url(#pip-glow)" d="M27 83C30 57 52 52 54 33Q61 39 60 50C77 38 82 21 77 10Q104 26 94 56Q104 53 108 45C105 60 119 64 118 89C117 116 96 131 72 131C43 131 23 110 27 83Z"/>
+    <path fill="url(#nib-glow)" d="M27 83C30 57 52 52 54 33Q61 39 60 50C77 38 82 21 77 10Q104 26 94 56Q104 53 108 45C105 60 119 64 118 89C117 116 96 131 72 131C43 131 23 110 27 83Z"/>
     <path fill="#ff9e13" d="M35 88Q36 72 55 58L55 70Q83 53 85 34C86 65 110 72 109 91Q106 127 71 126Q36 125 35 88Z"/>
     <path fill="#ffe4a7" d="M43 96C43 80 58 73 68 68Q66 75 61 79Q73 73 79 66C81 76 102 80 101 99Q99 123 72 123Q44 122 43 96Z"/>
     <g fill="#291c18">

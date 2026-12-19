@@ -1,4 +1,4 @@
-// Pip of the Flame wall study. One surface opening and one connected, hole-free cavern.
+// Nib and the Living Script wall study. One surface opening and one connected, hole-free cavern.
 // # is solid, L is buried lava. All other cells belong to the playable cutout.
 export const layouts = {
   tutorial: [
@@ -142,7 +142,7 @@ export function makeBoard(level, seed, sprites) {
     cells+='<g data-material="'+name+'" data-col="'+i+'" data-row="'+j+'" transform="translate('+x+' '+y+')"><rect width="144" height="144" fill="none" pointer-events="all"/><use href="#sprite-'+name+suffix+'"/></g>'
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">'+
-    '<title>Pip of the Flame · '+level+' · Seed '+seed+'</title><defs>'+sprites+'<clipPath id="rock"><path d="'+ridge+'"/></clipPath></defs>'+
+    '<title>Nib and the Living Script · '+level+' · Seed '+seed+'</title><defs>'+sprites+'<clipPath id="rock"><path d="'+ridge+'"/></clipPath></defs>'+
     '<rect width="940" height="1672" fill="#fdf1df"/><circle cx="'+(left+right)/2+'" cy="180" r="40" fill="#ffa11b"/>'+
     tracery(ox)+'<path fill="#1f1a19" d="'+ridge+'"/>'+
     '<path fill="none" clip-path="url(#rock)" stroke="#fdf1df" stroke-width="3" d="'+seams+'"/>'+plants+details+cells+'</svg>'

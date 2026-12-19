@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glyph/cavern.dart' show SparkPip;
+import 'package:glyph/cavern.dart' show SparkNib;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/level_book.dart';
@@ -125,7 +125,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(run.circuit!.pulse.last, relay ? (7, 4) : (2, 2));
         if (relay) {
-          final spark = tester.getRect(find.byType(SparkPip));
+          final spark = tester.getRect(find.byType(SparkNib));
           final gate = tester.getRect(find.bySemanticsLabel('Shutter (4, 4)'));
           expect(spark.width, closeTo(gate.width * .8, .01));
           expect(spark.center.dx, closeTo(gate.center.dx, .1));

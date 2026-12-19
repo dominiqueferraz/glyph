@@ -230,7 +230,7 @@ class _Symbol extends StatelessWidget {
   Widget build(BuildContext context) {
     if (run.magnet case final field?) {
       if (item is Attempt) {
-        return const SizedBox.square(dimension: 26, child: LodestonePip());
+        return const SizedBox.square(dimension: 26, child: LodestoneNib());
       }
       if (item case (int x, int y) when field.hasPart((x, y))) {
         return SizedBox.square(
@@ -251,7 +251,7 @@ class _Symbol extends StatelessWidget {
     }
     if (run.level.gale) {
       if (item is Attempt) {
-        return const SizedBox.square(dimension: 26, child: GalePip());
+        return const SizedBox.square(dimension: 26, child: GaleNib());
       }
       if (run.gale?.tanks[item] case final tank?) {
         return SizedBox.square(
@@ -275,7 +275,7 @@ class _Symbol extends StatelessWidget {
     }
     if (run.level.spark) {
       if (item is Attempt) {
-        return SparkPip(size: 26, charged: run.remaining > 0);
+        return SparkNib(size: 26, charged: run.remaining > 0);
       }
       if (run.circuit!.materialOf(item) != null) {
         return Icon(
@@ -322,7 +322,7 @@ class _Symbol extends StatelessWidget {
     if (item is Attempt && run.frost) {
       return SizedBox.square(
         dimension: 26,
-        child: FrostPip(charge: run.heat / run.capacity),
+        child: FrostNib(charge: run.heat / run.capacity),
       );
     }
     final sprite = switch (item) {

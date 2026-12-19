@@ -5,11 +5,11 @@ import 'package:glyph/cavern.dart'
         Cavern,
         CavernPainter,
         ChamberView,
-        SparkPip,
+        SparkNib,
         GlacierPainter,
         amber,
         paper,
-        pipArt;
+        nibArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/gale_art.dart';
 import 'package:glyph/lodestone_art.dart';
@@ -1558,7 +1558,7 @@ void main() {
         expect(surfaces.map((p) => p.depth), everyElement(1 - gap));
         final middle =
             bounds.topLeft + view.position(run.x, run.waters[1].row + gap / 2);
-        final flame = find.image(const AssetImage(pipArt));
+        final flame = find.image(const AssetImage(nibArt));
         expect(tester.getSize(flame).height, closeTo(view.cell * .67, .01));
         expect((tester.getCenter(flame) - middle).distance, lessThan(.01));
         expect(
@@ -2366,7 +2366,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Path blocked'), findsOneWidget);
     expect(find.text('Nib can’t get through.'), findsOneWidget);
-    expect(find.byType(SpentPip), findsNothing);
+    expect(find.byType(SpentNib), findsNothing);
     await tester.tap(find.text('Edit glyph'));
     await tester.pumpAndSettle();
     expect(find.byType(Editor), findsOneWidget);
@@ -2552,18 +2552,18 @@ void main() {
           greaterThanOrEqualTo(boundsOfRoom.top + floor),
         );
       }
-      final pip = find.descendant(
+      final nib = find.descendant(
         of: chamber,
         matching: level.lodestone
-            ? find.byType(LodestonePip)
+            ? find.byType(LodestoneNib)
             : level.gale
-            ? find.byType(GalePip)
+            ? find.byType(GaleNib)
             : level.spark
-            ? find.byType(SparkPip)
-            : find.image(const AssetImage(pipArt)),
+            ? find.byType(SparkNib)
+            : find.image(const AssetImage(nibArt)),
       );
       final start = boundsOfRoom.topLeft + view.position(attempt.x, attempt.y);
-      expect((tester.getCenter(pip) - start).distance, lessThan(.01));
+      expect((tester.getCenter(nib) - start).distance, lessThan(.01));
       for (final taps in [
         <String>[],
         ['Assemble', 'Action', 'Give'],
@@ -2832,7 +2832,7 @@ void main() {
       await tester.pump();
       final flame = find.descendant(
         of: find.byType(Chamber),
-        matching: find.image(const AssetImage(pipArt)),
+        matching: find.image(const AssetImage(nibArt)),
       );
       final board = find.byType(Chamber);
       final view = tester

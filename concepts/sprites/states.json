@@ -125,7 +125,7 @@
     "scrap": "scrap"
   },
   "wisp": {
-    "pip": "wisp",
+    "nib": "wisp",
     "chilled": "states/wisp-chilled",
     "charged": "states/wisp-charged",
     "ember": "ember"

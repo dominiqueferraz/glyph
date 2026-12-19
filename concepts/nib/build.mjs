@@ -16,7 +16,7 @@ for(const key of ['water','lava','glass','wood','wisp']){
       const parts=ref.split('/')
       const name=parts.pop()
       const svg=read('../sprites/'+[...parts,'svg',name+'.svg'].join('/'))
-      const body=svg.split('</title>')[1].split('</svg>')[0].trim().replace(/\s+id="fire"/g,' id="pip-glow"').replaceAll('url(#fire)','url(#pip-glow)')
+      const body=svg.split('</title>')[1].split('</svg>')[0].trim().replace(/\s+id="fire"/g,' id="nib-glow"').replaceAll('url(#fire)','url(#nib-glow)')
       return '<g clip-path="url(#cellBounds)">'+body+'</g>'
     })
   }
@@ -34,7 +34,7 @@ for(const name of ['siphon','tutorial','melt','steam','dodge']){
     .replace(/    <g id="lava-tile">[\s\S]*?(?=  <\/defs>)/,'')
     .replace(/    <linearGradient id="fire".*\n/,'')
     .replace('data-state="melt"', 'data-state="melting"')
-    .replace(/<g id="pip" transform="translate\((\d+) (\d+)\)">/, '<g id="pip" data-material="wisp" data-x="$1" data-y="$2" data-state="pip" transform="translate($1 $2)">')
+    .replace(/<g id="nib" transform="translate\((\d+) (\d+)\)">/, '<g id="nib" data-material="wisp" data-x="$1" data-y="$2" data-state="nib" transform="translate($1 $2)">')
   board=board.replace(/(  <g id="[^"]+" data-material="([^"]+)"[^>]*data-state="([^"]+)"[^>]*>)[\s\S]*?\n  <\/g>/g,(full,opening,key,state)=>{
     if(key==='heat')return full
     const slot=slots[opening.match(/id="([^"]+)"/)[1]]??0

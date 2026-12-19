@@ -31,7 +31,7 @@ function motion(clock){
   return {dx,dy,value,direction}
 }
 let snapshot
-function readPip(clock,x,y){
+function readNib(clock,x,y){
   snapshot=motion(clock)
   const {value,direction}=snapshot
   set($('momentum'),wind(pace(value)))
@@ -39,7 +39,7 @@ function readPip(clock,x,y){
   set($('cargo'),pips(0))
   label($('cargo'),'Cargo empty. Preview carrying water')
   if(!value||matchMedia('(prefers-reduced-motion: reduce)').matches)return ''
-  // Trail samples come from the path behind Pip, including through bends.
+  // Trail samples come from the path behind Nib, including through bends.
   let dots=''
   for(let n=1;n<=5;n++){
     const ago=clock-n*.135
@@ -76,7 +76,7 @@ function showCast(){
   set($('event'),event)
 }
 function showCargo(){
-  sheet('Carrying water','<p>Pip carries nothing here. Tap a load to preview it.</p><div id="loadFrame"></div><div id="loadSamples"></div>')
+  sheet('Carrying water','<p>Nib carries nothing here. Tap a load to preview it.</p><div id="loadFrame"></div><div id="loadSamples"></div>')
   const levels=['Empty','Light','Heavy','Full']
   $('loadSamples').innerHTML=levels.map((text,i)=>'<button class="sample" aria-label="Preview '+text.toLowerCase()+' load">'+pips(i)+text+'</button>').join('')
   function sample(index){

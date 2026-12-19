@@ -274,16 +274,16 @@ extension _Phases on HeatEngine {
       radiation.add(2 * p.originalLatent * _radiance(p, face));
     }
     final released = _shares(surfaces);
-    final fromPip = _shares([
+    final fromNib = _shares([
       for (final (i, p) in drops.indexed)
         math.min(radiation[i], (p.latent - released[i]).toDouble()),
     ], limit: remaining * 8);
     var supplied = 0;
     for (final (i, p) in drops.indexed) {
-      final amount = released[i] + fromPip[i];
+      final amount = released[i] + fromNib[i];
       if (amount == 0) continue;
       final previous = (supplied + 7) ~/ 8;
-      supplied += fromPip[i];
+      supplied += fromNib[i];
       _releaseWater(p, amount, (supplied + 7) ~/ 8 - previous);
     }
   }
@@ -493,7 +493,7 @@ extension _Phases on HeatEngine {
 
   // Below equilibrium a warmer support slows cooling. Once heat input
   // balances losses the parcel stays gaseous until the support cools.
-  bool _keepsVapour(Condensate p, int row, bool pipPresent) {
+  bool _keepsVapour(Condensate p, int row, bool nibPresent) {
     final face = bodies
         .where(
           (b) =>
@@ -508,7 +508,7 @@ extension _Phases on HeatEngine {
         face == null || face.atMeltingPoint || face.sea && face.meltsToWater
         ? 0.0
         : face.heat / face.heatLimit;
-    final radiant = p.evaporation != null && pipPresent
+    final radiant = p.evaporation != null && nibPresent
         ? _radiance(p, null)
         : 0.0;
     final support = 16 * (warmth + radiant);
@@ -558,7 +558,7 @@ extension _Phases on HeatEngine {
     const dt = 1 / HeatEngine.hz;
     final now = sceneStep;
     final nextStep = now + 1;
-    final pipPresent = outcome == null;
+    final nibPresent = outcome == null;
     final returns = <Body, int>{};
     final landings = <(Body, double), (int, double)>{};
     mist.removeWhere((p) {
@@ -582,7 +582,7 @@ extension _Phases on HeatEngine {
               p.y = next;
               p.contactSteps = 0;
             case _Surface.solid:
-              if (_keepsVapour(p, (next - .08).floor(), pipPresent) ||
+              if (_keepsVapour(p, (next - .08).floor(), nibPresent) ||
                   p.evaporation != null &&
                       now - p.evaporation!.step < HeatEngine.beat) {
                 p.vy = 0;
@@ -652,7 +652,7 @@ extension _Phases on HeatEngine {
     if (mist.isEmpty && flows.isEmpty) return;
     const dt = 1 / HeatEngine.hz;
     final nextStep = now + 1;
-    final pipPresent = outcome == null;
+    final nibPresent = outcome == null;
     final returns = _moveMist();
     if (returns.isEmpty) _refreshDisplacement();
 
@@ -701,7 +701,7 @@ extension _Phases on HeatEngine {
           3 * quanta ~/ HeatEngine.hz,
           math.min(f.heat - f.parent.warmup, capacity * quanta - remaining),
         );
-        if (pipPresent && gain > 0) {
+        if (nibPresent && gain > 0) {
           remaining += gain;
           f.returned += gain;
         }
@@ -734,7 +734,7 @@ extension _Phases on HeatEngine {
       f.speed = Gravity.fall(f.speed, limit: limit);
       f.y += f.speed * dt;
       final base = f.y + f.halfHeight;
-      if (pipPresent &&
+      if (nibPresent &&
           !f.caught &&
           (x - f.x).abs() < .56 &&
           base >= y - HeatEngine.radius &&
@@ -772,7 +772,7 @@ extension _Phases on HeatEngine {
         returns.keys.forEach(_levelPool);
       }
       _restoreBedHeat(bodies);
-      if (pipPresent && open.entries.any((e) => e.value != canPass(e.key))) {
+      if (nibPresent && open.entries.any((e) => e.value != canPass(e.key))) {
         _replan();
       }
     }

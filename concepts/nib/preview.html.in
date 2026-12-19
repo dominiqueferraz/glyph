@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pip of the Flame · Pip’s cell studies</title>
+<title>Nib and the Living Script · Nib’s cell studies</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#211c19;color:#fff2df;font:16px/1.4 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
@@ -51,7 +51,7 @@ function show(level) {
   board.replaceChildren(el(level).content.cloneNode(true));
   el('name').textContent = level === 'siphon' ? 'The Siphon' : 'Ember Mark';
   el('switch').textContent = level === 'siphon' ? 'Tutorial' : 'The Siphon';
-  el('status').textContent = level === 'siphon' ? 'Tap Pip, lava, water, glass or the vent.' : 'Tap Pip or a wood block.';
+  el('status').textContent = level === 'siphon' ? 'Tap Nib, lava, water, glass or the vent.' : 'Tap Nib or a wood block.';
   for (const tile of board.querySelectorAll('[data-material]')) {
     const {material,x,y} = tile.dataset;
     const label = tile.id.replace('-', ' ');

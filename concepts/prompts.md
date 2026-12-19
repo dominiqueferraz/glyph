@@ -1,4 +1,4 @@
-# Pip of the Flame tutorial concepts
+# Nib and the Living Script tutorial concepts
 
 Generated with the built-in imagegen tool. Each prompt combines the shared brief with one art direction.
 

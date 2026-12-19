@@ -230,7 +230,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
     for (final cast in a.visibleCasts) {
       for (final entry in cast.transfers.entries) {
         final cell = entry.key;
-        final toPip = cast.rule.action == HeatAction.take;
+        final toNib = cast.rule.action == HeatAction.take;
         final surface = cell is Body && cell.property == Property.liquid
             ? cell.gap
             : cell is HeatSource
@@ -238,8 +238,8 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
             : .85;
         _glows.add((
           beat: step,
-          x: toPip ? a.x : cell.leftAt(1) + cell.width / 2,
-          y: toPip
+          x: toNib ? a.x : cell.leftAt(1) + cell.width / 2,
+          y: toNib
               ? a.y
               : cast.rule.aimedTransfer
               ? cell.top + .5
@@ -783,7 +783,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
   Offset ashCentre(ChamberView v, Deposit pile) =>
       v.position(pile.column + .5, pile.row + .5);
 
-  Widget flight(ChamberView v, Widget pip) {
+  Widget flight(ChamberView v, Widget nib) {
     final t = widget.ending.value;
     if (t == 1) return const SizedBox.shrink();
     final from = v.position(a.previousX, a.previousY);
@@ -799,7 +799,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
       offset: offset,
       child: Opacity(
         opacity: 1 - fade * fade * (3 - 2 * fade),
-        child: Stack(children: [pip]),
+        child: Stack(children: [nib]),
       ),
     );
   }
@@ -916,7 +916,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           (a.frost || a.level.spark ? .8 : 1 - .33 * tuck.clamp(0.0, 1.0));
       final strength = (shownHeat / a.capacity).clamp(0.0, 1.0);
       final motion = !MediaQuery.disableAnimationsOf(context);
-      final pip = object(
+      final nib = object(
         centre,
         math.max(48, view.cell),
         a,
@@ -926,13 +926,13 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           minWidth: flameSize,
           minHeight: flameSize,
           child: a.level.lodestone
-              ? LodestonePip(full: a.remaining > 0)
+              ? LodestoneNib(full: a.remaining > 0)
               : a.level.gale
-              ? GalePip(full: a.remaining > 0)
+              ? GaleNib(full: a.remaining > 0)
               : a.level.spark
-              ? SparkPip(size: flameSize, charged: a.remaining > 0)
+              ? SparkNib(size: flameSize, charged: a.remaining > 0)
               : spent
-              ? const SpentPip()
+              ? const SpentNib()
               : a.frost
               ? CustomPaint(
                   foregroundPainter: a.immersion > 3
@@ -941,10 +941,10 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                           a.stallReason == StallReason.frozen,
                         )
                       : null,
-                  child: FrostPip(charge: strength),
+                  child: FrostNib(charge: strength),
                 )
               : Image.asset(
-                  pipArt,
+                  nibArt,
                   color: Color.lerp(
                     const Color(0xffa16c4a),
                     Colors.white,
@@ -1170,7 +1170,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                   ),
                 ),
               ),
-            if (escaped) flight(view, pip) else pip,
+            if (escaped) flight(view, nib) else nib,
             if (a.cargo case final held? when !escaped)
               for (final (index, load) in held.loads.indexed)
                 Positioned.fromRect(
@@ -1305,8 +1305,8 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
 }
 
 /// The same core and canvas as the 144-unit wisp, with closed eyes.
-class SpentPip extends StatelessWidget {
-  const SpentPip({super.key});
+class SpentNib extends StatelessWidget {
+  const SpentNib({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -1404,7 +1404,7 @@ void _thread(
 class InteractionLines extends CustomPainter {
   InteractionLines(
     this.view,
-    this.pip,
+    this.nib,
     Map<Rule, (double, double)> interactions, {
     required this.progress,
     required this.strength,
@@ -1418,7 +1418,7 @@ class InteractionLines extends CustomPainter {
   }
 
   final ChamberView view;
-  final Offset pip;
+  final Offset nib;
   final double progress, strength;
   final targets = <Offset, Set<GlyphAction>>{};
 
@@ -1431,7 +1431,7 @@ class InteractionLines extends CustomPainter {
     for (final entry in targets.entries) {
       final target = entry.key;
       final actions = entry.value;
-      final delta = target - pip;
+      final delta = target - nib;
       final length = delta.distance;
       final pickup = actions.contains(PhysicalAction.pickUp);
       final drop = actions.contains(PhysicalAction.drop);
@@ -1452,10 +1452,10 @@ class InteractionLines extends CustomPainter {
 
       final direction = delta / length;
       final across = Offset(-direction.dy, direction.dx) * unit;
-      lines.moveTo(pip.dx, pip.dy);
+      lines.moveTo(nib.dx, nib.dy);
       lines.lineTo(target.dx, target.dy);
       void arrow(double fraction, double sign) {
-        final tip = pip + delta * fraction;
+        final tip = nib + delta * fraction;
         final back = tip - direction * (sign * unit);
         markers.addPolygon([back + across, tip, back - across], false);
       }
@@ -1469,7 +1469,7 @@ class InteractionLines extends CustomPainter {
         arrow(.50, -1);
       }
       if (pickup) {
-        final bead = Offset.lerp(target, pip, .65 * progress)!;
+        final bead = Offset.lerp(target, nib, .65 * progress)!;
         markers.addOval(Rect.fromCircle(center: bead, radius: unit * .65));
       }
     }
@@ -1492,7 +1492,7 @@ class _Effects extends CustomPainter {
     this.phase,
     this.frame,
     this.blend,
-    this.pip,
+    this.nib,
     this.showLines,
     this.glows,
     this.shaders,
@@ -1502,7 +1502,7 @@ class _Effects extends CustomPainter {
   final Cavern cave;
   final Map<Body, PoolPainter> waters;
   final double phase, frame, blend;
-  final Offset pip;
+  final Offset nib;
   final Attempt a;
   final bool motion, showLines;
   final List<_Afterglow> glows;
@@ -1590,7 +1590,7 @@ class _Effects extends CustomPainter {
       for (int i = 0; i < 3; i++) {
         final t = ((a.step + frame + i * 13) % 39) / 39;
         canvas.drawCircle(
-          pip + Offset(math.sin(i * 4) * 3, v.cell * (.24 + t * .40)),
+          nib + Offset(math.sin(i * 4) * 3, v.cell * (.24 + t * .40)),
           (1 - t) * 2.6,
           paint,
         );
@@ -1638,7 +1638,7 @@ class _Effects extends CustomPainter {
         final end = endpoint(b);
         final progress = Curves.easeInOut.transform(phase);
         final donor = cast.donor;
-        final origin = donor == null ? pip : endpoint(donor);
+        final origin = donor == null ? nib : endpoint(donor);
         final line = Path()..moveTo(origin.dx, origin.dy);
         final Offset pulse;
         if (!cast.rule.aimedTransfer &&

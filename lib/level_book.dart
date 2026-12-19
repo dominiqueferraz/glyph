@@ -25,7 +25,7 @@ class LevelBook extends StatelessWidget {
   final Future<void> Function(Level) onOpen;
 
   static final _groups = <Level, String>{
-    for (final form in PipForm.values)
+    for (final form in NibForm.values)
       ..._pages(Level.campaign.where((level) => level.form == form).toList()),
   };
 

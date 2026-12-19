@@ -365,7 +365,7 @@ class _Guide extends StatelessWidget {
         ),
         target(
           Property.looseElectrical,
-          PhysicalAction.pull.explanationFor(PipForm.spark),
+          PhysicalAction.pull.explanationFor(NibForm.spark),
         ),
       ]),
       section('Materials and properties', [const GuideCatalog()]),

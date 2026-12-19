@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">
-  <title>Ember Mark • The Siphon with Pip</title>
-  <desc>Pip, a heat vent, two lava cells, three water cells and two glass panes. Grid pitch 144.</desc>
+  <title>Ember Mark • The Siphon with Nib</title>
+  <desc>Nib, a heat vent, two lava cells, three water cells and two glass panes. Grid pitch 144.</desc>
   <defs>
     <clipPath id="cellBounds"><rect width="144" height="144"/></clipPath>
     <linearGradient id="sun" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#ffac23"/><stop offset="1" stop-color="#f59a19"/></linearGradient>
@@ -46,17 +46,33 @@
     <rect width="144" height="144" fill="none" pointer-events="all"/>
     <path fill="#ee781b" d="M35 120C56 92 16 83 46 53C31 82 71 90 35 120ZM72 113C93 78 50 66 83 33C67 67 109 75 72 113ZM108 120C125 98 94 87 119 68C108 87 141 96 108 120Z"/>
   </g>
-  <g id="water-1" data-material="water" data-x="326" data-y="1378" data-state="empty" data-variant="0" transform="translate(326 1378)">
+  <g id="water-1" data-material="water" data-x="326" data-y="1378" data-state="steam" data-variant="0" transform="translate(326 1378)">
     <rect width="144" height="144" fill="none" pointer-events="all"/>
-    
+    <g clip-path="url(#cellBounds)"><g transform="translate(72 144) scale(0.97 0.99) translate(-72 -140)">
+    <path fill="#85bcb9" d="M4 121Q38 102 72 121T140 121V140H4Z"/>
+    <path d="M4 121Q38 102 72 121T140 121" fill="none" stroke="#296779" stroke-width="4"/>
+    <path fill="#5599a1" d="M39 98C53 66 6 65 42 27C28 58 80 64 39 98ZM77 87C94 54 45 51 83 8C65 51 119 46 77 87ZM110 105C125 80 92 75 119 45C108 73 142 74 110 105Z"/>
+    </g></g>
   </g>
-  <g id="water-2" data-material="water" data-x="470" data-y="1378" data-state="empty" data-variant="1" transform="translate(470 1378)">
+  <g id="water-2" data-material="water" data-x="470" data-y="1378" data-state="full" data-variant="1" transform="translate(470 1378)">
     <rect width="144" height="144" fill="none" pointer-events="all"/>
-    
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#59acb5"/>
+    <path fill="#28788a" d="M0 61q36 24 72 0t72 0V144H0Z"/>
+    <path fill="#235569" d="M0 111q36 24 72 0t72 0V144H0Z"/>
+    <path fill="#d1f7ed" d="M0 20.5q36 24 72 0t72 0v7q-36 -24 -72 0t-72 0Z"/>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#235569" stroke-width="3"/>
+    <circle cx="86" cy="89" r="9" fill="none" stroke="#d8fff2" stroke-width="4"/>
+    <circle cx="103" cy="69" r="5" fill="none" stroke="#d8fff2" stroke-width="4"/></g>
   </g>
-  <g id="water-3" data-material="water" data-x="614" data-y="1378" data-state="empty" data-variant="2" transform="translate(614 1378)">
+  <g id="water-3" data-material="water" data-x="614" data-y="1378" data-state="full" data-variant="2" transform="translate(614 1378)">
     <rect width="144" height="144" fill="none" pointer-events="all"/>
-    
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#59acb5"/>
+    <path fill="#28788a" d="M0 61c60 -43 86 33 144 0V144H0Z"/>
+    <path fill="#235569" d="M0 111c60 -43 86 33 144 0V144H0Z"/>
+    <path fill="#d1f7ed" d="M0 20.5c60 -43 86 33 144 0v7c-58 33 -84 -43 -144 0Z"/>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#235569" stroke-width="3"/>
+    <circle cx="76" cy="84" r="11" fill="none" stroke="#d8fff2" stroke-width="4"/>
+    <circle cx="53" cy="69" r="6" fill="none" stroke="#d8fff2" stroke-width="4"/></g>
   </g>
   <g id="glass-1" data-material="glass" data-x="470" data-y="370" data-state="solid" data-variant="0" transform="translate(470 370)">
     <rect width="144" height="144" fill="none" pointer-events="all"/>
@@ -68,24 +84,25 @@
     </g>
     <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#356e71" stroke-width="3"/></g>
   </g>
-  <g id="glass-2" data-material="glass" data-x="614" data-y="370" data-state="melting" data-variant="1" transform="translate(614 370)">
+  <g id="glass-2" data-material="glass" data-x="614" data-y="370" data-state="solid" data-variant="1" transform="translate(614 370)">
     <rect width="144" height="144" fill="none" pointer-events="all"/>
-    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#f7ae42"/>
-    <path fill="#df7c25" d="M0 37L37 0H48L0 48ZM0 68L68 0H98L0 98ZM95 144L144 95V109L109 144Z"/>
-    <g transform="translate(79 65) scale(1)">
-    <path fill="#fff0bc" d="M0 0C-2 23 -24 33 -24 50A24 24 0 0 0 24 50C24 33 1 22 0 0Z"/>
+    <g clip-path="url(#cellBounds)"><rect width="144" height="144" fill="#b1dcd4"/>
+    <path fill="#75b9b3" d="M0 128L128 0H144L0 144Z"/>
+    <path fill="#fffbed" d="M0 37L37 0H48L0 48ZM0 68L68 0H98L0 98ZM95 144L144 95V109L109 144Z"/>
+    <g transform="translate(81 106) scale(1.18)">
+    <path fill="#fffbed" d="M0 -20Q2 -2 17 0Q2 2 0 20Q-2 2 -17 0Q-2 -2 0 -20Z"/>
     </g>
-    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#ad5520" stroke-width="3"/></g>
+    <rect x="1.5" y="1.5" width="141" height="141" fill="none" stroke="#356e71" stroke-width="3"/></g>
   </g>
-  <g id="pip" data-material="wisp" data-x="614" data-y="514" data-state="pip" data-variant="0" transform="translate(614 514)">
+  <g id="nib" data-material="wisp" data-x="326" data-y="1234" data-state="nib" data-variant="0" transform="translate(326 1234)">
     <rect width="144" height="144" fill="none" pointer-events="all"/>
     <g clip-path="url(#cellBounds)"><defs>
-    <linearGradient id="pip-glow" x1="0%" y1="0%" x2="100%" y2="80%">
+    <linearGradient id="nib-glow" x1="0%" y1="0%" x2="100%" y2="80%">
     <stop stop-color="#f73808"/>
     <stop offset="1" stop-color="#df4904"/>
     </linearGradient>
     </defs>
-    <path fill="url(#pip-glow)" d="M27 83C30 57 52 52 54 33Q61 39 60 50C77 38 82 21 77 10Q104 26 94 56Q104 53 108 45C105 60 119 64 118 89C117 116 96 131 72 131C43 131 23 110 27 83Z"/>
+    <path fill="url(#nib-glow)" d="M27 83C30 57 52 52 54 33Q61 39 60 50C77 38 82 21 77 10Q104 26 94 56Q104 53 108 45C105 60 119 64 118 89C117 116 96 131 72 131C43 131 23 110 27 83Z"/>
     <path fill="#ff9e13" d="M35 88Q36 72 55 58L55 70Q83 53 85 34C86 65 110 72 109 91Q106 127 71 126Q36 125 35 88Z"/>
     <path fill="#ffe4a7" d="M43 96C43 80 58 73 68 68Q66 75 61 79Q73 73 79 66C81 76 102 80 101 99Q99 123 72 123Q44 122 43 96Z"/>
     <g fill="#291c18">

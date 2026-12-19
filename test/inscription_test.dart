@@ -12,7 +12,7 @@ List<Offset> trace(GlyphStroke symbol) {
 }
 
 void main() {
-  for (final form in PipForm.values) {
+  for (final form in NibForm.values) {
     test(
       '${form.name} uses the same action and reach in Draw and Assemble',
       () {
@@ -37,7 +37,7 @@ void main() {
               if (action == PhysicalAction.push ||
                   action == PhysicalAction.pull) ...[
                 Property.heavy,
-                if (form == PipForm.spark)
+                if (form == NibForm.spark)
                   Property.looseElectrical
                 else
                   Property.looseWet,
@@ -71,7 +71,7 @@ void main() {
             }
             continue;
           }
-          if (form == PipForm.spark) {
+          if (form == NibForm.spark) {
             check(
               (
                 action: HeatAction.give,
@@ -142,14 +142,14 @@ void main() {
     );
   }
   test('the bolt qualifies only Spark impulses and excludes Heavy', () {
-    for (final form in PipForm.values) {
+    for (final form in NibForm.values) {
       for (final action in <GlyphAction>[
         ...PhysicalAction.values,
         ...HeatAction.values,
       ]) {
         final signs = [GlyphStroke.bolt, action.stroke, GlyphStroke.ahead];
         final valid =
-            form == PipForm.spark &&
+            form == NibForm.spark &&
             (action == PhysicalAction.push || action == PhysicalAction.pull);
         expect(
           parseGlyph(signs, form: form)?.target,

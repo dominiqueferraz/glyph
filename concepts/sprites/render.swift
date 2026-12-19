@@ -1,6 +1,6 @@
 import AppKit
 let names = ["wisp","ember","fire","sparks","smoke","ash","exit","eye","dart","rod","rope","crack","wood","stone","chalk","iron","rust","rubble","water","murky","ice","glass","mglass","lava","wet","steam","frost","shards","flakes","scrap","branch","fern","flowers","moss","sand","dust","air","wisp-original","wood-original"]
-let labels = ["wisp":"Pip","mglass":"Molten glass","murky":"Murky water","flakes":"Rust flakes","wood-original":"Wood · alternate","wisp-original":"Wisp · alternate","air":"Air · empty"]
+let labels = ["wisp":"Nib","mglass":"Molten glass","murky":"Murky water","flakes":"Rust flakes","wood-original":"Wood · alternate","wisp-original":"Wisp · alternate","air":"Air · empty"]
 let base = "concepts/sprites/"
 func canvas(_ w:Int,_ h:Int,_ file:String,_ draw:()->Void) throws {
     let bitmap = NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:w,pixelsHigh:h,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0)!
@@ -62,7 +62,7 @@ func stateSheet(_ file:String,_ rows:[String]) throws {
         NSRect(x:0,y:0,width:1460,height:height).fill()
         for (i,name) in rows.enumerated(){
             let y=CGFloat(height-165-i*202)
-            label(name=="wisp" ? "Pip" : name.capitalized,28,y+53,28,true)
+            label(name=="wisp" ? "Nib" : name.capitalized,28,y+53,28,true)
             let row=states[name]!
             let start=keys.firstIndex(where:{$0.hasPrefix("  \""+name+"\"")})!
             let names=row.keys.sorted { a,b in

@@ -291,7 +291,7 @@ extension Mechanics on HeatEngine {
           // A dry rush unfolds downwards. Leave the water in its
           // fibres while Nib is in the space the folds would occupy.
           if (b.contraction > 0 &&
-              _overlapsPip(
+              _overlapsNib(
                 b.left,
                 b.top,
                 b.left + b.faceWidth,
@@ -488,7 +488,7 @@ extension Mechanics on HeatEngine {
     );
   }
 
-  bool _overlapsPip(double left, double top, double right, double bottom) {
+  bool _overlapsNib(double left, double top, double right, double bottom) {
     const r = HeatEngine.radius;
     return outcome == null &&
         x + r > left &&
@@ -571,7 +571,7 @@ extension Mechanics on HeatEngine {
             l.volume,
             contact.poreCapacity - contact.boundWater,
           );
-          if (_wouldSwellIntoPip(contact, v)) {
+          if (_wouldSwellIntoNib(contact, v)) {
             // Keep the scoop intact and retry once Nib clears the gap.
             l.y = math.max(l.y, contact.faceTop - r);
             l.vy = 0;
@@ -606,7 +606,7 @@ extension Mechanics on HeatEngine {
         if (hot) v = math.min(v, l.volume * room / l.heat);
         if (hot && v <= 1e-8 ||
             v > 0 &&
-                _overlapsPip(
+                _overlapsNib(
                   contact.left,
                   contact.faceTop - v,
                   contact.left + contact.faceWidth,

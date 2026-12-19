@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pip of the Flame · First Light</title>
+<title>Nib and the Living Script · First Light</title>
 <style>
 :root{--rock:#1f1a19;--cream:#fdf1df;--amber:#ffac34;--line:#6c5a48;--muted:#cfbda9;--ink:#251d18;--pad:clamp(14px,5.5vw,28px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -168,7 +168,7 @@ function glyph(key,part=-1){
     part===2&&!singleRing?'-2 -14 68 68':'-2 -2 68 68'
   return '<span class="sign" data-flammable="'+flammable+'" data-part="'+part+'"><svg viewBox="'+box+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+strokes+'</svg></span>'
 }
-let room=0, mode='ready', t=0, furthest=0, speed=1, frame, last=0, heat, active, run, cells, pip, trace, wood, water, glass, vent
+let room=0, mode='ready', t=0, furthest=0, speed=1, frame, last=0, heat, active, run, cells, nib, trace, wood, water, glass, vent
 const programs=[['focus'],['draw','liquid','glass']]
 const program=()=>programs[room]
 const set=(el,html)=>{if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html}}
@@ -192,15 +192,15 @@ function setup(){
   board.setAttribute('preserveAspectRatio','xMidYMid meet')
   cells=[...board.querySelectorAll('[data-material]')]
   const get=type=>cells.filter(n=>n.dataset.material===type)
-  wood=get('wood');water=get('water');glass=get('glass');pip=get('wisp')[0];vent=get('vent')[0]
+  wood=get('wood');water=get('water');glass=get('glass');nib=get('wisp')[0];vent=get('vent')[0]
   for(const n of cells){
     n.base=n.innerHTML
     n.setAttribute('role','button');n.setAttribute('tabindex','0')
-    label(n,n===pip?'Inspect Pip':'Inspect '+n.dataset.material+' in column '+(+n.dataset.col+1))
+    label(n,n===nib?'Inspect Nib':'Inspect '+n.dataset.material+' in column '+(+n.dataset.col+1))
     n.onclick=()=>inspect(n)
     n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(n)}}
   }
-  pip.insertAdjacentHTML('beforebegin','<g id="trace"></g>');trace=$('trace')
+  nib.insertAdjacentHTML('beforebegin','<g id="trace"></g>');trace=$('trace')
   prepareSky()
   if(typeof paintStone==='function')paintStone(board)
   document.title=$('name').textContent=titles[room]
@@ -274,7 +274,7 @@ function advance(time){
   draw()
   if(t>=endAt()){
     mode='finished'
-    $('result').textContent=heat===0?'Pip ran out of heat':endAt()===(room?18:9.2)?'Escaped · '+heat+' heat left':'Path blocked · No matching glyph'
+    $('result').textContent=heat===0?'Nib ran out of heat':endAt()===(room?18:9.2)?'Escaped · '+heat+' heat left':'Path blocked · No matching glyph'
     controls()
   }else if(mode==='paused')controls()
 }
@@ -329,19 +329,19 @@ function draw(){
   }
   heat=Math.max(0,Math.round(heat))
   const [x,y]=position(route[room],clock)
-  pip.setAttribute('transform','translate('+(x-72)+' '+(y-72)+')')
+  nib.setAttribute('transform','translate('+(x-72)+' '+(y-72)+')')
   const size=heat===0?.72:heat<=12?.84:heat>=75?1.06:1
-  set(pip,'<g transform="translate(72 72) scale('+size+') translate(-72 -72)">'+(heat<=10?art.ember:heat>75?art['wisp-charged']:pip.base)+'</g>')
+  set(nib,'<g transform="translate(72 72) scale('+size+') translate(-72 -72)">'+(heat<=10?art.ember:heat>75?art['wisp-charged']:nib.base)+'</g>')
   const phase=(t*5)%1
   for(const [u,v] of target){
     body+='<path d="M'+x+' '+y+'L'+u+' '+v+'" fill="none" stroke="#f68c18" stroke-width="5" stroke-dasharray="11 7"/><circle cx="'+u+'" cy="'+v+'" r="13" fill="#fff2ba" stroke="#c85416" stroke-width="4"/>'
     const f=donor?1-phase:phase
     body+='<circle cx="'+(x+(u-x)*f)+'" cy="'+(y+(v-y)*f)+'" r="8" fill="#ffba20"/>'
   }
-  trace.innerHTML=readPip(clock,x,y)+body
+  trace.innerHTML=readNib(clock,x,y)+body
   showCast()
   set($('heat'),icon('heat')+heat)
-  label($('heat'),'Inspect Pip, '+heat+' heat')
+  label($('heat'),'Inspect Nib, '+heat+' heat')
   document.querySelectorAll('.slot').forEach((b,i)=>{
     b.classList.toggle('active',active===i)
     const last=active>=0?active:run.indexOf(t>=15.4?'glass':t>=4.8?'liquid':'draw')
@@ -371,7 +371,7 @@ function inspect(n){
   pause()
   const k=n.dataset.material, i=wood.indexOf(n)
   const text={
-    wisp:['Pip · '+heat+' heat','Momentum · '+strengths[pace(snapshot.value)]+(snapshot.value?' · '+snapshot.direction:'')+'<br>Cargo · Empty<br>Starting heat · '+(room?48:24)],
+    wisp:['Nib · '+heat+' heat','Momentum · '+strengths[pace(snapshot.value)]+(snapshot.value?' · '+snapshot.direction:'')+'<br>Cargo · Empty<br>Starting heat · '+(room?48:24)],
     wood:['Timber · '+(i+1),i===1&&run[0]==='focus'&&t>=6.6?(t>=7.12?'The wood has broken into ash.':'Burning · The grain has caught fire.'):'Solid · Flammable · Unlit. '+(12-(run[0]==='share'?(24-heat)/3:i===1?24-heat:0)).toFixed(1).replace(/\.0$/,'')+' more heat to ignite.'],
     water:['Water · '+(water.indexOf(n)+1),'Wet · Liquid. All three cells belong to the same pool.'],
     lava:['Buried lava','Hot · Liquid. Solid earth blocks a direct transfer.'],
@@ -395,7 +395,7 @@ $('timebar').oninput=e=>{mode='paused';advance(+e.target.value)}
 $('primary').onclick=play
 $('rooms').onclick=rooms
 $('title').onclick=rooms
-$('heat').onclick=$('momentum').onclick=()=>inspect(pip)
+$('heat').onclick=$('momentum').onclick=()=>inspect(nib)
 $('cargo').onclick=showCargo
 $('speed').onclick=()=>{speed=speed===1?.25:1;controls()}
 $('retry').onclick=()=>reset()

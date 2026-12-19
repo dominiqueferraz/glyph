@@ -35,13 +35,13 @@ extension Reading on Composition {
       return reach == Spell.empty ? null : reach;
     }
     if (target != null &&
-        target == PipForm.gale.implicitTarget(action) &&
+        target == NibForm.gale.implicitTarget(action) &&
         source ==
             (action == HeatAction.transfer ? Property.pressurized : null)) {
       return reach;
     }
     if (target != null &&
-        target == PipForm.spark.implicitTarget(action) &&
+        target == NibForm.spark.implicitTarget(action) &&
         source == null) {
       return reach;
     }
@@ -108,7 +108,7 @@ extension GlyphProperty on Property {
 /// conflicting symbol invalidates the whole mark, never just that symbol.
 Composition? parseGlyph(
   Iterable<GlyphStroke?> symbols, {
-  PipForm form = PipForm.flame,
+  NibForm form = NibForm.flame,
 }) {
   GlyphAction? action;
   Property? source, target;
@@ -119,7 +119,7 @@ Composition? parseGlyph(
       case null:
         return null;
       case GlyphStroke.bolt:
-        if (form != PipForm.spark || target != null) return null;
+        if (form != NibForm.spark || target != null) return null;
         target = Property.looseElectrical;
       case GlyphStroke.heavy:
         if (target != null) return null;
@@ -171,7 +171,7 @@ Composition? parseGlyph(
     target = property;
     if (action == HeatAction.transfer) source = Property.pressurized;
   }
-  if (form != PipForm.spark &&
+  if (form != NibForm.spark &&
       (action == PhysicalAction.push || action == PhysicalAction.pull) &&
       target == Property.liquid) {
     target = Property.looseWet;
@@ -312,12 +312,12 @@ class Inscription {
       ink = null;
   factory Inscription.drawn(
     List<List<Offset>> lines, {
-    PipForm form = PipForm.flame,
+    NibForm form = NibForm.flame,
   }) => Inscription.fromStrokes(lines.map(InkStroke.new).toList(), form: form);
 
   factory Inscription.fromStrokes(
     InkLines lines, {
-    PipForm form = PipForm.flame,
+    NibForm form = NibForm.flame,
   }) {
     if (lines.isEmpty) return const Inscription.empty();
     final ink = InkLines.unmodifiable(lines);

@@ -142,7 +142,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Assemble'));
     await tester.pumpAndSettle();
-    final hint = find.text(PhysicalAction.pull.explanationFor(PipForm.spark));
+    final hint = find.text(PhysicalAction.pull.explanationFor(NibForm.spark));
     expect(hint, findsNothing);
     await tester.tap(find.byTooltip('How to Play'));
     await tester.pumpAndSettle();

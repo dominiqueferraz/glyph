@@ -159,9 +159,9 @@ extension Materials on HeatEngine {
   }
 
   // Check the whole proposed intake, including earlier transfers this beat.
-  bool _wouldSwellIntoPip(Body host, double volume) =>
+  bool _wouldSwellIntoNib(Body host, double volume) =>
       host.swelling > 0 &&
-      _overlapsPip(
+      _overlapsNib(
         host.left + host.faceWidth,
         host.faceTop,
         host.left + host.widthFor(host.boundWater + volume),
@@ -208,7 +208,7 @@ extension Materials on HeatEngine {
       final amount = (volume * Body.waterLatent).floor() / Body.waterLatent;
       if (amount <= 0) continue;
       final intake = (pending[to] ?? 0) + amount;
-      if (_wouldSwellIntoPip(to, intake)) continue;
+      if (_wouldSwellIntoNib(to, intake)) continue;
       if (from.soluteUnits > 0) {
         final salt = from._withdraw(
           (amount * Body.waterLatent).round(),
@@ -243,7 +243,7 @@ extension Materials on HeatEngine {
       final draw = math.min(pool._unitsWithin(volume), pool.liquidUnits);
       if (draw <= 0) continue;
       final intake = pool.volumeFor(draw);
-      if (_wouldSwellIntoPip(host, intake)) continue;
+      if (_wouldSwellIntoNib(host, intake)) continue;
       // Liquid water carries its share of sensible heat into the pores,
       // as a scoop does. Retained water then shares the host's warmth.
       final heat = math.max(0, pool.heat) * draw ~/ pool.liquidUnits;

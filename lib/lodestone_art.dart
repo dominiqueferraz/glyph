@@ -8,8 +8,8 @@ const _violet = Color(0xffd5a6ff);
 const _cyan = Color(0xff70e7ff);
 const _copper = Color(0xffffac67);
 
-class LodestonePip extends StatelessWidget {
-  const LodestonePip({super.key, this.full = true});
+class LodestoneNib extends StatelessWidget {
+  const LodestoneNib({super.key, this.full = true});
   final bool full;
   @override
   Widget build(BuildContext context) => CustomPaint(

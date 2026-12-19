@@ -22,12 +22,12 @@ const rockBase = Color(0xff0e0e0e);
 const amber = Color(0xffffa11b);
 const silver = Color(0xffd7d6df);
 const teal = Color(0xff147276);
-const pipArt = 'concepts/sprites/png/wisp.png';
+const nibArt = 'concepts/sprites/png/wisp.png';
 const frostBlue = Color(0xff91e9ff);
 
 /// Keep the wisp's silhouette and eyes. Stored heat warms the pale centre.
-class FrostPip extends StatelessWidget {
-  const FrostPip({super.key, this.charge = 0});
+class FrostNib extends StatelessWidget {
+  const FrostNib({super.key, this.charge = 0});
   final double charge;
 
   @override
@@ -54,7 +54,7 @@ class FrostPip extends StatelessWidget {
       1,
       0,
     ]),
-    child: Image.asset(pipArt, excludeFromSemantics: true),
+    child: Image.asset(nibArt, excludeFromSemantics: true),
   );
 }
 

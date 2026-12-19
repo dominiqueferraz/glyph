@@ -47,7 +47,7 @@ Attempt replay(Level room, List<Inscription> marks) {
 
 void main() {
   test('exit inspector lists only open columns across Spark', () {
-    final rooms = Level.values.where((level) => level.form == PipForm.spark);
+    final rooms = Level.values.where((level) => level.form == NibForm.spark);
     expect(rooms, hasLength(50));
     for (final level in rooms) {
       final run = Attempt(level);
@@ -73,12 +73,12 @@ void main() {
           Offset.fromDirection(i * math.pi / 20, 70),
       ],
     ];
-    expect(Inscription.drawn(ink, form: PipForm.spark).parts, give.parts);
-    expect(Inscription.drawn(ink, form: PipForm.frost).parts, isNull);
+    expect(Inscription.drawn(ink, form: NibForm.spark).parts, give.parts);
+    expect(Inscription.drawn(ink, form: NibForm.frost).parts, isNull);
     expect(parseGlyph(signs), isNull);
-    expect(parseGlyph(signs, form: PipForm.spark), give.parts);
+    expect(parseGlyph(signs, form: NibForm.spark), give.parts);
     expect(
-      parseGlyph([...signs, GlyphStroke.hot], form: PipForm.spark),
+      parseGlyph([...signs, GlyphStroke.hot], form: NibForm.spark),
       isNull,
     );
   });
@@ -103,7 +103,7 @@ void main() {
       spark.form,
       gale.form,
       stone.form,
-    ], PipForm.values);
+    ], NibForm.values);
     for (final run in [flame, frost, spark, gale, stone]) {
       expect(run.program.first.action.stroke, GlyphStroke.give);
     }

@@ -486,7 +486,7 @@ enum HeatAction implements GlyphAction { give, take, transfer }
 /// Give is a single verb. The form supplies the resource, the property
 /// selects a recipient and the reach limits where Nib can send it.
 /// Only Give and Take involve Nib. Transfer bypasses Nib.
-enum PipForm {
+enum NibForm {
   flame('Flame'),
   frost('Frost'),
   spark('Spark'),
@@ -495,7 +495,7 @@ enum PipForm {
 
   bool get usesStores => this == gale || this == lodestone;
 
-  const PipForm(this.title);
+  const NibForm(this.title);
   final String title;
 
   String get resource => switch (this) {
@@ -734,16 +734,16 @@ class HeatEngine {
   Lodestone? get magnet => null;
   PulseStores<PulseStore>? get stores => magnet ?? gale;
   Circuit? get circuit => null;
-  PipForm get form => magnet != null
-      ? PipForm.lodestone
+  NibForm get form => magnet != null
+      ? NibForm.lodestone
       : gale != null
-      ? PipForm.gale
+      ? NibForm.gale
       : frost
-      ? PipForm.frost
+      ? NibForm.frost
       : circuit != null
-      ? PipForm.spark
-      : PipForm.flame;
-  bool get needsHeat => form == PipForm.flame;
+      ? NibForm.spark
+      : NibForm.flame;
+  bool get needsHeat => form == NibForm.flame;
   final List<Outlet> outlets;
   final Map<(int, int), double> slip;
   Outlet? escapedThrough;
@@ -761,7 +761,7 @@ class HeatEngine {
   bool _inertial = false;
   late final bool _dynamic =
       form.usesStores ||
-      form == PipForm.spark ||
+      form == NibForm.spark ||
       frost ||
       _hasSolutions ||
       kinetic ||
@@ -1135,7 +1135,7 @@ class HeatEngine {
         _act(rule, action);
       } else if (stores != null) {
         stores!.cast(rule);
-      } else if (form == PipForm.spark) {
+      } else if (form == NibForm.spark) {
         circuit!.exchange(rule);
       } else {
         _castHeat(rule);
@@ -1168,7 +1168,7 @@ class HeatEngine {
       HeatAction.transfer => transferableHeat(source!, source: rule.source),
       PhysicalAction() => throw StateError('Expected a heat transfer'),
     };
-    final limit = form == PipForm.flame && rule.action == HeatAction.take
+    final limit = form == NibForm.flame && rule.action == HeatAction.take
         ? flameTakePulse
         : maxPulse;
     final pulse = math.min(limit, budget);

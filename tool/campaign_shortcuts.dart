@@ -9,7 +9,7 @@ import 'glyph_choices.dart' show key;
 import 'room_scores.dart' show Route;
 
 void main() {
-  for (final form in PipForm.values) {
+  for (final form in NibForm.values) {
     test('try earlier strips and single deletions in ${form.name}', () {
       final earlier = <String, List<Inscription>>{};
       for (final level in Level.campaign.where((l) => l.form == form)) {

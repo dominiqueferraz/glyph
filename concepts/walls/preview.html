@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pip of the Flame · Seeded caverns</title>
+<title>Nib and the Living Script · Seeded caverns</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#201b19;color:#fdf1df;font:16px/1.45 system-ui,sans-serif}
 main{display:flex;justify-content:center;align-items:center;min-height:100svh;gap:clamp(24px,6vw,96px);padding:16px}
@@ -39,7 +39,7 @@ p,label,small{display:none}#board{width:min(95vw,calc((100svh - 150px)*940/1672)
 <div id="board"></div>
 </main>
 <script>
-// Pip of the Flame wall study. One surface opening and one connected, hole-free cavern.
+// Nib and the Living Script wall study. One surface opening and one connected, hole-free cavern.
 // # is solid, L is buried lava. All other cells belong to the playable cutout.
 const layouts = {
   tutorial: [
@@ -183,7 +183,7 @@ function makeBoard(level, seed, sprites) {
     cells+='<g data-material="'+name+'" data-col="'+i+'" data-row="'+j+'" transform="translate('+x+' '+y+')"><rect width="144" height="144" fill="none" pointer-events="all"/><use href="#sprite-'+name+suffix+'"/></g>'
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1672" viewBox="0 0 940 1672">'+
-    '<title>Pip of the Flame · '+level+' · Seed '+seed+'</title><defs>'+sprites+'<clipPath id="rock"><path d="'+ridge+'"/></clipPath></defs>'+
+    '<title>Nib and the Living Script · '+level+' · Seed '+seed+'</title><defs>'+sprites+'<clipPath id="rock"><path d="'+ridge+'"/></clipPath></defs>'+
     '<rect width="940" height="1672" fill="#fdf1df"/><circle cx="'+(left+right)/2+'" cy="180" r="40" fill="#ffa11b"/>'+
     tracery(ox)+'<path fill="#1f1a19" d="'+ridge+'"/>'+
     '<path fill="none" clip-path="url(#rock)" stroke="#fdf1df" stroke-width="3" d="'+seams+'"/>'+plants+details+cells+'</svg>'

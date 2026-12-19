@@ -466,7 +466,7 @@ class Editor extends StatefulWidget {
     this.assembleDrawings = false,
     this.physical = false,
     this.sidePanel = false,
-    this.form = PipForm.flame,
+    this.form = NibForm.flame,
     this.example,
     required this.marks,
     required this.lessons,
@@ -475,7 +475,7 @@ class Editor extends StatefulWidget {
     required this.close,
   });
   final bool physical, sidePanel, assembleDrawings;
-  final PipForm form;
+  final NibForm form;
   final Composition? example;
   final List<Inscription> marks;
   Inscription get original => marks[index];
@@ -915,7 +915,7 @@ class _EditorState extends State<Editor> {
         ),
         if (transfer && !widget.form.usesStores) material(true),
         if (!widget.form.usesStores &&
-                widget.form != PipForm.spark &&
+                widget.form != NibForm.spark &&
                 draft.action is! PhysicalAction ||
             draft.action == PhysicalAction.push ||
             draft.action == PhysicalAction.pull)
@@ -1023,11 +1023,11 @@ class _EditorState extends State<Editor> {
             actionIcon(action),
             hint: switch (action) {
               PhysicalAction a => a.explanationFor(widget.form),
-              HeatAction.give when widget.form == PipForm.lodestone =>
+              HeatAction.give when widget.form == NibForm.lodestone =>
                 'Power a winding',
-              HeatAction.take when widget.form == PipForm.lodestone =>
+              HeatAction.take when widget.form == NibForm.lodestone =>
                 'Recover the remaining pulse',
-              HeatAction.transfer when widget.form == PipForm.lodestone =>
+              HeatAction.transfer when widget.form == NibForm.lodestone =>
                 'Move a pulse between windings',
               HeatAction.give when widget.form.usesStores =>
                 'Fill a tank with compressed air',
@@ -1035,14 +1035,14 @@ class _EditorState extends State<Editor> {
                 'Draw air from a tank into Nib',
               HeatAction.transfer when widget.form.usesStores =>
                 'Move air between tanks along the arrow',
-              HeatAction.give when widget.form == PipForm.spark =>
+              HeatAction.give when widget.form == NibForm.spark =>
                 'Charge an empty capacitor',
-              HeatAction.take when widget.form == PipForm.spark =>
+              HeatAction.take when widget.form == NibForm.spark =>
                 'Take charge from a full capacitor',
-              HeatAction.give when widget.form == PipForm.frost =>
+              HeatAction.give when widget.form == NibForm.frost =>
                 'Give cold to liquid to freeze it',
               HeatAction.give => 'Send heat from Nib to the target',
-              HeatAction.take when widget.form == PipForm.frost =>
+              HeatAction.take when widget.form == NibForm.frost =>
                 'Take cold to thaw ice or warm water',
               HeatAction.take => 'Draw heat into Nib from an adjacent cell',
               HeatAction.transfer =>
@@ -1058,7 +1058,7 @@ class _EditorState extends State<Editor> {
                       draft.action != action
                   ? Property.pressurized
                   : null,
-              target: widget.form.usesStores || widget.form == PipForm.spark
+              target: widget.form.usesStores || widget.form == NibForm.spark
                   ? draft.action != action
                         ? widget.form.implicitTarget(action)
                         : null
@@ -1079,7 +1079,7 @@ class _EditorState extends State<Editor> {
             in draft.action is PhysicalAction
                 ? [
                     Property.heavy,
-                    if (widget.form == PipForm.spark)
+                    if (widget.form == NibForm.spark)
                       Property.looseElectrical
                     else
                       Property.looseWet,
@@ -1093,7 +1093,7 @@ class _EditorState extends State<Editor> {
             property.label,
             Mark(Spell.ahead, layer: 1, size: 30, slot: property),
             hint:
-                widget.form == PipForm.frost &&
+                widget.form == NibForm.frost &&
                     property == Property.liquid &&
                     draft.action == HeatAction.give
                 ? 'Cool first, then freeze up to half a cell'
@@ -1196,7 +1196,7 @@ class _EditorState extends State<Editor> {
   }
 
   String? get pairFeedback {
-    if (widget.form.usesStores || widget.form == PipForm.spark) {
+    if (widget.form.usesStores || widget.form == NibForm.spark) {
       return null;
     }
     final materials = lines.materialSigns.toList();

@@ -577,26 +577,26 @@ class _RoomState extends State<Room>
         ? airReading(a.remaining)
         : amount(a.reserve);
     final (symbol, tint) = switch (a.form) {
-      PipForm.lodestone => (Icons.bolt_rounded, const Color(0xffd6b1ff)),
-      PipForm.gale => (Icons.air_rounded, const Color(0xff85f5dc)),
-      PipForm.flame => (Icons.local_fire_department_rounded, amber),
-      PipForm.frost => (Icons.ac_unit_rounded, frostBlue),
-      PipForm.spark => (Icons.bolt_rounded, sparkGold),
+      NibForm.lodestone => (Icons.bolt_rounded, const Color(0xffd6b1ff)),
+      NibForm.gale => (Icons.air_rounded, const Color(0xff85f5dc)),
+      NibForm.flame => (Icons.local_fire_department_rounded, amber),
+      NibForm.frost => (Icons.ac_unit_rounded, frostBlue),
+      NibForm.spark => (Icons.bolt_rounded, sparkGold),
     };
     final detail = switch (a.form) {
-      PipForm.flame =>
+      NibForm.flame =>
         '${HeatEngine.recoveryHeat} heat every ${HeatEngine.recoverySeconds} seconds · Max ${a.capacity}\n'
             '${amount(a.spentHeat)} spent · ${amount(a.recoveredHeat)} recovered'
             '${a.taken > 0 ? ' · ${glyphHeat(a.taken)} taken' : ''}'
             '${a.contactHeat == 0 ? '' : ' · ${amount(a.contactHeat / quanta)} from contact'}',
-      PipForm.frost =>
+      NibForm.frost =>
         'Give cold to freeze · Take cold to thaw · Max ${a.capacity}\n'
             'Loose ice rises in water and falls in air · Lingering freezes Nib',
-      PipForm.lodestone => 'Give powers a winding · Take recovers the pulse.\nTransfer moves it between windings.',
-      PipForm.gale => 'Give fills a tank · Take draws air · Transfer bypasses Nib.\nMax 100 · A full vent blows upward for 3 seconds.',
-      PipForm.spark when a.level.gusts.isNotEmpty =>
+      NibForm.lodestone => 'Give powers a winding · Take recovers the pulse.\nTransfer moves it between windings.',
+      NibForm.gale => 'Give fills a tank · Take draws air · Transfer bypasses Nib.\nMax 100 · A full vent blows upward for 3 seconds.',
+      NibForm.spark when a.level.gusts.isNotEmpty =>
         'Tap a reed before release to preview the wind.\nTake before launch · Give to refill · Max ${a.capacity}',
-      PipForm.spark =>
+      NibForm.spark =>
         'Take before launch · Give to refill · Max ${a.capacity}\n'
             'A pulse moves one edge per beat.',
     };
@@ -1505,7 +1505,7 @@ class _ChamberTrim extends CustomClipper<Path> {
 }
 
 class _ResultDialog extends StatelessWidget {
-  final PipForm form;
+  final NibForm form;
   const _ResultDialog({
     required this.form,
     required this.outcome,
@@ -1571,20 +1571,20 @@ class _ResultDialog extends StatelessWidget {
                             foregroundPainter: _Sparks(won),
                             child: SizedBox.square(
                               dimension: won ? 52 : 66,
-                              child: form == PipForm.lodestone
-                                  ? const LodestonePip()
-                                  : form == PipForm.gale
-                                  ? const GalePip()
-                                  : form == PipForm.spark
-                                  ? const SparkPip(size: 52)
-                                  : form == PipForm.frost
-                                  ? const FrostPip()
+                              child: form == NibForm.lodestone
+                                  ? const LodestoneNib()
+                                  : form == NibForm.gale
+                                  ? const GaleNib()
+                                  : form == NibForm.spark
+                                  ? const SparkNib(size: 52)
+                                  : form == NibForm.frost
+                                  ? const FrostNib()
                                   : outcome != Outcome.extinguished
                                   ? Image.asset(
-                                      pipArt,
+                                      nibArt,
                                       excludeFromSemantics: true,
                                     )
-                                  : const SpentPip(),
+                                  : const SpentNib(),
                             ),
                           ),
                           Text(
@@ -1601,7 +1601,7 @@ class _ResultDialog extends StatelessWidget {
                             PersonalBests(
                               win.record,
                               previous: win.previous,
-                              coldCapacity: form == PipForm.frost
+                              coldCapacity: form == NibForm.frost
                                   ? Level.coldCapacity
                                   : null,
                             ),

@@ -11,7 +11,7 @@ const sprites='<clipPath id="cellBounds"><rect width="144" height="144"/></clipP
       const body=read(path,'utf8').split('</title>')[1].split('</svg>')[0]
       return '<g id="sprite-'+name+(v?'-'+v:'')+'" clip-path="url(#cellBounds)">'+body+'</g>'
     })
-  ).join('')+read('../pip/siphon.svg','utf8').match(/<g id="vent"[^>]*>[\s\S]*?<\/g>/)[0].replace(/<g id="vent"[^>]*>/,'<g id="sprite-vent">')
+  ).join('')+read('../nib/siphon.svg','utf8').match(/<g id="vent"[^>]*>[\s\S]*?<\/g>/)[0].replace(/<g id="vent"[^>]*>/,'<g id="sprite-vent">')
 for(const level of Object.keys(layouts)) {
   for(const seed of [17,83]) {
     const board=makeBoard(level,seed,sprites)

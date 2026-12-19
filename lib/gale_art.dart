@@ -8,8 +8,8 @@ const mint = Color(0xff82f5d4);
 const _ink = Color(0xff153634);
 const _ivory = Color(0xfffff6db);
 
-class GalePip extends StatelessWidget {
-  const GalePip({super.key, this.full = true});
+class GaleNib extends StatelessWidget {
+  const GaleNib({super.key, this.full = true});
   final bool full;
   @override
   Widget build(BuildContext context) =>

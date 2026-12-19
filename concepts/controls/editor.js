@@ -8,12 +8,12 @@ const notation={
   glass:['Give heat','Brittle solid','Ahead']
 }
 const readings={
-  focus:'Pip heats the first flammable obstacle ahead until it ignites.',
-  share:'Pip shares heat among flammable objects in reach until they ignite.',
-  draw:'Pip draws heat from the nearest hot surface in reach.',
-  liquid:'Pip heats the liquid blocking the way.',
-  glass:'Pip heats the brittle solid blocking the way.',
-  none:'Pip skips this space.'
+  focus:'Nib heats the first flammable obstacle ahead until it ignites.',
+  share:'Nib shares heat among flammable objects in reach until they ignite.',
+  draw:'Nib draws heat from the nearest hot surface in reach.',
+  liquid:'Nib heats the liquid blocking the way.',
+  glass:'Nib heats the brittle solid blocking the way.',
+  none:'Nib skips this space.'
 }
 let usingKeys=false
 document.addEventListener('pointerdown',()=>{usingKeys=false},true)

@@ -4223,15 +4223,15 @@ enum Level {
       : spark
       ? startingHeat + 1
       : startingHeat;
-  PipForm get form => lodestone
-      ? PipForm.lodestone
+  NibForm get form => lodestone
+      ? NibForm.lodestone
       : gale
-      ? PipForm.gale
+      ? NibForm.gale
       : frost
-      ? PipForm.frost
+      ? NibForm.frost
       : spark
-      ? PipForm.spark
-      : PipForm.flame;
+      ? NibForm.spark
+      : NibForm.flame;
 
   // Lowest demonstrated escape cost, checked by tool/room_scores.dart.
   int get complexity => switch (this) {
@@ -4714,8 +4714,8 @@ extension ActionLabel on GlyphAction {
 }
 
 extension PhysicalHint on PhysicalAction {
-  String explanationFor(PipForm form) =>
-      form == PipForm.spark &&
+  String explanationFor(NibForm form) =>
+      form == NibForm.spark &&
           (this == PhysicalAction.push || this == PhysicalAction.pull)
       ? 'Loose by default. Bolt for conductors. Heavy includes walls and heavy pieces.'
       : explanation;

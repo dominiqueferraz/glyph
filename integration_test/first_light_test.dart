@@ -99,7 +99,7 @@ void main() {
     expect(band.width, split ? greaterThanOrEqualTo(320) : closeTo(width, .01));
     final flame = find.descendant(
       of: find.byType(Chamber),
-      matching: find.image(const AssetImage(pipArt)),
+      matching: find.image(const AssetImage(nibArt)),
     );
     final fullSize = tester.getSize(flame);
     final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));

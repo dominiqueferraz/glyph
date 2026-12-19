@@ -13,7 +13,7 @@ Inscription airMark(String code) {
   return Inscription.assembled((
     action: action,
     source: action == HeatAction.transfer ? Property.pressurized : null,
-    target: PipForm.gale.implicitTarget(action),
+    target: NibForm.gale.implicitTarget(action),
     reach: glyph('P${code.substring(1)}').reach,
   ));
 }

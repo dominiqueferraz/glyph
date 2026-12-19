@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart'
-    show CargoBead, Cavern, ChamberView, SparkPip, Specimen, paper, pipArt;
+    show CargoBead, Cavern, ChamberView, SparkNib, Specimen, paper, nibArt;
 import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
@@ -355,11 +355,11 @@ void main() {
         Cavern.forLevel(a.level),
       );
       if (a.level.spark) {
-        final pip = find.byType(SparkPip);
+        final nib = find.byType(SparkNib);
         final middle =
             board.topLeft + view.position(a.x.floor() + .5, a.y.floor() + .5);
-        expect(tester.getSize(pip).width, closeTo(view.cell * .8, .01));
-        expect((tester.getCenter(pip) - middle).distance, lessThan(.01));
+        expect(tester.getSize(nib).width, closeTo(view.cell * .8, .01));
+        expect((tester.getCenter(nib) - middle).distance, lessThan(.01));
         expect(
           (tester.getCenter(find.bySemanticsLabel('Spark Nib')) - middle)
               .distance,
@@ -454,10 +454,10 @@ void main() {
       ),
     );
     final view = ChamberView(tester.getSize(find.byType(Chamber)), a.grid);
-    final pip = find.image(const AssetImage(pipArt));
-    expect(tester.getSize(pip).width, closeTo(view.cell, .01));
+    final nib = find.image(const AssetImage(nibArt));
+    expect(tester.getSize(nib).width, closeTo(view.cell, .01));
     expect(
-      (tester.getCenter(pip) - view.position(a.x, a.y)).distance,
+      (tester.getCenter(nib) - view.position(a.x, a.y)).distance,
       lessThan(.01),
     );
   });
@@ -634,7 +634,7 @@ void main() {
         await tester.pump(Duration(microseconds: 840000 ~/ speed.quarters));
         expect(a.interactions, isNotEmpty);
         expect(slots(), idle);
-        final flame = tester.getRect(find.image(const AssetImage(pipArt)));
+        final flame = tester.getRect(find.image(const AssetImage(nibArt)));
         final bead = tester.getRect(find.byType(CargoBead));
         expect(bead.center.dx, closeTo(flame.center.dx, .01));
         expect(bead.top, greaterThanOrEqualTo(flame.top + .74 * flame.height));

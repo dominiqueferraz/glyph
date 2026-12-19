@@ -16,7 +16,7 @@
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" image="LaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="YRO-k0-Ey4">
                                 <rect key="frame" x="0.0" y="0.0" width="390" height="437"/>
                             </imageView>
-                            <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="Pip-Mk-001">
+                            <imageView opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="Nib-Mk-001">
                                 <rect key="frame" x="0.0" y="0.0" width="390" height="437"/>
                             </imageView>
                         </subviews>
@@ -27,10 +27,10 @@
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="sky-tr-003"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="height" multiplier="0.52" priority="999" id="sky-ht-004"/>
                             <constraint firstItem="YRO-k0-Ey4" firstAttribute="height" relation="lessThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="1.12" id="sky-wd-005"/>
-                            <constraint firstItem="Pip-Mk-001" firstAttribute="top" secondItem="YRO-k0-Ey4" secondAttribute="top" id="pip-to-006"/>
-                            <constraint firstItem="Pip-Mk-001" firstAttribute="leading" secondItem="YRO-k0-Ey4" secondAttribute="leading" id="pip-le-007"/>
-                            <constraint firstItem="Pip-Mk-001" firstAttribute="trailing" secondItem="YRO-k0-Ey4" secondAttribute="trailing" id="pip-tr-008"/>
-                            <constraint firstItem="Pip-Mk-001" firstAttribute="bottom" secondItem="YRO-k0-Ey4" secondAttribute="bottom" id="pip-bo-009"/>
+                            <constraint firstItem="Nib-Mk-001" firstAttribute="top" secondItem="YRO-k0-Ey4" secondAttribute="top" id="nib-to-006"/>
+                            <constraint firstItem="Nib-Mk-001" firstAttribute="leading" secondItem="YRO-k0-Ey4" secondAttribute="leading" id="nib-le-007"/>
+                            <constraint firstItem="Nib-Mk-001" firstAttribute="trailing" secondItem="YRO-k0-Ey4" secondAttribute="trailing" id="nib-tr-008"/>
+                            <constraint firstItem="Nib-Mk-001" firstAttribute="bottom" secondItem="YRO-k0-Ey4" secondAttribute="bottom" id="nib-bo-009"/>
                         </constraints>
                     </view>
                 </viewController>

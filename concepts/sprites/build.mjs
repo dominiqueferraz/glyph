@@ -218,7 +218,7 @@ for(const name of ['branch','flowers','fern','moss','rope']){
 row('rod',{intact:'rod',frozen:frozen.rod,
   heated:recolor(art.rod,{'343944':'a73910','8d9ca5':'ffbc3d','434e58':'d94811','9ea9ae':'ffde68'}),
   rusted:recolor(art.rod,{'343944':'5b3221','8d9ca5':'bb602c','434e58':'803f25','9ea9ae':'e69a4e',dbe2d6:'e68145'}),scrap:'scrap'})
-row('wisp',{pip:'wisp',chilled:recolor(art.wisp,{f73808:'488cad',df4904:'4272a6',ff9e13:'8acde0',ffe4a7:'d9fbff',fd9215:'6db6d7'}),
+row('wisp',{nib:'wisp',chilled:recolor(art.wisp,{f73808:'488cad',df4904:'4272a6',ff9e13:'8acde0',ffe4a7:'d9fbff',fd9215:'6db6d7'}),
   charged:art.wisp+star(20,55,.71,'ffb41e')+star(123,119,.8,'ed7015')+star(54,13,.54,'e56b0a'),ember:'ember'})
 row('fire',{lit:'fire',fading:at(23,144*(1-.66),.66,art.fire),smoke:'smoke',ash:'ash',empty:'air'})
 const prefix=pick('','variants/b/','variants/c/')

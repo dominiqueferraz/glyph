@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pip of the Flame · Material studies</title>
+<title>Nib and the Living Script · Material studies</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff4e4;color:#251e1b;font:16px/1.4 system-ui,sans-serif}
@@ -31,7 +31,7 @@ footer{margin-top:3vh;border-top:1px solid #cbb9a1;padding-top:16px;font-size:14
 @media(max-width:730px){nav{grid-template-columns:repeat(4,1fr);gap:2px}nav button{padding:5px;font-size:12px}footer{flex-wrap:wrap;gap:8px}footer span{order:3;width:100%}#sample{width:112px}main{padding:16px}article{padding:24px 0}select{padding:8px}}
 </style>
 <main>
-<header><h1>Pip of the Flame · Material studies</h1><select id="family" aria-label="Sprite family"></select></header>
+<header><h1>Nib and the Living Script · Material studies</h1><select id="family" aria-label="Sprite family"></select></header>
 <article>
 <button id="large" aria-label="Next state"><img id="focus" alt=""></button>
 <div aria-live="polite"><small id="counter"></small><h2 id="name"></h2><div id="sample" role="group" aria-label="Choose a drawing"></div></div>
@@ -46,7 +46,7 @@ const images=/* ART */
 const el=id=>document.getElementById(id)
 const select=el('family')
 const nav=document.querySelector('nav')
-const format=s=>s==='pip'||s==='wisp'?'Pip':s.charAt(0).toUpperCase()+s.slice(1)
+const format=s=>s==='nib'||s==='wisp'?'Nib':s.charAt(0).toUpperCase()+s.slice(1)
 let pos=0, entries=[], version=0
 const drawing=key=>editions[key][version]??key
 function img(key){

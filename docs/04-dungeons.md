@@ -207,7 +207,7 @@ PV.#.#
 LLWWW#
 ~~~
 
-![Nib approaching the vent, crossing the temporarily cleared bend and reaching the glass](../concepts/pip/sequence.png)
+![Nib approaching the vent, crossing the temporarily cleared bend and reaching the glass](../concepts/nib/sequence.png)
 
 *Storyboard from the concept set. In play, the whole connected pool changes level. Stage 4 uses a catch lip. Stage 5 removes it for the falling-glass variation.*
 

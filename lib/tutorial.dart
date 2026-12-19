@@ -827,7 +827,7 @@ extension GlyphLesson on Rule {
     _ => '${action.label} · ${target.label}',
   };
 
-  Prompt meaning(PipForm form) {
+  Prompt meaning(NibForm form) {
     if (action case PhysicalAction op) {
       if (target == Property.looseWet) {
         return (
@@ -850,9 +850,9 @@ extension GlyphLesson on Rule {
       Property.meltable => 'meltable material',
       Property.hot => 'hot material',
       Property.refillable =>
-        form == PipForm.lodestone ? 'a winding' : 'a tank with space',
+        form == NibForm.lodestone ? 'a winding' : 'a tank with space',
       Property.pressurized =>
-        form == PipForm.lodestone ? 'a live winding' : 'a tank with air',
+        form == NibForm.lodestone ? 'a live winding' : 'a tank with air',
       Property.chargeable => 'an empty capacitor',
       Property.charged => 'a charged capacitor',
       _ => throw StateError('Invalid heat target'),
@@ -862,9 +862,9 @@ extension GlyphLesson on Rule {
       PhysicalAction() => action.label,
       HeatAction.give => 'Nib gives $resource to $material',
       HeatAction.take => 'Nib takes $resource from $material',
-      HeatAction.transfer when form == PipForm.lodestone =>
+      HeatAction.transfer when form == NibForm.lodestone =>
         'Move a pulse between windings',
-      HeatAction.transfer when form == PipForm.gale =>
+      HeatAction.transfer when form == NibForm.gale =>
         'Move air directly between tanks',
       HeatAction.transfer =>
         'Move heat from ${source!.label} to ${target.label}',
@@ -872,7 +872,7 @@ extension GlyphLesson on Rule {
     return (
       title: title,
       detail: switch (reach) {
-        Spell.nearby when form == PipForm.spark || form.usesStores =>
+        Spell.nearby when form == NibForm.spark || form.usesStores =>
           'Check Nib’s 3 × 3.',
         Spell.nearby => 'Nearby shares a pulse across matches.',
         Spell.ahead when action != HeatAction.transfer =>
@@ -918,7 +918,7 @@ extension RunLesson on Attempt {
       if (!ink.any((line) => line.symbol == op.stroke)) continue;
       if (!op.needsReach) return 'Draw ${op.label} alone.';
       if (op == PhysicalAction.pickUp) return 'Add only a reach to Pick up.';
-      if (form == PipForm.spark) {
+      if (form == NibForm.spark) {
         return 'Use ${op.label} with a reach. Add Heavy or a bolt, never both.';
       }
       return 'Use ${op.label} with a reach. Heavy is optional.';
@@ -926,7 +926,7 @@ extension RunLesson on Attempt {
     if (form.usesStores) {
       return 'Draw Give, Take or Transfer with just a reach.';
     }
-    if (form == PipForm.spark) {
+    if (form == NibForm.spark) {
       return 'Draw a Give wave or Take V with just a reach.';
     }
     final lesson = missingExamples(index).toList().forDraft(ink, emptySlot);

@@ -132,8 +132,8 @@ void main() {
       }
     });
     final wall = switch (level.form) {
-      PipForm.spark => 'separate steel panels',
-      PipForm.lodestone || PipForm.gale => 'an enclosed pumice passage',
+      NibForm.spark => 'separate steel panels',
+      NibForm.lodestone || NibForm.gale => 'an enclosed pumice passage',
       _ => 'one rock mass',
     };
     test('${level.title} has $wall and supported starting cells', () {
@@ -141,8 +141,8 @@ void main() {
       final grid = level.grid;
       final cave = Cavern.forLevel(level);
       final outlines = switch (level.form) {
-        PipForm.spark => '#'.allMatches(grid.join()).length,
-        PipForm.lodestone || PipForm.gale => galeOutlines(grid),
+        NibForm.spark => '#'.allMatches(grid.join()).length,
+        NibForm.lodestone || NibForm.gale => galeOutlines(grid),
         _ => 1,
       };
       expect(cave.rock.computeMetrics().length, outlines);

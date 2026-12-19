@@ -1087,7 +1087,7 @@ class FlowPainter extends CustomPainter {
             )
           : 0.0;
       final px = f?.x ?? body.column + .5;
-      final pipY = run.outcome == Outcome.escaped
+      final nibY = run.outcome == Outcome.escaped
           ? run.y
           : ui.lerpDouble(run.previousY, run.y, blend)!;
       final landed = f?.settledAt;
@@ -1097,7 +1097,7 @@ class FlowPainter extends CustomPainter {
       final y = f == null
           ? body.topAt(blend) + .5
           : contact
-          ? pipY + f.impactOffset
+          ? nibY + f.impactOffset
           : ui.lerpDouble(f.previousY, f.y, blend)! +
                 .35 * (1 - f.liquid) * settled;
       final c = v.position(px, y);
@@ -1107,7 +1107,7 @@ class FlowPainter extends CustomPainter {
       if (contact && drain < 1) {
         final flame =
             flameCentre ??
-            v.position(ui.lerpDouble(run.previousX, run.x, blend)!, pipY);
+            v.position(ui.lerpDouble(run.previousX, run.x, blend)!, nibY);
         offset = (flame - c) / v.cell;
       }
       final coords = <double>[];
