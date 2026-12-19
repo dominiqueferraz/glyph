@@ -1037,7 +1037,7 @@ extension RunLesson on Attempt {
     if (program.length > 1) {
       return (
         title: 'Nib tries glyphs from left to right',
-        detail: 'Nib checks each slot once per beat.',
+        detail: 'Nib checks each slot once per beat. Drag to reorder.',
       );
     }
     final rule = program.single;

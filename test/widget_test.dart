@@ -210,6 +210,13 @@ void main() {
 
     await expand('Controls and timing');
     final guide = find.byType(Dialog);
+    expect(
+      find.descendant(
+        of: guide,
+        matching: find.textContaining('Drag a glyph to another slot.'),
+      ),
+      findsOneWidget,
+    );
     for (final name in {
       Level.undercroft.title,
       ...Level.campaign.map(LevelBook.location),

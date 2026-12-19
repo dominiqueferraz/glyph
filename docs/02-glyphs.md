@@ -6,6 +6,8 @@
 
 The sentence “Transfer heat from something hot to a nearby liquid” should work whether the player chose an example, combined symbols or drew a mark. Every slot in a room accepts the same vocabulary. The [parser](../lib/inscription.dart) reads a heat glyph as one action, one target and one reach. Transfer also requires a source property. For Transfer the two property signs read from left to right, regardless of drawing order. Nearby has one ring. A second hand-drawn ring is accepted as the same reach. A missing role, an unknown stroke or a competing reading leaves the original ink intact and produces no instruction. A complete instruction can still find no eligible recipient. Both cases cost nothing and let the next slot run on the same beat.
 
+In rooms with multiple slots, drag a glyph to move it. Its old slot becomes empty first. Starting at the destination, each displaced glyph moves one slot right, continuing onto the next row and wrapping to the first slot. The first empty slot stops the shift. A move restarts the attempt.
+
 **Assemble** selects those same roles independently. Each occupied slot retains its own identity, even if another slot has the same instruction. The editor keeps recognised strokes coloured, even in a combination that cannot run. The slot glows when its glyph acts. With **Glyph lines** on, heat recipients light up and brief marks show the direction of a push, pull or pickup and where a load drops. Wait counts down below its slot. Its shape, speed and position on the dungeon never multiply the physical effect.
 
 | Part | First vocabulary | Question answered |

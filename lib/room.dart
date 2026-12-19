@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 
 import 'cavern.dart';
@@ -742,6 +743,20 @@ class _RoomState extends State<Room>
     );
   }
 
+  void moveGlyph(int from, int to) {
+    final marks = [...a.marks];
+    var moving = marks[from];
+    marks[from] = const Inscription.empty();
+    // The vacated source guarantees a gap even in a full program.
+    while (!moving.isEmpty) {
+      final displaced = marks[to];
+      marks[to] = moving;
+      moving = displaced;
+      to = (to + 1) % marks.length;
+    }
+    restart(marks);
+  }
+
   Widget glyphSlot(BuildContext context, int index, {Size? tile}) {
     final mark = a.marks[index];
     final cast = a.outcome == null || finishing
@@ -806,7 +821,16 @@ class _RoomState extends State<Room>
       );
     }
 
-    return Semantics(
+    final movable = a.marks.length > 1 && !mark.isEmpty;
+    final slot = Semantics(
+      customSemanticsActions: movable
+          ? {
+              for (var to = 0; to < a.marks.length; to++)
+                if (to != index)
+                  CustomSemanticsAction(label: 'Move to slot ${to + 1}'): () =>
+                      moveGlyph(index, to),
+            }
+          : null,
       button: true,
       value: remaining == 0
           ? a.coreLimited.contains(rule)
@@ -883,6 +907,51 @@ class _RoomState extends State<Room>
             ),
           ),
         ),
+      ),
+    );
+    if (a.marks.length == 1) return slot;
+    final child = movable
+        ? Draggable<(Attempt, int)>(
+            data: (a, index),
+            onDragStarted: pause,
+            maxSimultaneousDrags: 1,
+            dragAnchorStrategy: (_, _, _) => const Offset(28, 68),
+            feedback: Container(
+              width: 56,
+              height: 56,
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: rockBase,
+                border: Border.all(color: amber, width: 2),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: FittedBox(
+                child: thumbnail(
+                  mark,
+                  assembleDrawings: widget.settings.assembleDrawings,
+                ),
+              ),
+            ),
+            childWhenDragging: Opacity(opacity: .25, child: slot),
+            child: slot,
+          )
+        : slot;
+    return DragTarget<(Attempt, int)>(
+      onWillAcceptWithDetails: (drag) =>
+          drag.data.$1 == a && drag.data.$2 != index,
+      onAcceptWithDetails: (drag) {
+        if (drag.data.$1 == a) moveGlyph(drag.data.$2, index);
+      },
+      builder: (context, candidates, _) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: candidates.isEmpty
+              ? null
+              : Border.all(color: amber, width: 2),
+          color: candidates.isEmpty ? null : amber.withValues(alpha: .16),
+        ),
+        child: child,
       ),
     );
   }

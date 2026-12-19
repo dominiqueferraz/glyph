@@ -161,6 +161,9 @@ class _Guide extends StatelessWidget {
       const Divider(color: Color(0xffdac6ad)),
       section('Controls and timing', [
         note(
+          'Drag a glyph to another slot. Glyphs in the way shift forward to the next gap, wrapping to the first slot. Moving a glyph restarts the climb.',
+        ),
+        note(
           'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The bottom-left eraser clears the current glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
         ),
         note(
