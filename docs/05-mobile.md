@@ -39,9 +39,9 @@ Use tabular digits to keep readings steady as the numbers change. A room number 
 
 ## Choosing a room
 
-Arrange the twenty-five Home groups in two columns of rounded boxes beneath the cover. Each box shows the group name and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
+Arrange the twenty-five Home groups in two columns of rounded boxes beneath the cover. Use one column for large text. Each box shows a featured location or Tutorials as its title, the form and room range underneath, and [stars](04c-stars.md) earned out of the available total. Use a hollow gold star beside the total on Home and on the group page. Fill it only when every star in the group has been earned. Let the boxes scroll on small screens or at large text sizes.
 
-Tap a box to open a separate page with the group name, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Use the same gold star on every screen, filled for each earned goal and hollow for each remaining goal. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
+Tap a box to open a separate page with the same title, form, room range, star total and one continuous list of its rooms. Keep room numbers consistent across groups. Use the same gold star on every screen, filled for each earned goal and hollow for each remaining goal. Show **Resume** for a paused climb. Tap anywhere on a row to open the room. All rooms stay available.
 
 | Group | Rooms | Available stars |
 |---|---|---:|

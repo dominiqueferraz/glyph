@@ -44,6 +44,27 @@ class LevelBook extends StatelessWidget {
 
   static String group(Level level) => _groups[level]!;
 
+  // Mixed pages take their name from a featured location. Room subtitles
+  // still identify the actual location of each puzzle.
+  static String _pageTitle(Level level) => switch ((level.number - 1) ~/ 10) {
+    0 => 'Tutorials',
+    1 => 'The Deepworks',
+    2 => 'The Wickworks',
+    3 => 'The Thaw',
+    4 => 'The Kilns',
+    5 => 'The Frozen Coast',
+    6 => CoastSetting.tideCaves.title,
+    7 => CoastSetting.saltworks.title,
+    8 => CoastSetting.glacier.title,
+    9 => CoastSetting.divide.title,
+    10 => 'The Thunder Reeds',
+    11 => 'The Drowned Exchange',
+    12 => 'The Glass Desert',
+    13 => 'The Copper Orchard',
+    14 => 'The Electric Reef',
+    _ => location(level),
+  };
+
   static String location(Level level) {
     if (level.index < Level.frozenSill.index) return 'Tutorials';
     if (level.index < Level.corkLift.index) return 'The Thaw';
@@ -72,7 +93,8 @@ class LevelBook extends StatelessWidget {
   }
 
   Widget _summary(_Group group, {VoidCallback? onTap}) {
-    final title = group.key;
+    final title = _pageTitle(levels[group.value.first]);
+    final range = group.key;
     var earned = 0;
     var available = 0;
     for (final i in group.value) {
@@ -99,7 +121,7 @@ class LevelBook extends StatelessWidget {
       button: onTap != null,
       onTap: onTap,
       excludeSemantics: true,
-      label: '$title, $earned of $available stars',
+      label: '$title, $range, $earned of $available stars',
       child: onTap == null
           ? Wrap(
               alignment: WrapAlignment.spaceBetween,
@@ -107,7 +129,13 @@ class LevelBook extends StatelessWidget {
               spacing: 12,
               runSpacing: 4,
               children: [
-                Text(title, style: GameText.pageTitle),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: GameText.pageTitle),
+                    Text(range, style: GameText.detail.copyWith(color: silver)),
+                  ],
+                ),
                 total,
               ],
             )
@@ -119,7 +147,13 @@ class LevelBook extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: GameText.roomName,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 2),
+                Text(
+                  range,
+                  textAlign: TextAlign.center,
+                  style: GameText.detail.copyWith(color: silver),
+                ),
+                const SizedBox(height: 8),
                 total,
               ],
             ),
@@ -165,25 +199,32 @@ class LevelBook extends StatelessWidget {
       (groups[group(level)] ??= []).add(i);
     }
     final entries = groups.entries.toList();
+    final singleColumn = MediaQuery.textScalerOf(context).scale(22) > 30;
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < entries.length; i += 2) ...[
+          for (var i = 0; i < entries.length; i += singleColumn ? 1 : 2) ...[
             if (i > 0) const SizedBox(height: 12),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _groupBox(context, entries[i])),
-                  const SizedBox(width: 12),
-                  if (i + 1 < entries.length)
-                    Expanded(child: _groupBox(context, entries[i + 1]))
-                  else
-                    const Spacer(),
-                ],
+            if (singleColumn)
+              SizedBox(
+                width: double.infinity,
+                child: _groupBox(context, entries[i]),
+              )
+            else
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _groupBox(context, entries[i])),
+                    const SizedBox(width: 12),
+                    if (i + 1 < entries.length)
+                      Expanded(child: _groupBox(context, entries[i + 1]))
+                    else
+                      const Spacer(),
+                  ],
+                ),
               ),
-            ),
           ],
         ],
       ),

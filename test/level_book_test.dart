@@ -174,21 +174,36 @@ void main() {
       final rooms = Level.campaign.sublist(page * 10, page * 10 + 10);
       final first = rooms.first;
       final total = rooms.fold<int>(0, (sum, room) => sum + room.starCount);
-      await tester.ensureVisible(find.text(heading));
-      await tester.pumpAndSettle();
       final box = find.ancestor(
         of: find.text(heading),
         matching: find.byType(Card),
       );
       expect(box, findsOneWidget);
+      final title = switch (page) {
+        1 => 'The Deepworks',
+        7 => 'The Saltworks',
+        _ => null,
+      };
+      if (title != null) {
+        expect(
+          find.descendant(of: box, matching: find.text(title)),
+          findsOneWidget,
+        );
+      }
       expect(
         find.descendant(of: box, matching: find.text('0 / $total')),
         findsOneWidget,
       );
-      await tester.tap(find.text(heading));
+      final target = find.text(title ?? heading);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
       await tester.pumpAndSettle();
       expect(find.byType(LevelBook), findsNothing);
       expect(find.text(heading), findsOneWidget);
+      if (title != null) {
+        expect(find.text(title).first.hitTestable(), findsOneWidget);
+      }
       final rows = find.byType(ListTile);
       expect(rows, findsNWidgets(10));
       for (final (i, room) in rooms.indexed) {
@@ -317,7 +332,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 26'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Flame · 01–10, 3 of 26 stars'),
+        find.bySemanticsLabel('Tutorials, Flame · 01–10, 3 of 26 stars'),
         findsOneWidget,
       );
       expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(25));
