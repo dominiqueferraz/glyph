@@ -10,7 +10,7 @@ These are design numbers. The bonus rooms appear at 110 False Twin, 114 Round Ag
 
 A gust bends an anchored reed sideways. Its copper shoe leaves one socket before touching the next. Both sockets have top and bottom pads. A seated shoe conducts vertically. A moving shoe carries no current. The stem and the vent sit behind the circuit.
 
-The wind repeats every 16 beats (3.2 seconds). Each reed takes one beat to move between seats. A mica hood keeps a sheltered reed upright. The green streaks show the gust direction. The [grid](../lib/shaft.dart) pairs a rest square `r` with a bent square `R` on its left or right. Each pair has a local vent with a fixed schedule. The gusts are listed in reading order of the rest squares. They affect the reeds alone.
+The wind repeats every 16 beats (3.2 seconds). Each reed takes one beat to move between seats. A mica hood keeps a sheltered reed upright. The green streaks show the gust direction. The [grid](../lib/room_catalog.dart) pairs a rest square `r` with a bent square `R` on its left or right. Each pair has a local vent with a fixed schedule. The gusts are listed in reading order of the rest squares. They affect the reeds alone.
 
 The [same contact check](../lib/spark.dart) drives the route, the inspector and each pulse crossing. Take withdraws a stored charge before launch. Give refills an empty capacitor. After the strip acts, the capacitor launches automatically along the shortest available route. The pulse attempts one edge per beat and keeps its original route. A broken edge ahead costs the charge. A broken edge behind is safe. A coil can consume another pulse after its shutter opens.
 

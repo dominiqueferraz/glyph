@@ -94,7 +94,7 @@ Try a vertical wave and three connected peaks (`^^^`) for **Flammable**. Add an 
 
 Long press a line to erase just that stroke. **Undo** reverses the last edit. The editor eraser clears the slot. The bottom-left eraser clears all glyphs in the current room and restarts the attempt. Confirming a change restarts the attempt. Tap the bottom glyph again or use the cross to cancel. Each room keeps its own glyphs and paused climb for the session. See the [design index](docs/README.md) for the glyph language, physics and playtest notes.
 
-The home-screen icon is labelled **Nib** on iOS and Android. The app uses the local Flutter game template. The Dart package is `glyph`, the Xcode scheme is `Glyph`, and the iOS bundle ID and Android application ID are both `group.kleinfour.games.glyph`. The app bundles sprites and paper textures from `concepts/`. [Cavern](lib/cavern.dart) shapes the walls from the [room grid and seed](lib/shaft.dart) at runtime. When adding a new seed, run `bin/flutter test --update-goldens test/grain_test.dart` and include the resulting PNG from `concepts/walls/grain/`.
+The home-screen icon is labelled **Nib** on iOS and Android. The app uses the local Flutter game template. The Dart package is `glyph`, the Xcode scheme is `Glyph`, and the iOS bundle ID and Android application ID are both `group.kleinfour.games.glyph`. The app bundles sprites and paper textures from `concepts/`. [Cavern](lib/cavern.dart) shapes the walls from the [room grid](lib/room_catalog.dart) and [seed](lib/shaft.dart) at runtime. When adding a new seed, run `bin/flutter test --update-goldens test/grain_test.dart` and include the resulting PNG from `concepts/walls/grain/`.
 
 Tap the speed button to cycle through **1× → 2× → 4× → ¼× → ½× → 1×** without pausing. Tap Play to start, pause or resume. Hold it to reset the room with the same glyphs. After a run ends, tap Play to replay it. Open **Settings** beside **How to Play** at the top right of Home or any room. Under **Show loops and failures**, choose **Immediately**, **After 1 s** (the default) or **After 5 s**. The timer counts active play from release at any speed. A loop keeps playing while you watch. **Glyph lines** shows heat transfers and physical actions. Push points away from Nib and Pull points inward. A bead travels toward Nib for Pick up. A ripple marks where Nib dropped a load. Nearby marks the 3×3 area. Turn lines off to keep feedback in the glyph slots. Wait flashes once and its dots count down. Debug mode always shows the lines and preserves your preference. Entering Settings pauses play. Hold a cell to inspect it. Before release, tap a reed to preview the wind.
 
@@ -127,6 +127,8 @@ bin/flutter analyze
 bin/test
 bin/flutter devices
 ```
+
+Use the [offline constructor](docs/constructor.md) to search for rooms, vary the Hollow Cube and compare campaign execution against a local revision.
 
 The launcher finds Flutter on PATH or in `FLUTTER_ROOT`. Use it for Flutter commands and plugin generation. It prepares a shared Flutter tool so Xcode uses the named app target for plugin registration and prepares framework headers before signing.
 

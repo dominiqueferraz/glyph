@@ -19,7 +19,7 @@ Future<FailureForecast?> forecastFailure(
 }) async {
   final parts = [for (final mark in run.marks) mark.parts ?? emptySlot];
   try {
-    final input = (run.level, parts, budget);
+    final input = (run.plan, parts, budget);
     return await compute(_simulate, input, debugLabel: 'Nib failure forecast');
   } catch (error) {
     // The ordinary live progress monitor remains authoritative.
@@ -28,9 +28,9 @@ Future<FailureForecast?> forecastFailure(
   }
 }
 
-FailureForecast? _simulate((Level, List<Composition>, Duration?) input) {
-  final (level, parts, budget) = input;
-  final run = Attempt(level, parts.map(Inscription.assembled).toList());
+FailureForecast? _simulate((RoomPlan, List<Composition>, Duration?) input) {
+  final (plan, parts, budget) = input;
+  final run = Attempt(plan, parts.map(Inscription.assembled).toList());
   final clock = Stopwatch()..start();
   var lastCastStep = 0;
   // Bound speculative work even if the state never repeats. Neither

@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Replay a local revision and the working tree with the same capture code."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def flutter(root, *options):
+    subprocess.run(["bin/flutter", *options], cwd=root, check=True)
+
+
+def compare(revision, benchmark):
+    before = Path.cwd() / "before"
+    before.mkdir()
+    archive = Path.cwd() / "source.tar"
+    subprocess.run(["git", "archive", "--output", archive, revision], cwd=ROOT, check=True)
+    subprocess.run(["tar", "-xf", archive, "-C", before], check=True)
+    for name in ("replay_campaign.dart", "engine_benchmark.dart"):
+        shutil.copyfile(ROOT / "tool" / name, before / "tool" / name)
+    flutter(before, "pub", "get", "--offline")
+    snapshot = Path.cwd() / "routes.json"
+    for root, mode in [(before, "SNAPSHOT"), (ROOT, "BASELINE")]:
+        print("Recording " + revision if root == before else "Checking working tree", flush=True)
+        flutter(root, "test", "--no-pub", "-r", "expanded",
+                f"--dart-define={mode}={snapshot}", "tool/replay_campaign.dart")
+    if benchmark:
+        for root in (before, ROOT):
+            print("Timing " + (revision if root == before else "working tree"), flush=True)
+            flutter(root, "test", "--no-pub", "-r", "expanded", "tool/engine_benchmark.dart")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("revision", help="local commit, branch or tag")
+    parser.add_argument("--benchmark", action="store_true")
+    parser.add_argument("--scratch", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.scratch:
+        if not os.getenv("CAPTURE_DIR") or Path.cwd() != Path(os.environ["CAPTURE_DIR"]).resolve():
+            parser.error("Expected disposable capture directory")
+        compare(args.revision, args.benchmark)
+    else:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", args.revision + "^{commit}"],
+            cwd=ROOT, text=True,
+        ).strip()
+        command = [ROOT / "bin/storage", "capture", "--", Path(__file__).resolve(),
+                   "--scratch", commit]
+        if args.benchmark:
+            command.append("--benchmark")
+        sys.exit(subprocess.call(command))

@@ -1,6 +1,6 @@
 # 04G.1 · The Hanging Glacier and The Thermal Divide
 
-[Campaign](04g-campaign.md) · [Room grids](../lib/shaft.dart) · [Star goals](04c-stars.md) · [Replays](../test/glacier_test.dart)
+[Campaign](04g-campaign.md) · [Room grids](../lib/room_catalog.dart) · [Star goals](04c-stars.md) · [Replays](../test/glacier_test.dart)
 
 **Designs 81–100 · 63 stars.** See [play order](04o-campaign-order.md#frost) for room numbers. Frost Nib starts with eight cold and repeats up to eight glyphs. The new materials use the existing rules for pores, falling water, combustion and conduction. All reaches still select by property. Pick up needs only a reach.
 

@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Playable rooms 01–14](04-dungeons.md#the-thaw) · [Material library](03c-library.md)
 
-**Designs 15–50.** Find current play numbers in the [campaign index](04o-campaign-order.md). The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/shaft.dart), [Deepworks replays](../test/deepworks_test.dart), [Wickworks replays](../test/wickworks_test.dart) and [Kilns replays](../test/kilns_test.dart) define the current layouts and demonstrate every opening.
+**Designs 15–50.** Find current play numbers in the [campaign index](04o-campaign-order.md). The Deepworks introduces five actions and eight materials. Each later chapter introduces two materials over ten rooms and reuses earlier materials and glyphs. Rooms 01–14 retain their heat vocabulary. The [room data](../lib/room_catalog.dart), [Deepworks replays](../test/deepworks_test.dart), [Wickworks replays](../test/wickworks_test.dart) and [Kilns replays](../test/kilns_test.dart) define the current layouts and demonstrate every opening.
 
 ## The rules a player can predict
 

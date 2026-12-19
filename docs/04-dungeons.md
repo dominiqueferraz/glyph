@@ -10,7 +10,7 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 ## How to read the rooms
 
-Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Nib is `P`, timber is `B`, dripstone is `V`, charcoal is `a`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
+Read the [room grids](../lib/room_catalog.dart) from top to bottom. Each character is one cell. Rock is `#`, air is `.`, Nib is `P`, timber is `B`, dripstone is `V`, charcoal is `a`, lava is `L`, water is `W` and glass is `G`. In the first two chapters the exit spans the open part of the top edge. From The Deepworks onward, `^`, `v`, `<` and `>` mark individual open exits.
 
 Throughout Frost (51–100), beginning with [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Nib in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Nib can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. Rock forms occasional fixed plugs. A loose sponge starts submerged at `U`. A loose pumice block starts submerged at `q`. Brine (`b`) belongs to the same water bed.
 
@@ -135,7 +135,7 @@ Measurements use the water glyph first and 120 physics steps per second. Reversi
 
 ## The Thaw
 
-Designs 05–14 all have four slots. The Cistern introduces Liquid in a chamber bubble. The editor leaves these rooms open for experimentation. The [room definitions](../lib/shaft.dart) give the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
+Designs 05–14 all have four slots. The Cistern introduces Liquid in a chamber bubble. The editor leaves these rooms open for experimentation. The [room catalog](../lib/room_catalog.dart) gives the exact starting grids. I is ice, H and F are hot and cold iron, R is rope, M and D are dry and damp moss. A lower-case s denotes a third-full water cell and an underscore an empty bed.
 
 The [23 playthroughs](../test/thaw_test.dart) check the route, which rules actually fired and conservation of mass and heat. The table gives two programs per room. **Give** draws on Nib. **Transfer** uses Hot as the source unless specified. Use Ahead unless another reach is specified. Read successive instructions in order, leaving spare slots blank.
 

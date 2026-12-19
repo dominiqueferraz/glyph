@@ -1,6 +1,6 @@
 # 04H · The Tide Caves
 
-[Room book](04-dungeons.md) · [Stars](04c-stars.md) · [Layouts](../lib/shaft.dart) · [Simulation replays](../test/tide_caves_test.dart)
+[Room book](04-dungeons.md) · [Stars](04c-stars.md) · [Layouts](../lib/room_catalog.dart) · [Simulation replays](../test/tide_caves_test.dart)
 
 **Designs 61–70.** See [play order](04o-campaign-order.md#frost) for room numbers. Frost Nib starts with eight slots and eight cold. Jade water fills passages in a continuous ice sheet. Gold pores fill with blue water as a sponge draws from its neighbours. Inspect it to compare mass and stored water. A sponge can block a path on one pass and clear it on the next.
 
