@@ -192,7 +192,7 @@ void main() {
   );
   pair(
     Level.otherDiamond,
-    'M B',
+    'T B',
     'Tx B',
     (e) => e.only(Appearance.ice).solid,
     (e) => e.only(Appearance.glass).solid,

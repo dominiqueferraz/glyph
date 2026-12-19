@@ -96,7 +96,7 @@ final routes = <Level, List<(int, int, List<Inscription>)>>{
     (2, 6, [melt, transfer(Property.liquid, Spell.downRight)]),
   ],
   Level.otherDiamond: [
-    (4, 5, [melt, burn]),
+    (4, 5, [heatPane, burn]),
     (3, 5, [split, burn]),
   ],
   Level.foundry: [
@@ -137,6 +137,24 @@ final routes = <Level, List<(int, int, List<Inscription>)>>{
 };
 
 void main() {
+  test('The Other Diamond runs out of heat with Give even after Take', () {
+    final take = takeHot(Spell.down);
+    for (final program in [
+      [melt, burn],
+      [melt, take, take, burn],
+    ]) {
+      final run = Attempt(Level.otherDiamond, program);
+      while (run.outcome == null && run.step < forecastSteps) {
+        run.advance();
+      }
+      expect(run.outcome, Outcome.extinguished);
+      expect(run.panes.single.solid, isTrue);
+      if (program.contains(take)) {
+        expect(run.sources.single.remaining, lessThan(36 * quanta));
+      }
+    }
+  });
+
   test('Transfer Ahead misses the side wells that Nearby can use', () {
     for (final pane in [heatPane, split]) {
       final a = Attempt(Level.frozenSill, [pane, boil]);
@@ -246,7 +264,7 @@ void main() {
   });
 
   test('a pane holds ash until it releases, then the same grain falls', () {
-    final run = Attempt(Level.otherDiamond, [melt, burn]);
+    final run = Attempt(Level.otherDiamond, [heatPane, burn]);
     final glass = run.panes.single;
     final grain = Parcel(
       1,
@@ -411,6 +429,7 @@ void main() {
             }
           case Level.otherDiamond:
             expect(run.panes.single.full, index == 0);
+            expect(run.sources.single.remaining, index == 0 ? 4 * quanta : 0);
             if (program.first == split) {
               // The right-hand shower lands on the pane above the lava.
               expect(run.deposits[(4, 4)]?.grains ?? 0, greaterThan(0));

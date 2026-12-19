@@ -22,7 +22,7 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | 02 Thin Glass | 02 | 1 | Give Meltable Ahead | 1 |
 | 03 First Light | 03 | 4 | Take Liquid Nearby, Take Liquid Nearby, Take Liquid Nearby, Give Flammable Ahead<br>Transfer Hot to Flammable Nearby | 2<br>3 |
 | 04 The Cork Lift | 15 | 4 | Push Ahead<br>Push ←, Push → | 2<br>3 |
-| 05 The Other Diamond | 06 | 4 | Give Meltable Ahead, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Flammable Ahead | 2<br>3 |
+| 05 The Other Diamond | 06 | 4 | Transfer Hot to Meltable Ahead, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Flammable Ahead | 2<br>3 |
 | 06 The Interval | 16 | 4 | Push Ahead<br>Give Flammable Ahead, Give Flammable Ahead | 2<br>3 |
 | 07 The Cistern | 10 | 4 | Give Flammable Ahead, Give Meltable Ahead<br>Give Flammable Nearby, Give Liquid Ahead, Give Meltable Ahead | 2<br>3 |
 | 08 The Drawbridge | 18 | 4 | Pull Ahead, Wait 3<br>Push ↗, Pull ↘ | 2<br>3 |

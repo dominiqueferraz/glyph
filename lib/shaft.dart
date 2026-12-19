@@ -75,7 +75,7 @@ enum Level {
     '#IWW##',
     '######',
   ], seed: 83),
-  otherDiamond('The Other Diamond', 39, [
+  otherDiamond('The Other Diamond', 12, [
     '###.#',
     '###B#',
     '#...#',
@@ -84,7 +84,7 @@ enum Level {
     '#...G',
     '#__IP',
     '####L',
-  ], seed: 17),
+  ], seed: 17, lavaHeat: 36),
   foundry('The Foundry', 34, [
     '####.',
     '###..',
@@ -4136,6 +4136,7 @@ enum Level {
     this.grid, {
     required this.seed,
     this.ironHeat = 28,
+    this.lavaHeat = 30,
     this.sandFill = .6,
     this.salinity = 0,
     this.slots = 4,
@@ -4146,7 +4147,7 @@ enum Level {
   Map<(int, int), double> get banks =>
       frost || spark ? const {} : containerWalls(grid);
   final String title;
-  final int startingHeat, ironHeat;
+  final int startingHeat, ironHeat, lavaHeat;
   final double sandFill, salinity;
   final List<String> grid;
   final int seed;
@@ -5041,7 +5042,7 @@ class Attempt extends HeatEngine {
                 )] =
                 Appearance.pitch;
           case 'L':
-            sources.add(HeatSource.lava(col, row, supply: 30));
+            sources.add(HeatSource.lava(col, row, supply: level.lavaHeat));
           case 'H' || 'F':
             sources.add(
               HeatSource(

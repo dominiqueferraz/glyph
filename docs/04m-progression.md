@@ -36,7 +36,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | Room | Starting materials | Programmed actions | Paths | Review |
 |---|---|---|---|---|
 | 05 The Frozen Sill | ice, lava, water | transfer, give | – – | Show the ice becoming the next liquid target. |
-| 06 The Other Diamond | glass, ice, lava, timber | give, transfer | R R | Let the pane and ice share a mark. Different products explain the choice. |
+| 06 The Other Diamond | glass, ice, lava, timber | give, transfer | R R | Transfer from lava. Ahead melts the pane. Nearby splits the heat and opens the ice route. |
 | 07 The Foundry | glass, iron, timber | give, transfer | – – | Show iron cooling without a flame. Later compare its role with steel in 101. |
 | 08 Cold Shoulder | glass, iron, timber | transfer, give | R R | Keep the two beams visually identical so reach decides which survives. |
 | 09 The Long Fuse | glass, iron, rope, timber | give, transfer | – R | Trace the flame travelling along rope. Keep paying for glass as an alternative. |

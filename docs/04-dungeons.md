@@ -142,7 +142,7 @@ The [23 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
 | 05 The Frozen Sill | 39 | Transfer to Meltable with Nearby, give to Liquid with Ahead. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid ↘. Save heat for the climb. |
-| 06 The Other Diamond | 39 | Give to Meltable, give to Flammable. Climb through the pane. | Transfer to Meltable Nearby, give to Flammable. Cross the thawed ice beneath the intact glass. |
+| 06 The Other Diamond | 12 | Transfer to Meltable Ahead, give to Flammable. The lava has 36 heat. The pane needs 32. Save Nib’s heat for the timber. | Transfer to Meltable Nearby, give to Flammable. Cross the thawed ice beneath the intact glass. |
 | 07 The Foundry | 34 | Give to Flammable, transfer to Meltable. The iron at the turn supplies the pane. | Transfer to Flammable Nearby, give to Meltable. Watch the two hot ends warm the cold iron between them. |
 | 08 Cold Shoulder | 38 | Take Hot →, give to Flammable, give to Meltable. | Transfer to Flammable ←, give to Meltable. |
 | 09 The Long Fuse | 44 | Give to Flammable Nearby twice, give to Meltable. Follow the fire past the intact lower pane. | Transfer to Meltable Nearby, give to Meltable. Pay for both panes and leave the rope intact. |
