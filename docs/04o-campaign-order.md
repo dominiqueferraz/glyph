@@ -9,7 +9,7 @@ Home shows ten rooms per page. The [all-star key](solutions.md) gives the slot c
 The replay set covers 536 successful strips in 512 families, with alternatives in 189 rooms. Try loops in 14, 19, 20, 54, 60, 70, 75, 99, 114, 126, 148, 209, 217 and 227. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
 
 - **01–10.** Learn the basic actions. Aim Transfer at the glass or share heat with the ice in The Other Diamond at 05. Use two actions in The Siphon at 09.
-- **11–20.** Scoop sand after clearing the way in The Kickoff. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
+- **11–20.** Use two Give slots in a beat to overcome cooling in The Kickoff, then scoop sand. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
 - **21–30.** Reuse the joined sign on the braid in The Conservatory and on flax in The Wet Fuse. In The Skating Hall, try the short water route before carrying sand. Choose among four exits in The Cathedral.
 - **31–40.** Time a thaw and a scoop in The Dry Span. In The Narrow Landing, aim Wet + Flammable at the braid or take water out of it. In The Thaw Line, let meltwater lift a rush before scooping. Short escapes leave time to try harder stars.
 - **41–50.** Build toward the long deliveries in The Pump and the eight-slot finale.

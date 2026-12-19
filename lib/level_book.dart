@@ -47,7 +47,7 @@ class LevelBook extends StatelessWidget {
   // Mixed pages take their name from a featured location. Room subtitles
   // still identify the actual location of each puzzle.
   static String _pageTitle(Level level) => switch ((level.number - 1) ~/ 10) {
-    0 => 'Tutorials',
+    0 => 'The Ember Caves',
     1 => 'The Deepworks',
     2 => 'The Wickworks',
     3 => 'The Thaw',
@@ -66,7 +66,7 @@ class LevelBook extends StatelessWidget {
   };
 
   static String location(Level level) {
-    if (level.index < Level.frozenSill.index) return 'Tutorials';
+    if (level.index < Level.frozenSill.index) return 'The Ember Caves';
     if (level.index < Level.corkLift.index) return 'The Thaw';
     if (level.index < Level.plug.index) return 'The Deepworks';
     if (level.index < Level.firstDraw.index) return 'The Wickworks';
@@ -302,7 +302,7 @@ class _LevelsPageState extends State<_LevelsPage> {
 
   Widget rooms() {
     final indices = widget.group.value;
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Card(
         semanticContainer: false,
@@ -337,9 +337,9 @@ class _LevelsPageState extends State<_LevelsPage> {
           constraints: const BoxConstraints(maxWidth: 560),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                Padding(
+            child: LayoutBuilder(
+              builder: (context, bounds) {
+                final header = Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Row(
                     children: [
@@ -352,9 +352,22 @@ class _LevelsPageState extends State<_LevelsPage> {
                       Expanded(child: book._summary(widget.group)),
                     ],
                   ),
-                ),
-                Expanded(child: rooms()),
-              ],
+                );
+                // Allow the heading to scroll away when large type or a short
+                // viewport would leave too little space for a whole room row.
+                if (bounds.maxHeight <
+                    MediaQuery.textScalerOf(context).scale(22) * 15) {
+                  return SingleChildScrollView(
+                    child: Column(children: [header, rooms()]),
+                  );
+                }
+                return Column(
+                  children: [
+                    header,
+                    Expanded(child: SingleChildScrollView(child: rooms())),
+                  ],
+                );
+              },
             ),
           ),
         ),

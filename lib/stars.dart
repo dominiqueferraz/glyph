@@ -139,6 +139,8 @@ class _StarEvents {
   bool dropAndPush = false;
   bool waterHeatedPane = false, sandRemoved = false;
   bool tookUpperIron = false, lavaHeatedIce = false, gaveToGlass = false;
+  int? nextPushAfterWait;
+  bool timedPush = false;
   bool waitedWithWater = false, waitedAfterTransfer = false;
   bool droppedWater = false, usedLava = false;
   bool wall = false, pushedWall = false, moved = false, heatedTimber = false;
@@ -330,6 +332,12 @@ class _StarEvents {
             a.level == Level.whiteMortar ||
             a.level == Level.lastSpark)) {
       droppedWater = true;
+    }
+    if (a.level == Level.interval && pushes > previousPushes) {
+      timedPush |= a.step == nextPushAfterWait;
+      nextPushAfterWait = a.waitingRule?.action == PhysicalAction.wait2
+          ? a.step + 2 * HeatEngine.beat
+          : null;
     }
     if (dropped && pushes > previousPushes) dropAndPush = true;
     if (a.level == Level.elbow) {
@@ -715,7 +723,7 @@ extension StarScoring on Attempt {
         );
       case Level.interval:
         compact(1);
-        bonus('Burn away the cork', !only(Appearance.cork).solid);
+        bonus('Wait 2 beats between pushes', _events.timedPush);
       case Level.kickoff:
         compact(2);
         bonus('Spare the timber', spared(only(Appearance.timber)));

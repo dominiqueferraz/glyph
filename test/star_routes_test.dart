@@ -268,15 +268,14 @@ void main() {
   pair(
     Level.interval,
     'P',
-    'B B',
+    'Pl 2',
     (e) => e.slots == 1,
-    (e) =>
-        e.only(Appearance.cork).reacted > 0 && !e.only(Appearance.cork).solid,
+    (e) => e.pushes > 1 && e.run.program.last.action == PhysicalAction.wait2,
   );
   pair(
     Level.kickoff,
     'B Cr',
-    'Pr 3 Cr',
+    'Br Br Cr',
     (e) => e.slots == 2,
     (e) => e.spared(e.only(Appearance.timber)),
   );

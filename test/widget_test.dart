@@ -571,7 +571,7 @@ void main() {
     await tap(find.text(LevelBook.group(Level.siphon)));
     expect(
       find.bySemanticsLabel(
-        'Level ${Level.siphon.number}, The Siphon, Tutorials',
+        'Level ${Level.siphon.number}, The Siphon, The Ember Caves',
       ),
       findsOneWidget,
     );
@@ -2426,6 +2426,7 @@ void main() {
                   Level.lastAnchor,
                   Level.corkLift,
                   Level.interval,
+                  Level.kickoff,
                   Level.drawbridge,
                   Level.elbow,
                   Level.lastGrain,
@@ -2821,7 +2822,9 @@ void main() {
       await tester.tap(find.text('Levels'));
       await tester.pumpAndSettle();
       expect(
-        find.bySemanticsLabel('Level 3, First Light, Tutorials, complete'),
+        find.bySemanticsLabel(
+          'Level 3, First Light, The Ember Caves, complete',
+        ),
         findsOneWidget,
       );
       final score = tester.widget<Text>(find.textContaining(' / 26')).data!;
@@ -2903,7 +2906,7 @@ void main() {
       expect(game(tester).step, 120);
       await tester.tap(find.text(Level.firstLight.title));
       await tester.pumpAndSettle();
-      expect(find.text('Resume · Tutorials'), findsOneWidget);
+      expect(find.text('Resume · The Ember Caves'), findsOneWidget);
       await tester.tap(find.text(Level.firstLight.title));
       await tester.pumpAndSettle();
       expect(game(tester).step, 120);

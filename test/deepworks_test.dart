@@ -174,6 +174,39 @@ const routes = {
 };
 
 void main() {
+  test('The Interval rewards two beats between actual pushes', () {
+    for (final code in ['P 2', 'Pl 3', 'B B', 'Pl 2']) {
+      final a = run(Level.interval, code);
+      expect(a.score(null)!.record.discovery, code == 'Pl 2', reason: code);
+    }
+  });
+
+  test('two Gives in one beat overcome cooling in The Kickoff', () {
+    final single = Attempt(Level.kickoff, marks('Br Cr'));
+    final pair = Attempt(Level.kickoff, marks('Br Br Cr'));
+    for (final a in [single, pair]) {
+      // Nib starts one empty cell away from the cork.
+      while (a.casts.isEmpty &&
+          a.outcome == null &&
+          a.step < 10 * HeatEngine.beat) {
+        a.advance();
+      }
+      expect(a.casts, hasLength(a == pair ? 2 : 1));
+      advance(a, 3);
+      final cork = a.art.keys.singleWhere((b) => a.art[b] == Appearance.cork);
+      expect(cork.lit, a == pair);
+      expect(a.waters.any((water) => water.received > 0), isTrue);
+      advance(a, 150);
+    }
+    expect(single.outcome, Outcome.extinguished);
+    expect(pair.outcome, Outcome.escaped);
+    expect(
+      pair.art.keys.singleWhere((b) => pair.art[b] == Appearance.cork).solid,
+      isFalse,
+    );
+    expect(pair.score(null)!.record.discovery, isTrue);
+  });
+
   test('physical glyphs reach diagonally across a closed corner', () {
     for (final code in ['PHc', 'LHc', 'Cc', 'Cx']) {
       final pickup = code.startsWith('C');

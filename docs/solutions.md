@@ -23,7 +23,7 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | 03 First Light | 03 | 4 | Take Liquid Nearby, Take Liquid Nearby, Take Liquid Nearby, Give Flammable Ahead<br>Transfer Hot to Flammable Nearby | 2<br>3 |
 | 04 The Cork Lift | 15 | 4 | Push Ahead<br>Push ←, Push → | 2<br>3 |
 | 05 The Other Diamond | 06 | 4 | Transfer Hot to Meltable Ahead, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Flammable Ahead | 2<br>3 |
-| 06 The Interval | 16 | 4 | Push Ahead<br>Give Flammable Ahead, Give Flammable Ahead | 2<br>3 |
+| 06 The Interval | 16 | 4 | Push Ahead<br>Push ←, Wait 2 | 2<br>3 |
 | 07 The Cistern | 10 | 4 | Give Flammable Ahead, Give Meltable Ahead<br>Give Flammable Nearby, Give Liquid Ahead, Give Meltable Ahead | 2<br>3 |
 | 08 The Drawbridge | 18 | 4 | Pull Ahead, Wait 3<br>Push ↗, Pull ↘ | 2<br>3 |
 | 09 The Siphon | 04 | 4 | Transfer Hot to Liquid ↘, Give Meltable Ahead<br>Transfer Hot to Liquid ↘, Give Meltable Nearby | 2<br>3 |
@@ -33,7 +33,7 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 11 The Kickoff | 17 | 4 | Give Flammable Ahead, Pick up →<br>Push →, Wait 3, Pick up → | 2<br>3 |
+| 11 The Kickoff | 17 | 4 | Give Flammable Ahead, Pick up →<br>Give Flammable →, Give Flammable →, Pick up → | 2<br>3 |
 | 12 The Spillway | 22 | 4 | Drop, Pick up ↙<br>Pick up ↙, Wait 3, Drop | 2<br>3 |
 | 13 The Heat Thief | 13 | 4 | Give Meltable Ahead, Take Hot ↓<br>Give Meltable Ahead, Give Liquid Ahead | 2<br>3 |
 | 14 The Undercroft | 24 | 6 | Give Meltable Nearby, Push Nearby<br>Push ←, Wait 3, Give Meltable Nearby | 2<br>3 |

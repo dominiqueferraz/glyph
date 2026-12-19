@@ -65,8 +65,14 @@ extension Lesson on Level {
       detail: 'Aim at a block or push off a wall.',
     ),
     Level.interval => (
-      title: 'Wait 1, 2 or 3 beats',
-      detail: 'Use one sign alone. Nib keeps moving.',
+      title: 'Push left, then Wait 2',
+      detail:
+          'Casting pauses for two beats. Nib keeps moving, then Push repeats.',
+    ),
+    Level.kickoff => (
+      title: 'Give twice per beat',
+      detail:
+          'Water cools the cork. Aim two Give glyphs right to heat it faster.',
     ),
     Level.drawbridge => (
       title: 'Pull + arrow',

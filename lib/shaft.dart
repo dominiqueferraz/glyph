@@ -175,7 +175,7 @@ enum Level {
     '##WWWW#',
     '#######',
   ], seed: 83),
-  kickoff('The Kickoff', 15, [
+  kickoff('The Kickoff', 30, [
     '#######',
     '####.S>',
     '###..##',

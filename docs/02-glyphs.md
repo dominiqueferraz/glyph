@@ -103,7 +103,7 @@ The first pass starts 200 ms after release. Every 200 ms, run occupied slots in 
 
 1. Check the current route, reach, properties, available resource and capacity. Skip unreadable marks and impossible transfers without spending anything.
 2. If a positive amount can move, settle that glyph’s entire exchange. Apply any material and route changes immediately. Spending the last heat extinguishes Flame Nib. Frost Nib can continue with an empty core.
-3. Continue to the next slot whether the previous slot succeeded or failed. A skipped slot waits until the next pass even if a later slot enables it. Two identical marks get separate checks.
+3. Continue to the next slot whether the previous slot succeeded or failed. A skipped slot waits until the next pass even if a later slot enables it. Two identical marks get separate checks. Two Give slots can deliver up to 8 heat in one beat before the next exchange with the water.
 
 The heat-only shortcut applies only when no glyph moved heat. Physical runs compare the complete state and program phase. A pair of opposite transfers still counts as two successes even when the net heat change is zero. Pausing freezes the simulation and preserves all committed transfers.
 

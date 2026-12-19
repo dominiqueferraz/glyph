@@ -250,7 +250,7 @@ class _Guide extends StatelessWidget {
           'Keep the flame alight. Give spends heat from the meter. Nib recovers 3 heat every 5 seconds up to the starting amount. Reaching zero extinguishes Nib.',
         ),
         note(
-          'Each Flame Take slot draws up to 0.8 heat per beat (4 per second). Give and Transfer move up to 4 per beat. Supply and space limit each pulse.',
+          'Each Flame Take slot draws up to 0.8 heat per beat (4 per second). Give and Transfer move up to 4 per beat. Two Give slots can send up to 8 heat in one beat, before water draws heat away. Supply and space limit each pulse.',
         ),
         note(
           'Touching conductors exchange heat before casting. Heat flows from warmer cells to cooler ones. Ice absorbs heat until it melts at 0.',
@@ -324,7 +324,7 @@ class _Guide extends StatelessWidget {
                 : op.explanation,
           ),
         note(
-          'Use Wait alone. Casting resumes at the following slot, or starts over if Wait was last.',
+          'Put Wait in its own slot. Nib keeps moving while casting pauses. After 1, 2 or 3 beats, continue with the next slot. If Wait came last, repeat from the start.',
         ),
         note('Cargo adds mass, so the same impulse changes Nib’s speed less.'),
         target(Property.heavy, 'Select heavy pieces and fixed walls.'),

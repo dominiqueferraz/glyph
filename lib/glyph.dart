@@ -65,12 +65,22 @@ extension LessonIllustration on Level {
           reach(physicalExamples.first.reach!),
         ],
       ),
-      Level.interval => Row(
+      Level.interval => action(PhysicalAction.wait2),
+      Level.kickoff => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          action(PhysicalAction.wait1),
-          action(PhysicalAction.wait2),
-          action(PhysicalAction.wait3),
+          for (var i = 0; i < 2; i++)
+            const Mark(
+              Spell.right,
+              parts: (
+                action: HeatAction.give,
+                source: null,
+                target: Property.flammable,
+                reach: Spell.right,
+              ),
+              ink: amber,
+              size: 34,
+            ),
         ],
       ),
       Level.elbow => reach(Spell.nearby),

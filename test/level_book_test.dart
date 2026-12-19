@@ -332,7 +332,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 26'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Tutorials, Flame · 01–10, 3 of 26 stars'),
+        find.bySemanticsLabel('The Ember Caves, Flame · 01–10, 3 of 26 stars'),
         findsOneWidget,
       );
       expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(25));
@@ -355,7 +355,7 @@ void main() {
       expect(find.text('3 / 26'), findsOneWidget);
       checkStars();
       expect(
-        find.bySemanticsLabel('Level 1, Kindling, Tutorials, complete'),
+        find.bySemanticsLabel('Level 1, Kindling, The Ember Caves, complete'),
         findsOneWidget,
       );
       for (final (room, filled, empty) in [

@@ -48,7 +48,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
 | 15 The Cork Lift | Avoid pushing walls | Dip the cork halfway through the water line |
-| 16 The Interval | Use 1 glyph | Burn away the cork |
+| 16 The Interval | Use 1 glyph | Wait 2 beats between pushes |
 | 17 The Kickoff | Use at most 2 glyphs | Spare the timber |
 | 18 The Drawbridge | Never Push or Pull a wall | Return the cork to its starting cell |
 | 19 The Elbow | Use 1 glyph | Burn the timber indirectly |
@@ -166,7 +166,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 47 The Fork | Burn both exit timbers |
 | 60 Breakwater | Circle four squares |
 
-**Pacing.** The guided examples still earn Escape. In 15 (play order 04), the cork can float back up after its centre reaches the water line. In 16, the cork must finish burning before Nib escapes. Lighting it alone earns no bonus. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
+**Pacing.** The guided examples still earn Escape. In 15 (play order 04), the cork can float back up after its centre reaches the water line. In 16, a successful Push followed by Wait 2 must lead to another successful Push exactly two beats later. In 17, two Gives aimed right can burn the cork while sparing the timber. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
 
 **151–160 · The Seed Vault.** Each room awards one Escape star. Either exit in Split Sky earns it. Track fewest glyphs only. See the [reference strips](04t-seed-vault.md).
 
@@ -249,8 +249,8 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 13 | `M AHd` keeps the ice solid | `M W` crosses the flood with 21 heat |
 | 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHl B` for right |
 | 15 | `P` pushes the cork without hitting a wall | `Pl Pr` uses wall recoil to reach the cork again. At 1.4 and 1.6 s, Nib is above its centre and pushes it down. It dips 0.57 cells before returning to 0.38, the same final depth as `P`. |
-| 16 | `P` leaves the cork on the left | `B B` burns away the cork |
-| 17 | `B Cr` burns the timber | `Pr 3 Cr` moves the cork instead |
+| 16 | `P` leaves the cork on the left | `Pl 2` spaces pushes two beats apart |
+| 17 | `B Cr` burns the timber | `Br Br Cr` burns the cork instead. `Pr 3 Cr` moves it |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
 | 19 | `Bx` heats the timber | `3 M` heats the adjoining glass and the timber catches |
 | 20 | `Cl` takes two scoops | `Bq` opens the higher path |

@@ -51,8 +51,8 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | Room | Starting materials | Programmed actions | Paths | Review |
 |---|---|---|---|---|
 | 15 The Cork Lift | cork, water | push | – R | Keep one cork for the first shove. Show its rise. |
-| 16 The Interval | cork, water | push, wait | R R | Hold the same material constant while introducing Wait. |
-| 17 The Kickoff | cork, timber, water | push, wait, give | – – | Contrast recoil off the wall with displacement of the cork. |
+| 16 The Interval | cork, water | push, wait | R R | Compare Push Ahead with repeated left pushes spaced two beats apart. |
+| 17 The Kickoff | cork, timber, water | push, wait, give | – – | Two Give slots can heat cork faster than the water cools it. Push remains an alternative. |
 | 18 The Drawbridge | cork | pull, wait | – – | Protect the no-wall route. A Loose filter might trivialise it. |
 | 19 The Elbow | glass, timber | give, wait, pull | – – | Keep ceiling braking available with an ordinary Pull. |
 | 20 The Last Grain | cork, sand, timber, water | pick up, give | – – | Show the amount of sand left behind at the carrying limit. |
