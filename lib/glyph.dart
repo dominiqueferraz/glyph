@@ -392,7 +392,9 @@ class ActionButton extends StatelessWidget {
     this.onLongPress,
     this.compact = false,
     this.onPaper = false,
+    this.padding,
   });
+  final EdgeInsetsGeometry? padding;
   final String label;
   final IconData icon;
   final VoidCallback? onTap, onLongPress;
@@ -403,6 +405,7 @@ class ActionButton extends StatelessWidget {
     onLongPress: onLongPress,
     tooltip: label,
     style: IconButton.styleFrom(
+      padding: padding,
       foregroundColor: primary || onPaper ? basalt : paper,
       disabledForegroundColor: onPaper ? basalt.withValues(alpha: .36) : null,
       minimumSize: Size.square(compact ? 42 : 48),

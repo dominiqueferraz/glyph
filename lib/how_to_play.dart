@@ -16,15 +16,24 @@ class HelpAndSettings extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ActionButton('How to Play', Icons.help_outline_rounded, () {
-        pause?.call();
-        showDialog<void>(context: context, builder: (_) => const _Guide());
-      }, onPaper: pause == null),
+      // Keep both 48-point targets. Inset the icons toward each other and
+      // follow the slight dip in the gold rules at this end of the header.
+      ActionButton(
+        'How to Play',
+        Icons.help_outline_rounded,
+        () {
+          pause?.call();
+          showDialog<void>(context: context, builder: (_) => const _Guide());
+        },
+        onPaper: pause == null,
+        padding: const EdgeInsetsDirectional.only(start: 12, top: 3),
+      ),
       ActionButton(
         'Settings',
         Icons.settings_outlined,
         onSettings,
         onPaper: pause == null,
+        padding: const EdgeInsetsDirectional.only(end: 12, top: 3),
       ),
     ],
   );

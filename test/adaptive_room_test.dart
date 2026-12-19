@@ -156,6 +156,14 @@ void main() {
         final settings = tester.getRect(find.byTooltip('Settings'));
         expect(settings.left, closeTo(help.right, .01));
         expect(settings.center.dy, closeTo(help.center.dy, .01));
+        final question = tester.getCenter(
+          find.byIcon(Icons.help_outline_rounded),
+        );
+        final gear = tester.getCenter(find.byIcon(Icons.settings_outlined));
+        expect(gear.dx - question.dx, closeTo(36, .01));
+        expect(question.dy, closeTo(gear.dy, .01));
+        expect(help.width, greaterThanOrEqualTo(48));
+        expect(settings.width, greaterThanOrEqualTo(48));
         final erase = tester.getRect(find.byTooltip('Erase all glyphs'));
         final speed = tester.getRect(
           find.bySemanticsLabel(RegExp('Playback speed')),
