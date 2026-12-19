@@ -50,7 +50,7 @@ For a summary of what changed through play, start with [Lessons from the playabl
 | [04P · Glyph audit](04p-glyph-audit.md) | Current Transfer examples and the earlier sweep of all rooms |
 | [04N · Comparing all 250 rooms](04n-room-scores.md) | Current complexity, variety, loops, solution evidence and ordering trials |
 | [04M · Progression, materials and returns](04m-progression.md) | Earlier inventories, actions and returns across the first 120 designs |
-| [Cube 1 · The Hollow Cube](04j-hollow-cube.md) | Maze proposal with five floor plans, 125 rooms, [four chamber repairs](04j-hollow-cube.md#waking-the-chambers), reusable form changes, [return visits](04j-hollow-cube.md#returning-to-a-familiar-room), clues and a complete route home |
+| [Cube 1 · The Hollow Cube](04j-hollow-cube.md) | Maze proposal with five floor plans, 125 rooms, [opening ten rooms](hollow-cube-opening.md), [four chamber repairs](04j-hollow-cube.md#waking-the-chambers), reusable form changes, [return visits](04j-hollow-cube.md#returning-to-a-familiar-room), clues and a complete route home |
 | [Cube 2 · The moth’s three letters](04k-moth-letters.md) | A fork, a hollow float and a basin spell the clue to sending a seed home across the Cube |
 | [Cube 3 · Five more puzzles that change the room](04l-return-puzzles.md) | Optional encounters for all five forms, with two new word puzzles and three clues taught through movement |
 | [Cube 4 · The nursery wakes](04m-the-nursery-wakes.md) | How Nib brings the Cube back to life, with five views of the Crossing and changes across all 125 rooms |
