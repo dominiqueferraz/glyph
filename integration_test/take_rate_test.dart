@@ -44,7 +44,10 @@ void main() {
       await tester.pumpAndSettle();
       if (level == Level.thirstyBanks) {
         expect(find.text('Drain all heat from the lava'), findsOneWidget);
-        expect(find.text('Leave the lava untouched'), findsOneWidget);
+        expect(
+          find.text('No glyph may move heat to or from lava'),
+          findsOneWidget,
+        );
         expect(run.sources.single.remaining, 0);
       }
       if (level == Level.rekindling) {

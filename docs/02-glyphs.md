@@ -17,7 +17,7 @@ The sentence “Transfer heat from something hot to a nearby liquid” should wo
 | Scope | Nearby, Ahead or one of eight arrows | Which relationships qualify? |
 | Distribution | Focus or share | Where does the available amount go? |
 
-Both editors offer physical actions in designs 15–250, starting with The Cork Lift in play order. Designs 01–14 keep their original heat actions wherever they appear in the [campaign](04o-campaign-order.md). Physical actions include **Push** and **Pull** with a reach and optional Heavy filter. **Pick up** takes a reach alone. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
+Designs 15–250 support physical actions, starting with The Cork Lift in play order. Assemble shows the [signs taught so far](05-mobile.md) through the current room, including on replay. Draw still recognises the full physical vocabulary in these rooms. Designs 01–14 keep their original heat actions wherever they appear in the [campaign](04o-campaign-order.md). Physical actions include **Push** and **Pull** with a reach and optional Heavy filter. **Pick up** takes a reach alone. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
 
 Push and Pull change the current velocity of a loose object and give Nib the opposite impulse. A socketed face takes the force through the wall. Gravity continues between casts, including during Wait. Picking up a moving portion combines its momentum with Nib’s. Drop preserves that velocity, then the released load rises or falls under gravity.
 

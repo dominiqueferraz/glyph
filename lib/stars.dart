@@ -51,7 +51,6 @@ extension StarBook on Level {
 
   // Column, row and accessible description for the replay marker.
   (int, int, String)? get starTarget => switch (this) {
-    Level.interval => (5, 4, 'Far right of the pool'),
     Level.drawbridge => (2, 2, 'Cork starting cell'),
     Level.counterweight => (3, 10, 'Sand pit'),
     Level.conservatory => (5, 3, 'Above the rush'),
@@ -142,17 +141,24 @@ class _StarEvents {
   bool tookUpperIron = false, lavaHeatedIce = false, gaveToGlass = false;
   bool waitedWithWater = false, waitedAfterTransfer = false;
   bool droppedWater = false, usedLava = false;
-  bool wall = false, moved = false, heatedTimber = false;
+  bool wall = false, pushedWall = false, moved = false, heatedTimber = false;
 
   // The circuit goal follows actual cell entries, even between beats.
   final _trail = <(int, int)>[];
   bool circuit = false;
+  bool corkDipped = false;
   bool reachedMarker = false,
       crossedCharcoal = false,
       transferredToResin = false;
 
   void observe(Attempt a) {
     final undertide = a.level == Level.afterglow;
+    // The cork can bob back up before escape. Measure its displacement
+    // from the starting position, independent of the pool's waterline.
+    if (a.level == Level.corkLift && !corkDipped) {
+      final cork = a.art.keys.firstWhere((b) => a.art[b] == Appearance.cork);
+      corkDipped = cork.solid && cork.top >= cork.initialRow + .5;
+    }
     if (undertide && !reachedMarker) {
       final (x, y, _) = a.level.starTarget!;
       reachedMarker = a.x.floor() == x && a.y.floor() == y;
@@ -305,7 +311,10 @@ class _StarEvents {
       if (action == PhysicalAction.drop) dropped = true;
       if (action == PhysicalAction.push || action == PhysicalAction.pull) {
         final (x, y) = entry.value;
-        if (a.walls[y.floor()][x.floor()]) wall = true;
+        if (a.walls[y.floor()][x.floor()]) {
+          wall = true;
+          pushedWall |= action == PhysicalAction.push;
+        }
       }
     }
     if (dropped &&
@@ -374,17 +383,6 @@ extension StarScoring on Attempt {
       cargo?.loads.singleOrNull?.property == Property.loose && _fullLoad;
 
   bool get _fullLoad => _near(cargo?.mass ?? 0, HeatEngine.payloadLimit);
-
-  String? get replayCounter => switch (level) {
-    Level.tap || Level.returnFlame => 'Transfers × ${_events.transfers}',
-    Level.corkLift || Level.pump => 'Push × ${_events.pushes}',
-    Level.spillway ||
-    Level.firstDraw ||
-    Level.hopper ||
-    Level.wetFuse ||
-    Level.pendulum => 'Scoops × ${_events.scoops}',
-    _ => null,
-  };
 
   // Capture the ending here, before the flight continues to move matter.
   StarResult? score(StarRecord? previous) {
@@ -687,13 +685,13 @@ extension StarScoring on Attempt {
         );
       case Level.thirstyBanks:
         bonus('Drain all heat from the lava', sources.single.remaining == 0);
-        bonus('Leave the lava untouched', !_events.usedLava);
+        bonus('No glyph may move heat to or from lava', !_events.usedLava);
       case Level.firebreak:
         bonus('Leave the moss wet', only(Appearance.moss).boundWater > 0);
         bonus('Leave the glass intact', only(Appearance.glass).solid);
       case Level.heatThief:
         bonus('Keep the ice solid', only(Appearance.ice).solid);
-        bonus('Flood the crossing', waters.length == 6);
+        bonus('Spread water across six cells', waters.length == 6);
       case Level.threeChimneys:
         compact(3);
         bonus('Use all three chimneys', progress.exits.length >= 3);
@@ -702,11 +700,11 @@ extension StarScoring on Attempt {
           _events.waterHeatedPane && at(2, 4).full,
         );
       case Level.corkLift:
-        bonus('Never Push or Pull a wall', !_events.wall);
-        bonus('Lower the cork by one cell', only(Appearance.cork).row == 3);
+        bonus('Avoid pushing walls', !_events.pushedWall);
+        bonus('Dip the cork lower', _events.corkDipped);
       case Level.interval:
         compact(1);
-        bonus('Move cork to far right', only(Appearance.cork).column == 5);
+        bonus('Burn away the cork', !only(Appearance.cork).solid);
       case Level.kickoff:
         compact(2);
         bonus('Spare the timber', spared(only(Appearance.timber)));
@@ -714,7 +712,7 @@ extension StarScoring on Attempt {
         bonus('Never Push or Pull a wall', !_events.wall);
         final cork = only(Appearance.cork);
         bonus(
-          'Move the cork out and back',
+          'Return the cork to its starting cell',
           _events.moved &&
               cork.column == cork.initialColumn &&
               cork.row == cork.initialRow,
@@ -732,7 +730,7 @@ extension StarScoring on Attempt {
       case Level.lastGrain:
         bonus('Exit with a full sand load', _fullSand);
         bonus(
-          'Keep the sand pile intact',
+          'Finish with the full sand pile',
           _near(only(Appearance.sand).mass, level.sandFill),
         );
       case Level.drySpan:
@@ -741,7 +739,7 @@ extension StarScoring on Attempt {
       case Level.spillway:
         compact(2);
         bonus(
-          'Soak the rush, leave water',
+          'Leave the rush wet and water in the pool',
           only(Appearance.rush).boundWater > 0 && waters.single.liquidDepth > 0,
         );
       case Level.counterweight:
@@ -770,7 +768,10 @@ extension StarScoring on Attempt {
         );
       case Level.skatingHall:
         compact(2);
-        bonus('Full sand load at both exits', progress.exits.length >= 2);
+        bonus(
+          'Carry full sand loads through both exits',
+          progress.exits.length >= 2,
+        );
       case Level.copperTree:
         bonus(
           'Exit right with the ice solid',
@@ -781,11 +782,14 @@ extension StarScoring on Attempt {
           exit == Mouth.bottom && !only(Appearance.ice).solid,
         );
       case Level.cathedral:
-        bonus('Two exits, ≤2 glyphs each', progress.shortExits.length >= 2);
+        bonus(
+          'Use two exits in ≤2 glyphs each',
+          progress.shortExits.length >= 2,
+        );
         bonus('Use all four exits', progress.exits.length >= 4);
         final sand = only(Appearance.sand);
         bonus(
-          'Restore sand pile, exit left',
+          'Refill the starting pile and exit left',
           exit == Mouth.left &&
               _events.sandRemoved &&
               sand.column == sand.initialColumn &&
@@ -795,7 +799,7 @@ extension StarScoring on Attempt {
       case Level.plug:
         bonus('Exit top with up to 2 glyphs', exit == Mouth.top && n <= 2);
         bonus(
-          'Wet the rush, exit below',
+          'Exit below with the rush wet',
           exit == Mouth.bottom && only(Appearance.rush).boundWater > 0,
         );
       case Level.leak:
@@ -810,7 +814,7 @@ extension StarScoring on Attempt {
       case Level.drip:
         compact(2);
         bonus(
-          'Dry the pumice, exit left',
+          'Exit left with dry pumice',
           exit == Mouth.left && only(Appearance.pumice).boundWater == 0,
         );
       case Level.shuttle:
@@ -820,7 +824,7 @@ extension StarScoring on Attempt {
           exit == Mouth.bottom &&
               bodies.where((b) => b.contraction > 0 && b.passable).length == 2,
         );
-        bonus('Circle four squares by the braid', _events.circuit);
+        bonus('Circle four squares', _events.circuit);
       case Level.overTheCrest:
         bonus('Spare the timber', spared(only(Appearance.timber)));
         bonus('Keep the ice solid', only(Appearance.ice).solid);
@@ -854,14 +858,17 @@ extension StarScoring on Attempt {
         );
       case Level.firstDraw:
         compact(2);
-        bonus('Wait with water aboard', _events.waitedWithWater);
+        bonus('Start Wait while carrying water', _events.waitedWithWater);
       case Level.tap:
         compact(3);
-        bonus('Wait after a Transfer', _events.waitedAfterTransfer);
+        bonus(
+          'Transfer heat and start Wait in one beat',
+          _events.waitedAfterTransfer,
+        );
       case Level.hopper:
         compact(3);
         bonus(
-          'Leave sand above the granite',
+          'Leave sand higher than the granite',
           art.keys.any(
             (b) =>
                 art[b] == Appearance.sand &&
@@ -876,18 +883,24 @@ extension StarScoring on Attempt {
           cargo?.loads.any((l) => l.property == Property.liquid) == true,
         );
       case Level.pump:
-        bonus('Keep Push and Drop on separate beats', !_events.dropAndPush);
+        bonus('Never Push and Drop on the same beat', !_events.dropAndPush);
         bonus('Drop and push in one beat', _events.dropAndPush);
       case Level.returnFlame:
         compact(3);
-        bonus('Wait after a Transfer', _events.waitedAfterTransfer);
+        bonus(
+          'Transfer heat and start Wait in one beat',
+          _events.waitedAfterTransfer,
+        );
       case Level.chimney:
         bonus('Spare the timber', spared(only(Appearance.timber)));
-        bonus('Empty the iron', sources.single.remaining == 0);
+        bonus('Leave the iron with no heat', sources.single.remaining == 0);
       case Level.wetFuse:
-        bonus('Empty the pool', waters.single.liquidDepth == 0);
+        bonus('Leave no liquid in the pool', waters.single.liquidDepth == 0);
         bonus('Escape without scooping', _events.scoops == 0);
-        bonus('Use Wet + Flammable before the fall', _events.warmedFlax);
+        bonus(
+          'Heat flax with Wet + Flammable before it falls',
+          _events.warmedFlax,
+        );
       case Level.fork:
         bonus('Take the upper exit', exit == Mouth.top);
         bonus(
@@ -937,7 +950,7 @@ extension StarScoring on Attempt {
       case Level.letItSink:
         compact(2);
         bonus(
-          'Move the granite past the middle',
+          'Leave granite right of centre',
           only(Appearance.granite).column >= 5,
         );
       case Level.tradingPlaces:
@@ -963,7 +976,7 @@ extension StarScoring on Attempt {
         bonus('Take the right exit', exit == Mouth.right);
       case Level.hotSpring:
         bonus('Freeze the water on the right', at(5, 4).frozenBed);
-        bonus('Refreeze the exit', at(0, 4).iceDepth > 0);
+        bonus('Leave ice at the exit', at(0, 4).iceDepth > 0);
       case Level.slipstream:
         bonus('Carry a full load out', _fullLoad);
         bonus('Escape without a scoop', _events.scoops == 0);
@@ -975,7 +988,7 @@ extension StarScoring on Attempt {
         bonus('Take the right exit', exit == Mouth.right);
       case Level.theLoom:
         bonus(
-          'Freeze the water below the first sponge',
+          'Freeze the cell below the first sponge solid',
           at(2, 2).iceDepth == 1,
         );
         bonus('Carry a full load out', _fullLoad);
@@ -1005,7 +1018,7 @@ extension StarScoring on Attempt {
         bonus('Freeze the upper left square', at(3, 1).frozenBed);
         bonus('Freeze the upper right square', at(4, 1).frozenBed);
       case Level.saltMarsh:
-        bonus('Refreeze the salt passage', at(5, 2).iceDepth > 0);
+        bonus('Leave ice in the salt passage', at(5, 2).iceDepth > 0);
         bonus('Carry a full load out', _fullLoad);
       case Level.doubleWash:
         bonus('Leave ice in the right brine', at(6, 5).iceDepth > 0);
@@ -1030,13 +1043,13 @@ extension StarScoring on Attempt {
         emptyCold();
         bonus('Leave the lower right water ice-free', at(7, 5).iceDepth == 0);
       case Level.twinFalls:
-        bonus('Keep the upper stone full', _near(at(2, 1).boundWater, .75));
+        bonus('Leave the upper stone full', _near(at(2, 1).boundWater, .75));
         bonus(
-          'Drain water from the upper stone',
+          'Leave the upper stone below capacity',
           at(2, 1).boundWater < at(2, 1).poreCapacity - 1e-9,
         );
       case Level.thinNeck:
-        bonus('Leave the brine liquid', at(5, 1).iceDepth == 0);
+        bonus('Leave the upper brine ice-free', at(5, 1).iceDepth == 0);
         bonus('Leave ice in the upper brine', at(5, 1).iceDepth > 0);
       case Level.iceRaft:
         bonus(
@@ -1049,25 +1062,34 @@ extension StarScoring on Attempt {
         bonus('Take the right exit', exit == Mouth.right);
       case Level.coldStorage:
         bonus('Freeze the brine solid', at(5, 3).frozenBed);
-        bonus('Drain the stone', only(Appearance.dripstone).boundWater == 0);
+        bonus(
+          'Leave the stone empty',
+          only(Appearance.dripstone).boundWater == 0,
+        );
       case Level.icefall:
         bonus('Take the left exit', exit == Mouth.left);
         bonus('Take the right exit', exit == Mouth.right);
         bonus('Take the lower exit', exit == Mouth.bottom);
       case Level.bankedFire:
         emptyCold();
-        bonus('Freeze the square above Nib', at(3, 2).frozenBed);
+        bonus('Freeze the cell above the start solid', at(3, 2).frozenBed);
       case Level.longBurn:
         bonus('Take the left exit', exit == Mouth.left);
         bonus('Take the right exit', exit == Mouth.right);
       case Level.fireTongue:
-        bonus('Burn the charcoal', only(Appearance.charcoal).reacted > 0);
+        bonus(
+          'Burn at least some charcoal',
+          only(Appearance.charcoal).reacted > 0,
+        );
         bonus('Spare the charcoal', spared(only(Appearance.charcoal)));
       case Level.flue:
         emptyCold();
         bonus('Carry a full load out', _fullLoad);
       case Level.hotCoals:
-        bonus('Burn the charcoal', only(Appearance.charcoal).reacted > 0);
+        bonus(
+          'Burn at least some charcoal',
+          only(Appearance.charcoal).reacted > 0,
+        );
         bonus('Spare the charcoal', spared(only(Appearance.charcoal)));
       case Level.kilnMouth:
         compact(3);
@@ -1076,9 +1098,9 @@ extension StarScoring on Attempt {
         bonus('Take the lower exit', exit == Mouth.bottom);
         bonus('Take the right exit', exit == Mouth.right);
       case Level.emberStair:
-        bonus('Keep water under the stone ice-free', at(2, 2).iceDepth == 0);
+        bonus('Leave no ice under the stone', at(2, 2).iceDepth == 0);
         bonus(
-          'Keep the stone full',
+          'Leave the stone full',
           _near(only(Appearance.dripstone).boundWater, .75),
         );
       case Level.afterglow:
@@ -1095,7 +1117,7 @@ extension StarScoring on Attempt {
         );
         bonus('Transfer heat to resin', _events.transferredToResin);
         bonus(
-          'No cold + full load via charcoal',
+          'Cross charcoal, exit with full load and no cold',
           _events.crossedCharcoal && reserve.round() == 0 && _fullLoad,
         );
       case Level.breakwater:

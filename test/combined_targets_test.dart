@@ -6,6 +6,21 @@ import 'deepworks_test.dart' show checkedRun, marks, run;
 import 'engine_test.dart' show beat, fixture;
 
 void main() {
+  test('04 Push reaches dry cork above water, Loose + Wet skips it', () {
+    for (final code in ['Pr', 'PWr']) {
+      final run = Attempt(Level.corkLift, marks(code));
+      final cork = run.art.keys.singleWhere(
+        (b) => run.art[b] == Appearance.cork,
+      );
+      final states = inspectItem(run, cork, allProperties: true).states;
+      expect(states, containsAll(['Loose', 'Flammable']));
+      expect(states, isNot(contains('Wet')));
+      expect(states, isNot(contains('Loose + Wet')));
+      beat(run);
+      expect(run.interactions.containsKey(run.program.single), code == 'Pr');
+    }
+  });
+
   test('64 the drop on Push skips dry cork and anchored ice', () {
     final a = Attempt(Level.crossCurrent, marks('GLu AM PWx'));
     final sponge = a.art.keys.singleWhere((b) => a.art[b] == Appearance.sponge);

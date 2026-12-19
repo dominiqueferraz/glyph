@@ -464,7 +464,7 @@ class Editor extends StatefulWidget {
   const Editor({
     super.key,
     this.assembleDrawings = false,
-    this.physical = false,
+    required this.palette,
     this.sidePanel = false,
     this.form = NibForm.flame,
     this.example,
@@ -474,7 +474,8 @@ class Editor extends StatefulWidget {
     required this.restarting,
     required this.close,
   });
-  final bool physical, sidePanel, assembleDrawings;
+  final Level palette;
+  final bool sidePanel, assembleDrawings;
   final NibForm form;
   final Composition? example;
   final List<Inscription> marks;
@@ -722,7 +723,7 @@ class _EditorState extends State<Editor> {
     if (step == _Cue.undo) {
       return TutorialBubble(
         earlierMiss ? 'Hold the plain line to erase it' : 'Check the drawing',
-        detail: lines.correction(suggested),
+        detail: lines.correction(suggested, level: widget.palette),
       );
     }
     if (step == _Cue.back) {
@@ -801,7 +802,9 @@ class _EditorState extends State<Editor> {
       _ when transfer && example.reach == Spell.nearby => (
         'Draw a circle above',
         'Nearby',
-        'Nearby · Both cells must be in Nib’s 3×3.',
+        widget.palette == Level.firstLight && !drawing
+            ? 'Nearby reaches Nib’s 3×3. Arrows aim in one direction.'
+            : 'Nearby · Both cells must be in Nib’s 3×3.',
         const Mark(Spell.nearby, layer: 2, size: 33, ink: amber),
       ),
       _ => (
@@ -917,8 +920,9 @@ class _EditorState extends State<Editor> {
         if (!widget.form.usesStores &&
                 widget.form != NibForm.spark &&
                 draft.action is! PhysicalAction ||
-            draft.action == PhysicalAction.push ||
-            draft.action == PhysicalAction.pull)
+            (draft.action == PhysicalAction.push ||
+                    draft.action == PhysicalAction.pull) &&
+                widget.palette.introducesTarget(Property.heavy))
           material(false),
         if (draft.action is! PhysicalAction ||
             (draft.action as PhysicalAction).needsReach)
@@ -1016,12 +1020,18 @@ class _EditorState extends State<Editor> {
         for (final action in <GlyphAction>{
           ?widget.example?.action,
           ...widget.form.actions,
-          if (widget.physical) ...PhysicalAction.values,
-        })
+          if (widget.palette.hasPhysicalGlyphs) ...PhysicalAction.values,
+        }.where(widget.palette.introducesAction))
           row(
             action.label,
             actionIcon(action),
             hint: switch (action) {
+              PhysicalAction.push || PhysicalAction.pull
+                  when widget.form == NibForm.spark &&
+                      !widget.palette.introducesTarget(
+                        Property.looseElectrical,
+                      ) =>
+                'Loose by default. Heavy includes walls and heavy pieces.',
               PhysicalAction a => a.explanationFor(widget.form),
               HeatAction.give when widget.form == NibForm.lodestone =>
                 'Power a winding',
@@ -1076,19 +1086,20 @@ class _EditorState extends State<Editor> {
       ],
       _Menu.sources || _Menu.targets => [
         for (final property
-            in draft.action is PhysicalAction
-                ? [
-                    Property.heavy,
-                    if (widget.form == NibForm.spark)
-                      Property.looseElectrical
-                    else
-                      Property.looseWet,
-                  ]
-                : [
-                    ...Property.heatTargets,
-                    if (draft.action != HeatAction.transfer)
-                      Property.wetFlammable,
-                  ])
+            in (draft.action is PhysicalAction
+                    ? [
+                        Property.heavy,
+                        if (widget.form == NibForm.spark)
+                          Property.looseElectrical
+                        else
+                          Property.looseWet,
+                      ]
+                    : [
+                        ...Property.heatTargets,
+                        if (draft.action != HeatAction.transfer)
+                          Property.wetFlammable,
+                      ])
+                .where(widget.palette.introducesTarget))
           row(
             property.label,
             Mark(Spell.ahead, layer: 1, size: 30, slot: property),
@@ -1117,14 +1128,18 @@ class _EditorState extends State<Editor> {
       ],
       _Menu.reaches => [
         if (showDirectionFirst) compass,
-        for (final reach in [Spell.ahead, Spell.nearby])
+        for (final reach in [
+          Spell.ahead,
+          if (widget.palette.reached(Level.firstLight)) Spell.nearby,
+        ])
           row(
             reach.reachLabel,
             Mark(reach, layer: 2, size: 30),
             selected: draft.reach == reach,
             tap: () => chooseReach(reach),
           ),
-        if (!showDirectionFirst) compass,
+        if (!showDirectionFirst && widget.palette.reached(Level.firstLight))
+          compass,
       ],
       _Menu.preview => [Center(child: preview(136))],
     };
@@ -1391,7 +1406,7 @@ class _EditorState extends State<Editor> {
     final inset = widget.sidePanel ? 16.0 : ControlBand.inset(context) + 9;
     final switching = !original.isEmpty && drawing != (original.ink != null);
     final locked =
-        !widget.physical &&
+        !widget.palette.hasPhysicalGlyphs &&
         drawing &&
         drawingMark.parts?.action is PhysicalAction;
     final canConfirm =

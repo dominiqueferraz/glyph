@@ -157,7 +157,7 @@ const routes = {
   Level.spillway: {'Cz 2 D': south, 'Cz 2 Lr D': south},
   Level.counterweight: {'Cr Pl 2 Ll D Bc': east, 'Cr Be': north},
   Level.undercroft: {'Mx 2 Lu': west, 'Pl 3 Mx': south, 'Mx Px': west},
-  Level.rainRoom: {'Cd Bd': south, 'Br Cr': east, 'Br PHx Cr Pl': east},
+  Level.rainRoom: {'Cd Bd': south, 'Br Cr': east, 'Br Px Cr L': east},
   Level.skatingHall: {
     'Cz D': west,
     'Bu M': north,

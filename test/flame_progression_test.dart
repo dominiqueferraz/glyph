@@ -31,7 +31,7 @@ void main() {
   }
 
   test('the rain room has a direct and a circling route to the same exit', () {
-    for (final code in ['Br Cr', 'Br PHx Cr Pl']) {
+    for (final code in ['Br Cr', 'Br Px Cr L']) {
       final a = Attempt(Level.rainRoom, marks(code));
       final walk = Walk()..sample(a);
       while (a.outcome == null && a.step < forecastSteps) {
@@ -39,7 +39,7 @@ void main() {
         walk.sample(a);
       }
       expect(a.mouth, Mouth.right);
-      expect(walk.size >= 4, code == 'Br PHx Cr Pl');
+      expect(walk.size >= 4, code == 'Br Px Cr L');
     }
   });
 

@@ -39,6 +39,10 @@ class _Escape {
           (cork.column != cork.initialColumn || cork.row != cork.initialRow)) {
         corkMoved = true;
       }
+      if (level == Level.corkLift) {
+        final block = only(Appearance.cork);
+        if (block.solid && block.top > lowestCorkTop) lowestCorkTop = block.top;
+      }
       // Casts and interactions persist until the next beat.
       if (run.step % HeatEngine.beat != 0) continue;
       waitedLoaded |= run.cargo != null && run.waitingRule != null;
@@ -91,6 +95,7 @@ class _Escape {
       droppedLoad = false;
   bool dropAndPush = false;
   bool circled = false, visitedLowerSeal = false, transferredToResin = false;
+  double lowestCorkTop = 0;
   bool targetedWall = false, corkMoved = false, heatedTimber = false;
 
   int get slots => run.marks.where((m) => !m.isEmpty).length;
@@ -166,7 +171,7 @@ void main() {
   });
   pair(
     Level.firstLight,
-    'THFe',
+    'ALx ALx ALx GF',
     'Fx',
     (e) => e.run.fuel.where(e.spared).length == 2,
     (e) => e.run.fuel.every((b) => !b.solid),
@@ -255,19 +260,18 @@ void main() {
     expect(runs.map((e) => e.run.x.floor()), [4, 2, 0]);
   });
 
-  pair(
-    Level.corkLift,
-    'P',
-    'Pr 2 Cd',
-    (e) => !e.targetedWall,
-    (e) => e.only(Appearance.cork).row == 3,
-  );
+  pair(Level.corkLift, 'P', 'Pl Pr', (e) => !e.targetedWall, (e) {
+    expect(e.run.level.starTarget, isNull);
+    expect(e.only(Appearance.cork).top, lessThan(2.5));
+    return e.lowestCorkTop >= 2.5;
+  });
   pair(
     Level.interval,
     'P',
-    'P PHd Lz',
+    'B B',
     (e) => e.slots == 1,
-    (e) => e.only(Appearance.cork).column == 5,
+    (e) =>
+        e.only(Appearance.cork).reacted > 0 && !e.only(Appearance.cork).solid,
   );
   pair(
     Level.kickoff,

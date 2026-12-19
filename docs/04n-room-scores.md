@@ -6,7 +6,7 @@ Room numbers refer to the original designs except in the Spark audit and page su
 
 ## Results
 
-The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br PHx Cr Pl` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
+The [glyph audit](04p-glyph-audit.md) found 12 Flame rooms with a single-glyph escape. All eight rooms revised in the latest pass have a two-glyph solution and two working exits. In The Rain Room, compare `Br Cr` with `Br Px Cr L` to see a circuit to the same exit. In The Narrow Landing, compare `GWx Mu` with `Cu Mu` to open the top route with heat or a scoop. The Kickoff adds sand near the outlet, The Leak places sand along both routes, and The Dry Span uses the earlier wet braid. In The Undercroft, `Mx Px` takes a circuit and `Mx` exits directly.
 
 Compared with the preceding 505-strip set, cheaper escapes lowered C in 25 rooms. The campaign replay verified **536 successful strips and 512 distinct solutions**. There are 189 rooms with demonstrated alternatives, fourteen with a circuit and 313 observed outlets. These counts measure the [reference set](../test/campaign_test.dart). Other solutions may exist.
 
@@ -17,7 +17,7 @@ Compared with the preceding 505-strip set, cheaper escapes lowered C in 25 rooms
 | 46 The Wet Fuse | A dry beam over Nib competes with wet flax. `THM THM THM GWx B` heats the flax before the fall. Replacing GWx with GFx spends the reserve on dry fuel. A downward cast after the fall still allows an escape without the new star. |
 | 54 A Foothold and 91 Banked Fire | Teach Take as warming fuel. Preserve the direct swim and the choice to spare charcoal. |
 | 60 Breakwater | `PHd GLz AMd` returns through the lower channel as cold changes. Both original exit goals remain. |
-| 62 Ballast and 64 Cross Current | `GLd AM PWr` and `GLu AM PWx` act on wet loose pieces. In 64 an unfiltered nearby push can recoil from a wall. Retain the old 62 circuit. |
+| 62 Ballast and 64 Cross Current | `GLd AM Pr` pushes right in Ballast. Cross Current adds Loose + Wet with `GLu AM PWx`. In 64 an unfiltered nearby push can recoil from a wall. Retain the old 62 circuit. |
 | 70 Undertow | Try `GLu Pc Pl AMd` for a return through the junction. All three exits remain. |
 | 102 The Short Branch | Take can withdraw the initial charge. Try the wrong direction and see the pulse launch. A reversal only works before launch. |
 | 106 Draw In | `Wx 2 Lr Qx` holds the second charge between beats. Removing Take loses a pulse. The original three-slot route earns a separate star. |

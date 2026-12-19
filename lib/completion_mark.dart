@@ -73,15 +73,9 @@ class StarList extends StatelessWidget {
             StarIcon(filled: earned, size: 26),
             const SizedBox(width: 8),
             Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  goal.title,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: GameText.label.copyWith(color: basalt),
-                ),
+              child: Text(
+                goal.title,
+                style: GameText.label.copyWith(color: basalt),
               ),
             ),
           ],

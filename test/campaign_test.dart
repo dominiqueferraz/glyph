@@ -8,6 +8,7 @@ import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import 'lesson_order.dart';
 import 'gale_routes.dart';
 import 'deepworks_test.dart' as deep;
 import 'glacier_routes.dart' as glacier;
@@ -90,7 +91,7 @@ final programs = <Level, List<List<Inscription>>>{
       if (entry.key == Level.lastCrossing) deep.marks(glacier.fullLoad),
       if (entry.key == Level.motherLiquor) deep.marks(salt.lower),
       if (entry.key == Level.crossCurrent) deep.marks('GLu AM PWx'),
-      if (entry.key == Level.ballast) deep.marks('GLd AM PWr'),
+      if (entry.key == Level.ballast) deep.marks('GLd AM Pr'),
       if (entry.key == Level.breakwater) deep.marks('PHd GLz AMd'),
       if (entry.key == Level.undertow) ...[
         deep.marks(tide.upper),
@@ -135,6 +136,7 @@ void main() {
       final chimneys = <int>{};
       for (final program in programs[level]!) {
         final settings = GameSettings();
+        expectTaught(level, program);
         final a = Attempt(level, program);
         final reason = program.map((g) => g.label).join(' / ');
         expect(a.program, hasLength(program.length), reason: reason);

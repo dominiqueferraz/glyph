@@ -92,7 +92,7 @@ void main() {
       if (level == Level.shuttle) {
         expect(a.score(null)!.record.mastery, isTrue);
         await tester.pumpAndSettle();
-        expect(find.text('Circle four squares by the braid'), findsOneWidget);
+        expect(find.text('Circle four squares'), findsOneWidget);
         await tester.pump(const Duration(milliseconds: 500));
         await capture(level.name);
       }

@@ -15,6 +15,81 @@ import 'deepworks_test.dart' show advance, marks;
 import 'widget_test.dart' show game, screen;
 
 void main() {
+  test('Assemble introduces each sign in campaign order', () {
+    for (final (action, number) in <(GlyphAction, int)>[
+      (HeatAction.give, 1),
+      (HeatAction.take, 3),
+      (HeatAction.transfer, 3),
+      (PhysicalAction.push, 4),
+      (PhysicalAction.wait1, 6),
+      (PhysicalAction.wait2, 6),
+      (PhysicalAction.wait3, 6),
+      (PhysicalAction.pull, 8),
+      (PhysicalAction.pickUp, 10),
+      (PhysicalAction.drop, 12),
+    ]) {
+      for (final room in Level.campaign) {
+        expect(
+          room.introducesAction(action),
+          room.number >= number,
+          reason: '${room.title} $action',
+        );
+      }
+    }
+    for (final (target, number) in [
+      (Property.flammable, 1),
+      (Property.meltable, 2),
+      (Property.hot, 3),
+      (Property.liquid, 3),
+      (Property.wetFlammable, 17),
+      (Property.heavy, 54),
+      (Property.looseWet, 65),
+      (Property.looseElectrical, 110),
+    ]) {
+      for (final room in Level.campaign) {
+        expect(
+          room.introducesTarget(target),
+          room.number >= number,
+          reason: '${room.title} $target',
+        );
+      }
+    }
+  });
+
+  testWidgets('Cork Lift shows only taught signs even after later rooms', (
+    tester,
+  ) async {
+    for (final replay in [false, true]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: UniqueKey(),
+            initial: Attempt(Level.corkLift),
+            settings: GameSettings(
+              completed: [
+                if (replay) ...[Level.corkLift, Level.crossCurrent],
+              ],
+            ),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Assemble'));
+      await tester.pumpAndSettle();
+      for (final label in ['Wait 1', 'Wait 2', 'Wait 3', 'Pull', 'Pick up']) {
+        expect(find.text(label), findsNothing);
+      }
+      expect(find.text('Drop'), findsNothing);
+      await tester.tap(find.text('Push'));
+      await tester.pumpAndSettle();
+      expect(find.text('Optional'), findsNothing);
+      expect(find.text('Ahead'), findsOneWidget);
+    }
+  });
+
   testWidgets('new signs appear on an empty strip and leave the editor free', (
     tester,
   ) async {

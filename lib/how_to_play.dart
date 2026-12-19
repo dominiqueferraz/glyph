@@ -170,12 +170,12 @@ class _Guide extends StatelessWidget {
           'In The Undercroft, a four-cell circuit can lead to escape if the room changes on each pass. A trapped loop repeats the same state without progress. Change a glyph to break the cycle. A blocked path means Nib cannot make further progress.',
         ),
         note(
-          'Escape earns a star. Tap the stars to review goals. You keep earned stars and personal bests across retries. Reset levels in Settings clears progress.',
+          'Escape earns a star. Tap the stars to review goals. Earn them across runs. A dip or a visit counts even if the piece moves again before escape. You keep earned stars and personal bests across retries. Reset levels in Settings clears progress.',
         ),
       ]),
       section('Glyphs', [
         note(
-          'The action says what to do. A target matches a property, so different objects can respond to the same sign. Reach sets where to look.',
+          'Assemble shows the signs taught by this room and earlier lessons. The action says what to do. A target matches a property, so different objects can respond to the same sign. Reach sets where to look.',
         ),
         action(
           HeatAction.give,

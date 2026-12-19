@@ -8,7 +8,7 @@ The tables use design numbers. Find the corresponding badge in the [campaign ind
 
 ## What the player sees
 
-Reveal the goals on the first escape. Use one line per star on the result and goals sheet. Label the Escape star **Nib escaped**. Use visible board states, successful actions and counts players can read from the glyph strip. Keep record comparisons in the personal bests panel. Here is one possible first result for The Siphon.
+Reveal the goals on the first escape. Use one row per star on the result and goals sheet. Wrap longer goals at the chosen text size. Label the Escape star **Nib escaped**. Use visible board states, successful actions and counts players can read from the glyph strip. Keep record comparisons in the personal bests panel. Here is one possible first result for The Siphon.
 
 > ★ Nib escaped
 >
@@ -40,48 +40,48 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 08 Cold Shoulder | Spare the lower timber | Spare the upper timber |
 | 09 The Long Fuse | Use at most 2 glyphs | Spare the lower pane |
 | 10 The Cistern | Use at most 2 glyphs | Burn divider to join pools |
-| 11 The Thirsty Banks | Drain all heat from the lava | Leave the lava untouched |
+| 11 The Thirsty Banks | Drain all heat from the lava | No glyph may move heat to or from lava |
 | 12 The Firebreak | Leave the moss wet | Leave the glass intact |
-| 13 The Heat Thief | Keep the ice solid | Flood the crossing |
+| 13 The Heat Thief | Keep the ice solid | Spread water across six cells |
 | 14 Three Chimneys | Use at most 3 glyphs | Use all three chimneys |
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
-| 15 The Cork Lift | Never Push or Pull a wall | Lower the cork by one cell |
-| 16 The Interval | Use 1 glyph | Move cork to far right |
+| 15 The Cork Lift | Avoid pushing walls | Dip the cork lower |
+| 16 The Interval | Use 1 glyph | Burn away the cork |
 | 17 The Kickoff | Use at most 2 glyphs | Spare the timber |
-| 18 The Drawbridge | Never Push or Pull a wall | Move the cork out and back |
+| 18 The Drawbridge | Never Push or Pull a wall | Return the cork to its starting cell |
 | 19 The Elbow | Use 1 glyph | Burn the timber indirectly |
-| 20 The Last Grain | Exit with a full sand load | Keep the sand pile intact |
+| 20 The Last Grain | Exit with a full sand load | Finish with the full sand pile |
 | 21 The Dry Span | Use at most 2 glyphs | Spare both timbers |
-| 22 The Spillway | Use at most 2 glyphs | Soak the rush, leave water |
+| 22 The Spillway | Use at most 2 glyphs | Leave the rush wet and water in the pool |
 | 23 The Counterweight | Exit top with up to 2 glyphs | Leave sand in pit, exit right |
 | 24 The Undercroft | Circle four squares | Spare timber, exit below |
 | 25 The Rain Room | Exit below with up to 2 glyphs | Exit right with the rush dry |
-| 26 The Skating Hall | Use at most 2 glyphs | Full sand load at both exits |
+| 26 The Skating Hall | Use at most 2 glyphs | Carry full sand loads through both exits |
 | 27 The Copper Tree | Exit right with the ice solid | Melt the ice, exit below |
-| 28 The Cathedral | Two exits, ≤2 glyphs each | Use all four exits |
+| 28 The Cathedral | Use two exits in ≤2 glyphs each | Use all four exits |
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
-| 29 The Plug | Exit top with up to 2 glyphs | Wet the rush, exit below |
+| 29 The Plug | Exit top with up to 2 glyphs | Exit below with the rush wet |
 | 30 The Leak | Use at most 2 glyphs | Exit right with up to 3 glyphs |
 | 31 The Thaw Line | Keep the ice solid | Spare timber, exit below |
-| 32 The Drip | Use at most 2 glyphs | Dry the pumice, exit left |
+| 32 The Drip | Use at most 2 glyphs | Exit left with dry pumice |
 | 33 The Shuttle | Exit left with up to 2 glyphs | Open both rushes, exit below |
 | 34 Over the Crest | Spare the timber | Keep the ice solid |
 | 35 The Wrong Bank | Spare the timber | Exit left with up to 2 glyphs |
 | 36 The Copper Fork | Spare the timber | Keep both ice cells solid |
 | 37 The Narrow Landing | Exit top with up to 2 glyphs | Spare the glass, exit below |
 | 38 The Conservatory | Use at most 2 glyphs | Use all three exits |
-| 39 First Draw | Use at most 2 glyphs | Wait with water aboard |
-| 40 The Tap | Use at most 3 glyphs | Wait after a Transfer |
-| 41 The Hopper | Use at most 3 glyphs | Leave sand above the granite |
+| 39 First Draw | Use at most 2 glyphs | Start Wait while carrying water |
+| 40 The Tap | Use at most 3 glyphs | Transfer heat and start Wait in one beat |
+| 41 The Hopper | Use at most 3 glyphs | Leave sand higher than the granite |
 | 42 Low Tide | Use at most 2 glyphs | Carry water out |
-| 43 The Pump | Keep Push and Drop on separate beats | Drop and push in one beat |
-| 44 Return Flame | Use at most 3 glyphs | Wait after a Transfer |
-| 45 The Chimney | Spare the timber | Empty the iron |
-| 46 The Wet Fuse | Empty the pool | Escape without scooping |
+| 43 The Pump | Never Push and Drop on the same beat | Drop and push in one beat |
+| 44 Return Flame | Use at most 3 glyphs | Transfer heat and start Wait in one beat |
+| 45 The Chimney | Spare the timber | Leave the iron with no heat |
+| 46 The Wet Fuse | Leave no liquid in the pool | Escape without scooping |
 | 47 The Fork | Take the upper exit | Lower exit, spare upper beam |
 | 48 The Dry Well | Use at most 3 glyphs | Leave water in the moss |
 | 49 The Pendulum | Use at most 6 glyphs | Leave the iron hot |
@@ -91,7 +91,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 53 The Two Wells | Use at most 4 glyphs | Keep cold in reserve |
 | 54 A Foothold | Burn through the beam | Keep the beam intact |
 | 55 The Last Degree | Use at most 4 glyphs | Escape without pushing |
-| 56 Let It Sink | Use at most 2 glyphs | Move the granite past the middle |
+| 56 Let It Sink | Use at most 2 glyphs | Leave granite right of centre |
 | 57 Trading Places | Take the upper exit | Take the right exit |
 | 58 The Short Pool | Freeze the starting square solid | Leave liquid in the starting square |
 | 59 Borrowed Fire | Use up all cold | Escape without Give |
@@ -100,11 +100,11 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 62 Ballast | Circle four squares | Escape without pushing |
 | 63 A Competing Supply | Keep the rush attached | Free the rush |
 | 64 Cross Current | Take the lower exit | Take the right exit |
-| 65 Hot Spring | Freeze the water on the right | Refreeze the exit |
+| 65 Hot Spring | Freeze the water on the right | Leave ice at the exit |
 | 66 Slipstream | Carry a full load out | Escape without a scoop |
 | 67 Twin Bells | Take the right exit | Take the left exit |
 | 68 The Keel | Take the upper exit | Take the right exit |
-| 69 The Loom | Freeze the water below the first sponge | Carry a full load out |
+| 69 The Loom | Freeze the cell below the first sponge solid | Carry a full load out |
 | 70 Undertow | Take the lower exit | Take the right exit |
 | 71 The Salt Line | Leave ice at the start | Leave ice above the start |
 | 72 The Shallows | Carry a full load out | Melt the marked shortcut |
@@ -113,27 +113,27 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 75 The Salt Wheel | Circle four squares | Escape without pushing |
 | 76 White Mortar | Drop water before escaping | Carry a full load out |
 | 77 Brine Lock | Freeze the upper left square | Freeze the upper right square |
-| 78 Salt Marsh | Refreeze the salt passage | Carry a full load out |
+| 78 Salt Marsh | Leave ice in the salt passage | Carry a full load out |
 | 79 Double Wash | Leave ice in the right brine | Use up all cold |
 | 80 Mother Liquor | Take the left exit | Take the right exit |
 | 81 First Drops | Use at most 2 glyphs | Carry a full load out |
 | 82 Rain Shadow | Use up all cold | Clear all ice from the shortcut |
 | 83 High Water | Take the upper exit | Take the right exit |
 | 84 The Catch Basin | Use up all cold | Leave the lower right water ice-free |
-| 85 Twin Falls | Keep the upper stone full | Drain water from the upper stone |
-| 86 Thin Neck | Leave the brine liquid | Leave ice in the upper brine |
+| 85 Twin Falls | Leave the upper stone full | Leave the upper stone below capacity |
+| 86 Thin Neck | Leave the upper brine ice-free | Leave ice in the upper brine |
 | 87 Ice Raft | Keep the hanging ice intact | Free the bottom block |
 | 88 The Calving | Take the lower exit | Take the right exit |
-| 89 Cold Storage | Freeze the brine solid | Drain the stone |
+| 89 Cold Storage | Freeze the brine solid | Leave the stone empty |
 | 90 The Icefall | Take the left exit | Take the right exit |
-| 91 Banked Fire | Use up all cold | Freeze the square above Nib |
+| 91 Banked Fire | Use up all cold | Freeze the cell above the start solid |
 | 92 The Long Burn | Take the left exit | Take the right exit |
-| 93 Fire Tongue | Burn the charcoal | Spare the charcoal |
+| 93 Fire Tongue | Burn at least some charcoal | Spare the charcoal |
 | 94 The Flue | Use up all cold | Carry a full load out |
-| 95 Hot Coals | Burn the charcoal | Spare the charcoal |
+| 95 Hot Coals | Burn at least some charcoal | Spare the charcoal |
 | 96 The Kiln Mouth | Use at most 3 glyphs | Carry a full load out |
 | 97 Cinder Lake | Take the lower exit | Take the right exit |
-| 98 Ember Stair | Keep water under the stone ice-free | Keep the stone full |
+| 98 Ember Stair | Leave no ice under the stone | Leave the stone full |
 | 99 The Undertide | Take the lower exit | Visit the mark, exit right |
 | 100 The Last Crossing | Spare both fuels | Transfer heat to resin |
 
@@ -159,14 +159,14 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 07 The Foundry | Escape without Transfer |
 | 14 Three Chimneys | Melt middle pane with water |
 | 19 The Elbow | Melt glass, spare timber |
-| 28 The Cathedral | Restore sand pile, exit left |
-| 33 The Shuttle | Circle four squares by the braid |
+| 28 The Cathedral | Refill the starting pile and exit left |
+| 33 The Shuttle | Circle four squares |
 | 38 The Conservatory | All sand above rush, exit left |
-| 46 The Wet Fuse | Use Wet + Flammable before the fall |
+| 46 The Wet Fuse | Heat flax with Wet + Flammable before it falls |
 | 47 The Fork | Burn both exit timbers |
 | 60 Breakwater | Circle four squares |
 
-**Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
+**Pacing.** The guided examples still earn Escape. In 15, the cork can float back up after it dips. In 16, the cork must finish burning before Nib escapes. Lighting it alone earns no bonus. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
 
 **151–160 · The Seed Vault.** Each room awards one Escape star. Either exit in Split Sky earns it. Track fewest glyphs only. See the [reference strips](04t-seed-vault.md).
 
@@ -194,10 +194,10 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 - **When.** Read the board on the first step that reports escape, before the exit animation advances the room. Commit the earned stars and any partial exit sets together. A stalled, looping or extinguished attempt contributes nothing.
 - **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer for Ingenuity. For Variation the program must contain no Transfer.
-- **Actions.** Count successful interactions once on the beat they fire. Wait after a Transfer requires heat to move on the beat the Wait starts. Wait with water aboard checks the load at the pause. A missed Push or empty pickup adds zero. Show pushes in 15 and 43, scoops in 22, 39, 41, 46 and 49, and transfers in 40 and 44 on replay. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 18 only a successful Push or Pull on a fixed wall breaks the goal. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed. In 100, Discovery requires a Transfer that sends positive heat to the resin. Take alone can light it without earning the star.
+- **Actions.** Count successful interactions once on the beat they fire. In 40 and 44, Transfer must move heat on the beat Wait starts. In 39, check the load at the pause. A missed Push or empty pickup adds zero. Keep action counts off the star bar. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 15 a successful wall Push breaks the goal. In 18 either a Push or a Pull on a fixed wall breaks it. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed. In 100, Discovery requires a Transfer that sends positive heat to the resin. Take alone can light it without earning the star.
 - **Heat.** Compare the displayed flame with its starting capacity and an empty iron against zero. In The Thirsty Banks, draining means zero heat left. Untouched means no glyph moved heat into or out of the lava, even if a later cast replenished it. Use the snowflake meter for an empty cold reserve.
 - **Circuit.** In Ballast, The Salt Wheel and The Undertide, enter four distinct squares in succession across shared edges and re-enter the first. In The Undertide the circuit must include the upper mortar square. Its separate Discovery goal requires entering the marked cell above the lower exit before escaping to the right. Crossing a boundary between casts counts. Reversing along a corridor cannot earn this goal.
-- **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A soaked rush holds a quarter measure. Read cork positions by cell. Mark the target cell on replay. In 18 the cork must have left its original cell at least once.
+- **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A wet rush holds some water. In 22 the pool must still contain liquid at escape. In 15, measure the solid cork’s downward travel from its starting height on every simulation step. Half a cell counts even if the cork rises again before escape. In 18, mark the cork’s starting cell for its return. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand or water. Room 23 checks for released sand in the bottom pit cell immediately left of the fallen granite. Mark that destination on replay. In 20 the original pile must retain its full 0.6 mass for Discovery.
 - **Variations.** In 14 water must transfer positive heat to the middle pane and that pane must melt. In 19 the glass must melt and the timber must be spared. In 28 the pile must lose sand and regain its full 0.6 in its starting cell. In 38 all 0.6 must be in the marked cell directly above the rush. Both sand goals require the left exit. In 47 check the two outer timbers beside the exits. Both must finish burning in the same escape.
 - **Exits.** Record the mouth Nib actually crossed. In 14 track left, middle and right separately even though all face up. In 26 track the left and top exits only on full-sand escapes. In 28 track all exits and the subset reached with at most two glyphs. In 38 track the top, left and bottom exits with any number of glyphs. In 47 both openings face right. Score them by height. Repeating an exit never advances a set.
@@ -236,7 +236,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 |---|---|---|
 | 01 | `B` opens the timber | — |
 | 02 | `M` opens the glass | — |
-| 03 | `THFe` lights the right timber | `Fx` spreads heat across the row |
+| 03 | `Kx Kx Kx B` leaves two timbers unburned | `Fx` spreads heat across the row |
 | 04 | `THLc M` leaves 23 heat and one pane | `THLc Mx` melts both and leaves 10 heat |
 | 05 | `M THLc AHx` fills Nib to 39 | `Tx W` transfers lava heat to ice and leaves 52 in the wells |
 | 06 | `M B` goes through glass | `Tx B` thaws the ice below it |
@@ -248,8 +248,8 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 12 | `Tx B` leaves the moss wet | `Fx B` bypasses the glass |
 | 13 | `M AHd` keeps the ice solid | `M W` crosses the flood with 21 heat |
 | 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHl B` for right |
-| 15 | `P` pushes the cork without hitting a wall | `Pr 2 Cd` lowers the cork |
-| 16 | `P` leaves the cork on the left | `P PHd Lz` sends it back to the right |
+| 15 | `P` pushes the cork without hitting a wall | `Pl Pr` dips the cork about 0.57 cells before it floats back up |
+| 16 | `P` leaves the cork on the left | `B B` burns away the cork |
 | 17 | `B Cr` burns the timber | `Pr 3 Cr` moves the cork instead |
 | 18 | `L 3` pulls only the cork | `Pe Lc` lifts it a cell before it falls back |
 | 19 | `Bx` heats the timber | `3 M` heats the adjoining glass and the timber catches |

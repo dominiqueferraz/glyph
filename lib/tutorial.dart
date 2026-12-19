@@ -576,7 +576,8 @@ extension Lesson on Level {
     ),
     Level.ballast => (
       title: 'Heavy',
-      detail: 'A wet sponge can be Heavy while it still floats.',
+      detail:
+          'Add the square to Push or Pull to select Heavy pieces and walls.',
     ),
     Level.crossCurrent => (
       title: 'Loose + Wet',
@@ -642,7 +643,32 @@ extension Lesson on Level {
   };
 
   bool get guided => examples.isNotEmpty;
+
+  bool reached(Level lesson) => number >= lesson.number;
   bool get hasPhysicalGlyphs => index >= Level.corkLift.index;
+
+  bool introducesAction(GlyphAction action) => reached(switch (action) {
+    HeatAction.give => Level.kindling,
+    HeatAction.take || HeatAction.transfer => Level.firstLight,
+    PhysicalAction.push => Level.corkLift,
+    PhysicalAction.wait1 ||
+    PhysicalAction.wait2 ||
+    PhysicalAction.wait3 => Level.interval,
+    PhysicalAction.pull => Level.drawbridge,
+    PhysicalAction.pickUp => Level.lastGrain,
+    PhysicalAction.drop => Level.spillway,
+  });
+
+  bool introducesTarget(Property target) => reached(switch (target) {
+    Property.flammable => Level.kindling,
+    Property.meltable => Level.thinGlass,
+    Property.liquid || Property.hot => Level.firstLight,
+    Property.wetFlammable => Level.leak,
+    Property.heavy => Level.ballast,
+    Property.looseWet => Level.crossCurrent,
+    Property.looseElectrical => Level.falseTwin,
+    _ => throw ArgumentError.value(target),
+  });
 
   // Suggestions only. No part of an example goes into either editor.
   List<Rule> get examples => switch (this) {
@@ -769,7 +795,15 @@ extension DrawingLesson on InkLines {
         : DrawingStep.complete;
   }
 
-  String correction(GlyphAction suggested) => switch (nextStep) {
+  String correction(
+    GlyphAction suggested, {
+    Level? level,
+  }) => switch (nextStep) {
+    DrawingStep.reach when level != null && !level.reached(Level.firstLight) =>
+      'Add an arch for Ahead.',
+    DrawingStep.join
+        when level != null && !level.introducesTarget(Property.wetFlammable) =>
+      'Keep just one target.',
     DrawingStep.unknown =>
       'Redraw the plain line (stroke ${indexWhere((line) => line.symbol == null) + 1}).',
     DrawingStep.conflict
@@ -918,7 +952,11 @@ extension RunLesson on Attempt {
       if (!ink.any((line) => line.symbol == op.stroke)) continue;
       if (!op.needsReach) return 'Draw ${op.label} alone.';
       if (op == PhysicalAction.pickUp) return 'Add only a reach to Pick up.';
-      if (form == NibForm.spark) {
+      if (!level.introducesTarget(Property.heavy)) {
+        return 'Use ${op.label} with a reach.';
+      }
+      if (form == NibForm.spark &&
+          level.introducesTarget(Property.looseElectrical)) {
         return 'Use ${op.label} with a reach. Add Heavy or a bolt, never both.';
       }
       return 'Use ${op.label} with a reach. Heavy is optional.';
@@ -930,7 +968,7 @@ extension RunLesson on Attempt {
       return 'Draw a Give wave or Take V with just a reach.';
     }
     final lesson = missingExamples(index).toList().forDraft(ink, emptySlot);
-    return ink.correction(lesson?.action ?? HeatAction.give);
+    return ink.correction(lesson?.action ?? HeatAction.give, level: level);
   }
 
   // A reversed transfer is readable. Keep its actual meaning and point

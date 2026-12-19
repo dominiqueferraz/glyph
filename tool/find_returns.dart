@@ -12,7 +12,7 @@ void main() {
   test('search detours', () {
     final rng = Random(120);
     final seeds = <Level, List<String>>{
-      Level.rainRoom: ['Cd Bd', 'Br Cr', 'Br PHx Cr Pl'],
+      Level.rainRoom: ['Cd Bd', 'Br Cr', 'Br Px Cr L'],
       Level.shuttle: ['Bq Cl', 'Cz D', 'Cz Pl D Pr'],
       Level.roundAgain: ['Pl Pr Qx', 'Pl Pr Qx', 'Pr Pl Qx'],
       Level.crossCurrent: ['GLu AM', 'GLx AM'],

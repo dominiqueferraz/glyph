@@ -384,9 +384,9 @@ class _RoomState extends State<Room>
   }
 
   static const _pillHeight = 30.0;
-  static BoxDecoration pill({bool counter = false}) => BoxDecoration(
+  static BoxDecoration pill() => BoxDecoration(
     color: rockBase,
-    borderRadius: BorderRadius.circular(counter ? 14 : 22),
+    borderRadius: BorderRadius.circular(22),
     border: Border.all(color: const Color(0xff886d52)),
   );
 
@@ -434,7 +434,6 @@ class _RoomState extends State<Room>
   }
 
   Widget starButton(StarRecord record) {
-    final counter = a.replayCounter;
     void review() {
       pause();
       showStarGoals(
@@ -448,7 +447,6 @@ class _RoomState extends State<Room>
     return Semantics(
       button: true,
       label: 'Star goals, ${record.count} of ${a.level.starCount} stars',
-      value: counter,
       onTap: review,
       excludeSemantics: true,
       child: Tooltip(
@@ -462,29 +460,12 @@ class _RoomState extends State<Room>
               padding: const EdgeInsets.only(top: RoomControls.inkInset),
               child: Container(
                 key: const ValueKey('star-pill'),
-                padding: EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                   horizontal: 7,
-                  vertical: counter == null ? 3.5 : 2,
+                  vertical: 3.5,
                 ),
-                decoration: pill(counter: counter != null),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CompletionMark(
-                      a.level,
-                      record,
-                      size: counter == null ? 21 : 19,
-                    ),
-                    if (counter != null)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          counter,
-                          style: GameText.smallReading.copyWith(color: paper),
-                        ),
-                      ),
-                  ],
-                ),
+                decoration: pill(),
+                child: CompletionMark(a.level, record, size: 21),
               ),
             ),
           ),
@@ -1332,7 +1313,7 @@ class _RoomState extends State<Room>
                 child: Editor(
                   assembleDrawings: widget.settings.assembleDrawings,
                   sidePanel: split,
-                  physical: a.level.hasPhysicalGlyphs,
+                  palette: a.level,
                   form: a.form,
                   example: a.level.physicalExamples.elementAtOrNull(editing!),
                   marks: a.marks,

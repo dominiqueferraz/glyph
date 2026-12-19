@@ -52,7 +52,7 @@ The pocket starts with 0.54 measure so that braking under load puts the first re
 | Rooms | Available slots | Purpose |
 |---|---:|---|
 | 01–02 / 03–14 | 1 / 4 | Preserve existing levels, saved programs and timing. |
-| 15–22 | 4 | Introduce Push, Wait, Pull, Pick up and Drop through the layouts and glyph feedback. All physical glyphs are available from design 15. |
+| 15–22 | 4 | Introduce Push, Wait, Pull, Pick up and Drop through the layouts and glyph feedback. Assemble adds each action at its lesson and uses the same choices on replay. |
 | 23–48 | 6 | The Counterweight and The Shuttle both have six-slot deliveries. |
 | 49–50 | 8 | The Pendulum trades glyphs for fewer scoops. Rekindling can spare the upper resin. |
 
@@ -90,7 +90,7 @@ Dimensions are columns × rows of square cells. Each material has its own cell a
 
 ### Replayed routes
 
-Each sequence repeats in reading order. In these Flame rooms an unqualified Push or Pull can act on a loose body or an attached face. Heavy restricts the choice to heavy targets. Loose + Wet skips fixed faces. An arrow is a fixed reach. The exit direction is the actual result of the simulation.
+Each sequence repeats in reading order. In these Flame rooms an unqualified Push or Pull can act on a loose body or an attached face. Assemble introduces the optional Heavy and Loose + Wet filters later, in Frost. An arrow is a fixed reach. The exit direction is the actual result of the simulation.
 
 | Room | First escape | Another escape |
 |---|---|---|
@@ -115,7 +115,7 @@ Each sequence repeats in reading order. In these Flame rooms an unqualified Push
 - With unit impulses and delays of 0.2–0.6 seconds, the second wall in the original long jumps was out of reach. Keep the faces close together. Let the player vary the interval without moving the exit lights. In room 19 Wait 2 exhausts Nib on the glass route, while Wait 3 gives enough time to get through. A timber bypass replaces the rope at the bend.
 - Room 20 has a timber bypass around the sand. Room 21 uses a short Pull across the ice and a timber bypass. Its rush contracts with absorbed meltwater. The trough extends to the left edge so one thawed square spreads across three beds and Nib can clear the stone rim. A single impulse cannot span the original wide gap.
 - In room 23 sand sits to the right. Timber above it and under the granite lets the same heat action choose either route. Pitch first appears in 24. Add Push Nearby after Give Meltable Nearby to circle four squares on the way left. In 24 the granite can move before its support softens. The outlet depends on how the player approaches the shelf.
-- In room 25 the comb drips into a separate basin. Give Flammable → / Push Heavy Nearby / Pick up → / Push ← makes a circuit before the right exit. In room 26, carry a full sand load to the left with Pick up ↓ / Wait 1 / Push ← / Give Flammable Ahead. For the top, use Pick up ↓ / Give Flammable ↑ / Give Meltable Ahead.
+- In room 25 the comb drips into a separate basin. Give Flammable → / Push Nearby / Pick up → / Pull Ahead makes a circuit before the right exit. In room 26, carry a full sand load to the left with Pick up ↓ / Wait 1 / Push ← / Give Flammable Ahead. For the top, use Pick up ↓ / Give Flammable ↑ / Give Meltable Ahead.
 - Room 27 has two copper branches around the ice bed and pitch support. Heating the support and opening the ice passage produce distinct escapes. The ice now sits between two empty beds. The lower passage bends left around the wider trough, leaving enough clearance over both rims. In 28 the glass is above Nib, the sand and timber are to the left, and the water is diagonally below. Omitting Wait from the right-hand program sends Nib upward.
 
 ### Material key

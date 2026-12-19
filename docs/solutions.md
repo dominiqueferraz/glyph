@@ -4,6 +4,8 @@ Use the number on the room badge. **Design** is the number in the original locat
 
 Each line is one escape. Enter one glyph per comma, leave spare slots empty and read the second row after the first when the strip wraps. An arrow fixes the direction. A directed Transfer can use two cells in the next three or opposite neighbours across Nib. **Ahead** turns with Nib. **Nearby** searches the surrounding 3×3. In a Transfer, the first property supplies the second. Spark, Gale and Lodestone infer the properties in the editor.
 
+**Assemble** offers every sign needed for these routes by the time you reach each room. Stars accumulate across escapes.
+
 **Stars** shows the total after each escape in the listed order, starting from a blank record. An unchanged count can still add an exit to a collection. For example, in 42 Three Chimneys the first route melts the middle pane with water. Collect all three exits across the remaining runs. [Goal details](04c-stars.md) explain what each star checks.
 
 The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/test tool/check_solutions.dart` to [replay the printed glyphs](../tool/check_solutions.dart) across 467 escapes and check all 488 stars. The separate [campaign comparison](04n-room-scores.md) uses 536 strips to measure route variety. The sets overlap. Neither is a shortest-solution search.
@@ -18,10 +20,10 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 |---|---:|---:|---|---:|
 | 01 Kindling | 01 | 1 | Give Flammable Ahead | 1 |
 | 02 Thin Glass | 02 | 1 | Give Meltable Ahead | 1 |
-| 03 First Light | 03 | 4 | Transfer Hot to Flammable ↗<br>Transfer Hot to Flammable Nearby | 2<br>3 |
-| 04 The Cork Lift | 15 | 4 | Push Ahead<br>Push →, Wait 2, Pick up ↓ | 2<br>3 |
+| 03 First Light | 03 | 4 | Take Liquid Nearby, Take Liquid Nearby, Take Liquid Nearby, Give Flammable Ahead<br>Transfer Hot to Flammable Nearby | 2<br>3 |
+| 04 The Cork Lift | 15 | 4 | Push Ahead<br>Push ←, Push → | 2<br>3 |
 | 05 The Other Diamond | 06 | 4 | Give Meltable Ahead, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Flammable Ahead | 2<br>3 |
-| 06 The Interval | 16 | 4 | Push Ahead<br>Push Ahead, Push Heavy ↓, Pull ↙ | 2<br>3 |
+| 06 The Interval | 16 | 4 | Push Ahead<br>Give Flammable Ahead, Give Flammable Ahead | 2<br>3 |
 | 07 The Cistern | 10 | 4 | Give Flammable Ahead, Give Meltable Ahead<br>Give Flammable Nearby, Give Liquid Ahead, Give Meltable Ahead | 2<br>3 |
 | 08 The Drawbridge | 18 | 4 | Pull Ahead, Wait 3<br>Push ↗, Pull ↘ | 2<br>3 |
 | 09 The Siphon | 04 | 4 | Transfer Hot to Liquid ↘, Give Meltable Ahead<br>Transfer Hot to Liquid ↘, Give Meltable Nearby | 2<br>3 |

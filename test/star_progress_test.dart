@@ -165,6 +165,14 @@ void main() {
     for (final level in [
       Level.kindling,
       Level.tap,
+      Level.returnFlame,
+      Level.corkLift,
+      Level.pump,
+      Level.spillway,
+      Level.firstDraw,
+      Level.hopper,
+      Level.wetFuse,
+      Level.pendulum,
       Level.firstRime,
       Level.lastCrossing,
       Level.openCircuit,
@@ -187,6 +195,15 @@ void main() {
       final stars = tester.getRect(find.byKey(const ValueKey('star-pill')));
       expect(meters.top, rule + 6);
       expect(stars.top, meters.top);
+      expect(stars.height, meters.height);
+      expect(
+        find.descendant(
+          of: find.byTooltip('Star goals'),
+          matching: find.byType(Text),
+        ),
+        findsNothing,
+        reason: level.title,
+      );
       expect(meters.left, 6);
       expect(header.right - stars.right, 6);
       final board = tester.getRect(find.byType(Chamber));
@@ -312,9 +329,10 @@ void main() {
     },
   );
 
-  test('two stars can be earned on one run and survive a later miss', () {
+  test('Cork Lift bonuses accumulate across runs and survive a later miss', () {
     final settings = GameSettings();
-    final first = settings.finish(run(Level.corkLift, 'P Cd'))!;
+    expect(settings.finish(run(Level.corkLift, 'P'))!.record.count, 2);
+    final first = settings.finish(run(Level.corkLift, 'Pl Pr'))!;
     expect(first.record.count, 3);
     final next = settings.finish(run(Level.corkLift, 'Pr'))!;
     expect(next.goals.map((goal) => goal.met), [true, false, false]);
@@ -381,7 +399,7 @@ void main() {
     expect(a.score(null), isNull);
   });
 
-  testWidgets('every level has one complete line per star on a small phone', (
+  testWidgets('every star label fits at full text size on a small phone', (
     tester,
   ) async {
     screen(tester, const Size(320, 568));
@@ -409,8 +427,13 @@ void main() {
       expect(labels.length, level.starCount);
       expect(labels.first.data, 'Nib escaped');
       for (final label in labels) {
-        expect(label.maxLines, 1, reason: label.data);
-        expect(label.softWrap, isFalse);
+        expect(label.maxLines, isNull, reason: label.data);
+        expect(label.softWrap, isNot(false));
+        expect(
+          tester.getRect(find.byWidget(label)).height,
+          greaterThanOrEqualTo(16),
+          reason: label.data,
+        );
         expect(
           tester.getRect(find.byWidget(label)).width,
           lessThanOrEqualTo(214.01),
@@ -564,7 +587,10 @@ void main() {
       expect(find.byTooltip('Star goals'), findsNothing);
       await tester.tap(find.byTooltip('Release Nib'));
       await tester.pumpAndSettle();
-      expect(find.text('Soak the rush, leave water'), findsOneWidget);
+      expect(
+        find.text('Leave the rush wet and water in the pool'),
+        findsOneWidget,
+      );
       expect(
         find.descendant(
           of: find.byType(StarList),
@@ -586,12 +612,12 @@ void main() {
         tester.widget<Chamber>(find.byType(Chamber)).attempt.glyphCount,
         2,
       );
-      expect(find.text('Scoops × 0'), findsOneWidget);
+      expect(find.textContaining('Scoops ×'), findsNothing);
       await tester.tap(find.byTooltip('Star goals'));
       await tester.pumpAndSettle();
       expect(find.text('Personal bests'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(RegExp('Soak the rush.*Not earned')),
+        find.bySemanticsLabel(RegExp('Leave the rush wet.*Not earned')),
         findsOneWidget,
       );
       await tester.tap(find.text('Close'));
@@ -621,7 +647,7 @@ void main() {
     await tap(find.text('The Cathedral'));
     await tap(find.byTooltip('Star goals'));
     expect(find.text('Use all four exits'), findsOneWidget);
-    expect(find.text('Two exits, ≤2 glyphs each'), findsOneWidget);
+    expect(find.text('Use two exits in ≤2 glyphs each'), findsOneWidget);
     expect(find.textContaining('1 of 4'), findsNothing);
     expect(find.textContaining('1 of 2'), findsNothing);
     final glyphs = find.bySemanticsLabel('Fewest glyphs');

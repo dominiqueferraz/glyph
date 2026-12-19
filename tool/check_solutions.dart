@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
 
+import '../test/lesson_order.dart';
+
 const _directions = {
   '↑': Spell.up,
   '↗': Spell.upRight,
@@ -90,6 +92,7 @@ void main() {
           lessThanOrEqualTo(level.slotCount),
           reason: reason,
         );
+        expectTaught(level, marks);
         final run = Attempt(level, marks);
         expect(run.program, hasLength(marks.length), reason: reason);
         while (run.outcome == null && run.step < forecastSteps) {
