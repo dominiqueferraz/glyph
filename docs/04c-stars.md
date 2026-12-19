@@ -2,9 +2,9 @@
 
 [Design index](README.md) · [Why replay a solved room?](01-game.md#why-replay-a-solved-room) · [Route checks](../test/star_routes_test.dart)
 
-Use the [campaign index](04o-campaign-order.md) to match the design numbers below to the level book.
+The tables use design numbers. Find the corresponding badge in the [campaign index](04o-campaign-order.md). To play through every goal, use the [all-star solution key](solutions.md) in badge order.
 
-**Rooms 01–250 have 488 stars.** Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
+**Rooms 01–250 have 488 stars.** Flame and Frost offer 156 each, Spark 64, Gale 56 and Lodestone 56. Every room has an Escape star. In rooms 03–100 there are two optional stars per room, plus a [fourth star for a variation](04e-fourth-star-study.md) in nine rooms and a fourth star for Mastery in 49, 50, 70, 80, 90, 99 and 100. Kindling and Thin Glass each teach one action in one slot, so their first escape completes the room.
 
 ## What the player sees
 
@@ -32,57 +32,57 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 |---|---|---|
 | 01 Kindling | — | — |
 | 02 Thin Glass | — | — |
-| 03 First Light | Leave two timbers standing | Burn all three timbers |
+| 03 First Light | Spare two timbers | Burn all three timbers |
 | 04 The Siphon | Leave a pane standing | Melt both panes |
 | 05 The Frozen Sill | Escape with a full flame | Transfer lava heat to ice |
 | 06 The Other Diamond | Keep the ice solid | Leave the glass intact |
 | 07 The Foundry | Use only Transfer | Give to glass and use Transfer |
 | 08 Cold Shoulder | Spare the lower timber | Spare the upper timber |
-| 09 The Long Fuse | Use at most 2 glyphs | Leave the lower pane intact |
-| 10 The Cistern | Use at most 2 glyphs | Burn the divider and join the pools |
+| 09 The Long Fuse | Use at most 2 glyphs | Spare the lower pane |
+| 10 The Cistern | Use at most 2 glyphs | Burn divider to join pools |
 | 11 The Thirsty Banks | Drain all heat from the lava | Leave the lava untouched |
 | 12 The Firebreak | Leave the moss wet | Leave the glass intact |
 | 13 The Heat Thief | Keep the ice solid | Flood the crossing |
-| 14 Three Chimneys | Use at most 3 glyphs | Escape through all three chimneys |
+| 14 Three Chimneys | Use at most 3 glyphs | Use all three chimneys |
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
 | 15 The Cork Lift | Never Push or Pull a wall | Lower the cork by one cell |
-| 16 The Interval | Use 1 glyph | Leave the cork at the far right of the pool |
+| 16 The Interval | Use 1 glyph | Move cork to far right |
 | 17 The Kickoff | Use at most 2 glyphs | Spare the timber |
-| 18 The Drawbridge | Never Push or Pull a wall | Move the cork and return it to its starting cell |
-| 19 The Elbow | Use 1 glyph | Burn the timber without casting heat on it |
-| 20 The Last Grain | Carry out a full load of sand | Leave all the sand in the pile |
+| 18 The Drawbridge | Never Push or Pull a wall | Move the cork out and back |
+| 19 The Elbow | Use 1 glyph | Burn the timber indirectly |
+| 20 The Last Grain | Exit with a full sand load | Keep the sand pile intact |
 | 21 The Dry Span | Use at most 2 glyphs | Spare both timbers |
 | 22 The Spillway | Use at most 2 glyphs | Soak the rush, leave water |
-| 23 The Counterweight | Exit at the top with at most 2 glyphs | Leave sand in the pit and exit right |
-| 24 The Undercroft | Circle four squares | Take the bottom exit with the timber intact |
-| 25 The Rain Room | Take the bottom exit with at most 2 glyphs | Exit right with the rush dry |
-| 26 The Skating Hall | Use at most 2 glyphs | Carry a full load of sand through each exit |
+| 23 The Counterweight | Exit top with up to 2 glyphs | Leave sand in pit, exit right |
+| 24 The Undercroft | Circle four squares | Spare timber, exit below |
+| 25 The Rain Room | Exit below with up to 2 glyphs | Exit right with the rush dry |
+| 26 The Skating Hall | Use at most 2 glyphs | Full sand load at both exits |
 | 27 The Copper Tree | Exit right with the ice solid | Melt the ice, exit below |
-| 28 The Cathedral | Reach two different exits with at most 2 glyphs each | Escape through all four exits |
+| 28 The Cathedral | Two exits, ≤2 glyphs each | Use all four exits |
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
-| 29 The Plug | Exit at the top with at most 2 glyphs | Wet the rush, exit below |
-| 30 The Leak | Use at most 2 glyphs | Exit right with at most 3 glyphs |
-| 31 The Thaw Line | Keep the ice solid | Spare the timber and exit below |
+| 29 The Plug | Exit top with up to 2 glyphs | Wet the rush, exit below |
+| 30 The Leak | Use at most 2 glyphs | Exit right with up to 3 glyphs |
+| 31 The Thaw Line | Keep the ice solid | Spare timber, exit below |
 | 32 The Drip | Use at most 2 glyphs | Dry the pumice, exit left |
-| 33 The Shuttle | Exit left with at most 2 glyphs | Open both rushes and exit below |
+| 33 The Shuttle | Exit left with up to 2 glyphs | Open both rushes, exit below |
 | 34 Over the Crest | Spare the timber | Keep the ice solid |
-| 35 The Wrong Bank | Spare the timber | Exit left with at most 2 glyphs |
+| 35 The Wrong Bank | Spare the timber | Exit left with up to 2 glyphs |
 | 36 The Copper Fork | Spare the timber | Keep both ice cells solid |
-| 37 The Narrow Landing | Exit at the top with at most 2 glyphs | Spare the glass, exit below |
-| 38 The Conservatory | Use at most 2 glyphs | Escape through all three exits |
+| 37 The Narrow Landing | Exit top with up to 2 glyphs | Spare the glass, exit below |
+| 38 The Conservatory | Use at most 2 glyphs | Use all three exits |
 | 39 First Draw | Use at most 2 glyphs | Wait with water aboard |
 | 40 The Tap | Use at most 3 glyphs | Wait after a Transfer |
 | 41 The Hopper | Use at most 3 glyphs | Leave sand above the granite |
 | 42 Low Tide | Use at most 2 glyphs | Carry water out |
-| 43 The Pump | Keep Push and Drop on separate beats | Drop and push on the same beat |
+| 43 The Pump | Keep Push and Drop on separate beats | Drop and push in one beat |
 | 44 Return Flame | Use at most 3 glyphs | Wait after a Transfer |
 | 45 The Chimney | Spare the timber | Empty the iron |
 | 46 The Wet Fuse | Empty the pool | Escape without scooping |
-| 47 The Fork | Take the upper exit | Take the lower exit and spare the upper beam |
+| 47 The Fork | Take the upper exit | Lower exit, spare upper beam |
 | 48 The Dry Well | Use at most 3 glyphs | Leave water in the moss |
 | 49 The Pendulum | Use at most 6 glyphs | Leave the iron hot |
 | 50 Rekindling | Leave the upper resin intact | Burn both resin knots |
@@ -137,9 +137,9 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 99 The Undertide | Take the lower exit | Visit the mark, exit right |
 | 100 The Last Crossing | Spare both fuels | Transfer heat to resin |
 
-**101–110 · The Copper Orchard.** The [ten Spark rooms](04g-campaign.md#the-copper-orchard-trial) each award an Escape star. In 106, finish with at most three glyphs or hold a withdrawn charge between beats. Keep the fewest occupied slots. Omit the heat record because Spark carries charge.
+**101–110 · The Copper Orchard.** The [ten Copper Orchard rooms](04g-campaign.md#the-copper-orchard-trial) each award an Escape star. In 106 Draw In (play 123), one bonus requires opening both gates in at most three glyphs. The other rewards holding a charge across beats. Keep the fewest occupied slots. Omit the heat record because Spark carries charge.
 
-**111–120 · The Thunder Reeds.** Each [reed circuit](04k-thunder-reeds.md) awards one Escape star and tracks fewest glyphs. In 115 use at most two glyphs or use Nearby with a loose conductor. In 118 use at most three glyphs or circle back through the shutter. In 120 the two firing orders earn separate stars. Both count as escapes.
+**111–120 · The Thunder Reeds.** Each [reed circuit](04k-thunder-reeds.md) awards one Escape star and tracks fewest glyphs. In 115 False Twin (play 110), use at most two glyphs or move the conductor with Nearby. In 118 Round Again (play 114), use at most three glyphs or circle back through the shutter. In 120 Eye of the Storm (play 146), the two firing orders earn separate stars. Both count as escapes.
 
 **121–130 · The Glass Desert.** Each [desert room](04r-glass-desert.md) has one Escape star. The loop in Return Span is optional.
 
@@ -149,21 +149,21 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
-| 149 Last Spark | Use at most four glyphs | Drop the brine | Carry brine through the right exit |
-| 150 The Final Split | Cross the upper contact | Open the lower shutter first | After separation, take back a near refill and give to the far store on the same beat, then cross the lower joint |
+| 149 Last Spark | Use at most 4 glyphs | Drop the brine | Carry brine through the right exit |
+| 150 The Final Split | Cross the upper contact | Open the lower shutter first | Redirect a refill across the lower joint |
 
 **Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take heat from the upper iron. Only a successful Take from that cell counts. In 70, leave by the upper exit. In 80 and 90, leave by the lower exit. In 99, circle four cells at the upper joint. In 100, swim through the original charcoal square, then escape with no cold left and a full load. Like the other stars, Mastery can be earned on any successful run.
 
 | Room | ★ Variation |
 |---|---|
 | 07 The Foundry | Escape without Transfer |
-| 14 Three Chimneys | Use heat from water to melt the middle pane |
-| 19 The Elbow | Melt the glass and spare the timber |
-| 28 The Cathedral | Exit left with the sand pile restored |
+| 14 Three Chimneys | Melt middle pane with water |
+| 19 The Elbow | Melt glass, spare timber |
+| 28 The Cathedral | Restore sand pile, exit left |
 | 33 The Shuttle | Circle four squares by the braid |
-| 38 The Conservatory | Move all the sand above the rush and exit left |
+| 38 The Conservatory | All sand above rush, exit left |
 | 46 The Wet Fuse | Use Wet + Flammable before the fall |
-| 47 The Fork | Burn the timber at both exits |
+| 47 The Fork | Burn both exit timbers |
 | 60 Breakwater | Circle four squares |
 
 **Pacing.** The guided examples still earn Escape. The second routes in 15 and 16 reward coming back after Pick up in 20 and Pull in 18. Both actions are already available from 15. Keep the goals visible and optional. Rooms 33–38 revisit carrying, timing and heat while asking for a particular exit. In 28, a longer program can still discover an exit even when it misses the glyph target.
@@ -180,15 +180,15 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
-| 199 Storm Ladder | At most seven glyphs | Escape empty-handed | Launch the first jet by Transfer and leave carrying water |
-| 200 The Last Gale | At most seven glyphs | Take the left descent | Exit on the right with a full tank and an empty scoop |
+| 199 Storm Ladder | Use at most 7 glyphs | Escape empty-handed | Launch by Transfer and carry water out |
+| 200 The Last Gale | Use at most 7 glyphs | Take the left descent | Exit right with full air and empty hands |
 
 **[Lodestone](04x-lodestone.md) · 201–250 · 56 stars.** Escape and fewest glyphs in 201–248. Both finales have eight slots and independent goals.
 
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
-| 249 The Bell Rope | At most seven glyphs | Escape empty-handed | Launch with Transfer, trigger induction and leave with water |
-| 250 The Last Anchor | At most seven glyphs | Take the left exit | Trigger magnetic braking and escape on the right empty-handed |
+| 249 The Bell Rope | Use at most 7 glyphs | Escape empty-handed | Transfer, induce and leave with water |
+| 250 The Last Anchor | Use at most 7 glyphs | Take the left exit | Brake on the right and leave empty-handed |
 
 ## How to judge a run
 

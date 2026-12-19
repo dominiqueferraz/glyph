@@ -238,7 +238,7 @@ Each row shows the first [campaign reference strip](../test/campaign_test.dart) 
 
 ## Reproduction and limits
 
-Run from the checkout containing the 120 rooms.
+These commands describe the historical 120-room checkout. For today’s 250 rooms use the [campaign replay](06-technical.md#verification-ladder).
 
 ```sh
 bin/flutter test test/campaign_test.dart test/star_routes_test.dart test/thunder_reeds_test.dart -r expanded

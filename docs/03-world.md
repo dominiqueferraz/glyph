@@ -6,7 +6,7 @@
 
 Nib wants to leave, even during a cast. Matter takes time and energy to change. Equal inputs in the same situation produce equal results. If an effect is interrupted halfway, only the part that actually happened counts.
 
-The quantities below are proposed game units for the first trials. They preserve relationships such as mass scaling and latent heat. They do not claim to reproduce the real temperatures or properties of the depicted materials.
+The body, reserve and cast values below use game units. The later build studies describe proposed extensions. They preserve relationships such as mass scaling and latent heat. They do not claim to reproduce the real temperatures or properties of the depicted materials.
 
 ## Thermal energy in the inspector
 
@@ -33,7 +33,7 @@ The pair still totals −8 and Nib pays nothing. The two intermediate readings a
 | Collision radius | 0.25 cell | The flame can trail outside the core without changing what fits. |
 | Planning clearance | 0.03 cell on each side | Seek gaps at least 0.56 cell wide. Physical contact still uses the actual core. |
 | Empty mass | 1 mass unit | Added cargo increases inertia. |
-| Cargo limit | 0.5 mass unit | Partial loads are possible. Full cargo stops further pickup. |
+| Cargo limit | 0.5 mass unit and 0.5 volume | Each scoop takes at most 0.25 volume. Either limit can stop a pickup. |
 | Flame capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
 | Flame recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
 | Frost capacity | 8 cold, starting full | No passive recovery. A full core stops Take. An empty core stops Give. Contact cooling continues and releases excess heat to the surroundings. |
@@ -44,7 +44,7 @@ The pair still totals −8 and Nib pays nothing. The two intermediate readings a
 | Flame Take | 4 heat per second per slot | Up to 0.8 per pass, shared across matching cells. Passive recovery is separate. |
 | Give, Transfer and Frost Take | 20 heat units per second per glyph | Each slot can move up to 4 heat on each of five passes per second. |
 
-For Flame Nib, core heat is usable energy above extinction. Above 75 show a charged flame. Above 30 through 75 show Nib's usual silhouette. From above 10 through 30 show a chilled outline. At 10 or less show an ember. Zero extinguishes Nib. Keep flame size, propulsion, casting range and collision radius constant across heat bands. Show weakening through brightness and colour.
+Flame intensity follows the fraction of the room’s starting heat that remains. The [chamber renderer](../lib/chamber.dart) tints the same flame sprite continuously. Nib tucks in to pass a low water gap. Heat alone does not change the collision radius or reach. Zero heat extinguishes Flame Nib.
 
 Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends a Flame attempt before the next step can restore heat. Frost starts with eight cold and zero stored heat. Neither limit ends the run. Lingering in water exchanges heat with that square and can trap Nib. There is no automatic drain in still air. A repeated physical state and schedule can end a run. Ice catching Frost Nib also ends a run. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Nib. Record losses separately from intentional transfers. Giving away the last unit is possible.
 
@@ -212,11 +212,11 @@ These are reference fixtures. Fully mixed pools warm throughout before boiling. 
 
 Give to Meltable spends Nib’s own heat. At 32 heat a pane detaches with 40% of its mass molten. It falls under gravity. Contact transfers downward momentum according to the mass ratio. The coating returns up to 3 heat per second to Nib from the heat stored above the softening threshold. The remaining heat continues to melt the interior. On every step the core's thrust accelerates both Nib and the remaining coating. Gravity pulls the coating towards its falling speed. Drained mass stops weighing on Nib immediately. Nib slows, turns and rises again as runoff settles on the next support.
 
-**Build 3** delivers the [complete water cycle](03a-water.md) in a small room. Resolve connected water levels, local vapour transport, condensation, pooling on surfaces, falling droplets and heat exchange with Nib together. Flame Nib avoids bulk liquid and seeks a dry gap. A returning pool can wet Nib or close the way. Water and the heat it carries remain accounted for throughout.
+**Proposed Build 3** would deliver the [complete water cycle](03a-water.md) in a small room. Resolve connected water levels, local vapour transport, condensation, pooling on surfaces, falling droplets and heat exchange with Nib together. Flame Nib avoids bulk liquid and seeks a dry gap. A returning pool can wet Nib or close the way. Water and the heat it carries remain accounted for throughout.
 
-**Build 4** reuses that cycle in the U-bend. Water can refill behind Nib and cool runoff can consume the reserve needed at the exit. A sloping lip guides molten glass into a catch pocket beside the passage. Track the mass there.
+**Proposed Build 4** would reuse that cycle in the U-bend. Water can refill behind Nib and cool runoff can consume the reserve needed at the exit. A sloping lip guides molten glass into a catch pocket beside the passage. Track the mass there.
 
-**Build 5** adds mechanical coupling between the existing gas flow and Nib. Use the local velocity and density of the plume, including how it loses vapour to condensation. A transfer of momentum takes a finite impulse from moving matter and gives the same vector to Nib. Cap it before the donor reverses or the transfer creates kinetic energy. Keep ambient current forces separate from a deliberate borrowed impulse. Test flow in an open shaft before testing a bend.
+**Proposed Build 5** would add mechanical coupling between the existing gas flow and Nib. Use the local velocity and density of the plume, including how it loses vapour to condensation. A transfer of momentum takes a finite impulse from moving matter and gives the same vector to Nib. Cap it before the donor reverses or the transfer creates kinetic energy. Keep ambient current forces separate from a deliberate borrowed impulse. Test flow in an open shaft before testing a bend.
 
 Give and Take with Ahead stop when the obstruction clears. Conduction can still warm the neighbouring pane. A Nearby glyph can continue to affect matching neighbours during the crossing. The same 24 and 32 heat thresholds govern softening and release throughout.
 
@@ -241,6 +241,14 @@ Flame Take moves up to 0.8 heat per pass. Other thermal glyphs move up to 4. A l
 
 Compare equal amounts heated together and separately. Verify the mixed pool calculation. Repeat a straight bounce, a glancing bounce and a resting contact with every presentation speed. Check that cargo doubles neither water nor energy across pickup and deposit. Compare an entire replay across different display rates. If a resource budget balances only at a particular frame rate, fix the clock before changing the room.
 
+## Charge and conducting paths
+
+In [Spark](04j-spark-trials.md), a pulse advances one shared edge per beat. It keeps its original route. A broken next edge loses the pulse. The glyphs act before the next launch, so Take can recover a stored charge while a moving pulse is out of reach. The [Drowned Exchange](04s-drowned-exchange.md) includes rooms with a second store.
+
 ## Compressed air
 
 In [The Seed Vault](04t-seed-vault.md), an open vent consumes a full tank in three seconds. The updraft acts on Nib and the first exposed solid. The same force lifts a dry seed and leaves a soaked seed grounded. A scoop moves water from the seed to Nib, changing both masses. A capped tank stores its air until a glyph moves it.
+
+## Magnetic pulses
+
+In [Lodestone](04x-lodestone.md), a battery holds its pulse until used. A full winding runs for three seconds. A white arrow repels a striped magnet. A powered copper ceiling attracts iron and Nib. Removing water changes the magnet’s mass. A pickup fires once when a magnet passes in the indicated direction and reduces its vertical speed to 55% of the incoming speed.

@@ -74,7 +74,7 @@ The [campaign table](04g-campaign.md#the-copper-orchard-trial) gives a strip for
 
 ### Short programs
 
-A separate check tried the empty strip and the original 64 single glyphs in each Spark room for up to 180 simulated seconds. Only 101 and 107 produced escapes. Some runs were still moving at the cutoff.
+An earlier search tried the empty strip and the original 64 single glyphs in each of the ten Orchard designs for up to 180 simulated seconds. Only 101 and 107 produced escapes. Some runs were still moving at the cutoff. For the wider search across fifty rooms, see the [Spark audit in play order](04n-room-scores.md#spark-audit--play-numbers-101150).
 
 In 107, try a single **Push Heavy Nearby**. On beat 4 it selects the fixed mica at (5, 4). The right jumper stays under its pad. On beat 9 the left jumper slides past its own pad, safely behind the pulse. The coil fires on beat 16. Without Heavy, beat 4 pushes the right jumper again. The pulse reaches the gap on beat 12 and vanishes. The one-slot solution depends on the difference between physical weight and electrical contact.
 

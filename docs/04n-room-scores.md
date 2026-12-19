@@ -1,6 +1,6 @@
 # 04N · Comparing all 250 rooms
 
-Room numbers here refer to the original designs. Look up the [playable order by form and complexity](04o-campaign-order.md).
+Room numbers refer to the original designs except in the Spark audit and page summaries, which follow play order. Look up the [playable order by form and complexity](04o-campaign-order.md).
 
 [Design index](README.md) · [Previous review](04m-progression.md) · [Replay tool](../tool/room_scores.dart) · [Stars](04c-stars.md)
 
@@ -23,7 +23,7 @@ Compared with the preceding 505-strip set, cheaper escapes lowered C in 25 rooms
 | 106 Draw In | `Wx 2 Lr Qx` holds the second charge between beats. Removing Take loses a pulse. The original three-slot route earns a separate star. |
 | 107 In Series | A one-slot Heavy wall solution and two separate jumper pushes are both valid. The simpler solution explains the drop in measured complexity. |
 | 109 Follow Through | Show the reason to climb. `Pr 1 Qx` loses contact while `Pr 2 Qx` keeps it. Preserve the directional refill. |
-| 115 False Twin | Mica now competes on the opposite side. `PEx 1 3` and `Pl 3` work. Unqualified `Px 1 3` stalls and `PHx 1 3` loops. The two wins move the same piece. The metric counts one physical family even though targeting differs. |
+| 115 False Twin | Mica now competes on the opposite side. `PEx 1 3` and `Pl 3` work. Unqualified `Px 1 3` stalls and `PHx 1 3` loops. Those two wins move the same piece. Across all three retained strips the metric counts two physical families. |
 | 118 Round Again | The new side gap permits a four-cell circuit through the lower shutter. `Pl Pr Qx PHx Pl PHz` comes back with the upper gate open. Keep `Pl Pr Qx` for the compact solution. |
 | 120 Eye of the Storm | The two opening orders have separate stars. `Pr 1 Pl Qx` opens the upper shutter first. The longer lower-first strip exits sooner. |
 
@@ -73,7 +73,7 @@ Run `bin/flutter test --no-pub tool/spark_audit.dart -r expanded`. The [search](
 
 ## Original ordering review
 
-The observations below predate the reorder. The replay tool now prints play numbers and checks the complexity used to compare all five forms. The Glass Desert and the Reef keep their design order.
+The observations below predate the reorder. The replay tool now prints play numbers and checks the complexity used to compare all five forms. The Glass Desert and the Reef now interleave with other Spark locations. The current jumps of four or more points occur at play 48 The Pump and 195 Over Under, both from 6 to 10.
 
 - **22 and 26** jump sharply in complexity. Check whether early players can predict drop timing and braking after the simpler scoop in 20. Keep 28 as the four-exit synthesis even though a short escape exists.
 - **43** jumps from 4 to 10 and drops to 5 in 44. Trial The Pump after The Chimney in a playtest sequence, preserving the first resin lesson before its reuse. The numerical jump alone does not justify renumbering saves.
@@ -82,7 +82,7 @@ The observations below predate the reorder. The replay tool now prints play numb
 
 ## Room scores
 
-C and V show before → after where changed. The other columns describe current references.
+This table uses design numbers. [Play order](04o-campaign-order.md) uses the numbers shown in the app. C and V show before → after where changed. The other columns describe current references.
 
 | Room | C | V | Strips | Families | Exits | Loop | Switch |
 |---|---:|---:|---:|---:|---:|---|---|

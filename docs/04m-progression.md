@@ -1,6 +1,6 @@
 # 04M · Progression, materials and returns in 01–120
 
-This study predates the expanded material matches. See the [earlier glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
+This study predates the expanded material matches. See [all five forms in play order](solutions.md) for current routes, the [earlier glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
 
 **Baseline before the 120-room update.** See [current scores and implemented changes](04n-room-scores.md) for the expanded route set, new combinations and retuned rooms. Earlier test counts below refer to the previous campaign.
 

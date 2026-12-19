@@ -4,7 +4,7 @@
 
 **Spark · rooms 111–120.** Each room has six slots, an Escape star and a fewest-glyphs record. In 115, 118 and 120, [two extra stars](04c-stars.md) reward alternative solutions. Tap either square of a reed before release to watch one wind cycle. The preview leaves the jumper, capacitor and program untouched. Hold a square to inspect it. Pause or slow playback to trace a pulse.
 
-These are design numbers. See [current play order](04o-campaign-order.md#spark).
+These are design numbers. The bonus rooms appear at 110 False Twin, 114 Round Again and 146 Eye of the Storm in [play order](04o-campaign-order.md#spark).
 
 ## What changes
 

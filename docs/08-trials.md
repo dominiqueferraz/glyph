@@ -2,9 +2,13 @@
 
 [Design index](README.md) · [Implementation plan with designer notes](07-plan.md)
 
-Card 1 and the chapter trials cover the playable rooms. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
+Card 1 covers play numbers 01, 02, 03 and 09. Chapter trials use [design numbers](04o-campaign-order.md) unless marked otherwise. Cards 2–8 are for proposed builds. Each trial starts in the named room. Try the first run before looking up the intended solution. One surprising attempt with a clear description is enough to guide a revision.
 
-**Always available** — Release Nib, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Enable debug mode for tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
+**Always available** — Release Nib, pause, slow down, retry with the current program and return to the room list. There is no steering. A retry is free. Hold any cell to inspect it. Debug mode also enables tap inspection. If a build behaves differently from an earlier one, keep the run identifier.
+
+## Lodestone · 201–250
+
+Compare the two descents in Through Stone. In Across the Seam, predict which winding can draw from the opposite bank. In the Ironwood, watch a wet magnet before and after a scoop. Follow a striped magnet through a pickup. Does crossing the ring in the other direction change the result? In The Bell Rope and The Last Anchor, compare the shortest escape you find with a run that earns the fourth star.
 
 ## The High Vents and The Storm Canopy · 181–200
 
@@ -38,6 +42,10 @@ In Slack Water, watch the first pulse without moving the jumper. Can you keep th
 
 Tap a reed before release. Which gap will close first? In Shelter, compare the two vents. In False Twin, hold each block and compare its properties. In Eye of the Storm, try opening the shutters in the opposite order. Which program uses fewer marks? Which gets Nib out sooner?
 
+## The Copper Orchard · designs 101–110
+
+In Open Circuit, hold a steel cell and trace the route to the coil. In The Short Branch, watch which shutter opens first. In Draw In, compare the charge before and after the jumper moves. Can you keep the second pulse from following the first?
+
 ## 1 · From Kindling to The Siphon
 
 **Tutorials.** Start with Kindling. What does each stroke do? Predict how many pulses the timber will need. In Thin Glass, which part did you change and why? Try the other editor tool. In First Light and The Siphon, follow the heat from its source to the barrier. Which glyph acted first?
@@ -56,7 +64,7 @@ Use Nearby for the water. On the climb in **The Siphon**, inspect the thin film 
 
 On the way out, follow a drop of slag into the rightmost water cell. Watch it slow down and spread on the bed. Does the second plume appear only after the water heats up? Step through the transfer and compare the heat lost by the glass with the heat credited to water and steam.
 
-To review a contact, tap the **Settings** gear at the left of the bottom bar and turn on **Debug mode**. Select Nib and step with **Next tick**. Watch the vertical velocity change as ash lands. Select a grain by name and use **Step** to follow it past Nib.
+To review a contact, tap the **Settings** gear at the top right and turn on **Debug mode**. Select Nib and step with **Next tick**. Watch the vertical velocity change as ash lands. Select a grain by name and use **Step** to follow it past Nib.
 
 **Check the editor.** Draw a mark. Add an unfamiliar line and save. Does the original ink survive? Can you correct just that line and get the same result using Assemble? For Transfer, keep the two material signs in place while changing their drawing order, then swap their positions and predict which end pays.
 
@@ -73,6 +81,8 @@ Try the rooms in pairs. Predict the first recipient and the route before releasi
 - **13–14** Can the same transfer open one passage and keep another sealed? Can you get Nib to use all three openings on separate attempts? Can you make the slag melt the ice after Nib starts climbing? Check which material supplied those 8 heat. Can changing the reach of just one glyph turn Nib around after the crossing?
 
 ## 2 · Last Spark
+
+Cards 2–8 describe the original proposals. For the playable Spark finale at 149–150, use [The Drowned Exchange](#the-drowned-exchange--designs-141150).
 
 **About three minutes.** Fill both cells. Predict the first two actions. Pause and step a beat at a time, then try the opposite order. Return to an earlier room with an empty cell.
 
@@ -223,4 +233,4 @@ See the [Tide Caves playtest key](04h-tide-caves.md#playtest-key) after trying t
 - **91–95.** In The Long Burn, predict which fire costs less and which route opens sooner. Can you leave the charcoal intact in Hot Coals?
 - **96–98.** Try using the same water to wash a joint and pay for a fire.
 - **99.** Watch the sponge and the ice when the lower support dissolves. What changes when you take heat from below instead of above? Can you return to the upper joint from a different side?
-- **100.** Try leaving both fuels intact. Then compare giving heat to the resin with transferring some of it. Can you cross the charcoal gate and leave with both reserves full?
+- **100.** Try leaving both fuels intact. Then compare giving heat to the resin with transferring some of it. Can you cross the charcoal gate and leave with a full load and no cold left?

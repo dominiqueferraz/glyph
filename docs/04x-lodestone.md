@@ -2,7 +2,7 @@
 
 [Standalone campaign](04g-campaign.md) · [Replay strips](../test/lodestone_routes.dart) · [Physics and Mastery checks](../test/lodestone_test.dart) · [Scores](04n-room-scores.md)
 
-**Fifty rooms, 56 stars.** Play as Lodestone Nib throughout. Every room starts independently. An escape gives one star and records the fewest glyphs. The last two rooms have three more goals apiece. Each run restores all batteries, magnets and one-shot contacts.
+**Fifty rooms, 56 stars.** Play as Lodestone Nib throughout. Every room starts independently. An escape gives one star and records the fewest glyphs. The last two rooms have three more goals apiece. The [solution key](solutions.md#lodestone) spells out each strip in editor terms. Each run restores all batteries, magnets and one-shot contacts.
 
 ## What changes a crossing
 
@@ -34,7 +34,7 @@ Eight of the first ten rooms have distinct solutions, up from three. Five offer 
 | Gale | 86 | 55 | 0 | 1.3, 1.4, 2.0, 1.6, 2.0 |
 | Lodestone | 95 | 64 | 3 | 2.0, 1.9, 2.0, 1.7, 1.7 |
 
-Nearby can transfer the whole pulse in 214. In 215, transfer to a winding and drain a magnet. In 216 a loaded magnet must be drained and the next lift needs a supply. Compare recovering from the first winding with taking the spare battery. Both fit in three slots.
+Nearby can transfer the whole pulse in 214. In 215, transfer to a winding and drain a magnet. In 216 a loaded magnet must be drained and the next lift needs a supply. Compare recovering from the first winding with taking the spare battery. Both programs use three of the four available slots.
 
 ## Reading the strips
 

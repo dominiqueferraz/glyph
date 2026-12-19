@@ -2,7 +2,7 @@
 
 [Campaign order](04o-campaign-order.md) · [Electric Reef](04q-electric-reef.md) · [Simulation checks](../test/drowned_exchange_test.dart)
 
-**Spark · designs 141–150.** The tables use play numbers. Designs 141–148 have six slots and one Escape star. The last two rooms have eight slots and four stars each. All track fewest glyphs. Hold a contact for readings. Use Give and Take with a direction to select a particular store.
+**Spark · designs 141–150.** The tables use play numbers. The [Spark key](solutions.md#spark) gives both numbers and spells out every reach. Designs 141–148 have six slots and one Escape star. The last two rooms have eight slots and four stars each. All track fewest glyphs. Hold a contact for readings. Use Give and Take with a direction to select a particular store.
 
 ## Where the ideas first appear
 

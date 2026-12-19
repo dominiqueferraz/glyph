@@ -4,9 +4,9 @@ Room numbers here refer to the original designs. Look up the [playable order by 
 
 [Design index](README.md) · [Next — Playing on a phone](05-mobile.md)
 
-**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md), [The Tide Caves](04h-tide-caves.md), [The Saltworks](04i-saltworks.md), [the two final Frost chapters](04g-frost-finale.md), [The Copper Orchard](04j-spark-trials.md) and [The Thunder Reeds](04k-thunder-reeds.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
+**Designer notes with solution ideas.** Use the [trial cards](08-trials.md) for a first encounter. The [campaign replay](../test/campaign_test.dart) runs every reference program through Release and checks that each exit awards completion. Flame needs heat left. Frost can finish empty. It covers the first four rooms, [The Thaw](#the-thaw), [The Deepworks](04b-deepworks.md#replayed-routes), [The Wickworks](04b-deepworks.md#2938--the-wickworks), [The Kilns](04d-kilns.md), [The Frozen Coast](04f-frozen-coast.md), [The Tide Caves](04h-tide-caves.md), [The Saltworks](04i-saltworks.md), [the two final Frost chapters](04g-frost-finale.md), [The Copper Orchard](04j-spark-trials.md), [The Thunder Reeds](04k-thunder-reeds.md), [The Glass Desert](04r-glass-desert.md), [The Electric Reef](04q-electric-reef.md) and [The Drowned Exchange](04s-drowned-exchange.md). The older experiments in Builds 2–8 keep their original design numbers below. They are separate from the playable sequence. A resource budget can rule out a solution. It cannot prove the timing works.
 
-[Lodestone 201–250](04x-lodestone.md) includes the five pages of tested strips and both four-star finales.
+[Gale 151–200](solutions.md#gale) uses compressed air. [Lodestone 201–250](04x-lodestone.md) uses magnetic pulses. Both end with two four-star rooms. The [solution key](solutions.md) shows slot counts and routes by play number.
 
 ## How to read the rooms
 
@@ -14,7 +14,7 @@ Read the [room grids](../lib/shaft.dart) from top to bottom. Each character is o
 
 Throughout Frost (51–100), beginning with [The Frozen Coast](04f-frozen-coast.md), `~` is water, `p` is Nib in water and `i` is ice. The arrows `↑`, `↓`, `←` and `→` mark exits sealed with the same meltable ice. Nib can swim into any thawed border square. Only the arrows lead out. The tunnel beyond each seal shows where the exit leads. Rock forms occasional fixed plugs. A loose sponge starts submerged at `U`. A loose pumice block starts submerged at `q`. Brine (`b`) belongs to the same water bed.
 
-In Spark (101–120), `G` is a shutter, `C` a capacitor, `O` a coil and `K` a copper rail. Steel `#` conducts and mica `M` insulates. Jumpers `J` and mica sleds `V` slide. Each reed moves between its rest square `r` and its bent square `R`.
+In Spark (101–150), `G` is a shutter, `C` a capacitor, `O` a coil and `K` a copper rail. Steel `#` conducts and mica `M` insulates. Jumpers `J` and mica sleds `V` slide. Each reed moves between its rest square `r` and its bent square `R`.
 
 **Check the bed and sides of each reservoir before playtesting.** The [container layout](../lib/containment.dart) supplies missing side walls on a sound bed. Keep one connected surface within each pool and check for exposed edges after thawing or burning a divider. Trace each lava column down to the cavern floor, rock or fixed iron. Do not leave an air gap underneath a well. Unsupported lava [flows down](03-world.md#support-and-falling) even if it touches a side wall. Confirm the [starting beds](../test/lava_test.dart) and check that each intended source is in range when the glyph fires.
 
@@ -32,7 +32,7 @@ Unless stated otherwise, use the [reference costs](03-world.md#heat-accounting).
 | [The Tide Caves](04h-tide-caves.md) | 61–70 Buoyancy through Undertow | When does a wet sponge change the route? |
 | [The Saltworks](04i-saltworks.md) | 71–80 The Salt Line through Mother Liquor | How does mixing change what freezes or dissolves? |
 | [The Hanging Glacier](04g-frost-finale.md#the-hanging-glacier) | 81–90 First Drops through The Icefall | Can you stop a drip or free a hanging block? |
-| [The Thermal Divide](04g-frost-finale.md#the-thermal-divide) | 91–100 Banked Fire through The Last Crossing | Can you circle through a dissolved joint, then cross a charcoal gate with full heat and cargo? |
+| [The Thermal Divide](04g-frost-finale.md#the-thermal-divide) | 91–100 Banked Fire through The Last Crossing | Can you circle through a dissolved joint, then cross a charcoal gate with zero cold and full cargo? |
 | 2 | 05 Last Spark | Can order alone decide survival? |
 | 3 | 06 The Returning Pool, 07 Rain Shadow | Can someone read a temporary opening and its cost? |
 | 4 | 08 The Siphon revisited | Can a single program handle separated problems? |
@@ -194,7 +194,9 @@ Reuse the sill, add a standard dry timber gate above the far well and slope the 
 
 ## 08 · The Siphon revisited
 
-**Build 4 · Three slots · 48 starting heat · 40 available at the vent**
+**Proposed Build 4 · Three slots · 48 starting heat · 40 available at the vent**
+
+This sketch uses a vent. For the playable four-slot room at 09, see [The Siphon](#04--the-siphon).
 
 ~~~text
 ###GG#

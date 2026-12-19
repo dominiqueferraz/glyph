@@ -2,7 +2,7 @@
 
 > These six goals use the [current reach rules](02-glyphs.md). See [all star goals](04c-stars.md) for later additions.
 
-Six rooms join rooms 49, 50, 70, 80, 90, 99 and 100 in offering a fourth star. It can light up on the first escape, even if the second and third stars stay hollow. Each counts towards the [319 stars](04c-stars.md). Earlier saves keep all earned stars. Only a qualifying escape earns the new one.
+These six original variations use design numbers. The Shuttle, The Wet Fuse and Breakwater bring the total to nine. Thirteen other rooms have a fourth star for Mastery. All 22 fourth stars count toward the [488 campaign stars](04c-stars.md) and can be earned on a first escape. See the [solutions in play order](solutions.md).
 
 ## The six goals
 

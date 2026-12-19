@@ -12,7 +12,7 @@ The Hollow Cube has [trial locations for the outstanding action joins, rewind an
 
 ## Original delivery plan
 
-Builds 2–8 keep their original proposal numbers. Some ideas, including carrying water and drawing glyphs, are already playable in other rooms. Rewind and joined glyphs remain proposals. The next build starts with what was learned in the last trial. If a feature needs longer, continue delivering improvements to the last playable room, with a named experiment the player can try. Internal test fixtures and unfinished tools stay outside the trial menu.
+Builds 2–8 keep their original proposal numbers. Some ideas, including carrying water and drawing glyphs, are already playable in other rooms. Rewind and joining separate actions remain proposals. Joined properties already work in a single glyph. The next build starts with what was learned in the last trial. If a feature needs longer, continue delivering improvements to the last playable room, with a named experiment the player can try. Internal test fixtures and unfinished tools stay outside the trial menu.
 
 | Build | Playable change | Main dependency | What the player can decide |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # Spark playtest review
 
-Play order at f7be2c7. This audit leaves the rooms and campaign scores unchanged.
+Historical play order at `f7be2c7`. Some badges have moved. Twin Pools is now 113 and Turnstile is 115. Match by title in the [current campaign](04o-campaign-order.md#spark) or use the [Spark solutions](solutions.md#spark).
 
 ## What to revisit first
 

@@ -23,11 +23,11 @@
 
 In First Rime, give cold upward and inspect the water before the next beat. A single pulse spends four cold and makes half a square of ice. The surface still matches Liquid. Take cold from that same Liquid to undo the change, or give a second pulse to freeze the square and use Take on Meltable. In Borrowed Fire, try the transfer below. Its heat moves directly from a Liquid cell to a Meltable one, leaving Nib’s reserve alone during the cast.
 
-The [replays](../test/campaign_test.dart) cover two escapes in every Frost room and five extra Mastery routes. The four playtest keys also include one comparison strip per room. The glyphs that used to draw heat now give cold, and those that used to supply heat now take cold. The same reaches, physical actions and waits still work.
+The [campaign replays](../test/campaign_test.dart) cover 128 Frost escapes. The [all-star key](solutions.md#frost) includes two bonus routes per room, the Breakwater variation and five Mastery routes. The four playtest keys also include one comparison strip per room. The glyphs that used to draw heat now give cold, and those that used to supply heat now take cold. The same reaches, physical actions and waits still work.
 
 ## Playtest key
 
-Read left to right. GL gives cold to Liquid, AM takes cold from Meltable, AF takes cold from Flammable, TLM transfers heat from Liquid to Meltable. THM transfers from Hot to Meltable, C picks up, P pushes and PH pushes Heavy. Aim up (u), down (d), left (l), right (r), down left (z), down right (c) or Nearby (x). No suffix means Ahead. A number waits that many beats. The strip repeats.
+Read left to right. GL gives cold to Liquid, AM takes cold from Meltable, AF takes cold from Flammable, TLM transfers heat from Liquid to Meltable. THM transfers from Hot to Meltable, C picks up, P pushes and PH pushes Heavy. Aim up (u), down (d), left (l), right (r), up left (q), down left (z), down right (c) or Nearby (x). No suffix means Ahead. A number waits that many beats. The strip repeats.
 
 Each pair earns different bonuses. Times run from release. All ten empty strips froze Nib in 4.6–18.4 seconds. The comparison strips also froze Nib. The replay tests cover these examples and every exit. Other solutions may exist.
 

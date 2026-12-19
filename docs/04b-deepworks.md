@@ -58,11 +58,11 @@ The pocket starts with 0.54 measure so that braking under load puts the first re
 
 **Decision rule.** Replay the longer route with each slot removed, then try shorter sequences, reordered actions, different reaches and different delays. Expand only if the smaller capacity loses a distinct, readable strategy. A shorter escape along another route is welcome. Never add empty steps to make a program look longer. The first group of rooms after an increase should still reward compact solutions.
 
-Show six as two rows of three and eight as two rows of four in reading order. Check the countdown, room framing and both editors on the smallest supported phone before widening the program. Keep the active slot visible throughout a delay.
+When the strip wraps, show six as two rows of three and eight as two rows of four in reading order. Check the countdown, room framing and both editors on the smallest supported phone before widening the program. Keep the active slot visible throughout a delay.
 
 ## Rooms 15–28
 
-Five numbered rooms teach the new glyphs. Each starts empty, accepts any escape and awards the Escape star and any [bonus stars](04c-stars.md) earned on that run. The [tutorial tests](../test/physical_tutorial_test.dart) run each suggested program and remove one instruction at a time. The first four glyph slots stay available throughout these lessons.
+The guided physical lessons appear at play 04, 06, 08, 10 and 12. They correspond to designs 15, 16, 18, 20 and 22. Each starts empty, accepts any escape and awards the Escape star and any [bonus stars](04c-stars.md) earned on that run. The [tutorial tests](../test/physical_tutorial_test.dart) run each suggested program and remove one instruction at a time. The first four glyph slots stay available throughout these lessons.
 
 - **15 and 16.** Move the cork with a single Push. In The Interval, reverse the aim and leave two beats between impulses. Push Ahead can also clear The Interval because Nib changes aim as the route turns. Both ideas come back in The Kickoff.
 - **18.** Pull the cork toward Nib to clear a rightward passage. The Elbow then uses the same action on an attached face.
@@ -90,7 +90,7 @@ Dimensions are columns × rows of square cells. Each material has its own cell a
 
 ### Replayed routes
 
-Each sequence repeats in reading order. An unqualified Push or Pull can act on a loose body or an attached face. An arrow is a fixed reach. The exit direction is the actual result of the simulation.
+Each sequence repeats in reading order. In these Flame rooms an unqualified Push or Pull can act on a loose body or an attached face. Heavy restricts the choice to heavy targets. Loose + Wet skips fixed faces. An arrow is a fixed reach. The exit direction is the actual result of the simulation.
 
 | Room | First escape | Another escape |
 |---|---|---|

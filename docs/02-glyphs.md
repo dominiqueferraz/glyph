@@ -11,13 +11,13 @@ The sentence “Transfer heat from something hot to a nearby liquid” should wo
 | Part | First vocabulary | Question answered |
 |---|---|---|
 | Operation | Give, Take or Transfer | What changes hands? |
-| Quantity | Heat, cold, charge, carried matter or directed momentum | What is moved? |
+| Quantity | Heat, cold, charge, air, magnetic pulses, carried matter or directed momentum | What is moved? |
 | Source | Nib, cargo or an object matching properties | Who pays? |
 | Recipient | Nib, cargo, one matching object or a group | Who receives? |
 | Scope | Nearby, Ahead or one of eight arrows | Which relationships qualify? |
 | Distribution | Focus or share | Where does the available amount go? |
 
-Both editors offer physical actions in designs 15–200, starting with The Cork Lift in play order. Designs 01–14 keep their original heat actions wherever they appear in the [campaign](04o-campaign-order.md). Physical actions include **Push** and **Pull** with a reach and optional Heavy filter. **Pick up** takes a reach alone. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
+Both editors offer physical actions in designs 15–250, starting with The Cork Lift in play order. Designs 01–14 keep their original heat actions wherever they appear in the [campaign](04o-campaign-order.md). Physical actions include **Push** and **Pull** with a reach and optional Heavy filter. **Pick up** takes a reach alone. **Drop** and **Wait 1–3** stand alone. No change in clearance or material triggers Drop. See [the clock and capacity rules](04b-deepworks.md#timing-a-repeating-program).
 
 Push and Pull change the current velocity of a loose object and give Nib the opposite impulse. A socketed face takes the force through the wall. Gravity continues between casts, including during Wait. Picking up a moving portion combines its momentum with Nib’s. Drop preserves that velocity, then the released load rises or falls under gravity.
 
@@ -39,7 +39,7 @@ In [The Seed Vault](04t-seed-vault.md), add a reach to the action. The editors i
 
 **Two properties on one object.** In Flame and Frost, Give and Take accept **Wet + Flammable**. Touch the drop to the peaks in either order or pick the joined sign in Assemble. Leave Transfer endpoints apart, source on the left. The same fuel must hold moisture when the slot runs. Nearby shares only among eligible wet fuels. A pool beside dry timber never completes the pair. Flame and Frost Transfer moves heat between separate cells. In Spark, Push and Pull accept **Loose + Electrically conductive**. Choose the nearest eligible moving part in reach, skipping mica, fixed conductors and released cargo. The Heavy square and this bolt are alternatives.
 
-**Loose + Wet.** In Flame or Frost add a drop to Push or Pull, or select Loose + Wet under Optional. Only a loose solid with moisture qualifies. A dry cork, a fixed wall and the surrounding liquid all fail this test. Try Push + Loose + Wet Nearby in Cross Current.
+**Loose + Wet.** In Flame, Frost, Gale or Lodestone add a drop to Push or Pull, or select Loose + Wet under Optional. Only a loose solid with moisture qualifies. A dry cork, a fixed wall and the surrounding liquid all fail this test. Try Pull · Loose + Wet · Nearby in 161 Pipe Mouth. It clears the room in one slot.
 
 **Other glyphs.** Push and Pull keep their direction, recoil and optional Heavy filter. In the circuit rooms an unmarked force looks for Loose, so a fixed wall beside the jumper does not intercept the push. Pick up still needs a reachable portion that fits. Drop still needs cargo. Neither can move a whole jumper. Wait 1, 2 and 3 delay the strip while the world continues. Ahead, Nearby and all eight arrows keep their geometry. The [editor checks](../test/inscription_test.dart) cover these combinations across all five forms.
 
@@ -73,8 +73,8 @@ Ice and glass both match Meltable. At 0 thermal energy, ice becomes water, joins
 Use the world at the start of each slot, including all changes from earlier slots. Compute Nib's intended path before testing “ahead.”
 
 1. Test each cell for reach and property separately. Connected water can refill a target and touching lava can share heat. Neither extends a glyph’s reach.
-2. Match Flammable, Liquid, Meltable or Hot. For warming, look for room in the selected cell. For cooling, look for available heat or freezable liquid. Ignited fuel, released glass, dry basins, chemical energy and heat carried off in vapour are unavailable.
-3. Start at the cell containing Nib’s centre on this beat. Count each neighbour as one step, including diagonals. Empty cells count. **Give** and **Take** reach one step. For a **Transfer** arrow, inspect the next three cells along the chosen row, column or diagonal. The source and target can occupy steps 1 and 2, 1 and 3, or 2 and 3 respectively. The arrow can also cross Nib from the neighbour directly behind (−1) to the neighbour directly ahead (+1). Nib’s own cell never serves as an endpoint. For ↘, step down and right together. **Transfer · Ahead** uses exactly these pairs along the current leg of travel, even when Nib waits at a barrier. It turns on the next leg. **Give** and **Take** with Ahead select the adjacent obstruction and stop when the way opens. **Nearby** checks Nib’s current cell and all eight neighbours.
+2. Match Flammable, Liquid, Meltable or Hot. Give and Take can also require Wet + Flammable. For warming, look for room in the selected cell. For cooling, look for available heat or freezable liquid. Ignited fuel, released glass, dry basins, chemical energy and heat carried off in vapour are unavailable.
+3. Start at the cell containing Nib’s centre on this beat. Count each neighbour as one step, including diagonals. Empty cells count. **Give** and **Take** reach one step. For a **Transfer** arrow, inspect the next three cells along the chosen row, column or diagonal. The source and target can occupy steps 1 and 2, 1 and 3, or 2 and 3 respectively. The arrow can also cross Nib from the neighbour directly behind (−1) to the neighbour directly ahead (+1). A directed Transfer excludes Nib’s own cell. For ↘, step down and right together. **Transfer · Ahead** uses exactly these pairs along the current leg of travel, even when Nib waits at a barrier. It turns on the next leg. **Give** and **Take** with Ahead select the adjacent obstruction and stop when the way opens. **Nearby** checks Nib’s current cell and all eight neighbours.
 4. Nib senses materials through rock, other solids and closed corners. Arrows and Nearby reach across closed corners for heat, charge, Push, Pull and Pick up. Walls count towards range. They still block movement and radiant warmth. Passive conduction still needs a shared edge.
 5. **Give** spends Nib’s reserve. **Take** needs room in it. **Transfer** bypasses Nib’s reserve. Find a cell with the chosen source property and usable heat. For Ahead and fixed arrows, exclude sources that have no target on the selected ray before comparing donors. Count the larger of the horizontal and vertical offsets. With Nearby, both endpoints must be inside Nib’s 3×3. Prefer cells that do not also match the target property. This keeps the first warm drop from diverting heat from its neighbours while another supply is available. Within each group choose the nearest face to Nib, breaking ties in simulation order. Remove the donor from the recipients. If no distinct pair exists, skip without changing either store.
 6. Divide up to 0.8 heat per Flame Take pulse or four units for other thermal pulses. Limit Give by the available reserve, Take by the space in the reserve and Transfer by the donor’s available heat. Split equally across eligible cells and cap each share by the change that cell can accept. Distribute indivisible remainders in cell order so shares differ by at most one quantum before capacity limits. Only the delivered amount counts. Recheck candidates before each glyph.
@@ -121,9 +121,9 @@ With space in Flame Nib’s core, Take can draw 0.8 heat from a hot source and G
 
 In all playable rooms, confirming a changed draft resets the attempt. Cancel or confirm without changes to keep the paused state.
 
-**From Build 2.** A paused edit creates a draft. Applying it changes the program at the next spell boundary and starts the new sequence at its first slot. Show a pending marker until it takes effect. Discarding a draft leaves the current program and its transfers untouched. Multiple edits before one boundary replace the pending draft.
+**Proposed live editing for Build 2.** A paused edit creates a draft. Applying it changes the program at the next spell boundary and starts the new sequence at its first slot. Show a pending marker until it takes effect. Discarding a draft leaves the current program and its transfers untouched. Multiple edits before one boundary replace the pending draft.
 
-Retry starts at time zero with the current chosen program. Replay reproduces the recorded initial program **and** its timed edits. Branching from a rewind keeps the history through the chosen instant and replaces the future only on the new branch.
+Retry starts at time zero with the current program. In the proposed replay system, Replay reproduces the recorded initial program **and** its timed edits. Branching from a rewind keeps the history through the chosen instant and replaces the future only on the new branch.
 
 ## Failure language
 

@@ -1,6 +1,6 @@
 # 04L · Teaching materials through five forms
 
-**Baseline before the 120-room update.** See [current scores and implemented changes](04n-room-scores.md) for the expanded route set, new combinations and retuned rooms. Earlier test counts below refer to the previous campaign.
+The opening table groups designs by location. The later teaching sequence follows the level book. Use [all 250 rooms in play order](solutions.md) for the current strips.
 
 [Five forms](04g-campaign.md) · [Property register](03d-register.md) · [Progression audit](04m-progression.md) · [Room design studies](03c-library.md)
 
@@ -18,7 +18,7 @@ Spark can Give or Take charge. See [106](04j-spark-trials.md) for a withdrawal t
 
 ## Progression in the playable rooms
 
-Use the [per-room evidence](04m-progression.md) to evaluate each trial. Preserve existing exits and star choices.
+The [original 120-room study](04m-progression.md) records the earlier trials. Preserve existing exits and star choices.
 
 | Rooms | Recognise first | New decision and later consequence |
 |---|---|---|
@@ -78,15 +78,17 @@ The [teaching map](04s-drowned-exchange.md#where-the-ideas-first-appear) gives i
 - **195–198** Return under a lift, revisit rain at a turn, time a push at a ledge and cross three floors.
 - **199–200** Use eight slots for two [four-star finales](04w-gale-finale.md). Time a push between two lifts, then drain the right braid and exit with a full tank and an empty scoop.
 
+### Lodestone · 201–250
+
+- **201–210** Compare the wide winding in Through Stone with the ceiling switch in Red Ends. Transfer across Nib in Across the Seam.
+- **211–230** Recover a pulse, drain a wet magnet and change the direction of the next lift. Compare Nearby in 214 with a directed transfer in 215.
+- **231–250** Revisit earlier arrangements with one-shot pickups. In [The Bell Rope and The Last Anchor](04x-lodestone.md#two-four-star-finishes), compare the compact escapes with the eight-slot routes.
+
 ## Proposed rooms
 
 [Hollow Cube studies](hollow-cube-studies.md) combine familiar materials with proposed return puzzles. [Restarting the Moon Foundry](hollow-cube-machines.md) collects the remaining machinery and cross-form experiments.
 
 Bladders, mesh, humidity, rotors, cords, vapour, quartz switches, crosswinds, dense grains, baffles, spring and clay pads, slick stone, resin, poppers, mirrors and light-sensitive contacts remain proposals outside the playable Gale rooms.
-
-### Lodestone · 201–250
-
-The [standalone rooms](04x-lodestone.md) start with a wide winding. Later, crossing a pickup brakes the magnet and triggers remote relays. The Moon Foundry studies move to Hollow Cube planning.
 
 ## Gates before building
 

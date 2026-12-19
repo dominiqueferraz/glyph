@@ -10,6 +10,8 @@ Dropping the sand frees the scoop but leaves the waxed gate closed without air. 
 
 ## Verified routes
 
+See the [tested alternatives](solutions.md#171180) for the same rooms in play order.
+
 Every room awards one Escape star and records fewest glyphs. In Dune Divide either lower exit counts.
 
 | Room | Slots | Repeating strip | What to watch |

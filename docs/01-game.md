@@ -43,7 +43,7 @@ Read a room, make a prediction, express it as a rule and see how the prediction 
 | Which rule gets first opportunity | How to recover after impact | How much heat or mass can move |
 | Whether to pause, revise or retry | When to take a newly opened route | Whether matter burns, moves, changes phase or remains in the way |
 
-A glyph describes a transfer between matching properties. A cell address, a material name and the destination of a previous transfer are never part of a glyph. The player never selects a destination by tapping the map. Holding a cell pauses the run and shows its properties at first contact. A glyph can say “flammable material ahead” or “nearby liquid.” Wet is currently observable in the inspector. It cannot say “the third block from the left.”
+A glyph describes a transfer between matching properties. A cell address, a material name and the destination of a previous transfer are never part of a glyph. The player never selects a destination by tapping the map. Holding a cell pauses the run and shows its properties at first contact. A glyph can say “flammable material ahead” or “nearby liquid.” Wet can qualify Flammable for Give or Take and Loose for Push or Pull. It cannot say “the third block from the left.”
 
 ## A run
 
@@ -84,6 +84,12 @@ The important difference between these runs is the amount of water Nib met and t
 
 From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Nib swims through flooded ice passages and starts with eight cold and can finish with none. On the sixth consecutive beat in one water square, Nib starts drawing heat from it. Warm water cools first. Cold water starts freezing under Nib. Crystals around the wisp warn that the opening is closing. Giving cold to Liquid freezes a chosen square much faster. Taking cold from Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Taking cold from Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
 
+## Playing as Spark, Gale and Lodestone
+
+In **101 Open Circuit**, push the jumper right and watch the stored charge follow the conducting path. In **123 Draw In**, Take can hold a second charge until the contact moves. Spark has no Transfer glyph.
+
+In **151 First Breath**, Give ↘ powers the vent under a seed. In **201 Through Stone**, the same gesture powers a winding. Both forms let Nib take back an unspent supply or transfer it between stores. The [campaign guide](04g-campaign.md) explains what air can lift and which pieces respond to a field.
+
 ## Why replay a solved room?
 
 Let players compare **how** Nib escaped. A first run might spend almost all its heat boiling a pool. Another might move a little water to a porous bank, expose a gap and keep most of the heat. A third might use the steam to cross a current.
@@ -96,8 +102,8 @@ First Light teaches a single transfer with two possible reaches. From The Siphon
 
 - **A room** fits in one portrait view. Aim first at 8–25 seconds of motion for a successful run and a one-tap retry. Larger reasoning challenges can still occupy a small space.
 - **A pair of rooms** introduces a useful rule, then changes one circumstance that makes the obvious use wasteful. A later room combines that rule with an older one.
-- **A short session** allows two or three new rooms and a return to a favourite. Every trial build opens its new room directly and offers all earlier rooms from a simple list.
-- **The [campaign](04o-campaign-order.md)** mixes locations within each form. Order rooms by the complexity of the simplest verified escape and keep ties in their original order. Each page holds ten rooms.
+- **A short session** allows two or three new rooms and a return to a favourite. Home opens a group of ten rooms at a time. All 250 rooms are available from the start.
+- **The [campaign](04o-campaign-order.md)** mixes locations within each form. Average reference complexity rises by page within each form. Individual rooms can get easier as the materials and actions change. Each page holds ten rooms.
 
 Early forgiveness comes from ample margins and readable consequences. Later difficulty comes from competing targets, finite sources, changing routes and interactions that perform two jobs. Keep the underlying rules stable as difficulty increases.
 

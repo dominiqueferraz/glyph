@@ -15,7 +15,7 @@ In [Lodestone](04x-lodestone.md) use those same three marks with just a reach. A
 ### Combining properties
 
 - **Wet + Flammable** in Flame or Frost. Touch the drop to the three peaks in either order with Give or Take and a reach. Draw bridges a gap of up to 20 units on the 300-unit pad and marks the join. Only the two property strokes count. Keep visible space around action and reach signs in both editors and saved slots. Draw opens a gap at incidental contacts after lift, preserving the sampled strokes for recognition and erasing. Assemble shows the drop touching the middle peak as one Target. On a horizontal Transfer wave the same two signs are separate endpoints, so their left and right positions still matter. Switching to Transfer clears this combined target.
-- **Loose + Wet** in Flame or Frost. Add a drop to Push or Pull. The same piece must be free and wet. In Assemble use Optional.
+- **Loose + Wet** in Flame, Frost, Gale and Lodestone. Add a drop to Push or Pull. The same piece must be free and wet. In Assemble use Optional.
 - **Loose + Electrically conductive** in Spark. Add one lightning bolt to Push or Pull and a reach. Draw down-left, across to the right and down-left again. In Assemble tap Optional and choose the bolt. The jumper qualifies, the mica sled and fixed steel do not.
 
 ### Drawing in each room
@@ -120,11 +120,11 @@ These diagrams spell the outlines out in words for legibility. On the phone, eac
 |---|---|---|
 | Only a vent is near | Nib charges and can carry heat away. | The pair skips because no recipient matches. |
 | Only a liquid is near | Flame Nib can spend its own heat, down to extinction. | The pair skips because no donor matches. |
-| Both stay near for one second, Nib starts half full, draw first | Five draws and five gives. The pool receives 20 and Nib’s heat stays level. | Five pulses pass 20 directly. Nib's core is unchanged by the spell. |
+| Both stay near for one second, Nib starts with 24 of 48 heat, Take first | Five Takes draw 5 × 0.8 = 4 heat. Five Gives send 5 × 4 = 20. Nib has 8 left before passive recovery. | Five pulses pass 20 directly. Nib's core is unchanged by the spell. |
 | The vent moves out of range | Stored energy is still available for the next instruction. | The active channel breaks. Any undelivered heat stays at the source. |
 | Nib's core is already full | Drawing skips. Giving may create room for the next draw. | The channel still works because it needs no storage. |
 
-The one-second comparison assumes uninterrupted full pulses, a sufficiently large pool and donor, and no passive exchanges. A nearby drip could still cool Nib during either program.
+The one-second comparison uses [Flame’s cast limits](03-world.md#nibs-body) with one eligible donor, one recipient, uninterrupted full pulses and no passive exchanges. The proposed join uses the Transfer rate. A nearby drip could still cool Nib during either program.
 
 ### Rules for joining
 
@@ -136,7 +136,7 @@ The one-second comparison assumes uninterrupted full pulses, a sufficiently larg
 
 ## Build a spell out of cells
 
-Each pass runs left to right. Each successful mark lights up in the [compact phone controls](05-mobile.md#control-study--first-light-and-the-siphon). A joined pair lights at both ends together. Do not draw a wiring puzzle on top of the reading order.
+Each pass runs left to right. Each successful mark lights up in the [compact phone controls](05-mobile.md#control-study--first-light-and-the-siphon). In the proposed join, a pair would light at both ends together. Do not draw a wiring puzzle on top of the reading order.
 
 ### Choosing reach in The Siphon
 

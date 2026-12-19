@@ -2,9 +2,9 @@
 
 **What does the same glyph find the second time?** Nib repeats the strip in reading order. Each cast can change the target or the supply available on the next beat. A pore empties and fills again, a beam cools enough to remain a donor, or an obstacle moves and changes the next reach.
 
-Numbers here refer to the original designs. See the [campaign index](04o-campaign-order.md) for their positions in the level book. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Rooms 39–48 have six slots. The two rooms that close Flame Nib have eight slots in two rows of four.
+Numbers here refer to the original designs. See the [campaign index](04o-campaign-order.md) for their positions in the level book. See the [room data](../lib/shaft.dart), [replay tests](../test/kilns_test.dart) and [star goals](04c-stars.md). Rooms 39–48 have six slots. The two rooms that close Flame Nib have eight slots that wrap into two rows of four when space is tight.
 
-Start the playtest with **43**, **45** and **48**. Ask the player to point at the next target before the pulse. In 43 the answer moves one cell to the right. In 45 the answer depends on keeping a beam intact. In 48 a second transfer can keep the moss wet.
+Start the playtest with designs **43**, **45** and **48** (play **48**, **45** and **47**). Ask the player to point at the next target before the pulse. In 43 the answer moves one cell to the right. In 45 the answer depends on keeping a beam intact. In 48 a second transfer can keep the moss wet.
 
 ## Two material recipes
 

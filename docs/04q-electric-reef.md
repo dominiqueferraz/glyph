@@ -2,7 +2,7 @@
 
 [The Glass Desert](04r-glass-desert.md) · [Campaign order](04o-campaign-order.md) · [Flow and route tests](../test/electric_reef_test.dart)
 
-**Spark · designs 131–140.** The tables use play numbers. Each room has six slots, one Escape star and a fewest-glyphs record. These rooms use the existing Pick up action to drain wet contacts. Take still draws charge.
+**Spark · designs 131–140.** The tables use play numbers. The [Spark key](solutions.md#spark) gives both numbers and spells out every reach. Each room has six slots, one Escape star and a fewest-glyphs record. These rooms use the existing Pick up action to drain wet contacts. Take still draws charge.
 
 The [Exchange](04s-drowned-exchange.md) reuses these thresholds. Its guided contacts respond to fill or dissolution instead of salt conductivity.
 

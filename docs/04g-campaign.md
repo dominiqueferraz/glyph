@@ -2,9 +2,9 @@
 
 [Design index](README.md) · [Playable rooms](04-dungeons.md) · [Material studies](03c-library.md)
 
-**Campaign · 250 playable rooms.** Flame owns the first 50, including a two-room finale. Each later form gets about 50 rooms to develop its own puzzles. The ranges below help us plan. A room earns its place through a distinct decision. Each form has fifty rooms.
+**Campaign · 250 playable rooms.** Each form has fifty rooms. Location tables use design numbers. Find each room by its badge in the [play order](04o-campaign-order.md) or [solution key](solutions.md).
 
-See the [property register](03d-register.md), [room-by-room teaching plan](04l-property-plan.md) and [review of all playable rooms](04m-progression.md). The [Draw In replay](04j-spark-trials.md) shows how Take delays a pulse.
+See the [property register](03d-register.md), [room-by-room teaching plan](04l-property-plan.md) and [earlier review of 120 designs](04m-progression.md). The [Draw In replay](04j-spark-trials.md) shows how Take delays a pulse.
 
 ## One player, five questions
 
@@ -26,15 +26,15 @@ Nib still seeks an exit. The player still programs a repeating strip. A reach se
 
 ## Flame · 01–50
 
-The first four rooms establish the strip. The Thaw (05–14) changes materials, The Deepworks (15–28) adds motion and cargo, The Wickworks (29–38) moves water through neighbours, and The Kilns (39–50) makes repeated casts change the next target. Keep the playable sequence intact.
+The first four designs establish the strip at play numbers 01, 02, 03 and 09. The Thaw (05–14) changes materials, The Deepworks (15–28) adds motion and cargo, The Wickworks (29–38) moves water through neighbours, and The Kilns (39–50) makes repeated casts change the next target. Keep the playable sequence intact.
 
 ### 49–50 · A two-part grand finale
 
-[The Pendulum and Rekindling](04d-kilns.md) each have eight slots. In The Pendulum, a single Give can melt two different materials as the room changes. Try leaving the iron hot or escaping without Wait. In Rekindling, choose which timber to keep and which to light. Compare the routes that preserve the upper resin, burn both knots or take heat from the upper iron. The [star routes](04c-stars.md) show how to earn each goal.
+[The Pendulum and Rekindling](04d-kilns.md) each have eight slots. In play order, Rekindling is 49 and The Pendulum is 50. In The Pendulum, a single Give can melt two different materials as the room changes. Try leaving the iron hot or escaping without Wait. In Rekindling, choose which timber to keep and which to light. Compare the routes that preserve the upper resin, burn both knots or take heat from the upper iron. The [star routes](04c-stars.md) show how to earn each goal.
 
 ## Frost · 51–100
 
-**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Give cold to water above Nib, then follow the channel or melt through its wall. Ice, wreckage, lava and waterlogged sponges shape the first ten rooms. The table uses design numbers. See [play order](04o-campaign-order.md#frost) for the mixed pages. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
+**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Give cold to water above Nib, then follow the channel or melt through its wall. Ice, wreckage, lava and waterlogged sponges shape the first ten rooms. The table uses design numbers. Play opens with 51 Borrowed Fire, then 52 First Rime. See [play order](04o-campaign-order.md#frost) for the mixed pages. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
 
 Frost starts with eight cold. The number beside the snowflake falls by four on a full Give. Give cold to water to freeze it. Take cold from ice to thaw a passage. At zero, Give skips but Nib can keep swimming. Contact cooling continues and excess heat leaves the room. Flame retains its existing recovery and cannot swim.
 
@@ -127,11 +127,13 @@ These ten layouts use a single initially charged capacitor. Later rooms add an e
 
 ## When worlds meet
 
+The mixed settings below are proposals. Each playable room currently fixes Nib’s form.
+
 **Bring back a place before changing its rules.** Reuse one recognisable arrangement of cells. The player should be able to point to the old solution and explain why the new form offers a different one. Teach each environmental effect alone before combining it with another. Keep a place in the combination only when removing it changes an actual decision.
 
 ## The Hollow Cube
 
-[The Hollow Cube](04j-hollow-cube.md) connects 125 rooms. Nib starts beside the only way out as Flame. The [three restored marks](04j-hollow-cube.md#finding-the-light) combine into the glyph from Kindling. [Four one-time repairs](04j-hollow-cube.md#waking-the-chambers) restore Frost, Gale, Spark and Lodestone at all five stations. Each transformation reveals a little more of the energy that once powered the winter nursery. [The nursery wakes](04m-the-nursery-wakes.md) shows the first shoot lifting a shutter, the cup chain carrying water and ripe seeds drifting towards the North Door. Each repair leaves a visible trace on the return journey. [The child who named a flame](04j-hollow-cube.md#the-child-who-named-a-flame) ties the door puzzle to Nib’s origin and hides a handwritten message along the side paths. The room atlas includes spoilers.
+The proposed [Hollow Cube](04j-hollow-cube.md) connects 125 rooms. Nib starts beside the only way out as Flame. The [three restored marks](04j-hollow-cube.md#finding-the-light) combine into the glyph from Kindling. [Four one-time repairs](04j-hollow-cube.md#waking-the-chambers) restore Frost, Gale, Spark and Lodestone at all five stations. Each transformation reveals a little more of the energy that once powered the winter nursery. [The nursery wakes](04m-the-nursery-wakes.md) shows the first shoot lifting a shutter, the cup chain carrying water and ripe seeds drifting towards the North Door. Each repair leaves a visible trace on the return journey. [The child who named a flame](04j-hollow-cube.md#the-child-who-named-a-flame) ties the door puzzle to Nib’s origin and hides a handwritten message along the side paths. The room atlas includes spoilers.
 
 The 250 standalone rooms keep their original layouts and starting conditions. In the Cube, revisit [Ballast in Cork Loft and the Thermal Divide in Eastern Descent](04j-hollow-cube.md#returning-to-a-familiar-room). One changes while Nib is away. The other gives two forms different uses for the same shelf. The [Moon Foundry](04j-hollow-cube.md#the-moon-foundry) shares the Cube’s existing rooms.
 
@@ -145,5 +147,5 @@ The three [light puzzles](04j-hollow-cube.md#finding-the-light) reveal the child
 
 1. **49 and 50.** Replay both endings with and without the last two slots. Check whether a player can explain the changed second pass before it happens.
 2. **51 and 95.** Compare opening a channel in cold water and beside a fire. Track heat, water and Nib’s position on every beat.
-3. **101, 151 and 201.** Prototype the broken branch, the seed shaft and the paired iron pieces separately. Substitute a normal heat transfer or a single Push. If the same decision still solves the room, rethink the new power.
+3. **101, 151 and 201.** Compare Push → in Open Circuit with Give ↘ in First Breath and Through Stone. Ask what carries the charge, what catches the updraft and which piece responds to the winding.
 4. **One mixed room.** Try the gust and the reeds with the contact held fixed, then with airflow held fixed. The full version should demand a decision about both systems. Verify the visual explanation at phone size with sound off.

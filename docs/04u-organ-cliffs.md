@@ -2,7 +2,7 @@
 
 [Air rules](04t-seed-vault.md) · [Playtest audit](gale-review.md) · [Reference strips](../test/gale_routes.dart) · [Campaign order](04o-campaign-order.md)
 
-The first three rooms reward precision. Pipe Mouth and Borrowed Breath have two slots each. High Register has one. In 162 and 163, aim along the lower row while Nib is still level with the tanks. Later rooms give more space for cargo, recovery and timing. Every room awards one Escape star and records the fewest glyphs.
+The first three rooms reward precision. The [solution key](solutions.md#161170) lists the alternate strips alongside the main routes. Pipe Mouth and Borrowed Breath have two slots each. High Register has one. In 162 and 163, aim along the lower row while Nib is still level with the tanks. Later rooms give more space for cargo, recovery and timing. Every room awards one Escape star and records the fewest glyphs.
 
 ## Verified routes
 

@@ -16,7 +16,7 @@ Only the amount that fits moves. A full vent runs for three seconds. A half char
 
 ## Playing the rooms
 
-Read each row as a repeating strip. Rooms 151, 153 and 155 have a single slot. Rooms 152, 154 and 156 have two, 157–158 have three, and 159–160 have four. Each awards one Escape star and records the fewest glyphs. Either exit counts in Split Sky.
+Read each row as a repeating strip. The [Gale solution key](solutions.md#gale) includes alternative escapes from the star tests. Rooms 151, 153 and 155 have a single slot. Rooms 152, 154 and 156 have two, 157–158 have three, and 159–160 have four. Each awards one Escape star and records the fewest glyphs. Either exit counts in Split Sky.
 
 | Room | Try | What to watch |
 |---|---|---|

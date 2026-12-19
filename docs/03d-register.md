@@ -4,7 +4,7 @@
 
 Working design for five forms. All room numbers below are design references to teaching opportunities, including possible revisions to playable rooms. Only [current rules](02-glyphs.md) describe the editor. No new glyph, physics or room change is approved by inclusion here.
 
-See [Lodestone](04x-lodestone.md) for the playable polarity, pickup and braking rules.
+For the playable set, see the [material guide](../lib/material_guide.dart), [joined properties](02a-composition.md#combining-properties) and [Lodestone pickup and braking rules](04x-lodestone.md).
 
 ## Reading a room
 

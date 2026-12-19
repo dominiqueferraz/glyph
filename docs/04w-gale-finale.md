@@ -2,7 +2,7 @@
 
 [Air and cargo](04t-seed-vault.md) · [The Black Dunes](04v-black-dunes.md) · [Replay checks](../test/gale_test.dart)
 
-The High Vents introduce cork and combine it with the wet braid from Off Beat. The Storm Canopy brings rain back into play, then puts the stone pit and sand crossings on longer routes. Each strip repeats in reading order. Rooms 181–198 award one Escape star each.
+The High Vents introduce cork and combine it with the wet braid from Off Beat. The Storm Canopy brings rain back into play, then puts the stone pit and sand crossings on longer routes. Each strip repeats in reading order. Rooms 181–198 award one Escape star each. The [all-star key](solutions.md#191200) shows how the finale totals build across runs.
 
 ## The High Vents
 

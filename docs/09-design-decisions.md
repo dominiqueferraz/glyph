@@ -2,7 +2,7 @@
 
 [Design index](README.md) · [Trial cards](08-trials.md)
 
-**Nib and the Living Script** is the game. The launcher label is **Nib**. **Nib** is the wisp. Flame and Frost are playable forms, with Spark in twenty rooms. Give sends heat, cold or charge according to the form. Take recovers the same resource where available. A *glyph* is a mark the player makes. Keep glyphs unnamed so the strokes, their meaning and their effects stay connected.
+**Nib and the Living Script** is the game. The launcher label is **Nib**. **Nib** is the wisp. Each form has fifty rooms. Give sends heat as Flame, cold as Frost, charge as Spark, compressed air as Gale and a pulse as Lodestone. Take recovers the same resource where available. A *glyph* is a mark the player makes. Keep glyphs unnamed so the strokes, their meaning and their effects stay connected.
 
 ## Let the outcome surprise the player
 
@@ -77,6 +77,8 @@ Before a trial, open and close Settings from Home and during a climb. Check for 
 
 ## What remains open
 
-The [room book](04-dungeons.md) covers 100 Flame and Frost rooms. The [first ten Spark rooms](04j-spark-trials.md) test whether a player can trace a pulse through a wall. In [The Thunder Reeds](04k-thunder-reeds.md), can they predict when the shoe can move safely? In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
+The [room book](04-dungeons.md) covers 100 Flame and Frost rooms. The [ten Copper Orchard designs](04j-spark-trials.md) test whether a player can trace a pulse through a wall. In [The Thunder Reeds](04k-thunder-reeds.md), can they predict when the shoe can move safely? In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
+
+In [Pipe Mouth](04u-organ-cliffs.md), compare two actions with a single Pull · Loose + Wet · Nearby. In [Across the Seam](04x-lodestone.md), compare both diagonal Transfers. Can players predict the selected piece or store before casting?
 
 Joined properties are playable. Rewind remains a proposal. The [campaign](04g-campaign.md) includes all five forms. [Lodestone](04x-lodestone.md) uses fixed windings and one-shot pickups.

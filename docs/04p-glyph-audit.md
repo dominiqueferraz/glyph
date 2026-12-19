@@ -95,6 +95,8 @@ Try Push Nearby before Give Flammable Nearby in 14 The Undercroft, or Give Liqui
 
 ## Room results
 
+These are the play numbers at the time of the original audit. Match by title in the [current order](04o-campaign-order.md) before trying an example.
+
 Numbers follow Home. **Solo** and **Swap** show escapes / attempts. **Contact** counts single marks that applied a pulse or physical action. **Limit** counts unresolved solo and swap attempts. **Other** counts escapes using an essential mark absent from the room’s references. The last column gives one such strip in execution order. Each dot joins the parts of a single instruction in this notation. A space starts another slot. In Draw, keep Transfer endpoints separate and touch only the properties of a joined sign.
 
 | Play | Room | Solo | Contact | Swap | Limit | Other | Example |

@@ -1,6 +1,6 @@
 # 02C · Which properties deserve a glyph?
 
-This study predates the expanded material matches. See the [current glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
+This study predates the expanded material matches. [Combining properties](02a-composition.md#combining-properties) describes the three playable combinations. See the [current glyph audit](04p-glyph-audit.md) for replay results and the [campaign order](04o-campaign-order.md) for play numbers.
 
 **Baseline before the 120-room update.** See [current scores and implemented changes](04n-room-scores.md) for the expanded route set, new combinations and retuned rooms. Earlier test counts below refer to the previous campaign.
 

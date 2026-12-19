@@ -4,7 +4,7 @@
 
 Complexity (C) measures the cheapest demonstrated escape. Variety (V) records evidence of different solutions. Flame spaces out short rooms to introduce new actions between longer programs. Frost interleaves locations to limit consecutive escapes with the same pair of glyphs. Spark mixes five locations, returning to earlier mechanisms as programs grow longer.
 
-Home shows ten rooms per page. Each row gives the location. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
+Home shows ten rooms per page. The [all-star key](solutions.md) gives the slot count and tested solutions for each play number. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
 The replay set covers 536 successful strips in 512 families, with alternatives in 189 rooms. Try loops in 14, 19, 20, 54, 60, 70, 75, 99, 114, 126, 148, 209, 217 and 227. See the [earlier glyph audit](04p-glyph-audit.md) for the separate single-glyph search.
 

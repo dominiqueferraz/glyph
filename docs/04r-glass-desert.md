@@ -2,7 +2,7 @@
 
 [Campaign order](04o-campaign-order.md) · [Material tests](../test/glass_desert_test.dart) · [The Electric Reef](04q-electric-reef.md)
 
-**Spark · designs 121–130.** The tables use play numbers. Each room has six slots, one Escape star and a fewest-glyphs record. Hold a square for its material and current state. Tap a reed to preview its gust.
+**Spark · designs 121–130.** The tables use play numbers. The [Spark key](solutions.md#spark) gives both numbers and spells out every reach. Each room has six slots, one Escape star and a fewest-glyphs record. Hold a square for its material and current state. Tap a reed to preview its gust.
 
 ## What changes
 

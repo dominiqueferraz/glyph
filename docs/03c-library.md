@@ -1,12 +1,12 @@
 # 03C · Material and property library
 
-[Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04a-thaw-study.md)
+[Design index](README.md) · [Material behaviour](03b-materials.md) · [Rooms and tutorials](04-dungeons.md)
 
-**Material library · 17 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. [The Tide Caves](04h-tide-caves.md) adds the sponge. [The Saltworks](04i-saltworks.md) adds salt mortar and brine. [The Thermal Divide](04g-frost-finale.md) adds F3 charcoal. Dripstone in The Hanging Glacier is a prefilled, faster-draining relative of B2 pumice comb, outside the original 48. The [five-form proposal](04g-campaign.md) revisits four more in [two material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining twenty-eight are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
+**Material library · 17 December 2026.** [The Deepworks](04b-deepworks.md#material-key) implements eight of these studies. [The Wickworks](04b-deepworks.md#2938--the-wickworks) adds cork braid and lamp wick. [The Kilns](04d-kilns.md) adds flax thread and resin knot. [The Tide Caves](04h-tide-caves.md) adds the sponge. [The Saltworks](04i-saltworks.md) adds salt mortar and brine. [The Thermal Divide](04g-frost-finale.md) adds F3 charcoal. Dripstone in The Hanging Glacier is a prefilled, faster-draining relative of B2 pumice comb, outside the original 48. The [five-form campaign](04g-campaign.md) revisits four more in [two material studies](04b-deepworks.md#material-studies-for-later-forms). The remaining twenty-eight are in reserve. Use the [room book](04b-deepworks.md#replayed-routes) for what each one does in play.
 
 ## Which properties matter?
 
-Heat glyphs match Flammable, Meltable, Liquid and Hot. Push and Pull can filter for Heavy. A fixed wall and a free block may both match. Pick up uses reach alone. Drop takes no arguments. Porosity affects the landing and the subsequent movement of water. Wait only delays the program.
+Heat glyphs match Flammable, Meltable, Liquid and Hot. Give and Take also accept Wet + Flammable. Push and Pull can filter for Heavy, Loose + Wet outside Spark or Loose + Electrically conductive in Spark. A fixed wall and a free block may both match. Pick up uses reach alone. Drop takes no arguments. Porosity affects the landing and the subsequent movement of water. Wait only delays the program.
 
 | Property to vary | Read it in the room | What to compare |
 |---|---|---|
@@ -118,7 +118,7 @@ Codes are for designers. A player sees the object, its state and its effect on t
 
 ## Combinations worth saving
 
-These experiments include unscheduled materials. The [campaign proposal](04g-campaign.md) suggests where to try them.
+These experiments include unscheduled materials. The [campaign guide](04g-campaign.md) suggests where to try them.
 
 - **A1 + A2** · One stream shortens a curtain and widens a plug. Compare the gap between them before and after a second dose.
 - **B2 + C2 + D1** · A bank saves the first crossing. Its delayed discharge undermines the next one. Keep the drip and the prop in the same view.
