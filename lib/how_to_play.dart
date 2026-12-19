@@ -7,17 +7,29 @@ import 'shaft.dart';
 import 'typography.dart';
 
 class HelpAndSettings extends StatelessWidget {
-  const HelpAndSettings({super.key, required this.onSettings, this.pause});
+  const HelpAndSettings({
+    super.key,
+    required this.onSettings,
+    this.pause,
+    this.onTips,
+  });
 
   final VoidCallback onSettings;
-  final VoidCallback? pause;
+  final VoidCallback? pause, onTips;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      // Keep both 48-point targets. Inset the icons toward each other and
-      // follow the slight dip in the gold rules at this end of the header.
+      // Keep 48-point hit targets. Inset the outer glyphs by 12 points
+      // for three buttons or 6 for two, keeping centres 36 points apart.
+      if (onTips != null)
+        ActionButton(
+          'Tips',
+          Icons.lightbulb_outline_rounded,
+          onTips,
+          padding: const EdgeInsetsDirectional.only(start: 24, top: 3),
+        ),
       ActionButton(
         'How to Play',
         Icons.help_outline_rounded,
@@ -26,14 +38,20 @@ class HelpAndSettings extends StatelessWidget {
           showDialog<void>(context: context, builder: (_) => const _Guide());
         },
         onPaper: pause == null,
-        padding: const EdgeInsetsDirectional.only(start: 12, top: 3),
+        padding: EdgeInsetsDirectional.only(
+          start: onTips == null ? 12 : 0,
+          top: 3,
+        ),
       ),
       ActionButton(
         'Settings',
         Icons.settings_outlined,
         onSettings,
         onPaper: pause == null,
-        padding: const EdgeInsetsDirectional.only(end: 12, top: 3),
+        padding: EdgeInsetsDirectional.only(
+          end: onTips == null ? 12 : 24,
+          top: 3,
+        ),
       ),
     ],
   );
@@ -162,6 +180,9 @@ class _Guide extends StatelessWidget {
       section('Controls and timing', [
         note(
           'Drag a glyph to another slot. Glyphs in the way shift forward to the next gap, wrapping to the first slot. Moving a glyph restarts the climb.',
+        ),
+        note(
+          'Tap the stars to see the goals. Turn on Tip mode in Settings, then tap the lightbulb and choose a star for a hint.',
         ),
         note(
           'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The bottom-left eraser clears the current glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',

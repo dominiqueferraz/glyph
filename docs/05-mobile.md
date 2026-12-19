@@ -12,7 +12,7 @@ The iOS launch storyboard and Flutter share the same two images. The valley fill
 
 ## How to Play
 
-Place How to Play and Settings together at the top right of Home and the room header, including while editing. Open the same scrollable **How to Play** dialog from either screen. Pause playback and preserve the current glyph draft. Keep the close button visible while the player scrolls.
+Place How to Play and Settings together at the top right of Home and the room header, including while editing. With **Tip mode** enabled in Settings, place a lightbulb beside How to Play in the room. Space the icons 36 points apart from centre to centre, with separate 48-point tap targets and clear space after the title. Remember this preference, initially off. The lightbulb pauses play and offers a separate hint for each star without changing progress or the draft. Open the same scrollable **How to Play** dialog from either screen. Pause playback and preserve the current glyph draft. Keep the close button visible while the player scrolls.
 
 Show how to inspect the path, write and save a glyph, then release Nib. Pair each sign with its name and an explanation of its action, target or reach. Include all forms, glyphs, materials and properties from the first visit. Keep room names, solutions and star goals out of the guide. Keep current readings in the inspector. Keep the editor focused on names, diagrams, selections and immediate corrections. Guided rooms still show the next gesture and feedback on the player’s own example.
 
@@ -112,7 +112,7 @@ Overlay hints on the existing layout. Showing or hiding a hint keeps the board, 
 | Area | At rest | In motion | Paused or inspecting |
 |---|---|---|---|
 | Top safe area | Back arrow, level number and room name | Keep the arrow available | Keep the title visible |
-| Below the top divider | Nib’s indicators at left and earned stars at right | Update the indicators | Hold the readings at the selected moment |
+| Below the top divider | Nib’s indicators at left and all star goals at right | Update the indicators | Hold the readings at the selected moment |
 | Chamber | Nib, destination, materials, first intended bend on request | Motion and physical effects dominate | Selected surfaces, flow direction or past contact |
 | Below chamber | Current sequence and Release | Successful signs, speed and Pause | Resume, editing and a replay strip when available |
 | Temporary detail | Property sheet above controls | No persistent explanatory sheet | Selected object, last change and cause |
@@ -143,7 +143,7 @@ The fine paper grain stays fixed to the rock, clear of Nib, the interactive cell
 
 Tap a slot to edit its [strokes](02a-composition.md#choosing-reach-in-the-siphon). An amber halo marks each successful sign. Debug mode shows the heat change below each sign.
 
-On the first escape, show every earned star in its own slot. The fourth can light up while the second and third remain hollow. Reserve room for four stars in rooms 18, 19, 22, 25, 26, 27, 42, 46, 49, 50, 60, 70, 80, 90, 99, 100, 149, 150, 199, 200, 249 and 250 in play order. After the first escape, tap the stars at the upper right of the chamber to pause and review the goals. Use one gold fill for all earned stars across escapes and a hollow star for each unfinished goal. Place any new personal bests below the completion heading, above the stars. Show the previous best followed by an arrow and the new value. Announce both to screen readers. Keep Retry and Levels visible while long results scroll. Reserve both corners before the first escape so the framing stays still when stars appear. If a cell or an exit would overlap a control, shift the board down by the available space before reducing its scale. The Rain Room has an exit in this corner. Keep the stars clear of the tutorial below the board and hide them during editing.
+On the first escape, show every earned star in its own slot. The fourth can light up while the second and third remain hollow. Reserve room for four stars in rooms 18, 19, 22, 25, 26, 27, 42, 46, 49, 50, 60, 70, 80, 90, 99, 100, 149, 150, 199, 200, 249 and 250 in play order. From the first visit, tap the stars at the upper right of the chamber to pause and review the goals. Use one gold fill for all earned stars across escapes and a hollow star for each unfinished goal. Place any new personal bests below the completion heading, above the stars. Show the previous best followed by an arrow and the new value. Announce both to screen readers. Keep Retry and Levels visible while long results scroll. Reserve both corners from the start. If a cell or an exit would overlap a control, shift the board down by the available space before reducing its scale. The Rain Room has an exit in this corner. Keep the stars clear of the tutorial below the board and move them beside the level badge in place of the title during editing.
 
 Group Nib’s reserve, momentum and cargo in a rounded bar at the upper left. Align its top with the star bar, ten points below the divider’s baseline and ten points from each safe edge in all five forms. Show only filled and hollow stars in the star bar. Hide both groups while editing. Keep a separate 48 × 52 target for each reading. Both control bands and the glyph editor toolbar share the neutral charcoal base of the cave grain.
 

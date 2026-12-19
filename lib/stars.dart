@@ -49,7 +49,7 @@ extension StarBook on Level {
     _ => 3,
   };
 
-  // Column, row and accessible description for the replay marker.
+  // Column, row and accessible description for the star marker.
   (int, int, String)? get starTarget => switch (this) {
     Level.drawbridge => (2, 2, 'Cork starting cell'),
     Level.counterweight => (3, 10, 'Sand pit'),

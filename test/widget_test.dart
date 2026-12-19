@@ -1420,6 +1420,8 @@ void main() {
     expect(before.step, greaterThan(0));
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Reset levels'), 150);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Reset levels'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Reset levels'));
@@ -1444,6 +1446,16 @@ void main() {
     for (final left in [true, false]) {
       settings.setGlyphsOnLeft(left);
       expect((await GameSettings.load(store: store)).glyphsOnLeft, left);
+    }
+  });
+
+  test('tip mode is opt-in and remembers both choices', () async {
+    final store = _DisplayStore();
+    final settings = await GameSettings.load(store: store);
+    expect(settings.tipMode, isFalse);
+    for (final enabled in [true, false]) {
+      settings.setTipMode(enabled);
+      expect((await GameSettings.load(store: store)).tipMode, enabled);
     }
   });
 

@@ -102,7 +102,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Star goals'), findsNothing);
+      expect(find.byTooltip('Star goals'), findsOneWidget);
       for (final speed in ['1×', '2×']) {
         await tester.tap(find.text(speed));
         await tester.pumpAndSettle();

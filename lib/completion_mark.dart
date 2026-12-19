@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
-import 'glyph.dart' show paperButtonStyle;
+import 'glyph.dart' show paperButtonStyle, rust;
 import 'room_layout.dart';
 import 'shaft.dart';
+import 'tips.dart';
 import 'typography.dart';
 
 class StarIcon extends StatelessWidget {
@@ -48,11 +49,13 @@ class StarList extends StatelessWidget {
     this.record,
     this.goals, {
     super.key,
+    this.tips,
     required this.result,
     this.coldCapacity,
   });
 
-  final StarRecord record;
+  final StarRecord? record;
+  final List<String>? tips;
   final List<StarGoal> goals;
   final bool result;
   final int? coldCapacity;
@@ -60,12 +63,33 @@ class StarList extends StatelessWidget {
   Widget row(int i) {
     final goal = goals[i];
     final star = RoomStar.values[i];
-    final earned = record.earned(star);
+    final earned = record?.earned(star) ?? false;
     final status = earned ? 'Earned' : 'Not earned';
+    final title = i == 0 && !earned ? 'Escape' : goal.title;
+    if (tips case final hints?) {
+      return ExpansionTile(
+        initiallyExpanded: hints.length == 1,
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 14),
+        expandedAlignment: Alignment.centerLeft,
+        shape: const Border(),
+        leading: StarIcon(filled: earned, size: 26),
+        iconColor: rust,
+        collapsedIconColor: basalt,
+        title: Text(
+          title,
+          semanticsLabel: '$title. $status',
+          style: GameText.label.copyWith(color: basalt),
+        ),
+        children: [
+          Text(hints[i], style: GameText.body.copyWith(color: basalt)),
+        ],
+      );
+    }
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: '${goal.title}. $status',
+      label: '$title. $status',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(
@@ -73,10 +97,7 @@ class StarList extends StatelessWidget {
             StarIcon(filled: earned, size: 26),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                goal.title,
-                style: GameText.label.copyWith(color: basalt),
-              ),
+              child: Text(title, style: GameText.label.copyWith(color: basalt)),
             ),
           ],
         ),
@@ -94,7 +115,8 @@ class StarList extends StatelessWidget {
           row(i),
         ],
         const Divider(height: 1, color: Color(0xffdecbb3)),
-        if (!result) PersonalBests(record, coldCapacity: coldCapacity),
+        if (!result && tips == null && record != null)
+          PersonalBests(record!, coldCapacity: coldCapacity),
       ],
     ),
   );
@@ -234,7 +256,8 @@ class PersonalBests extends StatelessWidget {
 Future<void> showStarGoals(
   BuildContext context,
   Attempt run,
-  StarRecord record, {
+  StarRecord? record, {
+  bool tips = false,
   required bool glyphsOnLeft,
 }) => showDialog<void>(
   context: context,
@@ -264,7 +287,8 @@ Future<void> showStarGoals(
       contentPadding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
       content: StarList(
         record,
-        run.starGoals(record),
+        run.starGoals(record ?? const StarRecord()),
+        tips: tips ? run.level.tips : null,
         result: false,
         coldCapacity: run.frost ? run.capacity : null,
       ),

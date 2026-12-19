@@ -15,7 +15,7 @@ These six original variations use design numbers. The Shuttle, The Wet Fuse and 
 | 38 The Conservatory | Move all the sand above the rush and exit left | A whole pile can travel farther than Nib can carry it. The pile ends up across the room while Nib goes the other way. |
 | 47 The Fork | Burn the timber at both exits | Split the heat between the two branches and still free Nib from the centre. |
 
-In 14 the middle pane must melt after receiving heat from water. In 38 an amber target marks the cell immediately above the rush after the first escape.
+In 14 the middle pane must melt after receiving heat from water. In 38 an amber target marks the cell immediately above the rush from the first visit.
 
 ## Checks in the running game
 

@@ -452,7 +452,7 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget starButton(StarRecord record) {
+  Widget starButton(StarRecord? record) {
     void review() {
       pause();
       showStarGoals(
@@ -465,7 +465,7 @@ class _RoomState extends State<Room>
 
     return Semantics(
       button: true,
-      label: 'Star goals, ${record.count} of ${a.level.starCount} stars',
+      label: 'Star goals, ${record?.count ?? 0} of ${a.level.starCount} stars',
       onTap: review,
       excludeSemantics: true,
       child: Tooltip(
@@ -474,17 +474,22 @@ class _RoomState extends State<Room>
           behavior: HitTestBehavior.opaque,
           onTap: review,
           child: Align(
-            alignment: Alignment.topRight,
+            alignment: editing == null ? Alignment.topRight : Alignment.center,
             child: Padding(
-              padding: const EdgeInsets.only(top: RoomControls.inkInset),
+              padding: EdgeInsets.only(
+                top: editing == null ? RoomControls.inkInset : 0,
+              ),
               child: Container(
                 key: const ValueKey('star-pill'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 7,
+                padding: EdgeInsets.symmetric(
+                  horizontal: editing == null ? 7 : 2,
                   vertical: 3.5,
                 ),
                 decoration: pill(),
-                child: CompletionMark(a.level, record, size: 21),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: CompletionMark(a.level, record, size: 21),
+                ),
               ),
             ),
           ),
@@ -548,13 +553,17 @@ class _RoomState extends State<Room>
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 7),
-                              Flexible(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(title, style: GameText.roomName),
+                              if (editing == null) const SizedBox(width: 7),
+                              if (editing == null)
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      title,
+                                      style: GameText.roomName,
+                                    ),
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -565,7 +574,33 @@ class _RoomState extends State<Room>
               ),
             ),
           ),
-          HelpAndSettings(pause: pause, onSettings: openSettings),
+          if (editing != null)
+            SizedBox(
+              // A 320-point split panel leaves 62 points between the
+              // level badge and three 48-point buttons after padding.
+              width: math.min(
+                split && widget.settings.tipMode ? 62.0 : 84.0,
+                RoomControls.starWidth(a.level),
+              ),
+              height: RoomControls.starHeight,
+              child: starButton(widget.settings.record(a.level)),
+            ),
+          HelpAndSettings(
+            pause: pause,
+            onSettings: openSettings,
+            onTips: widget.settings.tipMode
+                ? () {
+                    pause();
+                    showStarGoals(
+                      context,
+                      a,
+                      widget.settings.record(a.level),
+                      glyphsOnLeft: widget.settings.glyphsOnLeft,
+                      tips: true,
+                    );
+                  }
+                : null,
+          ),
         ],
       ),
     );
@@ -1274,7 +1309,7 @@ class _RoomState extends State<Room>
           boardInsets: boardInsets,
           scenery: scenery,
           attempt: a,
-          showStarTarget: widget.settings.record(a.level) != null,
+          showStarTarget: true,
           highlight: highlight,
           editing: editing != null,
           showLines: widget.settings.showLines,
@@ -1369,18 +1404,15 @@ class _RoomState extends State<Room>
             child: AbsorbPointer(
               absorbing: ending.isAnimating,
               child: Row(
-                mainAxisAlignment: split && record == null
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   indicators(),
-                  if (record != null)
-                    SizedBox(
-                      width: RoomControls.starWidth(a.level),
-                      height: RoomControls.starHeight,
-                      child: starButton(record),
-                    ),
+                  SizedBox(
+                    width: RoomControls.starWidth(a.level),
+                    height: RoomControls.starHeight,
+                    child: starButton(record),
+                  ),
                 ],
               ),
             ),

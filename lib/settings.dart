@@ -25,6 +25,7 @@ class GameSettings {
   GameSettings({
     this.debug = false,
     this.lines = true,
+    this.tipMode = false,
     this.glyphsOnLeft = false,
     this.assembleDrawings = false,
     this.failureDelay = FailureDelay.oneSecond,
@@ -44,6 +45,7 @@ class GameSettings {
   String? lastLevel;
   bool debug;
   bool lines;
+  bool tipMode;
   bool glyphsOnLeft;
   bool assembleDrawings;
   FailureDelay failureDelay;
@@ -55,6 +57,7 @@ class GameSettings {
       allowList: {
         'debug',
         'glyphLines',
+        'tipMode',
         'glyphsOnLeft',
         'assembleDrawings',
         'failureDelay',
@@ -76,6 +79,7 @@ class GameSettings {
       debug: values['debug'] == true,
       assembleDrawings: values['assembleDrawings'] == true,
       glyphsOnLeft: values['glyphsOnLeft'] == true,
+      tipMode: values['tipMode'] == true,
       lines: values['glyphLines'] != false,
       failureDelay:
           FailureDelay.values.asNameMap()[values['failureDelay']] ??
@@ -161,6 +165,11 @@ class GameSettings {
   void setGlyphsOnLeft(bool value) {
     glyphsOnLeft = value;
     _save((store) => store.setBool('glyphsOnLeft', value));
+  }
+
+  void setTipMode(bool value) {
+    tipMode = value;
+    _save((store) => store.setBool('tipMode', value));
   }
 
   void setLines(bool value) {
@@ -282,6 +291,13 @@ class _SettingsPageState extends State<SettingsPage> {
                             ? null
                             : (value) =>
                                   setState(() => settings.setLines(value)),
+                      ),
+                      const Divider(height: 26, color: Color(0xffdfd0bd)),
+                      setting(
+                        'Tip mode',
+                        settings.tipMode,
+                        'Tap the lightbulb in a room for a tip',
+                        (value) => setState(() => settings.setTipMode(value)),
                       ),
                       const Divider(height: 26, color: Color(0xffdfd0bd)),
                       Text(

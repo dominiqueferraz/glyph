@@ -133,6 +133,43 @@ void main() {
     );
   }
 
+  for (final size in const [Size(320, 568), Size(680, 520)]) {
+    testWidgets('the title clears three evenly spaced header icons at $size', (
+      tester,
+    ) async {
+      screen(tester, size);
+      const level = Level.competingSupply;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            settings: GameSettings(tipMode: true),
+            initial: Attempt(level),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = tester.getRect(find.text(level.title));
+      final icons = [
+        for (final icon in [
+          Icons.lightbulb_outline_rounded,
+          Icons.help_outline_rounded,
+          Icons.settings_outlined,
+        ])
+          tester.getRect(find.byIcon(icon)),
+      ];
+      expect(icons.first.left - title.right, greaterThanOrEqualTo(20));
+      for (var i = 1; i < icons.length; i++) {
+        expect(icons[i].center - icons[i - 1].center, const Offset(36, 0));
+      }
+      for (final label in ['Tips', 'How to Play', 'Settings']) {
+        final target = tester.getRect(find.byTooltip(label).hitTestable());
+        expect(target.width, greaterThanOrEqualTo(48));
+        expect(target.height, greaterThanOrEqualTo(48));
+      }
+    });
+  }
+
   for (final size in [folded, openBook]) {
     testWidgets('brackets enclose both rows on $size', (tester) async {
       screen(tester, size);

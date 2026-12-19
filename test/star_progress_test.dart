@@ -10,6 +10,7 @@ import 'package:glyph/main.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
+import 'package:glyph/tips.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,6 +41,75 @@ class _Store extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
+  for (final size in const [Size(320, 568), Size(680, 520)]) {
+    testWidgets('tips and stars fit the editor at $size', (tester) async {
+      screen(tester, size);
+      const level = Level.lastCrossing;
+      final settings = GameSettings(tipMode: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            initial: Attempt(level),
+            settings: settings,
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+      await tester.pumpAndSettle();
+      expect(find.text(level.numberLabel), findsOneWidget);
+      for (final label in ['Star goals', 'Tips']) {
+        await tester.tap(find.byTooltip(label));
+        await tester.pumpAndSettle();
+        expect(find.byType(StarList), findsOneWidget);
+        if (label == 'Tips') {
+          await tester.tap(find.text('Escape'));
+          await tester.pumpAndSettle();
+          expect(find.text(level.tips.first), findsOneWidget);
+        }
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Confirm spell'), findsOneWidget);
+      }
+      expect(settings.records, isEmpty);
+    });
+  }
+
+  testWidgets('a single-star room opens its only tip immediately', (
+    tester,
+  ) async {
+    const level = Level.kindling;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(
+          initial: Attempt(level),
+          settings: GameSettings(tipMode: true),
+          onAttempt: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Tips'));
+    await tester.pumpAndSettle();
+    expect(find.text(level.tips.single), findsOneWidget);
+  });
+
+  test('each star has a distinct tip available before play', () {
+    for (final level in Level.values) {
+      final goals = Attempt(level).starGoals(const StarRecord());
+      expect(level.tips, hasLength(goals.length), reason: level.title);
+      expect(
+        level.tips.toSet(),
+        hasLength(level.starCount),
+        reason: level.title,
+      );
+      for (final tip in level.tips) {
+        expect(tip.trim(), isNotEmpty);
+      }
+    }
+  });
+
   testWidgets('Frost compares existing heat records as cold remaining', (
     tester,
   ) async {
@@ -573,7 +643,7 @@ void main() {
   });
 
   testWidgets(
-    'stars appear on escape, retry opens the goals and keeps the program',
+    'stars appear before escape, retry opens the goals and keeps the program',
     (tester) async {
       screen(tester, const Size(320, 568));
       final settings = GameSettings();
@@ -584,7 +654,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Star goals'), findsNothing);
+      expect(find.byTooltip('Star goals'), findsOneWidget);
       await tester.tap(find.byTooltip('Release Nib'));
       await tester.pumpAndSettle();
       expect(
