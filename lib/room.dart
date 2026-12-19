@@ -47,9 +47,11 @@ class Room extends StatefulWidget {
     required this.settings,
     required this.initial,
     required this.onAttempt,
+    this.returning = false,
   });
   final GameSettings settings;
   final Attempt initial;
+  final bool returning;
   final ValueChanged<Attempt> onAttempt;
   @override
   State<Room> createState() => _RoomState();
@@ -64,6 +66,8 @@ class _RoomState extends State<Room>
   )..addListener(updateEnding);
   double flightBlend = 1;
   late Attempt a = widget.initial;
+  late final bool returning;
+  late bool showStarLesson;
   Duration previous = Duration.zero;
   int remainder = 0;
   // Pausing freezes the fractional pose too. Explicit debugger steps
@@ -202,6 +206,9 @@ class _RoomState extends State<Room>
   @override
   void initState() {
     super.initState();
+    // Earning a star during this visit must not turn Retry into a re-entry.
+    returning = widget.returning || widget.settings.isComplete(a.level);
+    showStarLesson = returning;
     if (widget.settings.debug) selected = a;
     WidgetsBinding.instance.addObserver(this);
   }
@@ -336,6 +343,7 @@ class _RoomState extends State<Room>
       heldBeat = 0;
       flash.reset();
       lastPulse = null;
+      showStarLesson = false;
       a = Attempt(a.level, marks);
       if (selected != null) selected = a;
       widget.onAttempt(a);
@@ -347,6 +355,7 @@ class _RoomState extends State<Room>
     if (a.outcome != null) reset();
     previous = Duration.zero;
     setState(() {
+      showStarLesson = false;
       if (a.step == 0) interpolating = true;
       ticker.start();
     });
@@ -453,14 +462,17 @@ class _RoomState extends State<Room>
   }
 
   Widget starButton(StarRecord? record) {
-    void review() {
+    Future<void> review() async {
       pause();
-      showStarGoals(
+      await showStarGoals(
         context,
         a,
         record,
         glyphsOnLeft: widget.settings.glyphsOnLeft,
       );
+      if (mounted && a.level.starLesson != null) {
+        setState(() => showStarLesson = true);
+      }
     }
 
     return Semantics(
@@ -972,6 +984,14 @@ class _RoomState extends State<Room>
   }
 
   Prompt? get guidance {
+    if (a.level.starLesson case final lesson?) {
+      if (editing != null || selected != null || a.outcome != null) return null;
+      // Keep actionable drawing errors available even on the first visit.
+      if (a.level.guided && a.step == 0 && a.unreadable >= 0) return a.ready;
+      if (widget.settings.debug) return null;
+      if (showStarLesson) return lesson;
+      if (!returning) return null;
+    }
     if (!a.level.guided) {
       if (a.step == 0 &&
           !playing &&

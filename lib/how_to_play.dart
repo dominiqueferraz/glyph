@@ -222,7 +222,7 @@ class _Guide extends StatelessWidget {
           'Nib checks the path as objects change. On each beat, a glyph skips its turn if nothing matches in reach. Playback speed only changes how fast you watch.',
         ),
         note(
-          'The brackets enclose one program. Nib reads slots from left to right, top row first. Each glyph sees the effects of earlier ones on that beat. Empty slots are skipped.',
+          'The brackets enclose one program. Nib reads slots from left to right, top row first. Each glyph sees the effects of earlier ones on that beat. Two copies of a glyph can both fire in the same beat. Empty slots are skipped.',
         ),
         note(
           'In Settings, Glyph lines show what each cast touches. Debug mode lets you select objects and advance by one physics step or to the next beat.',

@@ -4,55 +4,51 @@ import 'shaft.dart';
 typedef Prompt = ({String title, String detail});
 
 extension Lesson on Level {
-  Prompt? get materialLesson => switch (this) {
-    Level.corkLift => (
-      title: 'Push',
-      detail: 'Loose matches free pieces. Heavy includes walls. Nib recoils on contact.',
-    ),
+  // These ideas help with an alternate escape or a bonus star.
+  Prompt? get starLesson => switch (this) {
     Level.interval => (
       title: 'Wait',
       detail: 'Casting pauses while Nib keeps moving.',
     ),
+    Level.siphon => (
+      title: 'Reach',
+      detail: 'Ahead follows Nib’s path. Nearby also reaches to either side.',
+    ),
     Level.kickoff => (
-      title: 'Heat and water',
-      detail: 'Water cools the cork. Repeated pulses can heat it faster than it cools.',
+      title: 'Double glyphs',
+      detail: 'The same glyph in two slots can fire twice in one beat.',
     ),
-    Level.drawbridge => (
-      title: 'Pull',
-      detail:
-          'A pull draws a loose block closer. A fixed wall draws Nib instead.',
+    Level.undercroft => (
+      title: 'Return paths',
+      detail: 'Nib can revisit a passage after the room changes.',
     ),
-    Level.elbow => (
-      title: 'Nearby',
-      detail: 'Nearby reaches Nib’s cell and its neighbours, even diagonally.',
+    Level.falseTwin => (
+      title: 'Loose conductors',
+      detail: 'Pair the open curve with a bolt to match only loose conductors.',
+    ),
+    _ => null,
+  };
+
+  Prompt? get materialLesson => switch (this) {
+    Level.corkLift => (
+      title: 'Push',
+      detail: 'Loose matches free pieces. Heavy includes walls. Combine them for either.',
     ),
     Level.lastGrain => (
       title: 'Pick up',
-      detail: 'Loose pieces and liquid add weight to Nib. A wet object can hold loose liquid.',
+      detail: 'Loose also matches liquid, even inside a wet object. Cargo adds weight.',
     ),
-    Level.rainRoom || Level.spillway => (
+    Level.spillway => (
       title: 'Drop',
       detail: 'Released cargo keeps Nib’s speed and direction.',
     ),
-    Level.cistern => (
-      title: 'Liquid',
-      detail: 'Water and molten lava are liquid. Water can freeze as it loses heat.',
-    ),
     Level.throughStone => (
       title: 'Twin arrows',
-      detail: 'The magnetic field spreads sideways through stone.',
+      detail: 'Give powers a winding. Twin arrows spread its field sideways through stone.',
     ),
-    Level.twoTeeth || Level.wedge => (
+    Level.twoTeeth => (
       title: 'Stored pulses',
       detail: 'A battery or powered winding can supply a pulse.',
-    ),
-    Level.ironBallast => (
-      title: 'Water adds weight',
-      detail: 'A wet magnet is harder to lift.',
-    ),
-    Level.acrossTheSeam => (
-      title: 'Transfer',
-      detail: 'A pulse can travel directly from a battery to a winding.',
     ),
     Level.redEnds => (
       title: 'Iron',
@@ -66,176 +62,75 @@ extension Lesson on Level {
       title: 'Induction',
       detail: 'A falling magnet triggers the blue pickup.',
     ),
-    Level.softLanding || Level.bellRope || Level.lastAnchor => (
+    Level.softLanding => (
       title: 'Stored pulses',
       detail: 'A pickup can store a pulse in a battery for later.',
     ),
-    Level.firstBreath || Level.shortGust => (
+    Level.firstBreath => (
       title: 'Vents',
-      detail: 'A full vent blows upward until it runs out of air.',
+      detail:
+          'Give fills a Refillable vent. The jet lasts until the air runs out.',
     ),
-    Level.airPocket ||
-    Level.upperGallery ||
-    Level.thePlummet ||
-    Level.highShelf => (
+    Level.airPocket => (
       title: 'Air tanks',
-      detail: 'A capped tank holds air until a glyph draws it out.',
+      detail: 'Take draws air from a Pressurized tank. A capped tank holds its air.',
     ),
-    Level.crossDraft ||
-    Level.highRegister ||
-    Level.dustLine ||
-    Level.crosswindCut => (
+    Level.crossDraft => (
       title: 'Transfer',
       detail:
           'Air can move directly between aligned tanks, even through walls.',
     ),
-    Level.wetHusk ||
-    Level.twinLift ||
-    Level.rainScreen ||
-    Level.theDownpour => (
+    Level.wetHusk => (
       title: 'Rain',
       detail:
           'Porous seeds soak up water and get heavier. Wax sheds the drops.',
     ),
-    Level.seedExchange ||
-    Level.catchTheGust ||
-    Level.borrowedBreath ||
-    Level.counterflow ||
-    Level.echoChamber => (
+    Level.seedExchange => (
       title: 'Reusing air',
       detail: 'A blowing vent can still supply air until it runs dry.',
-    ),
-    Level.ballastReturn || Level.underPressure => (
-      title: 'Carried water',
-      detail: 'Carried water helps Nib descend against a jet.',
-    ),
-    Level.splitSky ||
-    Level.pipeMouth ||
-    Level.rainOrgan ||
-    Level.fullChorus => (
-      title: 'Wet seeds',
-      detail: 'A soaked seed stays down until it loses water.',
-    ),
-    Level.thirdStop ||
-    Level.dryBank ||
-    Level.reverseDrift ||
-    Level.crossStitch ||
-    Level.windfall => (
-      title: 'Limited space',
-      detail: 'Water and sand share the same limited space.',
-    ),
-    Level.offBeat ||
-    Level.duneDivide ||
-    Level.tightWeave ||
-    Level.needleEye ||
-    Level.forkedSpire ||
-    Level.overUnder ||
-    Level.rainshadow ||
-    Level.theLastGale => (
-      title: 'Wet braid',
-      detail: 'A braid swells as it absorbs water and shrinks as it dries.',
-    ),
-    Level.sandLift || Level.sandglass => (
-      title: 'Sand',
-      detail: 'A smaller pile is easier for a jet to lift.',
-    ),
-    Level.stoneSkip ||
-    Level.stoneSieve ||
-    Level.stoneOrchard ||
-    Level.theLastLedge => (
-      title: 'Stone',
-      detail: 'Stone falls when it loses support. A jet cannot lift it.',
-    ),
-    Level.windStair => (
-      title: 'Aim',
-      detail: 'An arrow keeps its direction when Nib turns.',
-    ),
-    Level.brakeDust || Level.stormLadder => (
-      title: 'Recoil',
-      detail: 'Nib keeps moving after a push, even while casting pauses.',
-    ),
-    Level.corkSpire || Level.twoSpeeds => (
-      title: 'Lift',
-      detail: 'The same jet lifts light cargo more easily than heavy cargo.',
-    ),
-    Level.threeBends => (
-      title: 'Heavy',
-      detail: 'Heavy matches dense blocks and fixed walls.',
     ),
     Level.openCircuit => (
       title: 'Jumpers',
       detail: 'A jumper conducts between its top and bottom contacts.',
     ),
-    Level.shortBranch => (
-      title: 'Petrol',
-      detail: 'The contact closes as the petrol evaporates.',
-    ),
-    Level.passingContact => (
-      title: 'Heavy jumpers',
-      detail: 'A heavy jumper gains less speed from the same push.',
-    ),
-    Level.steelReturn => (
-      title: 'Conductors',
-      detail: 'Steel conducts electricity. Mica and glass insulate.',
-    ),
-    Level.breakBeforeMake || Level.priority => (
+    Level.priority => (
       title: 'Pulse routes',
       detail:
           'A pulse follows the shortest path at launch, even to an open coil.',
     ),
-    Level.drawIn || Level.slackWater || Level.twinVaults || Level.quietBeat => (
+    Level.twinVaults => (
       title: 'Charge',
       detail:
-          'An empty capacitor waits for a charge before it can launch a pulse.',
+          'Take draws from a Charged capacitor. Give fills a Chargeable one.',
     ),
-    Level.inSeries || Level.turnstile => (
+    Level.inSeries => (
       title: 'Directional contacts',
       detail: 'Stripes show which way a pulse can cross.',
     ),
-    Level.followThrough => (
-      title: 'Stacked contacts',
-      detail: 'Jumpers conduct through touching pads.',
-    ),
-    Level.firstContact || Level.afterthought || Level.slowLane => (
+    Level.firstContact => (
       title: 'Friction',
       detail: 'Water lets a jumper slide farther. Pitch slows it down.',
     ),
-    Level.crosswind || Level.reefCrest || Level.twoTides => (
+    Level.reefCrest => (
       title: 'Wicks',
       detail: 'Brine climbs a wick and can connect a circuit.',
     ),
-    Level.shelter => (
-      title: 'Mica hood',
-      detail: 'The hood shields the jumper from gusts.',
-    ),
-    Level.undercroft => (
-      title: 'Return paths',
-      detail: 'Nib can revisit a passage after the room changes.',
-    ),
-    Level.leak || Level.wetFuse => (
+    Level.leak => (
       title: 'Wet + Flammable',
-      detail: 'Wet fuel stops matching as soon as it dries.',
-    ),
-    Level.falseTwin => (
-      title: 'Loose conductors',
-      detail: 'A loose conductor can move and carry charge. Mica insulates.',
+      detail: 'Touch the drop to the peaks to match only wet fuel.',
     ),
     Level.handoff => (
       title: 'Moving contacts',
       detail: 'A contact can open safely once the pulse has passed.',
     ),
-    Level.inTheLee || Level.silverSeam => (
+    Level.inTheLee => (
       title: 'Solder',
       detail:
           'A pulse softens solder. Lasting contact fuses the jumper in place.',
     ),
-    Level.roundAgain || Level.ebbReturn => (
+    Level.roundAgain => (
       title: 'Recharging',
       detail: 'A capacitor can accept a fresh charge after launch.',
-    ),
-    Level.buriedLine => (
-      title: 'Insulation',
-      detail: 'Glass breaks the electrical path even when copper is visible.',
     ),
     Level.softStop => (
       title: 'Ceramic bridge',
@@ -245,14 +140,6 @@ extension Lesson on Level {
       title: 'Ceramic sleeve',
       detail: 'A hard impact exposes the copper inside.',
     ),
-    Level.emptyShell || Level.highBell => (
-      title: 'Sealed float',
-      detail: 'Rising water lifts the contact toward the upper rail.',
-    ),
-    Level.lowFlame || Level.saltPin => (
-      title: 'Salt stop',
-      detail: 'Fresh water dissolves the stop and releases the contact.',
-    ),
     Level.hotWire => (
       title: 'Expansion',
       detail: 'A passing pulse heats the strip until it bridges the gap.',
@@ -261,44 +148,23 @@ extension Lesson on Level {
       title: 'Reef pads',
       detail: 'A through pad passes excess water down. A blind pad holds it.',
     ),
-    Level.saltLace ||
-    Level.ebbLine ||
-    Level.rainFork ||
-    Level.cutLoose ||
-    Level.lastSpark ||
-    Level.theExchange => (
+    Level.saltLace => (
       title: 'Brine',
       detail: 'Salty water conducts. A dry gap breaks the circuit.',
     ),
-    Level.seaFan || Level.ballastBell => (
+    Level.seaFan => (
       title: 'Flooding float',
       detail: 'Water enters the vented shell and the contact sinks.',
-    ),
-    Level.oilSlick => (
-      title: 'Separate layers',
-      detail: 'Brine mixes below the oil.',
     ),
     Level.firstDrops => (
       title: 'Dripstone',
       detail: 'Ice below the stone blocks the drip.',
     ),
-    Level.rainShadow => (
-      title: 'Wet rush',
-      detail: 'The rush folds as its pores fill.',
-    ),
-    Level.iceRaft => (
-      title: 'Hanging ice',
-      detail: 'Ice falls when it loses its support.',
-    ),
-    Level.bankedFire => (
-      title: 'Charcoal',
-      detail: 'Charcoal releases heat for longer than resin.',
-    ),
     Level.saltLine => (
       title: 'Brine',
       detail: 'Dissolved salt limits how much water can freeze.',
     ),
-    Level.firstWash || Level.brineLock => (
+    Level.firstWash => (
       title: 'Salt mortar',
       detail: 'Fresh water dissolves the joint faster than brine.',
     ),
@@ -306,72 +172,35 @@ extension Lesson on Level {
       title: 'Saturation',
       detail: 'Saturated brine can dissolve more salt after fresh water dilutes it.',
     ),
-    Level.shuttle || Level.breakwater => (
-      title: 'Recoil',
-      detail: 'Pushing against a fixed surface sends Nib the other way.',
-    ),
-    Level.undertow || Level.buoyancy => (
+    Level.buoyancy => (
       title: 'Sponge',
       detail: 'A filling sponge becomes Heavy before it sinks.',
     ),
-    Level.ballast || Level.foothold => (
-      title: 'Heavy',
-      detail: 'Fixed walls and heavy pieces share the Heavy property.',
-    ),
     Level.crossCurrent => (
       title: 'Loose + Wet',
-      detail: 'Only wet pieces that can move match both properties.',
+      detail: 'Pair the open curve with a drop to match only loose wet pieces.',
     ),
-    Level.competingSupply => (
-      title: 'Shared water',
-      detail: 'Water spreads through connected openings and dissolves exposed salt.',
-    ),
-    Level.borrowedFire || Level.firstRime || Level.tradingPlaces => (
+    Level.borrowedFire => (
       title: 'Frost',
       detail: 'Giving cold can freeze water. Taking cold can thaw ice.',
-    ),
-    Level.coldSpark => (
-      title: 'Loose ice',
-      detail: 'Loose ice floats in water and falls in air.',
-    ),
-    Level.twoWells => (
-      title: 'Granite',
-      detail: 'Sinking granite pushes water up.',
-    ),
-    Level.fourthBeat => (
-      title: 'Iron',
-      detail: 'Warm iron can supply heat until it cools.',
-    ),
-    Level.shortPool => (
-      title: 'Warm water',
-      detail: 'Warm water melts ice it touches.',
-    ),
-    Level.firstDraw => (
-      title: 'Flax thread',
-      detail: 'Flax draws in water and its heat. Dry flax burns quickly.',
     ),
     Level.plug => (
       title: 'Cork braid',
       detail: 'A wet braid shrinks as it loses water.',
     ),
-    Level.narrowLanding || Level.overTheCrest => (
+    Level.overTheCrest => (
       title: 'Lamp wick',
       detail: 'Fibres carry water uphill.',
-    ),
-    Level.returnFlame => (
-      title: 'Resin knot',
-      detail: 'Burning resin heats the fuel it touches.',
     ),
     _ => null,
   };
 
-  bool get guided => switch (this) {
-    Level.kindling ||
-    Level.thinGlass ||
-    Level.firstLight ||
-    Level.siphon => true,
-    _ => false,
-  };
+  bool get guidedEditor =>
+      this == Level.kindling ||
+      this == Level.thinGlass ||
+      this == Level.firstLight;
+
+  bool get guided => guidedEditor || this == Level.siphon;
 
   bool reached(Level lesson) => number >= lesson.number;
   bool get hasPhysicalGlyphs => index >= Level.corkLift.index;
@@ -414,10 +243,7 @@ extension Lesson on Level {
       title: 'Lava stores heat',
       detail: 'Heat can move between materials without draining Nib.',
     ),
-    Level.siphon => (
-      title: 'Boiling water',
-      detail: 'The pool drops as water turns to steam.',
-    ),
+    Level.siphon => starLesson!,
     _ => throw StateError('No introduction for $title'),
   };
 }

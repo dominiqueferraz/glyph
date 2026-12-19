@@ -117,15 +117,11 @@ void main() {
     screen(tester, const Size(320, 568));
     for (final level in [
       Level.spillway,
-      Level.rainRoom,
-      Level.cistern,
       Level.leak,
-      Level.wetFuse,
-      Level.foothold,
+      Level.borrowedFire,
       Level.crossCurrent,
-      Level.falseTwin,
       Level.roundAgain,
-      Level.drawIn,
+      Level.twinVaults,
     ]) {
       final run = Attempt(level);
       await tester.pumpWidget(
@@ -152,9 +148,93 @@ void main() {
     }
   });
 
+  for (final level in [
+    Level.interval,
+    Level.siphon,
+    Level.kickoff,
+    Level.undercroft,
+    Level.falseTwin,
+  ]) {
+    testWidgets(
+      '${level.title} saves bonus guidance for goals and return visits',
+      (tester) async {
+        screen(tester, const Size(390, 844));
+        await tester.pumpWidget(const GlyphApp());
+        await tester.pumpAndSettle();
+        Future<void> tap(Finder target) async {
+          await tester.ensureVisible(target);
+          await tester.pumpAndSettle();
+          await tester.tap(target);
+          await tester.pumpAndSettle();
+        }
+
+        await tap(find.text(LevelBook.group(level)));
+        await tap(find.text(level.title));
+        final detail = level.starLesson!.detail;
+        expect(find.byType(TutorialBubble), findsNothing);
+        await tap(find.byTooltip('Star goals'));
+        expect(find.textContaining(detail, findRichText: true), findsNothing);
+        await tap(find.text('Close'));
+        expect(find.text(detail), findsOneWidget);
+        await tap(find.bySemanticsLabel('Back to levels'));
+        await tap(find.text(level.title));
+        expect(find.text(detail), findsOneWidget);
+        await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
+        expect(find.byType(TutorialBubble), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('Retry after earning a star stays on the first visit', (
+    tester,
+  ) async {
+    final settings = GameSettings();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(
+          initial: Attempt(Level.interval, marks('PA')),
+          settings: settings,
+          onAttempt: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.pumpAndSettle();
+    expect(settings.isComplete(Level.interval), isTrue);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TutorialBubble), findsNothing);
+  });
+
+  test('later applications leave the player to use familiar signs', () {
+    for (final level in [
+      Level.drawbridge,
+      Level.elbow,
+      Level.rainRoom,
+      Level.wetFuse,
+      Level.firstRime,
+      Level.turnstile,
+      Level.shortGust,
+      Level.lastAnchor,
+    ]) {
+      expect(level.guided, isFalse, reason: level.title);
+      expect(level.materialLesson, isNull, reason: level.title);
+    }
+    expect(Level.kickoff.starLesson!.detail, contains('twice in one beat'));
+    final lessons = <Prompt>{};
+    for (final level in Level.campaign) {
+      if (level.materialLesson ?? level.starLesson case final lesson?) {
+        expect(lessons.add(lesson), isTrue, reason: level.title);
+      }
+    }
+  });
+
   test('room guidance avoids quantities and recipes across the campaign', () {
     for (final level in Level.campaign) {
-      final prompt = level.guided ? level.introduction : level.materialLesson;
+      final prompt = level.guided
+          ? level.introduction
+          : level.materialLesson ?? level.starLesson;
       if (prompt == null) continue;
       expect(
         '${prompt.title} ${prompt.detail}',

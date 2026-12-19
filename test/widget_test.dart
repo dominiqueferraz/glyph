@@ -20,6 +20,7 @@ import 'package:glyph/shaft.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/level_book.dart';
 import 'package:glyph/settings.dart';
+import 'package:glyph/tutorial.dart';
 import 'package:glyph/tutorial_bubble.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
@@ -2433,110 +2434,10 @@ void main() {
       await tester.ensureVisible(find.text(level.title));
       await tester.tap(find.text(level.title));
       await tester.pumpAndSettle();
-      final guided = level.index < 4;
+      final guided = level.number <= 3;
       expect(
         find.byType(TutorialBubble),
-        guided ||
-                level.gale ||
-                const {
-                  Level.throughStone,
-                  Level.twoTeeth,
-                  Level.ironBallast,
-                  Level.acrossTheSeam,
-                  Level.redEnds,
-                  Level.wedge,
-                  Level.graft,
-                  Level.backstroke,
-                  Level.softLanding,
-                  Level.bellRope,
-                  Level.lastAnchor,
-                  Level.corkLift,
-                  Level.interval,
-                  Level.kickoff,
-                  Level.drawbridge,
-                  Level.elbow,
-                  Level.lastGrain,
-                  Level.rainRoom,
-                  Level.spillway,
-                  Level.cistern,
-                  Level.undercroft,
-                  Level.leak,
-                  Level.shuttle,
-                  Level.breakwater,
-                  Level.undertow,
-                  Level.wetFuse,
-                  Level.plug,
-                  Level.overTheCrest,
-                  Level.narrowLanding,
-                  Level.firstDraw,
-                  Level.returnFlame,
-                  Level.borrowedFire,
-                  Level.firstRime,
-                  Level.coldSpark,
-                  Level.twoWells,
-                  Level.foothold,
-                  Level.fourthBeat,
-                  Level.tradingPlaces,
-                  Level.shortPool,
-                  Level.buoyancy,
-                  Level.ballast,
-                  Level.crossCurrent,
-                  Level.competingSupply,
-                  Level.saltLine,
-                  Level.firstWash,
-                  Level.whiteMortar,
-                  Level.brineLock,
-                  Level.firstDrops,
-                  Level.rainShadow,
-                  Level.iceRaft,
-                  Level.bankedFire,
-                  Level.openCircuit,
-                  Level.shortBranch,
-                  Level.passingContact,
-                  Level.steelReturn,
-                  Level.breakBeforeMake,
-                  Level.drawIn,
-                  Level.inSeries,
-                  Level.priority,
-                  Level.followThrough,
-                  Level.firstContact,
-                  Level.crosswind,
-                  Level.afterthought,
-                  Level.shelter,
-                  Level.falseTwin,
-                  Level.handoff,
-                  Level.inTheLee,
-                  Level.roundAgain,
-                  Level.quietBeat,
-                  Level.buriedLine,
-                  Level.softStop,
-                  Level.secondSkin,
-                  Level.emptyShell,
-                  Level.slowLane,
-                  Level.lowFlame,
-                  Level.hotWire,
-                  Level.silverSeam,
-                  Level.twinPools,
-                  Level.reefCrest,
-                  Level.saltLace,
-                  Level.ebbLine,
-                  Level.rainFork,
-                  Level.seaFan,
-                  Level.slackWater,
-                  Level.oilSlick,
-                  Level.highBell,
-                  Level.ballastBell,
-                  Level.saltPin,
-                  Level.twinVaults,
-                  Level.turnstile,
-                  Level.ebbReturn,
-                  Level.cutLoose,
-                  Level.lastSpark,
-                  Level.theExchange,
-                  Level.twoTides,
-                }.contains(level)
-            ? findsOneWidget
-            : findsNothing,
+        guided || level.materialLesson != null ? findsOneWidget : findsNothing,
       );
       final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-8]'));
       expect(slots, findsNWidgets(level.slotCount));
@@ -2649,7 +2550,7 @@ void main() {
       ]) {
         await tester.tapAt(bounds.center);
         await tester.pumpAndSettle();
-        if (!guided) expect(find.byType(TutorialBubble), findsNothing);
+        if (level.number > 3) expect(find.byType(TutorialBubble), findsNothing);
         for (final text in taps) {
           await tester.tap(
             find.descendant(of: find.byType(Editor), matching: find.text(text)),

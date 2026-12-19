@@ -4,7 +4,7 @@
 
 ## Gameplay and interface
 
-- Use only the text needed to make a feature usable. Add extra explanations only when the user explicitly requests them.
+- For every feature, add only the bare minimum of player-facing text needed to use it unless the user explicitly requests more. Keep tutorial text out of star goals and results.
 - Teach interactions through the game itself. Use visual cues for gestures, give immediate feedback, and keep labels and instructions brief. Give interactive elements accessible names.
 - Get the user's approval before adding a new gameplay mechanic.
 - Whenever a rule changes or is clarified, update all affected documentation, in-game help, and tutorials in the same change. Verify examples, room diagrams, solution routes, and star requirements against the simulation.

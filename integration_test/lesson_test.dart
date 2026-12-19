@@ -12,9 +12,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp, ThemeData;
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final level in [Level.leak, Level.wetFuse]) {
-    testWidgets('${level.title} teaches the joined sign before editing', (
-      tester,
-    ) async {
+    testWidgets('${level.title} checks joined sign guidance', (tester) async {
       final attempt = Attempt(level);
       await tester.pumpWidget(
         MaterialApp(
@@ -31,7 +29,10 @@ void main() {
       final bubble = find.byType(TutorialBubble);
       final sign = find.descendant(of: bubble, matching: find.byType(Mark));
       expect(sign, findsNothing);
-      expect(find.text('Wet + Flammable'), findsOneWidget);
+      expect(bubble, level == Level.leak ? findsOneWidget : findsNothing);
+      if (level == Level.leak) {
+        expect(find.text('Wet + Flammable'), findsOneWidget);
+      }
       expect(attempt.program, isEmpty);
       if (Platform.isIOS &&
           (level == Level.leak

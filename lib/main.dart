@@ -110,6 +110,7 @@ class _HomeState extends State<_Home> {
 
   Future<void> open(Level level) async {
     settings.rememberLevel(level.name);
+    final returning = attempts.containsKey(level);
     final initial = attempts.putIfAbsent(level, () => Attempt(level));
     final result = await Navigator.push<SettingsResult>(
       context,
@@ -117,6 +118,7 @@ class _HomeState extends State<_Home> {
         builder: (_) => Room(
           settings: settings,
           initial: initial,
+          returning: returning,
           onAttempt: (a) => attempts[level] = a,
         ),
       ),

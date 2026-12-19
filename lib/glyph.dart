@@ -744,7 +744,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                         ),
                   ),
                 ),
-                if (active && !widget.palette.guided)
+                if (active && !widget.palette.guidedEditor)
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
@@ -1158,7 +1158,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     alignment: Alignment.center,
     children: [
       button,
-      if (widget.palette.guided &&
+      if (widget.palette.guidedEditor &&
           (drawing || menu != _Menu.reaches) &&
           cue == step &&
           !(step == _Cue.undo && earlierMiss))
@@ -1362,7 +1362,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                             canConfirm ? confirm : null,
                             primary: true,
                           ),
-                          if (widget.palette.guided && cue == _Cue.save)
+                          if (widget.palette.guidedEditor && cue == _Cue.save)
                             Positioned(
                               right: 62,
                               child: ConstrainedBox(
@@ -1389,7 +1389,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         ),
       ),
     );
-    if (!widget.palette.guided && !drawing) return panel;
+    if (!widget.palette.guidedEditor && !drawing) return panel;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1405,7 +1405,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                 constraints: BoxConstraints(maxHeight: screen.height * .21),
                 child: AnimatedBuilder(
                   animation: recognition,
-                  child: !widget.palette.guided ? null : instruction(),
+                  child: !widget.palette.guidedEditor ? null : instruction(),
                   builder: (context, hint) {
                     if (!recognition.isAnimating) {
                       return hint ?? const SizedBox.shrink();
