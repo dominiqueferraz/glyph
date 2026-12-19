@@ -152,10 +152,10 @@ class _Guide extends StatelessWidget {
       const Divider(color: Color(0xffdac6ad)),
       section('Controls and timing', [
         note(
-          'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The bottom-left eraser clears this room’s glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
+          'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The bottom-left eraser clears the current glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
         ),
         note(
-          'Nib checks the path as the room changes. Every 200 ms, a beat starts. A glyph skips its turn if it finds no match in reach. Speed changes how fast you watch.',
+          'Nib checks the path as objects change. Every 200 ms, a beat starts. A glyph skips its turn if it finds no match in reach. Speed changes how fast you watch.',
         ),
         note(
           'The brackets enclose one program. Nib reads slots from left to right, top row first. Each glyph sees the effects of earlier ones on that beat. Empty slots are skipped.',
@@ -164,18 +164,15 @@ class _Guide extends StatelessWidget {
           'In Settings, Glyph lines show what each cast touches. Debug mode lets you select objects and advance by one physics step or to the next beat.',
         ),
         note(
-          'Return to the room list to pause a climb. Resume keeps the room and its glyphs until you quit the app.',
+          'Leaving a climb pauses it. Tap Resume to continue before quitting the app.',
         ),
         note(
-          'In The Undercroft, a four-cell circuit can lead to escape if the room changes on each pass. A trapped loop repeats the same state without progress. Change a glyph to break the cycle. A blocked path means Nib cannot make further progress.',
-        ),
-        note(
-          'Escape earns a star. Tap the stars to review goals. Earn them across runs. A dip or a visit counts even if the piece moves again before escape. You keep earned stars and personal bests across retries. Reset levels in Settings clears progress.',
+          'A trapped loop repeats the same state without progress. Change a glyph to break the cycle. A blocked path means Nib cannot make further progress.',
         ),
       ]),
       section('Glyphs', [
         note(
-          'Assemble shows the signs taught by this room and earlier lessons. The action says what to do. A target matches a property, so different objects can respond to the same sign. Reach sets where to look.',
+          'The action says what to do. A target matches a property, so different objects can respond to the same sign. Reach sets where to look.',
         ),
         action(
           HeatAction.give,
@@ -203,7 +200,7 @@ class _Guide extends StatelessWidget {
           'A triangle selects any material with thermal energy above 0.',
         ),
         note(
-          'In Flame and Frost rooms, Transfer from Liquid can freeze water as the target warms. Freezing a full cell of water at 0 releases 8 heat. A full ice cell starts at −8 and becomes water at 0. Only warmer water is Hot. Heating a full cell of water from 0 takes 4 heat to start boiling and 16 more to evaporate.',
+          'With Flame or Frost, Transfer from Liquid can freeze water as the target warms. Freezing a full cell of water at 0 releases 8 heat. A full ice cell starts at −8 and becomes water at 0. Only warmer water is Hot. Heating a full cell of water from 0 takes 4 heat to start boiling and 16 more to evaporate.',
         ),
         target(
           Property.wetFlammable,
@@ -241,7 +238,7 @@ class _Guide extends StatelessWidget {
       ]),
       section('Flame', [
         note(
-          'Keep the flame alight. Give spends heat from the meter. Nib recovers 3 heat every 5 seconds up to the room’s starting amount. Reaching zero extinguishes Nib.',
+          'Keep the flame alight. Give spends heat from the meter. Nib recovers 3 heat every 5 seconds up to the starting amount. Reaching zero extinguishes Nib.',
         ),
         note(
           'Each Flame Take slot draws up to 0.8 heat per beat (4 per second). Give and Transfer move up to 4 per beat. Supply and space limit each pulse.',
@@ -284,33 +281,6 @@ class _Guide extends StatelessWidget {
           'Before release, tap a reed to preview its 16-beat gust cycle. Hold it to inspect the schedule. The shoe takes one beat to change contacts.',
         ),
       ]),
-      section('The Glass Desert', [
-        note(
-          'Glass insulates covered copper. At 1.5 cells/s or faster, an impact breaks a ceramic bridge or exposes the copper inside a sleeve. Hollow jumpers move faster. Pitch brakes more than water.',
-        ),
-        note(
-          'A petrol tray closes at 2/8 as it evaporates. A pulse heats a filament and closes adjacent strips two beats later. A jumper carrying a pulse over solder fuses there after two beats of contact.',
-        ),
-      ]),
-      section('The Electric Reef', [
-        note(
-          'A pad conducts at 2/8 water and 25% salt saturation or more. Look for the gold rim. Hold a pad for readings. Pick up removes up to 2/8 with its dissolved salt.',
-        ),
-        note(
-          'Each beat moves 1/8. Grates pass drips straight through. Blind pads hold them. Through pads retain 2/8 and pass excess down. Wicks draw brine up. Tanks insulate.',
-        ),
-      ]),
-      section('The Drowned Exchange', [
-        note(
-          'Brine blends with fresh water under the oil. Oil stays separate. A sealed contact rises at 5/8 water. A vented one sinks at 4/8 inside. Fresh water dissolves salt stops faster than brine.',
-        ),
-        note(
-          'Stripes point the only way a pulse can cross. Hold a contact to see what it can reach.',
-        ),
-        note(
-          'A reserve capacitor starts empty. Aim Give or Take at one store at a time. If both can launch, the upper store goes first, then the left on a tie.',
-        ),
-      ]),
       section('Lodestone', [
         note(
           'Give powers a winding. Take recovers a pulse from a battery or winding. Transfer moves it along the arrow. Use just a reach.',
@@ -331,16 +301,6 @@ class _Guide extends StatelessWidget {
         ),
         note(
           'Pick up water from a porous seed to lighten it. Wax sheds water. Carried water helps Nib descend against a jet.',
-        ),
-      ]),
-      section('The Black Dunes', [
-        note(
-          'Each scoop lightens a dune. Lift the rest with air or Drop and scoop again. Save air for the next gate. Empty the scoop before switching between sand and water.',
-        ),
-      ]),
-      section('The High Vents and The Storm Canopy', [
-        note(
-          'Lift cork with a jet. Pick up water from the braid to open a shaft. Watch the rain above porous seeds. The last two rooms each have four stars. To launch by Transfer, let the first jet blow before taking its air back. For the last Mastery star, exit right with 100 air and an empty scoop.',
         ),
       ]),
       section('Physical actions', [

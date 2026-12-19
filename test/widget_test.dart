@@ -26,7 +26,15 @@ import 'package:glyph/inspection.dart';
 import 'package:glyph/phase_painter.dart'
     show IcePainter, PoolPainter, motionStep;
 import 'package:material_ui/material_ui.dart'
-    show IconButton, Icons, MaterialApp, Tab, TabBar, TabBarView, TextButton;
+    show
+        Dialog,
+        IconButton,
+        Icons,
+        MaterialApp,
+        Tab,
+        TabBar,
+        TabBarView,
+        TextButton;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'deepworks_test.dart' show marks;
@@ -200,6 +208,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    await expand('Controls and timing');
+    final guide = find.byType(Dialog);
+    for (final name in {
+      Level.undercroft.title,
+      ...Level.campaign.map(LevelBook.location),
+    }) {
+      expect(
+        find.descendant(of: guide, matching: find.textContaining(name)),
+        findsNothing,
+      );
+    }
     await expand('Glyphs');
     await expand('Physical actions');
     await expand('Materials and properties');

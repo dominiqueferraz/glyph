@@ -14,7 +14,7 @@ The iOS launch storyboard and Flutter share the same two images. The valley fill
 
 Place How to Play and Settings together at the top right of Home and the room header, including while editing. Open the same scrollable **How to Play** dialog from either screen. Pause playback and preserve the current glyph draft. Keep the close button visible while the player scrolls.
 
-Show how to inspect the path, write and save a glyph, then release Nib. Pair each sign with its name and an explanation of its action, target or reach. Include all forms, glyphs, materials and properties from the first visit, since players can open any room. Keep current readings in the inspector. Keep the editor focused on names, diagrams, selections and immediate corrections. Guided rooms still show the next gesture and feedback on the player’s own example.
+Show how to inspect the path, write and save a glyph, then release Nib. Pair each sign with its name and an explanation of its action, target or reach. Include all forms, glyphs, materials and properties from the first visit. Keep room names, solutions and star goals out of the guide. Keep current readings in the inspector. Keep the editor focused on names, diagrams, selections and immediate corrections. Guided rooms still show the next gesture and feedback on the player’s own example.
 
 ## Typography
 
