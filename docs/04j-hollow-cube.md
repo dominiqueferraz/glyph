@@ -4,7 +4,7 @@
 
 [Design index](README.md) · [Five forms](04g-campaign.md#the-hollow-cube) · [One complete route](#one-complete-route) · [The Moon Foundry](#the-moon-foundry)
 
-**Design proposal with spoilers.** One connected place, 125 rooms, 147 possible two-way passages, one way outside. Nib wakes at **3C1, the North Door**, and brings a winter nursery back to life. The last room is the first room. An empty lamp hangs over a tray of grey roots. Two sets of footprints lead towards the arch. The smaller pair double back once.
+**Design proposal with spoilers.** One connected place, 125 rooms, 300 possible two-way passages, one way outside. Nib wakes at **3C1, the North Door**, and brings a winter nursery back to life. The last room is the first room. An empty lamp hangs over a tray of grey roots. Two sets of footprints lead towards the arch. The smaller pair double back once.
 
 [The nursery wakes](04m-the-nursery-wakes.md) follows the return of water, air and sunlight across all five floors. [The child who named a flame](#the-child-who-named-a-flame) explains why Nib stayed behind. [A letter folded three times](#a-letter-folded-three-times) gives the reading order for a message hidden along the side paths.
 
@@ -13,7 +13,7 @@ Start as Flame. Four [chamber repairs](#waking-the-chambers) bring back Frost, G
 ## Reading the Cube
 
 - **3C1** means floor 3, column C, row 1. Floor 1 is the bottom. North is up the page, east is right. Stairs and lift stops keep the same column and row. A room has one identity however Nib enters it.
-- The five plans show possible horizontal connections. **+** reaches the floor above, **−** the floor below and **±** both. A gap is a wall. The room tables give every destination, including vertical links and conditions. A locked connection has the same condition at both ends.
+- The five plans show possible horizontal connections. Read the two marks immediately after each room as **down, then up**. A dot **·** is the outer shell, **o** an ordinary crossing and a capital a gate. For example, **3B2oV** has an open stair down and a closed hatch up until the pilot flows. The room tables give every destination, including vertical links and conditions. A locked connection has the same condition at both ends.
 - A letter in a connecting line or after a destination names the condition below. Plain connections have no campaign lock. The local puzzle can still be difficult. The opening beyond the North Door is the only exception to paired connections.
 - On the first visit, show only the current room, its visible exits and evidence of what lies beyond. The complete maps and answers here are for design review.
 
@@ -26,10 +26,10 @@ Each **C3** has a five-faced plinth next to the lift. A visit offers the working
 | Plinth | Access before the lift | Reasons to return |
 |---|---|---|
 | 3C3 · Crossing | Two steps south from the Door | Frost for the baths, Gale for the upper garden, Flame for the last arch. Redirect the spout here in any form. |
-| 2C3 · Lift Bath | From 2D3 or 2C4 | Arrive as Spark, restore the Magnet and become Frost for the Well. The chamber can also be repaired before visiting the Archive. |
-| 4C3 · Upper Cage | From 4D3 | Gale can reach the chart but needs Spark to energise it. Come back as Gale to investigate the canopy vents. |
-| 1C3 · Lift Foot | From 1B3 once the Well opens | Frost arrives from the Well. Become Lodestone for the weight, then come back through 1D3 as the wall slides open. |
-| 5C3 · Crown Landing | From 5C4 once the bridge opens | Flame opens the Arch. Change to Lodestone for the Lens. Switch back here or at the Crossing for the Door. |
+| 2C3 · Lift Bath | From 2C2, 2D3 or 2C4 | Arrive as Spark, restore the Magnet and become Frost for the Well. The chamber can also be repaired before visiting the Archive. |
+| 4C3 · Upper Cage | From 4B3, 4C4 or 4D3 | Gale can reach the chart but needs Spark to energise it. Come back as Gale to investigate the canopy vents. |
+| 1C3 · Lift Foot | From 1B3, 1C2 or 1C4 once the Well opens | Frost arrives from the Well. Become Lodestone for the weight, then come back through 1D3 as the wall slides open. |
+| 5C3 · Crown Landing | From 5B3, 5C4 or 5D3 once the bridge opens | Flame opens the Arch. Change to Lodestone for the Lens. Switch back here or at the Crossing for the Door. |
 
 **A shared crossing rule.** All forms can use the physical strip, Wait and Transfer between environmental sources. Keep a dry, neutral crossing beside every ordinary underwater route. Leave an approach to each plinth that needs no special power. Reaching a mechanism and operating it are separate problems. Only the five optional cuts below demand a form to traverse. In other rooms a named form describes a useful approach or a specific objective. Wrong forms can always retreat.
 
@@ -68,13 +68,23 @@ With the core seated, the catch stays shut. Iron filings rise in an arc and lift
 
 ## What opens what
 
+Each shared face has a passage. There are 40 horizontal pairs per floor and 25 vertical pairs per floor boundary. Fit stairs beside the shafts and keep the landings separate from the working pipes. Show the shape of the obstruction on both sides. Leave a sightline through a grille so even a closed passage offers a glimpse of [the next room’s story](#what-the-neighbours-remember).
+
+Of 300 pairs, 148 have no campaign gate. At the start the bath cork is up and Flame can also open the resin cut. The other 150 are blocked. These counts describe the machinery across the whole Cube. Nib still has to reach each entrance. A repair releases its shutters permanently, even after Nib changes form. Only A, F, S, G and M check the current form.
+
 | Mark | Trigger | Passages affected in both directions |
 |---|---|---|
 | B | Crossing 3C3 feeds the baths. This is the starting setting. | The cork lifts between 2B2 and 2B3. The garden dries and closes 4B4 to 4B5. |
 | T | Turn the spout at 3C3 towards the top garden. Turn it back for B. | The rush folds between 4B4 and 4B5. The bath cork drops and closes 2B2 to 2B3. |
+| C | Repair the Condenser. | Frost contracts the collars on 11 Threshold shutters. |
+| R | Repair the Bellows. | Air lifts 11 reed screens in the Waterworks. |
+| P | Repair the Capacitor. | The first pulse releases seven catches in the Stacks. |
+| K | Repair the Magnet. | Iron keys withdraw from 22 hatches between the Waterworks and Threshold. |
+| V | Supply the pilot at the Archive. | Pressure raises 22 valves between the Threshold and Stacks. |
+| D | Restore the Arch Light. | Daylight thaws ten roof shutters. |
 | W | Release the pilot in 4E4, then stop the correct feed in 2A5. | 2A5 to 1A5 opens permanently. |
-| H | Drop the counterweight in 1E5. | The central lift connects 1C3, 2C3, 3C3 and 4C3. Two side shutters open from 1D3 to 1C3 and 4C3 to 4C2. The bridge connects 4E1 to 5E1. |
-| L | Focus the Lens in 5A1, even if some lamps are dark. | The lift extends from 4C3 to 5C3. The same stroke raises the wick at 3C1. The image at the Door updates as each beam arrives. |
+| H | Drop the counterweight in 1E5. | The central lift connects 1C3, 2C3, 3C3 and 4C3. Two side shutters open from 1D3 to 1C3 and 4C3 to 4C2. The bridge connects 4E1 to 5E1. The same weight draws back the remaining H grilles in the Foundry and opens the other hatches up to the Waterworks. |
+| L | Focus the Lens in 5A1, even if some lamps are dark. | The lift extends from 4C3 to 5C3 and the other L hatches open between the Stacks and roof. The same stroke raises the wick at 3C1. The image at the Door updates as each beam arrives. |
 | A | Flame lights a sealed cord tip. | 3A5 to 3B5. Use 3A4 and 3B4 otherwise. |
 | F | Frost freezes the fresh lip over the brine. | 2D3 to 2D4. Use 2E3 and 2E4 otherwise. |
 | S | Spark bridges two bare contacts in the press. | 4D4 to 4E4. Use 4D3 and 4E3 otherwise. |
@@ -148,7 +158,7 @@ When the ice came down the valley, the keeper put the nursery to sleep and led t
 
 [Five more optional puzzles](04l-return-puzzles.md) explore this idea in the Foundry, Waterworks, Threshold and Stacks. The atlas below keeps the original crossings. Each study proposes a change the player can see and use before leaving.
 
-**Vestibule, 3C2 · First trip out.** Both paths beyond the Vestibule run under the same low stone shutter before they fork. The way back to the lamp stays open. The little model in Door School is a dead end, so every departing player comes here while still playing as Flame.
+**Vestibule, 3C2 · First trip out.** The two initially open paths beyond the Vestibule run under the same low stone shutter before they fork. The way back to the lamp stays open. The little model in Door School sits in a temporary dead end, so every departing player comes here while still playing as Flame.
 
 1. A round cork hangs from a thin ice pin above a full-looking cup. A reed husk floats a hair below a brass spill lip. Two short scratches mark the waterline and the lip. A pale groove from the cup points south. A second, empty groove curves back under the shutter.
 2. Give heat to the pin or Transfer from the hot bank. The melt runs into a separate catch in plain sight. Only the falling cork raises the water. It stays bobbing in the cup while the husk washes over the lip.
@@ -233,6 +243,40 @@ Give the player a reason to slow down every so often. Each detail fits inside th
 
 **Review passes.** Follow the escape route below ignoring all side writing. Then find the boat before the cup, approach the cup backwards, and read the mirror from its false end. Confirm the drawings still establish where to begin. Test both the Lens and a remote lamp as the last light action. Check the final view from the Door in each case.
 
+### What the neighbours remember
+
+Each vertical line of five rooms holds a small story. Set one detail from the table **beside the landing, visible from the dry side even with the shutter down**. Put it on an object already in the scene. Repeat a distinctive shape through the five rooms so a player who finds two pieces can make the connection in either order. Keep these details clear of the rosettes and working marks. No collection record or reading order.
+
+For example, look down from Door School at the chipped ice under a miniature skate. The same runner cut a groove at the Intake Lip directly below. Follow the curve down once the Hoist runs and find out what the keeper used to make the skate. A player who only visits the gantry still gets the joke.
+
+| Column and row | 1 · Foundry | 2 · Waterworks | 3 · Threshold | 4 · Stacks | 5 · Observatory |
+|---|---|---|---|---|---|
+| A1 | Two dents in the cup rim | A pearl fits the smaller dent | The tiny moon has a pearl glued to it | Two pinpricks let stars through the slats | The Lens throws the same two dots over a painted valley |
+| B1 | A nick at the very start of the ruler | Matching nick across a tide line | The chain tip scratches a circle about the nick | The odd button fits the circle | Twin prisms turn the button’s holes into four little suns |
+| C1 | A forked iron offcut | A split pen rinsed blue | The pen’s short tine fits the wick in reflection | Two unequal ink trails blown up the wall | The same fork drawn in black sand beside a tiny handprint |
+| D1 | A spare gantry rail cut to a child’s shoe length | One curved runner groove in the ice | A single miniature skate beside a chipped patch | A sketch of two skates tied to one plank | Two parallel tracks end in a splendid spray of sand |
+| E1 | A pulley with a snail scratched on its hub | A cast of the snail’s broken shell | The same chipped spiral traced in steam | A snail painted halfway over the span | A little silver shell at the finish line |
+| A2 | Two rungs set a handspan apart | Small heels wore hollows in the bend | A low handrail follows the orbit | A narrow gap in the seed net at child height | The low viewing hole has the clearest view of the valley |
+| B2 | A mitten caught on the padded stone | Its twin drying above the fork | A trail of wet thumbs up the stair | A thumb-sized patch cut from flax | A tiny mitten silhouette stitched over a tear in the iris |
+| C2 | A cork mould with a crescent nick | A crescent of cork in the mesh | The nick sits above the cup’s waterline | Three cork profiles in the index, two crossed out | A crescent cork casts the shadow of a whole moon |
+| D2 | A little brass striker on a shoe | Three worn spots around the bell | Three copper fruits marked with notes | Reeds drawn as three children singing | Three dune crests follow the same rising tune |
+| E2 | A ceramic pulley painted like a wheel | A fan of spokes under the slush | A wheeled cart scratched in the sand | The cart just fits the model span | Its twin tracks split around a puddle and meet again |
+| A3 | One comb tooth replaced with shell | A claw-shaped hollow under the drip | The moult is missing exactly that tip | A paper claw holds a page flat | A magnified claw shows a new tip growing inside |
+| B3 | A clapper wrapped in felt | A cork plug cut to fit the bell | Felt pads silence the closing teeth | One pipe stuffed with a rolled sock | A sleeping baby drawn under a huge, silent bell |
+| C3 | A tiny bare footprint in shaft dust | The print has a wet heel | A second set of toes stands on the first | Two heels balance on the cage rail | Two small hands on the sill finally reach the view |
+| D3 | A tuning notch filed into the pin | A pot rim chipped at the same point | One tine carries the missing pottery chip | A page shows which tine shook the glue loose | A whistle has the chip’s outline on its lip |
+| E3 | Pale shale cut into wings | An eel noses a wing-shaped reflection | A pair of wings pressed into bottle glass | Six legs added in the margin | A live moth folds over the drawing and disappears |
+| A4 | A mooring peg bent like a question mark | A line of spray ends in a dot beneath it | A reed curls round the same bend | A drawing of a seed hanging from the hook | The lens reveals the hook is the first root |
+| B4 | Red thread spliced into flax | A red fibre caught under the salt | A red tail on each wind marker | Red knots mark the height of last winter’s shoots | A new knot above the rest, still trailing a long end |
+| C4 | A spoon worn thin by salt | Pleats folded to fit the spoon | A scoop with the same crooked handle | A spoon-shaped dry patch on the blotter | The spoon’s back shows the whole nursery upside down |
+| D4 | Two gravel pockets labelled with handprints | A large hand shelters a small one under the arch | A paper moth sits in the small palm | A moth-shaped gap in a black handprint | A painted hand shades the distant cork from glare |
+| E4 | A crab print in cooling clay | Paired tracks climb the wet stair | Only one set continues past the hot shelf | The chart shows a crab riding on a larger shell | Two sets of tracks start again beyond the resin |
+| A5 | A paper prow caught behind the cork | A waterline drawn across a boat sketch | A seat exactly as wide as a wick | A paper sail patched with reed skin | A boat reflected below a pencilled shoreline |
+| B5 | A greasy fingerprint on the plate | Three mouths, one with a greasy moustache | A scrap folded into the same moustache | Two roots tied under a clay nose | The mirror gives Nib a magnificent pair of whiskers |
+| C5 | Three empty cups drawn as nests | A tiny mud egg under the bell | A bird perched on the missing rung | Three beaks peep out of the chart fold | Three empty eggshells caught behind the mirror |
+| D5 | A ratchet tooth stamped with a feather | Feather ticks mark the passing hours | Black feather strokes trail off the wet paper | A feather embedded in sealing wax | The stamp’s reversed plume gives away the copy |
+| E5 | The last height mark ends in a leaf | A fry measured against a matching little scale | A leaf scratched beside the empty hook | A blank page ruled for next spring | The first seed head overtops the last ruled line |
+
 ## Returning to a familiar room
 
 Keep the outline, the approach and the old target in view before release. Let the player try the old strip. A changed condition invalidates an automatic replay, but the player can still edit the strip. These are layout trials within existing rooms. Neither adds a required stop.
@@ -273,8 +317,43 @@ The [checker](../tool/check_hollow_cube.py) checks entrances, form changes and g
 
 ## Traversal and recovery
 
-- The plan is a graph of attainable crossings. A strip still determines which opening Nib reaches. Give the incoming mouth a short landing pocket so Nib does not immediately leave through it. Keep a way to turn back. Check every approach during layout work, especially five-way rooms.
-- Save the entrance, shared conditions and solved machinery at a successful crossing. Save each chamber catch immediately with its local result and update every station. Keep Nib’s present form until the player chooses another. On an unsuccessful attempt, retry locally or retreat. On reload, retry or undo after the catch, keep the repair and the working faces. A fresh Cube run starts with only Flame. A failed attempt restores the current checkpoint. Undo restores both sides of an unsettled crossing. A rooted plant establishes a permanent checkpoint in this run. Leave a recognisable change at completed mechanisms.
+**Follow the rosette.** Put the same five-petal rosette as the plinth on one dry exit in each room. The **To plinth** column gives its destination. Repeat it on the landing where Nib can see it before moving. Inspection names the direction and the station. From the first shoot onward, these marks lead to a working plinth within five crossings on the same floor, even with the lift idle. Keep the marks fixed as shortcuts open. Before the shoot, the rosette in the Vestibule sits on the shutter above the sprout.
+
+### Four rules for every entrance
+
+1. **Land safely and turn back.** Provide a sheltered landing on **both** sides of every passage, including floor hatches, lifts and form cuts. Stop the incoming strip at the boundary. Place Nib at rest facing into the room, clear of the exit trigger. Keep the way back open on arrival. A deliberate turn back through the same mouth takes no reserve, cargo, puzzle action or second payment for the cut. Never let arrival itself send Nib straight back.
+2. **Keep a shared way through.** From every landing, reach the marked exit or the plinth using only shared actions. Provide fixed Heavy faces for Push and Pull, room to brake and a safe place to Drop. Test empty, at the carrying limit and with no power left. Timing and target selection can still matter. At the first shutter provide the hot bank for Transfer even if Flame is spent.
+3. **Put special work beyond a choice.** Show the hazard and its effect from shelter. Keep form-specific objectives, secrets and cuts off the shared route. A player can inspect, continue along the dry path or retreat before committing. Keep the story detail visible from that choice.
+4. **Always offer Previous room.** Alongside **Retry here**, show **Previous room** with the room name and a bent arrow in the paused and failed states. Give the control an accessible name such as “Return to Intake Lip”. Make it available before the first beat, during playback via pause, after depletion and after reload. It works from anywhere without a successful strip, even if the physical return is now obstructed. Only the initial visit before any crossing has no previous room.
+
+**First demonstration.** At the first arrival in the Vestibule, keep the North Door visible behind Nib. Show the bent arrow at the mouth and the matching arrow beside the previous room in Retry. Keep the two scratches on the cup visible ahead. Turning back costs nothing. After the sprout lifts the shutter, try the same return and show the leaf still supporting it on re-entry.
+
+### Flame at Wave Light
+
+From Intake Lip (2D1), enter Wave Light (2C1) onto a roofed stone shelf above the highest possible surge. The inlet falls behind a solid partition. Drain the roof away from the landing. Shield the shelf from spray, steam, heat transfer, currents and falling ice. Allow for Nib’s full contact radius and passive evaporation range. The dry ledge continues behind the screen to the other open mouths. The dive begins only beyond a raised lip, away from the route back east. Give the vertical hatches their own offset dry landings, never a drop into the pool.
+
+- **Stay.** With Flame nearly spent, wait through a full water cycle. With the strip stopped or running Wait, no water reaches Nib and no heat goes into the pool. Repeat with the leak frozen, curtain raised and every relevant supply setting. A dry starting cell alone is insufficient.
+- **Turn back.** Leave east without casting. Re-enter and follow the rosette east to Intake Lip, then south to Shell Junction. Once the Bellows opens the south screen, the Sieve is also directly accessible.
+- **Commit and fail.** Deliberately enter the water and exhaust Flame. Choose Previous room. Nib restarts on the protected west landing of Intake Lip. The previous room is now Wave Light. Returning again leads to its dry east shelf, never the submerged failure position. Restoring the Wave as Frost and returning must leave the curtain raised.
+
+Apply the same test to every mouth at the worst sustained conditions, including the first frame, a full cycle and a settled room. Isolate landings by geometry. Do not grant temporary immunity. Reject a layout if a jet, creature, conductive surface, moving weight, spill or persistent alteration can force contact, spend a reserve or close the only shared route. Check the landing and the path separately in every permitted form.
+
+### What Previous room restores
+
+Save the last completed crossing as a pair of room and mouth identifiers, including the lane where two openings share a destination. Write both endpoints together with the arrival. A retry, form change, repair, item crossing, root taking hold or relaunch never replaces this pair. Before a crossing commits, a failed transition leaves the old pair intact. Previous room swaps the endpoints. A later crossing replaces them. The control always leads back one crossing.
+
+Start a fresh local attempt at the departure mouth using the **current** form and ordinary retry supplies. Discard failed motion, spent local attempts and loose cargo according to local retry rules. Never restore an old world snapshot. Read the latest chamber catches, pilot, Well, Hoist, lights, Lens, wick, solved mechanisms, rooted plants, completed deliveries and current spout setting. Commit permanent changes immediately, including both rooms of a shared change, before offering a return. Preserve the working faces and the actual geometry they produced. A closed gate can block a new walk but cannot veto recovery to its protected landing. Leave the gate as it is.
+
+
+### Finding a different form
+
+- **Right power already restored.** Gale reaches the Archive. The reeds meet but the press stays dark. Follow 4E4 → 4E3 → 4D3 → 4C3, change to Spark and reverse the walk. The west cut can stay shut.
+- **Power still missing.** Flame reaches Wave Light before the Condenser runs. Stay above the water. Follow 2C1 → 2D1 → 2D2 → 2C2 → 2C3. The closed Frost face points back to the Crossing. Take 2C3 → 2C2 → 2B2 → 3B2 → 3B3 → 3C3. Repair the Condenser and return as Frost. The Sieve is on the way.
+- **A costly mistake deep in the Cube.** Frost at the idle Hoist can leave by 1E5 → 1D5 → 1D4 → 1C4 → 1C3. Keep the firebrick on a side spur so the Ratchet puzzle opens a faster return lane and the dry shelf stays usable. If the Magnet is still asleep, go back through the Well as Spark.
+
+### Persistent room changes
+
+- Undo can restore both sides of an unsettled crossing. Previous room never undoes a checkpoint. A fresh Cube run starts with only Flame.
 - **Once the shoot supports the shutter, save both rooms together before Nib leaves.** Keep the seed spent, the root and stem in their adjoining cells and the shutter resting on the leaf. Retry, backtracking, a form change and reopening the Cube preserve this geometry. Ordinary undo stops at the rooted checkpoint. Before rooting, a retry restores the seed and bed together. A new Cube run starts with both shutters down.
 - Local motion and supplies reset for a fresh attempt. Shared machinery persists. The optional [moth study](04k-moth-letters.md) also preserves two float deliveries, the rooted reed and a second return lane within the existing 3E5–3D5 passage. No new room connection or campaign gate depends on them. A replay can reuse a successful crossing when the entrance, form, chamber state and relevant conditions match. A changed target, blocked mouth or different approach calls for a new attempt.
 - The five creature encounters are 1E4, 2E3, 3D4, 4A3 and 5E3. A crab avoids heat, an eel follows warm water and moths seek hot perches. Show the next turn before contact. Allow a retry without consuming progress. Their behaviour and the shared machinery are proposals.
@@ -304,229 +383,229 @@ This example visits the Well from the north, leaves to find the diagram, then ar
 | Lodestone · Return to Flame | 5A1 → 5A2 → 5B2 → 5B3 → 5B4 → 5C4 → 5C3 → 4C3 → 3C3 |
 | Flame · Light the raised wick, play the sequence and leave north | 3C3 → 3C2 → 3C1 |
 
-This walk crosses 124 internal thresholds and visits 75 distinct rooms. The four one-time repairs fit the same walk and its eight form changes. Its optional branches and the other 50 rooms can be explored before leaving. The three central floors offer 75 rooms at first. W brings the total to 100. H opens the remaining 25. L adds the final shortcut.
+This walk crosses 124 internal thresholds and visits 75 distinct rooms. The four one-time repairs fit the same walk and its eight form changes. Its optional branches and the other 50 rooms can be explored before leaving. After the first shoot the three central floors offer 75 rooms before any chamber repair. W brings the total to 100. H opens the remaining 25. L opens the upper lift and roof hatches.
 
-**Checking progression.** Run `python3 tool/check_hollow_cube.py` from the project root. The [checker](../tool/check_hollow_cube.py) reads the room connections, chamber table and walk above. It checks that every room can reach its own station without a gated passage, that all reachable combinations of room, form, repairs and spout setting can finish, and that the example walk only uses restored forms. It treats the first shoot and the final seal sequence as local Flame puzzles. Verify the physical strips separately, especially the dry approach to the Sieve, the outside margin of Paper Stair and the pre-lift approach to the Magnet from Potter’s Elbow. At the lamp, aim the same Give before and after the Lens seats. Test both a tipped cradle and early focus with a missing beam.
+**Checking progression.** Run `python3 tool/check_hollow_cube.py` from the project root. The [checker](../tool/check_hollow_cube.py) reads the room connections, chamber table and walk above. It checks that every room can reach its own station without a gated passage, that all reachable combinations of room, form, repairs and spout setting can finish, and that the example walk only uses restored forms. It records the first shoot as soon as it supports the shutter, before either crossing and treats the final seal sequence as a local Flame puzzle. The recovery check tracks the previous room across local actions. It cannot test physical shelter, evaporation or saved-game storage. Verify the physical strips separately, especially the dry approach to the Sieve, the outside margin of Paper Stair and the pre-lift approach to the Magnet from Potter’s Elbow. At the lamp, aim the same Give before and after the Lens seats. Test both a tipped cradle and early focus with a missing beam.
 
 ## Floor 3 · Threshold
 
 Start at the North Door. The west and east stairs lead to different sides of the same two neighbouring floors. The growing beds here show what the other floors supply.
 
 ```text
-3A1 ───3B1    3C1 ───3D1    3E1
- │      │      │             │
-3A2 ───3B2−   3C2 ───3D2+───3E2
-        │      │      │      │
-3A3    3B3    3C3±───3D3    3E3
- │      │      │             │
-3A4+───3B4 ───3C4    3D4 ───3E4−
- │      │             │
-3A5 ─A─3B5 ───3C5    3D5 ───3E5
+3A1KV───3B1KV─C─3C1KV───3D1KV─C─3E1KV
+ │       │       │       C       │
+3A2KV───3B2oV─C─3C2KV───3D2Ko───3E2KV
+ C       │       │       │       │
+3A3KV─C─3B3KV───3C3HH───3D3KV─C─3E3KV
+ │       │       │       C       │
+3A4Ko───3B4KV───3C4KV───3D4KV───3E4oV
+ │       │       C       │       C
+3A5KV─A─3B5KV───3C5KV─C─3D5KV───3E5KV
 ```
 
-| Room | Name and environment | Connected rooms | Encounter and consequence |
-|---|---|---|---|
-| 3A1 | Cold Planet · Moon Foundry | 3B1, 3A2 | A low-gravity iron sphere casts a shadow on a tiny Cube. Lodestone can hold the shadow still to show a single pinhole through the north wall. |
-| 3B1 | Short Orbit · Moon Foundry | 3A1, 3B2 | The sphere’s chain swings across the corner. Pass on its return or Pull on the wall behind it to cut the arc short. |
-| 3C1 | North Door · The Returning Sea | 3D1, 3C2, Outside (final) | Flame wakes here. The Hoist restarts the press with stored flaxseed. Once the beds ripen, fresh seed from 3C3 replenishes the hopper. The wick stays behind glass until Lodestone focuses the Lens. The restored glyph reads Give · Flammable · Ahead. Return with all three beams focused and light the raised wick. Read the shaft from bottom to top and pulse wave, peaks, arch. The bridge closes a circuit, thaws its support and falls into place as an anchor. The lamp has Nib’s forked wick. The completed image spells **NIB**. The grey roots under the lamp send up the last seed head. Nib’s wake carries the last seed over the sill. |
-| 3D1 | Door School · The Thaw | 3C1 | Three miniature ice seals sit beside three iron pins. Aim one Transfer at each. Heating two together makes the little model go dark. A rubbed-out ray lets the model sun fit under the roof. |
-| 3E1 | Witness Glass · The Glass Desert | 3E2 | An insulating glass crust interrupts a copper trace. Move a contact onto the exposed seam to light a mirror showing the pilot pin in the Archive. |
-| 3A2 | Outer Orbit · Moon Foundry | 3A1, 3B2 | The chain hangs close to the wall on this side. A low route around its base avoids the timing puzzle above. |
-| 3B2 | Spiral Stair · The Tide Caves | 2B2, 3B1, 3A2, 3B3 | A curled leaf beside a pale spiral points down to the pools. A loop to the north returns through the west mouth and reveals the outer face of the Door in miniature. |
-| 3C2 | Vestibule · The Thaw | 3C1, 3D2, 3C3 | [The first shoot](#the-first-shoot). Thaw the pin to drop a cork into the cup. A seed floats south. Its shoot grows back through the floor, lifting the common shutter. Go south to the baths or east towards the Archive. On the way home, watch flaxseed tumble north above the same bent leaf in a glass chute. |
-| 3D2 | Map Stair · The Copper Orchard | 3C2, 3E2, 3D3, 4D2 | A missing copper fruit breaks a fork. Fit it with a Push to clear the stairs. The paired reed marks continue up. Spark can discharge once, then move the contact to keep the next pulse out of the drain. |
-| 3E2 | Sightline · The Glass Desert | 3E1, 3D2, 3E3 | A thin glaze drains down a sand pocket. Release the sand first to raise the bed under the returning film and reveal the slit towards the Witness Glass. |
-| 3A3 | Moult · The Ironwood | 3A4 | A shed crab shell bears a scorch mark. A hot iron seed makes the live crab sidestep. Above it a hollow trunk hides a second seed. Two discarded shells share a crooked claw. |
-| 3B3 | Sluice Teeth · The Deepworks | 3B2, 3B4 | Two teeth interlock over the passage. Transfer from the hot pin to the hinge on the far side of Nib’s approach, leaving the near tooth as an anchor. |
-| 3C3 | Crossing · **Change** · The Returning Sea | 2C3 (H), 3C2, 3D3, 3C4, 4C3 (H) | The reed at the north threshold supports the shutter in 3C2. As Flame, thaw the upper inlet while the lower plug holds. The Condenser fills and Frost becomes available. Divert the spout between bath and garden. A model iron gate beside the cage responds differently to every form. The lift arrives after the Hoist. [Three trays](04m-the-nursery-wakes.md) above the spout grow from a separate return channel. A tooth on the chain taps ripe flax pods in the middle tray. The first seeds sow the next crop and the rest tip into the chute to the lamp. Brass plate · **E** by lamplight, **A** by daylight. |
-| 3D3 | Tuning Fork · The Copper Orchard | 3D2, 3C3 | Two tines touch copper fruit in turn. As Spark, charge the store and wait for the second contact. Take the outer ledge to Map Stair in any form. The fork vibrates steadily once the pilot flows. |
-| 3E3 | Drop Curtain · The Glass Desert | 3E2, 3E4 | A thick bottle glass curtain falls against polished basalt. Use the downward impact for a glancing slide, or wait for the hot film to drain. |
-| 3A4 | Reed Stair · The Ironwood | 3A3, 3B4, 3A5, 4A4 | An iron seed in a hollow trunk moves the stair marker. The reed points up even when the husk is dry. The scorch marks continue north to a crab’s moult. |
-| 3B4 | Four Winds · The Ironwood | 3B3, 3A4, 3C4, 3B5 | Two iron seeds hang in hollow trunks. Wet one porous husk so it lags under the same field. A Push from the fixed granite post also turns the corner. |
-| 3C4 | The Elbow · The Deepworks | 3C3, 3B4 | Catch a moving scoop to shorten a Push, then Drop while moving to send it across the cable. The opening behind it changes the next Ahead target. |
-| 3D4 | Night Perch · The Kilns | 3E4, 3D5 | Heat the perch to pass. Alternatively light the bark roll to clear both arms of a ceramic **Y**. Thaw both feeds. Their combined flow floats a notched cork south. |
-| 3E4 | Eastern Descent · The Thermal Divide | 2E4, 3E3, 3D4 | At the [shelf above lava](#eastern-descent--3e4), Flame melts the near support early. Frost can hold it, then thaw it on the return. Other forms can pass on the dry rim. The forked pipe runs down. A paper moth casts a shadow west. |
-| 3A5 | Paper Boat · The Wickworks | 3A4, 3B5 (A) | Flame can burn the sealed tip of a resin cord to wet the wick beyond and open the east slit. The paper boat floats round the long north route. The hull shows a cup, a moth and a mirror. Nib’s glow shows who the tiny seat was for. |
-| 3B5 | Quarter Turn · The Ironwood | 3B4, 3A5 (A), 3C5 | The resin tip is reachable from this side too. A waterlogged iron seed makes the same field pull Nib farther. Follow the dry path north to the junction. A scrap of folded paper eddies west. |
-| 3C5 | Surveyor’s End · The Deepworks | 3B5 | A plate gives a section through the Cube. Five identical rosettes mark the centres. A ray of light replaces the missing last rung of the lift. The plate catches five letter shadows. Read up from the root. |
-| 3D5 | Black Feathers · The Kilns | 3D4, 3E5 | Burn the damp tow to pass. Wash out the salt, drain the box and seal it with the notched cork before flooding. Only the air-filled **O** lifts the striped float’s gate. The returning seed roots here. Its shoot threads east through the wall into 3E5. |
-| 3E5 | Blind Window · The Thermal Divide | 3D5 | Thaw the low latch with the firebrick or drop the posts. Seal a **U** with ice and the striped float. The cork hook is empty. **YOU** suggests a dive. The seed spills west, then a shoot grows back into this room and props the high return open for good. |
+| Room | Name and environment | Connected rooms | To plinth | Encounter and consequence |
+|---|---|---|---|---|
+| 3A1 | Cold Planet · Moon Foundry | 2A1 (K), 3A2, 3B1, 4A1 (V) | 3A2 | A low-gravity iron sphere casts a shadow on a tiny Cube. Lodestone can hold the shadow still to show a single pinhole through the north wall. |
+| 3B1 | Short Orbit · Moon Foundry | 2B1 (K), 3A1, 3B2, 3C1 (C), 4B1 (V) | 3B2 | The sphere’s chain swings across the corner. Pass on its return or Pull on the wall behind it to cut the arc short. |
+| 3C1 | North Door · The Returning Sea | 2C1 (K), 3B1 (C), 3C2, 3D1, 4C1 (V), Outside (final) | 3C2 | Flame wakes here. The Hoist restarts the press with stored flaxseed. Once the beds ripen, fresh seed from 3C3 replenishes the hopper. The wick stays behind glass until Lodestone focuses the Lens. The restored glyph reads Give · Flammable · Ahead. Return with all three beams focused and light the raised wick. Read the shaft from bottom to top and pulse wave, peaks, arch. The bridge closes a circuit, thaws its support and falls into place as an anchor. The lamp has Nib’s forked wick. The completed image spells **NIB**. The grey roots under the lamp send up the last seed head. Nib’s wake carries the last seed over the sill. |
+| 3D1 | Door School · The Thaw | 2D1 (K), 3C1, 3D2 (C), 3E1 (C), 4D1 (V) | 3C1 | Three miniature ice seals sit beside three iron pins. Aim one Transfer at each. Heating two together makes the little model go dark. A rubbed-out ray lets the model sun fit under the roof. |
+| 3E1 | Witness Glass · The Glass Desert | 2E1 (K), 3D1 (C), 3E2, 4E1 (V) | 3E2 | An insulating glass crust interrupts a copper trace. Move a contact onto the exposed seam to light a mirror showing the pilot pin in the Archive. |
+| 3A2 | Outer Orbit · Moon Foundry | 2A2 (K), 3A1, 3A3 (C), 3B2, 4A2 (V) | 3B2 | The chain hangs close to the wall on this side. A low route around its base avoids the timing puzzle above. |
+| 3B2 | Spiral Stair · The Tide Caves | 2B2, 3A2, 3B1, 3B3, 3C2 (C), 4B2 (V) | 3B3 | A curled leaf beside a pale spiral points down to the pools. A loop to the north returns through the west mouth and reveals the outer face of the Door in miniature. |
+| 3C2 | Vestibule · The Thaw | 2C2 (K), 3B2 (C), 3C1, 3C3, 3D2, 4C2 (V) | 3C3 | [The first shoot](#the-first-shoot). Thaw the pin to drop a cork into the cup. A seed floats south. Its shoot grows back through the floor, lifting the common shutter. Go south to the baths or east towards the Archive. On the way home, watch flaxseed tumble north above the same bent leaf in a glass chute. |
+| 3D2 | Map Stair · The Copper Orchard | 2D2 (K), 3C2, 3D1 (C), 3D3, 3E2, 4D2 | 3C2 | A missing copper fruit breaks a fork. Fit it with a Push to clear the stairs. The paired reed marks continue up. Spark can discharge once, then move the contact to keep the next pulse out of the drain. |
+| 3E2 | Sightline · The Glass Desert | 2E2 (K), 3D2, 3E1, 3E3, 4E2 (V) | 3D2 | A thin glaze drains down a sand pocket. Release the sand first to raise the bed under the returning film and reveal the slit towards the Witness Glass. |
+| 3A3 | Moult · The Ironwood | 2A3 (K), 3A2 (C), 3A4, 3B3 (C), 4A3 (V) | 3A4 | A shed crab shell bears a scorch mark. A hot iron seed makes the live crab sidestep. Above it a hollow trunk hides a second seed. Two discarded shells share a crooked claw. |
+| 3B3 | Sluice Teeth · The Deepworks | 2B3 (K), 3A3 (C), 3B2, 3B4, 3C3, 4B3 (V) | 3C3 | Two teeth interlock over the lower passage beside the dry ledge. Transfer from the hot pin to the hinge on the far side of Nib’s approach, leaving the near tooth as an anchor. |
+| 3C3 | Crossing · **Change** · The Returning Sea | 2C3 (H), 3B3, 3C2, 3C4, 3D3, 4C3 (H) | Here | The reed at the north threshold supports the shutter in 3C2. As Flame, thaw the upper inlet while the lower plug holds. The Condenser fills and Frost becomes available. Divert the spout between bath and garden. A model iron gate beside the cage responds differently to every form. The lift arrives after the Hoist. [Three trays](04m-the-nursery-wakes.md) above the spout grow from a separate return channel. A tooth on the chain taps ripe flax pods in the middle tray. The first seeds sow the next crop and the rest tip into the chute to the lamp. Brass plate · **E** by lamplight, **A** by daylight. |
+| 3D3 | Tuning Fork · The Copper Orchard | 2D3 (K), 3C3, 3D2, 3D4 (C), 3E3 (C), 4D3 (V) | 3C3 | Two tines touch copper fruit in turn. As Spark, charge the store and wait for the second contact. Take the outer ledge to Map Stair in any form. The fork vibrates steadily once the pilot flows. |
+| 3E3 | Drop Curtain · The Glass Desert | 2E3 (K), 3D3 (C), 3E2, 3E4, 4E3 (V) | 3E2 | A thick bottle glass curtain falls against polished basalt. Use the downward impact for a glancing slide, or wait for the hot film to drain. |
+| 3A4 | Reed Stair · The Ironwood | 2A4 (K), 3A3, 3A5, 3B4, 4A4 | 3B4 | An iron seed in a hollow trunk moves the stair marker. The reed points up even when the husk is dry. The scorch marks continue north to a crab’s moult. |
+| 3B4 | Four Winds · The Ironwood | 2B4 (K), 3A4, 3B3, 3B5, 3C4, 4B4 (V) | 3B3 | Two iron seeds hang in hollow trunks. Wet one porous husk so it lags under the same field. A Push from the fixed granite post also turns the corner. |
+| 3C4 | The Elbow · The Deepworks | 2C4 (K), 3B4, 3C3, 3C5 (C), 3D4, 4C4 (V) | 3C3 | Catch a moving scoop to shorten a Push, then Drop while moving to send it across the cable. The opening behind it changes the next Ahead target. |
+| 3D4 | Night Perch · The Kilns | 2D4 (K), 3C4, 3D3 (C), 3D5, 3E4, 4D4 (V) | 3C4 | Heat the perch to clear the approach to the feeds. Alternatively light the bark roll to clear both arms of a ceramic **Y**. Thaw both feeds. Their combined flow floats a notched cork south. |
+| 3E4 | Eastern Descent · The Thermal Divide | 2E4, 3D4, 3E3, 3E5 (C), 4E4 (V) | 3D4 | At the [shelf above lava](#eastern-descent--3e4), Flame melts the near support early. Frost can hold it, then thaw it on the return. Other forms can pass on the dry rim. The forked pipe runs down. A paper moth casts a shadow west. |
+| 3A5 | Paper Boat · The Wickworks | 2A5 (K), 3A4, 3B5 (A), 4A5 (V) | 3A4 | Flame can burn the sealed tip of a resin cord to wet the wick beyond and open the east slit. The paper boat floats round the long north route. The hull shows a cup, a moth and a mirror. Nib’s glow shows who the tiny seat was for. |
+| 3B5 | Quarter Turn · The Ironwood | 2B5 (K), 3A5 (A), 3B4, 3C5, 4B5 (V) | 3B4 | The resin tip is reachable from this side too. A waterlogged iron seed makes the same field pull Nib farther. Follow the dry path north to the junction. A scrap of folded paper eddies west. |
+| 3C5 | Surveyor’s End · The Deepworks | 2C5 (K), 3B5, 3C4 (C), 3D5 (C), 4C5 (V) | 3B5 | A plate gives a section through the Cube. Five identical rosettes mark the centres. A ray of light replaces the missing last rung of the lift. The plate catches five letter shadows. Read up from the root. |
+| 3D5 | Black Feathers · The Kilns | 2D5 (K), 3C5 (C), 3D4, 3E5, 4D5 (V) | 3D4 | Burn the damp tow to reach the wash box off the dry path. Wash out the salt, drain the box and seal it with the notched cork before flooding. Only the air-filled **O** lifts the striped float’s gate. The returning seed roots here. Its shoot threads east through the wall into 3E5. |
+| 3E5 | Blind Window · The Thermal Divide | 2E5 (K), 3D5, 3E4 (C), 4E5 (V) | 3D5 | Thaw the low latch with the firebrick or drop the posts. Seal a **U** with ice and the striped float. The cork hook is empty. **YOU** suggests a dive. The seed spills west, then a shoot grows back into this room and props the high return open for good. |
 
 ## Floor 2 · Waterworks
 
 Two stairs descend from the Threshold. The western spur carries the wave beam. The two sides of the Well meet beneath the lift. The winter wheel gives way to the irrigation pump.
 
 ```text
-2A1    2B1    2C1 ───2D1    2E1
- │      │             │      │
-2A2 ───2B2+───2C2 ───2D2 ───2E2
- │      B                    │
-2A3 ───2B3    2C3±───2D3 ───2E3
- │             │      F      │
-2A4    2B4    2C4    2D4 ───2E4+
- │      │      │      │
-2A5−───2B5 ───2C5    2D5 ───2E5
+2A1HK─R─2B1HK─R─2C1HK───2D1HK─R─2E1HK
+ │       │       R       │       │
+2A2HK───2B2Ho───2C2HK───2D2HK───2E2HK
+ │       B       │       R       │
+2A3HK───2B3HK─R─2C3HH───2D3HK───2E3HK
+ │       R       │       F       │
+2A4HK─R─2B4HK─R─2C4HK───2D4HK───2E4Ho
+ │       │       │       │       R
+2A5WK───2B5HK───2C5HK─R─2D5HK───2E5HK
 ```
 
-| Room | Name and environment | Connected rooms | Encounter and consequence |
-|---|---|---|---|
-| 2A1 | Pearl Diver · The Saltworks | 2A2 | A spiral hides behind dense salt mortar. A quarter scoop of fresh meltwater washes it clear. The saturated pool merely wets the surface. |
-| 2B1 | Sounding Tube · The Saltworks | 2B2 | A shell tube hums when the lamp is dark. Evaporate a shallow brine film and a salt line reveals which pipe runs east to the light. An etched ear wiggles in the reflection. |
-| 2C1 | Wave Light · The Tide Caves | 2D1 | Frost swims beneath the screen and freezes the fresh side leak. Pick up water from the sponge and drop it at the pleated curtain’s foot. It folds clear of the wave stencil. The cup tips to reveal a pencilled **N**. Water follows a vertical wave to the bed. Its last drops reach a root. |
-| 2D1 | Intake Lip · The Tide Caves | 2C1, 2D2 | A falling ice chip blocks the western lip. Freeze the pool beneath it to catch the chip high, or Pull underneath after it settles. The spiral pipe runs behind it. |
-| 2E1 | Snail Cast · The Frozen Coast | 2E2 | A spiral is visible through a slab of fitted ice. Thaw a loose chip beside it and watch the chip rise in the wreck’s flooded hold. |
-| 2A2 | White Bend · The Saltworks | 2A1, 2B2, 2A3 | A porous salt seam releases its pore water when washed. Catch the runoff in the next seam or dilute the pool so Frost can freeze a taller shelf. |
-| 2B2 | Divided Pool · The Tide Caves | 2B1, 2A2, 2C2, 2B3 (B), 3B2 | The middle stair rises above a fork. With water below, a cork lifts clear of the south mouth. When dry, take the west bend. Shell inlays and a curled leaf lead east to the Sieve. |
-| 2C2 | Sieve · The Electric Reef | 2B2, 2D2 | A wet sponge joins a copper reef to two drains. Dive as Frost and drain the short branch by a quarter measure while the far sponge still conducts. The catch releases the Bellows and restores Gale. The dry route stays clear. |
-| 2D2 | Shell Junction · The Electric Reef | 2D1, 2C2, 2E2 | Salt water carries a pulse to the diving bell. Charge the far contact before evaporation breaks the circuit, then let the near one sound alone. The spiral marks a dry ledge linking all three exits. The bell can wait for Spark. |
-| 2E2 | Sea Fan · The Frozen Coast | 2E1, 2D2, 2E3 | A lamp wick draws off the edge of a slush shelf. Wait for the weak thaw to drain or break the wick to flood the lower fan. |
-| 2A3 | Underfall · The Hanging Glacier | 2A2, 2B3, 2A4 | Ice beads fall from a hanging glacier. Catch the first drop high with Frost or let three pool below and ride the floating shelf up. |
-| 2B3 | Cork Loft · The Tide Caves | 2B2 (B), 2A3 | In the [Ballast return](#cork-loft--2b3), draining the bath settles the wet sponge across the step. Push Heavy Nearby meets fixed ice first on the dry approach. The north cork rises only with the bath feed. |
-| 2C3 | Lift Bath · **Change** · The Drowned Exchange | 1C3 (H), 2D3, 2C4, 3C3 (H) | Change form beside the split basin. As Spark, pulse the far coil to pull the iron core inside, then the near catch to hold it. The Magnet restores Lodestone and the filings uncover the picture of the Well. After H the lift works and the cups scoop water from a separate slot. Brass plate · **L** by lamplight, **W** by daylight. |
-| 2D3 | Potter’s Elbow · The Drowned Exchange | 2C3, 2E3, 2D4 (F) | Frost can freeze the fresh pool below the pot to open the south crawl. Brine stays liquid. Spark can energise a submerged contact to lift the pot away from the east path. A coil mark points west along the dry rim. |
-| 2E3 | Eel Nursery · The Electric Reef | 2E2, 2D3, 2E4 | The eel follows warm water. Draw heat from the centre or let a pulse warm the side niche. A bright ripple previews the turn. Cross the exposed coral shelf. A coil mark points west. |
-| 2A4 | Wheel Spray · The Hanging Glacier | 2A3, 2A5 | The fork, ring and wave pipes run side by side. After the Archive opens the pilot, only the fork pulses with the wheel. A drip from a hanging shelf marks its beat. |
-| 2B4 | Blue Receipt · The Saltworks | 2B5 | A thin salt crust hides a fork. A fresh rinse reveals it. Brine from the wheel will leave a second stain as it dries. |
-| 2C4 | Folded Steps · The Wickworks | 2C3, 2C5 | One stream shortens a pleated rush and swells a cork braid. Pick up the second dose before it closes the lower opening. The dry outer ledge is longer. |
-| 2D4 | Sunken Arch · The Frozen Coast | 2D3 (F), 2E4, 2D5 | Frost can freeze the freshwater lip from either side for the north crawl. Turn under the wreck’s arch to take the open eastern channel instead. |
-| 2E4 | Return Stair · The Electric Reef | 2E3, 2D4, 3E4 | A wet coral stair lights a path to the east descent above. Take water from a sponge to keep the discharge out of Nib’s path or wait on the dry step. |
-| 2A5 | Well · The Tide Caves | 1A5 (W), 2A4, 2B5 | Frost freezes the forked inlet while the blue pilot pin is up. The wheel stops, the pawl catches and the grate opens into the Tailrace. A dry pin means the Archive still needs power. A snow line emerges. Meltwater turns the smaller irrigation wheel. A root takes hold between the stopped spokes. |
-| 2B5 | Three Mouths · The Saltworks | 2B4, 2A5, 2C5 | Three carved mouths carry different salt loads. Freeze the least salty sample to reveal the pressure marker. The northern recess records which line pulses. |
-| 2C5 | Mud Bell · The Wickworks | 2C4, 2B5 | Ash felt from a spent wick intercepts the only drop meant for a pleated rush. Recover that water and drop it directly at the foot, or preserve the wick. |
-| 2D5 | Water Clock · The Frozen Coast | 2D4, 2E5 | Two drips freeze a beat apart over the wreck’s bell. A warm geode pays for the second thaw only after Nib circles the first pocket. |
-| 2E5 | Eel’s Eye · The Frozen Coast | 2D5 | A warm spring draws a harmless fry out of a crevice. Its wake sketches how the adult eel will react in the Nursery. The fry copies the adult’s turn around a pebble. |
+| Room | Name and environment | Connected rooms | To plinth | Encounter and consequence |
+|---|---|---|---|---|
+| 2A1 | Pearl Diver · The Saltworks | 1A1 (H), 2A2, 2B1 (R), 3A1 (K) | 2A2 | A spiral hides behind dense salt mortar. A quarter scoop of fresh meltwater washes it clear. The saturated pool merely wets the surface. |
+| 2B1 | Sounding Tube · The Saltworks | 1B1 (H), 2A1 (R), 2B2, 2C1 (R), 3B1 (K) | 2B2 | A shell tube hums when the lamp is dark. Evaporate a shallow brine film and a salt line reveals which pipe runs east to the light. An etched ear wiggles in the reflection. |
+| 2C1 | Wave Light · The Tide Caves | 1C1 (H), 2B1 (R), 2C2 (R), 2D1, 3C1 (K) | 2D1 | A roofed [dry shelf](#flame-at-wave-light) joins the mouths above the surge. Beyond its lip Frost swims beneath the screen and freezes the fresh side leak. Pick up water from the sponge and drop it at the pleated curtain’s foot. It folds clear of the wave stencil. The cup tips to reveal a pencilled **N**. Water follows a vertical wave to the bed. Its last drops reach a root. |
+| 2D1 | Intake Lip · The Tide Caves | 1D1 (H), 2C1, 2D2, 2E1 (R), 3D1 (K) | 2D2 | The west landing shelters the return from Wave Light. Beyond its overhang a falling ice chip blocks the lower lip. Freeze the pool beneath it to catch the chip high, or Pull underneath after it settles. The spiral pipe runs behind it. |
+| 2E1 | Snail Cast · The Frozen Coast | 1E1 (H), 2D1 (R), 2E2, 3E1 (K) | 2E2 | A spiral is visible through a slab of fitted ice. Thaw a loose chip beside it and watch the chip rise in the wreck’s flooded hold. |
+| 2A2 | White Bend · The Saltworks | 1A2 (H), 2A1, 2A3, 2B2, 3A2 (K) | 2B2 | A porous salt seam releases its pore water when washed. Catch the runoff in the next seam or dilute the pool so Frost can freeze a taller shelf. |
+| 2B2 | Divided Pool · The Tide Caves | 1B2 (H), 2A2, 2B1, 2B3 (B), 2C2, 3B2 | 2C2 | The middle stair rises above a fork. With water below, a cork lifts clear of the south mouth. When dry, take the west bend. Shell inlays and a curled leaf lead east to the Sieve. |
+| 2C2 | Sieve · The Electric Reef | 1C2 (H), 2B2, 2C1 (R), 2C3, 2D2, 3C2 (K) | 2C3 | A wet sponge joins a copper reef to two drains. Dive as Frost and drain the short branch by a quarter measure while the far sponge still conducts. The catch releases the Bellows and restores Gale. The dry route stays clear. |
+| 2D2 | Shell Junction · The Electric Reef | 1D2 (H), 2C2, 2D1, 2D3 (R), 2E2, 3D2 (K) | 2C2 | Salt water carries a pulse to the diving bell. Charge the far contact before evaporation breaks the circuit, then let the near one sound alone. The spiral marks a dry ledge linking all six mouths. The bell can wait for Spark. |
+| 2E2 | Sea Fan · The Frozen Coast | 1E2 (H), 2D2, 2E1, 2E3, 3E2 (K) | 2D2 | A lamp wick draws off the edge of a slush shelf. Wait for the weak thaw to drain or break the wick to flood the lower fan. |
+| 2A3 | Underfall · The Hanging Glacier | 1A3 (H), 2A2, 2A4, 2B3, 3A3 (K) | 2A2 | Ice beads fall from a hanging glacier. Catch the first drop high with Frost or let three pool below and ride the floating shelf up. |
+| 2B3 | Cork Loft · The Tide Caves | 1B3 (H), 2A3, 2B2 (B), 2B4 (R), 2C3 (R), 3B3 (K) | 2A3 | In the [Ballast return](#cork-loft--2b3), draining the bath settles the wet sponge across the step. Push Heavy Nearby meets fixed ice first on the dry approach. The north cork rises only with the bath feed. |
+| 2C3 | Lift Bath · **Change** · The Drowned Exchange | 1C3 (H), 2B3 (R), 2C2, 2C4, 2D3, 3C3 (H) | Here | Change form beside the split basin. As Spark, pulse the far coil to pull the iron core inside, then the near catch to hold it. The Magnet restores Lodestone and the filings uncover the picture of the Well. After H the lift works and the cups scoop water from a separate slot. Brass plate · **L** by lamplight, **W** by daylight. |
+| 2D3 | Potter’s Elbow · The Drowned Exchange | 1D3 (H), 2C3, 2D2 (R), 2D4 (F), 2E3, 3D3 (K) | 2C3 | Frost can freeze the fresh pool below the pot to open the south crawl. Brine stays liquid. Spark can energise a submerged contact to lift the pot away from the east path. A coil mark points west along the dry rim. |
+| 2E3 | Eel Nursery · The Electric Reef | 1E3 (H), 2D3, 2E2, 2E4, 3E3 (K) | 2D3 | The eel follows warm water. Draw heat from the centre or let a pulse warm the side niche. A bright ripple previews the turn. Cross the exposed coral shelf. A coil mark points west. |
+| 2A4 | Wheel Spray · The Hanging Glacier | 1A4 (H), 2A3, 2A5, 2B4 (R), 3A4 (K) | 2A3 | The fork, ring and wave pipes run side by side. After the Archive opens the pilot, only the fork pulses with the wheel. A drip from a hanging shelf marks its beat. |
+| 2B4 | Blue Receipt · The Saltworks | 1B4 (H), 2A4 (R), 2B3 (R), 2B5, 2C4 (R), 3B4 (K) | 2B5 | A thin salt crust hides a fork. A fresh rinse reveals it. Brine from the wheel will leave a second stain as it dries. |
+| 2C4 | Folded Steps · The Wickworks | 1C4 (H), 2B4 (R), 2C3, 2C5, 2D4, 3C4 (K) | 2C3 | One stream shortens a pleated rush and swells a cork braid. Pick up the second dose before it closes the lower opening. The dry outer ledge is longer. |
+| 2D4 | Sunken Arch · The Frozen Coast | 1D4 (H), 2C4, 2D3 (F), 2D5, 2E4, 3D4 (K) | 2C4 | Frost can freeze the freshwater lip from either side for the north crawl. Turn under the wreck’s arch to take the open eastern channel instead. |
+| 2E4 | Return Stair · The Electric Reef | 1E4 (H), 2D4, 2E3, 2E5 (R), 3E4 | 2D4 | A wet coral stair lights a path to the east descent above. Take water from a sponge to keep the discharge out of Nib’s path or wait on the dry step. |
+| 2A5 | Well · The Tide Caves | 1A5 (W), 2A4, 2B5, 3A5 (K) | 2B5 | Frost freezes the forked inlet while the blue pilot pin is up. The wheel stops, the pawl catches and the grate opens into the Tailrace. A dry pin means the Archive still needs power. A snow line emerges. Meltwater turns the smaller irrigation wheel. A root takes hold between the stopped spokes. |
+| 2B5 | Three Mouths · The Saltworks | 1B5 (H), 2A5, 2B4, 2C5, 3B5 (K) | 2C5 | Three carved mouths carry different salt loads. Freeze the least salty sample to reveal the pressure marker. The northern recess records which line pulses. |
+| 2C5 | Mud Bell · The Wickworks | 1C5 (H), 2B5, 2C4, 2D5 (R), 3C5 (K) | 2C4 | Ash felt from a spent wick intercepts the only drop meant for a pleated rush. Recover that water and drop it directly at the foot, or preserve the wick. |
+| 2D5 | Water Clock · The Frozen Coast | 1D5 (H), 2C5 (R), 2D4, 2E5, 3D5 (K) | 2D4 | Two drips freeze a beat apart over the wreck’s bell. A warm geode pays for the second thaw only after Nib circles the first pocket. |
+| 2E5 | Eel’s Eye · The Frozen Coast | 1E5 (H), 2D5, 2E4 (R), 3E5 (K) | 2D5 | A warm spring draws a harmless fry out of a crevice. Its wake sketches how the adult eel will react in the Nursery. The fry copies the adult’s turn around a pebble. |
 
 ## Floor 4 · Stacks
 
 Follow the living stem to the northwest and the paper trail to the southeast. The roof bridge rises at the opposite end from the garden. Once the vents open, the drying racks stir and the leaves begin to move.
 
 ```text
-4A1    4B1 ───4C1 ───4D1 ───4E1+
- │             │             │
-4A2 ───4B2 ───4C2    4D2−   4E2
- │             H      │
-4A3    4B3    4C3±───4D3 ───4E3
- │      │             │      │
-4A4−───4B4 ───4C4    4D4 ─S─4E4
- │      T      │             │
-4A5 ───4B5 ───4C5 ───4D5 ───4E5
+4A1VL─P─4B1VL───4C1VL───4D1VL───4E1VH
+ │       P       │       │       │
+4A2VL───4B2VL───4C2VL───4D2oL─P─4E2VL
+ │       P       H       │       P
+4A3VL───4B3VL───4C3HL───4D3VL───4E3VL
+ │       │       │       │       │
+4A4oL───4B4VL───4C4VL─P─4D4VL─S─4E4VL
+ │       T       │       P       │
+4A5VL───4B5VL───4C5VL───4D5VL───4E5VL
 ```
 
-| Room | Name and environment | Connected rooms | Encounter and consequence |
-|---|---|---|---|
-| 4A1 | Peaks Light · The Seed Vault | 4A2 | Gale sustains a crosswind to hold the seed above the root. Drop a scoop from the thread onto the rush root before the seed settles. Three linked slats open into a row of peaks. The pencilled strokes on their ends align into a capital **I**. |
-| 4B1 | Seed Drawer · The Seed Vault | 4C1 | A dry seed rises above a stone in a short gust. Wet its husk and both stay down. Blue dots on the drawer show where to feed the Peaks Light. Someone sorted a button with the round seeds. |
-| 4C1 | Roof Junction · The High Vents | 4B1, 4D1, 4C2 | A jet through perforated stone carries Nib sideways. A springy rind rebounds into the high pocket. Rough tufa brakes the return at the cost of a wet contact. |
-| 4D1 | Glass Viaduct · The Glass Desert | 4C1, 4E1 | Bubble glass expands over copper buried in sand. Heat the narrow neck to break it early and dodge the wide shower. The bridge cable runs east. |
-| 4E1 | High Bridge · The High Vents | 4D1, 4E2, 5E1 (H) | A jet holds the folded bridge against the wall. After the Hoist pulls it level, Gale can divert the jet to lift loose ballast or pass below it. |
-| 4A2 | Seed Rain · The Seed Vault | 4A1, 4B2, 4A3 | Gale blows a seed through a narrow gap. Return with a scoop to slip beneath the same current. The heavy stone stays on the floor. |
-| 4B2 | Capillary · The Wickworks | 4A2, 4C2 | Flax thread drains a pool before a root fringe can contract. Reclaim the water and dose only the longest tuft while the short one stays clear. |
-| 4C2 | Sliding Index · The High Vents | 4C1, 4B2, 4C3 (H) | The Hoist opens the route south. A pressure vane swings into the jet. Push off the iron stop to pass, or use Gale to starve this branch. |
-| 4D2 | Paper Stair · The Thunder Reeds | 3D2, 4D3 | Follow the paired reeds along the outside of the press to Bindery in either direction. Later, as Spark, store charge before the gust bends two reed contacts together. The next pulse lifts the page covering a forked watermark. |
-| 4E2 | Bridge Model · The High Vents | 4E1 | A small bridge mirrors the real span. Trace its cable down to a wedged brake and compare the ordinary fall with the long arc in 1E1. A child’s second bridge is sketched on the underside. |
-| 4A3 | Paper Moth · The Ironwood | 4A2, 4A4 | A paper moth settles on the warm page. Transfer heat from the strip beside the page to clear the clamp in any form. Lodestone can slide a cold iron seed through the trunk behind the clamp. |
-| 4B3 | Empty Quiver · The Organ Cliffs | 4B4 | Open the short pipe to starve the tall one. Falling drops sound from bottom to top. The three rising wet marks preserve the clue with sound off. |
-| 4C3 | Upper Cage · **Change** · The Storm Canopy | 3C3 (H), 4C2 (H), 4D3, 5C3 (L) | Choose a restored form under the canopy. Gale bends the long reed to the short one. The cell charges the Capacitor and restores Spark. A later pulse can open the vent that blows them apart. H opens the lower lift and north shutter. L opens the top stop. Brass plate · **E** by lamplight, **K** by daylight. |
-| 4D3 | Bindery · The Thunder Reeds | 4D2, 4C3, 4E3, 4D4 | A gust moves Nib and an iron contact towards the press. Delay discharge until the second bend to lift the platen, or take the margin around it. |
-| 4E3 | Margin · The Thunder Reeds | 4D3, 4E4 | A twisted reed curls towards its wet face. Wet one bank to pull the contact off the drain and uncover a missing corner of the Archive plan. |
-| 4A4 | Garden Landing · The Organ Cliffs | 3A4, 4A3, 4B4, 4A5 | A reed screen catches mist and weakens the column. Gale can bypass the screen to lift the long stem. Its tip points north towards the light. |
-| 4B4 | Hanging Garden · The Organ Cliffs | 4B3, 4A4, 4C4, 4B5 (T) | When fed, the rush folds off the south opening. Air now escapes through that pipe and the east reeds fall silent. The dry way remains open to the west. |
-| 4C4 | Blotter · The Tide Caves | 4B4, 4C5 | A hungry sponge becomes Heavy while still afloat. On the return a second Push finds the fixed wall under it. A dry shelf follows the south edge. |
-| 4D4 | Ink Trap · The Copper Orchard | 4D3, 4E4 (S) | Spark can bridge the broken copper branch through the east press, then break it again before the drain steals the next pulse. Ink recedes around the fork. |
-| 4E4 | Archive · The Storm Canopy | 4E3, 4D4 (S), 4E5 | Spark pulses the press while the reeds touch. The lifted chart names the fork. Shift the contact and pulse the blue branch to free the pilot at the Well. Spark can also open the west press. The winter drawing shows the fork protecting the last reed bed. A child gave the lamp flame a face. |
-| 4A5 | Dry Way · The Organ Cliffs | 4A4, 4B5 | With the garden dry the low pipe carries the full breath. Follow its motes round the corner. The flooded route overhead is shorter. |
-| 4B5 | Root Mat · The Wickworks | 4B4 (T), 4A5, 4C5 | Wet clay skin protects a root mat from the neighbouring fire. A peat bed holds enough water to refill it. Boiling the bed costs the heat meant for the wick. |
-| 4C5 | Long Gallery · The Wickworks | 4C4, 4B5, 4D5 | A lamp wick carries water uphill to the paper chart. Wet the lower end without wetting the neighbouring fuse, or cross the dry side before the flame arrives. |
-| 4D5 | Seal Press · The Kilns | 4C5, 4E5 | Two wax ledges share one hot piston. Melt the upper lip so the wax sets on the cold lip below. The new step is a better anchor on the return. |
-| 4E5 | Last Page · The Storm Canopy | 4E4, 4D5 | Catch the wind while the reeds touch to open a canopy vent. Its own gust breaks the circuit. The blue line under the lifted page ends at the wheel. |
+| Room | Name and environment | Connected rooms | To plinth | Encounter and consequence |
+|---|---|---|---|---|
+| 4A1 | Peaks Light · The Seed Vault | 3A1 (V), 4A2, 4B1 (P), 5A1 (L) | 4A2 | Gale sustains a crosswind to hold the seed above the root. Drop a scoop from the thread onto the rush root before the seed settles. Three linked slats open into a row of peaks. The pencilled strokes on their ends align into a capital **I**. |
+| 4B1 | Seed Drawer · The Seed Vault | 3B1 (V), 4A1 (P), 4B2 (P), 4C1, 5B1 (L) | 4C1 | A dry seed rises above a stone in a short gust. Wet its husk and both stay down. Blue dots on the drawer show where to feed the Peaks Light. Someone sorted a button with the round seeds. |
+| 4C1 | Roof Junction · The High Vents | 3C1 (V), 4B1, 4C2, 4D1, 5C1 (L) | 4C2 | A jet through perforated stone carries Nib sideways. A springy rind rebounds into the high pocket. Rough tufa brakes the return at the cost of a wet contact. |
+| 4D1 | Glass Viaduct · The Glass Desert | 3D1 (V), 4C1, 4D2, 4E1, 5D1 (L) | 4D2 | Bubble glass expands over copper buried in sand. Heat the narrow neck to break it early and dodge the wide shower. The bridge cable runs east. |
+| 4E1 | High Bridge · The High Vents | 3E1 (V), 4D1, 4E2, 5E1 (H) | 4D1 | A jet holds the folded bridge against the wall. After the Hoist pulls it level, Gale can divert the jet to lift loose ballast or pass below it. |
+| 4A2 | Seed Rain · The Seed Vault | 3A2 (V), 4A1, 4A3, 4B2, 5A2 (L) | 4A3 | Gale blows a seed through a narrow gap. Return with a scoop to slip beneath the same current. The heavy stone stays on the floor. |
+| 4B2 | Capillary · The Wickworks | 3B2 (V), 4A2, 4B1 (P), 4B3 (P), 4C2, 5B2 (L) | 4A2 | Flax thread drains a pool before a root fringe can contract. Reclaim the water and dose only the longest tuft while the short one stays clear. |
+| 4C2 | Sliding Index · The High Vents | 3C2 (V), 4B2, 4C1, 4C3 (H), 4D2, 5C2 (L) | 4D2 | The Hoist opens the route south. A pressure vane swings into the jet. Push off the iron stop to pass, or use Gale to starve this branch. |
+| 4D2 | Paper Stair · The Thunder Reeds | 3D2, 4C2, 4D1, 4D3, 4E2 (P), 5D2 (L) | 4D3 | Follow the paired reeds along the outside of the press to Bindery in either direction. Later, as Spark, store charge before the gust bends two reed contacts together. The next pulse lifts the page covering a forked watermark. |
+| 4E2 | Bridge Model · The High Vents | 3E2 (V), 4D2 (P), 4E1, 4E3 (P), 5E2 (L) | 4E1 | A small bridge mirrors the real span. Trace its cable down to a wedged brake and compare the ordinary fall with the long arc in 1E1. A child’s second bridge is sketched on the underside. |
+| 4A3 | Paper Moth · The Ironwood | 3A3 (V), 4A2, 4A4, 4B3, 5A3 (L) | 4B3 | A paper moth settles on the warm page. Transfer heat from the strip beside the page to clear the clamp in any form. Lodestone can slide a cold iron seed through the trunk behind the clamp. |
+| 4B3 | Empty Quiver · The Organ Cliffs | 3B3 (V), 4A3, 4B2 (P), 4B4, 4C3, 5B3 (L) | 4C3 | Open the short pipe to starve the tall one. Falling drops sound from bottom to top. The three rising wet marks preserve the clue with sound off. |
+| 4C3 | Upper Cage · **Change** · The Storm Canopy | 3C3 (H), 4B3, 4C2 (H), 4C4, 4D3, 5C3 (L) | Here | Choose a restored form under the canopy. Gale bends the long reed to the short one. The cell charges the Capacitor and restores Spark. A later pulse can open the vent that blows them apart. H opens the lower lift and north shutter. L opens the top stop. Brass plate · **E** by lamplight, **K** by daylight. |
+| 4D3 | Bindery · The Thunder Reeds | 3D3 (V), 4C3, 4D2, 4D4, 4E3, 5D3 (L) | 4C3 | A gust moves Nib and an iron contact towards the press. Delay discharge until the second bend to lift the platen, or take the margin around it. |
+| 4E3 | Margin · The Thunder Reeds | 3E3 (V), 4D3, 4E2 (P), 4E4, 5E3 (L) | 4D3 | A twisted reed curls towards its wet face. Wet one bank to pull the contact off the drain and uncover a missing corner of the Archive plan. |
+| 4A4 | Garden Landing · The Organ Cliffs | 3A4, 4A3, 4A5, 4B4, 5A4 (L) | 4A3 | A reed screen catches mist and weakens the column. Gale can bypass the screen to lift the long stem. Its tip points north towards the light. |
+| 4B4 | Hanging Garden · The Organ Cliffs | 3B4 (V), 4A4, 4B3, 4B5 (T), 4C4, 5B4 (L) | 4B3 | When fed, the rush folds off the south opening. Air now escapes through that pipe and the east reeds fall silent. The dry way remains open to the west. |
+| 4C4 | Blotter · The Tide Caves | 3C4 (V), 4B4, 4C3, 4C5, 4D4 (P), 5C4 (L) | 4C3 | A hungry sponge becomes Heavy while still afloat. On the return a second Push finds the fixed wall under it. A dry shelf follows the south edge. |
+| 4D4 | Ink Trap · The Copper Orchard | 3D4 (V), 4C4 (P), 4D3, 4D5 (P), 4E4 (S), 5D4 (L) | 4D3 | Spark can bridge the broken copper branch through the east press, then break it again before the drain steals the next pulse. Ink recedes around the fork. |
+| 4E4 | Archive · The Storm Canopy | 3E4 (V), 4D4 (S), 4E3, 4E5, 5E4 (L) | 4E3 | Spark pulses the press while the reeds touch. The lifted chart names the fork. Shift the contact and pulse the blue branch to free the pilot at the Well. Spark can also open the west press. The winter drawing shows the fork protecting the last reed bed. A child gave the lamp flame a face. |
+| 4A5 | Dry Way · The Organ Cliffs | 3A5 (V), 4A4, 4B5, 5A5 (L) | 4A4 | With the garden dry the low pipe carries the full breath. Follow its motes round the corner. The flooded route overhead is shorter. |
+| 4B5 | Root Mat · The Wickworks | 3B5 (V), 4A5, 4B4 (T), 4C5, 5B5 (L) | 4C5 | Wet clay skin protects a root mat from the neighbouring fire. A peat bed holds enough water to refill it. Boiling the bed costs the heat meant for the wick. |
+| 4C5 | Long Gallery · The Wickworks | 3C5 (V), 4B5, 4C4, 4D5, 5C5 (L) | 4C4 | A lamp wick carries water uphill to the paper chart. Wet the lower end without wetting the neighbouring fuse, or cross the dry side before the flame arrives. |
+| 4D5 | Seal Press · The Kilns | 3D5 (V), 4C5, 4D4 (P), 4E5, 5D5 (L) | 4C5 | Two wax ledges share one hot piston. Melt the upper lip so the wax sets on the cold lip below. The new step is a better anchor on the return. |
+| 4E5 | Last Page · The Storm Canopy | 3E5 (V), 4D5, 4E4, 5E5 (L) | 4D5 | Catch the wind while the reeds touch to open a canopy vent. Its own gust breaks the circuit. The blue line under the lifted page ends at the wheel. |
 
 ## Floor 1 · Foundry
 
 First access through the Well at 1A5. The chain forks around the weight pit and rejoins at the Hoist. Look for a spinning shaft waiting for its load.
 
 ```text
-1A1    1B1 ───1C1 ───1D1 ───1E1
- │             │      M      │
-1A2 ───1B2 ───1C2    1D2 ───1E2
- │      │             │      │
-1A3    1B3 ───1C3+─H─1D3    1E3
- │      │             │      │
-1A4 ───1B4 ───1C4    1D4    1E4
- │             │      │      │
-1A5+───1B5    1C5    1D5 ───1E5
+1A1·H─H─1B1·H───1C1·H───1D1·H───1E1·H
+ │       H       │       M       │
+1A2·H───1B2·H───1C2·H───1D2·H───1E2·H
+ │       │       │       │       │
+1A3·H─H─1B3·H───1C3·H─H─1D3·H─H─1E3·H
+ │       │       │       │       │
+1A4·H───1B4·H───1C4·H───1D4·H─H─1E4·H
+ │       H       │       │       │
+1A5·W───1B5·H─H─1C5·H─H─1D5·H───1E5·H
 ```
 
-| Room | Name and environment | Connected rooms | Encounter and consequence |
-|---|---|---|---|
-| 1A1 | The Listening Cup · Compass Mines | 1A2 | A copper cup touches the chain. Packed iron filings carry its heat to three pins in ascending order. Drop the filings to interrupt the glow and see the arrow underneath. Cup strip · **I** on the link. Follow the chain south. |
-| 1B1 | False Bottom · Compass Mines | 1C1 | Thaw the crust with the warm geode. Circle back as its rind warms again to uncover a drawing of the brake under the weight’s left foot. The ruler and the line share a small nick. |
-| 1C1 | Chain Split · Compass Mines | 1B1, 1D1, 1C2 | A fixed iron rib pulls Lodestone towards a loose iron shuttle. Brace the shuttle on the wall first. Loose granite beside it is Heavy but ignores the field. |
-| 1D1 | Forked Gantry · Compass Mines | 1C1, 1E1, 1D2 (M) | Two rods disappear behind stone. Lodestone can pin the near rod while pulling the far latch to open the south cut. Everyone can use the east gantry. |
-| 1E1 | Quiet Pulley · Moon Foundry | 1D1, 1E2 | A striped permanent magnet falls slowly in the sealed low-gravity bay. Repel it, then reverse the field before it strikes the passing cage. A marked arc shows the same throw under normal gravity. |
-| 1A2 | Ice Ladder · The Deepworks | 1A1, 1B2, 1A3 | A warm tar ribbon clings to cargo dragged under the ladder. Pass empty or circle behind the rungs to avoid gaining mass on the climb. Cup strip · **M** between rungs. |
-| 1B2 | Knuckle · The Deepworks | 1A2, 1C2, 1B3 | Three Heavy faces compete for a Pull. The fixed elbow swings Nib east. The moving link takes Nib south. A padded cobble brakes the landing. |
-| 1C2 | The Anvil · Compass Mines | 1C1, 1B2 | The anvil and a second iron block move together across a divider. Trap one under the lip before repelling the other, or pass beneath while both swing. |
-| 1D2 | Brake Shoe · Moon Foundry | 1D1 (M), 1E2, 1D3 | The north latch is magnetic on both faces. Catch the slow shoe on the low-gravity ledge or use the far field to brake it above the east run. |
-| 1E2 | Quiet Side · Moon Foundry | 1E1, 1D2, 1E3 | A hollow ceramic pulley rises in the pool. Crack the shell to admit water and it sinks. From the other side, the same crossing works while it floats. |
-| 1A3 | Chain Rain · Fault Lines | 1A2, 1A4 | A pumice comb drinks a surge then drips onto silt paste under loose granite. Pass before the prop fails or take the space above the fallen block. Cup strip · **A** between hanging links. |
-| 1B3 | Sump Bell · Fault Lines | 1B2, 1C3, 1B4 | Soak the felt pad to compress it under the bell. Lodestone can lift the iron clapper instead, but that lets the pad spring back. |
-| 1C3 | Lift Foot · **Change** · The Deepworks | 1B3, 1D3 (H), 2C3 (H) | Change Nib beside the idle cage. The coil mark points to the Lift Bath above. With the Magnet restored, change straight from Frost to Lodestone here. A shaft turns beside the slack cup chain. After the Hoist the east shutter retracts and the lift connects to the baths. The cups start climbing. Brass plate · **S** by lamplight, **A** by daylight. |
-| 1D3 | Shear Pin · The Deepworks | 1D2, 1C3 (H), 1D4 | A shearing pin holds the west shutter shut. The Hoist withdraws it. Use the opening to reach the changing room without repeating the brake run. |
-| 1E3 | Cinder Crab · Moon Foundry | 1E2, 1E4 | Thin shale leaves split on a long drop. Catch the upper plate on the short shelf or use its fragments to fill the trough. |
-| 1A4 | Mooring · Fault Lines | 1A3, 1B4, 1A5 | A silt toe supports a rack of iron pegs. Dilute the toe to lower all the pegs, or attract just the loose row before it drops. Cup strip · **D** inside the bent peg. |
-| 1B4 | Splice · Fault Lines | 1B3, 1A4, 1C4 | Cut a flax thread with the hot copper vein before the same heat softens the pitch sludge under the stone. A slow cut exchanges the two galleries. |
-| 1C4 | Salt Tongue · The Deepworks | 1B4, 1C5 | Drip fresh water through a salt mortar seam to lower a tongue of ice. The neighbouring brine is already saturated and cannot wash the seam away. |
-| 1D4 | Drop Test · The Thermal Divide | 1D3, 1D5 | A resin knot feeds a slow thaw through frost cement. Hold one gravel pocket together while the other drops. A second fuse shows why the brake comes first. |
-| 1E4 | Twin Pistons · The Kilns | 1E3, 1E5 | A cinder crab avoids heat. Transfer heat from the lava into the rail it hugs. A mica sheet keeps the opposite support cold. |
-| 1A5 | Tailrace · The Tide Caves | 1A4, 1B5, 2A5 (W) | The pawl now holds the Well open. Draw a scoop from a sponge to lower a floating cork stone and add mass to Nib. Drop it to undo both effects. Cup strip · **E** behind the cork. |
-| 1B5 | Grease Niche · The Tide Caves | 1A5 | A diagram behind a mineral crust shows the shortcut through 1D3. Soften the crust and its trapped water washes the grease off the plate. |
-| 1C5 | Dead Letter · The Deepworks | 1C4 | A brass plate shows three empty light cups. A slow piston lifts them bottom first. Scratches around the cups match the sockets over the Door. |
-| 1D5 | Last Ratchet · The Thermal Divide | 1D4, 1E5 | A resin knot warms one end of a timber while a firebrick banks heat at the other. Spend the stored heat after the knot dies to open the return. |
-| 1E5 | Hoist · The Kilns | 1E4, 1D5 | Lodestone must draw the iron brake through stone, brace it against the stop and repel the keeper before the weight drops. The clutch engages the cup chain. The moving cage exposes an upward arrow and opens the bridge. A reed overtakes the child’s height marks beside the arrow. |
+| Room | Name and environment | Connected rooms | To plinth | Encounter and consequence |
+|---|---|---|---|---|
+| 1A1 | The Listening Cup · Compass Mines | 1A2, 1B1 (H), 2A1 (H) | 1A2 | A copper cup touches the chain. Packed iron filings carry its heat to three pins in ascending order. Drop the filings to interrupt the glow and see the arrow underneath. Cup strip · **I** on the link. Follow the chain south. |
+| 1B1 | False Bottom · Compass Mines | 1A1 (H), 1B2 (H), 1C1, 2B1 (H) | 1C1 | Thaw the crust with the warm geode. Circle back as its rind warms again to uncover a drawing of the brake under the weight’s left foot. The ruler and the line share a small nick. |
+| 1C1 | Chain Split · Compass Mines | 1B1, 1C2, 1D1, 2C1 (H) | 1C2 | A fixed iron rib pulls Lodestone towards a loose iron shuttle. Brace the shuttle on the wall first. Loose granite beside it is Heavy but ignores the field. |
+| 1D1 | Forked Gantry · Compass Mines | 1C1, 1D2 (M), 1E1, 2D1 (H) | 1C1 | Two rods disappear behind stone. Lodestone can pin the near rod while pulling the far latch to open the south cut. Everyone can use the east gantry. |
+| 1E1 | Quiet Pulley · Moon Foundry | 1D1, 1E2, 2E1 (H) | 1D1 | A striped permanent magnet falls slowly in the sealed low-gravity bay. Repel it, then reverse the field before it strikes the passing cage. A marked arc shows the same throw under normal gravity. |
+| 1A2 | Ice Ladder · The Deepworks | 1A1, 1A3, 1B2, 2A2 (H) | 1B2 | A warm tar ribbon clings to cargo dragged under the ladder. Pass empty or circle behind the rungs to avoid gaining mass on the climb. Cup strip · **M** between rungs. |
+| 1B2 | Knuckle · The Deepworks | 1A2, 1B1 (H), 1B3, 1C2, 2B2 (H) | 1B3 | Three Heavy faces compete for a Pull. The fixed elbow swings Nib east. The moving link takes Nib south. A padded cobble brakes the landing. |
+| 1C2 | The Anvil · Compass Mines | 1B2, 1C1, 1C3, 1D2, 2C2 (H) | 1C3 | The anvil and a second iron block move together across a divider. Trap one under the lip before repelling the other, or pass beneath while both swing. |
+| 1D2 | Brake Shoe · Moon Foundry | 1C2, 1D1 (M), 1D3, 1E2, 2D2 (H) | 1C2 | The north latch is magnetic on both faces. Catch the slow shoe on the low-gravity ledge or use the far field to brake it above the east run. |
+| 1E2 | Quiet Side · Moon Foundry | 1D2, 1E1, 1E3, 2E2 (H) | 1D2 | A hollow ceramic pulley rises in the pool. Crack the shell to admit water and it sinks. From the other side, the same crossing works while it floats. |
+| 1A3 | Chain Rain · Fault Lines | 1A2, 1A4, 1B3 (H), 2A3 (H) | 1A2 | A pumice comb drinks a surge then drips onto silt paste under loose granite. Pass before the prop fails or take the space above the fallen block. Cup strip · **A** between hanging links. |
+| 1B3 | Sump Bell · Fault Lines | 1A3 (H), 1B2, 1B4, 1C3, 2B3 (H) | 1C3 | Soak the felt pad to compress it under the bell. Lodestone can lift the iron clapper instead, but that lets the pad spring back. |
+| 1C3 | Lift Foot · **Change** · The Deepworks | 1B3, 1C2, 1C4, 1D3 (H), 2C3 (H) | Here | Change Nib beside the idle cage. The coil mark points to the Lift Bath above. With the Magnet restored, change straight from Frost to Lodestone here. A shaft turns beside the slack cup chain. After the Hoist the east shutter retracts and the lift connects to the baths. The cups start climbing. Brass plate · **S** by lamplight, **A** by daylight. |
+| 1D3 | Shear Pin · The Deepworks | 1C3 (H), 1D2, 1D4, 1E3 (H), 2D3 (H) | 1D2 | A shearing pin holds the west shutter shut. The Hoist withdraws it. Use the opening to reach the changing room without repeating the brake run. |
+| 1E3 | Cinder Crab · Moon Foundry | 1D3 (H), 1E2, 1E4, 2E3 (H) | 1E2 | Thin shale leaves split on a long drop. Catch the upper plate on the short shelf or use its fragments to fill the trough. |
+| 1A4 | Mooring · Fault Lines | 1A3, 1A5, 1B4, 2A4 (H) | 1B4 | A silt toe supports a rack of iron pegs. Dilute the toe to lower all the pegs, or attract just the loose row before it drops. Cup strip · **D** inside the bent peg. |
+| 1B4 | Splice · Fault Lines | 1A4, 1B3, 1B5 (H), 1C4, 2B4 (H) | 1B3 | Cut a flax thread with the hot copper vein before the same heat softens the pitch sludge under the stone. A slow cut exchanges the two galleries. |
+| 1C4 | Salt Tongue · The Deepworks | 1B4, 1C3, 1C5, 1D4, 2C4 (H) | 1C3 | Drip fresh water through a salt mortar seam to lower a tongue of ice. The neighbouring brine is already saturated and cannot wash the seam away. |
+| 1D4 | Drop Test · The Thermal Divide | 1C4, 1D3, 1D5, 1E4 (H), 2D4 (H) | 1C4 | A resin knot feeds a slow thaw through frost cement. Hold one gravel pocket together while the other drops. A second fuse shows why the brake comes first. |
+| 1E4 | Twin Pistons · The Kilns | 1D4 (H), 1E3, 1E5, 2E4 (H) | 1E3 | A cinder crab avoids heat. Transfer heat from the lava into the rail it hugs. A mica sheet keeps the opposite support cold. |
+| 1A5 | Tailrace · The Tide Caves | 1A4, 1B5, 2A5 (W) | 1A4 | The pawl now holds the Well open. Draw a scoop from a sponge to lower a floating cork stone and add mass to Nib. Drop it to undo both effects. Cup strip · **E** behind the cork. |
+| 1B5 | Grease Niche · The Tide Caves | 1A5, 1B4 (H), 1C5 (H), 2B5 (H) | 1A5 | A diagram behind a mineral crust shows the shortcut through 1D3. Soften the crust and its trapped water washes the grease off the plate. |
+| 1C5 | Dead Letter · The Deepworks | 1B5 (H), 1C4, 1D5 (H), 2C5 (H) | 1C4 | A brass plate shows three empty light cups. A slow piston lifts them bottom first. Scratches around the cups match the sockets over the Door. |
+| 1D5 | Last Ratchet · The Thermal Divide | 1C5 (H), 1D4, 1E5, 2D5 (H) | 1D4 | A resin knot warms one end of a timber while a firebrick banks heat at the other. Spend the stored heat after the knot dies to open the return. |
+| 1E5 | Hoist · The Kilns | 1D5, 1E4, 2E5 (H) | 1D5 | Lodestone must draw the iron brake through stone, brace it against the stop and repel the keeper before the weight drops. The clutch engages the cup chain. The moving cage exposes an upward arrow and opens the bridge. A reed overtakes the child’s height marks beside the arrow. |
 
 ## Floor 5 · Observatory
 
 Enter at the northeast corner. The sunbeam runs down the east side. The Lens is across the roof to the west. Follow the focused light back down to see which beds have set seed.
 
 ```text
-5A1    5B1 ───5C1 ───5D1    5E1−
- │      │      G      │      │
-5A2 ───5B2    5C2 ───5D2 ───5E2
-        │             │      │
-5A3    5B3    5C3−   5D3    5E3
- │      │      │      │      │
-5A4 ───5B4 ───5C4    5D4    5E4
- │      │      │             │
-5A5 ───5B5 ───5C5 ───5D5    5E5
+5A1L·─D─5B1L·───5C1L·───5D1L·─D─5E1H·
+ │       │       G       │       │
+5A2L·───5B2L·─D─5C2L·───5D2L·───5E2L·
+ D       │       D       │       │
+5A3L·─D─5B3L·───5C3L·───5D3L·───5E3L·
+ │       │       │       │       │
+5A4L·───5B4L·───5C4L·─D─5D4L·─D─5E4L·
+ │       │       │       D       │
+5A5L·───5B5L·───5C5L·───5D5L·─D─5E5L·
 ```
 
-| Room | Name and environment | Connected rooms | Encounter and consequence |
-|---|---|---|---|
-| 5A1 | Lens · The Returning Sea | 5A2 | Lodestone braces the cradle against its stop and pulls the iron objective through the divider. Watch the [wick rise](#raising-the-wick) at 3C1 through the sight glass as the cable tightens. The lift reaches the roof. The direct image reads wave low, peaks in the middle, arch high. Superimposed, they show Give · Flammable · Ahead. The forked shadow fits the unlit lamp. The upright image shows a root below a seed head. |
-| 5B1 | Twin Prisms · The Glass Desert | 5C1, 5B2 | Two prisms split a Nearby pulse. Target one mount diagonally to let an insulating pane fall between the copper seam and a waste branch. |
-| 5C1 | Meridian · The Black Dunes | 5B1, 5D1, 5C2 (G) | Gale can clear a south slot by blowing ordinary sand off a line of black grains. A rising scratch in the dense bed matches the arrow at the Hoist. |
-| 5D1 | Solar Bend · The Black Dunes | 5C1, 5D2 | A full scoop of black sand uses the entire mass allowance. The same crosswind now carries Nib below a falling support. Drop the sand to regain height. |
-| 5E1 | Skylight · The Kilns | 4E1 (H), 5E2 | Charcoal feeds a steady plume. A cold flue condenses it into beads. Heat the lining to preserve a lift or let the shower trace the sun pipe south. |
-| 5A2 | Narrow Focus · The Returning Sea | 5A1, 5B2 | Ice surrounds a hot copper rim. Transfer heat to the rim frost without spending the cold bridge. The centred ring shows which part of the Lens should move. |
-| 5B2 | Iris · The Glass Desert | 5B1, 5A2, 5B3 | A brief pulse can rotate the glass leaves before the contact slides into sand. A fixed iron lip offers a simpler Pull. The lift mark points south. |
-| 5C2 | Night Arc · The Black Dunes | 5C1 (G), 5D2 | Gale opens the north slot from here too. Redirect the wind after the light grains pass to leave a black bank high enough to shelter the turn. |
-| 5D2 | Halo · The Black Dunes | 5D1, 5C2, 5E2, 5D3 | A moving dune uncovers one fixed Heavy corner and a loose dark core. Use the corner before the next bank hides it or follow the core south. |
-| 5E2 | Sun Fork · The Kilns | 5E1, 5D2, 5E3 | An oil film floats on the water between two wicks. Raise the surface to connect the fires. Reflections bend west, but the actual sun pipe continues south. |
-| 5A3 | Afterimage · The Hanging Glacier | 5A4 | A hanging ice lens holds the last projection. Missing beams leave dark sockets and small outlines of their source rooms. The inverted icicles point towards the mirror pool. All five shadows meet at a single wick. |
-| 5B3 | Long Exposure · The Glass Desert | 5B2, 5B4 | Nib’s shadow advances one pane per beat. Wait beneath an insulated slab for the open seam or Pull against the next iron frame. |
-| 5C3 | Crown Landing · **Change** · The Returning Sea | 4C3 (L), 5C4 | A five-faced plinth stands above the dormant shaft. Change form even with the shutter closed. Aligning the Lens clears the route to the Upper Cage. With all three lights the seed heads cast shadows across the shaft. Brass plate · **P** by lamplight, **E** by daylight. |
-| 5D3 | Sight Tube · The High Vents | 5D2, 5D4 | Air from a narrow whistle holds a shutter off the sight tube. Its view of the low cork across a solid wall explains the missing sunbeam. |
-| 5E3 | Sun Moth · The Kilns | 5E2, 5E4 | A moth circles the hot mirror. Light the shaded iron behind it, or let the resin knot warm that perch for longer before crossing. |
-| 5A4 | Darkroom · The Hanging Glacier | 5A3, 5B4, 5A5 | A frozen drip lens enlarges the shaft drawing. Melt the side ice to send a second drop into the recess. The upper mark now matches the Hoist arrow. Mirror strip · **T** in the shutter’s shadow. |
-| 5B4 | Shutter Cross · The Storm Canopy | 5B3, 5A4, 5C4, 5B5 | A gust moves the contact and Nib. Discharge into the vane to lift a leaf, then let the new vent break the circuit. The long opening leads south. |
-| 5C4 | Last Bend · The Returning Sea | 5C3, 5B4, 5C5 | The lift bell sounds north after focus. The iron bridge below a live contact warms and falls into the pool. Use its exposed end to Pull around the bend. A silver paper edge glints to the south. |
-| 5D4 | Pinhole · The High Vents | 5D3 | A jet stops one step short of the cork’s painted waterline. Gale can hold a seed there to expose the feed and the drain in the distant sun shutter. |
-| 5E4 | Amber Ladder · The Thermal Divide | 5E3, 5E5 | Hot resin drops threaten two shelves. Direct the first one onto the lower ledge and preserve the second drop as a heat source for the way back. |
-| 5A5 | Silver Bath · The Hanging Glacier | 5A4, 5B5 | A hanging glacier feeds a mirror bath. The wet reflection reverses the vertical order. Its reversed maker’s stamp distinguishes it from the projection. Mirror strip · **A** above the crossbar. The crease turns north. |
-| 5B5 | Mirror Walk · The Storm Canopy | 5B4, 5A5, 5C5 | The moving reed touches a hanging contact. A gust sustained too long breaks it again. A glazed tile sheds condensate into the mirror pool while storing heat for the return. Mirror strip · **O** inside a drop. |
-| 5C5 | Underside · The Returning Sea | 5C4, 5B5, 5D5 | The cable runs behind a mirror. A low-gravity iron shuttle stops on a wet contact and heats the ice. Use the falling metal as the final anchor. Mirror strip · **B** in two cable loops. |
-| 5D5 | Mirror Maker · The Returning Sea | 5C5 | A maker’s stamp appears once forwards and once reversed. Only the direct image matches the North Door. A loose iron chip is drawn towards the real plate. Mirror strip · **A** by the true stamp. Follow the crease west. |
-| 5E5 | Arch Light · The Thermal Divide | 5E4 | Flame ignites a dry fuse above the feed while leaving the frozen drain intact. The water lifts the cork, opening the arch to sunlight. Lighting the lower fuse drains the basin instead. The raised shutter completes a pencilled **B**. A seed head opens beside its leaf-shaped lower loop. |
+| Room | Name and environment | Connected rooms | To plinth | Encounter and consequence |
+|---|---|---|---|---|
+| 5A1 | Lens · The Returning Sea | 4A1 (L), 5A2, 5B1 (D) | 5A2 | Lodestone braces the cradle against its stop and pulls the iron objective through the divider. Watch the [wick rise](#raising-the-wick) at 3C1 through the sight glass as the cable tightens. The lift reaches the roof. The direct image reads wave low, peaks in the middle, arch high. Superimposed, they show Give · Flammable · Ahead. The forked shadow fits the unlit lamp. The upright image shows a root below a seed head. |
+| 5B1 | Twin Prisms · The Glass Desert | 4B1 (L), 5A1 (D), 5B2, 5C1 | 5B2 | Two prisms split a Nearby pulse. Target one mount diagonally to let an insulating pane fall between the copper seam and a waste branch. |
+| 5C1 | Meridian · The Black Dunes | 4C1 (L), 5B1, 5C2 (G), 5D1 | 5B1 | Gale can clear a south slot by blowing ordinary sand off a line of black grains. A rising scratch in the dense bed matches the arrow at the Hoist. |
+| 5D1 | Solar Bend · The Black Dunes | 4D1 (L), 5C1, 5D2, 5E1 (D) | 5D2 | A full scoop of black sand uses the entire mass allowance. The same crosswind now carries Nib below a falling support. Drop the sand to regain height. |
+| 5E1 | Skylight · The Kilns | 4E1 (H), 5D1 (D), 5E2 | 5E2 | Charcoal feeds a steady plume. A cold flue condenses it into beads. Heat the lining to preserve a lift or let the shower trace the sun pipe south. |
+| 5A2 | Narrow Focus · The Returning Sea | 4A2 (L), 5A1, 5A3 (D), 5B2 | 5B2 | Ice surrounds a hot copper rim. Transfer heat to the rim frost without spending the cold bridge. The centred ring shows which part of the Lens should move. |
+| 5B2 | Iris · The Glass Desert | 4B2 (L), 5A2, 5B1, 5B3, 5C2 (D) | 5B3 | A brief pulse can rotate the glass leaves before the contact slides into sand. A fixed iron lip offers a simpler Pull. The lift mark points south. |
+| 5C2 | Night Arc · The Black Dunes | 4C2 (L), 5B2 (D), 5C1 (G), 5C3 (D), 5D2 | 5D2 | Gale opens the north slot from here too. Redirect the wind after the light grains pass to leave a black bank high enough to shelter the turn. |
+| 5D2 | Halo · The Black Dunes | 4D2 (L), 5C2, 5D1, 5D3, 5E2 | 5D3 | A moving dune uncovers one fixed Heavy corner and a loose dark core. Use the corner before the next bank hides it or follow the core south. |
+| 5E2 | Sun Fork · The Kilns | 4E2 (L), 5D2, 5E1, 5E3 | 5D2 | An oil film floats on the water between two wicks. Raise the surface to connect the fires. Reflections bend west, but the actual sun pipe continues south. |
+| 5A3 | Afterimage · The Hanging Glacier | 4A3 (L), 5A2 (D), 5A4, 5B3 (D) | 5A4 | A hanging ice lens holds the last projection. Missing beams leave dark sockets and small outlines of their source rooms. The inverted icicles point towards the mirror pool. All five shadows meet at a single wick. |
+| 5B3 | Long Exposure · The Glass Desert | 4B3 (L), 5A3 (D), 5B2, 5B4, 5C3 | 5C3 | Nib’s shadow advances one pane per beat. Wait beneath an insulated slab for the open seam or Pull against the next iron frame. |
+| 5C3 | Crown Landing · **Change** · The Returning Sea | 4C3 (L), 5B3, 5C2 (D), 5C4, 5D3 | Here | A five-faced plinth stands above the dormant shaft. Change form even with the shutter closed. Aligning the Lens clears the route to the Upper Cage. With all three lights the seed heads cast shadows across the shaft. Brass plate · **P** by lamplight, **E** by daylight. |
+| 5D3 | Sight Tube · The High Vents | 4D3 (L), 5C3, 5D2, 5D4, 5E3 | 5C3 | Air from a narrow whistle holds a shutter off the sight tube. Its view of the low cork across a solid wall explains the missing sunbeam. |
+| 5E3 | Sun Moth · The Kilns | 4E3 (L), 5D3, 5E2, 5E4 | 5D3 | A moth circles the hot mirror. Light the shaded iron behind it, or let the resin knot warm that perch for longer before crossing. |
+| 5A4 | Darkroom · The Hanging Glacier | 4A4 (L), 5A3, 5A5, 5B4 | 5B4 | A frozen drip lens enlarges the shaft drawing. Melt the side ice to send a second drop into the recess. The upper mark now matches the Hoist arrow. Mirror strip · **T** in the shutter’s shadow. |
+| 5B4 | Shutter Cross · The Storm Canopy | 4B4 (L), 5A4, 5B3, 5B5, 5C4 | 5B3 | A gust moves the contact and Nib. Discharge into the vane to lift a leaf, then let the new vent break the circuit. The long opening leads south. |
+| 5C4 | Last Bend · The Returning Sea | 4C4 (L), 5B4, 5C3, 5C5, 5D4 (D) | 5C3 | The lift bell sounds north after focus. The iron bridge below a live contact warms and falls into the pool. Use its exposed end to Pull around the bend. A silver paper edge glints to the south. |
+| 5D4 | Pinhole · The High Vents | 4D4 (L), 5C4 (D), 5D3, 5D5 (D), 5E4 (D) | 5D3 | A jet stops one step short of the cork’s painted waterline. Gale can hold a seed there to expose the feed and the drain in the distant sun shutter. |
+| 5E4 | Amber Ladder · The Thermal Divide | 4E4 (L), 5D4 (D), 5E3, 5E5 | 5E3 | Hot resin drops threaten two shelves. Direct the first one onto the lower ledge and preserve the second drop as a heat source for the way back. |
+| 5A5 | Silver Bath · The Hanging Glacier | 4A5 (L), 5A4, 5B5 | 5A4 | A hanging glacier feeds a mirror bath. The wet reflection reverses the vertical order. Its reversed maker’s stamp distinguishes it from the projection. Mirror strip · **A** above the crossbar. The crease turns north. |
+| 5B5 | Mirror Walk · The Storm Canopy | 4B5 (L), 5A5, 5B4, 5C5 | 5B4 | The moving reed touches a hanging contact. A gust sustained too long breaks it again. A glazed tile sheds condensate into the mirror pool while storing heat for the return. Mirror strip · **O** inside a drop. |
+| 5C5 | Underside · The Returning Sea | 4C5 (L), 5B5, 5C4, 5D5 | 5C4 | The cable runs behind a mirror. A low-gravity iron shuttle stops on a wet contact and heats the ice. Use the falling metal as the final anchor. Mirror strip · **B** in two cable loops. |
+| 5D5 | Mirror Maker · The Returning Sea | 4D5 (L), 5C5, 5D4 (D), 5E5 (D) | 5C5 | A maker’s stamp appears once forwards and once reversed. Only the direct image matches the North Door. A loose iron chip is drawn towards the real plate. Mirror strip · **A** by the true stamp. Follow the crease west. |
+| 5E5 | Arch Light · The Thermal Divide | 4E5 (L), 5D5 (D), 5E4 | 5E4 | Flame ignites a dry fuse above the feed while leaving the frozen drain intact. The water lifts the cork, opening the arch to sunlight. Lighting the lower fuse drains the basin instead. The raised shutter completes a pencilled **B**. A seed head opens beside its leaf-shaped lower loop. |
 
 ## The Moon Foundry
 
