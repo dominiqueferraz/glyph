@@ -1666,7 +1666,9 @@ class ControlBand extends StatelessWidget {
       rowsFor(context, count) == 2 ? _doubleRowHeight : _singleRowHeight;
 
   static const _gap = 4.0;
-  static double _requiredWidth(int columns) => (columns + 3) * 48.0 + 2 * _gap;
+  static const _slotWidth = 48.0;
+  static double _requiredWidth(int columns) =>
+      (columns + 3) * _slotWidth + 2 * _gap;
 
   // Spend spare margin before wrapping, keeping the minimum phone inset.
   static double _bandInset(BuildContext context, int count) {
@@ -1705,7 +1707,7 @@ class ControlBand extends StatelessWidget {
         _available(context, count) -
         tools * controlWidth(context, count) -
         2 * _gap;
-    return math.min(84, space / _columns(context, count));
+    return math.min(_slotWidth, space / _columns(context, count));
   }
 
   // Erase and Play have equal widths. Reserve the extra speed column

@@ -117,7 +117,11 @@ void main() {
           right = rect.right;
         }
         expect(right, lessThanOrEqualTo(width));
-        expect(first.width, greaterThanOrEqualTo(48));
+        if (level.slotCount == 1) {
+          expect(first.width, greaterThanOrEqualTo(48));
+        } else {
+          expect(last.right - first.left, closeTo(48 * level.slotCount, .01));
+        }
         await tester.tap(slots.last);
         await tester.pumpAndSettle();
         final close = find.bySemanticsLabel('Close glyph editor');

@@ -799,7 +799,7 @@ void main() {
         }
         for (final (i, slot) in slots.indexed) {
           final rect = bounds[i];
-          expect(rect.width, greaterThanOrEqualTo(48));
+          expect(tester.getSize(slot).width, 48);
           expect(rect.height, greaterThanOrEqualTo(48));
           expect(
             rect.left,
