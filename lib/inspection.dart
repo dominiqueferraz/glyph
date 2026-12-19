@@ -33,10 +33,15 @@ const _line = Color(0xff514743);
 const _ink = Color(0xff634f40);
 const _tint = Color(0xffefe0cb);
 
-Future<T?> _inspectionSheet<T>(BuildContext context, Widget child) {
+Future<T?> _inspectionSheet<T>(
+  BuildContext context,
+  bool glyphsOnLeft,
+  Widget child,
+) {
   final sidePanel = RoomLayout(MediaQuery.of(Navigator.of(context).context))
       .split;
   return showRoomSheet<T>(
+    glyphsOnLeft: glyphsOnLeft,
     context: context,
     useSafeArea: true,
     builder: (context) => Padding(
@@ -58,12 +63,14 @@ class Inspector extends StatelessWidget {
     super.key,
     required this.run,
     required this.selection,
+    required this.glyphsOnLeft,
     required this.onSelect,
     required this.onStep,
     required this.pause,
     required this.onClose,
     this.sidePanel = false,
   });
+  final bool glyphsOnLeft;
   final bool sidePanel;
   final Attempt run;
   final Object selection;
@@ -77,6 +84,7 @@ class Inspector extends StatelessWidget {
     pause();
     final next = await _inspectionSheet<Object>(
       context,
+      glyphsOnLeft,
       _Picker(run: run, selected: item),
     );
     if (next != null && context.mounted) onSelect(next);
@@ -86,6 +94,7 @@ class Inspector extends StatelessWidget {
     pause();
     _inspectionSheet<void>(
       context,
+      glyphsOnLeft,
       StatefulBuilder(
         builder: (context, refresh) {
           final info = inspectItem(run, item);

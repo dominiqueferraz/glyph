@@ -4,6 +4,7 @@ import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/main.dart';
+import 'package:glyph/room_layout.dart';
 import 'package:glyph/shaft.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,31 +21,49 @@ void main() {
 
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
+    void checkHeader() {
+      final help = tester.getRect(find.byTooltip('How to Play').hitTestable());
+      final settings = tester.getRect(find.byTooltip('Settings').hitTestable());
+      expect(settings.left, closeTo(help.right, .01));
+      expect(settings.center.dy, closeTo(help.center.dy, .01));
+    }
+
+    checkHeader();
     await tap(find.text(LevelBook.group(Level.firstLight)));
     await tap(find.text(Level.firstLight.title));
     final board = find.byType(Chamber);
     final frame = tester.getRect(board);
     final media = MediaQueryData.fromView(tester.view);
     final usable = media.viewPadding.deflateSize(media.size);
-    final wide = usable.width >= 600 && usable.height >= 500;
+    final wide = RoomLayout(media).split;
     debugPrint('Window ${media.size}, usable $usable, level $frame');
     void check(Finder target) {
       expect(tester.getRect(board), frame);
       if (wide) {
         final rect = tester.getRect(target);
-        if (media.viewPadding.right > media.viewPadding.left) {
-          expect(rect.right, lessThanOrEqualTo(frame.left));
-        } else {
-          expect(rect.left, greaterThanOrEqualTo(frame.right));
-        }
+        expect(rect.left, greaterThanOrEqualTo(frame.right));
       } else {
         expect(frame.width, closeTo(media.size.width, .01));
       }
     }
 
     final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
+    checkHeader();
+    final erase = tester.getRect(find.byTooltip('Erase all glyphs'));
+    final play = tester.getRect(find.byTooltip('Release Nib'));
+    expect(erase.right, lessThan(play.left));
+    expect(erase.center.dy, closeTo(play.center.dy, .01));
     check(slot);
+    if (!wide) {
+      expect(tester.getRect(slot).top, greaterThanOrEqualTo(frame.bottom));
+    }
+    if (const bool.fromEnvironment('GLYPH_ROOM_PREVIEW')) {
+      debugPrint('Room ready');
+      await tester.pump(const Duration(seconds: 12));
+    }
     await tap(slot);
+    checkHeader();
+    expect(find.byTooltip('Erase all glyphs').hitTestable(), findsNothing);
     check(find.byType(DrawingPad));
     await tap(find.text('Assemble'));
     await tap(find.text('Transfer'));

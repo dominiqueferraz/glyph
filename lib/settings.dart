@@ -25,6 +25,7 @@ class GameSettings {
   GameSettings({
     this.debug = false,
     this.lines = true,
+    this.glyphsOnLeft = false,
     this.assembleDrawings = false,
     this.failureDelay = FailureDelay.oneSecond,
     this.lastLevel,
@@ -43,6 +44,7 @@ class GameSettings {
   String? lastLevel;
   bool debug;
   bool lines;
+  bool glyphsOnLeft;
   bool assembleDrawings;
   FailureDelay failureDelay;
   bool get showLines => debug || lines;
@@ -53,6 +55,7 @@ class GameSettings {
       allowList: {
         'debug',
         'glyphLines',
+        'glyphsOnLeft',
         'assembleDrawings',
         'failureDelay',
         'lastLevel',
@@ -72,6 +75,7 @@ class GameSettings {
       completed: completed,
       debug: values['debug'] == true,
       assembleDrawings: values['assembleDrawings'] == true,
+      glyphsOnLeft: values['glyphsOnLeft'] == true,
       lines: values['glyphLines'] != false,
       failureDelay:
           FailureDelay.values.asNameMap()[values['failureDelay']] ??
@@ -152,6 +156,11 @@ class GameSettings {
   void setAssembleDrawings(bool value) {
     assembleDrawings = value;
     _save((store) => store.setBool('assembleDrawings', value));
+  }
+
+  void setGlyphsOnLeft(bool value) {
+    glyphsOnLeft = value;
+    _save((store) => store.setBool('glyphsOnLeft', value));
   }
 
   void setLines(bool value) {
@@ -302,6 +311,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         settings.debug,
                         'Hold a cell in either mode to see its properties. Debug mode adds live readings and stepping.',
                         (value) => setState(() => settings.setDebug(value)),
+                      ),
+                      const Divider(height: 26, color: Color(0xffdfd0bd)),
+                      setting(
+                        'Glyphs on the left',
+                        settings.glyphsOnLeft,
+                        'When the board and glyphs are side by side',
+                        (value) =>
+                            setState(() => settings.setGlyphsOnLeft(value)),
                       ),
                       const Divider(height: 26, color: Color(0xffdfd0bd)),
                       ListTile(

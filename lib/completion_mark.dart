@@ -240,11 +240,13 @@ class PersonalBests extends StatelessWidget {
 Future<void> showStarGoals(
   BuildContext context,
   Attempt run,
-  StarRecord record,
-) => showDialog<void>(
+  StarRecord record, {
+  required bool glyphsOnLeft,
+}) => showDialog<void>(
   context: context,
   useSafeArea: false,
   builder: (context) => RoomDialog(
+    glyphsOnLeft: glyphsOnLeft,
     child: AlertDialog(
       scrollable: true,
       constraints: const BoxConstraints.tightFor(width: 342),

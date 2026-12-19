@@ -23,8 +23,10 @@ Future<void> showCellProperties(
   BuildContext context,
   CellSnapshot cell, {
   Attempt? run,
+  bool glyphsOnLeft = false,
 }) async {
   await showRoomSheet<void>(
+    glyphsOnLeft: glyphsOnLeft,
     context: context,
     useSafeArea: true,
     barrierColor: const Color(0x70201a19),
@@ -33,6 +35,7 @@ Future<void> showCellProperties(
         Future<void> browse() async {
           final next = await _inspectionSheet<Object>(
             context,
+            glyphsOnLeft,
             _Picker(run: run!),
           );
           if (next != null && context.mounted) {

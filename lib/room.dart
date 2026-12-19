@@ -94,7 +94,12 @@ class _RoomState extends State<Room>
   void inspect(CellSnapshot cell) {
     if (ModalRoute.of(context)?.isCurrent != true) return;
     pause();
-    final sheet = showCellProperties(context, cell, run: a);
+    final sheet = showCellProperties(
+      context,
+      cell,
+      run: a,
+      glyphsOnLeft: widget.settings.glyphsOnLeft,
+    );
     if (ending.isAnimating) {
       endingInspection = sheet;
       ending.stop(canceled: false);
@@ -277,6 +282,7 @@ class _RoomState extends State<Room>
       useSafeArea: false,
       barrierColor: const Color(0x70201a19),
       builder: (context) => RoomDialog(
+        glyphsOnLeft: widget.settings.glyphsOnLeft,
         child: _ResultDialog(
           form: a.form,
           outcome: outcome,
@@ -349,6 +355,7 @@ class _RoomState extends State<Room>
   void inspectMeter(String title, String body) {
     pause();
     showRoomSheet<void>(
+      glyphsOnLeft: widget.settings.glyphsOnLeft,
       context: context,
       builder: (context) => SafeArea(
         top: false,
@@ -430,7 +437,12 @@ class _RoomState extends State<Room>
     final counter = a.replayCounter;
     void review() {
       pause();
-      showStarGoals(context, a, record);
+      showStarGoals(
+        context,
+        a,
+        record,
+        glyphsOnLeft: widget.settings.glyphsOnLeft,
+      );
     }
 
     return Semantics(
@@ -553,23 +565,7 @@ class _RoomState extends State<Room>
               ),
             ),
           ),
-          HowToPlayButton(pause: pause),
-          if (split) ...[
-            SizedBox.square(
-              dimension: 48,
-              child: editing == null
-                  ? ActionButton(
-                      'Settings',
-                      Icons.settings_outlined,
-                      openSettings,
-                    )
-                  : null,
-            ),
-            SizedBox.square(
-              dimension: 48,
-              child: editing == null ? eraseButton : null,
-            ),
-          ],
+          HelpAndSettings(pause: pause, onSettings: openSettings),
         ],
       ),
     );
@@ -832,7 +828,8 @@ class _RoomState extends State<Room>
               (a.marks.length == 1
                   ? ControlBand.slotWidth(context)
                   : ControlBand.cellWidth(context, a.marks.length)),
-          height: tile?.height ?? ControlBand.slotHeight(a.marks.length),
+          height:
+              tile?.height ?? ControlBand.slotHeight(context, a.marks.length),
           child: ExcludeSemantics(
             child: Stack(
               alignment: Alignment.center,
@@ -1008,10 +1005,8 @@ class _RoomState extends State<Room>
     final width = split
         ? 48.0
         : ControlBand.controlWidth(context, a.marks.length);
-    Widget control(Widget child) => SizedBox.square(
-      dimension: ControlBand.edgeWidth(context, a.marks.length),
-      child: child,
-    );
+    Widget control(Widget child) =>
+        SizedBox.square(dimension: width, child: child);
 
     final status = a.outcome == Outcome.escaped
         ? 'Nib escaped.'
@@ -1059,6 +1054,8 @@ class _RoomState extends State<Room>
         child: Row(
           children: [
             announcement,
+            SizedBox.square(dimension: 48, child: eraseButton),
+            const SizedBox(width: 10),
             Container(
               width: 76,
               height: 48,
@@ -1110,25 +1107,22 @@ class _RoomState extends State<Room>
       );
     }
     return ControlBand(
-      rows: a.marks.length > 4 ? 2 : 1,
+      slotCount: a.marks.length,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           announcement,
-          Align(
-            alignment: Alignment.centerLeft,
-            child: control(
-              ActionButton('Settings', Icons.settings_outlined, openSettings),
-            ),
-          ),
+          Align(alignment: Alignment.centerLeft, child: control(eraseButton)),
           ControlBand.glyphStrip(context, a.marks.length, [
             for (var i = 0; i < a.marks.length; i++) glyphSlot(context, i),
-          ], erase: SizedBox.square(dimension: width, child: eraseButton)),
+          ]),
           Align(
             alignment: Alignment.centerRight,
             child: Flex(
-              direction: a.marks.length == 8 ? Axis.vertical : Axis.horizontal,
+              direction: ControlBand.stackPlayback(context, a.marks.length)
+                  ? Axis.vertical
+                  : Axis.horizontal,
               mainAxisSize: MainAxisSize.min,
               children: [
                 changeSpeed,
@@ -1187,7 +1181,7 @@ class _RoomState extends State<Room>
           Positioned(
             bottom: 10,
             left: inset,
-            right: inset,
+            right: inset + ControlBand.speedInset(context, a.marks.length),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 56),
@@ -1226,6 +1220,7 @@ class _RoomState extends State<Room>
 
   Widget inspector(bool split) => SafeArea(
     child: Inspector(
+      glyphsOnLeft: widget.settings.glyphsOnLeft,
       sidePanel: split,
       run: a,
       selection: selected!,
@@ -1357,7 +1352,10 @@ class _RoomState extends State<Room>
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final layout = RoomLayout(media);
+    final layout = RoomLayout(
+      media,
+      glyphsOnLeft: widget.settings.glyphsOnLeft,
+    );
     final split = layout.split;
     return PopScope(
       canPop: editing == null,

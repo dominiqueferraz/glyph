@@ -12,9 +12,9 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final (level, code) in [
     (Level.firstLight, 'ALx ALx ALx GF'),
-    (Level.rekindling, 'Bd Bd THM Cr Cc D KHc Be'),
+    (Level.rekindling, 'Bd Bd THMx Cr Cc D KHc Be'),
     (Level.foundry, 'B M AHx'),
-    (Level.thirstyBanks, 'TLL TLL TLLx B'),
+    (Level.thirstyBanks, 'THLc B'),
   ]) {
     testWidgets('${level.title} Flame route and goals', (tester) async {
       final run = Attempt(level, starProgram(code));
@@ -26,6 +26,11 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      if (level == Level.rekindling &&
+          const bool.fromEnvironment('GLYPH_ROOM_PREVIEW')) {
+        debugPrint('Eight glyphs ready');
+        await tester.pump(const Duration(seconds: 12));
+      }
       for (final speed in ['1×', '2×']) {
         await tester.tap(find.text(speed));
         await tester.pumpAndSettle();

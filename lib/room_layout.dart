@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeatureType;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart' show paper;
@@ -5,20 +7,35 @@ import 'cavern.dart' show paper;
 /// Size both the room and its overlays from the current window, including
 /// when a device opens or a window is resized during a run.
 class RoomLayout {
-  RoomLayout(MediaQueryData media)
+  RoomLayout(MediaQueryData media, {this.glyphsOnLeft = false})
     : safe = media.viewPadding,
-      size = media.viewPadding.deflateSize(media.size);
+      size = media.viewPadding.deflateSize(media.size),
+      _sideBySide =
+          media.size.width >= media.size.height ||
+          media.displayFeatures.any(
+            (feature) =>
+                (feature.type == DisplayFeatureType.fold ||
+                    feature.type == DisplayFeatureType.hinge) &&
+                feature.bounds.height > feature.bounds.width,
+          );
 
   final EdgeInsets safe;
   final Size size;
 
-  bool get split => size.width >= 600 && size.height >= 500;
+  // Use the whole window for orientation so insets cannot flip the layout.
+  final bool _sideBySide;
+  bool get split => _sideBySide && size.width >= 600 && size.height >= 500;
 
-  // Let scenery run beneath a one-sided camera and keep the controls
-  // against the opposite edge. Use the same side for modal routes.
-  bool get panelFirst => split && safe.right > safe.left;
-  double get panelWidth =>
-      split ? (size.width * .44).clamp(320.0, 480.0) : size.width;
+  final bool glyphsOnLeft;
+  bool get panelFirst => split && glyphsOnLeft;
+  double get panelWidth {
+    if (!split) return size.width;
+    // Count the camera margin toward the panel's share of the window.
+    // Keep at least 320 usable pixels for drawing and playback.
+    final margin = panelFirst ? safe.left : safe.right;
+    return ((size.width + margin) * .44 - margin).clamp(320.0, 480.0);
+  }
+
   EdgeInsets get panelInsets => EdgeInsets.only(
     left: safe.left + (panelFirst ? 0 : size.width - panelWidth),
     right: safe.right + (panelFirst ? size.width - panelWidth : 0),
@@ -31,12 +48,20 @@ class RoomLayout {
 
 /// Keep the level visible behind star goals and results.
 class RoomDialog extends StatelessWidget {
-  const RoomDialog({super.key, required this.child});
+  const RoomDialog({
+    super.key,
+    required this.child,
+    required this.glyphsOnLeft,
+  });
+  final bool glyphsOnLeft;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final layout = RoomLayout(MediaQuery.of(context));
+    final layout = RoomLayout(
+      MediaQuery.of(context),
+      glyphsOnLeft: glyphsOnLeft,
+    );
     if (!layout.split) return child;
     return Padding(padding: layout.panelInsets, child: child);
   }
@@ -46,6 +71,7 @@ class RoomDialog extends StatelessWidget {
 Future<T?> showRoomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  required bool glyphsOnLeft,
   bool useSafeArea = false,
   Color? barrierColor,
 }) => showModalBottomSheet<T>(
@@ -59,7 +85,10 @@ Future<T?> showRoomSheet<T>({
       ? const Color(0x42201a19)
       : barrierColor,
   builder: (context) {
-    final layout = RoomLayout(MediaQuery.of(context));
+    final layout = RoomLayout(
+      MediaQuery.of(context),
+      glyphsOnLeft: glyphsOnLeft,
+    );
     final sheet = Material(
       color: paper,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),

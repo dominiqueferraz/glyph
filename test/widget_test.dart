@@ -168,6 +168,9 @@ void main() {
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     await tap(find.text('Assemble'));
     await tap(find.text('Give'));
+    await tap(find.byTooltip('Settings'));
+    await tap(find.byTooltip('Back'));
+    expect(find.text('Flammable'), findsOneWidget);
     await tap(find.byTooltip('How to Play'));
     expect(find.text('How to Play'), findsOneWidget);
     await tester.ensureVisible(find.text('Glyphs'));
@@ -722,7 +725,6 @@ void main() {
       expect(find.byTooltip('Retry'), findsNothing);
       expect(find.byTooltip('Undo'), findsNothing);
       final cells = [
-        find.byTooltip('Settings'),
         find.byTooltip('Erase all glyphs'),
         for (int i = 1; i <= 4; i++)
           find.bySemanticsLabel(RegExp('Edit glyph $i')),
@@ -739,9 +741,15 @@ void main() {
         right = rect.right;
       }
       expect(right, lessThanOrEqualTo(width));
-      final fourth = tester.getRect(cells[5]);
-      expect(tester.getRect(cells[6]).left - fourth.right, closeTo(4, .01));
-      await tester.tap(cells[5]);
+      final fourth = tester.getRect(cells[4]);
+      expect(
+        tester.getRect(cells[5]).left - fourth.right,
+        closeTo(
+          tester.getRect(cells[1]).left - tester.getRect(cells.first).right,
+          .01,
+        ),
+      );
+      await tester.tap(cells[4]);
       await tester.pumpAndSettle();
       final close = find.bySemanticsLabel('Close glyph editor');
       expect(tester.getRect(close), fourth);
@@ -777,6 +785,14 @@ void main() {
           find.bySemanticsLabel(RegExp('Playback speed')),
           find.byTooltip('Release Nib'),
         ];
+        final erase = tester.getRect(find.byTooltip('Erase all glyphs'));
+        final speed = tester.getRect(
+          find.bySemanticsLabel(RegExp('Playback speed')),
+        );
+        expect(
+          bounds.first.left - erase.right,
+          closeTo(speed.left - bounds.last.right, .01),
+        );
         for (final control in controls) {
           expect(control.hitTestable(), findsOneWidget);
           expect(bounds.any(tester.getRect(control).overlaps), isFalse);
@@ -861,7 +877,13 @@ void main() {
       final last = find.bySemanticsLabel(RegExp('Edit glyph 4'));
       expect(
         tester.getCenter(slot).dx + tester.getCenter(last).dx,
-        closeTo(size.width, .01),
+        closeTo(
+          tester.getRect(find.byTooltip('Erase all glyphs')).right +
+              tester
+                  .getRect(find.bySemanticsLabel(RegExp('Playback speed')))
+                  .left,
+          .01,
+        ),
       );
       reachable(find.byTooltip('Release Nib'));
       reachable(find.byTooltip('Settings'));
@@ -1388,6 +1410,16 @@ void main() {
     expect(fresh.marks.every((mark) => mark.isEmpty), isTrue);
     expect(find.text('Use the heat in lava'), findsOneWidget);
   }, variant: TargetPlatformVariant.mobile());
+
+  test('glyphs default to the right and remember either side', () async {
+    final store = _DisplayStore();
+    final settings = await GameSettings.load(store: store);
+    expect(settings.glyphsOnLeft, isFalse);
+    for (final left in [true, false]) {
+      settings.setGlyphsOnLeft(left);
+      expect((await GameSettings.load(store: store)).glyphsOnLeft, left);
+    }
+  });
 
   test('assembled display is opt-in and persists across launches', () async {
     final store = _DisplayStore();
@@ -2632,7 +2664,7 @@ void main() {
       expect(tester.getSize(play), const Size.square(42));
       expect(
         tester.getSize(target),
-        tester.getSize(find.byTooltip('Settings')),
+        tester.getSize(find.byTooltip('Erase all glyphs')),
       );
       expect(heat.left, 6);
       expect(meter.top - header.top, 66.5);

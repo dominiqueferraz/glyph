@@ -6,17 +6,28 @@ import 'material_guide.dart';
 import 'shaft.dart';
 import 'typography.dart';
 
-class HowToPlayButton extends StatelessWidget {
-  const HowToPlayButton({super.key, this.pause});
+class HelpAndSettings extends StatelessWidget {
+  const HelpAndSettings({super.key, required this.onSettings, this.pause});
 
+  final VoidCallback onSettings;
   final VoidCallback? pause;
 
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
       ActionButton('How to Play', Icons.help_outline_rounded, () {
         pause?.call();
         showDialog<void>(context: context, builder: (_) => const _Guide());
-      }, onPaper: pause == null);
+      }, onPaper: pause == null),
+      ActionButton(
+        'Settings',
+        Icons.settings_outlined,
+        onSettings,
+        onPaper: pause == null,
+      ),
+    ],
+  );
 }
 
 class _Guide extends StatelessWidget {
@@ -141,7 +152,7 @@ class _Guide extends StatelessWidget {
       const Divider(color: Color(0xffdac6ad)),
       section('Controls and timing', [
         note(
-          'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The eraser beside Settings clears this room’s glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
+          'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The bottom-left eraser clears this room’s glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
         ),
         note(
           'Nib checks the path as the room changes. Every 200 ms, a beat starts. A glyph skips its turn if it finds no match in reach. Speed changes how fast you watch.',

@@ -1387,7 +1387,7 @@ class _EditorState extends State<Editor> {
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     final cell = ControlBand.cellWidth(context, widget.count);
-    final control = ControlBand.edgeWidth(context, widget.count);
+    final control = ControlBand.controlWidth(context, widget.count);
     final inset = widget.sidePanel ? 16.0 : ControlBand.inset(context) + 9;
     final switching = !original.isEmpty && drawing != (original.ink != null);
     final locked =
@@ -1449,7 +1449,7 @@ class _EditorState extends State<Editor> {
             ControlBand(
               sidePanel: widget.sidePanel,
               paperAbove: true,
-              rows: widget.count > 4 ? 2 : 1,
+              slotCount: widget.count,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -1469,7 +1469,7 @@ class _EditorState extends State<Editor> {
                       if (i != widget.index)
                         SizedBox(
                           width: cell,
-                          height: ControlBand.slotHeight(widget.count),
+                          height: ControlBand.slotHeight(context, widget.count),
                           child: widget.count == 8
                               ? ExcludeSemantics(
                                   child: Opacity(
@@ -1495,7 +1495,10 @@ class _EditorState extends State<Editor> {
                               width: widget.count == 1
                                   ? ControlBand.slotWidth(context)
                                   : cell,
-                              height: ControlBand.slotHeight(widget.count),
+                              height: ControlBand.slotHeight(
+                                context,
+                                widget.count,
+                              ),
                               child: Center(child: slotPreview),
                             ),
                           ),
@@ -1629,13 +1632,13 @@ class ControlBand extends StatelessWidget {
   const ControlBand({
     super.key,
     required this.child,
-    this.rows = 1,
+    this.slotCount = 0,
     this.top = false,
     this.sidePanel = false,
     this.paperAbove = false,
     this.paperBelow = true,
   });
-  final int rows;
+  final int slotCount;
   final bool top, sidePanel, paperAbove, paperBelow;
   // Leave a half-line below the centred 40 px mark for the status.
   // The room and both editors share this geometry.
@@ -1644,47 +1647,66 @@ class ControlBand extends StatelessWidget {
   static const headerHeight = _titleHeight + 2 * _verticalPadding;
   static const _doubleRowHeight = 60.0;
   static const _singleRowHeight = 66.0;
-  static double slotHeight(int count) =>
-      count > 4 ? _doubleRowHeight : _singleRowHeight;
-
-  static double _available(BuildContext context) =>
-      MediaQuery.sizeOf(context).width - 2 * inset(context);
+  static double slotHeight(BuildContext context, int count) =>
+      rowsFor(context, count) == 2 ? _doubleRowHeight : _singleRowHeight;
 
   static const _gap = 4.0;
+  static double _requiredWidth(int columns) => (columns + 3) * 48.0 + 2 * _gap;
 
-  // Keep eight-slot marks legible by stacking speed above Play.
-  static double cellWidth(BuildContext context, int count) {
-    final space = _available(context) - 2 * _gap;
-    return switch (count) {
-      1 => 48,
-      8 => (space / 7).clamp(48.0, _doubleRowHeight),
-      // Reserve 42 points each for Settings and Play on compact phones.
-      4 when space < 8 * 42 => (space - 2 * 42) / 6,
-      _ => math.min(48, space / (4 + (count > 4 ? count ~/ 2 : count))),
-    };
+  // Spend spare margin before wrapping, keeping the minimum phone inset.
+  static double _bandInset(BuildContext context, int count) {
+    final normal = inset(context);
+    if (count <= 4) return normal;
+    final spare =
+        (MediaQuery.sizeOf(context).width - _requiredWidth(count)) / 2;
+    return spare >= math.max(6, sideInset(context))
+        ? math.min(normal, spare)
+        : normal;
   }
 
-  static double controlWidth(BuildContext context, int count) => count == 8
-      ? math.min(
-          cellWidth(context, count),
-          (_available(context) - 2 * _gap - 4 * cellWidth(context, count)) / 3,
-        )
-      : cellWidth(context, count);
+  static double _available(BuildContext context, int count) =>
+      MediaQuery.sizeOf(context).width - 2 * _bandInset(context, count);
 
-  static double edgeWidth(BuildContext context, int count) => count == 4
-      ? math.max(42, cellWidth(context, count))
-      : controlWidth(context, count);
+  static int _columns(BuildContext context, int count) =>
+      count > 4 && _available(context, count) < _requiredWidth(count)
+      ? count ~/ 2
+      : count;
+
+  static int rowsFor(BuildContext context, int count) =>
+      _columns(context, count) < count ? 2 : 1;
+
+  static bool stackPlayback(BuildContext context, int count) =>
+      count == 8 && _available(context, count) < _requiredWidth(4);
+
+  static double controlWidth(BuildContext context, int count) {
+    // Four glyphs always share one row with all three controls.
+    if (count != 4) return 48;
+    return ((_available(context, count) - 2 * _gap) / 7).clamp(42.0, 48.0);
+  }
+
+  static double cellWidth(BuildContext context, int count) {
+    final tools = stackPlayback(context, count) ? 2 : 3;
+    final space =
+        _available(context, count) -
+        tools * controlWidth(context, count) -
+        2 * _gap;
+    return math.min(84, space / _columns(context, count));
+  }
+
+  // Erase and Play have equal widths. Reserve the extra speed column
+  // when centring the strip, the active editor slot and its tutorial cue.
+  static double speedInset(BuildContext context, int count) =>
+      stackPlayback(context, count) ? 0 : controlWidth(context, count);
 
   static Widget glyphStrip(
     BuildContext context,
     int count,
     List<Widget> slots, {
-    Widget? erase,
     bool sidePanel = false,
   }) {
     final strip = CustomPaint(
       painter: GlyphBrackets(count),
-      child: count > 4
+      child: rowsFor(context, count) == 2
           ? Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1698,27 +1720,15 @@ class ControlBand extends StatelessWidget {
           : Row(mainAxisSize: MainAxisSize.min, children: slots),
     );
     if (sidePanel) return strip;
-    final width = controlWidth(context, count);
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Reserve the same space in the editor so the preview stays put.
-          SizedBox(width: width, child: erase),
-          const SizedBox(width: _gap),
-          strip,
-          SizedBox(
-            width: _gap + edgeWidth(context, count) + (count == 8 ? 0 : width),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: EdgeInsets.only(right: speedInset(context, count)),
+      child: Center(child: strip),
     );
   }
 
   final Widget child;
 
-  // Keep the glyph on the chamber axis even with a one-sided cutout.
+  // Protect both ends of the toolbar from a one-sided cutout.
   static double sideInset(BuildContext context) {
     final safe = MediaQuery.paddingOf(context);
     return math.max(safe.left, safe.right);
@@ -1730,7 +1740,7 @@ class ControlBand extends StatelessWidget {
   );
 
   static double slotWidth(BuildContext context) =>
-      _available(context) - 4 * controlWidth(context, 1) - 2 * _gap;
+      _available(context, 1) - 3 * controlWidth(context, 1) - 2 * _gap;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
@@ -1743,7 +1753,9 @@ class ControlBand extends StatelessWidget {
     child: Padding(
       padding:
           EdgeInsets.symmetric(
-            horizontal: sidePanel && !paperAbove ? 16 : inset(context),
+            horizontal: sidePanel && !paperAbove
+                ? 16
+                : _bandInset(context, slotCount),
             vertical: _verticalPadding,
           ).copyWith(
             left: top && !sidePanel ? MediaQuery.paddingOf(context).left : null,
@@ -1753,7 +1765,7 @@ class ControlBand extends StatelessWidget {
       child: SizedBox(
         height: top
             ? _titleHeight
-            : rows > 1
+            : rowsFor(context, slotCount) > 1
             ? 2 * _doubleRowHeight
             : _singleRowHeight,
         child: child,
