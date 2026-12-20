@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+python3 tool/check_hollow_cube.py
+exec bin/flutter test \
+  test/archive_content_test.dart \
+  test/launch_test.dart \
+  test/drawing_test.dart \
+  test/typography_test.dart \
+  test/level_book_test.dart \
+  test/solution_test.dart \
+  test/star_routes_test.dart \
+  test/tutorial_test.dart \
+  tool/check_solutions.dart
