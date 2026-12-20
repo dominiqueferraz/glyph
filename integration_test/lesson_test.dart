@@ -48,7 +48,10 @@ void main() {
       }
       await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
       await tester.pumpAndSettle();
-      expect(bubble, findsNothing);
+      expect(bubble, level == Level.leak ? findsOneWidget : findsNothing);
+      if (level == Level.leak) {
+        expect(tester.widget<Mark>(sign).slot, Property.wetFlammable);
+      }
       expect(attempt.program, isEmpty);
     });
   }

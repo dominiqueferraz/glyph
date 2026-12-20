@@ -25,7 +25,7 @@ void main() {
       await tester.pumpAndSettle();
       final pad = find.byType(DrawingPad);
       final rect = tester.getRect(pad);
-      final detail = find.textContaining('Draw each sign separately');
+      final detail = find.textContaining('Transfer moves heat between cells');
       expect(tester.getSize(detail).height, greaterThan(30));
       final stroke = wideTransfer[GlyphStroke.hot]!;
       Offset map(Offset p) =>
@@ -86,27 +86,29 @@ void main() {
             Offset(-66, 3),
             Offset(0, -63),
           ]);
-          expect(find.text('Draw an action'), findsNothing);
+          expect(find.text('Draw a vertical wave'), findsOneWidget);
           await draw(liquidAhead[GlyphStroke.give]!);
           await draw(transferAhead[GlyphStroke.ahead]!);
-          expect(find.text('Save'), findsNothing);
+          expect(find.text('Save'), findsOneWidget);
           await tap(find.byTooltip('Confirm spell'));
           expect(
             find.text('Nib gives heat to meltable material'),
-            findsNothing,
+            findsOneWidget,
           );
           expect(game(tester).instructions[1]!.target, Property.meltable);
         }
 
-        final cue = water ? findsNothing : findsOneWidget;
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 4')));
-        expect(find.textContaining('Draw each sign separately'), cue);
+        expect(
+          find.textContaining('Transfer moves heat between cells'),
+          findsOneWidget,
+        );
         await draw(transferAhead[GlyphStroke.transfer]!);
         await draw(
           transferAhead[water ? GlyphStroke.liquid : GlyphStroke.flammable]!,
         );
         await draw(nearbyCircle);
-        expect(find.text('Transfer moves heat'), cue);
+        expect(find.text('Transfer moves heat'), findsOneWidget);
         await tap(find.byTooltip('Confirm spell'));
         expect(find.text('Check the drawing'), findsOneWidget);
         expect(find.textContaining('source on the left'), findsOneWidget);
@@ -116,7 +118,7 @@ void main() {
         await tap(find.text('Edit glyph'));
         expect(tester.widget<DrawingPad>(pad).lines, hasLength(3));
         await draw(transferAhead[GlyphStroke.hot]!);
-        expect(find.text('Save'), cue);
+        expect(find.text('Save'), findsOneWidget);
         await tap(find.byTooltip('Confirm spell'));
         final run = game(tester);
         expect(run.instructions.last!.source, Property.hot);
@@ -145,7 +147,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    expect(find.text('Draw an action'), findsOneWidget);
+    expect(find.text('Draw a horizontal wave'), findsOneWidget);
     await draw([
       for (var i = 0; i <= 48; i++)
         Offset(72 - i * 3.0, -42 + 11 * math.sin(4 * math.pi * i / 48)),

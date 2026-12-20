@@ -34,6 +34,10 @@ extension Lesson on Level {
       title: 'Push',
       detail: 'Loose matches free pieces. Heavy includes walls. Combine them for either.',
     ),
+    Level.drawbridge => (
+      title: 'Pull',
+      detail: 'Pull a loose object closer or brake against a wall.',
+    ),
     Level.lastGrain => (
       title: 'Pick up',
       detail: 'Loose also matches liquid, even inside a wet object. Cargo adds weight.',
@@ -195,12 +199,20 @@ extension Lesson on Level {
     _ => null,
   };
 
-  bool get guidedEditor =>
+  PhysicalAction? get newAction => switch (this) {
+    Level.corkLift => PhysicalAction.push,
+    Level.interval => PhysicalAction.wait1,
+    Level.drawbridge => PhysicalAction.pull,
+    Level.lastGrain => PhysicalAction.pickUp,
+    Level.spillway => PhysicalAction.drop,
+    _ => null,
+  };
+
+  bool get guided =>
       this == Level.kindling ||
       this == Level.thinGlass ||
-      this == Level.firstLight;
-
-  bool get guided => guidedEditor || this == Level.siphon;
+      this == Level.firstLight ||
+      this == Level.siphon;
 
   bool reached(Level lesson) => number >= lesson.number;
   bool get hasPhysicalGlyphs => index >= Level.corkLift.index;
@@ -243,7 +255,10 @@ extension Lesson on Level {
       title: 'Lava stores heat',
       detail: 'Heat can move between materials without draining Nib.',
     ),
-    Level.siphon => starLesson!,
+    Level.siphon => (
+      title: 'Liquid',
+      detail: 'Draw a drop for water or molten lava.',
+    ),
     _ => throw StateError('No introduction for $title'),
   };
 }

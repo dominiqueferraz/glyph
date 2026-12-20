@@ -143,7 +143,22 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
       await tester.pumpAndSettle();
-      expect(bubble, findsNothing);
+      expect(
+        bubble,
+        [Level.spillway, Level.leak, Level.crossCurrent].contains(level)
+            ? findsOneWidget
+            : findsNothing,
+      );
+      if (level == Level.leak || level == Level.crossCurrent) {
+        final sign = tester.widget<Mark>(
+          find.descendant(of: bubble, matching: find.byType(Mark)),
+        );
+        expect(sign.layer, 1);
+        expect(
+          sign.slot,
+          level == Level.leak ? Property.wetFlammable : Property.looseWet,
+        );
+      }
       expect(run.marks.every((mark) => mark.isEmpty), isTrue);
     }
   });
@@ -171,7 +186,7 @@ void main() {
         await tap(find.text(LevelBook.group(level)));
         await tap(find.text(level.title));
         final detail = level.starLesson!.detail;
-        expect(find.byType(TutorialBubble), findsNothing);
+        expect(find.text(detail), findsNothing);
         await tap(find.byTooltip('Star goals'));
         expect(find.textContaining(detail, findRichText: true), findsNothing);
         await tap(find.text('Close'));
@@ -180,7 +195,12 @@ void main() {
         await tap(find.text(level.title));
         expect(find.text(detail), findsOneWidget);
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
-        expect(find.byType(TutorialBubble), findsNothing);
+        expect(
+          find.byType(TutorialBubble),
+          [Level.interval, Level.falseTwin, Level.siphon].contains(level)
+              ? findsOneWidget
+              : findsNothing,
+        );
       },
     );
   }
@@ -209,7 +229,6 @@ void main() {
 
   test('later applications leave the player to use familiar signs', () {
     for (final level in [
-      Level.drawbridge,
       Level.elbow,
       Level.rainRoom,
       Level.wetFuse,
@@ -310,6 +329,30 @@ void main() {
     expect(goal.met, isFalse);
   });
 
+  testWidgets('a saved action retires its drawing example across slots', (
+    tester,
+  ) async {
+    for (final (level, code) in [
+      (Level.interval, '2'),
+      (Level.drawbridge, 'LAc'),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: ValueKey(level),
+            initial: Attempt(level, marks(code)),
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 2')).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TutorialBubble), findsNothing);
+    }
+  });
+
   testWidgets('physical tips leave the drawing pad unmarked', (tester) async {
     screen(tester, const Size(320, 568));
     for (final level in Level.campaign.where(
@@ -331,7 +374,16 @@ void main() {
         await tester.pumpAndSettle();
         final pad = find.byType(DrawingPad);
         expect(find.textContaining('Try '), findsNothing);
-        expect(find.byType(TutorialBubble), findsNothing);
+        final example = tester.widget<Mark>(
+          find.descendant(
+            of: find.byType(TutorialBubble),
+            matching: find.byType(Mark),
+          ),
+        );
+        expect(example.layer, 0);
+        expect(example.parts!.action, level.newAction);
+        expect(example.parts!.reach, isNull);
+        expect(example.parts!.target, isNull);
         final surface = find
             .ancestor(of: pad, matching: find.byType(ClipRRect))
             .first;
@@ -387,6 +439,17 @@ void main() {
       }
       await gesture.up();
       await tester.pumpAndSettle();
+      if (stroke == GlyphStroke.push) {
+        final sign = tester.widget<Mark>(
+          find.descendant(
+            of: find.byType(TutorialBubble),
+            matching: find.byType(Mark),
+          ),
+        );
+        expect(sign.slot, Property.loose);
+      } else {
+        expect(find.byType(TutorialBubble), findsNothing);
+      }
     }
     expect(find.bySemanticsLabel('Example matched'), findsNothing);
     await tester.tap(find.byTooltip('Confirm spell'));

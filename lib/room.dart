@@ -66,7 +66,6 @@ class _RoomState extends State<Room>
   )..addListener(updateEnding);
   double flightBlend = 1;
   late Attempt a = widget.initial;
-  late final bool returning;
   late bool showStarLesson;
   Duration previous = Duration.zero;
   int remainder = 0;
@@ -207,8 +206,7 @@ class _RoomState extends State<Room>
   void initState() {
     super.initState();
     // Earning a star during this visit must not turn Retry into a re-entry.
-    returning = widget.returning || widget.settings.isComplete(a.level);
-    showStarLesson = returning;
+    showStarLesson = widget.returning || widget.settings.isComplete(a.level);
     if (widget.settings.debug) selected = a;
     WidgetsBinding.instance.addObserver(this);
   }
@@ -990,7 +988,6 @@ class _RoomState extends State<Room>
       if (a.level.guided && a.step == 0 && a.unreadable >= 0) return a.ready;
       if (widget.settings.debug) return null;
       if (showStarLesson) return lesson;
-      if (!returning) return null;
     }
     if (!a.level.guided) {
       if (a.step == 0 &&

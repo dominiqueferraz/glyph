@@ -6,7 +6,7 @@ import 'package:glyph/level_book.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/main.dart';
-import 'package:glyph/settings.dart';
+import 'package:glyph/glyph.dart';
 import 'package:glyph/tutorial.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial_bubble.dart';
@@ -59,9 +59,14 @@ void main() {
       await tap(slot);
       final pad = find.byType(DrawingPad);
       expect(
-        prompt('Draw an action').bottom,
+        prompt('Draw a vertical wave').bottom,
         lessThan(tester.getRect(pad).top),
       );
+      final sign = tester.widget<Mark>(
+        find.descendant(of: bubble, matching: find.byType(Mark)),
+      );
+      expect(sign.layer, 0);
+      expect(sign.parts!.action, HeatAction.give);
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(pad);
       expect(
@@ -154,9 +159,7 @@ void main() {
 
   testWidgets('The Siphon explains saved glyphs after editing', (tester) async {
     screen(tester, const Size(390, 844));
-    await tester.pumpWidget(
-      GlyphApp(settings: GameSettings(completed: [Level.siphon])),
-    );
+    await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
     await tester.tap(find.text(LevelBook.group(Level.siphon)));
@@ -171,19 +174,27 @@ void main() {
     await tester.ensureVisible(find.text(Level.siphon.title));
     await tester.pumpAndSettle();
     await tap(find.text(Level.siphon.title));
-    expect(find.text(Level.siphon.starLesson!.detail), findsOneWidget);
+    expect(find.text(Level.siphon.introduction.detail), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
-    expect(find.byType(TutorialBubble), findsNothing);
+    expect(find.text('Draw a horizontal wave'), findsOneWidget);
     await tap(find.text('Assemble'));
     for (final choice in ['Transfer', 'Hot', 'Liquid', 'Nearby']) {
-      expect(find.byType(TutorialBubble), findsNothing);
+      expect(
+        find.text(switch (choice) {
+          'Transfer' => 'Choose an action',
+          'Hot' => 'Choose a source',
+          'Liquid' => 'Choose a target',
+          _ => 'Choose a reach',
+        }),
+        findsOneWidget,
+      );
       await tap(find.text(choice));
     }
-    expect(find.byType(TutorialBubble), findsNothing);
+    expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
     await tap(find.byTooltip('Confirm spell'));
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
-    expect(find.byType(TutorialBubble), findsNothing);
+    expect(find.text('Draw a vertical wave'), findsOneWidget);
     await tap(find.text('Assemble'));
     for (final choice in [
       'Action',
@@ -195,16 +206,14 @@ void main() {
     ]) {
       await tap(find.text(choice));
     }
-    expect(find.byType(TutorialBubble), findsNothing);
+    expect(find.text('Nearby shares a pulse across matches.'), findsOneWidget);
     await tap(find.byTooltip('Confirm spell'));
     expect(find.text('Nib tries glyphs from left to right'), findsOneWidget);
   });
 
   testWidgets('The Siphon points back to the reversed slot', (tester) async {
     screen(tester, const Size(390, 844));
-    await tester.pumpWidget(
-      GlyphApp(settings: GameSettings(completed: [Level.siphon])),
-    );
+    await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(LevelBook.group(Level.siphon)));
     await tester.tap(find.text(LevelBook.group(Level.siphon)));
@@ -231,11 +240,11 @@ void main() {
     ]) {
       await tap(find.text(label));
     }
-    expect(find.byType(TutorialBubble), findsNothing);
+    expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
     await tap(find.byTooltip('Confirm spell'));
     expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
-    expect(find.byType(TutorialBubble), findsNothing);
+    expect(find.text('Draw a vertical wave'), findsOneWidget);
     await tap(find.byTooltip('Cancel changes'));
     await tap(find.byTooltip('Release Nib'));
     expect(game(tester).step, 0);

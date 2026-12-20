@@ -2440,7 +2440,7 @@ void main() {
       await tester.ensureVisible(find.text(level.title));
       await tester.tap(find.text(level.title));
       await tester.pumpAndSettle();
-      final guided = level.number <= 3;
+      final guided = level.guided;
       expect(
         find.byType(TutorialBubble),
         guided || level.materialLesson != null ? findsOneWidget : findsNothing,
@@ -2556,7 +2556,15 @@ void main() {
       ]) {
         await tester.tapAt(bounds.center);
         await tester.pumpAndSettle();
-        if (level.number > 3) expect(find.byType(TutorialBubble), findsNothing);
+        if (!guided &&
+            level.newAction == null &&
+            ![
+              Level.leak,
+              Level.crossCurrent,
+              Level.falseTwin,
+            ].contains(level)) {
+          expect(find.byType(TutorialBubble), findsNothing);
+        }
         for (final text in taps) {
           await tester.tap(
             find.descendant(of: find.byType(Editor), matching: find.text(text)),

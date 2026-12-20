@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     await tester.pumpAndSettle();
-    expect(find.text('Draw an action'), findsOneWidget);
+    expect(find.text('Draw a vertical wave'), findsOneWidget);
     for (final stroke in [
       GlyphStroke.hot,
       GlyphStroke.liquid,
@@ -48,7 +48,7 @@ void main() {
     ]) {
       await drawStroke(tester, transferAhead[stroke]!);
       if (stroke == GlyphStroke.liquid || stroke == GlyphStroke.ahead) {
-        expect(find.text('Draw an action'), findsOneWidget);
+        expect(find.text('Draw a horizontal wave'), findsOneWidget);
       }
     }
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
@@ -158,7 +158,7 @@ void main() {
         expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 3')));
         await drawStroke(tester, liquidAhead[GlyphStroke.give]!);
-        expect(find.text('Choose a target'), findsOneWidget);
+        expect(find.text('Draw a diamond'), findsOneWidget);
         // Cross the first edge a little above the diamond's top corner.
         await drawStroke(tester, const [
           Offset(-14, -77),

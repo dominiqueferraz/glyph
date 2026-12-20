@@ -658,6 +658,67 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     };
   }
 
+  Widget actionSign(GlyphAction action) => Mark(
+    Spell.ahead,
+    layer: 0,
+    ink: amber,
+    size: 42,
+    parts: (action: action, source: null, target: null, reach: null),
+  );
+
+  Widget targetSign(Property target) =>
+      Mark(Spell.ahead, layer: 1, slot: target, ink: amber, size: 42);
+
+  // Later rooms demonstrate just the new sign, once per program.
+  Widget? newSign() {
+    if (!drawing) return null;
+    if (lines.isNotEmpty) {
+      if (lines.length != 1) return null;
+      final property = switch ((widget.palette, lines.single.symbol)) {
+        (Level.corkLift, GlyphStroke.push) ||
+        (Level.lastGrain, GlyphStroke.pickUp) => Property.loose,
+        (Level.openCircuit, GlyphStroke.give) => Property.chargeable,
+        (Level.openCircuit, GlyphStroke.take) => Property.charged,
+        (Level.firstBreath, GlyphStroke.give) => Property.refillable,
+        (Level.firstBreath, GlyphStroke.take) ||
+        (Level.airPocket, GlyphStroke.take) => Property.pressurized,
+        _ => null,
+      };
+      if (property == null) return null;
+      return TutorialBubble(property.label, example: targetSign(property));
+    }
+    final rules = widget.marks.map((mark) => mark.compile()).whereType<Rule>();
+    if (widget.palette.newAction case final action?) {
+      final used = rules.map((rule) => rule.action).whereType<PhysicalAction>();
+      if (used.any(
+        (op) => op == action || (action.beats > 0 && op.beats > 0),
+      )) {
+        return null;
+      }
+      return TutorialBubble(
+        action.label,
+        detail: switch (action) {
+          PhysicalAction.push => 'Draw a right-facing angle.',
+          PhysicalAction.pull => 'Draw a left-facing angle.',
+          PhysicalAction.pickUp => 'Draw a square cup.',
+          PhysicalAction.drop => 'Draw a Z in its own slot.',
+          _ => 'Draw an L to pause casting for one beat.',
+        },
+        example: actionSign(action),
+      );
+    }
+    final target = switch (widget.palette) {
+      Level.leak => Property.wetFlammable,
+      Level.crossCurrent => Property.looseWet,
+      Level.falseTwin => Property.looseElectrical,
+      _ => null,
+    };
+    if (target == null || rules.any((rule) => rule.target == target)) {
+      return null;
+    }
+    return TutorialBubble(target.label, example: targetSign(target));
+  }
+
   Widget instruction() {
     final step = cue;
     if (step == _Cue.save) {
@@ -670,28 +731,90 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         detail: lines.correction(level: widget.palette),
       );
     }
+    final water = widget.palette == Level.siphon;
+    final transfer = drawing
+        ? lines.any((line) => line.symbol == GlyphStroke.transfer)
+        : draft.action == HeatAction.transfer;
+    final hasTransfer = widget.marks.indexed.any(
+      (entry) =>
+          entry.$1 != widget.index &&
+          entry.$2.compile()?.action == HeatAction.transfer,
+    );
+    final suggestTransfer =
+        (drawing && lines.materialSigns.length == 2) ||
+        widget.palette == Level.firstLight ||
+        water &&
+            !hasTransfer &&
+            !(drawing &&
+                lines.any((line) => line.symbol == GlyphStroke.meltable));
+    final taking = drawing
+        ? lines.any((line) => line.symbol == GlyphStroke.take)
+        : draft.action == HeatAction.take;
+    final target = switch (widget.palette) {
+      Level.firstLight || Level.siphon when taking => Property.hot,
+      Level.thinGlass => Property.meltable,
+      Level.siphon => transfer ? Property.liquid : Property.meltable,
+      _ => Property.flammable,
+    };
+    final shape = switch (target) {
+      Property.hot => 'a triangle',
+      Property.meltable => 'a diamond',
+      Property.liquid => 'a drop',
+      _ => 'three joined peaks',
+    };
+    final needsSource =
+        lines.materialSigns.firstOrNull?.symbol != GlyphStroke.hot;
     return switch (step) {
       _Cue.action => TutorialBubble(
-        drawing ? 'Draw an action' : 'Choose an action',
-        detail: drawing
-            ? 'Draw each sign separately or use Assemble.'
-            : 'The action sets what Nib does.',
+        drawing
+            ? (suggestTransfer
+                  ? 'Draw a horizontal wave'
+                  : 'Draw a vertical wave')
+            : 'Choose an action',
+        detail: suggestTransfer
+            ? 'Transfer moves heat between cells.'
+            : drawing && widget.palette == Level.kindling
+            ? 'Give sends heat from Nib. Lift after each sign.'
+            : 'Give sends heat from Nib.',
+        example: actionSign(
+          suggestTransfer ? HeatAction.transfer : HeatAction.give,
+        ),
       ),
       _Cue.source when drawing => TutorialBubble(
         'Transfer moves heat',
-        detail: lines.correction(),
+        detail: needsSource
+            ? 'Draw a triangle on the left for Hot.'
+            : 'Draw $shape on the right for ${target.label}.',
+        example: targetSign(needsSource ? Property.hot : target),
       ),
-      _Cue.source => const TutorialBubble(
+      _Cue.source => TutorialBubble(
         'Choose a source',
-        detail: 'Heat comes from the property on the left.',
+        detail: 'Hot matches lava.',
+        example: targetSign(Property.hot),
       ),
-      _Cue.target => const TutorialBubble(
-        'Choose a target',
-        detail: 'The target matches a material by its properties.',
+      _Cue.target => TutorialBubble(
+        drawing ? 'Draw $shape' : 'Choose a target',
+        detail: switch (target) {
+          Property.hot => 'Hot matches lava.',
+          Property.meltable => 'Meltable matches glass and ice.',
+          Property.liquid => 'Liquid matches water and molten lava.',
+          _ => 'Flammable matches timber.',
+        },
+        example: targetSign(target),
       ),
-      _Cue.reach => const TutorialBubble(
-        'Choose a reach',
-        detail: 'Reach sets where Nib looks for a match.',
+      _Cue.reach => TutorialBubble(
+        drawing
+            ? (transfer ? 'Draw a circle' : 'Draw an arch')
+            : 'Choose a reach',
+        detail: transfer
+            ? 'Nearby reaches all around Nib.'
+            : 'Ahead follows Nib’s path.',
+        example: Mark(
+          transfer ? Spell.nearby : Spell.ahead,
+          layer: 2,
+          size: 42,
+          ink: amber,
+        ),
       ),
       _ => const TutorialBubble(
         'This part is set',
@@ -744,7 +867,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                         ),
                   ),
                 ),
-                if (active && !widget.palette.guidedEditor)
+                if (active && !widget.palette.guided)
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
@@ -1158,7 +1281,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     alignment: Alignment.center,
     children: [
       button,
-      if (widget.palette.guidedEditor &&
+      if (widget.palette.guided &&
           (drawing || menu != _Menu.reaches) &&
           cue == step &&
           !(step == _Cue.undo && earlierMiss))
@@ -1362,7 +1485,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                             canConfirm ? confirm : null,
                             primary: true,
                           ),
-                          if (widget.palette.guidedEditor && cue == _Cue.save)
+                          if (widget.palette.guided && cue == _Cue.save)
                             Positioned(
                               right: 62,
                               child: ConstrainedBox(
@@ -1389,7 +1512,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         ),
       ),
     );
-    if (!widget.palette.guidedEditor && !drawing) return panel;
+    if (!widget.palette.guided && !drawing) return panel;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1405,7 +1528,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                 constraints: BoxConstraints(maxHeight: screen.height * .21),
                 child: AnimatedBuilder(
                   animation: recognition,
-                  child: !widget.palette.guidedEditor ? null : instruction(),
+                  child: widget.palette.guided ? instruction() : newSign(),
                   builder: (context, hint) {
                     if (!recognition.isAnimating) {
                       return hint ?? const SizedBox.shrink();

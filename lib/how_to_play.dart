@@ -200,7 +200,7 @@ class _Guide extends StatelessWidget {
       entry(
         const Mark(Spell.ahead),
         'Write a glyph',
-        'Tap a slot. Draw each sign separately or pick the parts in Assemble. Tap the check to save.',
+        'Tap a slot. Follow the examples above the pad or pick the parts in Assemble. Lift after each sign. Tap the check to save.',
       ),
       entry(
         const Icon(Icons.play_arrow_rounded, color: rust),

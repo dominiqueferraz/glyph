@@ -8,7 +8,7 @@ The tables use design numbers. Find the corresponding badge in the [campaign ind
 
 ## What the player sees
 
-Show all stars and goals from the first visit. In The Interval, The Siphon, The Kickoff, The Undercroft and False Twin, show the alternate-route lesson in the room after the player closes Star goals. Keep tutorial text out of both the goals and the results. Returning from the level book brings the lesson into the room, including when reopening a completed level in a later session. Retry alone does not trigger it.
+Show all stars and goals from the first visit. In The Interval, The Siphon, The Kickoff, The Undercroft and False Twin, show the alternate-route lesson in the room after the player closes Star goals. The editor demonstrates new signs on the first visit, independently of these lessons. Keep tutorial text out of both the goals and the results. Returning from the level book brings the lesson into the room, including when reopening a completed level in a later session. Retry alone does not trigger it.
 
 In Settings, **Tip mode** adds a lightbulb beside How to Play in each room. Tapping it pauses the run and lets players reveal [a hint](../lib/tips.dart) for each goal independently. A single-star room opens its hint immediately. Use one row per star on the result and goals sheet. Wrap longer goals at the chosen text size. Label the first goal **Escape** until earned, then **Nib escaped**. Use visible board states, successful actions and counts players can read from the glyph strip. Keep record comparisons in the personal bests panel. Here is one possible first result for The Siphon.
 

@@ -330,7 +330,7 @@ void main() {
           .widget<Chamber>(find.byType(Chamber))
           .view(board.size, EdgeInsets.zero);
       final floor = view.position(0, level.grid.length.toDouble());
-      if (!level.guidedEditor && level.materialLesson == null) {
+      if (!level.guided && level.materialLesson == null) {
         expect(find.byType(TutorialBubble), findsNothing);
       } else if (level.guided) {
         final prompt = tester.getRect(find.byType(TutorialBubble));

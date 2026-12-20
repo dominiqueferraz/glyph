@@ -10,12 +10,14 @@ class TutorialBubble extends StatelessWidget {
     this.label, {
     super.key,
     this.detail,
+    this.example,
     this.direction = AxisDirection.down,
     this.endInset,
   });
 
   final String label;
   final String? detail;
+  final Widget? example;
   final AxisDirection direction;
   final double? endInset;
 
@@ -37,22 +39,33 @@ class TutorialBubble extends StatelessWidget {
                   horizontal: 13,
                   vertical: 8,
                 ),
-                child: Column(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: GameText.action.copyWith(
-                        color: detail == null ? paper : amber,
+                    if (example != null) ...[
+                      example!,
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: GameText.action.copyWith(
+                              color: detail == null ? paper : amber,
+                            ),
+                          ),
+                          if (detail != null)
+                            Text(
+                              detail!,
+                              textAlign: TextAlign.center,
+                              style: GameText.detail.copyWith(color: paper),
+                            ),
+                        ],
                       ),
                     ),
-                    if (detail != null)
-                      Text(
-                        detail!,
-                        textAlign: TextAlign.center,
-                        style: GameText.detail.copyWith(color: paper),
-                      ),
                   ],
                 ),
               ),
