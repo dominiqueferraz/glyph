@@ -59,7 +59,7 @@ void main() {
     await tap(find.text('Loose'));
     await tap(find.bySemanticsLabel('Right'));
     await tap(find.byTooltip('Confirm spell'));
-    expect(find.bySemanticsLabel(RegExp('Push · Loose · Right')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('Push, Loose, Right')), findsWidgets);
     final plug = Attempt(Level.plug);
     await tester.pumpWidget(
       MaterialApp(
@@ -92,6 +92,6 @@ void main() {
     await tap(find.text('Loose'));
     await tap(find.bySemanticsLabel('Up'));
     await tap(find.byTooltip('Confirm spell'));
-    expect(find.bySemanticsLabel(RegExp('Pick up · Loose · Up')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('Pick up, Loose, Up')), findsWidgets);
   });
 }

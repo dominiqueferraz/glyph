@@ -206,7 +206,9 @@ void main() {
     await capture('complete');
     await tap(find.byTooltip('Close'));
     await capture('escape');
-    await tester.tapAt(tester.getCenter(find.bySemanticsLabel('Heat · 10')));
+    await tester.tapAt(
+      tester.getCenter(find.bySemanticsLabel('Heat reserve 10')),
+    );
     await tester.pumpAndSettle();
     expect(find.byTooltip('Close'), findsNothing);
     final ash = find.bySemanticsLabel(RegExp('^Ash pile'));
@@ -259,8 +261,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(room().casts.single.amount, 4 * quanta);
     await capture('debug');
-    await tap(find.bySemanticsLabel('Heat · 10'));
-    expect(find.textContaining('0 spent · 0 recovered'), findsOneWidget);
+    await tap(find.bySemanticsLabel('Heat reserve 10'));
+    expect(find.textContaining('Give spends heat'), findsOneWidget);
     await capture('debug-heat');
     await tap(find.byTooltip('Close'));
     await tap(find.text('Step'));

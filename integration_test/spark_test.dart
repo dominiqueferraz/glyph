@@ -39,7 +39,7 @@ void main() {
         await tap(find.byTooltip('Close'));
       }
       final reading = switch (level) {
-        Level.oilSlick => ('Oil cap (7, 2)', '2/8 · separate'),
+        Level.oilSlick => ('Oil cap (7, 2)', '2/8 (separate)'),
         Level.highBell => ('Sealed float (2, 3)', '5/8 water'),
         Level.ballastBell => ('Flooding float (5, 4)', '4/8 water'),
         Level.saltPin => ('Salt stop (2, 3)', '3.0/8'),
@@ -62,7 +62,7 @@ void main() {
           expect(find.text('2/8'), findsOneWidget);
           expect(find.text(salt), findsOneWidget);
           expect(find.text(trait), findsOneWidget);
-          expect(find.text('≥ 2/8 water · ≥ 25% salt'), findsOneWidget);
+          expect(find.text('≥ 2/8 water and ≥ 25% salt'), findsOneWidget);
           await tap(find.byTooltip('Close'));
         }
       }

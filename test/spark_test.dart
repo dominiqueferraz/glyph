@@ -122,8 +122,8 @@ void main() {
     final info = inspectItem(frost, Spell.ahead);
     expect(info.metrics['Cold moved'], '8');
     expect(info.metrics['Heat transferred'], '0');
-    expect(info.details!()['Glyph 1']!['Nib · cold'], '−4');
-    expect(info.details!()['Glyph 2']!['Nib · cold'], '+4');
+    expect(info.details!()['Glyph 1']!['Nib’s cold'], '−4');
+    expect(info.details!()['Glyph 2']!['Nib’s cold'], '+4');
     expect(frost.waters.every((b) => b.iceDepth == 0), isTrue);
     advance(spark, 2);
     expect(spark.circuit!.charge, 0);

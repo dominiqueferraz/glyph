@@ -28,7 +28,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('$resource · $count'), findsOneWidget);
+      expect(find.bySemanticsLabel('$resource reserve $count'), findsOneWidget);
       if (level.spark) {
         await tester.tap(find.byTooltip('Release Nib'));
         for (
@@ -42,7 +42,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(run.reserve, 0);
       }
-      final title = '$resource · ${run.reserve.round()}';
+      final title = '$resource reserve ${run.reserve.round()}';
       Future<void> tap(Finder target) async {
         await tester.tap(target);
         await tester.pumpAndSettle();

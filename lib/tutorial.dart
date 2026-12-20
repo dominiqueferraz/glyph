@@ -394,7 +394,7 @@ extension GlyphLesson on Rule {
           'Ahead checks the adjacent barrier.',
         Spell.ahead => transferAheadHint,
         _ when action == HeatAction.transfer =>
-          '${reach.reachLabel} · Source to target ahead of Nib or across Nib.',
+          '${reach.reachLabel} points from source to target ahead of Nib or across Nib.',
         _ => '${reach.reachLabel} checks the adjacent cell.',
       },
     );

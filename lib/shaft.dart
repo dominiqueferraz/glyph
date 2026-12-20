@@ -1131,7 +1131,7 @@ extension InscriptionLabel on Inscription {
         action.label,
         if (parts?.target case final target?) target.label,
         if (action.needsReach) reach.reachLabel,
-      ].join(' · ');
+      ].join(', ');
     }
     final target = parts?.target;
     if (target == null || reach == Spell.empty) return 'Unreadable';
@@ -1139,7 +1139,7 @@ extension InscriptionLabel on Inscription {
     final endpoints = from == null
         ? target.label
         : '${from.label} → ${target.label}';
-    return '${parts!.action!.label} · $endpoints · ${reach.reachLabel}';
+    return '${parts!.action!.label}, $endpoints, ${reach.reachLabel}';
   }
 }
 

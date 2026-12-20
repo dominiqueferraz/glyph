@@ -279,7 +279,7 @@ Future<void> showStarGoals(
               text: run.level.numberLabel,
               style: GameText.number.copyWith(color: const Color(0xff97510d)),
             ),
-            TextSpan(text: ' · ${run.level.title}', style: GameText.title),
+            TextSpan(text: ' ${run.level.title}', style: GameText.title),
           ],
         ),
         textAlign: TextAlign.center,

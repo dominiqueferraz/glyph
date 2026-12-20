@@ -62,7 +62,7 @@ void main() {
     }
 
     await tapCell(pane.column, pane.row);
-    expect(find.textContaining('Meltable · Wet'), findsOneWidget);
+    expect(find.textContaining('Meltable, Wet'), findsOneWidget);
     for (int i = 0; i < 4; i++) {
       await tick();
     }
@@ -127,11 +127,11 @@ void main() {
         .view(board.size, EdgeInsets.zero);
     await tester.tapAt(board.topLeft + view.position(.5, 6.5));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Flammable · Porous'), findsOneWidget);
+    expect(find.textContaining('Flammable, Porous'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);
     await tester.tap(find.text('Next tick'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Flammable · Porous · Wet'), findsOneWidget);
+    expect(find.textContaining('Flammable, Porous, Wet'), findsOneWidget);
     expect(find.text('6%'), findsOneWidget);
     await tester.tap(find.text('Details'));
     await tester.pumpAndSettle();

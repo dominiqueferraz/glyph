@@ -4,6 +4,7 @@
 
 ## Gameplay and interface
 
+- Do not use middle dots in app text, including accessibility labels.
 - For every feature, add only the bare minimum of player-facing text needed to use it unless the user explicitly requests more. Keep tutorial text out of star goals and results.
 - Teach interactions through the game itself. Use visual cues for gestures, give immediate feedback, and keep labels and instructions brief. Give interactive elements accessible names.
 - Get the user's approval before adding a new gameplay mechanic.

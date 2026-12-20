@@ -656,7 +656,7 @@ class _RoomState extends State<Room>
         mainAxisSize: MainAxisSize.min,
         children: [
           meter(
-            '${a.form.resource} · $reserve',
+            '${a.form.resource} reserve $reserve',
             detail,
             Row(
               children: [
@@ -717,7 +717,7 @@ class _RoomState extends State<Room>
             'Cargo',
             cargo == null
                 ? 'Nib is carrying nothing.'
-                : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5 · Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
+                : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5. Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [

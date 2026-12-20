@@ -383,7 +383,7 @@ class _Time extends StatelessWidget {
     child: FittedBox(
       fit: BoxFit.scaleDown,
       child: Text(
-        'Tick ${step ~/ HeatEngine.beat}  ·  ${(step * 1000 / HeatEngine.hz).round()} ms',
+        'Tick ${step ~/ HeatEngine.beat} (${(step * 1000 / HeatEngine.hz).round()} ms)',
         style: GameText.smallReading.copyWith(color: dark ? _secondary : _ink),
       ),
     ),

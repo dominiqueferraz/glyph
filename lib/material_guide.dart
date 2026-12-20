@@ -581,7 +581,7 @@ class _GuideCatalogState extends State<GuideCatalog>
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              other.map((p) => p.label).join(' · '),
+              other.map((p) => p.label).join(', '),
               style: GameText.detail.copyWith(color: basalt),
             ),
           ),

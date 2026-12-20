@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/level_book.dart';
 import 'package:glyph/cavern.dart' show displayFont;
@@ -7,6 +9,24 @@ import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test('app text stays free of middle dots', () {
+    final dots = RegExp(
+      r'[·•∙⋅]|\\u(?:00b7|2022|2219|22c5)',
+      caseSensitive: false,
+    );
+    final sources = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>();
+    for (final file in sources) {
+      if (!file.path.endsWith('.dart')) continue;
+      expect(
+        file.readAsStringSync().contains(dots),
+        isFalse,
+        reason: file.path,
+      );
+    }
+  });
+
   testWidgets(
     'room names and numbers keep their type across groups, play and goals',
     (tester) async {
@@ -58,7 +78,7 @@ void main() {
 
       await tap(find.byTooltip('Star goals'));
       final title = tester.widget<Text>(
-        find.text('${room.numberLabel} · The Siphon'),
+        find.text('${room.numberLabel} The Siphon'),
       );
       final spans = (title.textSpan! as TextSpan).children!;
       expect(spans.first.style!.fontFamily, number.fontFamily);

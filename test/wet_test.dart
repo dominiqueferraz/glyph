@@ -93,11 +93,11 @@ void main() {
     );
     expect(run.hasProperty(moss, Property.loose), isTrue);
     expect(run.hasProperty(moss, Property.heavy), isTrue);
-    expect(inspectItem(run, moss).state, contains('Flammable · Porous'));
+    expect(inspectItem(run, moss).state, contains('Flammable, Porous'));
     expect(inspectItem(run, moss).metrics['Pores filled'], '0%');
     beat(run);
     final wet = inspectItem(run, moss);
-    expect(wet.state, contains('Flammable · Porous · Wet'));
+    expect(wet.state, contains('Flammable, Porous, Wet'));
     expect(wet.details!()['Water']!['Absorbed per beat'], '1/16 cell');
     expect(wet.details!()['Water']!['Through fibres per beat'], 'None');
     final other = Attempt(Level.overTheCrest);

@@ -144,31 +144,31 @@ void main() {
     expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(25));
     expect(find.byType(ExpansionTile), findsNothing);
     final headings = [
-      'Flame · 01–10',
-      'Flame · 11–20',
-      'Flame · 21–30',
-      'Flame · 31–40',
-      'Flame · 41–50',
-      'Frost · 51–60',
-      'Frost · 61–70',
-      'Frost · 71–80',
-      'Frost · 81–90',
-      'Frost · 91–100',
-      'Spark · 101–110',
-      'Spark · 111–120',
-      'Spark · 121–130',
-      'Spark · 131–140',
-      'Spark · 141–150',
-      'Gale · 151–160',
-      'Gale · 161–170',
-      'Gale · 171–180',
-      'Gale · 181–190',
-      'Gale · 191–200',
-      'Lodestone · 201–210',
-      'Lodestone · 211–220',
-      'Lodestone · 221–230',
-      'Lodestone · 231–240',
-      'Lodestone · 241–250',
+      'Flame 01–10',
+      'Flame 11–20',
+      'Flame 21–30',
+      'Flame 31–40',
+      'Flame 41–50',
+      'Frost 51–60',
+      'Frost 61–70',
+      'Frost 71–80',
+      'Frost 81–90',
+      'Frost 91–100',
+      'Spark 101–110',
+      'Spark 111–120',
+      'Spark 121–130',
+      'Spark 131–140',
+      'Spark 141–150',
+      'Gale 151–160',
+      'Gale 161–170',
+      'Gale 171–180',
+      'Gale 181–190',
+      'Gale 191–200',
+      'Lodestone 201–210',
+      'Lodestone 211–220',
+      'Lodestone 221–230',
+      'Lodestone 231–240',
+      'Lodestone 241–250',
     ];
     for (final (page, heading) in headings.indexed) {
       final rooms = Level.campaign.sublist(page * 10, page * 10 + 10);
@@ -269,7 +269,7 @@ void main() {
     expect(find.text('26 / 26'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
     expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(24));
-    await tester.tap(find.text('Flame · 01–10'));
+    await tester.tap(find.text('Flame 01–10'));
     await tester.pumpAndSettle();
     expect(find.text('26 / 26'), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsNWidgets(27));
@@ -294,7 +294,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Flame · 01–10'));
+    await tester.tap(find.text('Flame 01–10'));
     await tester.pumpAndSettle();
     expect(find.text(Level.lastGrain.title).hitTestable(), findsOneWidget);
     await tester.tap(find.text(Level.lastGrain.title));
@@ -332,7 +332,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 / 26'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('The Ember Caves, Flame · 01–10, 3 of 26 stars'),
+        find.bySemanticsLabel('The Ember Caves, Flame 01–10, 3 of 26 stars'),
         findsOneWidget,
       );
       expect(find.byIcon(Icons.star_outline_rounded), findsNWidgets(25));
@@ -350,7 +350,7 @@ void main() {
 
       checkStars();
       expect(find.byIcon(Icons.star_rounded), findsNothing);
-      await tester.tap(find.text('Flame · 01–10'));
+      await tester.tap(find.text('Flame 01–10'));
       await tester.pumpAndSettle();
       expect(find.text('3 / 26'), findsOneWidget);
       checkStars();

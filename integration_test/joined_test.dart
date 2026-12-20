@@ -29,7 +29,7 @@ void main() {
   testWidgets('Flame opens with rooms from several locations', (tester) async {
     await tester.pumpWidget(GlyphApp(settings: GameSettings()));
     await tester.pumpAndSettle();
-    final page = find.text('Flame · 01–10');
+    final page = find.text('Flame 01–10');
     await tester.ensureVisible(page);
     await tester.pumpAndSettle();
     await tester.tap(page);

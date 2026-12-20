@@ -87,7 +87,7 @@ class Inspection {
   const Inspection.states(this.states, this.metrics, {this.details, this.heat});
 
   final List<String> states;
-  String get state => states.join(' · ');
+  String get state => states.join(', ');
   final Readings metrics;
   final Map<String, Readings> Function()? details, heat;
 }
@@ -286,7 +286,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             'Shutter': circuit.coils[cell]!.solid ? 'Closed' : 'Open',
           if (item is Body) 'Mass': item.mass.toStringAsFixed(2),
           if (circuit.desert?.trays[cell] case final amount?)
-            'Petrol': '$amount/8 · closes at 2/8',
+            'Petrol': '$amount/8 (closes at 2/8)',
           if (circuit.desert?.expansion[cell] case final heat?)
             'Strip': switch (heat) {
               0 => 'Cold',
@@ -299,7 +299,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           if (circuit.desert?.cooling[item] case final beats?)
             'Cooling': '$beats beats',
           if (circuit.pads[cell] case final pad?) ...{
-            if (pad.material == SparkMaterial.blend) 'Oil': '2/8 · separate',
+            if (pad.material == SparkMaterial.blend) 'Oil': '2/8 (separate)',
             if (pad.cylinder) 'Contact': pad.raised ? 'Raised' : 'Lowered',
             if (pad.material == SparkMaterial.sealed) 'Lifts at': '5/8 water',
             if (pad.material == SparkMaterial.flooded) 'Sinks at': '4/8 water',
@@ -308,7 +308,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
                   '${(pad.stopUnits / ReefPad.drip).toStringAsFixed(1)}/8',
             'Water': '${pad.waterUnits ~/ ReefPad.drip}/8',
             'Salt': '${(100 * pad.saturation).toStringAsFixed(1)}%',
-            if (pad.exposed) 'Conducts at': '≥ 2/8 water · ≥ 25% salt',
+            if (pad.exposed) 'Conducts at': '≥ 2/8 water and ≥ 25% salt',
           },
           if (run.hasProperty(item, Property.electrical))
             'Reachable cells': '${circuit.contacts.component(cell).length}',
@@ -396,7 +396,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
             if (run.immersion > 0)
               'Beats in this water cell': '${run.immersion}',
           },
-          'Motion · % of a cell per second': _motion(run.vx, run.velocity),
+          'Motion (% of a cell per second)': _motion(run.vx, run.velocity),
           'Body': {
             'Mass': '1',
             'Slag mass': amount(run.carriedMass - (run.cargo?.mass ?? 0)),
@@ -686,7 +686,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           'Thermal energy': _energy(item.energy),
         },
         details: () => {
-          'Motion · % of a cell per second': _motion(item.vx, item.vy),
+          'Motion (% of a cell per second)': _motion(item.vx, item.vy),
         },
       );
     case (int x, int y):
@@ -814,7 +814,7 @@ Readings _slot(Attempt run, int index, Inscription mark) {
         if (cast.donor case final donor?)
           nameOf(run, donor): _change(-cast.amount, glyph: true)
         else
-          (run.frost ? 'Nib · cold' : 'Nib'): _change(
+          (run.frost ? 'Nib’s cold' : 'Nib'): _change(
             -cast.coreCost,
             glyph: true,
           ),

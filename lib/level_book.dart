@@ -34,7 +34,7 @@ class LevelBook extends StatelessWidget {
     for (var i = 0; i < rooms.length; i += 10) {
       final page = rooms.skip(i).take(10);
       final title =
-          '${page.first.form.title} · ${page.first.numberLabel}–${page.last.numberLabel}';
+          '${page.first.form.title} ${page.first.numberLabel}–${page.last.numberLabel}';
       for (final level in page) {
         groups[level] = title;
       }
@@ -292,7 +292,7 @@ class _LevelsPageState extends State<_LevelsPage> {
         leading: Text(level.numberLabel, style: GameText.levelNumber),
         title: Text(level.title, style: GameText.roomName),
         subtitle: Text(
-          resume ? 'Resume · $location' : location,
+          resume ? 'Resume in $location' : location,
           style: GameText.detail.copyWith(color: silver),
         ),
         trailing: CompletionMark(level, record),

@@ -186,7 +186,7 @@ Use a compact default presentation with an optional precise view. The player who
 
 Use the same [thermal energy scale](03-world.md#thermal-energy-in-the-inspector) in the cell sheet and live inspector. Show remaining heat needed as a positive cost. Keep the sign visible for fractional values near zero.
 
-Show a plain-language description, its matching properties, what is happening now and the most recent cause. For a wet mat, an example is “Wet · Porous · Flammable” with “Still drying” underneath. Details can show retained water, remaining pore volume and energy still needed to dry. A hidden numerical margin should become inspectable after the first failure.
+Show a plain-language description, its matching properties, what is happening now and the most recent cause. For a wet mat, an example is “Wet, Porous, Flammable” with “Still drying” underneath. Details can show retained water, remaining pore volume and energy still needed to dry. A hidden numerical margin should become inspectable after the first failure.
 
 ### Inspecting Nib
 

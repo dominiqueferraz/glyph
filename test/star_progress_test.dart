@@ -292,7 +292,7 @@ void main() {
           : level.frost
           ? ('Cold', Icons.ac_unit_rounded, 8)
           : ('Heat', Icons.local_fire_department_rounded, level.startingHeat);
-      final reserve = find.bySemanticsLabel('$resource · $count');
+      final reserve = find.bySemanticsLabel('$resource reserve $count');
       final bounds = tester.getRect(reserve);
       final icon = tester.getRect(
         find.descendant(of: reserve, matching: find.byIcon(symbol)),
@@ -332,11 +332,14 @@ void main() {
       final title = tester.getRect(find.text(level.title));
       expect(stars.right, 310);
       expect(stars.top, greaterThan(title.bottom));
-      expect(tester.getRect(find.bySemanticsLabel('Heat · 42')).top, stars.top);
+      expect(
+        tester.getRect(find.bySemanticsLabel('Heat reserve 42')).top,
+        stars.top,
+      );
       await tester.tap(find.byTooltip('Star goals'));
       await tester.pumpAndSettle();
       expect(
-        find.text('${Level.counterweight.numberLabel} · The Counterweight'),
+        find.text('${Level.counterweight.numberLabel} The Counterweight'),
         findsOneWidget,
       );
       expect(find.text('Leave sand in pit, exit right'), findsOneWidget);

@@ -66,7 +66,7 @@ void main() {
     expect(cap.waterUnits, 6 * ReefPad.drip);
     expect(tank.waterUnits, 4 * ReefPad.drip);
     expect(cap.soluteUnits + tank.soluteUnits, salt);
-    expect(inspectItem(a, (7, 2)).metrics['Oil'], '2/8 · separate');
+    expect(inspectItem(a, (7, 2)).metrics['Oil'], '2/8 (separate)');
     expect(replay(Level.oilSlick, marks('3 2 Qd')).circuit!.lost, 1);
   });
   test('the high and low seats never bridge simultaneously', () {

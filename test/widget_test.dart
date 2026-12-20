@@ -497,7 +497,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(inspectItem(run, run).metrics['Air'], '$expected%');
-      final meter = find.bySemanticsLabel('Air · $expected');
+      final meter = find.bySemanticsLabel('Air reserve $expected');
       expect(meter, findsOneWidget);
       expect(tester.getSize(meter), const Size(48, 52));
       expect(
@@ -675,7 +675,7 @@ void main() {
     }
     expect(find.bySemanticsLabel('Water depth 100%'), findsOneWidget);
     expect(inspectItem(game(tester), Landmark.exit).metrics['Columns'], '4, 5');
-    await tester.tap(find.bySemanticsLabel('Heat · 64'));
+    await tester.tap(find.bySemanticsLabel('Heat reserve 64'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Give spends heat'), findsOneWidget);
     await tester.tap(find.byTooltip('Close'));
@@ -992,7 +992,7 @@ void main() {
   ) async {
     screen(tester, const Size(390, 844));
     await open(tester, debug: true);
-    final meter = find.bySemanticsLabel(RegExp('^Heat ·'));
+    final meter = find.bySemanticsLabel(RegExp('^Heat reserve '));
     final bounds = tester.getRect(meter);
     expect(bounds.size, const Size(48, 52));
     final flame = find.descendant(of: meter, matching: find.byType(Icon));
@@ -1040,7 +1040,7 @@ void main() {
     await open(tester, debug: true);
     await play(tester, 5);
     await tester.pump(const Duration(milliseconds: 800));
-    final meter = find.bySemanticsLabel(RegExp('^Heat ·'));
+    final meter = find.bySemanticsLabel(RegExp('^Heat reserve '));
     for (final display in [
       find.descendant(of: meter, matching: find.text('6')),
       find.text('−4'),
@@ -1133,7 +1133,7 @@ void main() {
     await open(tester);
     await play(tester, 3);
     for (final label in [
-      'Heat · 10',
+      'Heat reserve 10',
       'Momentum',
       'Cargo',
       'Nib',
@@ -2482,15 +2482,7 @@ void main() {
         'Level ${level.number}, ${level.title}',
       );
       for (final label in [
-        level.lodestone
-            ? 'Pulse ·'
-            : level.gale
-            ? 'Air ·'
-            : level.spark
-            ? 'Charge ·'
-            : level.frost
-            ? 'Cold ·'
-            : 'Heat ·',
+        '${level.form.resource} reserve ',
         'Momentum',
         'Cargo',
       ]) {
@@ -2600,7 +2592,7 @@ void main() {
         matching: find.byType(Row),
       ),
     );
-    final heat = artwork('Heat · 10');
+    final heat = artwork('Heat reserve 10');
     final momentum = artwork('Momentum');
     final cargo = artwork('Cargo');
     expect(momentum.left - heat.right, cargo.left - momentum.right);
@@ -2627,7 +2619,7 @@ void main() {
       await open(tester, compose: false);
       final controls = tester.getRect(find.byType(ControlBand).last);
       final header = tester.getRect(find.byType(ControlBand).first);
-      final heat = tester.getRect(find.bySemanticsLabel('Heat · 10'));
+      final heat = tester.getRect(find.bySemanticsLabel('Heat reserve 10'));
       final meter = tester.getRect(find.bySemanticsLabel('Momentum'));
       final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
       final title = tester.getRect(find.text(Level.firstLight.title));
@@ -2863,7 +2855,7 @@ void main() {
       expect(game(tester).step, 120);
       await tester.tap(find.text(Level.firstLight.title));
       await tester.pumpAndSettle();
-      expect(find.text('Resume · The Ember Caves'), findsOneWidget);
+      expect(find.text('Resume in The Ember Caves'), findsOneWidget);
       await tester.tap(find.text(Level.firstLight.title));
       await tester.pumpAndSettle();
       expect(game(tester).step, 120);
