@@ -37,6 +37,7 @@ enum GlyphStroke {
   chargeable,
   pressurized,
   refillable,
+  wet,
 }
 
 // Use the same paths for the assembly palette and the templates.
@@ -167,6 +168,18 @@ Path strokePath(GlyphStroke stroke) => switch (stroke) {
       ..arcTo(const Rect.fromLTWH(16, 24, 32, 32), math.pi, -math.pi, false)
       ..cubicTo(48, 30, 36, 23, 32, 14)
       ..close(),
+  GlyphStroke.wet =>
+    Path()
+      ..moveTo(32, 32)
+      ..cubicTo(23, 26, 16, 22, 16, 16)
+      ..quadraticBezierTo(16, 5, 32, 5)
+      ..quadraticBezierTo(48, 5, 48, 16)
+      ..cubicTo(48, 22, 41, 26, 32, 32)
+      ..cubicTo(23, 38, 14, 42, 14, 48)
+      ..quadraticBezierTo(14, 59, 32, 59)
+      ..quadraticBezierTo(50, 59, 50, 48)
+      ..cubicTo(50, 42, 41, 38, 32, 32)
+      ..close(),
   GlyphStroke.meltable =>
     Path()
       ..moveTo(32, 14)
@@ -267,6 +280,7 @@ GlyphStroke? _tiltedMatch(Path path, bool closed) {
     GlyphStroke.nearby,
     GlyphStroke.hot,
     GlyphStroke.liquid,
+    GlyphStroke.wet,
     GlyphStroke.heavy,
     GlyphStroke.meltable,
   ];
@@ -278,7 +292,7 @@ GlyphStroke? _tiltedMatch(Path path, bool closed) {
           GlyphStroke.give,
           GlyphStroke.transfer,
           for (final s in GlyphStroke.values.skip(GlyphStroke.push.index))
-            if (s != GlyphStroke.heavy) s,
+            if (s != GlyphStroke.heavy && s != GlyphStroke.wet) s,
         ];
   final scores = <GlyphStroke, double>{};
   for (var degrees = -30; degrees <= 30; degrees += 5) {
@@ -349,6 +363,7 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
     var best = .098;
     GlyphStroke? result;
     for (final s in GlyphStroke.values.skip(GlyphStroke.push.index)) {
+      if (s == GlyphStroke.wet) continue;
       final error = math.min(_error(sample, s), _error(back, s));
       if (error < best) {
         best = error;
@@ -369,7 +384,11 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
     final ink = _sample(path);
     final loop = _matchLoop(ink) ?? _crossedTriangle(ink);
     // A drop drawn around a slim wave can be taller than the other loops.
-    return aspect >= .55 || loop == GlyphStroke.liquid ? loop : null;
+    return aspect >= .55 ||
+            loop == GlyphStroke.liquid ||
+            loop == GlyphStroke.wet
+        ? loop
+        : null;
   }
   // A leaning wave still needs a clear axis. A diagonal cannot choose
   // between Give and Transfer merely by being a pixel taller than wide.
@@ -648,6 +667,7 @@ GlyphStroke? _matchLoop(List<Offset> ink) {
       _loopError(ink, GlyphStroke.nearby, turns: 2),
     ),
     GlyphStroke.liquid: _loopError(ink, GlyphStroke.liquid),
+    GlyphStroke.wet: _loopError(ink, GlyphStroke.wet),
     GlyphStroke.hot: _loopError(ink, GlyphStroke.hot),
     GlyphStroke.meltable: _loopError(ink, GlyphStroke.meltable),
   };

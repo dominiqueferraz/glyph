@@ -180,17 +180,7 @@ class _Trait extends StatelessWidget {
   final String label;
 
   static final signs = {
-    for (final property in [
-      ...Property.heatTargets,
-      Property.heavy,
-      Property.loose,
-      ...Property.stores,
-      ...Property.capacitors,
-      Property.wetFlammable,
-      Property.looseElectrical,
-      Property.looseWet,
-    ])
-      property.label: property,
+    for (final property in Property.glyphTargets) property.label: property,
   };
 
   @override
@@ -199,7 +189,7 @@ class _Trait extends StatelessWidget {
       'Flammable' ||
       'Burning' ||
       'Hot' ||
-      'Conductive' => const Color(0xff9c4118),
+      'Thermally conductive' => const Color(0xff9c4118),
       'Meltable' ||
       'Partly frozen' ||
       'Freezing' ||

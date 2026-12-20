@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import '../tool/glyph_choices.dart' show choices;
 import 'deepworks_test.dart' show marks;
 import 'star_programs.dart' show sparkRoutes;
 
@@ -22,9 +23,18 @@ void main() {
       }
     },
   );
+  test('Buried Copper requires more than one glyph', () {
+    for (final glyph in choices(Level.buriedLine)) {
+      final run = Attempt(Level.buriedLine, [glyph]);
+      while (run.outcome == null && run.step < forecastSteps) {
+        run.advance();
+      }
+      expect(run.outcome, isNot(Outcome.escaped), reason: glyph.label);
+    }
+  });
+
   test('Spark timing windows rule out repeated shortcuts', () {
     for (final (room, code) in [
-      (Level.buriedLine, 'Pr'),
       (Level.emptyShell, 'Pr'),
       (Level.twoTides, 'Pl Pl 3 2 Pr Qx'),
       (Level.ebbReturn, 'PHx Pr Qx'),

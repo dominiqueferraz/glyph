@@ -251,7 +251,9 @@ void main() {
     expect(find.text('Timber'), findsOneWidget);
     expect(find.text('Flammable'), findsOneWidget);
     await expand('Properties');
-    expect(find.text('Absorbent'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Absorbent');
+    await tester.pumpAndSettle();
+    expect(find.text('No matches'), findsOneWidget);
   });
 
   testWidgets('Wait counts down only beneath its own glyph', (tester) async {

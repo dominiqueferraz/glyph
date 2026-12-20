@@ -95,7 +95,7 @@ extension GlyphProperty on Property {
     Property.looseOrHeavy ||
     Property.looseWet ||
     Property.looseElectrical => [GlyphStroke.loose, stroke],
-    Property.wetFlammable => [GlyphStroke.liquid, GlyphStroke.flammable],
+    Property.wetFlammable => [GlyphStroke.wet, GlyphStroke.flammable],
     _ => [stroke],
   };
 
@@ -107,8 +107,8 @@ extension GlyphProperty on Property {
     Property.refillable => GlyphStroke.refillable,
     Property.pressurized => GlyphStroke.pressurized,
     Property.looseOrHeavy => GlyphStroke.heavy,
-    Property.looseWet => GlyphStroke.liquid,
-    Property.looseElectrical => GlyphStroke.bolt,
+    Property.wet || Property.looseWet => GlyphStroke.wet,
+    Property.electrical || Property.looseElectrical => GlyphStroke.bolt,
     Property.flammable => GlyphStroke.flammable,
     Property.liquid => GlyphStroke.liquid,
     Property.meltable => GlyphStroke.meltable,
@@ -140,12 +140,13 @@ Composition? parseGlyph(
           GlyphStroke.pressurized ||
           GlyphStroke.flammable ||
           GlyphStroke.liquid ||
+          GlyphStroke.wet ||
           GlyphStroke.meltable ||
           GlyphStroke.hot:
         if (source != null) return null;
         source = target;
         target = switch (symbol) {
-          GlyphStroke.bolt => Property.looseElectrical,
+          GlyphStroke.bolt => Property.electrical,
           GlyphStroke.loose => Property.loose,
           GlyphStroke.heavy => Property.heavy,
           GlyphStroke.charged => Property.charged,
@@ -195,21 +196,20 @@ Composition? parseGlyph(
       final other = source == Property.loose ? target : source;
       target = switch (other) {
         Property.heavy => Property.looseOrHeavy,
-        Property.liquid => Property.looseWet,
-        Property.looseElectrical => Property.looseElectrical,
+        // A drop in old paired drawings meant Wet.
+        Property.wet || Property.liquid => Property.looseWet,
+        Property.electrical => Property.looseElectrical,
         _ => null,
       };
       if (target == null) return null;
       source = null;
-    } else if (target == Property.looseElectrical) {
-      return null;
     }
   }
-  // A drop qualifies the peaks only for a direct exchange. Transfer
+  // Wet (or a legacy drop) qualifies the peaks only for a direct exchange. Transfer
   // always keeps its ordered pair of distinct endpoints.
   if ((action == HeatAction.give || action == HeatAction.take) &&
-      ((source == Property.liquid && target == Property.flammable) ||
-          (source == Property.flammable && target == Property.liquid))) {
+      ((source == Property.flammable && _wetSign(target)) ||
+          (target == Property.flammable && _wetSign(source)))) {
     source = null;
     target = Property.wetFlammable;
   }
@@ -225,6 +225,9 @@ Composition? parseGlyph(
   );
   return result.program == null ? null : result;
 }
+
+bool _wetSign(Property? property) =>
+    property == Property.wet || property == Property.liquid;
 
 /// Original ink survives even when the parser cannot produce an instruction.
 /// Coordinates use the same reference square on every screen.
@@ -313,7 +316,8 @@ extension TransferPlacement on InkLines {
   bool get wetFuelSigns {
     final signs = materialSigns.map((line) => line.symbol).toList();
     return signs.length == 2 &&
-        signs.contains(GlyphStroke.liquid) &&
+        (signs.contains(GlyphStroke.wet) ||
+            signs.contains(GlyphStroke.liquid)) &&
         signs.contains(GlyphStroke.flammable);
   }
 

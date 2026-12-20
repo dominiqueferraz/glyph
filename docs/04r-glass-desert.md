@@ -21,7 +21,7 @@ Each comma separates slots. Wait counts beats. Give uses Nearby. These [assemble
 
 | Room | Decision | Verified strip |
 |---|---|---|
-| 103 Buried Copper | Stop the hollow jumper under the first exposed rail. | Push →, Wait 2 |
+| 103 Buried Copper | Mica insulates the floor beneath Nib. Stop the hollow jumper under the first exposed rail. | Push →, Wait 2 |
 | 121 Glass Hook | Reach the hook as brine mixes under the oil. | Push ← |
 | 105 Soft Stop | Leave time for the ceramic to slow down. | Push →, Wait 2 |
 | 106 Second Skin | Build speed to break the sleeve. | Push → |

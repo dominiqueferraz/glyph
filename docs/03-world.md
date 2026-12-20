@@ -89,7 +89,7 @@ The engine [queries physical properties](../lib/properties.dart) from the curren
 | Solution saturated | Water in pools, pores, cargo or drops | The dissolved material has used up all the liquid’s capacity. Even half-full pores can hold a saturated solution. |
 | Absorbent | Porous material able to draw from pools | The material is in place and its absorption rate is positive. Full pores pause uptake. |
 | Capillary | Porous solids with connected fibres | A positive capillary rate lets retained water pass to adjacent pores. |
-| Conductive | Thermal cells in place | An ordinary shared edge uses the larger conductivity. Ordinary cells use 1, iron 2 and copper 4. Water touching ice follows the phase rule below. |
+| Thermally conductive | Thermal cells in place | An ordinary shared edge uses the larger conductivity. Ordinary cells use 1, iron 2 and copper 4. Water touching ice follows the phase rule below. |
 | Needs attachment | Socketed solids, rope and fixed thermal stores | A chain of fitted joints leads to rock or the boundary. Iron and copper need a rock face or a mounting on a side or bottom boundary. The iron in The Last Degree sits on the left boundary. Resin fits into a socket. Moss, wick and flax rest on a surface. |
 | Needs ceiling | Intact rope | A chain of adjoining rope cells reaches an overhead anchor. A side wall or diagonal contact cannot hold a strand. |
 | Retains liquid | Solid timber, panes, ice and fixed iron | A closed side can form the end of a pool. Rope and low porous moss leave an opening. Stone and the outer boundary also close a side. |

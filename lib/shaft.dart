@@ -1080,7 +1080,7 @@ extension PropertyLabel on Property {
     Property.solutionSaturated => 'Solution saturated',
     Property.absorbent => 'Absorbent',
     Property.capillary => 'Capillary',
-    Property.conductive => 'Conductive',
+    Property.conductive => 'Thermally conductive',
     Property.pressurized => 'Pressurized',
     Property.refillable => 'Refillable',
     Property.chargeable => 'Chargeable',

@@ -160,7 +160,7 @@ void main() {
     fibre.boundWater = 0;
     expect(run.hasProperty(fibre, Property.flammable), isTrue);
     expect(run.hasProperty(fibre, Property.wet), isFalse);
-    expect(Property.heatTargets, isNot(contains(Property.wet)));
+    expect(Property.heatTargets, contains(Property.wet));
   });
 
   test('Nib dries a film without casting and moistens only connected air', () {

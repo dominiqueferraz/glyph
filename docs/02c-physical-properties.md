@@ -36,7 +36,7 @@ Both tests apply to the same object in either order. Recheck on each cast. Keep 
 | Porous + Soluble | 8 | 0 |
 | Porous + Saturated | 35 | 0 |
 
-Saturated already requires pores. Wet includes water in a pool, water held inside a body and surface droplets. A lone bead could switch a filter on. Check readability at that limit before exposing Wet.
+Saturated already requires pores. Wet includes water in a pool, water held inside a body and surface droplets. A lone bead could switch a filter on. The standalone Wet sign uses this same check.
 
 ## Three room experiments
 

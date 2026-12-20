@@ -132,7 +132,7 @@ class _Strokes extends CustomPainter {
         return;
       case 1:
         if (slot == Property.wetFlammable) {
-          sign(GlyphStroke.liquid, teal, 32, 22, 36, width: 4);
+          sign(GlyphStroke.wet, teal, 32, 22, 36, width: 4);
           sign(GlyphStroke.flammable, flammableInk, 32, 47, 52, width: 4);
           return;
         }
@@ -231,7 +231,7 @@ class _Strokes extends CustomPainter {
 
     if (target == Property.wetFlammable) {
       // Leave a pen-width gap on either side of the action, even in
-      // thumbnails. Only the base of the drop meets the middle peak.
+      // thumbnails. Only the base of the Wet sign meets the middle peak.
       final y = arrow
           ? 50.0
           : ring
@@ -242,7 +242,7 @@ class _Strokes extends CustomPainter {
       if (showAction) {
         sign(action.stroke, heatInk, 32, y - (ring ? 21 : 23), ring ? 12 : 14);
       }
-      sign(GlyphStroke.liquid, teal, 32, y, drop);
+      sign(GlyphStroke.wet, teal, 32, y, drop);
       sign(
         GlyphStroke.flammable,
         flammableInk,
@@ -252,7 +252,8 @@ class _Strokes extends CustomPainter {
       );
       return;
     }
-    if (Property.stores.contains(target) ||
+    if (target == Property.wet ||
+        Property.stores.contains(target) ||
         Property.capacitors.contains(target)) {
       if (showAction) sign(action.stroke, heatInk, 19, 39, 17);
       sign(target!.stroke, teal, 44, 39, 18);
@@ -1165,8 +1166,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
       }
       if ((action == PhysicalAction.push || action == PhysicalAction.pull) &&
           signs.length == 1 &&
-          (signs.single.symbol == GlyphStroke.bolt ||
-              signs.single.symbol == GlyphStroke.liquid)) {
+          signs.single.symbol == GlyphStroke.liquid) {
         return 'Add the Loose sign';
       }
       if (signs.isEmpty && widget.form.targets(action).isNotEmpty) {
@@ -1185,7 +1185,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         lines.any(
           (l) => l.symbol == GlyphStroke.give || l.symbol == GlyphStroke.take,
         )) {
-      return 'Touch the drop to the peaks';
+      return 'Touch Wet to the peaks';
     }
     if (transfer) {
       final ordered = lines.transferSigns;

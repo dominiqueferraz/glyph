@@ -79,7 +79,7 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 41 Low Tide | 42 | 6 | Pick up Loose ↘, Drop<br>Pick up Loose ↓, Push Loose or Heavy →, Wait 2, Drop | 2<br>3 |
-| 42 Three Chimneys | 14 | 4 | Transfer Hot to Meltable Nearby, Transfer Liquid to Meltable Ahead, Give Meltable Ahead, Give Flammable Ahead<br>Give Meltable Ahead, Take Hot ←, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Meltable Nearby, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Meltable Ahead, Give Flammable Nearby | 2<br>3<br>3<br>4 |
+| 42 Three Chimneys | 14 | 4 | Transfer Hot to Meltable Nearby, Transfer Liquid to Meltable Ahead, Give Meltable Ahead, Give Flammable Ahead<br>Give Meltable Ahead, Take Hot Nearby, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Meltable Nearby, Give Flammable Ahead<br>Transfer Hot to Meltable Nearby, Give Meltable Ahead, Give Flammable Nearby | 2<br>3<br>3<br>4 |
 | 43 The Hopper | 41 | 6 | Pick up Loose ←, Pick up Loose ↙, Drop<br>Pick up Loose ←, Pick up Loose ↙, Wait 2, Drop | 2<br>3 |
 | 44 Return Flame | 44 | 6 | Give Flammable ↗, Give Flammable ↗, Transfer Flammable to Flammable →<br>Give Flammable ↗, Give Flammable ↗, Transfer Flammable to Flammable →, Wait 2 | 2<br>3 |
 | 45 The Chimney | 45 | 6 | Give Flammable ↓, Give Flammable ↓, Transfer Hot to Meltable Nearby<br>Give Flammable ↓, Give Flammable ↓, Transfer Hot to Meltable Nearby, Transfer Hot to Meltable Nearby, Give Flammable ← | 2<br>3 |

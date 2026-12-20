@@ -5,13 +5,17 @@ void main() {
   // Exercise the real inscription compiler, including blank slots, equal
   // slots and both slot orders. Durations are regression bounds for the
   // authored rooms, never a timeout in the game.
+  // Wet is taught later and tested against wet material in combined_targets_test.dart.
+  final openingTargets = Property.heatTargets.where((p) => p != Property.wet);
   final choices = [
     const Inscription.empty(),
     for (final action in HeatAction.values)
       for (final reach in [Spell.ahead, Spell.nearby])
-        for (final target in Property.heatTargets)
+        for (final target in openingTargets)
           for (final source
-              in action == HeatAction.transfer ? Property.heatTargets : [null])
+              in action == HeatAction.transfer
+                  ? openingTargets.cast<Property?>()
+                  : <Property?>[null])
             Inscription.assembled((
               action: action,
               reach: reach,

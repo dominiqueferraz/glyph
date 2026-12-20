@@ -207,7 +207,8 @@ class Handwriting extends CustomPainter {
       GlyphStroke.flammable => small ? const Color(0xffff6868) : flammableInk,
       GlyphStroke.hot ||
       GlyphStroke.meltable ||
-      GlyphStroke.liquid => small ? const Color(0xff7fe6d3) : teal,
+      GlyphStroke.liquid ||
+      GlyphStroke.wet => small ? const Color(0xff7fe6d3) : teal,
       GlyphStroke.upLeft ||
       GlyphStroke.upRight ||
       GlyphStroke.downLeft ||

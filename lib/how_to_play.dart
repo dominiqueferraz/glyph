@@ -259,13 +259,17 @@ class _Guide extends StatelessWidget {
           'A diamond selects a material that melts as it warms.',
         ),
         target(Property.liquid, 'A drop selects liquid.'),
+        target(
+          Property.wet,
+          'The double loop selects wet cells, including damp solids.',
+        ),
         target(Property.hot, 'A triangle selects materials with stored heat.'),
         note(
           'Transfer draws heat from a liquid to warm another material. The source can freeze. Heated water boils away as steam.',
         ),
         target(
           Property.wetFlammable,
-          'Join the drop and peaks for Give or Take. This skips dry fuel. Keep the other signs separate.',
+          'Touch Wet to the peaks for Give or Take. This skips dry fuel. Keep the other signs separate.',
         ),
         target(
           Property.chargeable,
@@ -418,6 +422,10 @@ class _Guide extends StatelessWidget {
         target(
           Property.looseWet,
           'Push or Pull only pieces that are both loose and wet.',
+        ),
+        target(
+          Property.electrical,
+          'In Spark, Push or Pull against a conductor. Fixed conductors give recoil.',
         ),
         target(
           Property.looseElectrical,

@@ -56,14 +56,23 @@ enum Property {
     loose,
     heavy,
     looseOrHeavy,
+    wet,
     looseWet,
+    electrical,
     looseElectrical,
   ];
   static const scoops = [loose];
   static const stores = [refillable, pressurized];
   static const capacitors = [chargeable, charged];
 
-  static const heatTargets = [flammable, liquid, meltable, hot];
+  static const heatTargets = [flammable, liquid, meltable, hot, wet];
+  static final glyphTargets = Set<Property>.unmodifiable({
+    ...impulses,
+    ...heatTargets,
+    ...stores,
+    ...capacitors,
+    wetFlammable,
+  });
 }
 
 enum Spell {
@@ -532,7 +541,13 @@ enum NibForm {
         Property.loose,
         Property.heavy,
         Property.looseOrHeavy,
-        if (this == spark) Property.looseElectrical else Property.looseWet,
+        if (this == spark) ...[
+          Property.electrical,
+          Property.looseElectrical,
+        ] else ...[
+          Property.wet,
+          Property.looseWet,
+        ],
       ];
     }
     if (usesStores) {
@@ -585,7 +600,8 @@ class Rule {
              source == Property.flammable ||
              source == Property.liquid ||
              source == Property.meltable ||
-             source == Property.hot,
+             source == Property.hot ||
+             source == Property.wet,
        ),
        assert(
          target == Property.flammable ||
@@ -601,6 +617,7 @@ class Rule {
              target == Property.liquid ||
              target == Property.meltable ||
              target == Property.hot ||
+             target == Property.wet ||
              action is PhysicalAction,
        );
   final Property? source;

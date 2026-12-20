@@ -94,9 +94,7 @@ void main() {
         await drop(transfer ? 60 : 110);
         expect(
           find.text(
-            transfer
-                ? 'Separate the two properties'
-                : 'Touch the drop to the peaks',
+            transfer ? 'Separate the two properties' : 'Touch Wet to the peaks',
           ),
           findsWidgets,
         );

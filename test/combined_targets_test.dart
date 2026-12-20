@@ -43,6 +43,52 @@ void main() {
     );
   });
 
+  test('Wet Give matches a nonflammable damp solid and skips dry fuel', () {
+    final damp = Body(
+      0,
+      1,
+      property: Property.porous,
+      heatLimit: 24,
+      poreCapacity: .5,
+      boundWater: .5,
+    );
+    final dry = Body(
+      2,
+      1,
+      property: Property.flammable,
+      heatLimit: 24,
+      batches: 4,
+      mass: 1,
+    );
+    final a = fixture([damp, dry], const [Rule(Property.wet, Spell.nearby)]);
+    beat(a);
+    expect(a.casts.single.transfers.keys, [damp]);
+    damp.boundWater = 0;
+    beat(a);
+    expect(a.casts, isEmpty);
+  });
+
+  test('Electrically conductive can push off a fixed conductor', () {
+    final fixed = Body(
+      1,
+      0,
+      property: Property.flammable,
+      heatLimit: 24,
+      mass: 1,
+      batches: 4,
+      conductingCarbon: true,
+    );
+    const push = Rule(
+      Property.electrical,
+      Spell.up,
+      action: PhysicalAction.push,
+    );
+    final a = fixture([fixed], [push]);
+    expect(a.hasProperty(fixed, Property.looseElectrical), isFalse);
+    beat(a);
+    expect(a.interactions[push], (1.5, .5));
+  });
+
   test('Nearby needs both properties on one fuel at cast time', () {
     Body fuel(int column) => Body(
       column,

@@ -45,14 +45,24 @@ void main() {
         }
         if (action == PhysicalAction.push || action == PhysicalAction.pull) {
           expect(level.form.targets(action), contains(Property.loose));
-          for (final sign in [GlyphStroke.bolt, GlyphStroke.liquid]) {
+          for (final (sign, target) in [
+            (
+              GlyphStroke.bolt,
+              level.form == NibForm.spark ? Property.electrical : null,
+            ),
+            (
+              GlyphStroke.wet,
+              level.form == NibForm.spark ? null : Property.wet,
+            ),
+            (GlyphStroke.liquid, null),
+          ]) {
             expect(
               parseGlyph([
                 action.stroke,
                 sign,
                 GlyphStroke.right,
-              ], form: level.form),
-              isNull,
+              ], form: level.form)?.target,
+              target,
             );
           }
         }
@@ -177,6 +187,8 @@ void main() {
           }
           for (final action in [HeatAction.give, HeatAction.take]) {
             for (final pair in [
+              [GlyphStroke.wet, GlyphStroke.flammable],
+              [GlyphStroke.flammable, GlyphStroke.wet],
               [GlyphStroke.liquid, GlyphStroke.flammable],
               [GlyphStroke.flammable, GlyphStroke.liquid],
             ]) {

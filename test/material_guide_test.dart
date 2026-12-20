@@ -4,9 +4,7 @@ import 'package:glyph/shaft.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('search covers circuit parts, materials and every property', (
-    tester,
-  ) async {
+  testWidgets('search covers materials and glyph targets', (tester) async {
     for (final properties in [false, true]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -20,7 +18,7 @@ void main() {
       );
       for (final name
           in properties
-              ? Property.values.map((p) => p.label)
+              ? Property.glyphTargets.map((p) => p.label)
               : [
                   for (final part in SparkMaterial.values)
                     part == SparkMaterial.copper ? 'Copper rail' : part.label,
@@ -49,6 +47,9 @@ void main() {
         }
         expect(tester.takeException(), isNull);
       }
+      await tester.enterText(find.byType(TextField), 'Thermally conductive');
+      await tester.pumpAndSettle();
+      expect(find.text('No matches'), findsOneWidget);
     }
   });
 }

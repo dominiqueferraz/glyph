@@ -34,6 +34,7 @@ extension _Stalls on HeatEngine {
     if (cell.property == property) return true;
     // Moisture may arrive before the next cast. This upper bound must
     // include dry fuel, even though the live match always checks Wet.
+    if (property == Property.wet) return true;
     if (property == Property.wetFlammable) {
       return cell.property == Property.flammable || cell.combustible;
     }
@@ -182,6 +183,7 @@ extension _Stalls on HeatEngine {
               r.action != HeatAction.take &&
               (r.target == Property.flammable ||
                   r.target == Property.wetFlammable ||
+                  r.target == Property.wet ||
                   r.target == Property.hot),
         )) {
       final fuel = bodies

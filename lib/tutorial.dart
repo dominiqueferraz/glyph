@@ -121,7 +121,7 @@ extension Lesson on Level {
     ),
     Level.leak => (
       title: 'Wet + Flammable',
-      detail: 'Touch the drop to the peaks to match only wet fuel.',
+      detail: 'Touch Wet to the peaks to match only wet fuel.',
     ),
     Level.handoff => (
       title: 'Moving contacts',
@@ -182,7 +182,7 @@ extension Lesson on Level {
     ),
     Level.crossCurrent => (
       title: 'Loose + Wet',
-      detail: 'Pair the open curve with a drop to match only loose wet pieces.',
+      detail: 'Pair the open curve with Wet to match only loose wet pieces.',
     ),
     Level.borrowedFire => (
       title: 'Frost',
@@ -233,12 +233,12 @@ extension Lesson on Level {
     Property.flammable => Level.kindling,
     Property.meltable => Level.thinGlass,
     Property.liquid || Property.hot => Level.firstLight,
-    Property.wetFlammable => Level.leak,
+    Property.wet || Property.wetFlammable => Level.leak,
     Property.loose || Property.heavy || Property.looseOrHeavy => Level.corkLift,
     Property.charged || Property.chargeable => Level.openCircuit,
     Property.pressurized || Property.refillable => Level.firstBreath,
     Property.looseWet => Level.crossCurrent,
-    Property.looseElectrical => Level.falseTwin,
+    Property.electrical || Property.looseElectrical => Level.falseTwin,
     _ => throw ArgumentError.value(target),
   });
 
@@ -325,7 +325,7 @@ extension DrawingLesson on InkLines {
             ) =>
       'Keep either the arch or the arrow.',
     DrawingStep.conflict => 'Use one stroke per sign in this slot.',
-    DrawingStep.join => 'Touch the drop to the peaks for wet fuel.',
+    DrawingStep.join => 'Touch Wet to the peaks for wet fuel.',
     DrawingStep.overlap => 'Separate the left and right signs.',
     DrawingStep.action => 'An action tells Nib what to do.',
     DrawingStep.endpoints =>
@@ -360,6 +360,7 @@ extension GlyphLesson on Rule {
       Property.flammable => 'flammable material',
       Property.wetFlammable => 'wet fuel',
       Property.liquid => 'liquid',
+      Property.wet => 'wet material',
       Property.meltable => 'meltable material',
       Property.hot => 'hot material',
       Property.refillable =>

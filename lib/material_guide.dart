@@ -13,7 +13,7 @@ const _materials = <(String, String, List<Property>)>[
   (
     'Air',
     'Steam spreads through open cells and makes them wet until it condenses or escapes.',
-    [Property.wet],
+    [],
   ),
   (
     'Air tank',
@@ -404,22 +404,7 @@ String _explain(Property property) => switch (property) {
   Property.looseOrHeavy =>
     'Push or Pull can match either a loose piece or a heavy surface.',
   Property.loose => 'A free piece or liquid. Pick up can collect loose pieces and scoop liquid from a wet object.',
-  Property.porous => 'Has space inside to hold water.',
-  Property.wet => 'Liquid clings to the surface or fills the pores. The liquid is Loose even when its host is fixed.',
-  Property.saturated => 'All the pores are full of water.',
-  Property.soluble => 'Water can dissolve the binder holding it together.',
-  Property.solutionSaturated =>
-    'The water has dissolved as much salt as it can hold.',
-  Property.absorbent => 'Draws water from a touching pool until full.',
-  Property.capillary =>
-    'Can pass moisture between porous neighbours against gravity.',
-  Property.conductive => 'Can exchange heat through direct contact.',
-  Property.spillable => 'Can flow out of its current position.',
-  Property.needsAttachment =>
-    'Comes loose when its last connection to a support breaks.',
-  Property.needsCeiling => 'Hangs from a support above it.',
-  Property.retainsLiquid => 'Forms a barrier that can hold liquid back.',
-  Property.supportsDeposits => 'Solid particles can collect on top of it.',
+  Property.wet => 'Matches a cell holding water or carrying it on the surface.',
   Property.pressurized => 'Holds compressed air or a magnetic pulse.',
   Property.refillable => 'Has room for air or a magnetic pulse.',
   Property.chargeable => 'Empty and ready to receive charge.',
@@ -429,14 +414,7 @@ String _explain(Property property) => switch (property) {
   Property.looseWet => 'Matches only loose objects carrying moisture.',
   Property.looseElectrical =>
     'Matches only loose objects that conduct electricity.',
-};
-
-const _targets = {
-  ...Property.impulses,
-  ...Property.heatTargets,
-  ...Property.stores,
-  ...Property.capacitors,
-  Property.wetFlammable,
+  _ => throw ArgumentError.value(property),
 };
 
 class GuideCatalog extends StatefulWidget {
@@ -450,9 +428,11 @@ class GuideCatalog extends StatefulWidget {
 class _GuideCatalogState extends State<GuideCatalog>
     with AutomaticKeepAliveClientMixin {
   final filter = TextEditingController();
-  static final materials = _materials.toList()
-    ..sort((a, b) => a.$1.compareTo(b.$1));
-  static final traits = Property.values.toList()
+  static final materials = [
+    for (final (name, description, props) in _materials)
+      (name, description, props.where(Property.glyphTargets.contains).toList()),
+  ]..sort((a, b) => a.$1.compareTo(b.$1));
+  static final traits = Property.glyphTargets.toList()
     ..sort((a, b) => a.label.compareTo(b.label));
 
   @override
@@ -474,12 +454,10 @@ class _GuideCatalogState extends State<GuideCatalog>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_targets.contains(p)) ...[
-            ExcludeSemantics(
-              child: Mark(Spell.ahead, layer: 1, slot: p, size: 21),
-            ),
-            const SizedBox(width: 6),
-          ],
+          ExcludeSemantics(
+            child: Mark(Spell.ahead, layer: 1, slot: p, size: 21),
+          ),
+          const SizedBox(width: 6),
           Flexible(
             child: Text(
               p.label,
@@ -544,14 +522,12 @@ class _GuideCatalogState extends State<GuideCatalog>
     Property? trait,
   }) {
     final art = widget.properties ? null : sample(name);
-    final targets = properties.where(_targets.contains);
-    final other = properties.where((p) => !_targets.contains(p));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            if (trait != null && _targets.contains(trait)) ...[
+            if (trait != null) ...[
               ExcludeSemantics(
                 child: Mark(Spell.ahead, layer: 1, slot: trait, size: 36),
               ),
@@ -565,7 +541,7 @@ class _GuideCatalogState extends State<GuideCatalog>
         ),
         const SizedBox(height: 4),
         Text(body, style: GameText.body.copyWith(color: basalt)),
-        if (targets.isNotEmpty) ...[
+        if (properties.isNotEmpty) ...[
           const SizedBox(height: 8),
           Semantics(
             container: true,
@@ -573,18 +549,10 @@ class _GuideCatalogState extends State<GuideCatalog>
             child: Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: targets.map(badge).toList(),
+              children: properties.map(badge).toList(),
             ),
           ),
         ],
-        if (other.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              other.map((p) => p.label).join(', '),
-              style: GameText.detail.copyWith(color: basalt),
-            ),
-          ),
       ],
     );
   }
@@ -652,7 +620,7 @@ class _GuideCatalogState extends State<GuideCatalog>
                         ? 'No matches'
                         : widget.properties
                         ? 'Hold a cell to check its current properties.'
-                        : 'Green labels show possible glyph targets. Hold a cell to check what matches now.',
+                        : 'Hold a cell to see what matches now.',
                     style: GameText.detail.copyWith(color: basalt),
                   ),
           ),

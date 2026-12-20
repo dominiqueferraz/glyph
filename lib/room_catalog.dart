@@ -1199,7 +1199,7 @@ const _roomGrids = <Level, List<String>>{
     '##.#KKKM',
     '##GaKMO#',
     '#.Pd...M',
-    '##CKKKK#',
+    '##MCKKK#',
     '#MMMMMM#',
   ],
   Level.glassHook: [
