@@ -260,6 +260,76 @@ List<Offset> _steady(List<Offset> ink) {
   return filteredLength < length * .9 ? filtered : ink;
 }
 
+// Undo tilt before stretching the axes. Once stretched, even a slightly
+// tilted square looks round and the corners of a V move off its template.
+GlyphStroke? _tiltedMatch(Path path, bool closed) {
+  const loops = [
+    GlyphStroke.nearby,
+    GlyphStroke.hot,
+    GlyphStroke.liquid,
+    GlyphStroke.heavy,
+    GlyphStroke.meltable,
+  ];
+  final candidates = closed
+      ? loops
+      : [
+          GlyphStroke.take,
+          GlyphStroke.bracket,
+          GlyphStroke.give,
+          GlyphStroke.transfer,
+          for (final s in GlyphStroke.values.skip(GlyphStroke.push.index))
+            if (s != GlyphStroke.heavy) s,
+        ];
+  final scores = <GlyphStroke, double>{};
+  for (var degrees = -30; degrees <= 30; degrees += 5) {
+    final level = path.transform(
+      Matrix4.rotationZ(degrees * math.pi / 180).storage,
+    );
+    final box = level.getBounds();
+    final aspect = box.size.aspectRatio;
+    if (box.shortestSide < 4 || aspect < .32 || aspect > 3.5) continue;
+    final ink = _sample(level);
+    final back = ink.reversed.toList();
+    for (final s in candidates) {
+      // A square and a diamond are only 45 degrees apart.
+      if ((s == GlyphStroke.heavy || s == GlyphStroke.meltable) &&
+          degrees.abs() > 20) {
+        continue;
+      }
+      if (s == GlyphStroke.give && aspect > .8 ||
+          s == GlyphStroke.transfer && aspect < 1.25) {
+        continue;
+      }
+      if (s.index >= GlyphStroke.push.index && (aspect < .42 || aspect > 2.1)) {
+        continue;
+      }
+      final error = closed
+          ? _loopError(ink, s, slack: 2)
+          : math.min(_error(ink, s), _error(back, s));
+      // Prefer the smaller correction when two orientations fit equally well.
+      final score = error + degrees.abs() * .0005;
+      scores[s] = math.min(scores[s] ?? double.infinity, score);
+    }
+  }
+  if (scores.isEmpty) return null;
+  final ranked = scores.keys.toList()
+    ..sort((a, b) => scores[a]!.compareTo(scores[b]!));
+  final best = scores[ranked.first]!;
+  if (best > (closed ? _loopTolerance : .075)) return null;
+  if (ranked.length > 1 &&
+      scores[ranked[1]]! - best < (closed ? _loopMargin : .01)) {
+    return null;
+  }
+  return ranked.first;
+}
+
+List<Offset> _rotate(List<Offset> points, double angle) {
+  final x = math.cos(angle), y = math.sin(angle);
+  return [
+    for (final p in points) Offset(x * p.dx - y * p.dy, y * p.dx + x * p.dy),
+  ];
+}
+
 /// Reject uncertain shapes instead of guessing based on the missing layer.
 GlyphStroke? recognizeStroke(List<Offset> points) {
   if (points.length < 3) return null;
@@ -269,7 +339,12 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   // Apply the same noise floor to compact, carefully drawn signs in either
   // orientation. A shallow arch or a row of peaks can be only a few units high.
   if (box.longestSide < 14 || box.shortestSide < 4) return null;
-  if (box.size.aspectRatio >= .42 && box.size.aspectRatio <= 2.1) {
+  final aspect = box.size.aspectRatio;
+  final gap = points.last - points.first;
+  final separation = Offset(gap.dx / box.width, gap.dy / box.height);
+  final tilted = _tiltedMatch(path, separation.distance < .52);
+  if (tilted != null) return tilted;
+  if (aspect >= .42 && aspect <= 2.1) {
     final sample = _sample(path), back = sample.reversed.toList();
     var best = .098;
     GlyphStroke? result;
@@ -289,9 +364,6 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
     final axis = forward ?? reverse;
     if (axis != null) return _arrowDirection(axis);
   }
-  final aspect = box.size.aspectRatio;
-  final gap = points.last - points.first;
-  final separation = Offset(gap.dx / box.width, gap.dy / box.height);
   if (separation.distance < .52) {
     if (aspect < .35 || aspect > 1.8) return null;
     final ink = _sample(path);
@@ -318,7 +390,18 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
 
   // Uneven peaks can also trace a wave. Check all candidates before
   // choosing so that the order of the checks never breaks a tie.
-  final peaks = aspect >= 1.25 ? _peaks(points, box) : null;
+  var peaks = aspect >= 1.25 ? _peaks(points, box) : null;
+  if (peaks == null &&
+      points.length >= 6 &&
+      gap.dy.abs() < gap.dx.abs() * maxLean) {
+    for (final degrees in [-10, 10, -20, 20, -30, 30]) {
+      final rotated = _rotate(points, degrees * math.pi / 180);
+      final bounds = (Path()..addPolygon(rotated, false)).getBounds();
+      if (bounds.height < 4 || bounds.size.aspectRatio < 1.25) continue;
+      peaks = _peaks(rotated, bounds);
+      if (peaks != null) break;
+    }
+  }
   final matches = [
     if (peaks != null) GlyphStroke.flammable,
     if (aspect <= 3.8 && _error(line, GlyphStroke.take) < .125)
@@ -332,10 +415,11 @@ GlyphStroke? recognizeStroke(List<Offset> points) {
   ];
   if (matches.isNotEmpty) return matches.length == 1 ? matches.single : null;
 
-  // A tilted arch has uneven feet. Level their baseline only after the
-  // original ink has ruled out waves, peaks, Vs and ambiguous reaches.
+  // Level the feet of an arch after ruling out competing readings.
   final baseline = gap.dx > 0 ? gap : -gap;
-  if (baseline.direction.abs() > math.pi / 6 || baseline.dy == 0) return null;
+  if (baseline.direction.abs() > math.pi / 6 + 1e-8 || baseline.dy == 0) {
+    return null;
+  }
   final level = path.transform(Matrix4.rotationZ(-baseline.direction).storage);
   final bounds = level.getBounds();
   if (bounds.height < 4 || bounds.size.aspectRatio > 14) return null;
@@ -381,7 +465,7 @@ Offset? _arrowAxis(List<Offset> points) {
     if ((points[i + 1] - tail).distanceSquared <
             (points[i] - tail).distanceSquared &&
         (points[i] - points[tip]).distanceSquared <
-            .012 * farthest.distanceSquared) {
+            .045 * farthest.distanceSquared) {
       tip = i;
       break;
     }
@@ -390,25 +474,38 @@ Offset? _arrowAxis(List<Offset> points) {
   final axis = points[tip] - tail;
   final length = axis.distanceSquared;
   var wing = 0;
+  var wingBase = 1.0;
   var returned = false;
+  Offset? secondWing;
   for (final (i, point) in points.indexed) {
     final v = point - tail;
     final along = (axis.dx * v.dx + axis.dy * v.dy) / length;
     final across = (axis.dx * v.dy - axis.dy * v.dx) / length;
     if (i < tip) {
-      if (across.abs() > .15) return null;
-    } else {
-      if (along < .32 || across.abs() > .75) return null;
-      if (wing != 0 && along > .80 && across.abs() < .18) returned = true;
-      if (across.abs() > .15 && along < .88) {
-        if (wing == 0) wing = across.sign.toInt();
-        if (returned && across.sign == -wing && i == points.length - 1) {
-          return farthest;
-        }
-      }
+      if (across.abs() > .20) return null;
+      continue;
     }
+    if (along < .28 || across.abs() > .75) return null;
+
+    // A rounded return can miss the tip. Require actual travel back
+    // towards it so a straight line across the shaft isn't two wings.
+    if (wing != 0 &&
+        !returned &&
+        along > wingBase + .06 &&
+        (v - axis).distanceSquared < .09 * length) {
+      returned = true;
+    }
+    if (across.abs() < .115 || along > .9) continue;
+    if (wing == 0) wing = across.sign.toInt();
+    if (!returned && across.sign == wing) wingBase = math.min(wingBase, along);
+    if (returned && across.sign == -wing) secondWing = point;
   }
-  return null;
+  // Allow a short curl at lift-off without losing the last wing.
+  if (secondWing == null ||
+      (points.last - secondWing).distanceSquared > .016 * length) {
+    return null;
+  }
+  return axis;
 }
 
 // Read along y (swap axes for Transfer). Counting bends relative to the
@@ -491,14 +588,19 @@ const _loopMargin = .015;
 // Compare the ink as drawn. Adding a closing segment turns a small overlap
 // into a backtrack and shifts every corner. Instead, walk a little less or
 // more than one turn of the template, from any start and in either direction.
-double _loopError(List<Offset> ink, GlyphStroke stroke, {int turns = 1}) {
+double _loopError(
+  List<Offset> ink,
+  GlyphStroke stroke, {
+  int turns = 1,
+  int slack = 5,
+}) {
   final template = _templates[stroke]!;
   // Stop comparing as soon as this alignment cannot win or tie.
   const limit = _loopTolerance + _loopMargin;
   var best = limit * limit * ink.length;
   for (var start = 0; start < _steps; start++) {
     for (final direction in [1, -1]) {
-      for (var extra = -5; extra <= 5; extra++) {
+      for (var extra = -slack; extra <= slack; extra++) {
         final span = direction * (_steps * turns + extra);
         var error = 0.0;
         for (var i = 0; i <= _steps; i++) {

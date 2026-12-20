@@ -20,7 +20,35 @@ void expectReading(List<Offset> points, GlyphStroke? expected) {
   }
 }
 
+List<Offset> rotate(List<Offset> points, double degrees) => [
+  for (final p in points)
+    Offset.fromDirection(p.direction + degrees * math.pi / 180, p.distance),
+];
+
 void main() {
+  test('tilted palette strokes keep their identity between compass points', () {
+    for (final symbol in GlyphStroke.values) {
+      final path = strokePath(symbol);
+      final metric = path.computeMetrics().single;
+      final ink = [
+        for (var i = 0; i <= 72; i++)
+          metric.getTangentForOffset(metric.length * i / 72)!.position *
+              (100 / path.getBounds().longestSide),
+      ];
+      for (final angle in [-20.0, -13.0, 13.0, 20.0]) {
+        expectReading(rotate(ink, angle), symbol);
+      }
+    }
+  });
+
+  test('freehand waves, peaks and outlines tolerate rotation either way', () {
+    for (final entry in [...liquidAhead.entries, ...transferAhead.entries]) {
+      for (final angle in [-23.0, 23.0]) {
+        expectReading(rotate(entry.value, angle), entry.key);
+      }
+    }
+  });
+
   for (final entry in wideTransfer.entries) {
     test('wide pad with short finishing strokes: ${entry.key}', () {
       final points = [for (final p in entry.value) p / 3.75];
@@ -289,10 +317,6 @@ void main() {
   });
 
   test('level only modest tilts and keep the compass tie gap', () {
-    List<Offset> rotate(List<Offset> points, double degrees) => [
-      for (final p in points)
-        Offset.fromDirection(p.direction + degrees * math.pi / 180, p.distance),
-    ];
     final arch = curve(math.pi, math.pi);
     const arrow = [
       Offset.zero,
@@ -306,6 +330,74 @@ void main() {
       expectReading(rotate(arch, sign * 35), null);
       expectReading(rotate(arrow, sign * 21), GlyphStroke.right);
       expectReading(rotate(arrow, sign * 22), null);
+    }
+  });
+
+  test('rough arrows work in every direction with either wing first', () {
+    const compass = [
+      GlyphStroke.right,
+      GlyphStroke.downRight,
+      GlyphStroke.down,
+      GlyphStroke.downLeft,
+      GlyphStroke.left,
+      GlyphStroke.upLeft,
+      GlyphStroke.up,
+      GlyphStroke.upRight,
+    ];
+    for (final arrow in const [
+      // Bowed shaft, short return and a narrow second wing.
+      [
+        Offset.zero,
+        Offset(43, 18),
+        Offset(100, 0),
+        Offset(57, -34),
+        Offset(76, -8),
+        Offset(62, 13),
+      ],
+      // Overshoot on the way back, then curl in slightly at lift-off.
+      [
+        Offset.zero,
+        Offset(100, 0),
+        Offset(73, -20),
+        Offset(114, 10),
+        Offset(65, 22),
+        Offset(68, 11),
+      ],
+      // Rounded tip, uneven wings and a return that misses sideways.
+      [
+        Offset.zero,
+        Offset(88, 3),
+        Offset(99, 0),
+        Offset(95, -6),
+        Offset(60, -43),
+        Offset(91, -21),
+        Offset(74, 28),
+      ],
+    ]) {
+      for (final (i, direction) in compass.indexed) {
+        for (final side in [-1.0, 1.0]) {
+          final ink = [for (final p in arrow) Offset(p.dx, side * p.dy)];
+          final rotated = rotate(ink, i * 45.0);
+          expectReading(rotated, direction);
+          expectReading([
+            rotated.first,
+            for (var j = 1; j < rotated.length; j++)
+              for (var k = 1; k <= 8; k++)
+                Offset.lerp(rotated[j - 1], rotated[j], k / 8)!,
+          ], direction);
+          expectReading(rotate(ink, i * 45.0 + 22.5), null);
+        }
+      }
+    }
+  });
+
+  test('arrows still need a return and wings on opposite sides', () {
+    for (final head in const [
+      [Offset(60, -35), Offset(64, -8), Offset(60, 35)],
+      [Offset(60, -35), Offset(90, -5), Offset(65, -22)],
+      [Offset(60, -35), Offset(94, -5), Offset(70, 4)],
+    ]) {
+      expectReading([Offset.zero, const Offset(100, 0), ...head], null);
     }
   });
 
