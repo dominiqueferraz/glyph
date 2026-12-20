@@ -45,6 +45,7 @@ void main() {
     final ash = descent(Level.firstLight);
     final slag = descent(Level.siphon);
     expect(slag, greaterThan(2));
-    expect(slag, greaterThan(ash + .5));
+    expect(ash, inInclusiveRange(.35, .55));
+    expect(slag, greaterThan(4 * ash));
   });
 }

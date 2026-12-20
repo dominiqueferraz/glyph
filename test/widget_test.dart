@@ -154,6 +154,14 @@ Future<void> play(WidgetTester tester, int seconds) async {
   }
 }
 
+Future<void> playToFirstLightExit(WidgetTester tester) async {
+  await play(tester, 12);
+  for (int i = 0; i < 80 && game(tester).outcome == null; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(game(tester).outcome, Outcome.escaped);
+}
+
 void main() {
   testWidgets('How to Play opens on Home and preserves a draft', (
     tester,
@@ -1109,9 +1117,7 @@ void main() {
     tester,
   ) async {
     await open(tester, transfer: true);
-    await play(tester, 14);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(game(tester).outcome, Outcome.escaped);
+    await playToFirstLightExit(tester);
     await tester.longPress(find.bySemanticsLabel('Left lava'));
     await tester.pumpAndSettle();
     expect(find.text('Left lava'), findsOneWidget);
@@ -2751,9 +2757,7 @@ void main() {
       }
       await tester.tap(find.byTooltip('Confirm spell'));
       await tester.pumpAndSettle();
-      await play(tester, 14);
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(game(tester).outcome, Outcome.escaped);
+      await playToFirstLightExit(tester);
       expect(tester.getRect(find.byType(Chamber)), frame);
       final step = game(tester).step;
       expect(find.text('Level complete!'), findsNothing);

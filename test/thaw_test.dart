@@ -132,7 +132,7 @@ final routes = <Level, List<(int, int, List<Inscription>)>>{
     (0, 0, [split, heatPane, melt, spread]),
     (0, 0, [split, melt, spread]),
     (2, 0, [split, give(Property.meltable, Spell.nearby), burn]),
-    (4, 0, [melt, takeHot(Spell.left), burn]),
+    (4, 0, [melt, takeHot(Spell.nearby), burn]),
   ],
 };
 

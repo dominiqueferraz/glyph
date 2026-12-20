@@ -210,7 +210,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Close'), findsNothing);
     final ash = find.bySemanticsLabel(RegExp('^Ash pile'));
-    expect(ash, findsNWidgets(4));
+    expect(ash, findsNWidgets(3));
     void checkAshCells() {
       final bounds = tester.getRect(find.byType(Chamber));
       final view = tester

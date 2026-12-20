@@ -1194,7 +1194,7 @@ enum Appearance {
   shutter,
 }
 
-const timberMass = 42.0;
+const timberMass = 21.0;
 
 /// Decode the board once. Only physical quantities and geometry are passed
 /// to the simulation. Names and artwork remain on the room side.

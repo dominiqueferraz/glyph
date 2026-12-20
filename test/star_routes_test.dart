@@ -255,7 +255,7 @@ void main() {
     (e) => e.run.waters.length == 6,
   );
   room(Level.threeChimneys, (play) {
-    final runs = [play('M AHl B'), play('Tx Mx B'), play('Tx M Bx')];
+    final runs = [play('M AHx B'), play('Tx Mx B'), play('Tx M Bx')];
     expect(runs.map((e) => e.slots <= 3), everyElement(isTrue));
     expect(runs.map((e) => e.run.x.floor()), [4, 2, 0]);
   });

@@ -631,15 +631,15 @@ void main() {
       drop = math.max(drop, run.y - highest);
       if (run.velocity > 0) falling++;
     }
-    expect(drop, greaterThan(.7));
+    expect(drop, inInclusiveRange(.35, .55));
     expect(falling, greaterThan(HeatEngine.hz));
+    run.advanceFlightTo(HeatEngine.hz);
     expect(run.particles, isEmpty);
     expect(run.deposits.map((cell, pile) => MapEntry(cell, pile.grains)), {
-      (3, 6): 2,
-      (2, 7): 22,
+      (2, 7): 24,
     });
     for (final pile in run.deposits.values) {
-      expect(pile.mass, closeTo(pile.grains * .175, 1e-8));
+      expect(pile.mass, closeTo(pile.grains * .0875, 1e-8));
       expect(pile.energy, closeTo(pile.grains * .15, 1e-8));
     }
   });
@@ -660,7 +660,7 @@ void main() {
         run.advance();
         if (run.casts.firstOrNull?.donor case final donor?) donors.add(donor);
         if (run.step % HeatEngine.beat == 0) {
-          checkBalance(run, initialEnergy: 142, initialMass: 126);
+          checkBalance(run, initialEnergy: 142, initialMass: 3 * timberMass);
           // Each burning timber releases its own inspectable smoke and ash.
           expect(
             run.particles.map((p) => (p.buoyant, p.id)).toSet(),
@@ -672,6 +672,7 @@ void main() {
       expect(run.outcome, Outcome.escaped);
       expect(run.spentHeat, 0);
       expect(run.heat, 10);
+      run.advanceFlightTo(HeatEngine.hz);
       expect(donors, [run.sources.first, if (split) run.sources.last]);
       expect(
         run.sources.map((s) => s.remaining / quanta),
@@ -694,7 +695,7 @@ void main() {
         ]);
         for (int i = 0; i < 14 * HeatEngine.hz && run.outcome == null; i++) {
           run.advance();
-          checkBalance(run, initialEnergy: 142, initialMass: 126);
+          checkBalance(run, initialEnergy: 142, initialMass: 3 * timberMass);
           if (run.step == 708 && spell == Spell.nearby ||
               run.step == 468 && spell == null) {
             expect(run.heat, spell == null ? 10 : 6.06);

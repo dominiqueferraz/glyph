@@ -8,6 +8,35 @@ The [contact tests](../test/conduction_test.dart) cover heat exchange across sha
 
 Keep the quantities proportional. Splitting material into several parcels must preserve its total mass and heat. Compare ash with glass at the point of contact and while they separate. A heavy coating changes Nib’s motion for as long as it stays attached. A visual effect ending must never decide when that mass leaves.
 
+### Mass comparison across the playable rooms
+
+The audit covered the 4,600 entries in `Attempt.art` across all 250 profiles in `Level.values`. That count includes empty water beds. The table uses [room definitions](../lib/shaft.dart), [moving mass](../lib/engine.dart) and [pickup quantities](../lib/mechanics.dart). Values are in units of an empty Nib. Compare whole pieces unless a volume is specified.
+
+| Material | Mass | What changes it |
+| --- | ---: | --- |
+| Nib | 1 | Add cargo up to 0.5 and any clinging melt separately. Cargo also has a 0.5 volume limit. |
+| Water, steam, returning drops | 1 per unit volume of original water | Use the water quantity, even when the bed is partly empty. Salt is tracked separately and adds no inertia to a scoop. |
+| Ice | 1 or 0.92 | Ordinary ice uses the cell default. In Frost, loose ice uses 0.92 per unit depth for buoyancy. A full thaw yields one unit of water. |
+| Loose pumice, sponge | 0.25 dry | Each can absorb 1, reaching 1.25 and sinking. |
+| Cork | 0.38 | A full block floats and exceeds the carrying volume. |
+| Seed, waxed seed | 0.5 dry | An unwaxed seed can hold another 0.25. |
+| Sand | 1 per unit volume | Initial fills are 0.54, 0.60, 0.65, 0.96 and 0.98. Removing half the volume removes half the mass. |
+| Hollow jumper, other jumpers | 0.75, then 1, 1.35 or 1.65 | The room sets the non-hollow jumper weight. |
+| Fixed pumice, mortar, dripstone, shutter | 1 by default | Add bound water. Dripstone starts at 1.75. Attachment holds these pieces in place. |
+| Flax, rush, braid, wick, charcoal | 1 dry | Bound water adds its own mass. Wet braid starts at 1.5. |
+| Pitch, glass | 1.2, 3 | The remaining coating weighs the original mass times the undrained fraction. Runoff samples share the parent’s mass. |
+| Granite, rope, resin | 2 | Granite sinks. Each fuel sheds mass as it burns. |
+| Moss | 5 dry | Starts at 5.4 when damp and can reach 6. |
+| Timber | 21 | Each of 24 batches releases 0.0875 ash and 0.7875 smoke. One timber yields 2.1 ash and 18.9 smoke. |
+
+**What the player feels.** In First Light only the central timber showers Nib directly. Each grain exchanges momentum and slides away. In The Siphon one pane initially adds three units to Nib and continues pulling until it drains. The [route comparison](../test/slag_test.dart) measures the largest drop after first contact in each room. These are different approaches, so the ratio of falls cannot be read as a density ratio.
+
+**Where the scale breaks down.** Timber weighs seven panes. Dry moss weighs 2.5 granite blocks. Even rope weighs a full granite block. Those fuel weights control the mass of the smoke and ash. Reducing them would also weaken recoil. Fixed pumice uses four times the dry weight of loose pumice. The ice buoyancy factor and the separate salt ledger also prevent a single consistent density scale across phases and mixtures.
+
+**Loaded impacts.** [Ash collisions](../lib/engine.dart) use Nib’s empty mass even when carrying something. [Glass impacts](../lib/phases.dart) and [pickup](../lib/mechanics.dart) include the existing load. This discrepancy does not affect the unladen First Light comparison.
+
+[Fixed walls and solid heat sources](../lib/properties.dart) resist Push and Pull through attachment. Rock, iron, lava wells and fixed devices have no separate finite recoil mass. Heat reserves, airflow, magnetic pulses and electrical charge are outside the body inventory.
+
 The rest of this chapter is the proposed general model. Its worked fixtures are for testing materials. Use the [room book](04-dungeons.md) for measured values in the playable game.
 
 ## The rule for adding a material

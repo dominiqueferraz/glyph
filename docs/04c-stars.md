@@ -250,7 +250,7 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 11 | `THLc B` leaves Nib 21 and the well empty | `W B` leaves Nib 7 and the well 30 |
 | 12 | `Tx B` leaves the moss wet | `Fx B` bypasses the glass |
 | 13 | `M AHd` keeps the ice solid | `M W` crosses the flood with 21 heat |
-| 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHl B` for right |
+| 14 | `Tx Mx B` takes the middle shaft | Add `Tx M Bx` for left and `M AHx B` for right |
 | 15 | `PA` pushes the cork without hitting a wall | `PAl PAr` uses wall recoil to reach the cork again. At 1.4 and 1.6 s, Nib is above its centre and pushes it down. It dips 0.57 cells before returning to 0.38, the same final depth as `PA`. |
 | 16 | `PA` leaves the cork on the left | `PAl 2` spaces pushes two beats apart |
 | 17 | `B Cr` burns the timber | `Br Br Cr` burns the cork instead. `PAr 3 Cr` moves it |

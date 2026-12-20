@@ -18,10 +18,18 @@ part 'spark_painter.dart';
 
 // Interpolate only between confirmed poses. In particular, quarter speed
 // should stay smooth on a high refresh display without predicting a contact.
-Offset _parcel(ChamberView v, Parcel p, double t) => v.position(
-  lerpDouble(p.previousX, p.x, t)!,
-  lerpDouble(p.previousY, p.y, t)!,
-);
+// Use the batch ID for a stable phase, even as other particles disappear.
+// Painting, inspection and the selection ring share the same small drift.
+Offset _parcel(ChamberView v, Parcel p, double t) {
+  final x = lerpDouble(p.previousX, p.x, t)!;
+  final y = lerpDouble(p.previousY, p.y, t)!;
+  final phase = p.id * 2.3999632297; // Golden angle.
+  final sway = p.buoyant ? .105 : .035;
+  return v.position(
+    x + sway * math.sin(phase + y * (p.buoyant ? 3 : 7)),
+    y + sway * .6 * math.cos(phase * 3 + y * 4),
+  );
+}
 
 typedef _Afterglow = ({int beat, double x, double y, double power});
 
@@ -1723,13 +1731,18 @@ class _Effects extends CustomPainter {
             matrix4: Matrix4.diagonal3Values(v.scale, v.scale, 1).storage,
           ),
       );
-      final smoke = Paint()..color = const Color(0x447b5444);
+      final smoke = Paint();
       for (final p in a.particles) {
         if (!p.buoyant || p.confined) continue;
+        final y = lerpDouble(p.previousY, p.y, blend)!;
+        final radius = Parcel.smokeRadius - .08 * math.min(0.0, y);
         canvas.drawCircle(
           _parcel(v, p, blend),
-          v.cell * (Parcel.smokeRadius - .08 * math.min(0.0, p.y)),
-          smoke,
+          v.cell * radius * (1 + .3 * math.sin(p.id * 5.1)),
+          smoke
+            ..color = const Color(0xff7b5444).withValues(
+              alpha: .24 + .09 * math.cos(p.id * 1.7),
+            ),
         );
       }
       canvas.restore();
@@ -1739,12 +1752,13 @@ class _Effects extends CustomPainter {
       canvas.save();
       final point = _parcel(v, p, blend);
       canvas.translate(point.dx, point.dy);
-      canvas.rotate(lerpDouble(p.previousY, p.y, blend)! * 4);
+      final spin = 4 + 1.5 * math.cos(p.id * 1.7);
+      canvas.rotate(p.id * 2.4 + lerpDouble(p.previousY, p.y, blend)! * spin);
       canvas.drawRect(
         Rect.fromCenter(
           center: Offset.zero,
-          width: v.cell * .075,
-          height: v.cell * .11,
+          width: v.cell * (.07 + .02 * math.sin(p.id * 3.7)),
+          height: v.cell * (.1 + .025 * math.cos(p.id * 5.1)),
         ),
         paint
           ..color = p.touched
