@@ -16,7 +16,7 @@ Only the amount that fits moves. A full vent runs for three seconds. A half char
 
 ## Playing the rooms
 
-Read each row as a repeating strip. The [Gale solution key](solutions.md#gale) includes alternative escapes from the star tests. Rooms 151, 153 and 155 have a single slot. Rooms 152, 154 and 156 have two, 157–158 have three, and 159–160 have four. Each awards one Escape star and records the fewest glyphs. Either exit counts in Split Sky.
+Read each row as a repeating strip. The [Gale solution key](solutions.md#gale) includes alternative escapes from the star tests. Rooms 151 and 153 have a single slot. Rooms 152 and 154–156 have two, 157–158 have three, and 159–160 have four. Each awards one Escape star and records the fewest glyphs. Twin Lift ends at a second drop beyond the waxed seed. In Split Sky, both outer shafts lead down to exits. Either exit counts.
 
 | Room | Try | What to watch |
 |---|---|---|
@@ -24,9 +24,9 @@ Read each row as a repeating strip. The [Gale solution key](solutions.md#gale) i
 | 152 Air Pocket | Take ←, Give ↘ | Watch Nib’s reserve between the two casts. |
 | 153 Cross Draft | Transfer ↘ | Air crosses Nib in a single cast. The reserve stays empty. |
 | 154 Wet Husk | Pick up →, Give ↘ | The seed rises with its water in Nib’s hands. |
-| 155 Short Gust | Transfer → | Both tanks are ahead. Cast along the lower row. |
+| 155 Short Gust | Transfer →, Pick up → | Cast along the lower row. Drain the soaked seed as Nib rises into reach. On the left, reverse both arrows to feed the other wet seed. |
 | 156 Seed Exchange | Take ↓, Give ↙ | Recover what remains under Nib. |
-| 157 Ballast Return | Pick up →, Take ↖, Give ↙ | Drain the seed over the active vent. Take air from the capped tank on the bend, then carry the scoop down to the lower crossing. |
+| 157 Ballast Return | Pick up →, Take ↖, Give ↙ | Drain the seed over the active vent. Take air from the capped tank on the bend, then carry the scoop down to the lower crossing. Alternatively, Take ↓ at the base of the shaft supplies the same vent. |
 | 158 Catch the Gust | Take ↓, Pick up →, Give ↘ | Rescue a partial charge before draining the husk. |
 | 159 Twin Lift | Transfer ↘, Take ↓, Give ↙ | Lift the porous seed before it soaks. Take the lower supply on the bend and lift the waxed twin on the way back. |
 | 160 Split Sky | Take Nearby, Give ↙, Pick up ← | Drain one seed on the left. On the right, drain two with Take ↑, Give ↘, Pick up →, Take ↓. Reuse the supply for both lifts. |

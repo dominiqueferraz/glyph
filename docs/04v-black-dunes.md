@@ -20,11 +20,11 @@ Every room awards one Escape star and records fewest glyphs. In Dune Divide eith
 |---|---:|---|---|
 | 171 Sand Lift | 3 | Pick up →, Give ↘, Take ↓ | Lighten the dune. Recover air underfoot or use the capped tank with Pick up →, Give ↘, Take ↑. |
 | 172 Stone Skip | 3 | Push →, Wait 2, Pick up → | The stone falls into the pit. Try replacing the pause and scoop with Pick up →, Drop. |
-| 173 Dust Line | 2 | Pick up ←, Transfer ↙ | The same diagonal transfer connects two pairs of tanks. The first lifts sand and the second lifts wax. |
-| 174 Wind Stair | 4 | Pick up →, Give ↘, Take ↑, Give ↙ | Cross the upper dune and find a second supply on the return. |
-| 175 Stone Sieve | 6 | Push ←, Pick up ←, Drop, Take Nearby, Give ↙ | Tip the stone into the pit and lift the waxed seed beyond it. Another route uses Pick up ←, Give ↙, Push Heavy ←, Drop, Take Nearby. |
+| 173 Dust Line | 4 | Pick up ←, Transfer ↙, Drop | The diagonal reaches both pairs of tanks. Release sand before taking water from the seed. |
+| 174 Wind Stair | 6 | Pick up →, Drop, Take Nearby, Give ↙, Pick up ← | Cross the dune, clear the scoop and drain the seed on the return. |
+| 175 Stone Sieve | 6 | Push ←, Pick up ←, Drop, Take Nearby, Give ↙ | Tip the stone into the pit and drain and lift the wet seed beyond it. Another route uses Pick up ←, Give ↙, Push Heavy ←, Drop, Take Nearby. |
 | 176 Dry Bank | 6 | Pick up ↓, Drop, Take Nearby, Pick up →, Give ↘ | Drain the braid and empty the scoop between sand and water. For a directed refill use Pick up ↓, Drop, Take ↑, Pick up →, Give ↘, Take ↓. |
 | 177 Reverse Drift | 6 | Pick up ←, Drop, Take Nearby, Give ↘, Pick up → | Switch from sand to water on the return. For a direct transfer try Pick up ←, Transfer ↙, Drop, Take ↑, Pick up →, Give ↘. |
-| 178 Sandglass | 4 | Pick up ←, Drop, Take Nearby, Give ↘ | Make space for two falling piles. Refill on the lower passage to lift the waxed seed. |
+| 178 Sandglass | 6 | Pick up ←, Drop, Take Nearby, Pick up →, Give ↘ | Empty the scoop after the falling sand. Aim right at the soaked seed below. Transfer Nearby from the floor tank can replace Take and Give. |
 | 179 Brake Dust | 6 | Push →, Pick up →, Give ↘, Drop | Watch the stone fall after the first seed lifts. Compare Push Heavy →, Pick up →, Give ↘, Take ↓, Drop. |
 | 180 Dune Divide | 6 | Pick up ←, Drop, Take ↑, Pick up ↓, Give ↘, Pick up → | Turn left and drain the braid on the descent. For the right route try Pick up →, Give ↘, Drop, Pick up ↓, Take ↑, Give ↙. |

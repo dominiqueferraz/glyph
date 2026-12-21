@@ -10,29 +10,29 @@ The High Vents introduce cork and combine it with the wet braid from Off Beat. T
 
 | Room | Slots | Repeating strip | What to watch |
 |---|---:|---|---|
-| 181 Cork Spire | 4 | Give ↙, Take ↓, Give ↘, Pick up → | Lift the cork on the left and refill underfoot on the lower floor. Transfer ↙ can also launch the cork from the tank above the stone. |
-| 182 Two Speeds | 4 | Pick up ↓, Take ↑, Give ↙, Take ↓ | Draw air above the braid. Recover it under the rising cork for the waxed seed. |
-| 183 The Plummet | 4 | Transfer ←, Pick up ↓, Take ↑, Give ↘ | Move air from the live vent to the one beneath the cork. Drain the braid and refill on the lower floor. |
-| 184 Tight Weave | 6 | Give ↘, Pick up ↓, Drop, Pick up ←, Transfer ↙ | Lift the cork, clear the braid and empty the scoop. The diagonal transfer powers the wet seed’s vent. |
+| 181 Cork Spire | 4 | Give ↙, Take ↓, Give ↘, Pick up → | Lift the cork, follow the left bend and refill on the lower floor for the downward exit. Transfer ↙ can also launch the cork from the tank above the stone. |
+| 182 Two Speeds | 6 | Pick up ↓, Drop, Take ↑, Give ↙, Take ↓, Pick up ← | Drain the braid and release the load. Recover air beneath the cork for the wet seed. |
+| 183 The Plummet | 6 | Transfer ←, Pick up ↓, Drop, Take ↑, Give ↘, Pick up → | Lift the cork, empty the scoop after the braid and take water from the lower seed. |
+| 184 Tight Weave | 6 | Give ↘, Pick up ↓, Drop, Pick up ←, Transfer ↙ | Lift the cork, clear the braid and empty the scoop. The diagonal transfer powers the wet seed’s vent. Take ↑ and Give ↙ let Nib carry the air instead. |
 | 185 Cross Stitch | 6 | Pick up ↓, Drop, Pick up ←, Give ↙, Take ↑ | Refill above the approach to the dune. Try Take ↓ to recover air beneath it instead. |
-| 186 Under Pressure | 6 | Pick up ↓, Drop, Take ↗, Pick up →, Give ↙, Give ↘ | Pass the rising jet and lift the cork. Reverse aim for the wet seed below. |
-| 187 High Shelf | 3 | Pick up ↑, Take Nearby, Give ↘ | Climb through the braid to the tank and return to the cork. |
-| 188 Needle Eye | 4 | Transfer →, Pick up ↓, Take ↑, Give ↙ | Send air along the lower row. Open the braid on the descent. |
-| 189 Crosswind Cut | 6 | Transfer ↘, Take ↑, Give ↙, Pick up ←, Drop | The first transfer powers the cork lift. Watch the same diagonal reach the next cork on the return. |
+| 186 Under Pressure | 6 | Pick up ↓, Drop, Take ↗, Pick up →, Give ↙, Give ↘ | Pass the rising jet and lift the cork. Reverse aim for the wet seed below. Try Take ↓ for the floor tanks and Give ↙ before picking up water. |
+| 187 High Shelf | 3 | Pick up ↑, Take Nearby, Give ↘ | Climb through the braid to the tank and return to the cork. Take ↓ and Give ↙ power the cork above the left descent. |
+| 188 Needle Eye | 6 | Transfer →, Pick up ↓, Drop, Take ↑, Give ↙, Pick up ← | Transfer under the cork. Empty the scoop between the braid and the seed. |
+| 189 Crosswind Cut | 6 | Transfer ↘, Take ↑, Give ↙, Pick up ←, Drop | The first transfer powers the cork lift. Watch the same diagonal reach the next cork on the return. Take ↖ and Give ↘ can power the cork through Nib’s reserve. |
 | 190 Forked Spire | 6 | Pick up ↑, Drop, Take ↑, Give ↙, Pick up ← | Climb through the braid to the left dune. Try Pick up ↑, Drop, Take ↓, Give ↘, Pick up → on the right. |
 
 ## The Storm Canopy
 
 | Room | Slots | Repeating strip | What to watch |
 |---|---:|---|---|
-| 191 Rain Screen | 3 | Transfer →, Take ↑, Give ↘ | Transfer along the floor before rain hits the porous seed. Wax sheds the drops. |
-| 192 The Downpour | 3 | Pick up ↓, Take ↑, Give ↘ | Drain the braid above the sheltered tank. |
-| 193 Windfall | 3 | Pick up →, Give ↘, Drop | Drain the wet seed and release the water before scooping falling sand. |
-| 194 Stone Orchard | 4 | Push →, Take Nearby, Pick up →, Give ↘ | Push the stone into the pit before using the tank. Push →, Transfer Nearby, Pick up → also works. |
-| 195 Over Under | 6 | Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up ←, Drop | Lift the first cork, drain the braid downwards and scoop left at the lower dune. |
-| 196 Rainshadow | 6 | Take Nearby, Pick up ↓, Give ↙, Pick up →, Give ↘, Drop | Take from the tank beside Nib before the rain. Drain the braid and turn towards the wet seed. |
+| 191 Rain Screen | 3 | Transfer →, Take ↑, Give ↘ | Transfer along the floor before rain hits the porous seed. Compare its response with the cork under the second shower. |
+| 192 The Downpour | 6 | Pick up ↓, Drop, Take ↑, Give ↘, Pick up → | Drain the overhead braid and release the water before crossing to the rain-soaked seed. |
+| 193 Windfall | 3 | Pick up →, Give ↘, Drop | Drain the wet seed and release the water before scooping falling sand. Transfer ↘ from behind Nib preserves the starting reserve. |
+| 194 Stone Orchard | 4 | Push →, Take Nearby, Pick up →, Give ↘ | Push the stone into the deep pit above the charged jet before using the tank. Push →, Transfer Nearby, Pick up → also works. |
+| 195 Over Under | 6 | Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up ←, Drop | Lift the first cork, drain the braid downwards and free the scoop for the soaked seed and dune below. Transfer Nearby feeds the wet seed directly from the floor tank. |
+| 196 Rainshadow | 6 | Take Nearby, Pick up ↓, Give ↙, Pick up →, Give ↘, Drop | Take from the tank beside Nib before the rain. Drain the braid and turn towards the wet seed. Transfer ↙ from the high tank launches the first seed directly. |
 | 197 The Last Ledge | 8 | Push →, Wait 1, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop | Compare with Push →, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop, Wait 3. |
-| 198 Three Bends | 8 | Push Heavy →, Wait 2, Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up →, Drop | Wait for the heavy stone to fall. Drain the wet seed on the third floor. |
+| 198 Three Bends | 8 | Push Heavy →, Wait 2, Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up →, Drop | Wait for the heavy stone to fall. Drain the wet seed on the third floor. Transfer Nearby can power both lower gates from floor tanks. |
 | 199 Storm Ladder | 8 | Pick up Loose →, Drop, Take Pressurized Nearby, Pick up Loose Nearby, Push Loose ←, Give Refillable ↘ | Push Loose moves the stone without catching the wall on the next turn. |
 | 200 The Last Gale | 8 | Push Loose or Heavy ←, Wait 1, Pick up Loose ←, Take Pressurized ↑, Give Refillable ↘, Pick up Loose →, Drop | Follow the stone into the left branch. The compact route goes right. |
 
@@ -49,7 +49,7 @@ The eight slots support three different challenges in each room. Play each row f
 | 200 | Six glyphs on the right | Push Loose →, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ↓ |
 | 200 | Full tank and empty scoop on the right | Push Loose or Heavy →, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ↓, Wait 3, Drop |
 
-In Storm Ladder, Transfer must power the first jet for either cargo goal. Take Nearby can withdraw the air on the same beat. Take ↑ lets the jet blow. Compare the last scoop in the two Transfer routes.
+Storm Ladder pairs a charged jet beside the first lift with another at the bottom of the stone pit. Transfer must power the first jet for either cargo goal. Take Nearby can withdraw the air on the same beat. Take ↑ lets the jet blow. Compare the last scoop in the two Transfer routes.
 
 In The Last Gale, Pick up ↓ opens the braid on the right. For Mastery, Nib needs a full tank and an empty scoop. Changing Wait 3 to Wait 2 before Drop still opens the right exit, but leaves the air meter empty.
 

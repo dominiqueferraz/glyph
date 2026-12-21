@@ -35,8 +35,48 @@ void main() {
       }
     });
   }
+  test('the forked vents route Nib to different exits', () {
+    for (final (room, left, right) in [
+      (Level.shortGust, 'Tl Cl', 'Tr Cr'),
+      (Level.counterflow, 'Ax Cl Gz', 'Au Cr Gc'),
+      (Level.highShelf, 'Cu Ad Gz', 'Cu Ax Gc'),
+    ]) {
+      expect(play(room, left).escapedThrough!.dx, -1);
+      expect(play(room, right).escapedThrough!.dx, 1);
+    }
+  });
+
+  test('the wet gate and second vent stop unassisted pulls', () {
+    for (final target in [Property.loose, Property.wet, Property.looseWet]) {
+      final a = Attempt(Level.pipeMouth, [
+        Inscription.assembled((
+          action: PhysicalAction.pull,
+          source: null,
+          target: target,
+          reach: Spell.nearby,
+        )),
+      ]);
+      while (a.outcome == null && a.step < forecastSteps) {
+        a.advance();
+      }
+      expect(a.outcome, isNot(Outcome.escaped), reason: target.label);
+    }
+  });
+
   test('Old shortcuts stop at the new crossings', () {
     for (final (level, code) in [
+      (Level.shortGust, 'Tr'),
+      (Level.highRegister, 'Tl'),
+      (Level.pipeMouth, 'Cr Tc'),
+      (Level.borrowedBreath, 'Cr Ax Gc'),
+      (Level.echoChamber, 'Ax Gc'),
+      (Level.dustLine, 'Cl Tz'),
+      (Level.windStair, 'Cr D Ax Gz'),
+      (Level.sandglass, 'Cl D Ax Gc'),
+      (Level.twoSpeeds, 'Cd Ax Gz'),
+      (Level.thePlummet, 'Tl Cd Au Gc'),
+      (Level.needleEye, 'Tr Cd Au Gz'),
+      (Level.theDownpour, 'Cd Au Gc'),
       (Level.upperGallery, 'Ax Cr Gc'),
       (Level.dryBank, 'Ax Cl Gz D'),
       (Level.corkSpire, 'Gz'),
@@ -202,7 +242,7 @@ void main() {
       quanta - Gale.drain,
     );
     final b = play(Level.shortGust, 'Tr', steps: 24);
-    expect(b.gale!.transfers.values.single, ((3, 5), (4, 5)));
+    expect(b.gale!.transfers.values.single, ((7, 5), (8, 5)));
     expect(play(Level.shortGust, 'Tl').outcome, Outcome.stalled);
   });
   test('a full destination refuses Transfer without spending its source', () {

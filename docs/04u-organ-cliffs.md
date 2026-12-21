@@ -2,7 +2,7 @@
 
 [Air rules](04t-seed-vault.md) · [Playtest audit](gale-review.md) · [Reference strips](../test/gale_routes.dart) · [Campaign order](04o-campaign-order.md)
 
-The first three rooms reward precision. The [solution key](solutions.md#161170) lists the alternate strips alongside the main routes. Pipe Mouth and Borrowed Breath have two slots each. High Register has one. In 162 and 163, aim along the lower row while Nib is still level with the tanks. Later rooms give more space for cargo, recovery and timing. Every room awards one Escape star and records the fewest glyphs.
+The first three rooms reward precision. The [solution key](solutions.md#161170) lists the alternate strips alongside the main routes. Pipe Mouth and High Register each have four slots. Borrowed Breath has six to make room for a second scoop. In 162 and 163, aim along the lower row while Nib is still level with the tanks. Later rooms give more space for cargo, recovery and timing. Every room awards one Escape star and records the fewest glyphs.
 
 ## Verified routes
 
@@ -12,12 +12,12 @@ Read each strip from left to right and let it repeat. Arrows after Transfer poin
 
 | Room | Slots | Strip | What changes |
 |---|---:|---|---|
-| 161 Pipe Mouth | 2 | Pick up →, Transfer ↘ | Drain the seed and send air across Nib. A separate one-slot escape uses Pull with Loose + Wet and Nearby. |
-| 162 Borrowed Breath | 2 | Transfer →, Pick up → | Send air along the floor before the vent runs dry. Drain the wet seed as it comes within reach. |
-| 163 High Register | 1 | Transfer ← | A capped supply and a vent sit beyond a wall. The receiver is three cells away. |
-| 164 Echo Chamber | 2 | Take Nearby, Give ↘ | Reuse the pair across three lifts. Look for the extra supply above the passage. |
-| 165 Counterflow | 3 | Take Nearby, Pick up ←, Give ↙ | Lift the waxed seed, recover the remaining air and drain the second seed. |
-| 166 Rain Organ | 4 | Transfer ←, Take ↑, Give ↙, Pick up ← | Transfer left before the rain. Pick up water from the second seed. |
+| 161 Pipe Mouth | 4 | Pick up →, Transfer ↘, Take ↓, Give ↘ | Drain the wet seed, then recover air from its vent for the waxed seed. Pull alone leaves a second gate. |
+| 162 Borrowed Breath | 6 | Transfer →, Pick up →, Drop, Take ↑, Give ↘ | Empty the scoop between two wet seeds. A second tank waits above the passage. Transfer ↘ can instead draw from the upper pocket. |
+| 163 High Register | 4 | Transfer ←, Take ↑, Give ↙, Pick up ← | Aim through the wall, then draw from above to raise the wet seed by the exit. |
+| 164 Echo Chamber | 3 | Take Nearby, Give ↘, Pick up → | Recover air across three lifts. Watch the first seed catch rain and drain the last one before the right shaft. Try Take ↓ for the floor supply on the last approach. |
+| 165 Counterflow | 3 | Take Nearby, Pick up ←, Give ↙ | Lift the waxed seed, recover the remaining air and drain the second seed. For the right exit, Take ↑, Pick up →, Give ↘ drains the nearer seed. |
+| 166 Rain Organ | 4 | Transfer ←, Take ↑, Give ↙, Pick up ← | Transfer left before the rain. Pick up water from the second seed before descending on the left. |
 | 167 Upper Gallery | 4 | Transfer ↙, Take ↗, Pick up →, Give ↘ | Take air on the climb. On the lower return, Transfer must reach the supply before Take draws it away. |
 | 168 Third Stop | 6 | Take Nearby, Pick up →, Give ↘, Drop | Three soaked seeds block the passage. Removing Drop stalls the run. |
 | 169 Off Beat | 4 | Pick up ↑, Take Nearby, Give ↙ | Scoop upwards to open the braid. Refill between the waxed seeds. |

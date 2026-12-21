@@ -20,7 +20,7 @@ Try two ways past the first dune. In Stone Skip, compare waiting with dropping a
 
 ## The Organ Cliffs · 161–170
 
-Compare the two lower supply rooms. In High Register, can Nib stay empty? In Third Stop, count the scoops when the last seed comes into reach. Compare Upper Gallery with Off Beat. Try both exits of Full Chorus.
+Compare the two lower supply rooms. In High Register, which lift needs Nib to carry air? In Third Stop, count the scoops when the last seed comes into reach. Compare Upper Gallery with Off Beat. Try both exits of Full Chorus.
 
 ## The Seed Vault · 151–160
 

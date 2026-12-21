@@ -79,6 +79,6 @@ Before a trial, open and close Settings from Home and during a climb. Check for 
 
 The [room book](04-dungeons.md) covers 100 Flame and Frost rooms. The [ten Copper Orchard designs](04j-spark-trials.md) test whether a player can trace a pulse through a wall. In [The Thunder Reeds](04k-thunder-reeds.md), can they predict when the shoe can move safely? In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
 
-In [Pipe Mouth](04u-organ-cliffs.md), compare two actions with a single Pull · Loose + Wet · Nearby. In [Across the Seam](04x-lodestone.md), compare both diagonal Transfers. Can players predict the selected piece or store before casting?
+In [Pipe Mouth](04u-organ-cliffs.md), compare Pull Loose + Wet Nearby with draining the wet seed and passing air between the vents. In [Across the Seam](04x-lodestone.md), compare both diagonal Transfers. Can players predict the selected piece or store before casting?
 
 Joined properties are playable. Rewind remains a proposal. The [campaign](04g-campaign.md) includes all five forms. [Lodestone](04x-lodestone.md) uses fixed windings and one-shot pickups.
