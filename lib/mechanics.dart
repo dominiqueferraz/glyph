@@ -192,7 +192,7 @@ extension Mechanics on HeatEngine {
         if (iy != 0) _obliqueContacts.add((col, row));
         if (_obliqueContacts.contains((col, row))) watch.clear();
       }
-      if (_wobble != null || _horizontal != null) {
+      if (_wobble != null || _horizontal != null || _still != null) {
         _impulses.add((rule, loose ?? piece ?? (col, row)));
       }
       interactions[rule] = (tx, ty);

@@ -972,6 +972,13 @@ class HeatEngine {
           )
       ? WobbleWatch()
       : null;
+  // Any strip can leave Nib bouncing, or chattering across a steering
+  // threshold, in a room where nothing else changes. Positions never return
+  // exactly, so compare bounded windows of the unchanged world. A bounce
+  // that breaks out only after minutes still counts as a loop.
+  late final WobbleWatch? _still = program.isEmpty
+      ? null
+      : WobbleWatch(still: true);
   // Mixed strips can settle into pure horizontal recoil long after
   // their last transfer. Keep this evidence separate from tidal motion.
   late final _obliqueContacts = <(int, int)>{};
@@ -1449,6 +1456,7 @@ class HeatEngine {
       }
     }
     _wobble?.move(x, y, x - previousX, y - previousY);
+    _still?.move(x, y, x - previousX, y - previousY);
     if (_horizontal case final watch?) {
       // Sideways aim is not proof of sideways recoil. Even a small
       // vertical component can unlock a later cast (Twin Lift).
@@ -1733,6 +1741,12 @@ class HeatEngine {
           return Outcome.loop;
         }
       }
+    }
+    if (failure == null && kinetic && _stillRoom(environment)) {
+      _loopStartStep = step - _still!.beatsSinceFirstHit * beat;
+      blockedBy = obstacle;
+      stallReason = StallReason.noProgress;
+      return Outcome.loop;
     }
     if (failure != null) {
       // A whole sequence can now undo itself in one pass. Prefer the

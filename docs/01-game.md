@@ -73,10 +73,10 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
 | No route can open or the room stops changing | Nib stays lit. **Path blocked** says “Nib can’t get through.” If a drawing is unreadable, the message identifies its slot. | Edit the glyph or return to Levels. |
-| The same state recurs or repeated impulses keep Nib wobbling without progress | After the selected delay or three seconds of the loop under **Until Loop**, **Level failed** says “Nib would get stuck in a loop.” | Edit the glyph or return to Levels. |
+| The same state recurs, repeated impulses keep Nib wobbling without progress, or Nib keeps steering back and forth without touching anything while the rest of the room holds still | After the selected delay or three seconds of the loop under **Until Loop**, **Level failed** says “Nib would get stuck in a loop.” | Edit the glyph or return to Levels. |
 | The player backgrounds the app | The world stops immediately. | Return paused with the same program and state. |
 
-Check the entire room after every simulation step. A repeat at the same point in the schedule means the attempt cannot progress on its own. Compare the exact values driving play. A warming surface, a falling grain or recovering heat can keep the room changing even when Nib holds still. Pauses and display animation never count towards failure.
+Check the entire room after every simulation step. A repeat at the same point in the schedule means the attempt cannot progress on its own. Compare the exact values driving play. Nib’s own position can wobble without ever returning exactly. If nothing else in the room changes and three windows of 16 beats cover the same area, that wobble is a loop, whether Nib chatters in place or keeps bouncing off something. A bounce that would only break free after minutes still counts, because no player should wait that long. A solution should escape within 30 simulated seconds. A warming surface, a falling grain or recovering heat can keep the room changing even when Nib holds still. Pauses and display animation never count towards failure.
 
 ### The room keeps changing behind Nib
 

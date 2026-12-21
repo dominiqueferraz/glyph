@@ -127,6 +127,51 @@ extension _Stalls on HeatEngine {
     );
   }
 
+  // Every resource, heat store, particle and joint must hold exactly, so a
+  // fire, seep or evaporating pool that still makes progress resets this.
+  // Only Nib and loose pieces may move, each within the same bounds in three
+  // successive windows. A cast or a change in what Nib carries resets it.
+  bool _stillRoom(List<Object> environment) {
+    final watch = _still;
+    if (watch == null) return false;
+    if (_bonds.isNotEmpty ||
+        casts.isNotEmpty ||
+        stores?.transfers.isNotEmpty == true ||
+        circuit?.pulse.isNotEmpty == true ||
+        released.any((l) => l.property != Property.liquid || l.heat != 0)) {
+      watch.clear();
+      return false;
+    }
+    return watch.observe(
+      [
+        if (frost)
+          (_immersedCell, math.min(_immersion, HeatEngine.crossingBeats + 2)),
+        // Passive refill alone cannot start a Flame glyph that is not
+        // firing. Every heat glyph is a cast, and away from condensate
+        // nothing else reads the reserve. Other forms spend it silently.
+        if (form == NibForm.flame && mist.isEmpty) ...[
+          (remaining - recovered, _leg),
+          ...environment.skip(1),
+        ] else
+          ...environment,
+        for (final b in bodies) (b, b.mass, b.bulk),
+        // A seep can replace a falling drop with an identical one.
+        for (final l in released) (l.property, l.mass, l.volume, l.soluteUnits),
+        if (cargo case final held?)
+          for (final l in held.loads)
+            (l.property, l.mass, l.volume, l.heat, l.soluteUnits, l.divisible),
+      ],
+      _impulses,
+      // A bobbing piece can open and close Nib's route on alternate beats.
+      // Every window must meet the same barriers.
+      [
+        ('route', obstacle),
+        for (final l in released) (l.property, l.x.floor(), l.y.floor()),
+      ],
+      bodies.map((b) => (b.left, b.top)),
+    );
+  }
+
   // A jumper may still move, but cannot bridge a full ring of fixed
   // mica. Without an exchange, every charge stays inside its ring.
   bool _isolatedSupply(Circuit spark) {

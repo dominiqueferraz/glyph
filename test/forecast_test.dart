@@ -332,6 +332,24 @@ void main() {
     }
   });
 
+  test('contact-free steering chatter in a still room is a loop', () async {
+    // Carrying a sample, Nib cannot climb and keeps crossing the point where
+    // it turns back to centre. Nothing else in the room changes.
+    for (final code in ['Cd GFu', 'GFu Cd']) {
+      final run = Attempt(Level.leak, marks(code));
+      final prediction = await forecastFailure(run, budget: null);
+      expect(prediction?.outcome, Outcome.loop, reason: code);
+      while (run.outcome == null && run.step < forecastSteps) {
+        run.advance();
+      }
+      expect(run.outcome, Outcome.loop, reason: code);
+      expect(run.stallReason, StallReason.noProgress);
+      expect(run.loopStartStep, prediction!.loopStartStep);
+      expect(run.cargo, isNotNull);
+      expect(run.interactions, isEmpty);
+    }
+  });
+
   test('recoil inside an outlet can still lead to escape', () async {
     final grid = [...Level.lowTide.grid]..[2] = '##.JWWJ.#';
     final run = Attempt(RoomPlan(Level.lowTide, grid), marks('Cd PAr 2'));
