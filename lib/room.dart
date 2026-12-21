@@ -367,6 +367,7 @@ class _RoomState extends State<Room>
       flash.reset();
       lastPulse = null;
       showStarLesson = false;
+      a.cancelForecast();
       a = Attempt(a.plan, marks);
       if (selected != null) selected = a;
       widget.onAttempt(a);

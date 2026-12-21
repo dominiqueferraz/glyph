@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart'
-    show compute, debugPrint, visibleForTesting;
+import 'dart:isolate';
+
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 
 import 'containment.dart';
 import 'engine.dart';
@@ -1894,10 +1895,12 @@ class Attempt extends HeatEngine {
   Future<FailureForecast?>? _forecast;
   bool _canRefresh = false;
   Future<FailureForecast?> get forecast => _forecast ??= _predict();
+  final _worker = ForecastWorker();
+  void cancelForecast() => _worker.cancel();
 
   Future<FailureForecast?> _predict() async {
     final firstPass = _forecast == null && !trackingRecoil;
-    final result = await forecastFailure(this);
+    final result = await forecastFailure(this, worker: _worker);
     _canRefresh = firstPass && result == null;
     return _prediction = result;
   }
