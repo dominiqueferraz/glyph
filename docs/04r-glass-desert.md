@@ -7,7 +7,7 @@
 ## What changes
 
 - **Glass and ceramic.** A blue pane shows an insulated copper line. The cream ceramic bridge carries charge until a horizontal collision at 1.5 cells/s or faster. The matching sleeve exposes its copper at the same impact speed. A broken bridge and an exposed sleeve both remain movable.
-- **Mass and drag.** A hollow jumper weighs 0.75 against the solid jumper’s 1.65 in Empty Shell. Under the same impulse the shell starts 2.2 times faster. A water film applies one quarter of normal ground friction and pitch applies 2.5 times normal friction.
+- **Mass and drag.** A hollow jumper weighs 0.75 against the insulated sled’s 1.65 in Empty Shell. Under the same impulse the shell starts 2.2 times faster. A water film applies one quarter of normal ground friction and pitch applies 2.5 times normal friction.
 - **Evaporation.** Each beat removes one eighth from the marked petrol tray. The pad makes contact at 2/8, on beat six. The tray has no ignition rule.
 - **Heat.** When a pulse enters a filament, adjacent strips begin expanding. Two beats later they conduct for the rest of the attempt. A pulse already travelling keeps its path. A pulse crossing a jumper over a solder pad softens the joint. Keep the jumper over that pad for two beats to fuse it in place. Sliding off before it cools prevents the bond.
 
@@ -15,14 +15,14 @@ The [Exchange guide](04s-drowned-exchange.md) gives the oil, sealed shell and sa
 
 ## Playtest key
 
-Each comma separates slots. Wait counts beats. Give uses Nearby. These [assembled programs](../test/star_programs.dart) repeat until escape.
+Each comma separates slots. Wait counts beats. Give uses Nearby unless an arrow is shown. These [assembled programs](../test/star_programs.dart) repeat until escape.
 
 **Route shorthand.** Give selects Chargeable and Take selects Charged. Push and Pull use Loose unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
 
 | Room | Decision | Verified strip |
 |---|---|---|
 | 103 Buried Copper | Mica insulates the floor beneath Nib. Stop the hollow jumper under the first exposed rail. | Push →, Wait 2 |
-| 121 Glass Hook | Reach the hook as brine mixes under the oil. | Push ← |
+| 121 Glass Hook | Move charge from the raised capacitor to the floor. Slide the left conductor as brine mixes under oil. | Take ↗, Give ↓, Push ← |
 | 105 Soft Stop | Leave time for the ceramic to slow down. | Push →, Wait 2 |
 | 106 Second Skin | Build speed to break the sleeve. | Push → |
 | 120 Empty Shell | Time the lighter contact to cross the rail before it reaches the wall. | Wait 1, Push → |

@@ -191,8 +191,8 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | 112 Twin Vaults | 145 | 6 | Take Charged ↙, Give Chargeable ↘ | 1 |
 | 113 Twin Pools | 132 | 6 | Push Loose ← | 1 |
 | 114 Round Again | 118 | 6 | Push Loose ←, Push Loose →, Give Chargeable Nearby<br>Push Loose ←, Push Loose →, Give Chargeable Nearby, Push Heavy Nearby, Push Loose ←, Push Heavy ↙ | 2<br>3 |
-| 115 Turnstile | 146 | 6 | Give Chargeable ↘ | 1 |
-| 116 High Bell | 142 | 6 | Push Loose ← | 1 |
+| 115 Turnstile | 146 | 6 | Wait 2, Give Chargeable → | 1 |
+| 116 High Bell | 142 | 6 | Push Loose ←, Push Loose ← | 1 |
 | 117 Hot Wire | 128 | 6 | Push Loose →, Push Loose →, Give Chargeable Nearby | 1 |
 | 118 Sea Fan | 131 | 6 | Push Loose → | 1 |
 | 119 Ballast Bell | 143 | 6 | Wait 3, Give Chargeable ↗ | 1 |
@@ -202,7 +202,7 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 121 Glass Hook | 122 | 6 | Push Loose ← | 1 |
+| 121 Glass Hook | 122 | 6 | Take Charged ↗, Give Chargeable ↓, Push Loose ← | 1 |
 | 122 Salt Lace | 134 | 6 | Wait 3, Push Loose + Electrically conductive Nearby | 1 |
 | 123 Draw In | 106 | 6 | Wait 1, Pull Loose →, Give Chargeable ↓<br>Take Charged Nearby, Wait 2, Pull Loose →, Give Chargeable Nearby | 2<br>3 |
 | 124 Reef Crest | 133 | 6 | Wait 3, Wait 1, Push Loose + Electrically conductive Nearby | 1 |

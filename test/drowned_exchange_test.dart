@@ -71,7 +71,7 @@ void main() {
   });
   test('the high and low seats never bridge simultaneously', () {
     for (final (room, x, y, beat, up) in [
-      (Level.highBell, 2, 3, 5, true),
+      (Level.highBell, 3, 3, 5, true),
       (Level.ballastBell, 5, 4, 4, false),
       (Level.saltPin, 2, 3, 3, false),
     ]) {

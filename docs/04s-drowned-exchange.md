@@ -13,11 +13,11 @@ The [campaign](04o-campaign-order.md#spark) mixes locations. Read across for a f
 | Mechanism | First encounter | Practice and later combinations |
 |---|---|---|
 | Insulation and hollow mass | 102 The Steel Return, 103 Buried Copper | 109 Shelter, 113 Twin Pools, 120 Empty Shell, 124 Reef Crest |
-| One-way contacts | 104 In Series | 113 Twin Pools, 115 Turnstile, 119 Ballast Bell, 134 Oil Slick, 137 Backwash, 138 The Relay |
+| One-way contacts | 104 In Series | 113 Twin Pools, 115 Turnstile, 119 Ballast Bell, 134 Oil Slick, 137 Backwash |
 | Ceramic impact | 105 Soft Stop | 106 Second Skin, 116 High Bell, 133 The Rip Current |
 | Reeds and friction | 107 First Contact | 108 Afterthought, 111 The Handoff, 127 Crosswind, 135 Slow Lane, 139 Silver Seam |
 | Insulated sled | 110 False Twin | 113 Twin Pools, 116 High Bell |
-| Two stores | 112 Twin Vaults | 115 Turnstile, 117 Hot Wire, 125 In the Lee, 141 The Quiet Beat, 148 Ebb Return, 150 The Final Split |
+| Multiple stores | 112 Twin Vaults | 115 Turnstile, 117 Hot Wire, 125 In the Lee, 141 The Quiet Beat, 148 Ebb Return, 150 The Final Split |
 | Sealed and vented shells | 116 High Bell, 118 Sea Fan | 119 Ballast Bell, 120 Empty Shell |
 | Thermal expansion | 117 Hot Wire | 126 Return Span, 149 Last Spark |
 | Grates and oil | 118 Sea Fan, 121 Glass Hook | 128 Salt Pin, 134 Oil Slick |
@@ -28,6 +28,30 @@ The [campaign](04o-campaign-order.md#spark) mixes locations. Read across for a f
 | Falling water separates stores | 148 Ebb Return | 150 The Final Split |
 
 The [progression tests](../test/spark_progression_test.dart) replay Shelter and Reef Crest with a heavier jumper. Both strips fail. In Silver Seam, adding Wait 1 after Wait 3 works on pitch and fails on bare copper.
+
+## Following the pulse through a changing contact
+
+The [Spark progression checks](../test/spark_progression_test.dart) follow the head of each pulse. For each water mechanism below they repeat the reference escape with just the indicated feed empty. The same strip then fails except in Follow Through and Two Tides, where the pulse takes a different branch. This checks the role of each contact in one solution. A player may find other routes.
+
+| Play | What to watch |
+|---|---|
+| 126 Return Span | Brine falls through the grate into a fresh braid above the left reed. A wet braid still needs salt. |
+| 127 Crosswind | Compare the blind pad filling from above on the left with the wick drawing brine from below. |
+| 130 Follow Through | When the high blind pad fills, the pulse turns up to meet it. With the supply empty the steel carries it farther right before the turn. |
+| 135 Slow Lane | Fresh water dissolves the stop between the left contact and its coil while the jumpers move on different films. |
+| 137 Backwash | The flooding shell closes the high return wire while a scoop can open the near braid below. |
+| 138 The Relay | Brine closes the long return. Both stores can feed it, leaving the central store to power the lower shutter. |
+| 139 Silver Seam | The pulse on the right heats the solder. The left branch waits for a conducting mixture under the oil. |
+| 141 The Quiet Beat | The left coil sits beyond a dissolving salt stop. Watch it open while the right route depends on the evaporating tray and reeds. |
+| 142 Passing Contact | The first pulse passes through the starting jumper. The reference uses the drying tray. A longer slide reaches the far pad instead. |
+| 143 Ebb Line | The right branch ends under oil. The near wet braid can still divert the second charge. |
+| 144 Two Tides | Filling the sealed shell moves the crossing up one row. The lower seat carries the pulse when the feed stays empty. Either coil can fire first on the playable board. |
+| 145 Slack Water | Both routes need the blind pad at the top. The long return also needs the reed. |
+| 146 Eye of the Storm | A mixed contact above the left reed gives the left charge a route under the oil. Both firing orders still work. |
+| 147 Rain Fork | The falling shell closes the bend in the left branch. The final reed can carry the pulse toward the left coil. |
+| 148 Ebb Return | Compare the fresh braid at the upper coil with the shallow drain between stores. One gains a contact as the other loses one. |
+| 149 Last Spark | Trace the return from the heated strip through the soldered jumper, then through the oil cap at the far coil. |
+| 150 The Final Split | The near charge crosses a sinking contact after the wick fills. The other branch still offers a choice between the upper crossing and the washed joint. |
 
 ## Reading the board
 
@@ -44,17 +68,27 @@ Read left to right and repeat. Wait counts beats. The [campaign replays](../test
 | Room | Decision | Strip |
 |---|---|---|
 | 134 Oil Slick | Let the near drain empty before the second launch. | Wait 3, Wait 3, Give ↓ |
-| 116 High Bell | Slide the left sleeve into the rising contact’s branch. | Push ← |
-| 119 Ballast Bell | Fire high, then aim at the store as the float sinks. | Wait 3, Give ↗ |
+| 116 High Bell | Drive the heavy sleeve left twice so the collision exposes copper under the rising contact. | Push ←, Push ← |
+| 119 Ballast Bell | Fire high. Refill as the float sinks and the two reeds settle. | Wait 3, Give ↗ |
 | 128 Salt Pin | Aim diagonally to avoid overshooting the rail. | Push ↙, Wait 2 |
 | 112 Twin Vaults | Move one charge between disconnected stores. | Take ↙, Give ↘ |
-| 115 Turnstile | Choose the store that can reach the right rail. | Give ↘ |
+| 115 Turnstile | Let the first pulse travel. Feed the raised reserve to time the crossing with the reed. | Wait 2, Give → |
 | 148 Ebb Return | Separate the stores before refilling the far one. | Take ↙, Push ←, Push →, Give ↙, Wait 3, Give ↘ |
 | 136 Cut Loose | Drain the braid while the pulse continues along the left rail. | Wait 3, Pick up ←, Give ↓ |
 | 149 Last Spark | Heat the strip, isolate the spent coil and fuse the right jumper. | Push →, Wait 3, Pick up ←, Give Nearby |
 | 150 The Final Split | Feed the far store before the split and the near one afterwards. | Take ↙, Give ↘, Wait 3, Wait 3, Give ↙, Wait 3 |
 
 **Ebb Return.** Try Push ←, Push →, Wait 3, Give ↘ for a short escape. In the six-slot route above, replace Wait 3 with Push Heavy Nearby to close a four-cell loop. The loop fills the far store before separation. The direct strip waits to fill it. Both launch from that store after separation.
+
+## Changing the path of a live pulse
+
+The [circuit tests](../test/spark_progression_test.dart) follow the pulse on both routes through each room. Both shutters in Turnstile and Ballast Bell open without losing a charge. High Bell has one shutter and two ways to reach its coil.
+
+| Room | Alternate strip | What changes |
+|---|---|---|
+| 115 Turnstile | Take Nearby, Give ↘ | Withdraw the starting charge before launch. The lower reserve sends the first pulse right through the reed and the next one left through the striped contact. The Wait route fires left first. |
+| 116 High Bell | Take ↓, Give ↘ | Shift the charge from the floor to the reserve as Nib rises. The stationary right jumper feeds the long copper loop under the floor. The sleeve on the left stays intact. |
+| 119 Ballast Bell | Push Heavy ↑, Wait 3, Wait 3, Give ↙ | Recoil from the shutter to keep the low reserve in reach. Send the second pulse around the bottom loop to meet the reeds on their next return. The short route reaches them through the sinking contact. |
 
 ## Two-part finale
 
