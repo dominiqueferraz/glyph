@@ -460,7 +460,7 @@ void main() {
   });
 
   test('the flax chimney and ice passage lead to different exits', () {
-    for (final (code, dx, dy) in [('GLu AM', 1, 0), ('GLz TLFr', 0, -1)]) {
+    for (final (code, dx, dy) in [('GLu AMr', 1, 0), ('GLz TLFu', 0, -1)]) {
       final a = run(Level.tradingPlaces, code);
       expect(a.outcome, Outcome.escaped);
       expect((a.escapedThrough!.dx, a.escapedThrough!.dy), (dx, dy));

@@ -31,7 +31,7 @@ void main() {
       for (final code in pool) {
         final strip = marks(code);
         if (strip.length > l.slots) continue;
-        final r = Route(Attempt(l, strip))..play();
+        final r = Route(Attempt.diagnostic(l, strip))..play();
         if (local.contains(code)) {
           expect(r.a.outcome, Outcome.escaped, reason: '${l.title} $code');
         }

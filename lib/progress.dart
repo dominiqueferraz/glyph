@@ -140,8 +140,16 @@ class RecoilWatch {
 /// Compare three complete motion windows. Sampling only after a cast can
 /// hide every reversal when the impulse always has the same sign.
 class WobbleWatch {
+  // In a still room, a contact that changes nothing shows up only as motion.
+  // Compare bounds alone, allow a wider bounce and a contact-free chatter.
+  // Nothing else can progress and no wind period needs covering, so half
+  // the window length is enough.
+  WobbleWatch({this.still = false}) : _window = still ? stillBeats : beats;
+  final bool still;
   int beatsSinceFirstHit = 0;
   static const beats = 32; // two full wind periods
+  static const stillBeats = 16;
+  final int _window;
   final _history = Queue<_Excursion>();
   var _current = _Excursion();
   _Excursion? _onset;
@@ -171,6 +179,8 @@ class WobbleWatch {
     Iterable<Object> drops,
     Iterable<(double, double)> positions, {
     bool tidal = false,
+    bool loaded = false,
+    bool blocked = false,
   }) {
     if (tidal) {
       // Waves may alternate between a small number of fluid states.
@@ -186,6 +196,7 @@ class WobbleWatch {
     }
     final e = _current;
     e.drops.addAll(drops);
+    if (still && !blocked && hits.isNotEmpty) e.freeRecoil = true;
     var i = 0;
     for (final (x, y) in positions) {
       if (i == e.pieces.length) e.pieces.add(_Bounds());
@@ -198,12 +209,15 @@ class WobbleWatch {
       if (e.last != null) e.transitions.add((e.last!, hit));
       e.last = hit;
     }
-    if (++e.age < beats) return false;
+    if (++e.age < _window) return false;
     _current = _Excursion();
+    final quiet = (tidal || still) && e.hits == 0;
+    final span = still ? 3.0 : 1.25;
     if (e.turns < 3 ||
-        (e.hits < 3 && !(tidal && e.hits == 0)) ||
-        e.right - e.left > 1.25 ||
-        e.bottom - e.top > 1.25) {
+        still && e.canBreakAway(loaded) ||
+        (e.hits < 3 && !quiet) ||
+        e.right - e.left > span ||
+        e.bottom - e.top > span) {
       _history.clear();
       _onset = null;
       return false;
@@ -212,22 +226,32 @@ class WobbleWatch {
     // matches. Backdate the preview only, never the decision to stop.
     final onset = _onset;
     if (onset == null ||
-        !onset.sameArea(e) ||
-        !(tidal && e.hits == 0 && onset.hits == 0) &&
+        !onset.sameArea(e, loose: still) ||
+        !still &&
+            !(quiet && onset.hits == 0) &&
             !onset.targets.any(e.targets.contains)) {
       _onset = e;
-      e.previewAge = beats - 1 - e.firstHit;
+      e.previewAge = _window - 1 - e.firstHit;
     } else {
-      e.previewAge = _history.last.previewAge + beats;
+      e.previewAge = _history.last.previewAge + _window;
     }
     _history.add(e);
     if (_history.length < 3) return false;
     final first = _history.removeFirst();
     final middle = _history.first;
-    if (!first.matches(e) || !middle.matches(e) || middle.drifting(first, e)) {
+    if (still &&
+            loaded &&
+            (first.targets.firstOrNull != e.targets.firstOrNull ||
+                middle.targets.firstOrNull != e.targets.firstOrNull) ||
+        !first.matches(e, loose: still) ||
+        !middle.matches(e, loose: still) ||
+        // A still room has no other progress to watch. Allow jitter of a
+        // twentieth of a cell per window before calling it a slide.
+        middle.drifting(first, e, by: still ? .05 : 0) ||
+        still && middle.piecesDrifting(first, e)) {
       return false;
     }
-    beatsSinceFirstHit = 2 * beats + first.previewAge;
+    beatsSinceFirstHit = 2 * _window + first.previewAge;
     return true;
   }
 }
@@ -250,7 +274,7 @@ class _Bounds {
 
   // Overlapping excursions can still slide steadily towards an exit.
   // Check both edges so expansion around a fixed point is not drift.
-  bool drifting(_Bounds a, _Bounds b) {
+  bool drifting(_Bounds a, _Bounds b, {double by = 0}) {
     bool advances(
       double lo,
       double hi,
@@ -259,8 +283,14 @@ class _Bounds {
       double endLo,
       double endHi,
     ) =>
-        lo > startLo && hi > startHi && endLo > lo && endHi > hi ||
-        lo < startLo && hi < startHi && endLo < lo && endHi < hi;
+        lo > startLo + by &&
+            hi > startHi + by &&
+            endLo > lo + by &&
+            endHi > hi + by ||
+        lo < startLo - by &&
+            hi < startHi - by &&
+            endLo < lo - by &&
+            endHi < hi - by;
     return advances(left, right, a.left, a.right, b.left, b.right) ||
         advances(top, bottom, a.top, a.bottom, b.top, b.bottom);
   }
@@ -283,6 +313,18 @@ class _Excursion extends _Bounds {
   final transitions = <(Object, Object)>{};
   final drops = <Object>{};
 
+  bool freeRecoil = false;
+
+  bool canBreakAway(bool loaded) {
+    if (hits == 0) return false;
+    // A free bounce can still turn into an outlet (Low Tide). With cargo,
+    // crossing a cell boundary can change which cast fires (Twin Lift).
+    if (!loaded) return freeRecoil && top != bottom;
+    return targets.length != 1 ||
+        left.floor() != right.floor() ||
+        top.floor() != bottom.floor();
+  }
+
   final states = <List<Object>>[];
   bool stablePieces(_Excursion e) => pieces.indexed.every((p) {
     final b = p.$2, c = e.pieces[p.$1];
@@ -294,24 +336,30 @@ class _Excursion extends _Bounds {
         (b.right - c.right).abs() < .04 &&
         (b.bottom - c.bottom).abs() < .04;
   });
-  bool matches(_Excursion e) =>
+  bool matches(_Excursion e, {bool loose = false}) =>
       states.length == e.states.length &&
       states.every((w) => e.states.any((v) => ProgressMonitor._same(w, v))) &&
-      targets.length == e.targets.length &&
-      targets.containsAll(e.targets) &&
-      transitions.where(e.transitions.contains).length * 2 >=
-          (transitions.length > e.transitions.length
-              ? transitions.length
-              : e.transitions.length) &&
-      sameArea(e) &&
+      (loose ||
+          targets.length == e.targets.length &&
+              targets.containsAll(e.targets) &&
+              transitions.where(e.transitions.contains).length * 2 >=
+                  (transitions.length > e.transitions.length
+                      ? transitions.length
+                      : e.transitions.length)) &&
+      sameArea(e, loose: loose) &&
       (left - e.left).abs() < .25 &&
       (right - e.right).abs() < .25 &&
       (top - e.top).abs() < .25 &&
       (bottom - e.bottom).abs() < .25;
 
-  bool sameArea(_Excursion e) =>
+  bool piecesDrifting(_Excursion a, _Excursion b) =>
+      pieces.indexed.any((p) => p.$2.drifting(a.pieces[p.$1], b.pieces[p.$1]));
+
+  bool sameArea(_Excursion e, {bool loose = false}) =>
       pieces.length == e.pieces.length &&
-      stablePieces(e) &&
+      (loose
+          ? pieces.indexed.every((p) => p.$2.close(e.pieces[p.$1], .25))
+          : stablePieces(e)) &&
       drops.length == e.drops.length &&
       drops.containsAll(e.drops) &&
       left <= e.right &&

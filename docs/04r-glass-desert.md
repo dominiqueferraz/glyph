@@ -21,7 +21,7 @@ Each comma separates slots. Wait counts beats. Give uses Nearby unless an arrow 
 
 | Room | Decision | Verified strip |
 |---|---|---|
-| 103 Buried Copper | Slide the hollow jumper onto the left pad and clear the approach to the shaft. | Wait 1, Push ← |
+| 103 Buried Copper | Slide the hollow jumper onto the left pad and clear the approach to the shaft. | Pull Nearby, Wait 3, Push ← |
 | 121 Glass Hook | Move charge from the raised capacitor to the floor. Slide the left conductor as brine mixes under oil. | Take ↗, Give ↓, Push ← |
 | 105 Soft Stop | Leave time for the ceramic to slow down. | Push →, Wait 2 |
 | 106 Second Skin | Build speed to break the sleeve. | Push → |
@@ -29,7 +29,7 @@ Each comma separates slots. Wait counts beats. Give uses Nearby unless an arrow 
 | 135 Slow Lane | Start the water side before moving the jumper on pitch. | Push →, Wait 3, Push ←, Wait 2, Give |
 | 129 Vanishing Film | Move the charge to the reserve under the drying tray. The other route uses the bent reed. | Take ↘, Pull →, Give ↙ |
 | 117 Hot Wire | Heat the strip on the way to the far coil. | Push →, Push →, Give |
-| 126 Return Span | Use the expansion below the filament to feed the far shutter. | Push ←, Push →, Give |
-| 139 Silver Seam | Fuse the right jumper and leave the left one loose. | Push →, Wait 3, Push ←, Give |
+| 126 Return Span | Use the expansion below the filament to feed the far shutter. | Push ←, Push →, Wait 1, Give |
+| 139 Silver Seam | Fuse the right jumper and leave the other two loose. | Push →, Wait 3, Push ←, Give |
 
-In **Return Span**, try Push ←, Push →, Give, Push Heavy Nearby, Push ←, Push Heavy ↙. Nib circles back through four cells while the expanded strip keeps the return line connected.
+In **Return Span**, try Push Loose ←, Push Heavy Nearby, Give Chargeable Nearby, Push Heavy Nearby, Push Heavy Nearby. The expanded strip keeps the return line connected as Nib circles back.

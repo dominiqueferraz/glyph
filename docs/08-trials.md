@@ -24,7 +24,7 @@ Compare the two lower supply rooms. In High Register, which lift needs Nib to ca
 
 ## The Seed Vault · 151–160
 
-Compare the two vents in First Breath. In Cross Draft, can you fill the vent while Nib stays empty? In Ballast Return, watch what rises when Nib takes the water. Watch both seeds in Twin Lift before casting. Find both exits in Split Sky.
+Compare the two vents in First Breath. In Cross Draft, can you fill the vent under the seed without using Nib’s reserve? In Ballast Return, watch what rises when Nib takes the water. Watch both seeds in Twin Lift before casting. Find both exits in Split Sky.
 
 ## The Drowned Exchange · designs 141–150
 
@@ -36,7 +36,7 @@ Try identical pushes in Soft Stop and Second Skin. Which ceramic should survive?
 
 ## The Electric Reef · designs 131–140
 
-In Slack Water, compare the long return through the reed with the path from the reserve. Can both use the same wet pad? In Backwash, return to the starting cell carrying brine. In Two Tides, open the upper shutter first, then try the lower one first.
+In Slack Water, compare the long return through the reed with the path from the right reserve. Can both use the same wet pad? In Backwash, return to the starting cell carrying brine. In Two Tides, trace each pulse back to its store. Which one crosses the wick?
 
 ## The Thunder Reeds · designs 111–120
 

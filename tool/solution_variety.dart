@@ -1,4 +1,5 @@
 // bin/test --no-pub -r expanded tool/solution_variety.dart
+// Pass --dart-define=BALANCED=true to use the revised solution tree.
 // Pass --dart-define=ROOMS=82,83,... to limit destination rooms.
 // Pass --dart-define=ORDER_LIMIT=720 to test every order through six slots.
 // Pass --dart-define=REPLAY_SECONDS=1800 to extend only earlier-strip trials.
@@ -10,9 +11,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
 
-import '../test/campaign_test.dart' show programs;
+import '../test/campaign_test.dart' as baseline show programs;
 import 'glyph_choices.dart' show key, tag;
 import 'room_scores.dart' show Route;
+import 'solution_changes.dart' show revisedPrograms;
+
+final programs = const bool.fromEnvironment('BALANCED')
+    ? revisedPrograms()
+    : baseline.programs;
 
 typedef Strip = List<Inscription>;
 
@@ -64,7 +70,7 @@ Map<String, Object> measure(
   // Limit only the offline audit. A stopped replay has no proven outcome.
   final limitedByMist = <String>{};
   Attempt forecast(Strip strip, {bool earlierStrip = false}) {
-    final run = Attempt(level, strip);
+    final run = Attempt.diagnostic(level, strip);
     var particles = 0;
     final limit = earlierStrip ? replaySteps : forecastSteps;
     while (run.outcome == null && run.step < limit) {
@@ -103,7 +109,7 @@ Map<String, Object> measure(
   final results = <Map<String, Object>>[];
   for (final reference in programs[level]!) {
     final strip = reference.where((g) => !g.isEmpty).toList();
-    final route = Route(Attempt(level, strip))..play();
+    final route = Route(Attempt.diagnostic(level, strip))..play();
     expect(route.a.outcome, Outcome.escaped, reason: level.title);
     outcomes[key(strip)] = Outcome.escaped;
     families.add(route.signature);

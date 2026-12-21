@@ -149,7 +149,7 @@ void main() {
     tester,
   ) async {
     final a = Attempt(Level.conservatory);
-    final wick = a.bodies.singleWhere((b) => b.capillaryRate > 0);
+    final wick = a.bodies.singleWhere((b) => b.capillaryRate > 0 && b.row == 5);
     final rush = a.bodies.singleWhere((b) => b.contraction > 0);
     expect((rush.column, rush.row), (wick.column + 1, wick.row));
     final recorder = ui.PictureRecorder();

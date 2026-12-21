@@ -22,7 +22,7 @@ const _directions = {
 
 // Translate the printed signs, leaving composition and form restrictions
 // to the same parser that reads the player's strokes.
-Inscription _read(Level level, String text) {
+Inscription readGlyph(Level level, String text) {
   final actions = <GlyphAction>[
     ...level.form.actions,
     if (level.hasPhysicalGlyphs) ...PhysicalAction.values,
@@ -86,7 +86,10 @@ void main() {
       StarRecord? record;
       for (final (j, route) in routes.indexed) {
         final reason = '$name · $route';
-        final marks = route.split(', ').map((s) => _read(level, s)).toList();
+        final marks = route
+            .split(', ')
+            .map((s) => readGlyph(level, s))
+            .toList();
         expect(
           marks.length,
           lessThanOrEqualTo(level.slotCount),
@@ -98,7 +101,7 @@ void main() {
         while (run.outcome == null && run.step < forecastSteps) {
           run.advance();
         }
-        expect(run.outcome, Outcome.escaped, reason: reason);
+        expectSolution(run, reason: reason);
         record = run.score(record)!.record;
         expect(record.count, int.parse(totals[j]), reason: reason);
         runs++;

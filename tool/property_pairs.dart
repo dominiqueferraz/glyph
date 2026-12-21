@@ -30,7 +30,7 @@ void main() {
     for (final l in Level.values) {
       for (final program in programs[l]!) {
         runs++;
-        final a = Attempt(l, program);
+        final a = Attempt.diagnostic(l, program);
         void sample() {
           final x = a.x.floor(), y = a.y.floor();
           bool near(int c, int r) => (c - x).abs() <= 1 && (r - y).abs() <= 1;

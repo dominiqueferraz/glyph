@@ -212,7 +212,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Room(
-          initial: Attempt(Level.interval, marks('PA')),
+          initial: Attempt(Level.interval, marks('Pl')),
           settings: settings,
           onAttempt: (_) {},
         ),
@@ -318,14 +318,14 @@ void main() {
     });
   }
 
-  test('lowering the pool does not count as dipping the cork halfway', () {
+  test('lowering the pool does not count as submerging the cork’s centre', () {
     final run = Attempt(Level.corkLift, marks('PA Cd'));
     advance(run, 30);
     final cork = run.art.keys.singleWhere((b) => run.art[b] == Appearance.cork);
     expect(cork.top, greaterThan(cork.initialRow + .5));
     expect(cork.top + .5, lessThan(run.waters.last.faceTop));
     final goal = run.starGoals(const StarRecord()).last;
-    expect(goal.title, 'Dip the cork halfway through the water line');
+    expect(goal.title, 'Lower the cork’s centre to the waterline');
     expect(goal.met, isFalse);
   });
 

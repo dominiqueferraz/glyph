@@ -61,9 +61,20 @@ final one = glyph('1');
 final two = glyph('2');
 final three = glyph('3');
 
+Attempt _start(RoomPlan room, List<Inscription> marks) {
+  final run = Attempt(room, marks);
+  if (room == _theRelay) {
+    // This fixed board used the original heavy jumpers.
+    for (final body in run.bodies) {
+      if (run.art[body] == Appearance.jumper) body.mass = 1.65;
+    }
+  }
+  return run;
+}
+
 Attempt replay(RoomPlan room, List<Inscription> marks) {
   expect(marks.length, lessThanOrEqualTo(room.profile.slots));
-  final run = Attempt(room, marks);
+  final run = _start(room, marks);
   for (var i = 0; i < forecastSteps && run.outcome == null; i++) {
     run.advance();
     if (run.step % HeatEngine.beat == 0) {
@@ -446,7 +457,7 @@ void main() {
 
   test('107 a single pulse needs both jumpers in series', () {
     const level = Level.inSeries;
-    for (final code in ['Pl 3', 'Pr 3']) {
+    for (final code in ['Pl 3', 'Pl']) {
       final partial = replay(level, marks(code));
       expect(partial.circuit!.stored, isTrue);
       expect(partial.circuit!.path, isEmpty);
@@ -455,10 +466,12 @@ void main() {
     expect(run.outcome, Outcome.escaped);
     expect(run.circuit!.path, containsAllInOrder([(2, 5), (4, 6), (6, 5)]));
     expect(replay(level, marks('Pl Pr 2')).circuit!.lost, 1);
-    // Nearby finds the other loose contact on a later pass.
+    // The new copper contact carries the pulse through the first jumper
+    // at rest. The old Nearby timing loses the pulse.
+    expect(replay(level, marks('Pr 3')).circuit!.path, contains((3, 5)));
     final alternate = replay(level, marks('Px 3'));
-    expect(alternate.outcome, Outcome.escaped);
-    expect(alternate.circuit!.path, isEmpty);
+    expect(alternate.outcome, Outcome.stalled);
+    expect(alternate.circuit!.lost, 1);
   });
 
   test('107 Heavy catches the mica instead of pushing past the pad', () {
@@ -507,20 +520,20 @@ void main() {
     advance(run, 12);
     expect(circuit.charge, 1);
     expect(circuit.spent, 1);
-    expect(circuit.contacts.touches((5, 5), (6, 6)), isFalse);
+    expect(circuit.contacts.touches((3, 5), (2, 6)), isFalse);
     advance(run, 8);
     expect(circuit.stored, isTrue);
     expect(circuit.charge, 0);
     advance(run, 2);
-    expect(circuit.contacts.touches((6, 5), (6, 6)), isTrue);
-    expect(circuit.pulse, containsAllInOrder([(6, 6), (6, 5), (7, 2)]));
-    expect(replay(level, marks('Pr 1 Qx')).circuit!.lost, 1);
-    expect(replay(level, marks('Pr 2 Qx')).outcome, Outcome.escaped);
+    expect(circuit.contacts.touches((2, 5), (2, 6)), isTrue);
+    expect(circuit.pulse, containsAllInOrder([(2, 6), (2, 5), (1, 2)]));
+    expect(replay(level, marks('Pl 1 Qx')).circuit!.lost, 1);
+    expect(replay(level, marks('Pl 2 Qx')).outcome, Outcome.escaped);
   });
 
   test('The return through steel and the shortcut share the left pad', () {
     final level = _theRelay;
-    final run = Attempt(level, marks('Pl Pr 3 2 Pr Qq'));
+    final run = _start(level, marks('Pl Pr 3 2 Pr Qq'));
     final circuit = run.circuit!;
     advance(run, 7);
     expect(circuit.pulse, hasLength(15));

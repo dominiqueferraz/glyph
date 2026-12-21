@@ -126,7 +126,7 @@ void main() {
         }
         await tester.tap(find.byTooltip('Pause'));
         await tester.pumpAndSettle();
-        expect(run.circuit!.pulse.last, relay ? (2, 2) : (6, 4));
+        expect(run.circuit!.pulse.last, relay ? (2, 2) : (7, 4));
         if (relay) {
           final spark = tester.getRect(find.byType(SparkNib));
           final gate = tester.getRect(find.bySemanticsLabel('Shutter (4, 4)'));

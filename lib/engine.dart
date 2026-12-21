@@ -882,6 +882,17 @@ class HeatEngine {
   final Set<(int, int)> sockets;
   // Vertical rock faces between (x - 1, y) and (x, y).
   final Map<(int, int), double> banks;
+  // Bank depths by edge and row, NaN where there is none.
+  late final List<double> _bankFaces = () {
+    final width = walls.first.length + 1;
+    final faces = List<double>.filled(width * walls.length, double.nan);
+    for (final MapEntry(key: (col, row), :value) in banks.entries) {
+      if (row >= 0 && row < walls.length && col >= 0 && col < width) {
+        faces[row * width + col] = value;
+      }
+    }
+    return faces;
+  }();
   Map<_Cell, _Cell>? _thermalMounts;
   late List<ThermalCell> _loose = _unsupported();
   late List<_Leg> _legs = _plan(this);
@@ -961,6 +972,16 @@ class HeatEngine {
           )
       ? WobbleWatch()
       : null;
+  // Wait changes the phase of each impulse. Leave timed strips to the
+  // phase monitor so different slots cannot masquerade as a repeat.
+  late final WobbleWatch? _still =
+      program.isEmpty ||
+          program.any((r) {
+            final action = r.action;
+            return action is PhysicalAction && action.beats > 0;
+          })
+      ? null
+      : WobbleWatch(still: true);
   // Mixed strips can settle into pure horizontal recoil long after
   // their last transfer. Keep this evidence separate from tidal motion.
   late final _obliqueContacts = <(int, int)>{};
@@ -1438,6 +1459,7 @@ class HeatEngine {
       }
     }
     _wobble?.move(x, y, x - previousX, y - previousY);
+    _still?.move(x, y, x - previousX, y - previousY);
     if (_horizontal case final watch?) {
       // Sideways aim is not proof of sideways recoil. Even a small
       // vertical component can unlock a later cast (Twin Lift).
@@ -1722,6 +1744,12 @@ class HeatEngine {
           return Outcome.loop;
         }
       }
+    }
+    if (failure == null && kinetic && _stillRoom(environment)) {
+      _loopStartStep = step - _still!.beatsSinceFirstHit * beat;
+      blockedBy = obstacle;
+      stallReason = StallReason.noProgress;
+      return Outcome.loop;
     }
     if (failure != null) {
       // A whole sequence can now undo itself in one pass. Prefer the

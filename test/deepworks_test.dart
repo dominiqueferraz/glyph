@@ -158,12 +158,12 @@ Body block(double mass, {double bulk = 1}) => Body(
 const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
 const routes = {
   Level.corkLift: {'PAr': north, 'PAl PAr': north},
-  Level.interval: {'PAl 2': west, 'PA': west},
+  Level.interval: {'PAl 2': west, 'Pl': west},
   Level.kickoff: {'PAr 3 Cr': east, 'B Cr': east, 'B PAl Cr': east},
   Level.drawbridge: {'LAc': east, 'LAc 3': east},
-  Level.elbow: {'Md 3 LAu': south, 'Bx': south},
+  Level.elbow: {'Md 3 LAu': south, 'Bz': south},
   Level.lastGrain: {'Cl': west, 'Bq': west},
-  Level.drySpan: {'LAr Mx 3 Cd': south, 'Br Cd': south},
+  Level.drySpan: {'LAr Mx 3 Cd': south, 'Cd B': south},
   Level.spillway: {'Cz 2 D': south, 'Cz 2 LAr D': south},
   Level.counterweight: {'Cr PAl 2 LAl D Bc': east, 'Cr Be': north},
   Level.undercroft: {'Mx 2 LAu': west, 'PAl 3 Mx': south, 'Mx PAx': west},
@@ -177,15 +177,22 @@ const routes = {
   Level.copperTree: {'Mc Cr': east, 'Ml Cd': south},
   Level.cathedral: {
     'THMx AHe Mu': north,
-    'Bl Cl': west,
+    'Cl Bl': west,
     'Cr Br': east,
-    'Cz 2 D': south,
+    'Cz D Cd': south,
   },
 };
 
 void main() {
   test('The Interval rewards two beats between actual pushes', () {
-    for (final code in ['PA 2', 'PAl 3', 'B B', 'PAl 2']) {
+    for (final code in ['PA 2', 'B B', 'P', 'PA', 'ALx ALx ALx B']) {
+      expect(
+        run(Level.interval, code).outcome,
+        isNot(Outcome.escaped),
+        reason: code,
+      );
+    }
+    for (final code in ['Pl', 'PAl 3', 'PAl 2']) {
       final a = run(Level.interval, code);
       expect(a.score(null)!.record.discovery, code == 'PAl 2', reason: code);
     }
@@ -590,7 +597,14 @@ void main() {
           reason: code,
         );
       }
-      expect(run(Level.cathedral, 'Cr D').escapedThrough?.dy, 1);
+      for (final old in ['Cr D', 'Cz 2 D', 'Bl LAl Cl', 'Bl LAl Cl D']) {
+        expect(
+          run(Level.cathedral, old).outcome,
+          isNot(Outcome.escaped),
+          reason: old,
+        );
+      }
+      expect(run(Level.cathedral, 'Cz D Cd').escapedThrough?.dy, 1);
     },
   );
   test('a shorter wait misses the elbow', () {

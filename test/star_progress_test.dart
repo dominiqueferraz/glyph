@@ -117,6 +117,32 @@ void main() {
     expect(find.text(level.tips.single), findsOneWidget);
   });
 
+  test('goals use whole numbers and visible cold readings', () {
+    final fraction = RegExp(r'\d[.,/]\d|[¼½¾]|halfway|quarter');
+    for (final level in Level.campaign) {
+      for (final goal in Attempt(level).starGoals(const StarRecord())) {
+        expect(goal.title, isNot(matches(fraction)), reason: level.title);
+      }
+    }
+    for (final (level, limit) in [
+      (Level.borrowedFire, 44),
+      (Level.buoyancy, 36),
+      (Level.saltWheel, 68),
+      (Level.rainShadow, 12),
+      (Level.catchBasin, 36),
+    ]) {
+      final run = Attempt(level);
+      bool met() => run
+          .starGoals(const StarRecord())
+          .singleWhere((g) => g.title == 'Finish with $limit cold or less')
+          .met;
+      run.remaining = (run.capacity - limit) * quanta - quanta ~/ 2;
+      expect(met(), isFalse);
+      run.remaining++;
+      expect(met(), isTrue);
+    }
+  });
+
   test('each star has a distinct tip available before play', () {
     for (final level in Level.values) {
       final goals = Attempt(level).starGoals(const StarRecord());
@@ -180,7 +206,7 @@ void main() {
 
   test('finale stars survive reload and a different escape', () {
     for (final (level, first, other) in [
-      (Level.pendulum, 'Cz Mx PAr D PAl THMx', 'Cz Mx PAr PAr 3 3 D THMx'),
+      (Level.pendulum, 'D Cz PAr THMx THMx LAr Mx', 'Cx Mx PAr D 2 THMx'),
       (
         Level.rekindling,
         'Bd Bd THMx Cr Cc D KHc Be',
@@ -383,22 +409,22 @@ void main() {
       expect(settings.record(Level.siphon)!.count, 1);
       expect(settings.record(Level.siphon)!.fewest, isNull);
       const level = Level.cathedral;
-      for (final code in ['THMx AHe Mu', 'THMx AHe Mu', 'Cr D']) {
+      for (final code in ['THMx AHe Mu', 'THMx AHe Mu', 'Cl Bl']) {
         settings.finish(run(level, code));
       }
       await Future<void>.delayed(Duration.zero);
       settings = await GameSettings.load(store: store);
       final partial = settings.record(level)!;
       expect(partial.count, 1);
-      expect(partial.exits, {Mouth.top, Mouth.bottom});
-      expect(partial.shortExits, {Mouth.bottom});
+      expect(partial.exits, {Mouth.top, Mouth.left});
+      expect(partial.shortExits, {Mouth.left});
       expect(partial.fewest, 2);
-      expect(partial.mostHeat, 30);
+      expect(partial.mostHeat, 15);
       expect(settings.finish(run(level, '')), isNull);
       expect(settings.finish(Attempt(level)), isNull);
       expect(settings.record(level), same(partial));
-      expect(settings.finish(run(level, 'Bl Cl'))!.record.count, 2);
-      final complete = settings.finish(run(level, 'Cr Br'))!.record;
+      expect(settings.finish(run(level, 'Cr Br'))!.record.count, 2);
+      final complete = settings.finish(run(level, 'Cz D Cd'))!.record;
       expect(complete.count, 3);
       expect(complete.mastery, isFalse);
       expect(complete.exits, hasLength(4));
@@ -468,7 +494,7 @@ void main() {
       for (final level in variations.keys) {
         expect(settings.record(level)!.mastery, isTrue);
       }
-      final next = settings.finish(run(Level.elbow, 'Bx'))!;
+      final next = settings.finish(run(Level.elbow, 'Bz'))!;
       expect(next.record.count, 3);
       expect(next.record.mastery, isTrue);
       expect(next.goals.last.met, isFalse);
@@ -576,7 +602,7 @@ void main() {
   testWidgets('only improved records with a previous value are announced', (
     tester,
   ) async {
-    final win = run(Level.elbow, 'Bx');
+    final win = run(Level.elbow, 'Bz');
     Future<void> show(StarRecord? before) async {
       final result = win.score(before)!;
       await tester.pumpWidget(
@@ -626,10 +652,13 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final settings = GameSettings();
       settings.finish(run(Level.elbow, '3 M'));
+      final previousHeat = settings.record(Level.elbow)!.mostHeat!;
+      final bestHeat = run(Level.elbow, 'Bz').score(null)!.record.mostHeat!;
+      expect(bestHeat, greaterThan(previousHeat));
       await tester.pumpWidget(
         MaterialApp(
           home: Room(
-            initial: Attempt(Level.elbow, [glyph('Bx')]),
+            initial: Attempt(Level.elbow, [glyph('Bz')]),
             settings: settings,
             onAttempt: (_) {},
           ),
@@ -642,7 +671,7 @@ void main() {
       expect(find.text('Nib escaped'), findsOneWidget);
       expect(find.textContaining('glyph ·'), findsNothing);
       expect(find.text('Glyphs 2 → 1'), findsOneWidget);
-      expect(find.text('Heat 16 → 30'), findsOneWidget);
+      expect(find.text('Heat $previousHeat → $bestHeat'), findsOneWidget);
       expect(find.text('Levels').hitTestable(), findsOneWidget);
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
@@ -651,7 +680,7 @@ void main() {
       expect(find.text('Personal bests'), findsOneWidget);
       expect(find.textContaining('→'), findsNothing);
       expect(settings.record(Level.elbow)!.fewest, 1);
-      expect(settings.record(Level.elbow)!.mostHeat, 30);
+      expect(settings.record(Level.elbow)!.mostHeat, bestHeat);
     },
     variant: TargetPlatformVariant.mobile(),
   );

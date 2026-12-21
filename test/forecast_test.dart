@@ -12,8 +12,46 @@ import 'star_programs.dart' show sparkRoutes;
 import 'thaw_test.dart' show give, transfer;
 
 void main() {
+  test(
+    'discarding a pending forecast leaves the next attempt independent',
+    () async {
+      final old = Attempt(Level.rainShadow, marks('GLr TLFl'));
+      final pending = old.forecast;
+      old.cancelForecast();
+      expect(await pending, isNull);
+      expect(old.step, 0);
+      final fresh = Attempt(Level.rainShadow, marks('GLr TLFl'));
+      expect((await fresh.forecast)?.outcome, Outcome.stalled);
+    },
+  );
+
+  for (final (level, code) in [
+    (Level.kickoff, 'PAr GF'),
+    (Level.rainRoom, 'GFd PAx'),
+    (Level.interval, 'PAl PA'),
+    (Level.shuttle, 'PAl GFq'),
+    (Level.conservatory, 'GFl PAl'),
+    (Level.skatingHall, 'Cd PAl'),
+  ]) {
+    test(
+      'still-room wobble in ${level.title} resolves within 30 seconds',
+      () async {
+        final run = Attempt(level, marks(code));
+        final prediction = await run.forecast;
+        while (run.outcome == null && run.step < 30 * HeatEngine.hz) {
+          run.advance();
+        }
+        expect(run.outcome, Outcome.loop);
+        expect(run.stallReason, StallReason.noProgress);
+        expect(prediction?.outcome, Outcome.loop);
+        expect(prediction?.loopStartStep, run.loopStartStep);
+      },
+    );
+  }
+
   for (final (level, code) in [
     (Level.saltWheel, 'Cx AMr Pr'),
+    (longSaltWheel, 'Cx AMr Pr'),
     (Level.bankedFire, 'AMx PHr TLMx'),
   ]) {
     test(
@@ -25,7 +63,7 @@ void main() {
         }
         expect(original.outcome, Outcome.escaped);
 
-        final run = Attempt(level, marks(code));
+        final run = Attempt.diagnostic(level, marks(code));
         final prediction = await forecastFailure(run, budget: null);
         expect(prediction?.outcome, Outcome.loop);
         while (run.outcome == null && run.step < 900 * HeatEngine.hz) {
@@ -34,7 +72,7 @@ void main() {
         expect(run.outcome, Outcome.loop);
         expect(run.loopStartStep, prediction!.loopStartStep);
         expect(run.step - run.loopStartStep!, greaterThan(120 * HeatEngine.hz));
-        if (level == Level.saltWheel) {
+        if (level == longSaltWheel) {
           expect(run.step, greaterThan(450 * HeatEngine.hz));
         }
       },
@@ -62,7 +100,7 @@ void main() {
   test(
     'mixed Frost recoil with floating ice resolves in forecast and live play',
     () async {
-      final run = Attempt(recoilFixture, marks('GLu AMd PAd'));
+      final run = Attempt.diagnostic(recoilFixture, marks('GLu AMd PAd'));
       final prediction = await forecastFailure(run, budget: null);
       expect(prediction?.outcome, Outcome.loop);
       expect(run.step, 0);
@@ -86,7 +124,10 @@ void main() {
   test(
     'paired pushes settle Pendulum water before the repeat window',
     () async {
-      final run = Attempt(Level.pendulum, marks('Cz Mx PAr PAr 3 D THMx'));
+      final run = Attempt.diagnostic(
+        longPendulum,
+        marks('Cz Mx PAr PAr 3 D THMx'),
+      );
       final prediction = await forecastFailure(run, budget: null);
       expect(prediction?.outcome, Outcome.loop);
       while (run.outcome == null && run.step < 145 * HeatEngine.hz) {
@@ -101,9 +142,10 @@ void main() {
   test('the standard horizon covers late stalls', () async {
     for (final (level, code, end, tick) in [
       (Level.firstWash, 'Cr D GLr', Outcome.stalled, 26808),
-      (Level.rainShadow, 'GLr TLFl', Outcome.stalled, 23760),
+      (drippingRainShadow, 'GLr TLFl', Outcome.stalled, 23760),
+      (longRainShadow, 'GLr TLFl', Outcome.stalled, 19248),
     ]) {
-      final run = Attempt(level, marks(code));
+      final run = Attempt.diagnostic(level, marks(code));
       final result = await forecastFailure(run, budget: null);
       expect(result?.outcome, end, reason: level.title);
       while (run.outcome == null && run.step < forecastSteps) {
@@ -119,13 +161,17 @@ void main() {
     () async {
       for (final (room, omitted, start, period) in [
         (Level.priority, 2, 19, 20),
-        (Level.theRelay, 0, 27, 20),
-        (Level.silverSeam, 2, 31, 80),
-        (Level.breakBeforeMake, 0, 20, 20),
-        (Level.quietBeat, 2, 25, 80),
+        (Level.theRelay, 0, 127, 12.6),
+        (Level.silverSeam, 2, 24, 80),
+        (Level.breakBeforeMake, 3, 17, 20),
+        (quietRefill, 2, 25, 80),
       ]) {
-        final route = marks(sparkRoutes[room]!);
-        final run = Attempt(room, [...route]..removeAt(omitted));
+        final route = marks(switch (room) {
+          _ when room == quietRefill => 'Pr 3 Pl Qx',
+          Level.theRelay => 'Lr 1 PHx 1 Qx',
+          _ => sparkRoutes[room.profile]!,
+        });
+        final run = Attempt.diagnostic(room, [...route]..removeAt(omitted));
         final prediction = await forecastFailure(run, budget: null);
         expect(prediction?.outcome, Outcome.loop, reason: room.title);
         expect(prediction?.loopStartStep, start * HeatEngine.beat);
@@ -152,7 +198,7 @@ void main() {
       (Level.copperTwin, airStrip('PAr Ax Cr')),
       (Level.bellRope, airStrip('Cl Tz D Ac Cx PAr Gz')),
     ]) {
-      final run = Attempt(room, strip);
+      final run = Attempt.diagnostic(room, strip);
       final prediction = await forecastFailure(run, budget: null);
       while (run.outcome == null && run.step < 90 * HeatEngine.hz) {
         run.advance();
@@ -166,12 +212,12 @@ void main() {
   test('sideways aiming can still lead to a late escape', () async {
     // A second direction or slight vertical recoil breaks the pattern.
     for (final (room, strip, tick) in [
-      (Level.bellRope, airStrip('Cl PAl D Ac Cx PAr Gz 2'), 8573),
-      (Level.bellRope, airStrip('Cl Tz D PAl Cx PAr Gz 2'), 8590),
-      (Level.twinLift, airStrip('Tc Cx PAl Gz'), 6850),
-      (Level.firstDraw, marks('GMc Cc PAr'), 5209),
+      (longBellRope, airStrip('Cl PAl D Ac Cx PAr Gz 2'), 8573),
+      (longBellRope, airStrip('Cl Tz D PAl Cx PAr Gz 2'), 8590),
+      (longTwinLift, airStrip('Tc Cx PAl Gz'), 6850),
+      (longFirstDraw, marks('GMc Cc PAr'), 5209),
     ]) {
-      final run = Attempt(room, strip);
+      final run = Attempt.diagnostic(room, strip);
       expect(await forecastFailure(run, budget: null), isNull);
       while (run.outcome == null && run.step < tick) {
         run.advance();
@@ -186,7 +232,7 @@ void main() {
       ('Cr PAr Ax Gz Cl', 10680),
       ('Cr PAr Gc Au Gz Cl', 10224),
     ]) {
-      final run = Attempt(Level.windStair, airStrip(code));
+      final run = Attempt.diagnostic(Level.windStair, airStrip(code));
       while (run.outcome == null && run.step < tick) {
         run.advance();
       }
@@ -209,17 +255,20 @@ void main() {
   });
 
   test('Ballast clears the former long recoil in under half a minute', () {
-    final run = Attempt(Level.ballast, marks('AM PHx PHx'));
+    final run = Attempt(Level.ballast, marks('AM PHx PHx LHe'));
     while (run.outcome == null && run.step < 30 * HeatEngine.hz) {
       run.advance();
     }
     expect(run.outcome, Outcome.escaped);
-    expect(run.step, 3215);
+    expect(run.step, 1575);
   });
 
   test('the old Ballast layout keeps its late escape', () {
-    final grid = [...Level.ballast.grid]..[3] = 'i~~~Niiii';
-    final run = Attempt(RoomPlan(Level.ballast, grid), marks('AM PHx PHx'));
+    final grid = [...recoilBallast.grid]..[3] = 'i~~~Niiii';
+    final run = Attempt.diagnostic(
+      RoomPlan(Level.ballast, grid),
+      marks('AM PHx PHx'),
+    );
     while (run.outcome == null && run.step < 191642) {
       run.advance();
     }
@@ -231,8 +280,8 @@ void main() {
     'repeated impulses use simulated time and matching cast phases',
     () async {
       for (final (room, strip) in [
-        (Level.pump, marks('Cz PAr PAr 3 D')),
-        (Level.pendulum, marks('Cz Mx PAr PAr 3 D THMx')),
+        (longPump, marks('Cz PAr PAr 3 D')),
+        (longPendulum, marks('Cz Mx PAr PAr 3 D THMx')),
         (Level.saltWheel, marks('PHx Jz')),
         // Preserve the original submerged recoil regression.
         (
@@ -243,13 +292,13 @@ void main() {
             'iii#~U~a>',
             'iii#~~~Ci',
             'iii#iiiii',
-          ]),
+          ], startCharge: 56),
           marks('AM PHx'),
         ),
-        (Level.afterglow, marks('GLu PAd')),
+        (longUndertide, marks('GLu PAd')),
         (Level.stoneSkip, airStrip('PAr Cr')),
       ]) {
-        final a = Attempt(room, strip);
+        final a = Attempt.diagnostic(room, strip);
         final predicted = await forecastFailure(a, budget: null);
         expect(predicted?.outcome, Outcome.loop, reason: room.profile.title);
         expect(a.step, 0);
@@ -258,7 +307,7 @@ void main() {
         }
         expect(a.outcome, Outcome.loop, reason: room.profile.title);
         expect(a.loopStartStep, predicted!.loopStartStep);
-        if (room == Level.afterglow) {
+        if (room == longUndertide) {
           expect(a.loopStartStep!, lessThan(20 * HeatEngine.hz));
           expect(a.recoveredHeat, greaterThan(10));
           expect(a.reserveUnits, a.initialReserve);
@@ -273,8 +322,11 @@ void main() {
   );
 
   test('the old Twin Lift can break a long apparent wobble', () {
-    final rows = [...Level.twinLift.grid]..[4] = '###0#.#';
-    final a = Attempt(RoomPlan(Level.twinLift, rows), airStrip('Tc Cx PAl Gz'));
+    final rows = [...longTwinLift.grid]..[4] = '###0#.#';
+    final a = Attempt.diagnostic(
+      RoomPlan(Level.twinLift, rows),
+      airStrip('Tc Cx PAl Gz'),
+    );
     while (a.outcome == null && a.step < 29077) {
       a.advance();
     }
@@ -283,7 +335,7 @@ void main() {
 
   test('Twin Bells forecasts bounded impulses and empty Push sweeps', () async {
     for (final code in ['PH', 'P', 'PA', 'PAl', 'PHc', 'PAc', 'Lx']) {
-      final live = Attempt(submergedCork, marks(code));
+      final live = Attempt.diagnostic(submergedCork, marks(code));
       final result = await forecastFailure(live, budget: null);
       expect(result?.outcome, Outcome.loop, reason: code);
       while (live.outcome == null && live.step < forecastSteps) {
@@ -297,7 +349,7 @@ void main() {
 
   test('slow tides finish only after the repeat is confirmed', () async {
     for (final (code, step) in [('P', 28920), ('Px', 23496)]) {
-      final a = Attempt(Level.tradingPlaces, marks(code));
+      final a = Attempt.diagnostic(tidalLoop, marks(code));
       final result = await forecastFailure(a, budget: null);
       expect(result?.outcome, Outcome.loop);
       expect(a.step, 0);
@@ -322,7 +374,7 @@ void main() {
       (Level.twinGalleries, 'PHx'),
       (Level.conservatory, 'Lx'),
     ]) {
-      final run = Attempt(level, marks(code));
+      final run = Attempt.diagnostic(level, marks(code));
       while (run.outcome == null && run.step < forecastSteps) {
         run.advance();
       }
@@ -332,9 +384,30 @@ void main() {
     }
   });
 
+  test('contact-free steering chatter in a still room is a loop', () async {
+    // Carrying a sample, Nib cannot climb and keeps crossing the point where
+    // it turns back to centre. Nothing else in the room changes.
+    for (final code in ['Cd GFu', 'GFu Cd']) {
+      final run = Attempt.diagnostic(Level.leak, marks(code));
+      final prediction = await forecastFailure(run, budget: null);
+      expect(prediction?.outcome, Outcome.loop, reason: code);
+      while (run.outcome == null && run.step < forecastSteps) {
+        run.advance();
+      }
+      expect(run.outcome, Outcome.loop, reason: code);
+      expect(run.stallReason, StallReason.noProgress);
+      expect(run.loopStartStep, prediction!.loopStartStep);
+      expect(run.cargo, isNotNull);
+      expect(run.interactions, isEmpty);
+    }
+  });
+
   test('recoil inside an outlet can still lead to escape', () async {
-    final grid = [...Level.lowTide.grid]..[2] = '##.JWWJ.#';
-    final run = Attempt(RoomPlan(Level.lowTide, grid), marks('Cd PAr 2'));
+    final grid = [...longLowTide.grid]..[2] = '##.JWWJ.#';
+    final run = Attempt.diagnostic(
+      RoomPlan(Level.lowTide, grid),
+      marks('Cd PAr 2'),
+    );
     expect(await forecastFailure(run, budget: null), isNull);
     while (run.outcome == null && run.step < 29117) {
       run.advance();
@@ -343,13 +416,13 @@ void main() {
     expect(run.step, 29117);
   });
 
-  test('Low Tide still escapes after several minutes of impulses', () {
+  test('The old Low Tide escapes after several minutes of impulses', () {
     for (final (code, tick) in [
       ('Px', 25558),
       ('PAx', 33497),
       ('Mx PAx', 33497),
     ]) {
-      final run = Attempt(Level.lowTide, marks(code));
+      final run = Attempt.diagnostic(longLowTide, marks(code));
       while (run.outcome == null && run.step < tick) {
         run.advance();
       }
@@ -364,14 +437,14 @@ void main() {
     for (final (room, strip) in [
       (Level.conservatory, marks('Cu PAl 2 D')),
       (Level.glassHook, marks('LHq')),
-      (Level.twinGalleries, airStrip('PHq')),
+      (Level.twinGalleries, airStrip('PHl')),
       (Level.secondPass, airStrip('Gc PAr')),
       (Level.secondPass, airStrip('Gc PHr')),
-      (Level.acrossThePool, airStrip('PAr Ax Gc')),
-      (Level.acrossThePool, airStrip('PAr Au Gc')),
-      (Level.acrossThePool, airStrip('PAr Tx')),
+      (Level.acrossThePool, airStrip('PAl Ax Gz')),
+      (Level.acrossThePool, airStrip('PAl Au Gz')),
+      (Level.acrossThePool, airStrip('PAl Tx')),
     ]) {
-      final a = Attempt(room, strip);
+      final a = Attempt.diagnostic(room, strip);
       final prediction = await forecastFailure(a, budget: null);
       expect(prediction?.outcome, Outcome.loop, reason: room.title);
       expect(a.step, 0);
@@ -392,9 +465,9 @@ void main() {
         (Level.conservatory, marks('Cu PAl 2 D Md')),
         (Level.secondPass, airStrip('Cr Gc PAr')),
         (Level.secondPass, airStrip('Cr Gc PHr')),
-        (Level.acrossThePool, airStrip('PAr Ax Cr Gc')),
-        (Level.acrossThePool, airStrip('PAr Au Cr Gc')),
-        (Level.acrossThePool, airStrip('PAr Tx Cr')),
+        (Level.acrossThePool, airStrip('PAl Ax Cl Gz')),
+        (Level.acrossThePool, airStrip('PAl Au Cl Gz')),
+        (Level.acrossThePool, airStrip('PAl Tx Cl')),
       ]) {
         final a = Attempt(room, strip);
         expect(
@@ -461,12 +534,12 @@ void main() {
   });
 
   test(
-    'the selector also interrupts late casts, overload and freezing',
+    'the selector respects the first failure including the deadline',
     () async {
       for (final (level, code, reason) in [
-        (Level.theExchange, 'Wz Qc 3 3 3', StallReason.depleted),
+        (Level.theExchange, 'Wz Qc 3 3 3', StallReason.timeLimit),
         (Level.hotCoals, 'AFl GLx AM AL', StallReason.overload),
-        (Level.ballast, 'PHx PHx LHe', StallReason.frozen),
+        (recoilBallast, 'PHx PHx LHe', StallReason.timeLimit),
         (Level.heatThief, 'M', StallReason.noMatch),
       ]) {
         for (final setting in FailureDelay.values) {

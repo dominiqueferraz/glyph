@@ -12,7 +12,7 @@ Home lists ten rooms per page. Flame starts with Kindling, Thin Glass and First 
 
 **[The Glass Desert](docs/04r-glass-desert.md) · designs 121–130.** Route around clear insulation, control the impact on a ceramic bridge and use the first pulse to heat a strip for the second. Watch the joint cool in Silver Seam.
 
-**[The Electric Reef](docs/04q-electric-reef.md) · designs 131–140.** A gold rim marks a conducting pad. It needs at least 2/8 water and 25% salt saturation. Hold the pad for readings. Pick up drains it. Take holds charge. Either coil can go first in Two Tides.
+**[The Electric Reef](docs/04q-electric-reef.md) · designs 131–140.** A gold rim marks a conducting pad. It needs at least 2/8 water and 25% salt saturation. Hold the pad for readings. Pick up drains it. Take holds charge. Two Tides pairs a rising wick with a sealed float.
 
 **[The Drowned Exchange](docs/04s-drowned-exchange.md) · designs 141–150.** Follow the stripes, watch the floating contacts and aim Give at one of two stores. Try the upper crossing and the washed joint in The Final Split.
 

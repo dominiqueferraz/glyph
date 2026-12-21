@@ -45,6 +45,11 @@ extension on Attempt {
           : 'Nib ran out of heat.';
     }
     if (outcome != Outcome.stalled) return null;
+    if (stallReason == StallReason.timeLimit) {
+      return stoppedAtForecast
+          ? 'Nib won’t reach the exit in 30 seconds.'
+          : 'Nib didn’t reach the exit in 30 seconds.';
+    }
     final invalid = unreadable;
     if (invalid >= 0) return 'Nib couldn’t read the drawing.';
     if (stallReason == StallReason.frozen) {
@@ -334,6 +339,7 @@ class _RoomState extends State<Room>
           capacity: a.capacity,
           form: a.form,
           outcome: outcome,
+          timedOut: a.stallReason == StallReason.timeLimit,
           reason: a.explanation,
           result: result,
         ),
@@ -367,6 +373,7 @@ class _RoomState extends State<Room>
       flash.reset();
       lastPulse = null;
       showStarLesson = false;
+      a.cancelForecast();
       a = Attempt(a.plan, marks);
       if (selected != null) selected = a;
       widget.onAttempt(a);
@@ -1675,7 +1682,9 @@ class _ChamberTrim extends CustomClipper<Path> {
 class _ResultDialog extends StatelessWidget {
   final NibForm form;
   final int capacity;
+  final bool timedOut;
   const _ResultDialog({
+    required this.timedOut,
     required this.capacity,
     required this.form,
     required this.outcome,
@@ -1760,7 +1769,8 @@ class _ResultDialog extends StatelessWidget {
                           Text(
                             switch (outcome) {
                               Outcome.escaped => 'Level complete!',
-                              Outcome.stalled => 'Path blocked',
+                              Outcome.stalled =>
+                                timedOut ? 'Time limit' : 'Path blocked',
                               Outcome.loop ||
                               Outcome.extinguished => 'Level failed',
                             },

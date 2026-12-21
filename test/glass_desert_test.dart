@@ -68,7 +68,7 @@ void main() {
     final fused = c.desert!.fused.single;
     expect(a.attached(fused), isTrue);
     expect(a.hasProperty(fused, Property.loose), isFalse);
-    expect(c.movingContacts.values.where((b) => !a.attached(b)), hasLength(1));
+    expect(c.movingContacts.values.where((b) => !a.attached(b)), hasLength(2));
     expect(Attempt(Level.silverSeam).circuit!.desert!.fused, isEmpty);
   });
 }

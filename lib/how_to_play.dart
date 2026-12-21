@@ -206,7 +206,7 @@ class _Guide extends StatelessWidget {
       entry(
         const Icon(Icons.play_arrow_rounded, color: rust),
         'Release Nib',
-        'Tap Play to start. A glyph glows when it works. Hold an object to pause and see what changed.',
+        'Reach an exit in 30 seconds at normal speed. A glyph glows when it works. Hold an object to pause and see what changed.',
       ),
       const Divider(color: Color(0xffdac6ad)),
       section('Controls and timing', [
@@ -232,7 +232,7 @@ class _Guide extends StatelessWidget {
           'Leaving a climb pauses it. Tap Resume to continue before quitting the app.',
         ),
         note(
-          'Choose when predicted failures appear in Settings. Until Loop shows 3s of repeated motion and waits 5s for other failures. Change a glyph to break a loop or open a blocked path.',
+          'After 10 seconds with less than 10% progress toward an exit, a stall can be shown early if the replay confirms Nib will miss the deadline. Choose when predicted failures appear in Settings. Until Loop shows 3s of repeated motion and waits 5s for other failures. Change a glyph to break a loop or open a blocked path.',
         ),
       ]),
       section('Glyphs', [

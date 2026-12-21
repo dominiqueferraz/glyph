@@ -33,7 +33,7 @@ void main() {
         }
         var wins = 0, limits = 0, best = level.complexity;
         for (final strip in probes.values) {
-          final route = Route(Attempt(level, strip))..play();
+          final route = Route(Attempt.diagnostic(level, strip))..play();
           if (route.a.outcome == null) limits++;
           if (route.a.outcome != Outcome.escaped) continue;
           expect(strip, isNotEmpty, reason: level.title);

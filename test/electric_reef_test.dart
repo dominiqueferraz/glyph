@@ -3,7 +3,7 @@ import 'package:glyph/shaft.dart';
 
 import 'deepworks_test.dart' show marks;
 import 'spark_test.dart' show replay;
-import 'star_programs.dart' show sparkRoutes;
+import 'star_programs.dart' show sparkAlternatives, sparkRoutes;
 
 void main() {
   final rooms = Level.campaign.where((level) => level.reef);
@@ -24,9 +24,31 @@ void main() {
       expect(run.circuit!.spent, run.circuit!.coils.length);
     });
   }
-  test('Slack Water loses a premature pulse', () {
-    expect(replay(Level.slackWater, marks('Wx 3 Qx')).outcome, Outcome.stalled);
-    expect(replay(Level.slackWater, marks('Pr 1 Wx Qc')).taken, greaterThan(0));
+  test('Slack Water needs the ceiling charge on both returns', () {
+    const room = Level.slackWater;
+    for (final code in ['Wx 3 Qx', 'PEx 1 3', 'Pr 1 Wx Qc', 'Pl Pl 2']) {
+      expect(replay(room, marks(code)).outcome, Outcome.stalled, reason: code);
+    }
+    for (final code in [sparkRoutes[room]!, sparkAlternatives[room]!.first]) {
+      final strip = marks(code);
+      final run = replay(room, strip);
+      expect(run.taken, Circuit.pulseCost);
+      expect(run.given, Circuit.pulseCost);
+      for (var i = 0; i < strip.length; i++) {
+        expect(
+          replay(room, [...strip]..removeAt(i)).outcome,
+          isNot(Outcome.escaped),
+          reason: '$code without slot ${i + 1}',
+        );
+      }
+      final dry = Attempt(room, strip);
+      final tank = dry.circuit!.pads[(8, 0)]!;
+      tank.draw(tank.waterUnits);
+      while (dry.outcome == null && dry.step < playStepLimit) {
+        dry.advance();
+      }
+      expect(dry.outcome, isNot(Outcome.escaped), reason: code);
+    }
   });
   test('Backwash returns with brine and the near branch disconnected', () {
     final a = Attempt(Level.backwash, marks('Cd Pl 2 PHd Pr Qx'));
@@ -45,20 +67,32 @@ void main() {
     expect(a.outcome, Outcome.escaped);
     expect(c.lost, 0);
   });
-  test('Two Tides accepts either firing order', () {
-    for (final (code, first) in [
-      (sparkRoutes[Level.twoTides]!, (0, 4)),
-      ('3 Pr Pr Pl 2 Qx', (8, 1)),
-    ]) {
-      final run = Attempt(Level.twoTides, marks(code));
-      final circuit = run.circuit!;
-      while (circuit.spent == 0 &&
-          run.outcome == null &&
-          run.step < forecastSteps) {
-        run.advance();
+  test('Two Tides sends one pulse from each store across its jumper', () {
+    const room = Level.twoTides;
+    final strip = marks(sparkRoutes[room]!);
+    final run = Attempt(room, strip);
+    final circuit = run.circuit!;
+    final paths = [<(int, int)>[], <(int, int)>[]];
+    while (run.outcome == null && run.step < forecastSteps) {
+      run.advance();
+      if (run.step % HeatEngine.beat == 0 && circuit.pulse.isNotEmpty) {
+        paths[circuit.spent].add(circuit.pulse.first);
       }
-      expect(circuit.coils[first]!.solid, isFalse);
-      expect(replay(Level.twoTides, marks(code)).outcome, Outcome.escaped);
+    }
+    expect(paths.first, containsAllInOrder([(4, 6), (2, 5), (1, 1)]));
+    expect(paths.last, containsAllInOrder([(5, 6), (6, 6), (6, 5)]));
+    expect(run.outcome, Outcome.escaped);
+    final dry = Attempt(room, strip);
+    final supply = dry.circuit!.pads[(6, 7)]!;
+    supply.draw(supply.waterUnits);
+    while (dry.outcome == null && dry.step < forecastSteps) {
+      dry.advance();
+    }
+    expect(dry.circuit!.coils[(0, 4)]!.solid, isFalse);
+    expect(dry.circuit!.coils[(8, 1)]!.solid, isTrue);
+    for (var i = 0; i < strip.length; i++) {
+      final shorter = [...strip]..removeAt(i);
+      expect(replay(room, shorter).outcome, isNot(Outcome.escaped));
     }
   });
   test('fresh and salty braids at the same fill differ at exactly 25%', () {

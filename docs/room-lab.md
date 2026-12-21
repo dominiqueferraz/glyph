@@ -1,5 +1,7 @@
 # Room experiments
 
+Player attempts end by 30 simulated seconds. Use `Attempt.diagnostic` in offline geometry searches to distinguish natural failures from the time limit. Flag any escape over 3,600 steps for redesign.
+
 The first group of proposals runs only in [the room lab](../tool/room_lab.dart). The grids,
 routes and test profiles live together there. The phase study below also checks the adopted campaign layouts. Run the experiment with
 
@@ -16,7 +18,7 @@ reach. A bend can therefore change the path considerably while asking the
 same question at every obstruction. An easy branch can also let Nib bypass
 the interesting part of a strip.
 
-The [current replay](04n-room-scores.md#reusing-earlier-solutions-across-all-five-forms)
+The [replay before Hot Coals and Rain Seed changed](04n-room-scores.md#reusing-earlier-solutions-across-all-five-forms)
 found 468 repeats in 11,668 trials, with 65 open.
 The earlier 18-board audit recorded 511 escapes in 11,582 eligible
 earlier-strip and room pairs, with 155 unresolved. Take Meltable Ahead appeared

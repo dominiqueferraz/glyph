@@ -2,6 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
 
+// At normal speed, count from release through the escape tick.
+const solutionStepLimit = playStepLimit;
+
+void expectSolution(Attempt run, {String? reason}) {
+  expect(run.outcome, Outcome.escaped, reason: reason);
+  final seconds = (run.step / HeatEngine.hz).toStringAsFixed(3);
+  expect(
+    run.step,
+    lessThanOrEqualTo(solutionStepLimit),
+    reason: '${run.level.title} took ${seconds}s at 1×. ${reason ?? ''}',
+  );
+}
+
 // Check the actual route, including every property sign. A successful engine
 // replay alone cannot tell whether the player could assemble it at this point.
 void expectTaught(Level level, Iterable<Inscription> strip) {

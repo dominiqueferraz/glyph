@@ -25,6 +25,6 @@ Every room awards one Escape star and records fewest glyphs. In Dune Divide eith
 | 175 Stone Sieve | 6 | Push ←, Pick up ←, Drop, Take Nearby, Give ↙ | Tip the stone into the pit and drain and lift the wet seed beyond it. Another route uses Pick up ←, Give ↙, Push Heavy ←, Drop, Take Nearby. |
 | 176 Dry Bank | 6 | Pick up ↓, Drop, Take Nearby, Pick up →, Give ↘ | Drain the braid and empty the scoop between sand and water. For a directed refill use Pick up ↓, Drop, Take ↑, Pick up →, Give ↘, Take ↓. |
 | 177 Reverse Drift | 6 | Pick up ←, Drop, Take Nearby, Give ↘, Pick up → | Switch from sand to water on the return. For a direct transfer try Pick up ←, Transfer ↙, Drop, Take ↑, Pick up →, Give ↘. |
-| 178 Sandglass | 6 | Pick up ←, Drop, Take Nearby, Pick up →, Give ↘ | Empty the scoop after the falling sand. Aim right at the soaked seed below. Transfer Nearby from the floor tank can replace Take and Give. |
+| 178 Sandglass | 6 | Pick up ←, Drop, Transfer Nearby, Pick up → | Empty the scoop after the falling sand. Transfer from the floor tank and aim right at the soaked seed. |
 | 179 Brake Dust | 6 | Push →, Pick up →, Give ↘, Drop | Watch the stone fall after the first seed lifts. Compare Push Heavy →, Pick up →, Give ↘, Take ↓, Drop. |
 | 180 Dune Divide | 6 | Pick up ←, Drop, Take ↑, Pick up ↓, Give ↘, Pick up → | Turn left and drain the braid on the descent. For the right route try Pick up →, Give ↘, Drop, Pick up ↓, Take ↑, Give ↙. |

@@ -5,16 +5,16 @@ import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 import 'thaw_test.dart' show totals;
 
 const north = (0, -1), south = (0, 1), west = (-1, 0), east = (1, 0);
-const shuttle = 'Cz PAl 3 D PAr 3';
+const shuttle = 'Cr PAl 3 D PAr 3';
 const routes = {
   Level.plug: {'Cu D': north, 'Cq D Cr': south},
   Level.leak: {'GWx Cd': south, 'Cz 2 D Cd': south, 'Bu 1 Cr': east},
-  Level.thawLine: {'Cu D Mu': north, 'Mz Cr': south, 'Cr Bd': south},
+  Level.thawLine: {'Cu D Mu': north, 'Mz Cr': south},
   Level.drip: {'D Cd': south, 'Cd PAr 1 D Cl': west},
   Level.shuttle: {shuttle: south, 'Bq Cl': west},
-  Level.overTheCrest: {'Md 2 3 2 Cl': west, 'Br Cr': east},
-  Level.wrongBank: {'Cu D Bu': north, 'Bl Cl': west},
-  Level.copperFork: {'Mc 2 D Cd Cd': south, 'Br Cr THMr': east},
+  Level.overTheCrest: {'Md 2 3 2 Cr': east, 'Bl Cx': west},
+  Level.wrongBank: {'Cu D Bu': north, 'Bl Bl': west},
+  Level.copperFork: {'Mc 2 D Cd Cd Bd': south, 'Br Cr THMr': east},
   Level.narrowLanding: {'C M B D': west, 'Cr Mr Bu D Cl': west},
   Level.conservatory: {
     'Cu Mu': north,
@@ -43,11 +43,11 @@ void main() {
     (Level.wrongBank, 'Cu D'),
     (Level.thawLine, 'Cu D'),
     (Level.copperFork, 'Br Cr'),
-    (Level.copperFork, 'Mc 2 D Cd'),
+    (Level.copperFork, 'Mc 2 D Cd Cd'),
     (Level.conservatory, 'B'),
     (Level.conservatory, 'Cu PAl 2 D'),
     (Level.overTheCrest, 'Md'),
-    (Level.overTheCrest, 'Br'),
+    (Level.overTheCrest, 'Bl'),
     (Level.copperFork, 'Mc'),
     (Level.copperFork, 'Br'),
   ]) {
@@ -127,8 +127,8 @@ void main() {
         // Drying also moves water into airborne and vented parcels.
         expect(totals(a).$2, closeTo(initialMass, 1e-8));
       }
-      expect(firstWet[wick.last], lessThan(firstWet[wick.first]!));
-      expect(firstWet[wick.first], lessThan(firstWet[rush]!));
+      expect(firstWet[wick.first], lessThan(firstWet[wick.last]!));
+      expect(firstWet[wick.last], lessThan(firstWet[rush]!));
       expect(rush.row, lessThan(wick.first.row));
       expect(rush.passable, isTrue);
     },

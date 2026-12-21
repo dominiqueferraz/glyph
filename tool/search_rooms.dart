@@ -72,7 +72,7 @@ class Search {
         metal: profile.spark,
         gale: profile.form.usesStores,
       );
-      idle = Attempt(plan);
+      idle = Attempt.diagnostic(plan);
     } on ArgumentError {
       return reject('outline');
     } on StateError {
@@ -85,8 +85,9 @@ class Search {
           : menu;
       for (final strip in strips(alphabet, length)) {
         attempts++;
-        final route = Route(strip.isEmpty ? idle : Attempt(plan, strip))
-          ..play(maxSteps: maxSteps);
+        final route = Route(
+          strip.isEmpty ? idle : Attempt.diagnostic(plan, strip),
+        )..play(maxSteps: maxSteps);
         if (route.a.outcome == null) return reject('step limit');
         if (route.a.outcome != Outcome.escaped) continue;
         if (length < minimum) return reject('shortcut');

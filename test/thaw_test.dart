@@ -100,8 +100,8 @@ final routes = <Level, List<(int, int, List<Inscription>)>>{
     (3, 5, [split, burn]),
   ],
   Level.foundry: [
-    (3, 2, [burn, heatPane]),
-    (3, 2, [heatFuel, melt]),
+    (3, 2, [heatFuel, heatPane]),
+    (3, 2, [takeHot(Spell.nearby), heatFuel, melt]),
   ],
   Level.coldShoulder: [
     (2, 5, [takeHot(Spell.right), burn, melt]),
@@ -117,7 +117,7 @@ final routes = <Level, List<(int, int, List<Inscription>)>>{
   ],
   Level.thirstyBanks: [
     (2, 6, [transfer(Property.liquid, Spell.downRight), burn]),
-    (2, 6, [boil, burn]),
+    (2, 6, [boil, burn, burn]),
   ],
   Level.firebreak: [
     (2, 5, [transfer(Property.flammable, Spell.nearby), burn]),
@@ -246,7 +246,7 @@ void main() {
     ]);
     final heated = run.waters.first;
     final (energy, mass) = totals(run);
-    while (run.outcome == null && run.step < 19 * HeatEngine.beat) {
+    while (run.outcome == null && run.step < 18 * HeatEngine.beat) {
       run.advance();
       if (run.step % HeatEngine.beat != 0) continue;
       final (e, m) = totals(run);
@@ -257,7 +257,7 @@ void main() {
         expect(run.waters.first.gap, run.waters.last.gap);
       }
     }
-    expect(run.step, 19 * HeatEngine.beat);
+    expect(run.step, 18 * HeatEngine.beat);
     expect(heated.returned, 0);
     expect(heated.vaporised, greaterThan(Body.waterLatent));
     expect(heated.gap, lessThan(1));
@@ -456,7 +456,7 @@ void main() {
             expect(run.waters.length, index == 0 ? 5 : 6);
             expect(liquidCasts > 0, index == 1);
           case Level.foundry:
-            expect(run.heat, index == 0 ? greaterThan(30) : lessThan(15));
+            expect(run.given, index == 0 ? isZero : greaterThan(0));
           default:
             fail('Missing physical check for ${level.name}');
         }

@@ -87,7 +87,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 39 First Draw | flax, rush, water | pick up, drop, wait | – – | Keep the refill between scoops. Let flax darken again. |
 | 40 The Tap | copper, flax, glass, iron | transfer | – – | Preserve direct Transfer. Compare one and two transfers to the glass before heating the flax. |
 | 41 The Hopper | granite, sand | pick up, drop | – – | Keep the next pocket visible as granite drops. |
-| 42 Low Tide | cork, water, wick | pick up, drop, push, wait | – R | Contrast falling cork with its later buoyancy. Show water in flight. |
+| 42 Low Tide | cork, sand, water, wick | pick up, drop, pull, wait | – R | Contrast the last scoop with leaving empty beneath the paired corks. |
 | 43 The Pump | rush, water, wick | pick up, push, wait, drop | R R | Protect Drop and Push on the same beat and the changed face on return. |
 | 44 Return Flame | resin, timber | give, transfer, wait | – – | Show the same timber receiving and later supplying heat. |
 | 45 The Chimney | glass, iron, resin, timber | give, transfer | R – | Mark the donor switch from iron to timber with a moving glow. |
@@ -123,7 +123,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 65 Hot Spring | ice, iron, sponge, water | give, take | – – | Retain the warm iron reopening the route and the refreeze goal. |
 | 66 Slipstream | granite, ice, sponge, water | give, take, pick up, pull | – – | Keep cargo and Heavy Pull as different solutions. |
 | 67 Silt Fork | ice, iron, timber, charcoal, sand | transfer, give, take, pick up, drop | – – | Ignite the timber, then choose where to spend cold. |
-| 68 The Keel | cork, granite, ice, iron, timber, water | give, take | – – | Show cork rising and granite sinking in the same medium. |
+| 68 The Keel | charcoal, cork, ice, iron, mortar, sponge, timber, water | give, take | – – | Open the upper joint or thaw the right passage to reach the charcoal. |
 | 69 The Loom | ice, rush, sponge, water | give, take, pick up | – – | Show relative fill on both rushes and sponges. Wet alone may match all. |
 | 70 Undertow | granite, ice, sponge, water | give, take | – – – | Map the eight successful opening reaches to three exits. Retry two cutoffs. |
 
@@ -155,7 +155,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 87 Ice Raft | ice, water | give, take | – – | Show what holds each ice piece before one is released. |
 | 88 The Calving | granite, ice, water | give, take | – R | Trace the granite below the falling ice. Check the supported order. |
 | 89 Cold Storage | granite, ice, dripstone, water | push, pick up, transfer, wait, take | – – | Use recoil to approach the block again, carrying water or spacing out pushes. |
-| 90 The Icefall | dripstone, ice, rush, water | give, take | R C4 – | Protect the second strip’s circuit and both other exit routes. |
+| 90 The Icefall | charcoal, cork, dripstone, granite, ice, mortar, rush, sponge, water | give, pick up, take | – – – | Use the scoop for the right passage. Leave the two directed thaws distinct. |
 
 ### The Thermal Divide
 
@@ -180,7 +180,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 102 The Short Branch | kit, rail | wait, push, give | – | Test withdrawal before launch. Give Nib space and protect the timing puzzle. |
 | 103 Passing Contact | kit, rail | wait, push, give | R | Retain the short crossing window. A departing pulse is already spent. |
 | 104 The Steel Return | kit | push, wait | – | Contrast moving both jumpers with using fixed steel. |
-| 105 Break Before Make | kit | push, wait, give | – | Keep the open coil drawing charge so breaking contact matters. |
+| 105 Break Before Make | kit | take, push, wait, give | – | Recover the isolated charge and stagger the jumpers to keep both pulses intact. |
 | 106 Draw In | kit, rail | wait, pull, give | – | Keep the pull into Nib’s vacated cell and the subsequent refill. |
 | 107 In Series | kit, rail | push, wait | – | Preserve the one-slot wall solution as well as both jumper pushes. |
 | 108 Right of Way | kit | push, wait, give | – | Distinguish a pulse already travelling from the predicted next path. |
@@ -199,5 +199,5 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 116 The Handoff | kit, rail, reed | wait, pull | – | Keep disconnection safe behind a pulse. Protect the Pull solution. |
 | 117 In the Lee | kit, rail, reed | push, wait, give | – | Check whether holding charge changes the socket that wins. |
 | 118 Round Again | kit, rail, reed | push, give | – | Trial a real return to the same contact after the first shutter opens. |
-| 119 The Quiet Beat | kit, rail, reed | wait, push, give | – | Preserve the timing near miss. Test aim separately from waiting. |
-| 120 Eye of the Storm | kit, rail, reed | push, wait, give | – | Retain both firing orders and the single-beat failure. |
+| 119 The Quiet Beat | kit, rail, reed | pull, wait, push, give | – | Keep one jumper in contact until the first pulse crosses, then slide it under the reeds. |
+| 120 Eye of the Storm | kit, rail, reed | take, wait, push, give | – | Feed both floor stores. Move the pause to switch which reed carries the first pulse. |

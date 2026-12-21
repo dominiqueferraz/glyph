@@ -22,23 +22,31 @@ void main() {
   });
 
   test('64 the drop on Push skips dry cork and anchored ice', () {
-    final a = Attempt(Level.crossCurrent, marks('GLu AM PWx'));
-    final sponge = a.art.keys.singleWhere((b) => a.art[b] == Appearance.sponge);
-    expect(a.hasProperty(sponge, Property.looseWet), isFalse);
+    final a = Attempt(Level.crossCurrent, marks('GLu AMd PWx'));
+    final sponges = a.art.keys.where((b) => a.art[b] == Appearance.sponge);
+    expect(sponges, hasLength(2));
+    expect(sponges.any((b) => a.hasProperty(b, Property.looseWet)), isFalse);
     var moved = false;
     while (a.outcome == null && a.step < 2400) {
       a.advance();
       if (a.step % HeatEngine.beat != 0) continue;
       if (a.interactions[a.program.last] case final hit?) {
-        expect(a.hasProperty(sponge, Property.looseWet), isTrue);
-        expect(hit.$1, closeTo(sponge.left + .5, .05));
+        expect(
+          sponges.any(
+            (b) =>
+                a.hasProperty(b, Property.looseWet) &&
+                (hit.$1 - b.left - .5).abs() < .05 &&
+                (hit.$2 - b.top - .5).abs() < .05,
+          ),
+          isTrue,
+        );
         moved = true;
       }
     }
     expect(moved, isTrue);
     expect(a.outcome, Outcome.escaped);
     expect(
-      run(Level.crossCurrent, 'GLu AM PAx').outcome,
+      run(Level.crossCurrent, 'GLu AMd PAx').outcome,
       isNot(Outcome.escaped),
     );
   });
@@ -129,24 +137,19 @@ void main() {
   });
 
   test('the dry timber consumes a broad cast intended for the wet flax', () {
-    final filtered = checkedRun(Level.wetFuse, 'THM THM THM GWx B');
+    final filtered = checkedRun(Level.wetFuse, 'THM THM GWx B');
     final rush = filtered.art.keys.singleWhere(
       (b) => filtered.art[b] == Appearance.rush,
     );
     expect(rush.solid, isFalse);
-    expect(filtered.fuel.single.heat, 0);
+    // The beam may warm by conduction. Only the flax receives the cast.
+    expect(filtered.fuel.single.solid, isTrue);
     expect(filtered.score(null)!.record.mastery, isTrue);
-    expect(
-      run(Level.wetFuse, 'THM THM THM GFx B').outcome,
-      Outcome.extinguished,
-    );
+    expect(run(Level.wetFuse, 'THM THM GFx B').outcome, Outcome.extinguished);
   });
 
   test('Wet Fuse can heat damp fuel before or after its fall', () {
-    for (final (code, row) in [
-      ('THM THM THM GWx B', 2),
-      ('THM THM THM GWd Bd', 5),
-    ]) {
+    for (final (code, row) in [('THM THM GWx B', 2), ('THM THM GWd Bd', 5)]) {
       final a = Attempt(Level.wetFuse, marks(code));
       final hits = <int>{};
       while (a.outcome == null && a.step < 3600) {
@@ -165,7 +168,7 @@ void main() {
   });
 
   test('False Twin skips the mica sled even on the repeat pass', () {
-    final a = Attempt(Level.falseTwin, marks('PEx 1 3'));
+    final a = Attempt(Level.falseTwin, marks('PEx Pr 3'));
     final jumper = a.bodies.singleWhere(
       (b) => a.hasProperty(b, Property.looseElectrical),
     );
@@ -180,11 +183,16 @@ void main() {
         hits.add(hit.$1);
       }
     }
-    expect(hits, {3.5});
+    expect(hits, {5.5});
     expect(a.outcome, Outcome.escaped);
     expect(run(Level.falseTwin, 'PEx 3').outcome, Outcome.stalled);
-    expect(run(Level.falseTwin, 'Px 1 3').outcome, Outcome.stalled);
-    expect(run(Level.falseTwin, 'PHx 1 3').outcome, Outcome.loop);
-    expect(run(Level.falseTwin, 'Pl 3').outcome, Outcome.escaped);
+    expect(run(Level.falseTwin, 'PEx Pr').outcome, Outcome.stalled);
+    final delayed = Attempt.diagnostic(Level.falseTwin, marks('3 PHx'));
+    while (delayed.outcome == null && delayed.step < 4800) {
+      delayed.advance();
+    }
+    expect(delayed.outcome, Outcome.loop);
+    expect(run(Level.falseTwin, '3 PHx').stallReason, StallReason.timeLimit);
+    expect(run(Level.falseTwin, '3 PIx').outcome, Outcome.escaped);
   });
 }

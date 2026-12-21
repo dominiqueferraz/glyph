@@ -14,7 +14,7 @@ The High Vents introduce cork and combine it with the wet braid from Off Beat. T
 | 182 Two Speeds | 6 | Pick up ↓, Drop, Take ↑, Give ↙, Take ↓, Pick up ← | Drain the braid and release the load. Recover air beneath the cork for the wet seed. |
 | 183 The Plummet | 6 | Transfer ←, Pick up ↓, Drop, Take ↑, Give ↘, Pick up → | Lift the cork, empty the scoop after the braid and take water from the lower seed. |
 | 184 Tight Weave | 6 | Give ↘, Pick up ↓, Drop, Pick up ←, Transfer ↙ | Lift the cork, clear the braid and empty the scoop. The diagonal transfer powers the wet seed’s vent. Take ↑ and Give ↙ let Nib carry the air instead. |
-| 185 Cross Stitch | 6 | Pick up ↓, Drop, Pick up ←, Give ↙, Take ↑ | Watch the waxed seed fall from the middle shaft. Refill above the approach to the dune. Try Take ↓ to recover air beneath it instead. |
+| 185 Cross Stitch | 6 | Pick up ↓, Give ↘, Take ↓ | Keep the load as you cross under the waxed seed. Recover air from the floor vent before the next pass. |
 | 186 Under Pressure | 6 | Pick up ↓, Drop, Take ↗, Pick up →, Give ↙, Give ↘ | Pass the rising jet and lift the cork. Reverse aim for the wet seed below. Try Take ↓ for the floor tanks and Give ↙ before picking up water. |
 | 187 High Shelf | 6 | Pick up ↓, Give ↙, Push Loose ←, Pick up ↑, Drop | Drain the first braid, push the stone into the pit and lift the cork. Drain the second braid on the climb. |
 | 188 Needle Eye | 6 | Transfer →, Pick up ↓, Drop, Take ↑, Give ↙, Pick up ← | Transfer under the cork. Empty the scoop between the braid and the seed. |
@@ -32,7 +32,7 @@ The High Vents introduce cork and combine it with the wet braid from Off Beat. T
 | 195 Over Under | 6 | Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up ←, Drop | Lift the first cork, drain the braid downwards and free the scoop for the soaked seed and dune below. Transfer Nearby feeds the wet seed directly from the floor tank. |
 | 196 Rainshadow | 6 | Take Nearby, Pick up ↓, Give ↙, Pick up →, Give ↘, Drop | Take from the tank beside Nib before the rain. Drain the braid and turn towards the wet seed. Transfer ↙ from the high tank launches the first seed directly. |
 | 197 The Last Ledge | 8 | Push →, Wait 1, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop | Compare with Push →, Take Nearby, Pick up →, Give ↘, Pick up ←, Drop, Wait 3. |
-| 198 Three Bends | 8 | Push Heavy →, Wait 2, Give ↘, Pick up ↓, Take ↑, Give ↙, Pick up →, Drop | Wait for the heavy stone to fall. Drain the wet seed on the third floor. Transfer Nearby can power both lower gates from floor tanks. |
+| 198 Three Bends | 8 | Push Heavy →, Wait 2, Give ↘, Pick up ↓, Transfer Nearby, Pick up →, Drop | Drain the braid at the first turn and the wet seed at the last. Transfer Nearby powers the lower gates. The two previous Take and Give routes fail, as does every single deletion from either seven-slot route. |
 | 199 Storm Ladder | 8 | Pick up Loose →, Drop, Take Pressurized Nearby, Pick up Loose Nearby, Push Loose ←, Give Refillable ↘ | Push Loose moves the stone without catching the wall on the next turn. |
 | 200 The Last Gale | 8 | Push Loose or Heavy ←, Wait 1, Pick up Loose ←, Take Pressurized ↑, Give Refillable ↘, Pick up Loose →, Drop | Follow the stone into the left branch. The compact route goes right. |
 
@@ -51,7 +51,7 @@ The eight slots support three different challenges in each room. Play each row f
 
 Storm Ladder pairs a charged jet beside the first lift with another at the bottom of the stone pit. Transfer must power the first jet for either cargo goal. Take Nearby can withdraw the air on the same beat. Take ↑ lets the jet blow. Compare the last scoop in the two Transfer routes.
 
-In The Last Gale, Pick up ↓ opens the braid on the right. For Mastery, Nib needs a full tank and an empty scoop. Changing Wait 3 to Wait 2 before Drop still opens the right exit, but leaves the air meter empty.
+In The Last Gale, Pick up ↓ opens the braid on the right. The two final descents are two cells shorter. For Mastery, exit right empty-handed with at least 3 air on the meter. Wait 2 and Wait 3 before Drop both finish with a reading of 3. Leaving the scoop full misses Mastery.
 
 ### Comparison with earlier finales
 

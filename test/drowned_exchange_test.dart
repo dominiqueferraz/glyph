@@ -71,9 +71,9 @@ void main() {
   });
   test('the high and low seats never bridge simultaneously', () {
     for (final (room, x, y, beat, up) in [
-      (Level.highBell, 3, 3, 5, true),
+      (Level.highBell, 6, 3, 5, true),
       (Level.ballastBell, 5, 4, 4, false),
-      (Level.saltPin, 2, 3, 3, false),
+      (Level.saltPin, 6, 3, 3, false),
     ]) {
       final c = Attempt(room).circuit!;
       for (var i = 0; i <= 8; i++) {
@@ -121,26 +121,28 @@ void main() {
     },
   );
   test(
-    'Ebb Return accepts early storage or a late refill before the far launch',
+    'Ebb Return refills the left store after disconnection on both paths',
     () {
-      for (final (code, early) in [
-        (sparkRoutes[Level.ebbReturn]!, false),
-        ('Wz Pl Qz PHx Qc', true),
+      for (final code in [
+        sparkRoutes[Level.ebbReturn]!,
+        'Pl 2 Qz PHl PHe PHx',
       ]) {
         final a = Attempt(Level.ebbReturn, marks(code));
         final c = a.circuit!;
-        final far = c.stores.last;
+        final far = c.stores.singleWhere((cell) => cell != c.capacitor);
         expect(c.contacts.component(c.capacitor), contains(far));
         var refilled = false;
         var launched = false;
         while (a.outcome == null && a.step < forecastSteps) {
           a.advance();
           if (a.step % HeatEngine.beat != 0) continue;
-          if (a.step == HeatEngine.beat) expect(a.taken, greaterThan(0));
+          if (a.step == HeatEngine.beat) {
+            expect(a.taken > 0, code == sparkRoutes[Level.ebbReturn]);
+          }
           for (final hit in a.interactions.entries) {
             if (hit.key.action == HeatAction.give &&
                 (hit.value.$1.floor(), hit.value.$2.floor()) == far) {
-              expect(c.contacts.component(c.capacitor).contains(far), early);
+              expect(c.contacts.component(c.capacitor), isNot(contains(far)));
               refilled = true;
             }
           }
@@ -177,9 +179,9 @@ void main() {
       var crossed = false;
       while (a.outcome == null && a.step < forecastSteps) {
         a.advance();
-        if (c.pulse.firstOrNull == (3, 8)) {
+        if (c.pulse.firstOrNull == (5, 8)) {
           expect(c.spent, 1);
-          expect(c.conducts((3, 6)), isFalse);
+          expect(c.conducts((5, 6)), isFalse);
           crossed = true;
         }
       }
@@ -188,6 +190,19 @@ void main() {
       expect(a.outcome, Outcome.escaped);
     },
   );
+  test('Last Spark closes the reed on the late Rain Fork refill', () {
+    for (final code in [
+      'Pl 3 1 Cr Qx',
+      'Pl 3 1 Cx Qx',
+      'Pr 3 Cl Qx',
+      'D Pr 3 Cl Qx',
+      'Pr 1 2 PHx PHx Cl Qx LHq',
+      'PHx Lr Pr 3 Cl Qx D Lr',
+    ]) {
+      final a = replay(Level.lastSpark, marks(code));
+      expect(a.outcome, isNot(Outcome.escaped), reason: code);
+    }
+  });
   test('the split supports a fast crossing and a later washed joint', () {
     for (final (code, fast) in [
       (sparkRoutes[Level.theExchange]!, true),

@@ -69,7 +69,8 @@ void main() {
   });
 
   for (final (level, program, outcome) in [
-    (Level.cathedral, 'Bl Cl 2 D', Outcome.escaped),
+    (Level.cathedral, 'Bl Cl 2 D', Outcome.extinguished),
+    (Level.cathedral, 'Cl Bl D Cd', Outcome.escaped),
     (Level.conservatory, 'Bl LAl Cl D', Outcome.escaped),
     (Level.hopper, 'Cl Cz 2 D', Outcome.escaped),
     (Level.drip, 'Cd PAr 1 D Cl', Outcome.escaped),

@@ -18,7 +18,7 @@ void main() {
     expect(lodestoneRoutes.keys.fold(0, (n, l) => n + l.starCount), 56);
   });
   test('a full relay runs for six seconds and a winding for three', () {
-    final field = Attempt(Level.backstroke).magnet!;
+    final field = Attempt(Level.graft).magnet!;
     final relay = field.relays.values.single..units = quanta;
     final winding = field.tanks.values.singleWhere((t) => t.enabled)
       ..units = quanta;
@@ -44,12 +44,12 @@ void main() {
       (Level.crownFork, 'Tz'),
       (Level.fallingStar, 'Gz'),
       (Level.fallingStar, 'Gc'),
-      (Level.blindShaft, 'Al Gc Gz'),
+      (Level.blindShaft, 'Ar Gz Gc'),
       (Level.secondPass, 'Gc PAr'),
-      (Level.acrossThePool, 'PAr Tx'),
-      (Level.clearWater, 'Al Gc'),
+      (Level.acrossThePool, 'PAl Tx'),
+      (Level.clearWater, 'Ar Gz'),
       (Level.clearWater, 'PHx'),
-      (Level.clearWater, 'PWr'),
+      (Level.clearWater, 'PWl'),
     ]) {
       expect(
         play(room, code).outcome,
@@ -85,12 +85,19 @@ void main() {
           run.advance();
         }
         expect(run.outcome, Outcome.escaped, reason: code);
-        final side = room == Level.runout ? 5 : 3;
-        final circuit = [(4, 4), (side, 4), (side, 3), (4, 3), (4, 4)];
+        final start = room == Level.rootLoop ? 5 : 4;
+        final side = room == Level.oldFooting ? 3 : start + 1;
+        final circuit = [
+          (start, 4),
+          (side, 4),
+          (side, 3),
+          (start, 3),
+          (start, 4),
+        ];
         final match = containsAllInOrder(circuit);
         expect(path, loop ? match : isNot(match), reason: code);
         if (room != Level.runout) {
-          final upperBank = run.magnet!.tanks[(3, 2)]!;
+          final upperBank = run.magnet!.tanks[(side, 2)]!;
           expect(upperBank.units, loop ? lessThan(quanta) : equals(quanta));
         }
       }
@@ -105,9 +112,9 @@ void main() {
     (Level.longSlide, 2, 5),
     (Level.heavyRain, 4, 11),
     (Level.longWayUp, 2, 5),
-    (Level.clearWater, 2, 3),
-    (Level.floodLine, 8, 5),
-    (Level.lastPin, 5, 9),
+    (Level.clearWater, 5, 3),
+    (Level.floodLine, 4, 5),
+    (Level.lastPin, 8, 9),
     (Level.underpass, 2, 3),
   ]) {
     test('${room.title} has an independent way to power the crossing', () {
@@ -141,13 +148,16 @@ void main() {
     );
   });
   test('water blocks induction until the slider is drained', () {
-    final wet = play(Level.graft, 'Tc');
+    final wet = play(Level.graft, 'Tz');
     expect(wet.magnet!.induced, isFalse);
     expect(wet.outcome, Outcome.stalled);
-    expect(play(Level.graft, 'Tc Cr').magnet!.induced, isTrue);
+    expect(play(Level.graft, 'Tz Cl').magnet!.induced, isTrue);
   });
   test('the downstroke waits for the return, then brakes once', () {
-    final a = Attempt(Level.backstroke, airStrip('Al Gc'));
+    final a = Attempt(
+      Level.backstroke,
+      airStrip(lodestoneRoutes[Level.backstroke]!.single),
+    );
     final field = a.magnet!;
     final b = a.bodies.firstWhere((b) => b.initialColumn == 3);
     var passed = false;
@@ -161,7 +171,7 @@ void main() {
     expect(passed, isTrue);
     expect(field.fired, hasLength(1));
     expect(b.rising, isFalse);
-    expect(field.relays.values.single.active, isTrue);
+    expect(field.relays[(6, 5)]!.active, isTrue);
   });
   test('The Bell Rope separates the compact route from both full returns', () {
     const room = Level.bellRope;
@@ -173,7 +183,7 @@ void main() {
       ('Cl Tz D Ad Cx Pr Gz', [false, false, false]),
     ]) {
       final run = play(room, code);
-      expect(run.magnet!.fired, unorderedEquals([(9, 2), (5, 10)]));
+      expect(run.magnet!.fired, unorderedEquals([(7, 2), (5, 9)]));
       final score = run.score(null)!.record;
       expect(
         [score.ingenuity, score.discovery, score.mastery],

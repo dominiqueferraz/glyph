@@ -6,7 +6,7 @@ Complexity (C) measures the cheapest demonstrated escape. Variety (V) records ev
 
 Home shows ten rooms per page. The [all-star key](solutions.md) gives the slot count and tested solutions for each play number. Progress follows the room’s stable name through a reorder. Use **Design** to look up a room in the location guides and route studies. Run `bin/flutter test --no-pub tool/room_scores.dart -r expanded` to check the stored complexity against every reference route.
 
-The [reference set](../test/campaign_test.dart) covers 565 successful strips in 536 families across 314 exits. In 220 rooms, at least two families escape. Verified circuits occur in 14, 19, 20, 54, 75, 114, 126, 148, 209, 217 and 227.
+The [reference set](../test/campaign_test.dart) covers 539 successful strips in 509 families across 314 exits. In 206 rooms, at least two families escape. Verified circuits occur in 14, 19, 20, 54, 75, 114, 126, 148, 209, 217 and 227.
 
 - **01–10.** Learn the basic actions. Aim Transfer at the glass or share heat with the ice in The Other Diamond at 05. Use two actions in The Siphon at 09.
 - **11–20.** Use two Give slots in a beat to overcome cooling in The Kickoff, then scoop sand. Try a four-cell circuit in The Undercroft at 14. Join Wet and Flammable in The Leak at 17. Choose a direct exit or a delivery circuit in The Shuttle at 19. In The Rain Room at 20, circle above the comb or go straight to the same exit.
@@ -29,7 +29,7 @@ The [reference set](../test/campaign_test.dart) covers 565 successful strips in 
 | 09 | The Siphon | 04 | 4 | 1 |
 | 10 | The Last Grain | 20 | 2 | 1 |
 | 11 | The Kickoff | 17 | 4 | 3 |
-| 12 | The Spillway | 22 | 2 | 3 |
+| 12 | The Spillway | 22 | 4 | 2 |
 | 13 | The Heat Thief | 13 | 3 | 2 |
 | 14 | The Undercroft | 24 | 2 | 7 |
 | 15 | The Counterweight | 23 | 4 | 3 |
@@ -42,19 +42,19 @@ The [reference set](../test/campaign_test.dart) covers 565 successful strips in 
 | 22 | The Conservatory | 38 | 3 | 6 |
 | 23 | First Draw | 39 | 4 | 2 |
 | 24 | The Skating Hall | 26 | 3 | 5 |
-| 25 | The Wet Fuse | 46 | 4 | 4 |
+| 25 | The Wet Fuse | 46 | 4 | 2 |
 | 26 | The Cathedral | 28 | 4 | 6 |
-| 27 | The Foundry | 07 | 4 | 1 |
+| 27 | The Foundry | 07 | 3 | 2 |
 | 28 | The Drip | 32 | 4 | 3 |
 | 29 | Cold Shoulder | 08 | 4 | 2 |
 | 30 | The Copper Tree | 27 | 4 | 2 |
 | 31 | The Dry Span | 21 | 4 | 2 |
-| 32 | The Wrong Bank | 35 | 4 | 3 |
+| 32 | The Wrong Bank | 35 | 3 | 3 |
 | 33 | The Copper Fork | 36 | 6 | 3 |
 | 34 | The Narrow Landing | 37 | 7 | 2 |
 | 35 | The Long Fuse | 09 | 3 | 3 |
-| 36 | The Thaw Line | 31 | 4 | 4 |
-| 37 | The Thirsty Banks | 11 | 3 | 1 |
+| 36 | The Thaw Line | 31 | 4 | 3 |
+| 37 | The Thirsty Banks | 11 | 4 | 1 |
 | 38 | The Firebreak | 12 | 4 | 2 |
 | 39 | The Frozen Sill | 05 | 4 | 1 |
 | 40 | The Tap | 40 | 3 | 2 |
@@ -73,8 +73,9 @@ The [reference set](../test/campaign_test.dart) covers 565 successful strips in 
 
 The snowflake shows the cold available for Give. Take needs space in that reserve. Fixed rock cannot thaw. The following groups use play numbers.
 
+- **11/37 cold** in 93.
 - **16/21 cold** in 52, 70.
-- **16/37 cold** in 93.
+- **16/53 cold** in 69.
 - **16/64 cold** in 89.
 - **20/35 cold** in 55.
 - **24/29 cold** in 56, 68, 71.
@@ -90,7 +91,7 @@ The snowflake shows the cold available for Give. Take needs space in that reserv
 - **40/54 cold** in 84.
 - **40/55 cold** in 59.
 - **44/51 cold** in 65.
-- **48/53 cold** in 53, 61, 69.
+- **48/53 cold** in 53, 61.
 - **48/55 cold** in 82, 86.
 - **48/62 cold** in 96.
 - **56/59 cold** in 62.
@@ -114,14 +115,14 @@ The snowflake shows the cold available for Give. Take needs space in that reserv
 | 53 | Buoyancy | 61 | 4 | 2 |
 | 54 | Ballast | 62 | 4 | 6 |
 | 55 | A Cold Spark | 52 | 4 | 2 |
-| 56 | The Two Wells | 53 | 4 | 3 |
+| 56 | The Two Wells | 53 | 5 | 2 |
 | 57 | A Foothold | 54 | 6 | 2 |
 | 58 | Hot Spring | 65 | 4 | 3 |
 | 59 | The Last Degree | 55 | 6 | 2 |
 | 60 | Breakwater | 60 | 4 | 4 |
 | 61 | The Salt Line | 71 | 4 | 2 |
 | 62 | The Shallows | 72 | 4 | 2 |
-| 63 | Let It Sink | 56 | 4 | 3 |
+| 63 | Let It Sink | 56 | 4 | 2 |
 | 64 | First Wash | 74 | 4 | 3 |
 | 65 | Cross Current | 64 | 4 | 4 |
 | 66 | Trading Places | 57 | 4 | 3 |
@@ -130,22 +131,22 @@ The snowflake shows the cold available for Give. Take needs space in that reserv
 | 69 | High Water | 83 | 6 | 2 |
 | 70 | Undertow | 70 | 4 | 5 |
 | 71 | First Drops | 81 | 4 | 2 |
-| 72 | Rain Shadow | 82 | 4 | 3 |
+| 72 | Rain Shadow | 82 | 5 | 3 |
 | 73 | The Short Pool | 58 | 4 | 2 |
-| 74 | Split Pan | 73 | 4 | 3 |
+| 74 | Split Pan | 73 | 5 | 3 |
 | 75 | The Salt Wheel | 75 | 6 | 5 |
-| 76 | White Mortar | 76 | 4 | 3 |
+| 76 | White Mortar | 76 | 6 | 2 |
 | 77 | Brine Lock | 77 | 4 | 3 |
-| 78 | The Keel | 68 | 4 | 4 |
-| 79 | Salt Marsh | 78 | 5 | 3 |
+| 78 | The Keel | 68 | 4 | 3 |
+| 79 | Salt Marsh | 78 | 6 | 2 |
 | 80 | Mother Liquor | 80 | 4 | 5 |
-| 81 | Ice Raft | 87 | 3 | 1 |
+| 81 | Ice Raft | 87 | 3 | 2 |
 | 82 | The Catch Basin | 84 | 4 | 2 |
 | 83 | Silt Fork | 67 | 8 | 3 |
 | 84 | Banked Fire | 91 | 7 | 2 |
 | 85 | Twin Falls | 85 | 3 | 3 |
 | 86 | Cold Storage | 89 | 6 | 2 |
-| 87 | Thin Neck | 86 | 3 | 4 |
+| 87 | Thin Neck | 86 | 5 | 4 |
 | 88 | The Calving | 88 | 4 | 3 |
 | 89 | The Long Burn | 92 | 4 | 3 |
 | 90 | The Icefall | 90 | 4 | 5 |
@@ -158,7 +159,7 @@ The snowflake shows the cold available for Give. Take needs space in that reserv
 | 97 | Cinder Lake | 97 | 4 | 3 |
 | 98 | Ember Stair | 98 | 4 | 3 |
 | 99 | The Undertide | 99 | 4 | 4 |
-| 100 | The Last Crossing | 100 | 4 | 4 |
+| 100 | The Last Crossing | 100 | 5 | 4 |
 
 ## Spark
 
@@ -168,17 +169,17 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 |---:|---|---:|---:|---:|
 | 101 | Open Circuit | 101 | 2 | 0 |
 | 102 | The Steel Return | 104 | 4 | 2 |
-| 103 | Buried Copper | 121 | 4 | 2 |
+| 103 | Buried Copper | 121 | 5 | 2 |
 | 104 | In Series | 107 | 2 | 2 |
-| 105 | Soft Stop | 123 | 2 | 4 |
+| 105 | Soft Stop | 123 | 3 | 3 |
 | 106 | Second Skin | 124 | 2 | 0 |
 | 107 | First Contact | 111 | 4 | 0 |
 | 108 | Afterthought | 113 | 4 | 2 |
-| 109 | Shelter | 114 | 3 | 1 |
+| 109 | Shelter | 114 | 3 | 2 |
 | 110 | False Twin | 115 | 4 | 2 |
 | 111 | The Handoff | 116 | 4 | 1 |
 | 112 | Twin Vaults | 145 | 4 | 0 |
-| 113 | Twin Pools | 132 | 2 | 2 |
+| 113 | Twin Pools | 132 | 2 | 0 |
 | 114 | Round Again | 118 | 5 | 5 |
 | 115 | Turnstile | 146 | 4 | 2 |
 | 116 | High Bell | 142 | 3 | 1 |
@@ -189,11 +190,11 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 121 | Glass Hook | 122 | 6 | 2 |
 | 122 | Salt Lace | 134 | 4 | 2 |
 | 123 | Draw In | 106 | 5 | 3 |
-| 124 | Reef Crest | 133 | 4 | 1 |
+| 124 | Reef Crest | 133 | 5 | 0 |
 | 125 | In the Lee | 117 | 6 | 1 |
-| 126 | Return Span | 129 | 5 | 5 |
+| 126 | Return Span | 129 | 7 | 5 |
 | 127 | Crosswind | 112 | 7 | 1 |
-| 128 | Salt Pin | 144 | 4 | 2 |
+| 128 | Salt Pin | 144 | 4 | 0 |
 | 129 | Vanishing Film | 127 | 4 | 2 |
 | 130 | Follow Through | 109 | 6 | 2 |
 | 131 | The Short Branch | 102 | 6 | 1 |
@@ -203,18 +204,18 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 135 | Slow Lane | 126 | 8 | 1 |
 | 136 | Cut Loose | 148 | 6 | 1 |
 | 137 | Backwash | 137 | 7 | 3 |
-| 138 | The Relay | 110 | 8 | 1 |
+| 138 | The Relay | 110 | 9 | 2 |
 | 139 | Silver Seam | 130 | 7 | 1 |
-| 140 | Break Before Make | 105 | 7 | 1 |
-| 141 | The Quiet Beat | 119 | 7 | 1 |
+| 140 | Break Before Make | 105 | 10 | 2 |
+| 141 | The Quiet Beat | 119 | 9 | 2 |
 | 142 | Passing Contact | 103 | 7 | 2 |
 | 143 | Ebb Line | 135 | 8 | 1 |
-| 144 | Two Tides | 140 | 8 | 1 |
-| 145 | Slack Water | 136 | 5 | 1 |
-| 146 | Eye of the Storm | 120 | 7 | 1 |
+| 144 | Two Tides | 140 | 8 | 0 |
+| 145 | Slack Water | 136 | 9 | 1 |
+| 146 | Eye of the Storm | 120 | 10 | 1 |
 | 147 | Rain Fork | 138 | 9 | 2 |
 | 148 | Ebb Return | 147 | 7 | 5 |
-| 149 | Last Spark | 149 | 8 | 5 |
+| 149 | Last Spark | 149 | 8 | 4 |
 | 150 | The Final Split | 150 | 7 | 1 |
 
 ## Gale · The Seed Vault
@@ -222,10 +223,10 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
 | 151 | First Breath | 151 | 2 | 0 |
-| 152 | Air Pocket | 152 | 4 | 2 |
+| 152 | Air Pocket | 152 | 4 | 1 |
 | 153 | Cross Draft | 153 | 2 | 0 |
 | 154 | Wet Husk | 154 | 4 | 0 |
-| 155 | Short Gust | 155 | 4 | 1 |
+| 155 | Short Gust | 155 | 4 | 0 |
 | 156 | Seed Exchange | 156 | 4 | 1 |
 | 157 | Ballast Return | 157 | 6 | 2 |
 | 158 | Catch the Gust | 158 | 6 | 1 |
@@ -236,12 +237,12 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
-| 161 | Pipe Mouth | 161 | 6 | 2 |
-| 162 | Borrowed Breath | 162 | 9 | 2 |
+| 161 | Pipe Mouth | 161 | 8 | 1 |
+| 162 | Borrowed Breath | 162 | 10 | 1 |
 | 163 | High Register | 163 | 8 | 2 |
-| 164 | Echo Chamber | 164 | 6 | 2 |
+| 164 | Echo Chamber | 164 | 6 | 1 |
 | 165 | Counterflow | 165 | 6 | 3 |
-| 166 | Rain Organ | 166 | 8 | 2 |
+| 166 | Rain Organ | 166 | 8 | 1 |
 | 167 | Upper Gallery | 167 | 6 | 2 |
 | 168 | Third Stop | 168 | 8 | 2 |
 | 169 | Off Beat | 169 | 7 | 1 |
@@ -258,7 +259,7 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 175 | Stone Sieve | 175 | 8 | 2 |
 | 176 | Dry Bank | 176 | 9 | 1 |
 | 177 | Reverse Drift | 177 | 9 | 2 |
-| 178 | Sandglass | 178 | 7 | 2 |
+| 178 | Sandglass | 178 | 7 | 1 |
 | 179 | Brake Dust | 179 | 8 | 2 |
 | 180 | Dune Divide | 180 | 9 | 4 |
 
@@ -270,7 +271,7 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 182 | Two Speeds | 182 | 9 | 1 |
 | 183 | The Plummet | 183 | 11 | 2 |
 | 184 | Tight Weave | 184 | 9 | 2 |
-| 185 | Cross Stitch | 185 | 9 | 2 |
+| 185 | Cross Stitch | 185 | 6 | 1 |
 | 186 | Under Pressure | 186 | 10 | 1 |
 | 187 | High Shelf | 187 | 9 | 1 |
 | 188 | Needle Eye | 188 | 10 | 2 |
@@ -288,7 +289,7 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | 195 | Over Under | 195 | 9 | 2 |
 | 196 | Rainshadow | 196 | 10 | 2 |
 | 197 | The Last Ledge | 197 | 13 | 2 |
-| 198 | Three Bends | 198 | 13 | 2 |
+| 198 | Three Bends | 198 | 13 | 1 |
 | 199 | Storm Ladder | 199 | 11 | 3 |
 | 200 | The Last Gale | 200 | 10 | 4 |
 
@@ -297,29 +298,29 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
 | 201 | Through Stone | 201 | 2 | 3 |
-| 202 | Two Teeth | 202 | 2 | 3 |
-| 203 | Featherweight | 203 | 2 | 3 |
-| 204 | Red Ends | 204 | 4 | 0 |
+| 202 | Two Teeth | 202 | 4 | 1 |
+| 203 | Featherweight | 203 | 4 | 3 |
+| 204 | Red Ends | 204 | 2 | 0 |
 | 205 | Iron Ballast | 205 | 4 | 2 |
 | 206 | Across the Seam | 206 | 2 | 2 |
 | 207 | The Wedge | 207 | 7 | 2 |
 | 208 | Overhead | 208 | 4 | 2 |
-| 209 | Runout | 209 | 4 | 4 |
-| 210 | Twin Galleries | 210 | 4 | 4 |
+| 209 | Runout | 209 | 6 | 4 |
+| 210 | Twin Galleries | 210 | 6 | 3 |
 
 ## Lodestone · The Ironwood
 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
 | 211 | Heartwood | 211 | 4 | 2 |
-| 212 | Rain Seed | 212 | 4 | 3 |
+| 212 | Rain Seed | 212 | 4 | 2 |
 | 213 | Full Shell | 213 | 4 | 1 |
 | 214 | Borrowed Lift | 214 | 4 | 1 |
-| 215 | Waxwing | 215 | 4 | 4 |
+| 215 | Waxwing | 215 | 4 | 3 |
 | 216 | Two Mouths | 216 | 7 | 2 |
 | 217 | Root Loop | 217 | 4 | 4 |
 | 218 | Split Bark | 218 | 7 | 2 |
-| 219 | The Graft | 219 | 5 | 1 |
+| 219 | The Graft | 219 | 5 | 0 |
 | 220 | Crown Fork | 220 | 5 | 2 |
 
 ## Lodestone · Fault Lines
@@ -327,7 +328,7 @@ Each page raises the average complexity. Adjacent Spark rooms differ by at most 
 | Play | Room | Design | C | V |
 |---|---|---|---|---|
 | 221 | Falling Star | 221 | 4 | 2 |
-| 222 | Broken Ring | 222 | 4 | 2 |
+| 222 | Broken Ring | 222 | 4 | 3 |
 | 223 | Backstroke | 223 | 4 | 0 |
 | 224 | Far Bank | 224 | 6 | 0 |
 | 225 | Soft Landing | 225 | 5 | 0 |

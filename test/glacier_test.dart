@@ -3,6 +3,7 @@ import 'package:glyph/shaft.dart';
 
 import 'deepworks_test.dart' show marks;
 import 'glacier_routes.dart';
+import 'legacy_rooms.dart';
 import 'thaw_test.dart' show totals;
 import 'tide_caves_test.dart' show replay, singleGlyphs;
 
@@ -76,8 +77,26 @@ void main() {
     },
   );
 
-  test('Icefall returns the exposed corner of drifting ice to the pool', () {
-    final run = Attempt(Level.icefall, marks('GLd AMu'));
+  test('Icefall blocks the old routes and needs each step to go right', () {
+    for (final code in [
+      'TLM PHu',
+      'GLd AM',
+      'GLz GLc AMd',
+      'JHu GLc AMd',
+      'GLc AM',
+      'Cx AM',
+      'Cx GLc',
+    ]) {
+      final run = Attempt(Level.icefall, marks(code));
+      while (run.outcome == null && run.step < playStepLimit) {
+        run.advance();
+      }
+      expect(run.outcome, isNot(Outcome.escaped), reason: code);
+    }
+  });
+
+  test('The original Icefall returns the exposed corner of drifting ice to the pool', () {
+    final run = Attempt.diagnostic(longIcefall, marks('GLd AMu'));
     final (energy, mass) = totals(run);
     // The second thaw straddles the burnt rush at tick 8928.
     while (run.step < 9000 && run.outcome == null) {
@@ -155,6 +174,10 @@ void main() {
     );
   });
 
+  test('The Long Burn blocks the Salt Wheel circuit', () {
+    replay(Level.longBurn, 'AM PHx Jz PHr', Outcome.stalled);
+  });
+
   test('92 · a bond speeds the charcoal crossing', () {
     final slow = replay(
       Level.longBurn,
@@ -187,9 +210,10 @@ void main() {
     '99 · the sponge sinks and the bond opens a route through the joint',
     () {
       final a = Attempt(Level.afterglow, marks(circuit));
-      final sponge = a.art.keys.singleWhere(
-        (b) => a.art[b] == Appearance.sponge,
-      );
+      final sponges = a.art.keys
+          .where((b) => a.art[b] == Appearance.sponge)
+          .toList();
+      expect(sponges, hasLength(2));
       final ice = a.art.keys.singleWhere(
         (b) => b.initialColumn == 8 && b.initialRow == 5,
       );
@@ -212,13 +236,16 @@ void main() {
       }
       expect(a.mouth, Mouth.right);
       expect(ice.row, lessThan(ice.initialRow));
-      expect(sponge.row, greaterThan(sponge.initialRow));
-      expect(trail, containsAllInOrder([(1, 5), (1, 1), (9, 1)]));
+      for (final sponge in sponges) {
+        expect(sponge.row, greaterThan(sponge.initialRow));
+      }
+      expect(trail, containsAllInOrder([(1, 5), (2, 1), (9, 1)]));
       expect(a.boundCost, quanta);
       expect(a.score(null)!.record.mastery, isTrue);
-      final direct = replay(Level.afterglow, 'GLz AM LHe', Outcome.escaped);
+      final direct = replay(Level.afterglow, 'GLz AMr', Outcome.escaped);
+      expect(direct.boundCost, 0);
       expect(direct.mouth, Mouth.right);
-      expect(direct.score(null)!.record.count, 1);
+      expect(direct.score(null)!.record.count, 2);
     },
   );
 
@@ -246,7 +273,7 @@ void main() {
   });
 
   test('100 · only the charcoal crossing earns Mastery with a full load', () {
-    for (final code in [fullLoad, 'GLu AM Cd']) {
+    for (final code in [fullLoad, 'AMz GLu AM Cd']) {
       final a = replay(Level.lastCrossing, code, Outcome.escaped);
       final coal = a.art.keys.singleWhere(
         (b) => a.art[b] == Appearance.charcoal,

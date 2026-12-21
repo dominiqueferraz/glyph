@@ -39,8 +39,8 @@ Each pair earns different bonuses. The comparison strips and empty programs fail
 | 54 · A Foothold | `GLu JH AFr AFr` | `GLu GLl AF AFr` | `GLu GLl AFr AMr` | — |
 | 55 · The Last Degree | `Jx AMr PAl` | `THMx 3 THMx AF AMr` | `THMx GLx AMr` | — |
 | 56 · Let It Sink | `AM TLFr` | `GLl PHr AM` | `GLx AMr` | — |
-| 57 · Trading Places | `GLz TLFr` | `GLu AM` | `GLl AMr` | — |
-| 58 · The Short Pool | `GLl AFr` | `AF Cd` | `GLl AMu` | — |
+| 57 · Trading Places | `GLz TLFu` | `GLu AMr` | `GLl AMr` | — |
+| 58 · The Short Pool | `GLl AFr` | `AF TLFr` | `GLl AMu` | — |
 | 59 · Borrowed Fire | `GLl AM` | `TLM` | `THMx` | — |
 | 60 · Breakwater | `GLl Jx AMr` | `Je AM` | `THMx` | `GLl AMr Jc` |
 
@@ -48,11 +48,11 @@ Each pair earns different bonuses. The comparison strips and empty programs fail
 
 - **51 · First Rime.** The granite interrupts the upper bend. Compare the ice in the two gaps along the direct route.
 - **52 · A Cold Spark.** Take and Transfer lets Nib swim left first. Give diagonally to keep the shelf intact.
-- **53 · The Two Wells.** Compare the cost of freezing water with scooping and dropping it.
+- **53 · The Two Wells.** Water now replaces the upper granite beside the seal. Compare the cost of freezing both wells with scooping and dropping water. Nib starts with the full 29 cold.
 - **54 · A Foothold.** The timber opening floods from the surrounding water. The other route preserves the beam and goes over it.
 - **55 · The Last Degree.** Compare a short Bind and Push route with a delayed transfer.
-- **56 · Let It Sink.** The granite can displace the last liquid above a partial shelf. The ice underneath still supports it. Try picking up water above Nib instead of pushing the block. Compare the column where Nib reaches the sill.
-- **57 · Trading Places.** Two iron plates separate the lower pool from the lava. Compare the exits through flax and through ice.
+- **56 · Let It Sink.** The granite can displace the last liquid above a partial shelf. The ice underneath still supports it. Compare a rightward push with transferring heat from the water to the timber.
+- **57 · Trading Places.** Two iron plates separate the lower pool from the lava. Compare the exits through charcoal and ice. Nib starts at full cold, so spend some before taking more.
 - **58 · The Short Pool.** A single lava cell lies under the iron cap beside the granite. Wet flax and charcoal both match Flammable. Watch which one the second cast reaches as the first burns away.
 - **59 · Borrowed Fire.** A rock-lined pocket holds the lava below two iron plates bolted into the banks. Water touches the iron. With no casts, the first three beats stay clear of steam. Heat conducted through the plates can still boil water later. Transfer moves heat directly. Give spends cold from the reserve.
 - **60 · Breakwater.** Three iron faces contain a single lava cell against the floor. Bind the cork before or after warming the right passage. Compare the cold remaining at the right exit.

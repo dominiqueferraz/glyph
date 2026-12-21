@@ -141,13 +141,13 @@ The [23 playthroughs](../test/thaw_test.dart) check the route, which rules actua
 
 | Room | Heat | First escape | Another escape |
 |---|---:|---|---|
-| 05 The Frozen Sill | 39 | Transfer to Meltable with Nearby, give to Liquid with Ahead. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid ↘. Save heat for the climb. |
+| 05 The Frozen Sill | 36 | Transfer to Meltable with Nearby, give to Liquid with Ahead. Descend to the lava first. Both glyphs can act as the ice turns to water. | Give to Meltable, transfer to Liquid ↘. Save heat for the climb. |
 | 06 The Other Diamond | 12 | Transfer to Meltable Ahead, give to Flammable. The lava has 36 heat. The pane needs 32. Save Nib’s heat for the timber. | Transfer to Meltable Nearby, give to Flammable. Cross the thawed ice beneath the intact glass. |
-| 07 The Foundry | 34 | Give to Flammable, transfer to Meltable. The iron at the turn supplies the pane. | Transfer to Flammable Nearby, give to Meltable. Watch the two hot ends warm the cold iron between them. |
-| 08 Cold Shoulder | 38 | Take Hot →, give to Flammable, give to Meltable. | Transfer to Flammable ←, give to Meltable. |
+| 07 The Foundry | 11 | Transfer Hot to Flammable Nearby, then Hot to Meltable Ahead. The iron feeds both casts. | Take Hot Nearby, transfer to Flammable Nearby and give to Meltable Ahead. |
+| 08 Cold Shoulder | 56 | Take Hot →, give to Flammable, give to Meltable. Open the glass above the upper timber. | Transfer to Flammable ←, give to Meltable. |
 | 09 The Long Fuse | 44 | Give to Flammable Nearby twice, give to Meltable. Follow the fire past the intact lower pane. | Transfer to Meltable Nearby, give to Meltable. Pay for both panes and leave the rope intact. |
 | 10 The Cistern | 55 | Give to Flammable, give to Meltable. Leave the timber between the pools intact. | Give to Flammable Nearby, give to Liquid, give to Meltable. Burning the rope floods the crossing. |
-| 11 The Thirsty Banks | 28 | Transfer to Liquid ↘, give to Flammable. | Give to Liquid, give to Flammable. Leave the lava untouched. |
+| 11 The Thirsty Banks | 28 | Transfer to Liquid ↘, give to Flammable. Follow the water past the flax. | Give to Liquid, give to Flammable twice. Leave the lava untouched. |
 | 12 The Firebreak | 15 | Transfer to Flammable Nearby, give to Flammable. Dry the link, then light the upper timber. | Transfer to Meltable Nearby, give to Flammable. Leave the moss wet. |
 | 13 The Heat Thief | 55 | Give to Meltable, take Hot ↓. Draw from the iron’s 8 heat to keep the ice solid. | Give to Meltable, give to Liquid. Cross the flooded passage. |
 | 14 Three Chimneys | 42 | Transfer to Meltable Nearby, transfer from Liquid to Meltable Ahead, give to Meltable, give to Flammable. Climb the middle shaft. | Use Hot for the second transfer and Nearby for the final glyph. Nib doubles back to the left shaft after the rope catches. |

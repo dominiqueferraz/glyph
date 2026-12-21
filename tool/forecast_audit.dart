@@ -23,7 +23,7 @@ void main() {
           final clock = Stopwatch()..start();
           final prediction = await run.forecast;
           clock.stop();
-          while (run.outcome == null && run.step < 900 * HeatEngine.hz) {
+          while (run.outcome == null && run.step < playStepLimit) {
             run.advance();
           }
           final outcome = run.outcome;
@@ -33,6 +33,7 @@ void main() {
             '${clock.elapsedMilliseconds}|${run.step}',
           );
           final label = '${level.title} $name';
+          expect(outcome, isNotNull, reason: label);
           if (name.startsWith('reference')) {
             expect(outcome, Outcome.escaped, reason: label);
           }
@@ -52,7 +53,7 @@ void main() {
       }
       stdout.writeln(
         '$escaped escapes, $caught of $failed failures forecast, '
-        '$open still active at 900s',
+        '$open still active at 30s',
       );
     },
     timeout: const Timeout(Duration(minutes: 15)),

@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/settings.dart';
+import 'package:glyph/exit_progress.dart';
 import 'package:glyph/shaft.dart';
-
-import 'legacy_rooms.dart';
 
 import 'campaign_test.dart' show programs;
 import 'deepworks_test.dart' show marks;
+import 'legacy_rooms.dart';
+import 'lesson_order.dart';
 
 const bind = Rule(Property.loose, Spell.right, action: PhysicalAction.bind);
 Body block(int x, {double mass = 1, Property kind = Property.loose}) =>
@@ -276,21 +277,25 @@ void main() {
   }
 
   for (final (level, property, reach, rest) in [
-    (Level.leak, Property.loose, Spell.nearby, 'Cd'),
-    (Level.rainRoom, Property.heavy, Spell.nearby, 'GFr'),
-    (Level.lowTide, Property.loose, Spell.ahead, 'Cd 2 D'),
-    (Level.hotCoals, Property.loose, Spell.nearby, 'AM'),
+    (Level.leak, Property.heavy, Spell.down, 'Cd Bd Bu'),
+    (Level.rainRoom, Property.loose, Spell.nearby, 'GFr'),
+    (Level.lowTide, Property.loose, Spell.nearby, 'Cx D Cd'),
+    (Level.hotCoals, Property.heavy, Spell.upLeft, 'AM'),
   ]) {
     test(
       '${level.title} escapes using a bond and fails without Bind',
       () async {
         final strip = [mark(property, reach), ...marks(rest)];
         final run = Attempt(level, strip);
+        final progress = ExitProgress(run);
         expect(await forecastFailure(run, budget: null), isNull);
         Bond? joint;
         var snapped = false;
         while (run.outcome == null && run.step < forecastSteps) {
           run.advance();
+          if (run.outcome == null && run.step % HeatEngine.beat == 0) {
+            progress.sample(run);
+          }
           joint ??= run.bonds.firstOrNull;
           if (joint != null &&
               !run.bonds.contains(joint) &&
@@ -299,8 +304,9 @@ void main() {
           }
         }
         expect(joint, isNotNull);
-        if (level != Level.hotCoals) expect(snapped, isTrue);
-        expect(run.outcome, Outcome.escaped);
+        expect(progress.firstWarningStep, isNull);
+        expect(snapped, isTrue);
+        expectSolution(run);
         final cut = Attempt(level, marks(rest));
         ticks(cut, forecastSteps);
         expect(

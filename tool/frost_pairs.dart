@@ -25,7 +25,7 @@ void main() {
     ]) {
       var streak = 0, longest = 0, wins = 0, unresolved = 0;
       for (final level in Level.campaign.where((l) => l.frost)) {
-        final a = Attempt(level, marks(code));
+        final a = Attempt.diagnostic(level, marks(code));
         while (a.outcome == null && a.step < forecastSteps) {
           a.advance();
         }

@@ -109,7 +109,7 @@ class Trace {
 }
 
 Attempt play(RoomPlan room, Strip strip, [Trace? trace]) {
-  final run = Attempt(room, strip);
+  final run = Attempt.diagnostic(room, strip);
   while (run.outcome == null && run.step < forecastSteps) {
     run.advance();
     trace?.sample(run);

@@ -12,13 +12,13 @@ void main() {
     final c = run.circuit!;
     final reed = c.reeds.single;
     expect(c.seated(reed.rest), isTrue);
-    run.step = HeatEngine.beat * 3 + HeatEngine.beat ~/ 2;
+    run.step = HeatEngine.beat * (reed.gust.first - 1) + HeatEngine.beat ~/ 2;
     expect(reed.gust.bend(run.step), .5);
     expect(c.contacts.contains(reed.rest), isFalse);
     expect(c.contacts.contains(reed.bent), isFalse);
-    run.step = HeatEngine.beat * 4;
-    expect(c.contacts.touches(reed.bent, (4, 2)), isTrue);
-    expect(c.contacts.touches(reed.bent, (4, 4)), isTrue);
+    run.step = HeatEngine.beat * reed.gust.first;
+    expect(c.contacts.touches(reed.bent, (2, 2)), isTrue);
+    expect(c.contacts.touches(reed.bent, (2, 4)), isTrue);
     expect(inspectItem(run, reed.bent).states, contains('Bridging'));
     run.step += Gust.period * HeatEngine.beat;
     expect(c.seated(reed.bent), isTrue);
@@ -48,11 +48,11 @@ void main() {
     const level = Level.roundAgain;
     for (final (code, loops) in [
       (sparkRoutes[level]!, false),
-      ('Pl Pr Qx PHx Pl PHz', true),
+      ('Pl PHl Qx PHx Pl PHz', true),
     ]) {
       final run = Attempt(level, marks(code));
       final visits = <(int, int, int)>[];
-      while (run.outcome == null && run.step < 24 * HeatEngine.hz) {
+      while (run.outcome == null && run.step < playStepLimit) {
         final x = run.x.floor(), y = run.y.floor();
         if (visits.isEmpty || visits.last.$1 != x || visits.last.$2 != y) {
           final open = run.circuit!.coils.values.where((g) => !g.solid).length;
@@ -61,60 +61,76 @@ void main() {
         run.advance();
       }
       expect(run.outcome, Outcome.escaped);
-      expect(run.circuit!.lost, loops ? 1 : 0);
-      if (loops) {
-        final start = visits.indexOf((4, 5, 1));
-        expect(start, isNonNegative);
-        expect(visits.skip(start).take(5), [
-          (4, 5, 1),
-          (4, 4, 1),
-          (5, 4, 1),
-          (4, 4, 2),
-          (5, 4, 2),
-        ]);
-        expect(
-          visits.skip(start + 5),
-          containsAllInOrder([(5, 5, 2), (4, 5, 2)]),
-        );
-      } else {
-        expect(visits.map((v) => (v.$1, v.$2)), isNot(contains((5, 4))));
-      }
+      expect(run.circuit!.lost, 0);
+      // The circuit returns through the lower shutter before the upper opens.
+      final circuit = containsAllInOrder([
+        (4, 4, 1),
+        (4, 5, 1),
+        (5, 5, 1),
+        (5, 4, 1),
+        (4, 4, 1),
+      ]);
+      expect(visits, loops ? circuit : isNot(circuit));
+      expect(
+        visits,
+        containsAllInOrder([(4, 5, 0), (4, 4, loops ? 1 : 2), (4, 3, 2)]),
+      );
+      expect(run.score(null)!.record.discovery, loops);
     }
   });
-  test('early push and pull lose contact on different beats', () {
+  test('early pushes lose contact on different beats', () {
     for (final (level, strip, beat) in [
-      (Level.firstContact, 'Pr 2', 7),
-      (Level.afterthought, 'Ll', 12),
+      (Level.firstContact, '1 Pz', 10),
+      (Level.afterthought, 'Pr', 7),
     ]) {
       final run = replay(level, marks(strip));
       expect(run.circuit!.lost, 1);
       expect(run.step, beat * HeatEngine.beat);
     }
   });
-  test(
-    'both firing orders escape but a shorter wait repeats the left coil',
-    () {
-      const level = Level.eyeOfTheStorm;
-      for (final (strip, first, won) in [
-        (sparkRoutes[level]!, (0, 4), true),
-        ('Pr 1 Pl Qx', (7, 1), true),
-        ('Pl Pl 3 1 Pr Qx', (0, 4), false),
-      ]) {
-        final run = Attempt(level, marks(strip));
-        final c = run.circuit!;
-        while (run.outcome == null && c.spent == 0 && run.step < 480) {
-          run.advance();
+  test('Eye of the Storm needs both reserves in either firing order', () {
+    const level = Level.eyeOfTheStorm;
+    for (final (strip, lower, upper) in [
+      (sparkRoutes[level]!, 23, 30),
+      ('We Pr Qc 1 Pl Qz', 23, 14),
+    ]) {
+      final program = marks(strip);
+      final run = Attempt(level, program);
+      final c = run.circuit!;
+      final opened = <(int, int), int>{};
+      while (run.outcome == null && run.step < playStepLimit) {
+        run.advance();
+        if (run.step % HeatEngine.beat != 0) continue;
+        for (final coil in c.coils.entries) {
+          if (!coil.value.solid) {
+            opened.putIfAbsent(coil.key, () => run.step ~/ HeatEngine.beat);
+          }
         }
-        expect(c.coils[first]!.solid, isFalse);
-        expect(c.coils.values.where((gate) => gate.solid), hasLength(1));
-        while (run.outcome == null && run.step < forecastSteps) {
-          run.advance();
-        }
-        expect(c.spent, 2);
-        expect(run.outcome, won ? Outcome.escaped : Outcome.stalled);
       }
-    },
-  );
+      expect(opened, {(0, 4): lower, (7, 1): upper});
+      expect(c.spent, 2);
+      expect(c.lost, 0);
+      expect(run.outcome, Outcome.escaped);
+      for (var i = 0; i < program.length; i++) {
+        expect(
+          replay(level, [...program]..removeAt(i)).outcome,
+          isNot(Outcome.escaped),
+          reason: '$strip without slot ${i + 1}',
+        );
+      }
+    }
+  });
+  test('the two-beat shortcuts miss the reed crossing', () {
+    for (final code in [
+      'We 2 Pr Qc Pl Qz',
+      'Wx 2 Pr Qc Pl Qz',
+      'We Pr Qc 2 Pl Qz',
+    ]) {
+      final run = replay(Level.eyeOfTheStorm, marks(code));
+      expect(run.circuit!.lost, greaterThan(0), reason: code);
+      expect(run.outcome, isNot(Outcome.escaped), reason: code);
+    }
+  });
   for (final level in Level.values.where((l) => l.gusts.isNotEmpty)) {
     test(
       '${level.title} escapes with both contacts and charge accounted for',

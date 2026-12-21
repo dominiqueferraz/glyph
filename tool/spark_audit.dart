@@ -49,7 +49,7 @@ String search(Level l) {
   void probe(List<String> s) {
     final code = s.join(' ');
     if (!seen.add(code)) return;
-    final r = Route(Attempt(l, marks(code)))..play();
+    final r = Route(Attempt.diagnostic(l, marks(code)))..play();
     if (r.a.outcome == null) limits++;
     if (r.a.outcome != Outcome.escaped) return;
     final line = 'E|${l.number}|${r.complexity}|$code|${r.signature}';

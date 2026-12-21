@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/exit_progress.dart';
 import 'package:glyph/shaft.dart';
 
 import '../tool/glyph_choices.dart' show choices;
@@ -10,17 +11,17 @@ void main() {
   // the same wire or an extra cast after opening the gate cannot pass.
   for (final (level, pulse, mainCell, alternateCell) in [
     (Level.buriedLine, 0, (3, 5), (7, 5)),
-    (Level.afterthought, 0, (5, 2), (3, 5)),
+    (Level.afterthought, 0, (3, 2), (5, 5)),
     (Level.shelter, 0, (2, 3), (7, 3)),
     (Level.turnstile, 0, (3, 4), (7, 4)),
-    (Level.highBell, 0, (2, 5), (7, 5)),
+    (Level.highBell, 0, (7, 5), (2, 5)),
     (Level.ballastBell, 1, (5, 4), (2, 5)),
     (Level.lowFlame, 0, (3, 3), (7, 3)),
     (Level.shortBranch, 1, (5, 5), (6, 5)),
     (Level.theRelay, 0, (4, 6), (3, 6)),
-    (Level.breakBeforeMake, 0, (6, 5), (2, 5)),
+    (Level.breakBeforeMake, 0, (7, 5), (3, 5)),
     (Level.passingContact, 1, (6, 5), (7, 5)),
-    (Level.slackWater, 0, (6, 5), (2, 2)),
+    (Level.slackWater, 0, (7, 5), (2, 2)),
   ]) {
     test('${level.title} has two distinct live circuits', () {
       for (final (code, crossing) in [
@@ -54,6 +55,58 @@ void main() {
     });
   }
 
+  test(
+    'Break Before Make needs the trapped charge and both moving contacts',
+    () {
+      const level = Level.breakBeforeMake;
+      Attempt replay(List<Inscription> strip) {
+        final a = Attempt(level, strip);
+        while (a.outcome == null && a.step < playStepLimit) {
+          a.advance();
+        }
+        return a;
+      }
+
+      for (final code in ['Pr 3 Pl Qx', 'Pl 3 Pr Qx']) {
+        expect(
+          replay(marks(code)).outcome,
+          isNot(Outcome.escaped),
+          reason: code,
+        );
+      }
+      for (final code in [
+        sparkRoutes[level]!,
+        sparkAlternatives[level]!.first,
+      ]) {
+        final strip = marks(code);
+        final a = Attempt(level, strip);
+        final circuit = a.circuit!;
+        expect(circuit.contacts.component(circuit.capacitor), [
+          circuit.capacitor,
+        ]);
+        for (var step = 1; step <= 4 * HeatEngine.beat; step++) {
+          a.advance();
+          if (step == HeatEngine.beat) {
+            expect(circuit.charged, isEmpty);
+            expect(a.taken, Circuit.pulseCost);
+          }
+        }
+        expect(circuit.charged, unorderedEquals([(4, 6), (6, 6)]));
+        for (final (i, mark) in strip.indexed) {
+          final cut = replay([...strip]..removeAt(i));
+          expect(
+            cut.outcome,
+            isNot(Outcome.escaped),
+            reason: '$code without slot ${i + 1}',
+          );
+          if (mark.parts!.action == PhysicalAction.wait3) {
+            expect(cut.circuit!.lost, greaterThan(0));
+          }
+        }
+      }
+    },
+  );
+
   test('Ballast Bell needs recoil to delay the low refill', () {
     for (final (strip, won) in [('3 3 Qz', false), ('PHu 3 3 Qz', true)]) {
       final a = Attempt(Level.ballastBell, marks(strip));
@@ -70,19 +123,19 @@ void main() {
     (Level.seaFan, (7, 1), (7, 3)),
     (Level.seaFan, (9, 2), (9, 4)),
     (Level.returnSpan, (1, 0), (1, 2)),
-    (Level.followThrough, (7, 0), (7, 2)),
+    (Level.followThrough, (1, 0), (1, 2)),
     (Level.ebbReturn, (7, 0), (7, 1)),
     (Level.slowLane, (1, 2), (1, 4)),
     (Level.crosswind, (1, 0), (1, 2)),
-    (Level.quietBeat, (2, 4), (2, 6)),
+    (Level.quietBeat, (4, 4), (4, 6)),
     (Level.silverSeam, (1, 2), (1, 4)),
     (Level.backwash, (1, 0), (1, 2)),
-    (Level.lastSpark, (7, 0), (7, 2)),
+    (Level.lastSpark, (1, 0), (1, 2)),
     (Level.twoTides, (1, 0), (1, 1)),
     (Level.rainFork, (3, 0), (3, 3)),
     (Level.eyeOfTheStorm, (1, 0), (1, 2)),
     (Level.ebbLine, (6, 0), (6, 1)),
-    (Level.slackWater, (7, 0), (7, 1)),
+    (Level.slackWater, (8, 0), (8, 1)),
     (Level.theRelay, (1, 0), (1, 1)),
     (Level.theExchange, (1, 2), (1, 4)),
   ]) {
@@ -104,7 +157,7 @@ void main() {
           expect(crossed.contains(link), !dry);
           final bypass = switch (level) {
             Level.twoTides => (1, 2),
-            Level.followThrough => (8, 3),
+            Level.followThrough => (0, 3),
             _ => null,
           };
           if (bypass != null) expect(crossed.contains(bypass), dry);
@@ -116,6 +169,56 @@ void main() {
       },
     );
   }
+  test('The Quiet Beat uses one jumper for the salt stop and both reeds', () {
+    const level = Level.quietBeat;
+    for (final code in [sparkRoutes[level]!, sparkAlternatives[level]!.first]) {
+      final strip = marks(code);
+      final run = Attempt(level, strip);
+      final c = run.circuit!;
+      final progress = ExitProgress(run);
+      final jumper = c.parts.keys.singleWhere(
+        (b) => c.parts[b] == SparkMaterial.jumper,
+      );
+      final path = <(int, int)>[];
+      while (run.outcome == null && run.step < playStepLimit) {
+        run.advance();
+        if (run.step % HeatEngine.beat != 0 || run.outcome != null) continue;
+        progress.sample(run);
+        if (c.pulse.isEmpty) continue;
+        final here = c.pulse.first;
+        if (here.$2 == 7) expect(c.movingContacts[here], same(jumper));
+        path.add(here);
+      }
+      expect(run.outcome, Outcome.escaped, reason: code);
+      expect(progress.firstWarningStep, isNull, reason: code);
+      expect(c.lost, 0);
+      expect(c.spent, 2);
+      expect(
+        path,
+        containsAllInOrder([
+          (4, 7),
+          (4, 6),
+          (5, 8),
+          (6, 8),
+          (7, 7),
+          (7, 5),
+          (7, 3),
+        ]),
+      );
+      for (var i = 0; i < strip.length; i++) {
+        final cut = Attempt(level, [...strip]..removeAt(i));
+        while (cut.outcome == null && cut.step < playStepLimit) {
+          cut.advance();
+        }
+        expect(
+          cut.outcome,
+          isNot(Outcome.escaped),
+          reason: '$code without slot ${i + 1}',
+        );
+      }
+    }
+  });
+
   test('Passing Contact sends its later charge across the evaporated tray', () {
     final level = Level.passingContact;
     final a = Attempt(level, marks(sparkRoutes[level]!));
@@ -186,7 +289,16 @@ void main() {
     for (final (room, code) in [
       (Level.emptyShell, 'Pr'),
       (Level.twoTides, 'Pl Pl 3 2 Pr Qx'),
+      (Level.twoTides, 'Pl 3 Pr 3 Cz Qx'),
+      (Level.twoTides, 'Pl 3 2 Pr Qx'),
+      (Level.twoTides, '3 Pr Pr Pl 2 Qx'),
       (Level.ebbReturn, 'PHx Pr Qx'),
+      (Level.quietBeat, 'Wu Pr 3 Pl Qc Qz'),
+      (Level.quietBeat, 'Pr 3 Pl Qx'),
+      (Level.quietBeat, '1 Pr 2 Pl Qd'),
+      (Level.quietBeat, 'Pr 3 Pl 2 Qx'),
+      (Level.quietBeat, 'Pr 3 Wx Pl 2 Qx'),
+      (Level.quietBeat, 'Pr 3 Wx Pl Qx'),
     ]) {
       final run = Attempt(room, marks(code));
       while (run.outcome == null && run.step < forecastSteps) {
@@ -248,9 +360,9 @@ void main() {
   });
 
   for (final (level, code) in [
-    (Level.shelter, 'Pl 2'),
+    (Level.shelter, '2 Pr Px'),
     (Level.reefCrest, '3 1 PEx'),
-    (Level.silverSeam, 'Pr 3 1 Pl Qx'),
+    (Level.silverSeam, 'Pr 3 Pl Qx'),
   ]) {
     test('${level.title} depends on the mass or drag of its contact', () {
       for (final control in [false, true]) {

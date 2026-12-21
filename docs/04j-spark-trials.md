@@ -10,15 +10,15 @@ These are current play numbers. The [regression tests](../test/spark_progression
 
 | Play | First strip | Second strip | What changes |
 |---|---|---|---|
-| 103 Buried Copper | 1, Push ← | Push →, 2, Push ← | The hollow jumper closes the left rail or the solid jumper closes the right. Both routes need to clear the exit lane. |
-| 108 Afterthought | 1, Pull ← | 1, Push ← | Pull catches the bent reed under the coil. Push sends the jumper over the film to the fixed return. |
-| 109 Shelter | Push ←, 2 | Push →, Push → | The hollow jumper feeds the sheltered shoe. The solid one feeds the exposed reed and the copper rim. |
-| 129 Vanishing Film | Take ↘, Pull →, Give ↙ | 1, Push → | Move charge to the reserve under the tray or leave it in place and use the reed and salt stop. |
+| 103 Buried Copper | Pull Nearby, 3, Push ← | Push →, 2, Push Nearby | The hollow jumper closes the left rail or the solid jumper closes the right. Both routes need to clear the exit lane. |
+| 108 Afterthought | Pull →, 1, Push ← | 1, Push Heavy Nearby | Pull brings the jumper under the reed. The push on the second route takes the fixed return. |
+| 109 Shelter | 2, Push →, Push Nearby | Push →, Push → | The hollow jumper feeds the sheltered shoe. The solid one feeds the exposed reed and the copper rim. |
+| 129 Vanishing Film | Take ↘, Pull →, Give ↙ | 2, Push → | Move charge to the reserve under the tray or leave it in place and use the reed and salt stop. |
 | 131 The Short Branch | Pull →, 2, Push →, Give Nearby | 3, Push →, Give ↘ | Reversing the jumper catches the near landing. A single outward push carries it to the farther one. |
-| 138 The Relay | 2, Push ←, 3, Push →, Give Nearby | 2, Push →, 3, Push ←, Give Nearby | Launch from the centre and refill it or charge the reserve before the long path closes. The second strip preserves the original charge for the other shutter. |
-| 140 Break Before Make | Push →, 3, Push ←, Give Nearby | Push ←, 3, Push →, Give Nearby | The isolated stores allow either shutter to open first. |
+| 138 The Relay | Pull ←, 1, Push Nearby, 3, Give ↓ | Pull ←, 1, Push Nearby, 2, Give Nearby | Launch from the centre and refill it or charge the reserve before the long path closes. The second strip preserves the original charge for the other shutter. |
+| 140 Break Before Make | Take ↑, Push →, 3, Push ←, Give ↘, Give ↙ | Take ↑, Push ←, 3, Push →, Give ↙, Give ↘ | Both routes empty the ceiling store and charge the two floor stores. The first jumper to connect decides which shutter opens first. |
 | 142 Passing Contact | Push Heavy →, Push →, 3, Give Nearby | 1, Push →, Push →, 3, Give Nearby | The same jumper carries both pulses. The second crosses the drying tray or passes beyond it to the far pad. |
-| 145 Slack Water | Push →, 1, Take Nearby, Give ↘ | Push ←, Push ←, 2 | Transfer to the right store for a short path or keep the charge on the left and use the reed and perimeter. |
+| 145 Slack Water | Take ↗, Push ←, Push ←, Push →, 2, Give ↘ | Take ↗, Push ←, Push ←, 1, Give ↙ | Carry the ceiling charge to either floor store. Use recoil to reach the right jumper for the short path or feed the left jumper and reed for the long return. |
 
 ## Trial log
 
@@ -46,7 +46,7 @@ The original designs 102, 103, 105 and 110 below are preserved as [test fixtures
 
 In **The Steel Return** enable the inspector and select the capacitor before moving. Both jumpers share the floor’s electrical connection. Tap the coil and trace its walls. Mica above the left jumper and glass above the right block the crossing. Step through Push ← and Wait 3. The left jumper slides beneath steel. Tap that cell again to see the floor and coil in the same group. The gold path covers six edges. Pushing right instead joins the wrong wall.
 
-In **Break Before Make**, pause on beat six of the first strip above. The pulse is travelling toward the lower coil. Reverse the push order and watch which coil receives the first pulse.
+In **Break Before Make**, the charged store above Nib has no wire to either coil. Take its charge on beat one. On beat four, both floor stores fill. Pause on beat six to see which jumper carries the first pulse. The right jumper feeds the lower shutter and the left feeds the upper shutter. Both shutters open by beat 13. Without Wait, the moving contact breaks before the pulse crosses.
 
 | Object | Physical target | Electrical behaviour |
 |---|---|---|
@@ -82,11 +82,11 @@ The [campaign table](04g-campaign.md#the-copper-orchard-trial) gives a strip for
 
 **Alternate solution.** Nib moves towards the left shaft. Pull → draws the jumper into the square Nib is leaving. Give ↓ reaches the capacitor on beat 2. The strip repeats in time to complete the move on beat 5. Adding Wait 3 after Give delays that repeat. The second pulse then sets out along the old branch and loses contact.
 
-**107 · In Series.** Either jumper alone leaves a gap. With both in place the pulse crosses the copper floor and climbs the steel wall. Push Nearby, Wait 3 also works. The first push moves the right jumper. The next two select the left one. It slides off its pad after the pulse has passed it. Inspecting the final position alone would miss the connection.
+**107 · In Series.** The copper contact under the first jumper lets it conduct at rest. Push right and wait three beats for the pulse to climb the wall. Push Nearby loses the pulse.
 
 **108 · Right of Way.** On beat 8 the first pulse is still going to the upper left coil. The gold line already points to the nearer coil on the right. When that line appears, compare the two destinations. Reverse the pushes and both pulses go to the right.
 
-**109 · Follow Through.** The first sketch let Nib give charge from the starting square. Placing the capacitor three columns to the right of Nib makes the climb matter. In the listed replay, Give ↘ first succeeds on beat 20. On beat 22 the upper jumper reaches the lower one. Their exposed pads meet and conduct through both squares. With Give Nearby, Wait 2 still works. Wait 1 interrupts the first crossing.
+**109 · Follow Through.** The first sketch let Nib give charge from the starting square. Placing the capacitor three columns to the left of Nib makes the climb matter. In the listed replay, Give Nearby first succeeds on beat 20. On beat 22 the upper jumper reaches the lower one. Their exposed pads meet and conduct through both squares. With Give Nearby, Wait 2 still works. Wait 1 interrupts the first crossing.
 
 **110 · The Relay.** An early version accepted the same strip as 108. Moving the right pad one cell farther and using the heavier jumpers makes the second push matter. A mica notch makes the first route 14 edges long, so the 12-edge crossing through both jumpers wins outright when it forms. The first pulse leaves on beat 7. Give ↖ misses the full capacitor the first time and refills it on beat 12. On beat 13 the shorter route appears. The upper coil fires on beat 21 and the second pulse leaves through the same left pad. The lower coil fires on beat 33. Change the five-beat wait to four and the jumpers overshoot. Wait six and the right jumper stops short.
 

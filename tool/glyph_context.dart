@@ -12,7 +12,8 @@ import 'glyph_choices.dart' show choices, key, tag;
 import 'room_scores.dart' show Route;
 
 String compare(Level level) {
-  Route play(List<Inscription> strip) => Route(Attempt(level, strip))..play();
+  Route play(List<Inscription> strip) =>
+      Route(Attempt.diagnostic(level, strip))..play();
   final base = programs[level]!
       .map((s) => s.where((m) => !m.isEmpty).toList())
       .reduce((a, b) => a.length <= b.length ? a : b);

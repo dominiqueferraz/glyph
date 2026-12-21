@@ -8,7 +8,7 @@ const routes = {
   Level.firstDraw: ('Cl D', 'Cl 2 D', 'Cx D'),
   Level.tap: ('THM THM THF', 'THM THF', 'THM THM'),
   Level.hopper: ('Cl Cz D', 'Cz Cl D', 'Cz D'),
-  Level.lowTide: ('Cc D', 'Cd PAr 2 D', 'Cc 1 D'),
+  Level.lowTide: ('D Cc', 'Cd LAr 3 D', 'Cx 2 D'),
   Level.pump: ('Cz PAr PAr 3 3 D', 'Cz 3 3 D PAr PAr', 'PAr PAr 3 Cz 3 D'),
   Level.returnFlame: ('Be Be TFFr', 'Be Be TFFr 2', 'Be Be TFFr 3'),
   Level.chimney: ('Bd Bd THMx', 'Bd Bd THMx THMx', 'Bd Bd THMx 2'),
@@ -17,7 +17,7 @@ const routes = {
   Level.dryWell: ('THM Cl D', 'THMx THMx Cl D', 'Bu Bu THM Cl D'),
   Level.pendulum: (
     'Cz Mx PAr PAr 3 3 D THMx',
-    'Mx Cz 1 D PAr THMx',
+    'Cx Mx PAr D 2 THMx',
     'Cz Mx PAr PAr 3 3 D',
   ),
   Level.rekindling: (
@@ -95,7 +95,7 @@ void main() {
   test('only the finale expands to eight slots, with no new materials', () {
     expect(routes.keys, orderedEquals(Level.values.skip(38).take(12)));
     final known = <Appearance>{};
-    for (final l in Level.values.take(50)) {
+    for (final l in Level.campaign.take(50)) {
       final cells = Attempt(l).art.values.toSet();
       if (l.index >= 38) {
         expect(l.slotCount, l.index < Level.pendulum.index ? 6 : 8);
@@ -143,6 +143,16 @@ void main() {
     );
     expect(a.outcome, Outcome.stalled);
   });
+  test('Low Tide blocks its old routes and the Cathedral scoop', () {
+    for (final code in ['Cc D', 'Cd PAr 2 D', 'Cz D Cd']) {
+      final attempt = Attempt(Level.lowTide, marks(code));
+      while (attempt.outcome == null && attempt.step < playStepLimit) {
+        attempt.advance();
+      }
+      expect(attempt.outcome, isNot(Outcome.escaped), reason: code);
+    }
+  });
+
   test('resin is a fitted fuel with no water intake', () {
     final a = Attempt(Level.returnFlame);
     final knots = a.art.keys.where((b) => a.art[b] == Appearance.resin);
@@ -176,7 +186,7 @@ void main() {
             limited(level, program, upper ? HeatAction.give : action).outcome,
             switch (level) {
               Level.fork when upper => Outcome.stalled,
-              Level.pump => Outcome.loop,
+              Level.pump => Outcome.stalled,
               Level.fork || Level.pendulum => Outcome.extinguished,
               _ => Outcome.stalled,
             },
@@ -209,26 +219,31 @@ void main() {
       }
     });
   }
-  test('two loads open only the first upper rush, three let Nib through', () {
+  test('one load opens the first rush, four let Nib through', () {
     const level = Level.pump;
     final program = routes[level]!.$1;
-    final two = limited(level, program, PhysicalAction.pickUp, beats: 2);
+    final one = limited(level, program, PhysicalAction.pickUp);
     expect(
-      two.bodies
+      one.bodies
           .firstWhere((b) => b.initialColumn == 6 && b.contraction > 0)
           .passable,
       isTrue,
     );
     expect(
-      two.bodies
+      one.bodies
           .firstWhere((b) => b.initialColumn == 7 && b.contraction > 0)
           .passable,
       isFalse,
     );
-    expect(
-      limited(level, program, PhysicalAction.pickUp, beats: 3).outcome,
-      Outcome.escaped,
-    );
+    for (final code in [program, routes[level]!.$2]) {
+      for (final beats in [2, 3, 4]) {
+        expect(
+          limited(level, code, PhysicalAction.pickUp, beats: beats).outcome,
+          beats == 4 ? Outcome.escaped : Outcome.stalled,
+          reason: '$code with $beats loads',
+        );
+      }
+    }
   });
   test('a second transfer keeps the moss wet in Dry Well', () {
     final (single, doubleTransfer, _) = routes[Level.dryWell]!;

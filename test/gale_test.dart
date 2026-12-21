@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import '../tool/glyph_choices.dart' show choices, tag;
 import 'gale_routes.dart';
 
 Attempt play(Level level, String strip, {int steps = forecastSteps}) {
@@ -40,9 +41,107 @@ void main() {
       }
     });
   }
+  test('Air Pocket draws from the cap before filling the vent', () {
+    const room = Level.airPocket;
+    final strip = galeRoutes[room]!.single;
+    final charged = play(room, strip, steps: HeatEngine.beat);
+    expect(charged.taken, quanta);
+    expect(charged.given, 0);
+    expect(charged.gale!.tanks[(6, 2)]!.air, 0);
+    final lifted = play(room, strip, steps: 4 * HeatEngine.beat);
+    expect(lifted.taken, 2 * quanta);
+    expect(lifted.given, quanta);
+    expect(lifted.gale!.tanks[(3, 3)]!.blowing, isTrue);
+    for (final code in ['Ae', 'Gl', 'Gc', 'Al Gc', 'Ax Gc', 'Ax Gz', 'Ad Gz']) {
+      final run = Attempt(room, airStrip(code));
+      while (run.outcome == null && run.step < playStepLimit) {
+        run.advance();
+      }
+      expect(run.outcome, isNot(Outcome.escaped), reason: code);
+    }
+  });
+
   test('the forked vents in Counterflow lead to different exits', () {
     expect(play(Level.counterflow, 'Ax Cl Gz').escapedThrough!.dx, -1);
     expect(play(Level.counterflow, 'Au Cr Gc').escapedThrough!.dx, 1);
+  });
+
+  test('Pipe Mouth reuses air from the lower pipe at the raised outlet', () {
+    const room = Level.pipeMouth;
+    final code = galeRoutes[room]!.single;
+    final first = play(room, code, steps: HeatEngine.beat);
+    expect(first.gale!.tanks[(7, 5)]!.air, 0);
+    expect(first.gale!.tanks[(5, 5)]!.air, quanta);
+    final second = play(room, code, steps: 28 * HeatEngine.beat);
+    expect(second.taken, greaterThan(0));
+    expect(second.gale!.tanks[(5, 5)]!.air, 0);
+    expect(second.gale!.tanks[(2, 5)]!.air, 0);
+    expect(second.gale!.tanks[(1, 4)]!.blowing, isTrue);
+
+    final parts = code.split(' ');
+    for (final strip in [
+      'Cr Tc Ad Gc',
+      'Cr Ax Gc',
+      'Ax Gc Cr D',
+      'Ax Gz Cl',
+      'Cl Tz',
+      'Tz Cx',
+      for (var i = 0; i < parts.length; i++)
+        ([...parts]..removeAt(i)).join(' '),
+    ]) {
+      expect(play(room, strip).outcome, isNot(Outcome.escaped), reason: strip);
+    }
+  });
+
+  test('Borrowed Breath empties the scoop and feeds the raised pipe', () {
+    const room = Level.borrowedBreath;
+    final code = galeRoutes[room]!.single;
+    final first = play(room, code, steps: HeatEngine.beat);
+    expect(first.gale!.transfers.values.single, ((1, 5), (3, 5)));
+    final raised = play(room, code, steps: 33 * HeatEngine.beat);
+    expect(raised.taken, greaterThan(0));
+    expect(raised.gale!.tanks[(3, 5)]!.air, 0);
+    expect(raised.gale!.tanks[(7, 5)]!.air, 0);
+    expect(raised.gale!.tanks[(8, 4)]!.blowing, isTrue);
+
+    final parts = code.split(' ');
+    for (final strip in [
+      'Tr Cr D Au Gc',
+      'Tr Cr Au Gc D',
+      'Tc Cr D Au Gc',
+      'Ax Gc Cr D',
+      'Tl Ad Cl Gl',
+      for (var i = 0; i < parts.length; i++)
+        ([...parts]..removeAt(i)).join(' '),
+    ]) {
+      expect(play(room, strip).outcome, isNot(Outcome.escaped), reason: strip);
+    }
+  });
+
+  test('Echo Chamber reclaims air on each step before the last scoop', () {
+    const room = Level.echoChamber;
+    final code = galeRoutes[room]!.single;
+    final first = play(room, code, steps: HeatEngine.beat);
+    expect(first.gale!.tanks[(8, 7)]!.blowing, isTrue);
+    final middle = play(room, code, steps: 21 * HeatEngine.beat);
+    expect(middle.taken, greaterThan(0));
+    expect(middle.gale!.tanks[(5, 6)]!.blowing, isTrue);
+    final last = play(room, code, steps: 44 * HeatEngine.beat);
+    expect(last.taken, greaterThan(middle.taken));
+    expect(last.gale!.tanks[(2, 5)]!.blowing, isTrue);
+    expect(last.cargo, isNotNull);
+
+    final parts = code.split(' ');
+    for (final strip in [
+      'Ax Gc Cr',
+      'Ad Gc Cr',
+      'Ax Gz Cl',
+      'Gl Ax Cl',
+      for (var i = 0; i < parts.length; i++)
+        ([...parts]..removeAt(i)).join(' '),
+    ]) {
+      expect(play(room, strip).outcome, isNot(Outcome.escaped), reason: strip);
+    }
   });
 
   test('the wet gate and second vent stop unassisted pulls', () {
@@ -111,6 +210,24 @@ void main() {
     expect(play(Level.upperGallery, 'Tz Ae Cr Gc').escapedThrough!.dx, -1);
   });
 
+  test('Three Bends requires every slot in both transfer routes', () {
+    const room = Level.threeBends;
+    for (final code in ['PHr 2 Gc Cd Au Gz Cr D', 'PHr 2 Gc Cd Au Gz D Cr']) {
+      expect(play(room, code).outcome, isNot(Outcome.escaped), reason: code);
+    }
+    for (final code in galeRoutes[room]!) {
+      final words = code.split(' ');
+      for (var i = 0; i < words.length; i++) {
+        final shorter = ([...words]..removeAt(i)).join(' ');
+        expect(
+          play(room, shorter).outcome,
+          isNot(Outcome.escaped),
+          reason: shorter,
+        );
+      }
+    }
+  });
+
   test('Storm Ladder requires a transfer that actually powers the first lift', () {
     const level = Level.stormLadder;
     expect(level.slotCount, 8);
@@ -148,7 +265,7 @@ void main() {
     );
   });
 
-  test('The Last Gale separates a compact escape from a full refill', () {
+  test('The Last Gale scores the right exit by the visible air reading', () {
     const level = Level.theLastGale;
     expect(level.slotCount, 8);
     final left = play(level, 'PAl 1 Cl Au Gc Cr D').score(null)!.record;
@@ -171,7 +288,13 @@ void main() {
       early.remaining,
       early.initialReserve + early.taken - early.given + early.recovered,
     );
+    expect(early.reserve.round(), 3);
+    expect(early.score(null)!.record.mastery, isTrue);
+    // Changing the reading changes the goal at the same rounding boundary.
+    early.remaining = 5 * quanta ~/ 2 - 1;
     expect(early.score(null)!.record.mastery, isFalse);
+    early.remaining++;
+    expect(early.score(null)!.record.mastery, isTrue);
     final spare = play(level, 'PAr Cr Gc Au Gz Cd 3 D');
     expect(
       spare.remaining,
@@ -254,30 +377,51 @@ void main() {
       anyOf(Outcome.stalled, Outcome.extinguished),
     );
   });
+  test('only a rightward Transfer lifts the seed in Cross Draft', () {
+    const room = Level.crossDraft;
+    final wins = <String>[];
+    for (final mark in choices(room)) {
+      final a = Attempt(room, [mark]);
+      while (a.outcome == null && a.step < playStepLimit) {
+        a.advance();
+      }
+      if (a.outcome == Outcome.escaped) wins.add(tag(mark));
+    }
+    expect(wins, [tag(airMark('Tr'))]);
+  });
   test('the transfer arrow crosses Nib and never uses core space', () {
-    final a = play(Level.crossDraft, 'Tc', steps: 24);
+    final a = play(Level.crossDraft, 'Tr', steps: 24);
     expect(a.remaining, a.initialReserve);
-    expect(a.gale!.transfers.values.single, ((1, 3), (3, 5)));
+    expect(a.gale!.transfers.values.single, ((1, 5), (3, 5)));
     expect(a.gale!.tanks[(3, 5)]!.air, quanta);
     expect(
       play(Level.crossDraft, 'Tq').outcome,
       anyOf(Outcome.stalled, Outcome.extinguished),
     );
     expect(
-      play(Level.crossDraft, 'Tc', steps: 25).gale!.tanks[(3, 5)]!.air,
+      play(Level.crossDraft, 'Tr', steps: 25).gale!.tanks[(3, 5)]!.air,
       quanta - Gale.drain,
     );
-    final b = play(Level.shortGust, 'Tr', steps: 24);
-    expect(b.gale!.transfers.values.single, ((3, 5), (4, 5)));
-    expect(
-      play(Level.shortGust, 'Tl').outcome,
-      anyOf(Outcome.stalled, Outcome.extinguished),
-    );
+    expect(a.gale!.tanks[(2, 6)]!.air, 0);
+  });
+  test('Short Gust drains the seed as Nib crosses the diagonal', () {
+    const level = Level.shortGust;
+    final code = galeRoutes[level]!.single;
+    final crossing = play(level, code, steps: 8 * HeatEngine.beat);
+    expect(crossing.gale!.transfers.values.single, ((5, 3), (3, 5)));
+    expect(crossing.cargo, isNotNull);
+    for (final shortcut in ['Tr Cr', 'Tc Cr', 'Cr Gc', 'Cx Gc', 'Tz', 'Cl']) {
+      expect(
+        play(level, shortcut).outcome,
+        isNot(Outcome.escaped),
+        reason: shortcut,
+      );
+    }
   });
   test('a full destination refuses Transfer without spending its source', () {
-    final a = Attempt(Level.crossDraft, airStrip('Tc'));
+    final a = Attempt(Level.crossDraft, airStrip('Tr'));
     final wind = a.gale!;
-    final source = wind.tanks[(1, 3)]!, target = wind.tanks[(3, 5)]!;
+    final source = wind.tanks[(1, 5)]!, target = wind.tanks[(3, 5)]!;
     target.air = quanta;
     wind.cast(a.program.single);
     expect(source.air, quanta);

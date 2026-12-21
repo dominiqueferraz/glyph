@@ -13,7 +13,7 @@ String inspectTransfers(Level level) {
   for (final m in choices(
     level,
   ).where((m) => m.parts!.source == Property.liquid)) {
-    final a = Attempt(level, [m]);
+    final a = Attempt.diagnostic(level, [m]);
     final (energy, mass) = totals(a);
     try {
       while (a.outcome == null && a.step < forecastSteps) {

@@ -8,6 +8,8 @@ The tables use design numbers. Find the corresponding badge in the [campaign ind
 
 ## What the player sees
 
+Use whole numbers that players can verify on the board or controls. Check reserve goals against the rounded meter reading. Keep fractional measurements and inspector-only counters out of the goals.
+
 Show all stars and goals from the first visit. In The Interval, The Siphon, The Kickoff, The Undercroft and False Twin, show the alternate-route lesson in the room after the player closes Star goals. The editor demonstrates new signs on the first visit, independently of these lessons. Keep tutorial text out of both the goals and the results. Returning from the level book brings the lesson into the room, including when reopening a completed level in a later session. Retry alone does not trigger it.
 
 In Settings, **Tip mode** adds a lightbulb beside How to Play in each room. Tapping it pauses the run and lets players reveal [a hint](../lib/tips.dart) for each goal independently. A single-star room opens its hint immediately. Use one row per star on the result and goals sheet. Wrap longer goals at the chosen text size. Label the first goal **Escape** until earned, then **Nib escaped**. Use visible board states, successful actions and counts players can read from the glyph strip. Keep record comparisons in the personal bests panel. Here is one possible first result for The Siphon.
@@ -49,7 +51,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 | Room | ★ Ingenuity | ★ Discovery |
 |---|---|---|
-| 15 The Cork Lift | Avoid pushing walls | Dip the cork halfway through the water line |
+| 15 The Cork Lift | Avoid pushing walls | Lower the cork’s centre to the waterline |
 | 16 The Interval | Use 1 glyph | Wait 2 beats between pushes |
 | 17 The Kickoff | Use at most 2 glyphs | Spare the timber |
 | 18 The Drawbridge | Never Push or Pull a wall | Return the cork to its starting cell |
@@ -96,9 +98,9 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 56 Let It Sink | Use at most 2 glyphs | Leave granite right of centre |
 | 57 Trading Places | Take the upper exit | Take the right exit |
 | 58 The Short Pool | Freeze the starting square solid | Leave liquid in the starting square |
-| 59 Borrowed Fire | Spend at least 12 cold | Escape without Give |
+| 59 Borrowed Fire | Finish with 44 cold or less | Escape without Give |
 | 60 Breakwater | Exit right with 52 cold or less | Take the lower exit |
-| 61 Buoyancy | Spend at least 12 cold | Leave ice above the start |
+| 61 Buoyancy | Finish with 36 cold or less | Leave ice above the start |
 | 62 Ballast | Circle four squares | Escape without pushing |
 | 63 A Competing Supply | Keep the rush attached | Free the rush |
 | 64 Cross Current | Take the lower exit | Take the right exit |
@@ -112,16 +114,16 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | 72 The Shallows | Carry a full load out | Escape without a scoop |
 | 73 Split Pan | Take the left exit | Take the right exit |
 | 74 First Wash | Drop water before escaping | Carry a full load out |
-| 75 The Salt Wheel | Circle four squares | Spend at least 12 cold |
+| 75 The Salt Wheel | Circle four squares | Finish with 68 cold or less |
 | 76 White Mortar | Drop water before escaping | Carry a full load out |
 | 77 Brine Lock | Freeze the upper left square | Freeze the upper right square |
 | 78 Salt Marsh | Leave ice in the salt passage | Carry a full load out |
 | 79 Brine Switchback | Carry a full load out | Escape without a scoop |
 | 80 Mother Liquor | Take the left exit | Take the right exit |
 | 81 First Drops | Use at most 2 glyphs | Carry a full load out |
-| 82 Rain Shadow | Spend at least 12 cold | Clear all ice from the shortcut |
+| 82 Rain Shadow | Finish with 12 cold or less | Leave water but no ice in the shortcut |
 | 83 High Water | Carry a full load out | Escape without a scoop |
-| 84 The Catch Basin | Move heat between cells | Spend at least 12 cold |
+| 84 The Catch Basin | Move heat between cells | Finish with 36 cold or less |
 | 85 Twin Falls | Use only Transfer | Use Bind |
 | 86 Thin Neck | Take the lower exit | Take the right exit |
 | 87 Ice Raft | Keep the hanging ice intact | Free the bottom block |
@@ -145,14 +147,14 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 
 **121–130 · The Glass Desert.** Each [desert room](04r-glass-desert.md) has one Escape star. The loop in Return Span is optional.
 
-**131–140 · The Electric Reef.** Each [Reef room](04q-electric-reef.md) awards one Escape star. Either opening order counts in Two Tides.
+**131–140 · The Electric Reef.** Each [Reef room](04q-electric-reef.md) awards one Escape star.
 
 **141–150 · The Drowned Exchange.** Each room awards Escape and records the fewest glyphs. The [two-part finale](04s-drowned-exchange.md#two-part-finale) adds three bonus goals per room.
 
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
 | 149 Last Spark | Use at most 4 glyphs | Drop the brine | Carry brine through the right exit |
-| 150 The Final Split | Cross the upper contact | Open the lower shutter first | Redirect through the lower joint in 2 pulses |
+| 150 The Final Split | Cross the upper contact | Open the lower shutter first | Redirect through the lower joint without wasting a pulse |
 
 **Fourth star · Mastery.** In 49, escape without Wait. Any Wait in the program rules this out. In 50, Take heat from the upper iron. Only a successful Take from that cell counts. In 70, leave by the upper exit. In 80 and 90, leave by the lower exit. In 99, use Bind and exit right. In 100, burn charcoal and carry a full load out. Like the other stars, Mastery can be earned on any successful run.
 
@@ -183,13 +185,13 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
 | 199 Storm Ladder | Use at most 6 glyphs | Launch by Transfer and leave empty-handed | Launch by Transfer and carry water out |
-| 200 The Last Gale | Use at most 6 glyphs | Take the left descent | Exit right empty-handed with at least 3.2 air |
+| 200 The Last Gale | Use at most 6 glyphs | Take the left descent | Exit right empty-handed with at least 3 air |
 
 **[Lodestone](04x-lodestone.md) · 201–250 · 56 stars.** Escape and fewest glyphs in 201–248. Both finales have eight slots and independent goals.
 
 | Room | Ingenuity | Discovery | Mastery |
 |---|---|---|---|
-| 249 The Bell Rope | Use at most 6 glyphs | Gain a pulse and carry nothing | Transfer, gain a pulse and carry water |
+| 249 The Bell Rope | Use at most 6 glyphs | Take the returning pulse and exit empty-handed | Transfer, take the returning pulse and carry water |
 | 250 The Last Anchor | Use at most 5 glyphs | Take the left exit | Brake on the right and leave empty-handed |
 
 ## How to judge a run
@@ -198,7 +200,7 @@ Every entry below requires an escape. Each bonus stands on its own. A player can
 - **Glyphs.** Count occupied slots at release, including duplicates, Wait, skipped instructions and unreadable ink. Ignore empty slots. One glyph that fires ten times still occupies one slot. In 07 require every occupied slot to compile to Transfer for Ingenuity. For Variation the program must contain no Transfer.
 - **Actions.** Count successful interactions once on the beat they fire. In 40 and 44, Transfer must move heat on the beat Wait starts. In 39, check the load at the pause. A missed Push or empty pickup adds zero. Keep action counts off the star bar. Count each Transfer slot that moves heat once per beat. In 43 the drop and push must both succeed on one beat. In 15 a successful wall Push breaks the goal. In 18 either a Push or a Pull on a fixed wall breaks it. Bumping a wall is fine. In 19 a positive glyph transfer directly to the timber breaks the goal. Heat conducted through a neighbour is allowed. In 100, Discovery requires a Transfer that sends positive heat to the resin. Take alone can light it without earning the star.
 - **Heat.** Compare the displayed flame with its starting capacity and an empty iron against zero. In The Thirsty Banks, draining means zero heat left. Untouched means no glyph moved heat into or out of the lava, even if a later cast replenished it. Use the snowflake meter for an empty cold reserve.
-- **Circuit.** In Ballast, The Salt Wheel and The Undertide, enter four distinct squares in succession across shared edges and re-enter the first. In The Undertide the circuit must include the upper mortar square. Its separate Discovery goal requires entering the marked cell above the lower exit before escaping to the right. Crossing a boundary between casts counts. Reversing along a corridor cannot earn this goal.
+- **Circuit.** In Ballast and The Salt Wheel, enter four distinct squares in succession across shared edges and re-enter the first. Crossing a boundary between casts counts. Reversing along a corridor cannot earn this goal.
 - **Materials.** Spare timber or resin by leaving it unlit and unburned. A burned timber or knot has finished burning. Intact glass or ice is still solid. In 10 and 13 the divider has gone and the water bed spans six cells. Wet moss holds water. A wet rush holds some water. In 22 the pool must still contain liquid at escape. In 15, check the solid cork’s centre against the water surface in its column on every simulation step. Half submerged counts even if the cork rises again before escape. Lowering the water also lowers the threshold. In 18, mark the cork’s starting cell for its return. In 18 the cork must have left its original cell at least once.
 - **Cargo.** A full load is 0.5 mass of sand or water. Room 23 checks for released sand in the bottom pit cell immediately left of the fallen granite. Mark that destination from the first visit. In 20 the original pile must retain its full 0.6 mass for Discovery.
 - **Variations.** In 14 water must transfer positive heat to the middle pane and that pane must melt. In 19 the glass must melt and the timber must be spared. In 28 the pile must lose sand and regain its full 0.6 in its starting cell. In 38 all 0.6 must be in the marked cell directly above the rush. Both sand goals require the left exit. In 47 check the two outer timbers beside the exits. Both must finish burning in the same escape.

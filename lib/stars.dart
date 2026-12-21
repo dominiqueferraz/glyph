@@ -131,6 +131,7 @@ class StarRecord {
 // Count events on the simulation clock, including manual steps and pauses.
 class _StarEvents {
   bool? transferredLaunch;
+  bool tookReturn = false;
   bool heldCharge = false, warmedFlax = false;
   int? firstCoilRow;
   bool upperContact = false, redirected = false, redirectedAcrossJoint = false;
@@ -207,6 +208,15 @@ class _StarEvents {
       moved = cork.column != cork.initialColumn || cork.row != cork.initialRow;
     }
     if (a.step % HeatEngine.beat != 0) return;
+    // The second pickup recharges the bank under the final crossing.
+    // Only a successful Take after that refill counts.
+    if (a.level == Level.bellRope && a.magnet!.fired.contains((5, 9))) {
+      tookReturn |= a.interactions.entries.any(
+        (hit) =>
+            hit.key.action == HeatAction.take &&
+            (hit.value.$1.floor(), hit.value.$2.floor()) == (7, 12),
+      );
+    }
     if (a.level == Level.stormLadder && transferredLaunch == null) {
       // A same-beat Take and Give can undo a Transfer before any air flows.
       const launch = (3, 4);
@@ -442,14 +452,19 @@ extension StarScoring on Attempt {
 
   List<StarGoal> starGoals(StarRecord progress) {
     final n = glyphCount, exit = mouth;
+    // Compare reserve goals in the whole units shown above the meter.
+    final reading = reserve.round();
     final goals = [StarGoal('Nib escaped', outcome == Outcome.escaped)];
     void bonus(String title, bool met) => goals.add(StarGoal(title, met));
     void compact(int limit) => bonus(
       limit == 1 ? 'Use 1 glyph' : 'Use at most $limit glyphs',
       n <= limit,
     );
-    void spentCold() =>
-        bonus('Spend at least 12 cold', reserve <= level.startCharge - 12);
+    void coldLimit() {
+      final limit = level.startCharge - 12;
+      bonus('Finish with $limit cold or less', reading <= limit);
+    }
+
     Body only(Appearance kind) => art.keys.singleWhere((b) => art[b] == kind);
     // A detached ice block leaves a second bed at its original coordinates.
     // Goals follow the authored body, even after it moves.
@@ -557,13 +572,13 @@ extension StarScoring on Attempt {
       case Level.bellRope:
         compact(6);
         bonus(
-          'Gain a pulse and carry nothing',
-          remaining >= initialReserve + quanta && cargo == null,
+          'Take the returning pulse and exit empty-handed',
+          _events.tookReturn && cargo == null,
         );
         bonus(
-          'Transfer, gain a pulse and carry water',
+          'Transfer, take the returning pulse and carry water',
           magnet!.launched &&
-              remaining >= initialReserve + quanta &&
+              _events.tookReturn &&
               cargo?.loads.singleOrNull?.property == Property.liquid,
         );
       case Level.lastAnchor:
@@ -642,8 +657,8 @@ extension StarScoring on Attempt {
         compact(6);
         bonus('Take the left descent', escapedThrough?.x == 9);
         bonus(
-          'Exit right empty-handed with at least 3.2 air',
-          escapedThrough?.x == 11 && cargo == null && reserve >= 3.2,
+          'Exit right empty-handed with at least 3 air',
+          escapedThrough?.x == 11 && cargo == null && reading >= 3,
         );
       case Level.lastSpark:
         compact(4);
@@ -656,7 +671,7 @@ extension StarScoring on Attempt {
         bonus('Cross the upper contact', _events.upperContact);
         bonus('Open the lower shutter first', _events.firstCoilRow == 4);
         bonus(
-          'Redirect through the lower joint in 2 pulses',
+          'Redirect through the lower joint without wasting a pulse',
           _events.redirectedAcrossJoint &&
               circuit!.spent == 2 &&
               circuit!.lost == 0,
@@ -731,10 +746,7 @@ extension StarScoring on Attempt {
         );
       case Level.corkLift:
         bonus('Avoid pushing walls', !_events.pushedWall);
-        bonus(
-          'Dip the cork halfway through the water line',
-          _events.corkDipped,
-        );
+        bonus('Lower the cork’s centre to the waterline', _events.corkDipped);
       case Level.interval:
         compact(1);
         bonus('Wait 2 beats between pushes', _events.timedPush);
@@ -973,7 +985,7 @@ extension StarScoring on Attempt {
         );
       case Level.twoWells:
         bonus('Escape without a scoop', _events.scoops == 0);
-        bonus('Keep at least 20 cold', reserve >= 20);
+        bonus('Keep at least 20 cold', reading >= 20);
       case Level.foothold:
         bonus('Burn through the beam', !at(4, 5).solid);
         bonus('Leave the beam standing', at(4, 5).solid);
@@ -993,10 +1005,10 @@ extension StarScoring on Attempt {
         bonus('Freeze the starting square solid', at(3, 9).frozenBed);
         bonus('Leave liquid in the starting square', at(3, 9).liquidDepth > 0);
       case Level.borrowedFire:
-        spentCold();
+        coldLimit();
         bonus('Escape without Give', given == 0);
       case Level.buoyancy:
-        spentCold();
+        coldLimit();
         bonus('Leave ice above the start', at(3, 1).iceDepth > 0);
       case Level.ballast:
         bonus('Circle four squares', _events.circuit);
@@ -1030,8 +1042,8 @@ extension StarScoring on Attempt {
         bonus('Take the right exit', exit == Mouth.right);
         bonus('Take the upper exit', exit == Mouth.top);
       case Level.saltLine:
-        bonus('Leave ice at the start', at(3, 2).iceDepth > 0);
-        bonus('Leave ice above the start', at(3, 1).iceDepth > 0);
+        bonus('Leave ice at the start', at(5, 2).iceDepth > 0);
+        bonus('Leave ice above the start', at(5, 1).iceDepth > 0);
       case Level.shallows:
         bonus('Carry a full load out', _fullLoad);
         bonus('Escape without a scoop', _events.scoops == 0);
@@ -1043,7 +1055,7 @@ extension StarScoring on Attempt {
         bonus('Carry a full load out', _fullLoad);
       case Level.saltWheel:
         bonus('Circle four squares', _events.circuit);
-        spentCold();
+        coldLimit();
       case Level.whiteMortar:
         bonus('Drop water before escaping', _events.droppedWater);
         bonus('Carry a full load out', _fullLoad);
@@ -1064,9 +1076,9 @@ extension StarScoring on Attempt {
         compact(2);
         bonus('Carry a full load out', _fullLoad);
       case Level.rainShadow:
-        spentCold();
+        coldLimit();
         bonus(
-          'Clear all ice from the shortcut',
+          'Leave water but no ice in the shortcut',
           at(2, 4).iceDepth == 0 && at(2, 4).liquidDepth > 0,
         );
       case Level.highWater:
@@ -1074,7 +1086,7 @@ extension StarScoring on Attempt {
         bonus('Escape without a scoop', _events.scoops == 0);
       case Level.catchBasin:
         bonus('Move heat between cells', _events.transfers > 0);
-        bonus('Spend at least 12 cold', reserve <= level.startCharge - 12);
+        coldLimit();
       case Level.twinFalls:
         bonus(
           'Use only Transfer',
@@ -1153,12 +1165,12 @@ extension StarScoring on Attempt {
       case Level.breakwater:
         bonus(
           'Exit right with 52 cold or less',
-          exit == Mouth.right && reserve <= 52,
+          exit == Mouth.right && reading <= 52,
         );
         bonus('Take the lower exit', exit == Mouth.bottom);
         bonus(
           'Exit right with Bind and over 52 cold',
-          exit == Mouth.right && boundCost > 0 && reserve > 52,
+          exit == Mouth.right && boundCost > 0 && reading > 52,
         );
     }
     return goals;

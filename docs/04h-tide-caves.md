@@ -16,21 +16,21 @@ In these layouts, `p` places Nib in water, `~` is water, `i` is meltable ice and
 
 ## 61 · Buoyancy
 
-Two wet edges supply a quarter measure on the first beat. Inspect the sponge as its mass crosses ½ on the second beat. Give cold to the left to spend at least 12 cold or give cold upward to build a shelf over the start.
+Two wet edges supply a quarter measure on the first beat. Inspect the sponge as its mass crosses ½ on the second beat. Give cold up-left to spend at least 12 cold or upward to build a shelf over the start. Two loose granite pieces change the thawed passage. Aim down-right to take cold as Nib moves.
 
 ## 62 · Ballast
 
 ```text
 iiiiiiiii
 i~~~U~~~→
-iN~p~i~~i
+i~~p~i~~i
 ii~~Niiii
 ii~ii~~ii
 ii~~#N~ii
 iiii#iiii
 ```
 
-In Ballast, the ledge under the left block redirects recoil. Repeated Heavy pushes followed by a pull let Nib circle back as the sponge sinks. The same strip without the pull now escapes in 26.8 seconds. The direct route uses a scoop.
+In Ballast, the left pocket holds water. Repeated Heavy pushes followed by a pull let Nib circle back as the sponge sinks. Without the pull Nib runs out of time. The direct route uses a scoop.
 
 ## 63 · A Competing Supply
 
@@ -38,10 +38,10 @@ Pick up water while the ice thaws. A change in the water level can release the f
 
 ## 64–70 · Changing the route
 
-- In **Cross Current**, change which side freezes to choose an exit. In **Hot Spring**, a rock plug anchors hot iron. Transfer from the water to the charcoal at the left mouth.
+- In **Cross Current**, use the two sponges to steer. Push a wet loose body to descend, or push off a Heavy target before freezing the lower left pool to turn right through the last ice plug. In **Hot Spring**, a rock plug anchors hot iron. Transfer from the water to the charcoal at the left mouth.
 - **Silt Fork** starts dry. The lower heater supplies heat to the timber. Iron beside the timber thaws the left side. Take cold from the charcoal to the left or cool the lower iron to make room for cold from the ice to the right. The two sand piles on either side need repeated scoops and releases.
-- In **Slipstream**, push right with cargo or pull against Heavy without scooping. A second sponge sits beside the outlet. **The Keel** pairs sinking granite with rising cork. Transfer heat from water to ice above and to the right for the upper shaft. For the right tunnel, freeze the water overhead before heating the fuel.
-- In **The Loom**, two sponges and two rushes share the passage. Freeze the first feed or leave with water. Aim right to burn the charcoal beyond the rushes. **Undertow** has three exits. Pumice shares the upper channel with granite. A brine pocket sits at the right mouth. Granite beside the upper bend limits where the passage can thaw. For the lower exit, take cold Ahead and transfer heat down. Freezing the right side first leads up through the left bend.
+- In **Slipstream**, push right with cargo or pull against Heavy without scooping. A second sponge sits beside the outlet. **The Keel** has a salt joint above Nib and a charcoal barrier in the right tunnel. Freeze the pool below and thaw upward for the shaft. For the right tunnel, freeze overhead and take cold from the ice and charcoal ahead.
+- In **The Loom**, two sponges and two rushes share the passage. Freeze the first feed or leave with water. Aim right to burn the charcoal at the outlet beyond the brine. **Undertow** has three exits. Pumice shares the upper channel with granite. A brine pocket sits at the right mouth. Granite beside the upper bend limits where the passage can thaw. For the lower exit, take cold Ahead and transfer heat down. Freezing the right side first leads up through the left bend.
 
 ### 67 · Silt Fork
 
@@ -64,13 +64,13 @@ The first two escapes earn different [bonus stars](04c-stars.md). The comparison
 
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
-| 61 Buoyancy | `GLl AM` | `GLu AM AMr` | `GLr AM` | — |
+| 61 Buoyancy | `GLq AMc` | `GLu AMc` | `GLr AM` | — |
 | 62 Ballast | `AM PHx PHx LHe` | `AM Cl` | `GLd AM` | — |
 | 63 A Competing Supply | `LH GLl AM AMl AF` | `GLl AM Cx AF` | `GLr AM` | — |
-| 64 Cross Current | `GLu AM` | `PHz AM` | `GLd AMd` | — |
+| 64 Cross Current | `AM PWx` | `PHz GLz AM` | `GLd AMd` | `GLz AM PHz` |
 | 65 Hot Spring | `AMl TLFl THM` | `TLFl AMl GFx` | `THM` | — |
 | 66 Slipstream | `Cx PAr TLMr` | `GLl AM LHe` | `GLl AM` | — |
 | 67 Silt Fork | `THFu GHd AMr Cr D` | `THFu AFl Cl D` | `THFu Cl D` | — |
-| 68 The Keel | `TLMu TLMr AF` | `GLu TLMr AF` | `GLx AMu` | Ice caps the granite above the right turn. |
+| 68 The Keel | `GLd AMu` | `GLu AM AF` | `GLx AMu` | The salt joint opens into the upper shaft. |
 | 69 The Loom | `GLl GLz AM AFr` | `GLl AM Cu AFr` | `GLu AM` | — |
-| 70 Undertow | `AM TLMd` | `GLl AMr` | `GLx AMd` | `GLr AM` |
+| 70 Undertow | `AM TLMd` | `Pl GLl AMr` | `GLx AMd` | `TLFx AM` |

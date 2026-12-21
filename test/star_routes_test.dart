@@ -1,11 +1,11 @@
-import 'lodestone_routes.dart';
-
 // Verify the physical results as well as the stars awarded for docs/04c-stars.md.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
 import 'gale_routes.dart';
 import 'glacier_routes.dart' as glacier;
+import 'lesson_order.dart';
+import 'lodestone_routes.dart';
 import 'salt_routes.dart' as salt;
 import 'tide_routes.dart' as tide;
 import 'star_programs.dart';
@@ -20,6 +20,7 @@ class _Escape {
     expect(run.program, hasLength(slots), reason: reason);
     final cork = level == Level.drawbridge ? only(Appearance.cork) : null;
     final visited = <(int, int)>{};
+    final wheel = <(int, int)>[];
     while (run.outcome == null && run.step < 40 * HeatEngine.hz) {
       run.advance();
       if (level == Level.afterglow &&
@@ -31,8 +32,16 @@ class _Escape {
         visited.add((run.x.floor(), run.y.floor()));
         if (level == Level.ballast) {
           circled = visited.containsAll([(3, 1), (4, 1), (4, 2), (3, 2)]);
-        } else if (run.x.floor() == 8 && run.y.floor() == 1) {
-          circled |= visited.containsAll([(8, 2), (7, 2), (7, 1)]);
+        } else {
+          final cell = (run.x.floor(), run.y.floor());
+          if (cell != wheel.lastOrNull) {
+            wheel.add(cell);
+            if (wheel.length > 5) wheel.removeAt(0);
+            circled |=
+                wheel.length == 5 &&
+                wheel.first == wheel.last &&
+                wheel.toSet().containsAll([(6, 1), (6, 2), (7, 2), (7, 1)]);
+          }
         }
       }
       if (cork != null &&
@@ -89,7 +98,7 @@ class _Escape {
         }
       }
     }
-    expect(run.outcome, Outcome.escaped, reason: reason);
+    expectSolution(run, reason: reason);
   }
 
   final Attempt run;
@@ -207,7 +216,7 @@ void main() {
   pair(
     Level.foundry,
     'Fx T',
-    'Fx M',
+    'AHx Fx M',
     (e) => e.run.program.every((r) => r.action == HeatAction.transfer),
     (e) => e.run.given > 0,
   );
@@ -235,12 +244,12 @@ void main() {
   pair(
     Level.thirstyBanks,
     'THLc B',
-    'W B',
+    'W B B',
     (e) => e.run.sources.single.remaining == 0,
     (e) => e.run.sources.single.remaining == e.run.sources.single.supply,
   );
   test('partially draining the lava earns neither bonus', () {
-    final a = _Escape(Level.thirstyBanks, 'THLx B').run;
+    final a = _Escape(Level.thirstyBanks, 'W B B THLx').run;
     expect(
       a.sources.single.remaining,
       inExclusiveRange(0, a.sources.single.supply),
@@ -274,7 +283,7 @@ void main() {
   });
   pair(
     Level.interval,
-    'PA',
+    'Pl',
     'PAl 2',
     (e) => e.slots == 1,
     (e) => e.pushes > 1 && e.run.program.last.action == PhysicalAction.wait2,
@@ -294,7 +303,7 @@ void main() {
   });
   pair(
     Level.elbow,
-    'Bx',
+    'Bz',
     '3 M',
     (e) => e.slots == 1,
     (e) => !e.heatedTimber && !e.only(Appearance.timber).solid,
@@ -308,7 +317,7 @@ void main() {
   );
   pair(
     Level.drySpan,
-    'Br Cd',
+    'Cd B',
     'LAr Mx 3 Cd',
     (e) => e.slots == 2,
     (e) => e.run.fuel.where(e.spared).length == 2,
@@ -366,9 +375,9 @@ void main() {
   room(Level.cathedral, (play) {
     final runs = [
       play('THMx AHe Mu'),
-      play('Bl Cl'),
+      play('Cl Bl'),
       play('Cr Br'),
-      play('Cz 2 D'),
+      play('Cz D Cd'),
     ];
     expect(runs.where((e) => e.slots <= 2).map((e) => e.exit), [left, right]);
     expect(runs.map((e) => e.exit), [up, left, right, down]);
@@ -404,7 +413,7 @@ void main() {
   pair(
     Level.shuttle,
     'Bq Cl',
-    'Cz PAl 3 D PAr 3',
+    'Cr PAl 3 D PAr 3',
     (e) => e.exit == left && e.slots <= 2,
     (e) =>
         e.exit == down &&
@@ -419,21 +428,21 @@ void main() {
   );
   pair(
     Level.overTheCrest,
-    'Md 2 3 2 Cl',
-    'Br Cr',
+    'Md 2 3 2 Cr',
+    'Bl Cx',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.only(Appearance.ice).solid,
   );
   pair(
     Level.wrongBank,
     'Cu D Bu',
-    'Bl Cl',
+    'Bl Bl',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.exit == left && e.slots <= 2,
   );
   pair(
     Level.copperFork,
-    'Mc 2 D Cd Cd',
+    'Mc 2 D Cd Cd Bd',
     'Br Cr THMr',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.run.bodies.where((b) => b.meltsToWater && b.solid).length == 2,
@@ -473,8 +482,8 @@ void main() {
   );
   pair(
     Level.lowTide,
-    'Cc D',
-    'Cd PAr 2 D',
+    'D Cc',
+    'Cd LAr 3 D',
     (e) => e.slots <= 2,
     (e) => e.run.cargo?.mass == .25,
   );
@@ -521,17 +530,14 @@ void main() {
     (e) => e.only(Appearance.moss).boundWater > 0,
   );
   room(Level.pendulum, (play) {
-    final compact = play('Mx Cz 1 D PAr THMx');
-    final drained = play('Mx Cz 1 D PAr THMx AHx');
+    final compact = play('Cx Mx PAr D 2 THMx');
+    final drained = play('Cx Mx PAr D 2 THMx AHx');
     expect(drained.run.sources.single.remaining, 0);
     expect(drained.run.score(null)!.record.discovery, isFalse);
     final careful = play('Cz Mx PAr PAr 3 3 D THMx');
-    final continuous = play('Cz Mx PAr D PAl THMx');
-    expect([compact.slots, careful.slots, continuous.slots], [6, 8, 6]);
-    expect(
-      [compact.pickups, careful.pickups, continuous.pickups],
-      [17, 10, 11],
-    );
+    final continuous = play('D Cz PAr THMx THMx LAr Mx');
+    expect([compact.slots, careful.slots, continuous.slots], [6, 8, 7]);
+    expect([compact.pickups, careful.pickups, continuous.pickups], [23, 10, 3]);
     expect(compact.run.score(null)!.goals.map((g) => g.met), [
       true,
       true,
@@ -546,8 +552,8 @@ void main() {
     ]);
     expect(continuous.run.score(null)!.goals.map((g) => g.met), [
       true,
-      true,
-      true,
+      false,
+      false,
       true,
     ]);
   });
@@ -596,7 +602,7 @@ void main() {
     'GLz GLc AMu AMu',
     'Cl Cr D',
     (e) => e.pickups == 0,
-    (e) => e.run.reserve >= 20,
+    (e) => e.run.reserve.round() >= 20,
   );
   pair(
     Level.foothold,
@@ -621,15 +627,15 @@ void main() {
   );
   pair(
     Level.tradingPlaces,
-    'GLz TLFr',
-    'GLu AM',
+    'GLz TLFu',
+    'GLu AMr',
     (e) => e.exit == up,
     (e) => e.exit == right,
   );
   pair(
     Level.shortPool,
     'GLl AFr',
-    'AF Cd',
+    'AF TLFr',
     (e) => e.at(3, 9).iceDepth == 1,
     (e) => e.at(3, 9).liquidDepth > 0,
   );
@@ -637,14 +643,14 @@ void main() {
     Level.borrowedFire,
     'GLl AM',
     'TLM',
-    (e) => e.run.reserve <= e.run.level.startCharge - 12,
+    (e) => e.run.reserve.round() <= e.run.level.startCharge - 12,
     (e) => e.run.given == 0,
   );
   pair(
     Level.breakwater,
     'GLl Jx AMr',
     'Je AM',
-    (e) => e.exit == right && e.run.reserve <= 52,
+    (e) => e.exit == right && e.run.reserve.round() <= 52,
     (e) => e.exit == down,
   );
   void frostPair(
@@ -659,7 +665,7 @@ void main() {
 
   frostPair(
     Level.buoyancy,
-    (e) => e.run.reserve <= e.run.level.startCharge - 12,
+    (e) => e.run.reserve.round() <= e.run.level.startCharge - 12,
     (e) => e.at(3, 1).iceDepth > 0,
   );
   frostPair(Level.ballast, (e) => e.circled, (e) => e.pushes == 0);
@@ -685,8 +691,8 @@ void main() {
   frostPair(Level.undertow, (e) => e.exit == down, (e) => e.exit == right);
   frostPair(
     Level.saltLine,
-    (e) => e.at(3, 2).iceDepth > 0,
-    (e) => e.at(3, 1).iceDepth > 0,
+    (e) => e.at(5, 2).iceDepth > 0,
+    (e) => e.at(5, 1).iceDepth > 0,
   );
   frostPair(
     Level.shallows,
@@ -702,7 +708,7 @@ void main() {
   frostPair(
     Level.saltWheel,
     (e) => e.circled,
-    (e) => e.run.reserve <= e.run.level.startCharge - 12,
+    (e) => e.run.reserve.round() <= e.run.level.startCharge - 12,
   );
   frostPair(
     Level.whiteMortar,
@@ -728,8 +734,8 @@ void main() {
   );
   frostPair(
     Level.rainShadow,
-    (e) => e.run.reserve <= e.run.level.startCharge - 12,
-    (e) => e.at(2, 4).iceDepth == 0,
+    (e) => e.run.reserve.round() <= e.run.level.startCharge - 12,
+    (e) => e.at(2, 4).iceDepth == 0 && e.at(2, 4).liquidDepth > 0,
   );
   frostPair(
     Level.highWater,
@@ -739,7 +745,7 @@ void main() {
   frostPair(
     Level.catchBasin,
     (e) => e.didTransfer,
-    (e) => e.run.reserve <= e.run.level.startCharge - 12,
+    (e) => e.run.reserve.round() <= e.run.level.startCharge - 12,
   );
   frostPair(
     Level.twinFalls,
@@ -832,8 +838,8 @@ void main() {
     if (route.key == Level.roundAgain || route.key == Level.falseTwin) {
       final turn = route.key == Level.roundAgain;
       room(route.key, (play) {
-        final fast = play(turn ? route.value : 'Pl 3').run.score(null)!.record;
-        final alternate = play(turn ? 'Pl Pr Qx PHx Pl PHz' : route.value).run
+        final fast = play(turn ? route.value : '3 PIx').run.score(null)!.record;
+        final alternate = play(turn ? 'Pl PHl Qx PHx Pl PHz' : route.value).run
             .score(null)!
             .record;
         expect([fast.ingenuity, fast.discovery], [true, false]);
@@ -844,7 +850,7 @@ void main() {
     if (route.key == Level.eyeOfTheStorm) {
       room(route.key, (play) {
         final lower = play(route.value).run.score(null)!.record;
-        final upper = play('Pr 1 Pl Qx').run.score(null)!.record;
+        final upper = play('We Pr Qc 1 Pl Qz').run.score(null)!.record;
         expect([lower.ingenuity, lower.discovery], [true, false]);
         expect([upper.ingenuity, upper.discovery], [false, true]);
       });
@@ -874,8 +880,8 @@ void main() {
 
   test('timing and position matter even on successful left exits', () {
     for (final (level, code, mass) in [
-      (Level.cathedral, 'Bl Cl 1 D', 0.0),
-      (Level.cathedral, 'Bl LAl Cl D', .6),
+      (Level.cathedral, 'Cl Bl 1 D Cd', .1),
+      (Level.cathedral, 'Cl Bl', .6),
       (Level.conservatory, 'Bl LAl Cl 1 D', .35),
     ]) {
       final e = _Escape(level, code);

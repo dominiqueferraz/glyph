@@ -6,7 +6,93 @@ Room numbers refer to the original designs except in the page summaries and the 
 
 ## Results
 
-The [reference set](../test/campaign_test.dart) covers 565 successful strips in 536 families across 314 exits. In 220 rooms, at least two families escape. Verified circuits occur in 14, 19, 20, 54, 75, 114, 126, 148, 209, 217 and 227.
+The [reference set](../test/campaign_test.dart) covers 539 successful strips in 509 families across 314 exits. In 206 rooms, at least two families escape. Verified circuits occur in 14, 19, 20, 54, 75, 114, 126, 148, 209, 217 and 227.
+
+The [forecast audit](../tool/forecast_audit.dart) replayed those 539 strips and 859 variants made by removing one instruction from a room’s first strip. All 539 reference strips and 92 omissions escaped. The worker predicted 760 of the 767 failures. The remaining 7 reached the 30-second deadline. No forecast cut off an escape.
+
+## Solution duration
+
+The [30-second limit](04g-campaign.md#solution-duration) covers the campaign, the balance study, the all-star key and the four Bind examples. The [progress audit](../tool/solution_progress.dart) checks 626 distinct room and strip combinations from the first three sets. The [Bind tests](../test/binding_test.dart) check the examples separately. No authored escape triggers the 10% warning over ten seconds. The longest is The Bell Rope at 3,565 of 3,600 steps (29.71 seconds).
+
+### Repeat solutions
+
+A repeat is a distinct earlier winning strip that escapes a later room of the same form within 30 seconds. Count a strip once per destination, even if it won several earlier rooms. Measure the gap from its most recent earlier win, including successful replays. A win in room 10 can recur in 15 if it did not win in 11–14. This is a design target. Players can still try any legal strip.
+
+The latest pass changed rooms 6, 14, 28, 29, 31, 37, 46, 63, 69, 74, 79, 93, 103–105, 116, 122, 124, 139, 166, 178, 189, 203, 213, 214, 218, 219, 222, 225, 231 and 239. Twenty-four rooms have new layouts. The Undercroft, Rain Organ, Sandglass, Full Shell, Copper Twin and The Long Way Up start with smaller reserves. Reef Crest has a different jumper mass and gust timing. The [campaign tests](../test/campaign_test.dart) and [Interval checks](../test/deepworks_test.dart) replay the 46 shortcuts that previously worked fewer than five rooms apart. All 46 fail on the changed boards. Of 85 previous authored routes in those rooms, 54 still escape. The 75 current routes take at most 25.60 seconds.
+
+Across the 250 rooms, 13,815 eligible replays of the 626 authored routes yielded 81 repeats in 59 rooms, down from 128 in 82. No room accepts more than two. The shortest gap is five. All 81 repeated escapes also pass the ten-second progress check. Eight overlap the authored routes, giving 699 known room and strip combinations. These counts cover the campaign, balance study and all-star key. Four additional test variants in The Interval, The Thirsty Banks, High Water and In Series also escaped without a warning. None opened a later eligible room. The search does not enumerate every possible strip.
+
+Of the 31 changed rooms, 23 accept no earlier strip and eight accept one. Six repeats appeared during the pass. They end at 29, 69, 116, 208, 218 and 219. The solution from Featherweight (203) also opens room 208, exactly five rooms later. Full Shell (213) shares a solution with The Graft (219). That strip remains in the all-star key and no longer qualifies for the [balance study](solution-balance.md).
+
+### Earlier pass on rooms with three or more repeats
+
+That pass changed 47 rooms through their layouts, reserves, masses or gusts. Of their 274 original repeats, 245 failed on those boards. Of their 141 original authored routes, 62 still escaped. At that point 21 of the 47 rooms accepted no earlier solution, 12 accepted one and 14 accepted two. All 40 repeats in those rooms had gaps of at least five.
+
+### Earlier Spark and Gale pass
+
+The next ten rooms with known repeats were 144–146, 149, 152, 153, 155, 161, 162 and 164. All 17 earlier winning replays and all 23 retired solutions now fail on the changed boards. The [progress check](../tool/solution_progress.dart) tries each room against eligible solutions from every other room of its form, including later rooms. It keeps the retired strips in the pool. None of the 719 distinct room and strip trials escaped. The 14 current solutions take 6.76 to 13.74 seconds.
+
+Replaying those 14 solutions in later rooms produced no escapes in 260 trials. They also failed in the earlier progress redesigns, Break Before Make and The Quiet Beat. In the other direction, 18 earlier Spark rooms still accept at least one new solution. The 48 successful replays occurred in 102–105, 107–110, 113, 116, 117, 119, 120, 125, 128–130 and 137. Keep these strips in the pool for those rooms. Unprinted solutions can overlap too. For example, Take Pressurized ↗ followed by Give Refillable ↙ works in both Air Pocket and Seed Exchange.
+
+### Ten-second progress check
+
+Before this pass, 33 of 670 routes triggered the warning. The layouts changed in all 21 affected rooms. Of the 33 original strips, 20 now escape without a warning and 13 fail. Removing one instruction at a time from the current solutions in these rooms and including the retired strips gives 242 distinct trials. All 37 escapes in those trials also clear the warning.
+
+In the 21-room pass, the audit tried each distinct earlier strip from the three sets in each redesigned room of the same form when the slots and lessons allow it. None of the 1,469 trials escaped within the play limit. This checks previously documented solutions. It cannot rule out every possible shortcut.
+
+| Play number and room | Previously flagged | Longest current solution at 1× (s) | Layout change |
+|---|---:|---:|---|
+| 15 The Counterweight | 1 | 28.89 | Extend the side passage so the ascent makes progress towards the nearer exit. |
+| 18 The Elbow | 1 | 21.82 | Cut a recess beside the glass and fit a wet braid above it. |
+| 22 The Conservatory | 1 | 21.08 | Replace pitch above the passage with a wick. |
+| 25 The Wet Fuse | 1 | 9.08 | Add pitch above the fuse and sand beside the rush. Start with 18 heat. |
+| 48 The Pump | 4 | 16.99 | Feed the wick through a pair of wet braids. |
+| 50 The Pendulum | 6 | 22.48 | Start one square farther from the rush so the return passes through the pool. |
+| 54 Ballast | 1 | 13.61 | Replace the granite beside the start with water. |
+| 56 The Two Wells | 1 | 12.59 | Open the pool where granite used to block the flow. |
+| 65 Cross Current | 1 | 20.05 | Add a second sponge and close the right channel with ice. |
+| 66 Trading Places | 1 | 11.19 | Replace flax with charcoal and add a second fuel pocket. |
+| 72 Rain Shadow | 1 | 18.29 | Open the left edge of the lower pool. |
+| 73 The Short Pool | 1 | 11.49 | Set a sponge into the lower right bank. |
+| 87 Thin Neck | 3 | 14.29 | Thaw a channel below the granite and start with 66 cold. |
+| 92 Hot Coals | 2 | 14.83 | Add granite and widen the pool beside the cork. |
+| 97 Cinder Lake | 1 | 16.42 | Place a cork in the ice on the right. |
+| 99 The Undertide | 1 | 20.20 | Divide the pools with ice, brine and a second sponge. |
+| 114 Round Again | 2 | 21.83 | Open the return corner and add a second jumper to the left. |
+| 126 Return Span | 1 | 10.88 | Separate the left jumper from the start with mica. |
+| 148 Ebb Return | 1 | 13.23 | Swap the stores and move the lower shutter and right jumper. |
+| 209 Runout | 1 | 17.98 | Start above the turn in the shaft. |
+| 240 Two Ways Home | 1 | 23.08 | Move the crossing down and shorten the descent to the left exit. |
+
+### Earlier deadline pass
+
+The times and repeat counts below describe the earlier 30-second redesign before the ten-second progress check.
+
+The [delayed exit checks](../test/play_deadline_test.dart) distinguish layout changes from a run stopped by the clock. Even without a deadline, moving the upper sand to the left of Nib in First Draw makes the former 43.41-second detour loop at 17.40 seconds. In Low Tide the sand and paired corks make the three old Push strips loop after 13.00 or 16.20 seconds. Widening the lower bend of Twin Lift exhausts the old 57.08-second strip at 22.60 seconds. The two delayed Bell Rope wins and the old Ballast escape use retired layouts.
+
+In The Last Gale, shortening the two descents by two rows brings the loaded alternative from 31.00 to 29.02 seconds and the Wait 2 and Drop alternative from 30.52 to 28.16 seconds. Both Wait 2 and Wait 3 show 3 air on the meter after Drop.
+
+The table compares the slowest authored escape in each affected room at normal speed. All times include repeated casts. The two Bind examples account for The Leak and The Rain Room.
+
+| Play number and room | Before (s) | After (s) | Change |
+|---|---:|---:|---|
+| 15 The Counterweight | 31.90 | 28.89 | Align the chimney with the climb. |
+| 17 The Leak | 31.78 | 23.38 | Give the sand space beside the braid. |
+| 20 The Rain Room | 32.32 | 24.53 | Reduce each sand pocket from 0.60 to 0.58. |
+| 50 The Pendulum | 32.64 | 25.56 | Open the exit directly above the glass. |
+| 75 The Salt Wheel | 32.60 | 16.09 | Raise the sponge and push right after binding. |
+| 148 Ebb Return | 30.82 | 29.85 | Open a notch in the mica beside the upper passage. |
+| 198 Three Bends | 37.68 | 28.48 | Compress the turns and transfer air between tanks. |
+| 199 Storm Ladder | 32.06 | 28.86 | Shorten the descent and move the last lift closer to the stone. |
+| 227 Old Footing | 34.64 | 29.46 | Shorten the shaft below the upper circuit. |
+| 243 Warm Span | 32.03 | 29.37 | Remove one square of the final climb. |
+| 245 Salt Tongue | 30.28 | 29.28 | Narrow the passage. |
+| 249 The Bell Rope | 37.26 | 29.71 | Bring the stone pit and lower crossing closer to the upper pair. |
+| 250 The Last Anchor | 32.67 | 29.47 | Move the stone left and the braid down on the right branch. |
+
+In The Salt Wheel, the old circuit strip loops and removing Bind stalls the new one. The earlier Ballast strip stalls too. In Three Bends both previous eight-slot solutions extinguish at 25.8 seconds. The two seven-slot escapes differ in the order of the last scoop and Drop. They share one physical route, and every slot matters in both. The other timing changes keep the intended strips playable.
+
+Replaying earlier references from both sets against these rooms for 240 seconds found one shared solution in The Rain Room, one in The Salt Wheel (from Let It Sink) and eleven in Ebb Return. All thirteen also worked before the timing changes. Open trials remain inconclusive. The Long Burn also needed a loose stone above Nib to block the new Salt Wheel strip. Both exits remain available. No later room was observed to accept the new Salt Wheel strip. The Keel and Banked Fire were still unresolved after 1,800 seconds.
 
 ## Balance by ten-room page
 
@@ -14,11 +100,11 @@ Each column runs from the first page of a form to its last. C measures the least
 
 | Form | Mean C by page | Mean V by page | Rooms with alternatives by page |
 |---|---|---|---|
-| Flame | 2.5, 3.3, 3.8, 4.2, 6.6 | 1.3, 3.9, 3.3, 2.3, 2.5 | 6, 10, 10, 10, 10 |
-| Frost | 4.1, 4.3, 4.3, 4.6, 4.8 | 2.8, 2.9, 3.3, 2.8, 2.7 | 10, 10, 10, 10, 10 |
-| Spark | 3.1, 4.0, 5.1, 6.5, 7.3 | 1.5, 1.8, 2.1, 1.4, 2.0 | 7, 7, 10, 10, 10 |
-| Gale | 4.3, 7.1, 7.8, 9.4, 9.4 | 1.4, 2.1, 2.0, 1.7, 2.3 | 5, 9, 8, 6, 9 |
-| Lodestone | 3.5, 4.8, 5.6, 7.0, 8.2 | 2.5, 2.2, 1.7, 2.2, 1.9 | 9, 10, 7, 9, 8 |
+| Flame | 2.5, 3.5, 3.7, 4.2, 6.6 | 1.3, 3.8, 3.2, 2.2, 2.5 | 6, 10, 10, 10, 10 |
+| Frost | 4.2, 4.3, 4.8, 4.8, 4.9 | 2.7, 2.8, 3.0, 2.9, 2.7 | 10, 10, 10, 10, 10 |
+| Spark | 3.3, 4.0, 5.4, 6.9, 8.2 | 1.5, 1.6, 1.8, 1.6, 1.9 | 7, 6, 8, 10, 9 |
+| Gale | 4.3, 7.4, 7.8, 9.1, 9.4 | 1.2, 1.7, 1.9, 1.6, 2.2 | 3, 5, 7, 5, 8 |
+| Lodestone | 4.1, 4.8, 5.6, 7.0, 8.2 | 2.2, 1.9, 1.8, 2.2, 1.9 | 9, 9, 7, 9, 8 |
 
 ## How to use the two measures
 
@@ -40,13 +126,64 @@ reference escaped in 75, 38, 74 and 66 trials respectively. Silt Fork
 rejected all 109 eligible strips from the other Frost rooms. High Water
 now comes before Silt Fork. All 62 later trials of its two strips finished
 without escaping, including the loops in The Salt Wheel and Banked Fire.
-The 11 rooms with verified circuits retain their layouts and programs.
+The timing review retains all 11 circuits.
+
+### Frost and Lodestone replays
+
+The following figures describe the earlier Frost and Lodestone pass. The [repeat audit](../tool/repeat_audit.dart) tries each distinct earlier strip from the campaign and the [balance study](solution-balance.md) once per destination. It checks the form, slot limit and available signs. Play ends at 30 seconds. This offline audit uses uncapped physics for 240 seconds to detect slow shortcuts. A strip still moving at that point counts as open.
+
+| Form | Trials before | Trials after | Escapes before | Escapes after | Rooms accepting a repeat before | Rooms after | Open after |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Frost | 3,103 | 3,189 | 135 | 116 | 29 | 23 | 61 |
+| Lodestone | 2,121 | 2,290 | 108 | 77 | 32 | 26 | 5 |
+
+Extending the 66 open trials to one simulated hour found 23 stalls, 21 loops, one extinction and no escapes. The other 21 were still active, 18 in Frost and three in Lodestone. All 22 open Ember Stair trials failed by 484.2 seconds.
+
+The repeat audit prints `PROGRESS|number|room|flagged|open` for rooms with open trials. The [exit progress warning](../lib/exit_progress.dart) compares the closest approach to any exit with the best distance 10 seconds earlier. A reduction under 10% flags the strip. The worker still simulates through the deadline or an earlier outcome.
+
+The warning flagged all 66 open trials. The worker confirmed a missed deadline for every one. Of the 670 routes in that snapshot, 33 also triggered the warning and the worker let all 33 escape. A 24-second warning would have caught only 53 of the 66. During the earlier timing comparison all eight delayed escapes triggered even that longer warning. Distance alone cannot determine failure.
+
+Counting occupied campaign slots separately within each form, Frost uses Take Meltable Ahead 65 times, down from 70. Give Liquid ↗ now appears twice and Transfer Liquid to Meltable ↙ once. Both were absent. Lodestone uses Give Refillable ↘ 50 times, down from 56. Transfer Pressurized to Refillable gains three previously unused directions, with two ↖, two ↑ and one ←.
+
+Rooms 60, 71, 77 and 206 lose their last recorded repeat because the earlier rooms now supply different strips. Their own layouts are unchanged. The still-room check reduced the number of open Frost trials from 75 to 61 and open Lodestone trials from eight to five without changing the escape counts. In Rain Shadow the strip `GLr Cx AF` from The Shallows now loops at 49.8 seconds. It previously remained open at 1,800 seconds.
+
+The eight rebuilt rooms reject all 16 previous reference solutions. The [regressions](../test/redesigned_gates_test.dart) also remove each slot in turn from the 15 new strips. Every deletion fails. None of the new strips escapes in an eligible later room. Two Teeth lost its third route because the former Nearby transfer now feeds an empty battery. Both remaining routes recover a pulse before powering the winding.
+
+| Play number and room | What the layout requires in the new routes | Slowest escape at 1× |
+|---|---|---:|
+| 53 Buoyancy | Thaw down-right past the loose granite. | 9.73 s |
+| 61 The Salt Line | Freeze to the right or up-right and thaw left toward the corks. | 7.79 s |
+| 72 Rain Shadow | Thaw below the dripstone. Bind nearby to clear the shortcut with water still in it. | 22.29 s |
+| 202 Two Teeth | Recover from either bank and give down to the wide winding. | 8.10 s |
+| 204 Red Ends | Transfer down through the bank to reach the switch. | 8.00 s |
+| 205 Iron Ballast | Drain the chosen magnet and transfer up-left. | 7.90 s |
+| 221 Falling Star | Drain one magnet and transfer up to trigger its pickup. | 12.15 s |
+| 223 Backstroke | Drain the first magnet and transfer left for the return stroke. | 13.15 s |
+
+Run `bin/flutter test --no-pub -r expanded tool/repeat_audit.dart` for the two-form comparison. In the five Lodestone rooms, Buoyancy and The Salt Line, [replacing the last glyph](../tool/gate_audit.dart) with any other single glyph prevents a 30-second escape with the same preceding slots. This checks the chosen approach. A different approach may still work.
+
+### Hot Coals and Rain Seed
+
+These two layouts replace the versions measured in the five-form audit below. The [regression tests](../test/redesigned_gates_test.dart) replay the previous campaign routes and the substitutions from the balance study. All nine fail. The new strips also fail in every eligible later room of the same form. Both rooms keep their slot limits, number of exits and star goals. Hot Coals now opens to the left.
+
+**92 Hot Coals.** A sponge now sits over a water pocket in the path to the left exit. Binding the heavy face above it sets a joint before the sponge sinks. Bind Heavy Nearby reaches other joints as the strip cycles. Take Flammable Right burns charcoal on that route. The two-slot diagonal route spares it. Removing Bind breaks all three campaign strips.
+
+**212 Rain Seed.** A bank sits between Nib and a buried wide winding. Give cannot reach the winding from the starting cell. Drain one wet magnet and transfer the pulse down through the bank. The lighter magnet rises through its pickup and fires the outer relays. The old side windings are gone. Removing Transfer blocks both routes. The two physical families and two exits remain. The same instruction no longer changes targets during the escape, lowering V from 3 to 2.
+
+Run `bin/flutter test --no-pub -r expanded tool/gate_audit.dart` to compare both reference sets and probe alternatives. The table below records the earlier experiment before the eight rebuilds. A trial still moving at the limit is open. The earlier pool combines the campaign fixtures with the [balance study](solution-balance.md), deduplicated within the form. For each new route we also checked the eligible later rooms in the same form.
+
+| Room | Earlier strips | Earlier wins | Open after 1,800 seconds | Alternatives without the action | Wins within 240 seconds | Open at 240 seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| Hot Coals | 103 | 0 | 2 | 1,452 | 0 | 32 |
+| Rain Seed | 13 | 0 | 0 | 27,060 | 0 | 68 |
+
+The two open Frost strips, `Cx PAr TLMr` and `Cx AMr Pr`, remained in the starting pocket after 14,400 simulated seconds. The Frost alternatives replace Bind in each of three routes with every other available glyph outside Bind. This does not cover all eight-slot programs. Rain Seed covers every nonempty one- and two-slot sequence without Transfer. All 68 outstanding Rain Seed trials failed within 1,800 seconds. Transfer is required in this layout. Twelve of the 32 outstanding Frost substitutions were still open after 1,800 seconds. None escaped. The Frost tests do not prove that every possible escape needs Bind.
 
 ### Reusing earlier solutions across all five forms
 
 The [variety audit](../tool/solution_variety.dart) replays each distinct earlier reference strip from the same form when the player has learned the glyphs and the strip fits. One repeat is one strip escaping one later room. By default the audit stops after 240 simulated seconds and reports open attempts separately. Add `--dart-define=REPLAY_SECONDS=1800` to continue earlier strips for up to 30 simulated minutes and list their outcomes under `extended`. The deletion and permutation checks keep the original horizon. An open attempt could still escape.
 
-The current campaign has **468 confirmed repeats in 11,668 trials** (4.01%).
+Before the timing review and the rebuilding of Hot Coals and Rain Seed, the campaign had **468 confirmed repeats in 11,668 trials** (4.01%).
 Of 250 rooms, 133 accepted an earlier strip. Another 105 rejected every
 eligible strip or had none to try. Twelve had no known repeat but at least
 one open trial. All nine adopted rooms rejected all 592 eligible earlier
@@ -73,7 +210,7 @@ Of 565 reference strips, 382 failed on every single deletion, 181 still
 escaped after at least one deletion and two had an open deletion with no
 known shorter win. These tests use the original slot order and 240 seconds.
 
-The largest concentrations outside the protected circuits are The Icefall
+The largest concentrations outside the protected circuits in that audit were The Icefall
 (23), Mother Liquor (20) and Hot Coals (14). Take Meltable Ahead occurs
 in 135 of 154 Frost repeats. Give Refillable Down Right occurs in 85 of
 110 Lodestone repeats. Occurrence alone does not prove a glyph is needed.
@@ -246,9 +383,9 @@ The [exact monitor](06-technical.md#progress-checks) keeps all cast boundaries f
 |---|---:|---:|---:|
 | Right of Way | 20 | 45.6 | 23.8 |
 | The Relay | 20 | 45.6 | 25.4 |
-| Break Before Make | 20 | 45.6 | 24.0 |
+| Break Before Make (previous layout) | 20 | 45.6 | 24.0 |
 | Silver Seam | 80 | 182.4 | 86.2 |
-| The Quiet Beat | 80 | 182.4 | 85.0 |
+| The Quiet Beat (previous layout) | 80 | 182.4 | 85.0 |
 
 All 25 earlier detections were replayed with progress stops disabled after the exact match. None escaped within 900 simulated seconds. A separate check replayed 704 Spark programs, including omissions and adjacent swaps. All 311 escapes survived. None of the 226 exact matches led to an escape when continued through 900 seconds.
 
@@ -259,7 +396,7 @@ Run `bin/test --no-pub -r expanded tool/forecast_audit.dart` to test the default
 
 Before phase comparison, in the default-budget run all 709 escapes played through, including 134 successful omissions. The worker predicted 688 of 692 live failures by 900 simulated seconds. The remaining 11 runs were still moving. High Water and Fire Tongue reached the 500 ms worker budget during this check.
 
-The 240-second horizon covers four failures beyond the former 180-second limit. Silver Seam and The Quiet Beat repeat at 182.4 seconds. Rain Shadow stalls at 198 seconds and First Wash at 223.4. Two stalls still exceed the new limit, White Mortar at 529.8 seconds and The Narrow Landing at 694.6. Worker timeouts can leave other runs live.
+The 240-second horizon covers four failures beyond the former 180-second limit. Silver Seam and the previous layout of The Quiet Beat repeated at 182.4 seconds. The previous Rain Shadow stalls at 198 seconds and First Wash at 223.4. Two stalls still exceed the new limit, White Mortar at 529.8 seconds and The Narrow Landing at 694.6. Worker timeouts can leave other runs live.
 
 The old monitor left 29 variants open at 900 seconds. Replaying them to 3,600 seconds confirmed one escape and one stall. The other 27 kept moving. Every variant still used Push during seconds 840–900. Only The Bell Rope also dropped and picked up cargo. The stricter check catches 18 of the 29 in 23.8–71.8 simulated seconds, with a median of 32.7 seconds.
 
@@ -407,11 +544,11 @@ This table uses design numbers. [Play order](04o-campaign-order.md) uses the num
 | 04 The Siphon | 4 | 1 | 1 | 1 | 1 | – | yes |
 | 05 The Frozen Sill | 4 | 1 | 2 | 2 | 1 | – | – |
 | 06 The Other Diamond | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 07 The Foundry | 4 | 1 | 2 | 2 | 1 | – | – |
+| 07 The Foundry | 3 | 2 | 2 | 2 | 1 | – | yes |
 | 08 Cold Shoulder | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 09 The Long Fuse | 3 | 3 | 3 | 3 | 1 | – | yes |
 | 10 The Cistern | 3 | 2 | 2 | 2 | 1 | – | yes |
-| 11 The Thirsty Banks | 3 | 1 | 2 | 2 | 1 | – | – |
+| 11 The Thirsty Banks | 4 | 1 | 2 | 2 | 1 | – | – |
 | 12 The Firebreak | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 13 The Heat Thief | 3 | 2 | 2 | 2 | 1 | – | yes |
 | 14 Three Chimneys | 5 | 6 | 5 | 5 | 3 | – | yes |
@@ -422,230 +559,230 @@ This table uses design numbers. [Play order](04o-campaign-order.md) uses the num
 | 19 The Elbow | 2 | 2 | 2 | 2 | 1 | – | yes |
 | 20 The Last Grain | 2 | 1 | 2 | 2 | 1 | – | – |
 | 21 The Dry Span | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 22 The Spillway | 2 | 3 | 3 | 3 | 1 | – | yes |
+| 22 The Spillway | 4 | 2 | 3 | 2 | 1 | – | yes |
 | 23 The Counterweight | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 24 The Undercroft | 2 | 7 | 4 | 4 | 2 | yes | yes |
 | 25 The Rain Room | 4 | 6 | 3 | 3 | 2 | yes | yes |
 | 26 The Skating Hall | 3 | 5 | 4 | 4 | 2 | – | yes |
 | 27 The Copper Tree | 4 | 2 | 2 | 2 | 2 | – | – |
-| 28 The Cathedral | 2 → 4 | 6 | 4 | 4 | 4 | – | yes |
+| 28 The Cathedral | 4 | 6 | 4 | 4 | 4 | – | yes |
 | 29 The Plug | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 30 The Leak | 4 | 4 | 3 | 3 | 2 | – | yes |
-| 31 The Thaw Line | 4 | 4 | 3 | 3 | 2 | – | yes |
+| 31 The Thaw Line | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 32 The Drip | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 33 The Shuttle | 4 | 6 | 3 | 3 | 2 | yes | yes |
 | 34 Over the Crest | 4 | 2 | 2 | 2 | 2 | – | – |
-| 35 The Wrong Bank | 4 | 3 | 2 | 2 | 2 | – | yes |
-| 36 The Copper Fork | 4 → 6 | 3 | 2 | 2 | 2 | – | yes |
+| 35 The Wrong Bank | 3 | 3 | 2 | 2 | 2 | – | yes |
+| 36 The Copper Fork | 6 | 3 | 2 | 2 | 2 | – | yes |
 | 37 The Narrow Landing | 7 | 2 | 2 | 2 | 1 | – | yes |
-| 38 The Conservatory | 2 → 3 | 6 | 4 | 4 | 3 | – | yes |
+| 38 The Conservatory | 3 | 6 | 4 | 4 | 3 | – | yes |
 | 39 First Draw | 4 | 0 → 2 | 3 | 2 | 1 | – | yes |
 | 40 The Tap | 3 | 0 → 2 | 3 | 2 | 1 | – | yes |
 | 41 The Hopper | 5 | 0 → 2 | 3 | 2 | 1 | – | yes |
 | 42 Low Tide | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 43 The Pump | 10 → 8 | 1 → 2 | 3 | 2 | 1 | – | yes |
+| 43 The Pump | 8 | 1 → 2 | 3 | 2 | 1 | – | yes |
 | 44 Return Flame | 5 | 2 | 2 | 2 | 1 | – | yes |
 | 45 The Chimney | 4 | 1 → 2 | 3 | 2 | 1 | – | yes |
-| 46 The Wet Fuse | 4 | 4 | 5 | 4 | 1 | – | yes |
+| 46 The Wet Fuse | 4 | 2 | 5 | 3 | 1 | – | – |
 | 47 The Fork | 6 | 3 | 2 | 2 | 2 | – | yes |
 | 48 The Dry Well | 6 | 2 | 2 | 2 | 1 | – | yes |
 | 49 The Pendulum | 12 | 2 | 2 | 2 | 1 | – | yes |
 | 50 Rekindling | 11 | 2 | 2 | 2 | 1 | – | yes |
-| 51 First Rime | 4 → 3 | 2 | 2 | 2 | 1 | – | yes |
+| 51 First Rime | 3 | 2 | 2 | 2 | 1 | – | yes |
 | 52 A Cold Spark | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 53 The Two Wells | 4 | 3 | 3 | 3 | 1 | – | yes |
-| 54 A Foothold | 4 → 6 | 2 | 2 | 2 | 1 | – | yes |
-| 55 The Last Degree | 4 → 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
-| 56 Let It Sink | 4 | 2 → 3 | 3 | 3 | 1 | – | yes |
+| 53 The Two Wells | 5 | 2 | 3 | 2 | 1 | – | yes |
+| 54 A Foothold | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 55 The Last Degree | 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
+| 56 Let It Sink | 4 | 2 → 2 | 2 | 2 | 1 | – | yes |
 | 57 Trading Places | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 58 The Short Pool | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 59 Borrowed Fire | 2 | 2 | 2 | 2 | 1 | – | yes |
 | 60 Breakwater | 4 | 6 → 4 | 3 | 3 | 2 | – | yes |
 | 61 Buoyancy | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 62 Ballast | 4 | 6 | 4 | 4 | 1 | yes | yes |
-| 63 A Competing Supply | 4 → 3 | 3 | 3 | 3 | 1 | – | yes |
+| 63 A Competing Supply | 3 | 3 | 3 | 3 | 1 | – | yes |
 | 64 Cross Current | 4 | 4 | 3 | 3 | 2 | – | yes |
 | 65 Hot Spring | 4 | 2 → 3 | 3 | 3 | 1 | – | yes |
-| 66 Slipstream | 4 → 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
+| 66 Slipstream | 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
 | 67 Silt Fork | 8 | 3 | 2 | 2 | 2 | – | yes |
-| 68 The Keel | 4 | 3 → 4 | 3 | 3 | 2 | – | yes |
-| 69 The Loom | 4 → 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
+| 68 The Keel | 4 | 3 → 3 | 2 | 2 | 2 | – | yes |
+| 69 The Loom | 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
 | 70 Undertow | 4 | 8 → 5 | 3 | 3 | 3 | – | yes |
 | 71 The Salt Line | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 72 The Shallows | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 73 Split Pan | 4 | 3 | 2 | 2 | 2 | – | yes |
+| 73 Split Pan | 5 | 3 | 2 | 2 | 2 | – | yes |
 | 74 First Wash | 4 | 3 | 3 | 3 | 1 | – | yes |
-| 75 The Salt Wheel | 4 → 6 | 5 | 3 | 3 | 1 | yes | yes |
-| 76 White Mortar | 4 | 3 | 3 | 3 | 1 | – | yes |
+| 75 The Salt Wheel | 6 | 5 | 3 | 3 | 1 | yes | yes |
+| 76 White Mortar | 6 | 2 | 2 | 2 | 1 | – | yes |
 | 77 Brine Lock | 4 | 3 | 3 | 3 | 1 | – | yes |
-| 78 Salt Marsh | 4 → 5 | 3 | 3 | 3 | 1 | – | yes |
-| 79 Brine Switchback | 4 → 6 | 2 | 2 | 2 | 1 | – | yes |
+| 78 Salt Marsh | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 79 Brine Switchback | 6 | 2 | 2 | 2 | 1 | – | yes |
 | 80 Mother Liquor | 4 | 5 | 3 | 3 | 3 | – | yes |
 | 81 First Drops | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 82 Rain Shadow | 4 | 2 → 3 | 3 | 3 | 1 | – | yes |
-| 83 High Water | 4 → 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
+| 82 Rain Shadow | 5 | 2 → 3 | 3 | 3 | 1 | – | yes |
+| 83 High Water | 6 | 3 → 2 | 2 | 2 | 1 | – | yes |
 | 84 The Catch Basin | 4 | 3 → 2 | 2 | 2 | 1 | – | yes |
-| 85 Twin Falls | 4 → 3 | 3 | 3 | 3 | 1 | – | yes |
-| 86 Thin Neck | 4 → 3 | 3 → 4 | 3 | 3 | 2 | – | yes |
-| 87 Ice Raft | 4 → 3 | 2 → 1 | 2 | 2 | 1 | – | – |
+| 85 Twin Falls | 3 | 3 | 3 | 3 | 1 | – | yes |
+| 86 Thin Neck | 5 | 3 → 4 | 3 | 3 | 2 | – | yes |
+| 87 Ice Raft | 3 | 2 → 2 | 2 | 2 | 1 | – | yes |
 | 88 The Calving | 4 | 3 | 2 | 2 | 2 | – | yes |
-| 89 Cold Storage | 4 → 6 | 2 | 2 | 2 | 1 | – | yes |
+| 89 Cold Storage | 6 | 2 | 2 | 2 | 1 | – | yes |
 | 90 The Icefall | 4 | 5 | 3 | 3 | 3 | – | yes |
-| 91 Banked Fire | 5 → 7 | 2 | 2 | 2 | 1 | – | yes |
-| 92 The Long Burn | 5 → 4 | 3 | 2 | 2 | 2 | – | yes |
-| 93 Fire Tongue | 4 → 6 | 2 | 2 | 2 | 1 | – | yes |
+| 91 Banked Fire | 7 | 2 | 2 | 2 | 1 | – | yes |
+| 92 The Long Burn | 4 | 3 | 2 | 2 | 2 | – | yes |
+| 93 Fire Tongue | 6 | 2 | 2 | 2 | 1 | – | yes |
 | 94 The Flue | 5 | 3 | 3 | 3 | 1 | – | yes |
 | 95 Hot Coals | 4 | 3 | 3 | 3 | 1 | – | yes |
-| 96 Granite Ledge | 4 → 5 | 3 → 1 | 2 | 2 | 1 | – | – |
+| 96 Granite Ledge | 5 | 3 → 1 | 2 | 2 | 1 | – | – |
 | 97 Cinder Lake | 4 | 3 | 2 | 2 | 2 | – | yes |
-| 98 Ember Stair | 5 → 4 | 3 | 3 | 3 | 1 | – | yes |
+| 98 Ember Stair | 4 | 3 | 3 | 3 | 1 | – | yes |
 | 99 The Undertide | 4 | 6 → 4 | 3 | 3 | 2 | – | yes |
-| 100 The Last Crossing | 4 | 4 | 3 | 3 | 2 | – | yes |
+| 100 The Last Crossing | 5 | 4 | 3 | 3 | 2 | – | yes |
 | 101 Open Circuit | 2 | 0 | 1 | 1 | 1 | – | – |
-| 102 The Short Branch | 7 → 6 | 0 → 1 | 2 | 2 | 1 | – | – |
-| 103 Passing Contact | 8 → 7 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 102 The Short Branch | 6 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 103 Passing Contact | 7 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 104 The Steel Return | 4 | 2 | 2 | 2 | 1 | – | yes |
-| 105 Break Before Make | 8 → 7 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 105 Break Before Make | 10 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 106 Draw In | 5 | 3 | 3 | 3 | 1 | – | yes |
 | 107 In Series | 2 | 2 | 2 | 2 | 1 | – | yes |
 | 108 Right of Way | 7 | 1 | 2 | 2 | 1 | – | – |
 | 109 Follow Through | 6 | 2 | 2 | 2 | 1 | – | yes |
-| 110 The Relay | 9 → 8 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 110 The Relay | 9 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 111 First Contact | 4 | 0 | 1 | 1 | 1 | – | – |
 | 112 Crosswind | 7 | 1 | 2 | 2 | 1 | – | – |
-| 113 Afterthought | 3 → 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
-| 114 Shelter | 2 → 3 | 0 → 1 | 2 | 2 | 1 | – | – |
-| 115 False Twin | 4 | 2 | 3 | 2 | 1 | – | yes |
+| 113 Afterthought | 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 114 Shelter | 3 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 115 False Twin | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 116 The Handoff | 4 | 1 | 1 | 1 | 1 | – | yes |
 | 117 In the Lee | 6 | 1 | 2 | 2 | 1 | – | – |
 | 118 Round Again | 5 | 5 | 3 | 3 | 1 | yes | yes |
-| 119 The Quiet Beat | 7 | 1 | 2 | 2 | 1 | – | – |
-| 120 Eye of the Storm | 7 | 1 | 2 | 2 | 1 | – | – |
-| 121 Buried Copper | 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
-| 122 Glass Hook | 2 → 6 | 2 | 2 | 2 | 1 | – | yes |
-| 123 Soft Stop | 2 | 4 | 3 | 3 | 2 | – | yes |
+| 119 The Quiet Beat | 9 | 2 | 2 | 2 | 1 | – | yes |
+| 120 Eye of the Storm | 10 | 1 | 2 | 2 | 1 | – | – |
+| 121 Buried Copper | 5 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 122 Glass Hook | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 123 Soft Stop | 3 | 3 | 2 | 2 | 2 | – | yes |
 | 124 Second Skin | 2 | 0 | 1 | 1 | 1 | – | – |
 | 125 Empty Shell | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 126 Slow Lane | 8 | 1 | 2 | 2 | 1 | – | – |
-| 127 Vanishing Film | 3 → 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 127 Vanishing Film | 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 128 Hot Wire | 4 | 2 | 4 | 3 | 1 | – | – |
-| 129 Return Span | 5 | 5 | 3 | 3 | 1 | yes | yes |
+| 129 Return Span | 7 | 5 | 3 | 3 | 1 | yes | yes |
 | 130 Silver Seam | 7 | 1 | 2 | 2 | 1 | – | – |
 | 131 Sea Fan | 6 | 0 | 1 | 1 | 1 | – | – |
-| 132 Twin Pools | 2 | 2 | 2 | 2 | 1 | – | yes |
-| 133 Reef Crest | 4 | 1 | 3 | 2 | 1 | – | – |
+| 132 Twin Pools | 2 | 0 | 1 | 1 | 1 | – | – |
+| 133 Reef Crest | 5 | 0 | 1 | 1 | 1 | – | – |
 | 134 Salt Lace | 4 | 2 | 2 | 2 | 1 | – | yes |
 | 135 Ebb Line | 8 | 1 | 2 | 2 | 1 | – | – |
-| 136 Slack Water | 6 → 5 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 136 Slack Water | 9 | 0 → 1 | 2 | 2 | 1 | – | – |
 | 137 Backwash | 7 | 3 | 3 | 3 | 1 | – | yes |
 | 138 Rain Fork | 9 | 2 | 2 | 2 | 1 | – | yes |
 | 139 The Rip Current | 4 | 3 | 2 | 2 | 2 | – | yes |
-| 140 Two Tides | 8 | 1 | 2 | 2 | 1 | – | – |
+| 140 Two Tides | 8 | 0 | 1 | 1 | 1 | – | – |
 | 141 Oil Slick | 5 | 1 | 2 | 2 | 1 | – | – |
-| 142 High Bell | 2 → 3 | 0 → 1 | 2 | 2 | 1 | – | – |
-| 143 Ballast Bell | 2 → 4 | 0 → 2 | 3 | 2 | 1 | – | yes |
-| 144 Salt Pin | 4 | 2 | 2 | 2 | 1 | – | yes |
+| 142 High Bell | 3 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 143 Ballast Bell | 4 | 0 → 2 | 3 | 2 | 1 | – | yes |
+| 144 Salt Pin | 4 | 0 | 1 | 1 | 1 | – | – |
 | 145 Twin Vaults | 4 | 0 | 1 | 1 | 1 | – | – |
-| 146 Turnstile | 2 → 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 146 Turnstile | 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 147 Ebb Return | 7 | 5 | 3 | 3 | 1 | yes | yes |
 | 148 Cut Loose | 6 | 1 | 2 | 2 | 1 | – | – |
-| 149 Last Spark | 8 | 5 | 4 | 4 | 2 | – | yes |
+| 149 Last Spark | 8 | 4 | 3 | 3 | 2 | – | yes |
 | 150 The Final Split | 7 | 1 | 5 | 2 | 1 | – | – |
 | 151 First Breath | 2 | 0 | 1 | 1 | 1 | – | – |
-| 152 Air Pocket | 4 | 2 | 2 | 2 | 1 | – | yes |
+| 152 Air Pocket | 4 | 1 | 1 | 1 | 1 | – | yes |
 | 153 Cross Draft | 2 | 0 | 1 | 1 | 1 | – | – |
 | 154 Wet Husk | 4 | 0 | 2 | 1 | 1 | – | – |
-| 155 Short Gust | 2 → 4 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 155 Short Gust | 4 | 0 | 1 | 1 | 1 | – | – |
 | 156 Seed Exchange | 4 | 2 → 1 | 2 | 1 | 1 | – | yes |
 | 157 Ballast Return | 6 | 0 → 2 | 3 | 2 | 1 | – | yes |
 | 158 Catch the Gust | 6 | 2 → 1 | 2 | 1 | 1 | – | yes |
 | 159 Twin Lift | 5 | 3 | 3 | 3 | 1 | – | yes |
 | 160 Split Sky | 6 | 4 | 3 | 3 | 2 | – | yes |
-| 161 Pipe Mouth | 2 → 6 | 2 | 2 | 2 | 1 | – | yes |
-| 162 Borrowed Breath | 4 → 9 | 0 → 2 | 3 | 2 | 1 | – | yes |
-| 163 High Register | 2 → 8 | 0 → 2 | 2 | 2 | 1 | – | yes |
-| 164 Echo Chamber | 4 → 6 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 161 Pipe Mouth | 8 | 1 | 1 | 1 | 1 | – | yes |
+| 162 Borrowed Breath | 10 | 0 → 1 | 1 | 1 | 1 | – | yes |
+| 163 High Register | 8 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 164 Echo Chamber | 6 | 1 | 1 | 1 | 1 | – | yes |
 | 165 Counterflow | 6 | 1 → 3 | 2 | 2 | 2 | – | yes |
-| 166 Rain Organ | 8 | 2 | 2 | 2 | 1 | – | yes |
-| 167 Upper Gallery | 8 → 6 | 2 | 3 | 2 | 1 | – | yes |
+| 166 Rain Organ | 8 | 1 | 1 | 1 | 1 | – | yes |
+| 167 Upper Gallery | 6 | 2 | 3 | 2 | 1 | – | yes |
 | 168 Third Stop | 8 | 1 → 2 | 2 | 2 | 1 | – | yes |
-| 169 Off Beat | 6 → 7 | 2 → 1 | 2 | 1 | 1 | – | yes |
+| 169 Off Beat | 7 | 2 → 1 | 2 | 1 | 1 | – | yes |
 | 170 Full Chorus | 7 | 3 | 2 | 2 | 2 | – | yes |
 | 171 Sand Lift | 7 | 2 → 1 | 1 | 1 | 1 | – | yes |
 | 172 Stone Skip | 6 | 2 | 2 | 2 | 1 | – | yes |
-| 173 Dust Line | 4 → 6 | 1 → 2 | 2 | 2 | 1 | – | yes |
-| 174 Wind Stair | 7 → 9 | 2 | 2 | 2 | 1 | – | yes |
-| 175 Stone Sieve | 10 → 8 | 2 | 2 | 2 | 1 | – | yes |
+| 173 Dust Line | 6 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 174 Wind Stair | 9 | 2 | 2 | 2 | 1 | – | yes |
+| 175 Stone Sieve | 8 | 2 | 2 | 2 | 1 | – | yes |
 | 176 Dry Bank | 9 | 2 → 1 | 2 | 1 | 1 | – | yes |
 | 177 Reverse Drift | 9 | 2 | 2 | 2 | 1 | – | yes |
-| 178 Sandglass | 8 → 7 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 178 Sandglass | 7 | 1 → 1 | 1 | 1 | 1 | – | yes |
 | 179 Brake Dust | 8 | 2 | 2 | 2 | 1 | – | yes |
 | 180 Dune Divide | 9 | 4 | 3 | 3 | 2 | – | yes |
-| 181 Cork Spire | 7 → 8 | 2 → 1 | 2 | 1 | 1 | – | yes |
-| 182 Two Speeds | 6 → 9 | 2 → 1 | 2 | 1 | 1 | – | yes |
-| 183 The Plummet | 8 → 11 | 2 | 2 | 2 | 1 | – | yes |
+| 181 Cork Spire | 8 | 2 → 1 | 2 | 1 | 1 | – | yes |
+| 182 Two Speeds | 9 | 2 → 1 | 2 | 1 | 1 | – | yes |
+| 183 The Plummet | 11 | 2 | 2 | 2 | 1 | – | yes |
 | 184 Tight Weave | 9 | 0 → 2 | 2 | 2 | 1 | – | yes |
-| 185 Cross Stitch | 9 | 2 | 2 | 2 | 1 | – | yes |
+| 185 Cross Stitch | 6 | 1 | 2 | 1 | 1 | – | yes |
 | 186 Under Pressure | 10 | 1 | 2 | 1 | 1 | – | yes |
 | 187 High Shelf | 9 | 1 | 1 | 1 | 1 | – | yes |
-| 188 Needle Eye | 7 → 10 | 2 | 2 | 2 | 1 | – | yes |
+| 188 Needle Eye | 10 | 2 | 2 | 2 | 1 | – | yes |
 | 189 Crosswind Cut | 10 | 1 → 2 | 2 | 2 | 1 | – | yes |
 | 190 Forked Spire | 9 | 3 | 2 | 2 | 2 | – | yes |
 | 191 Rain Screen | 6 | 2 | 2 | 2 | 1 | – | yes |
-| 192 The Downpour | 6 → 10 | 2 → 1 | 1 | 1 | 1 | – | yes |
+| 192 The Downpour | 10 | 2 → 1 | 1 | 1 | 1 | – | yes |
 | 193 Windfall | 6 | 1 → 2 | 2 | 2 | 1 | – | yes |
 | 194 Stone Orchard | 6 | 3 | 4 | 3 | 1 | – | yes |
-| 195 Over Under | 10 → 9 | 1 → 2 | 3 | 2 | 1 | – | yes |
+| 195 Over Under | 9 | 1 → 2 | 3 | 2 | 1 | – | yes |
 | 196 Rainshadow | 10 | 1 → 2 | 2 | 2 | 1 | – | yes |
 | 197 The Last Ledge | 13 | 2 | 2 | 2 | 1 | – | yes |
-| 198 Three Bends | 14 → 13 | 1 → 2 | 3 | 2 | 1 | – | yes |
+| 198 Three Bends | 13 | 1 | 2 | 1 | 1 | – | yes |
 | 199 Storm Ladder | 11 | 3 | 3 | 3 | 1 | – | yes |
 | 200 The Last Gale | 10 | 4 | 3 | 3 | 2 | – | yes |
 | 201 Through Stone | 2 | 2 → 3 | 2 | 2 | 2 | – | yes |
-| 202 Two Teeth | 2 | 3 | 3 | 3 | 1 | – | yes |
-| 203 Featherweight | 2 | 2 → 3 | 2 | 2 | 2 | – | yes |
-| 204 Red Ends | 4 | 0 | 1 | 1 | 1 | – | – |
-| 205 Iron Ballast | 2 → 4 | 2 | 2 | 2 | 2 | – | – |
+| 202 Two Teeth | 4 | 1 | 2 | 2 | 1 | – | – |
+| 203 Featherweight | 4 | 2 → 3 | 2 | 2 | 2 | – | yes |
+| 204 Red Ends | 2 | 0 | 1 | 1 | 1 | – | – |
+| 205 Iron Ballast | 4 | 2 | 2 | 2 | 2 | – | – |
 | 206 Across the Seam | 2 | 2 | 2 | 2 | 2 | – | – |
-| 207 The Wedge | 5 → 7 | 1 → 2 | 2 | 2 | 1 | – | yes |
-| 208 Overhead | 2 → 4 | 1 → 2 | 2 | 2 | 1 | – | yes |
-| 209 Runout | 4 | 4 | 2 | 2 | 1 | yes | yes |
-| 210 Twin Galleries | 2 → 4 | 3 → 4 | 3 | 3 | 2 | – | yes |
-| 211 Heartwood | 2 → 4 | 0 → 2 | 2 | 2 | 2 | – | – |
-| 212 Rain Seed | 4 | 2 → 3 | 2 | 2 | 2 | – | yes |
-| 213 Full Shell | 2 → 4 | 0 → 1 | 2 | 2 | 1 | – | – |
-| 214 Borrowed Lift | 2 → 4 | 1 | 2 | 2 | 1 | – | – |
-| 215 Waxwing | 4 | 4 | 3 | 3 | 2 | – | yes |
-| 216 Two Mouths | 6 → 7 | 2 | 2 | 2 | 1 | – | yes |
+| 207 The Wedge | 7 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 208 Overhead | 4 | 1 → 2 | 2 | 2 | 1 | – | yes |
+| 209 Runout | 6 | 4 | 2 | 2 | 1 | yes | yes |
+| 210 Twin Galleries | 6 | 3 → 3 | 2 | 2 | 2 | – | yes |
+| 211 Heartwood | 4 | 0 → 2 | 2 | 2 | 2 | – | – |
+| 212 Rain Seed | 4 | 2 | 2 | 2 | 2 | – | – |
+| 213 Full Shell | 4 | 0 → 1 | 2 | 2 | 1 | – | – |
+| 214 Borrowed Lift | 4 | 1 | 2 | 2 | 1 | – | – |
+| 215 Waxwing | 4 | 3 | 2 | 2 | 2 | – | yes |
+| 216 Two Mouths | 7 | 2 | 2 | 2 | 1 | – | yes |
 | 217 Root Loop | 4 | 4 | 2 | 2 | 1 | yes | yes |
 | 218 Split Bark | 7 | 2 | 2 | 2 | 1 | – | yes |
-| 219 The Graft | 4 → 5 | 1 | 2 | 2 | 1 | – | – |
-| 220 Crown Fork | 2 → 5 | 3 → 2 | 2 | 2 | 2 | – | – |
-| 221 Falling Star | 2 → 4 | 2 | 2 | 2 | 2 | – | – |
-| 222 Broken Ring | 4 | 3 → 2 | 2 | 2 | 2 | – | – |
+| 219 The Graft | 5 | 0 | 1 | 1 | 1 | – | – |
+| 220 Crown Fork | 5 | 3 → 2 | 2 | 2 | 2 | – | – |
+| 221 Falling Star | 4 | 2 | 2 | 2 | 2 | – | – |
+| 222 Broken Ring | 4 | 3 → 3 | 2 | 2 | 2 | – | yes |
 | 223 Backstroke | 4 | 0 | 1 | 1 | 1 | – | – |
-| 224 Far Bank | 7 → 6 | 2 → 0 | 1 | 1 | 1 | – | – |
+| 224 Far Bank | 6 | 2 → 0 | 1 | 1 | 1 | – | – |
 | 225 Soft Landing | 5 | 0 | 1 | 1 | 1 | – | – |
 | 226 Breakaway | 7 | 2 | 2 | 2 | 1 | – | yes |
 | 227 Old Footing | 8 | 4 | 2 | 2 | 1 | yes | yes |
-| 228 Narrow Window | 5 → 6 | 2 | 2 | 2 | 1 | – | yes |
-| 229 Split Pulse | 7 → 8 | 2 | 2 | 2 | 1 | – | yes |
+| 228 Narrow Window | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 229 Split Pulse | 8 | 2 | 2 | 2 | 1 | – | yes |
 | 230 The Fault | 4 | 3 | 2 | 2 | 2 | – | yes |
 | 231 Copper Twin | 6 | 3 | 3 | 3 | 1 | – | yes |
-| 232 Blind Shaft | 5 → 7 | 1 → 2 | 3 | 2 | 1 | – | yes |
-| 233 Long Slide | 6 → 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
+| 232 Blind Shaft | 7 | 1 → 2 | 3 | 2 | 1 | – | yes |
+| 233 Long Slide | 4 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 234 Heavy Rain | 9 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 235 The Empty Husk | 8 | 2 | 2 | 2 | 1 | – | yes |
 | 236 Switch Yard | 6 | 2 → 3 | 2 | 2 | 2 | – | yes |
-| 237 Second Pass | 4 → 6 | 2 | 2 | 2 | 1 | – | yes |
-| 238 False Floor | 6 → 8 | 2 → 1 | 1 | 1 | 1 | – | yes |
+| 237 Second Pass | 6 | 2 | 2 | 2 | 1 | – | yes |
+| 238 False Floor | 8 | 2 → 1 | 1 | 1 | 1 | – | yes |
 | 239 The Long Way Up | 9 | 1 → 2 | 2 | 2 | 1 | – | yes |
 | 240 Two Ways Home | 7 | 3 | 2 | 2 | 2 | – | yes |
-| 241 Across the Pool | 4 → 6 | 3 | 3 | 3 | 1 | – | yes |
+| 241 Across the Pool | 6 | 3 | 3 | 3 | 1 | – | yes |
 | 242 Clear Water | 4 | 0 → 1 | 2 | 2 | 1 | – | – |
-| 243 Warm Span | 6 → 4 | 2 → 0 | 1 | 1 | 1 | – | – |
+| 243 Warm Span | 4 | 2 → 0 | 1 | 1 | 1 | – | – |
 | 244 Flood Line | 8 | 1 → 2 | 2 | 2 | 1 | – | yes |
-| 245 Salt Tongue | 7 → 10 | 2 → 1 | 1 | 1 | 1 | – | yes |
+| 245 Salt Tongue | 10 | 2 → 1 | 1 | 1 | 1 | – | yes |
 | 246 The Last Pin | 9 | 0 → 2 | 2 | 2 | 1 | – | yes |
 | 247 Ice Seat | 9 | 2 | 2 | 2 | 1 | – | yes |
 | 248 The Underpass | 12 | 1 → 2 | 2 | 2 | 1 | – | yes |

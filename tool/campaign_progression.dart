@@ -8,7 +8,7 @@ import '../test/campaign_test.dart' show programs;
 
 String inventory(Level l) {
   final grid = l.grid.join();
-  final a = Attempt(l);
+  final a = Attempt.diagnostic(l);
   final names = <String>{
     if (l.spark) ...{
       for (final m in SparkMaterial.values)
@@ -31,7 +31,7 @@ void main() {
       final verbs = <String>{};
       final paths = <String>[];
       for (final p in programs[l]!) {
-        final a = Attempt(l, p);
+        final a = Attempt.diagnostic(l, p);
         for (final r in a.program) {
           final action = r.action;
           if (action is HeatAction) verbs.add(action.name);

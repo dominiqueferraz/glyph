@@ -20,29 +20,37 @@ The [same contact check](../lib/spark.dart) drives the route, the inspector and 
 
 ## Ten escapes
 
-Each comma separates slots. Arrows specify reach, Give uses Nearby and the numbers after Wait are beats. These are [working examples](../test/star_programs.dart). Other programs can escape.
+Each comma separates slots. Arrows specify reach. Give uses Nearby unless an arrow follows it. The numbers after Wait are beats. These are [working examples](../test/star_programs.dart). Other programs can escape.
 
 **Route shorthand.** Give selects Chargeable and Take selects Charged. Push and Pull use Loose unless the strip names a different target. Pick up always uses Loose. Choose each property explicitly as shown in the [full solutions](solutions.md).
 
 | Room | What to watch | Repeating strip |
 |---|---|---|
-| 111 · First Contact | Give the jumper time to settle. Wait 2 instead loses contact on beat 7. | Push →, Wait 3 |
+| 111 · First Contact | Wait for the hollow jumper. A single beat of waiting loses the pulse on beat 10. | Wait 3, Push ↙ |
 | 112 · Crosswind | The wick fills the left branch first. Refill in flight for the later gust on the right. | Push ←, Wait 1, Push →, Give |
-| 113 · Afterthought | Pull the jumper back under the bent reed. An immediate pull loses the pulse on beat 12. | Wait 1, Pull ← |
-| 114 · Shelter | Time the hollow jumper under the sheltered shoe or use the wind to complete the long return. | Push ←, Wait 2 |
-| 115 · False Twin | The mica sled on the right attracts an unfiltered push. Select the conducting jumper or aim left with Push ←, Wait 3. | Push Loose + Electrically conductive Nearby, Wait 1, Wait 3 |
+| 113 · Afterthought | An immediate push to the right loses the pulse on beat 7. | Pull →, Wait 1, Push ← |
+| 114 · Shelter | Time the hollow jumper under the sheltered shoe or use the wind to complete the long return. | Wait 2, Push →, Push Nearby |
+| 115 · False Twin | The mica sled on the left also responds to Push Loose. Select the conducting jumper on the right. | Push Loose + Electrically conductive Nearby, Push Loose →, Wait 3 |
 | 116 · The Handoff | Pull the jumper into Nib’s old square. The first reed can open while the other still carries the pulse. | Wait 1, Pull → |
 | 117 · In the Lee | Solder fixes the jumper as the lower shoe switches branches. The sheltered contact above it holds the longer route together. | Push →, Wait 3, Give |
-| 118 · Round Again | Seat both feeds before climbing. The side pocket on the right leaves room for a return. | Push ←, Push →, Give |
-| 119 · The Quiet Beat | Two stores share the floor. The right route runs through two rest sockets. Let the gusts pass before the pulse needs those pads. | Push →, Wait 3, Push ←, Give |
-| 120 · Eye of the Storm | Open the lower shutter first so Nib climbs during the second crossing. | Push ←, Push ←, Wait 3, Wait 2, Push →, Give |
+| 118 · Round Again | Two jumpers start to the left of Nib. Circle through the lower shutter while the upper feed connects. | Push Heavy →, Push Heavy Nearby, Give Nearby |
+| 119 · The Quiet Beat | Use one jumper for both circuits. Let the first pulse clear the salt stop before pushing the jumper across the floor. | Pull Loose →, Wait 3, Push Heavy Nearby, Push Loose →, Give ↘ |
+| 120 · Eye of the Storm | Take the overhead charge and let the first gust pass to open the lower shutter first. | Take Charged ↗, Wait 3, Push →, Give ↘, Push ←, Give ↙ |
 
 ## A circuit in Round Again
 
-Append **Push Heavy Nearby, Push ←, Push Heavy ↙** to the three-slot strip. Nib first circles right and returns to the starting square with the lower shutter open. Nib climbs into the shutter square and turns right into the pocket. The upper shutter opens as Nib turns back. After revisiting the pocket and the right jumper’s old square, Nib returns to the start with both shutters open. The shorter strip skips the pocket.
+Use **Push Loose ←, Push Heavy ←, Give Chargeable Nearby, Push Heavy Nearby, Push Loose ←, Push Heavy ↙**. While the upper shutter is still closed, Nib crosses the launch square, turns right and climbs back through the lower shutter. The short route skips that circuit.
+
+## One jumper in The Quiet Beat
+
+Pull the jumper towards Nib to keep it under the salt stop. The first pulse leaves the charged floor store on beat 6 and reaches the left coil on beat 11. Without the pause, the jumper moves out of contact during the crossing.
+
+Push the jumper to the right and charge the other floor store. When the jumper reaches the far pad, the second pulse passes through both reeds between gusts. It reaches the upper coil on beat 37. Replacing Push Heavy Nearby with Pull Heavy ↑ also works.
 
 ## Two orders in the finale
 
-The left branch takes ten edges and the right takes eight. Both cross the shoe on edges 5 and 6. The inspector numbers the initial pose as 1. Counting elapsed beats from release, the pads close on beats 4–11 of the first cycle. Launching on 5 is safe. Launching on 6 is too late.
+The upper capacitor sits over the right jumper. Take its charge before moving the jumper. The two floor stores are separated by mica, so each needs its own Give. The right reed bends on beats 7–13 and the left on beats 14–4 across the end of the cycle.
 
-The six-slot route fires the left coil on beat 14 and the right on 28. Replace Wait 2 with Wait 1 and both pulses go left. The shorter program **Push →, Wait 1, Push ←, Give** fires the right coil on 13 and the left on 30. The right jumper slides beyond its pad, leaving the left path for the second gust. Waiting for the lower shutter costs Nib time even though the program occupies fewer slots.
+With **Wait 3** after Take, the right jumper misses the first crossing. The left pulse launches on beat 14 and opens the lower shutter on 23. The right pulse then reaches the upper coil on 30. Shorten the wait by one beat and the right pulse launches too late to cross the reed.
+
+For the upper shutter first, use **Take Charged ↗, Push Loose →, Give Chargeable ↘, Wait 1, Push Loose ←, Give Chargeable ↙**. The right pulse launches on beat 7 and opens the upper shutter on 14. The left pulse opens the lower shutter on 23.

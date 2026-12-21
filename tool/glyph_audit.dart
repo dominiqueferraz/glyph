@@ -31,7 +31,7 @@ String examine(Level level) {
   final families = <String, String>{};
   final reference = <String>[];
   Route play(List<Inscription> strip) {
-    final route = Route(Attempt(level, strip))..play();
+    final route = Route(Attempt.diagnostic(level, strip))..play();
     if (route.a.outcome == null) limits.add(key(strip));
     return route;
   }

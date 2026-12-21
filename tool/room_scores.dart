@@ -120,7 +120,7 @@ void main() {
     for (final l in Level.campaign) {
       final routes = <Route>[];
       for (final strip in programs[l]!) {
-        final r = Route(Attempt(l, strip))..play();
+        final r = Route(Attempt.diagnostic(l, strip))..play();
         expect(r.a.outcome, Outcome.escaped, reason: l.title);
         routes.add(r);
       }

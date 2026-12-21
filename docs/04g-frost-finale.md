@@ -8,21 +8,23 @@ TLL transfers heat between liquid cells. The final letter selects the receiving 
 
 ## The Hanging Glacier
 
-**81–85.** First Drops introduces dripstone. A second ice barrier immediately right of Nib separates the start from the exit pool. Rain Shadow combines the falling water with a rush. In High Water, push the pumice above the sump and let it sink. In The Catch Basin, transfer heat around the corner or spend cold in the side pool. Twin Falls asks for headroom above the cork.
+**81–85.** First Drops introduces dripstone. A second ice barrier immediately right of Nib separates the start from the exit pool. Rain Shadow starts with ice under the dripstone. Thaw it to open the water supply. A cork rises from the bottom of the pool. Bind nearby before thawing to clear the shortcut. A transfer down-left starts a third route. In High Water, push the pumice above the sump and let it sink. In The Catch Basin, transfer heat around the corner or spend cold in the side pool. Twin Falls asks for headroom above the cork.
 
 **86–90.** A porous salt joint caps the water above the granite in Thin Neck. The room has a choice between a low brine passage and a right crossing above a thawed support. Ice Raft and The Calving revisit detached ice. In Cold Storage, recoil returns Nib for another approach to the granite. A full scoop changes the motion. Two spaced pushes work without cargo.
 
-In The Icefall, `GLd AMu` repeatedly thaws drifting ice against a rush. The [regression test](../test/glacier_test.dart) checks mass and energy through the second melt at 74.4 seconds. This is a physics check. The run was still in progress at the forecast limit.
+In The Icefall, two corks flank the lower pool. Take heat from the left or lower ice after giving heat upward. To open the right passage, first scoop nearby liquid.
+
+On the original Icefall board, `GLd AMu` repeatedly thaws drifting ice against a rush. The [regression test](../test/glacier_test.dart) checks mass and energy through the second melt at 74.4 seconds. This is a physics check. The run was still in progress at the forecast limit.
 
 ## The Thermal Divide
 
-**91–95.** Banked Fire suspends granite while the charcoal burns. Both escapes need a pause after Bind. The Long Burn compares charcoal and resin. Fire Tongue and Hot Coals offer a choice of burning or sparing charcoal. In The Flue, use four transfers or wait before moving heat between liquid cells.
+**91–95.** Banked Fire suspends granite while the charcoal burns. Both escapes need a pause after Bind. The Long Burn compares charcoal and resin. The loose granite above Nib blocks the recoil shortcut from The Salt Wheel. Fire Tongue and Hot Coals offer a choice of burning or sparing charcoal. In Hot Coals, bind the heavy face above the left sponge to spare the fuel. Bind Heavy Nearby and take from the charcoal on the right to burn it. In The Flue, use four transfers or wait before moving heat between liquid cells.
 
-**96–98.** In Granite Ledge transfer heat from the iron to the charcoal above Nib or take from the charcoal directly. Cool the iron to preserve the ice shelf under the granite. In Cinder Lake a water pocket below the brine changes which ice is nearest. Push downward or scoop for the right crossing. In Ember Stair, recoil opens the upper path around the granite. The lower route burns charcoal.
+**96–98.** In Granite Ledge transfer heat from the iron to the charcoal above Nib or take from the charcoal directly. Cool the iron to preserve the ice shelf under the granite. In Cinder Lake a water pocket below the brine changes which ice is nearest. Push upward to descend, or bind the heavy piece down-right for the right crossing. In Ember Stair, recoil opens the upper path around the granite. The lower route burns charcoal.
 
 ## Two-part finale
 
-**99 · The Undertide.** Push down toward the lower exit or give cold downward to turn right. Bind at the top joint for the longer right-hand escape.
+**99 · The Undertide.** Push down toward the lower exit or freeze the lower left pool and take cold to the right. For the longer right-hand escape, descend the left channel and use Bind to return through the upper joint.
 
 **100 · The Last Crossing.** The left route can spare both fuels. Transfer heat into resin for the lower route. For Mastery, burn charcoal and carry a full load out.
 
@@ -39,22 +41,22 @@ The first two escapes earn different [bonus stars](04c-stars.md). Each compariso
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
 | 81 First Drops | `GLz AM` | `GLz AM Cl` | `GLz AM 3 Cl` | — |
-| 82 Rain Shadow | `GLr AM TLFl` | `AM TLFl TLM` | `GLl AM` | — |
-| 83 High Water | `Cx AMr Pr` | `AMx PHr TLMx` | `AMr Pr` | — |
+| 82 Rain Shadow | `GLe AMl GLr` | `Jx AM TLFl` | `GLr TLFl` | — |
+| 83 High Water | `Cx AMr Pr` | `AMx PHr TLMx` | `Cx AMr` | — |
 | 84 The Catch Basin | `TLMl AF` | `GLr AM AF` | `AF` | — |
 | 85 Twin Falls | `TLMx TLMx` | `3 TLMe Ju AM` | `TLMx` | — |
-| 86 Thin Neck | `AMx AFd TLLl` | `AMc TLFr TLLu` | `AMc` | — |
-| 87 Ice Raft | `TLFl Pq` | `AF AMl` | `GLr AMu` | — |
+| 86 Thin Neck | `AMx AFd TLLl` | `AMc TLFr TLLu` | `AMc` | `GLd AMx AF` |
+| 87 Ice Raft | `TLFq Pq` | `AF AMl` | `GLr AMu` | — |
 | 88 The Calving | `GLz AM` | `PAr GLz AM` | `GLu AM` | — |
 | 89 Cold Storage | `PHr Cr TLM` | `PHr 3 PHr AMr` | `PHr AMr` | — |
-| 90 The Icefall | `TLM PHu` | `GLd AM` | `GLx AMr` | `GLz GLc AMd` |
+| 90 The Icefall | `GLu AMl` | `Cx GLc AM` | `GLx AMr` | `GLu AMd` |
 | 91 Banked Fire | `Je 3 TLF TLM` | `Jx 3 TLFr AM` | `AF AM` | — |
 | 92 The Long Burn | `JHx AFl` | `GLz AFr` | `GLz AF` | — |
 | 93 Fire Tongue | `GLl AFr AM AF` | `GLl AM LHe` | `GLr AF AM` | — |
 | 94 The Flue | `TLF TLMx TLMx TLMx` | `2 GLd TLL AF` | `TLM AL` | — |
-| 95 Hot Coals | `GLl AFl GLx AM AL` | `Jx AM` | `THM` | — |
+| 95 Hot Coals | `JHx AFr AM` | `JHq AM` | `THM` | — |
 | 96 Granite Ledge | `THFu GHd AM` | `AFx GHd AM` | `THFu AM` | — |
-| 97 Cinder Lake | `GLu PHu AMd` | `AM Cl` | `GLx AM` | — |
+| 97 Cinder Lake | `GLu PHu AMd` | `AM JHc` | `GLx AM` | — |
 | 98 Ember Stair | `GLd AMr PHd` | `TLMr AF` | `AMr` | — |
-| 99 The Undertide | `GLu AMd PAd` | `GLd AM` | `GLx AM` | `GLc AM J` |
-| 100 The Last Crossing | `GLu AM` | `THF AF AM Cx` | `GLl THF AM AM Cx` | `GLu AFz AM Cd` |
+| 99 The Undertide | `GLu AMd PAd` | `GLz AMr` | `GLx AM` | `GLc AM J` |
+| 100 The Last Crossing | `AMz GLu AM` | `THF AF AM Cx` | `GLl THF AM AM Cx` | `GLu AFz AM Cd` |

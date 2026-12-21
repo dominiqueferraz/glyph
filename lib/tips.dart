@@ -78,7 +78,7 @@ extension RoomTips on Level {
     ],
     Level.interval => const [
       'Watch where the cork goes between beats.',
-      'Look for a reach that follows Nib around the bend.',
+      'Which direction keeps the cork clear of the granite?',
       'Where does casting resume after the pause?',
     ],
     Level.kickoff => const [
@@ -291,7 +291,7 @@ extension RoomTips on Level {
     ],
     Level.tradingPlaces => const [
       'Freezing one branch can steer Nib into another.',
-      'Which route passes through flax?',
+      'Which route passes through charcoal?',
       'Look for ice beyond the cork.',
     ],
     Level.shortPool => const [
@@ -313,7 +313,7 @@ extension RoomTips on Level {
     Level.buoyancy => const [
       'Ice can change which way Nib floats.',
       'Which liquid stays in reach the longest?',
-      'Look at the cell Nib faces before moving.',
+      'Look below the sponge for ice near the granite.',
     ],
     Level.ballast => const [
       'Watch how a fixed wall affects Nib’s momentum.',
@@ -484,9 +484,9 @@ extension RoomTips on Level {
       'Try moving heat between water cells after a pause.',
     ],
     Level.hotCoals => const [
-      'Watch which surface warms first as Nib spends cold.',
-      'How long does charcoal need to stay hot?',
-      'Look for a way to warm ice without touching the coals.',
+      'Watch the sponge sink into the water.',
+      'Which heavy face touches the sponge?',
+      'Compare binding above the sponge with binding nearby.',
     ],
     Level.kilnMouth => const [
       'What holds up the granite?',
@@ -528,7 +528,7 @@ extension RoomTips on Level {
       'Watch where the jumper stops if it gets a moment to slide.',
     ],
     Level.breakBeforeMake => const [
-      'Trace each store separately. Which shutter can you open first?',
+      'Which store has charge but no path to a coil?',
     ],
     Level.drawIn => const [
       'Compare the distance to the stores with the time it takes the jumper to move.',
@@ -576,12 +576,12 @@ extension RoomTips on Level {
       'Where could Nib loop back through the same shutter?',
     ],
     Level.quietBeat => const [
-      'Compare the quiet part of the reed cycle with the time the pulse needs.',
+      'Watch the same jumper beneath the salt stop and the reeds.',
     ],
     Level.eyeOfTheStorm => const [
-      'Compare the paths to both shutters before moving either contact.',
-      'When does the lower route become the shorter one?',
-      'Which contact keeps the upper branch connected long enough?',
+      'Where can the overhead charge reach both floor stores?',
+      'Which reed bends first?',
+      'Try moving the pause from before the first push to after the first refill.',
     ],
     Level.buriedLine => const ['Which jumper also blocks the way out?'],
     Level.glassHook => const [
@@ -627,7 +627,7 @@ extension RoomTips on Level {
       'Follow the waterline as it passes the contact. How long is the gap closed?',
     ],
     Level.slackWater => const [
-      'Can the charge reach the wet pad without going around the rim?',
+      'Which jumper comes within reach when you push the other one?',
     ],
     Level.backwash => const [
       'Watch how a scoop changes the water level near the return path.',
@@ -639,7 +639,7 @@ extension RoomTips on Level {
       'Watch the current move the jumper before it settles.',
     ],
     Level.twoTides => const [
-      'Check the contact height on both sides as the tide changes.',
+      'Watch the left jumper as the float rises. Which store feeds the wick?',
     ],
     Level.oilSlick => const [
       'Compare the oil layer with the conducting water beneath it.',
@@ -666,8 +666,8 @@ extension RoomTips on Level {
       'Watch what the water holds in place as the level changes.',
     ],
     Level.lastSpark => const [
-      'Compare the brine level with the contact height.',
-      'Can the jumper coast while a different glyph works?',
+      'Watch the left reed as the second pulse climbs.',
+      'Can the hollow jumper coast while you drain the braid?',
       'Where will the brine land if Nib releases it in motion?',
       'Check the load as Nib turns toward the right passage.',
     ],
@@ -681,16 +681,16 @@ extension RoomTips on Level {
       'Trace the column above the vent. What will catch the wind first?',
     ],
     Level.airPocket => const [
-      'Compare the air in Nib’s meter with the air in the capped tank.',
+      'Which tanks come within reach as Nib moves toward the vent?',
     ],
     Level.crossDraft => const [
-      'Look for tanks on the same diagonal. Which one holds air?',
+      'Which vent lines up with the full tank and the seed?',
     ],
     Level.wetHusk => const [
       'Inspect the seed’s weight. How much of it is water?',
     ],
     Level.shortGust => const [
-      'A jet lasts only a few seconds. Look for air already stored near the vent.',
+      'Where can Nib line up both tanks and reach the wet seed?',
     ],
     Level.seedExchange => const [
       'Compare the tank under Nib with the one under the seed.',
@@ -708,16 +708,16 @@ extension RoomTips on Level {
       'Watch where the first solid object catches the jet at the fork.',
     ],
     Level.pipeMouth => const [
-      'Look at the weight of the object blocking the pipe.',
+      'Which vent still holds air when you pass above it?',
     ],
     Level.borrowedBreath => const [
-      'Can the air travel between tanks without entering Nib’s reserve?',
+      'Which pipe still holds air after the first seed lifts?',
     ],
     Level.highRegister => const [
       'Look along the row of tanks beyond Nib’s immediate neighbours.',
     ],
     Level.echoChamber => const [
-      'Which tank is closest when Nib needs a refill?',
+      'Which vent still holds air as Nib crosses above it?',
     ],
     Level.counterflow => const [
       'Watch how carrying water changes Nib’s speed against the jet.',
@@ -831,7 +831,7 @@ extension RoomTips on Level {
       'Follow the arrows through the rock. Which magnet is in their path?',
     ],
     Level.twoTeeth => const [
-      'Which magnet sits over the winding closest to Nib?',
+      'Which battery can spare a pulse for the wide winding?',
     ],
     Level.featherweight => const [
       'Compare the magnet’s weight with the strength of the field.',
@@ -857,7 +857,7 @@ extension RoomTips on Level {
       'Which side needs the copper ceiling to lift plain iron?',
     ],
     Level.rainSeed => const [
-      'How much of the magnet’s weight comes from water?',
+      'Which wet magnet should rise when the bank feeds the winding below?',
     ],
     Level.fullShell => const ['Which stores can exchange a pulse across Nib?'],
     Level.borrowedLift => const [

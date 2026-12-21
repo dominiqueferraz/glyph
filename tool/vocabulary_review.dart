@@ -45,7 +45,7 @@ void main() {
       final rows = <String>[];
       final thermal = <String>{};
       for (final program in programs[l]!) {
-        final a = Attempt(l, program);
+        final a = Attempt.diagnostic(l, program);
         while (a.outcome == null && a.step < forecastSteps) {
           a.advance();
           if (a.step % HeatEngine.beat != 0) continue;
@@ -59,7 +59,7 @@ void main() {
         rows.add(a.program.map((r) => code(r)).join(' '));
       }
       String finish(List<Inscription> strip) {
-        final a = Attempt(l, strip);
+        final a = Attempt.diagnostic(l, strip);
         while (a.outcome == null && a.step < forecastSteps) {
           a.advance();
         }
@@ -140,7 +140,7 @@ void main() {
                 reach: r.reach,
               )),
             ]);
-          final a = Attempt(level, strip);
+          final a = Attempt.diagnostic(level, strip);
           while (a.outcome == null && a.step < forecastSteps) {
             a.advance();
           }
@@ -167,7 +167,7 @@ void main() {
       for (final a in tokens) {
         for (final b in ['', ...tokens]) {
           final s = '$a $b'.trim();
-          final run = Attempt(l, marks(s));
+          final run = Attempt.diagnostic(l, marks(s));
           while (run.outcome == null && run.step < 15 * HeatEngine.hz) {
             run.advance();
           }

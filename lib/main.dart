@@ -101,10 +101,23 @@ class _HomeState extends State<_Home> {
   var attempts = <Level, Attempt>{};
   late final settings = widget.settings ?? GameSettings();
 
+  void _discardAttempts() {
+    for (final attempt in attempts.values) {
+      attempt.cancelForecast();
+    }
+    attempts = {};
+  }
+
+  @override
+  void dispose() {
+    _discardAttempts();
+    super.dispose();
+  }
+
   void refresh(SettingsResult? result) {
     if (!mounted) return;
     setState(() {
-      if (result == SettingsResult.resetLevels) attempts = {};
+      if (result == SettingsResult.resetLevels) _discardAttempts();
     });
   }
 

@@ -655,7 +655,7 @@ void main() {
         find.text('Transfer'),
         find.text('Pressurized'),
         find.text('Refillable'),
-        find.bySemanticsLabel('Down right'),
+        find.bySemanticsLabel('Right'),
         find.byTooltip('Confirm spell'),
       ]) {
         await tester.ensureVisible(target);

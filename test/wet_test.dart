@@ -88,9 +88,7 @@ void main() {
 
   test('moss and wick report independent properties in the inspector', () {
     final run = Attempt(Level.thirstyBanks);
-    final moss = run.bodies.firstWhere(
-      (b) => b.poreCapacity > 0 && b.boundWater == 0,
-    );
+    final moss = run.bodies.singleWhere((b) => run.art[b] == Appearance.moss);
     expect(run.hasProperty(moss, Property.loose), isTrue);
     expect(run.hasProperty(moss, Property.heavy), isTrue);
     expect(inspectItem(run, moss).state, contains('Flammable, Porous'));

@@ -38,7 +38,7 @@ Read the slots in order, repeating the strip. A slash separates slots. Pick up m
 
 ```text
 ########
-#####PS#
+####SP##
 ###WX..#
 ####TAT#
 #####.S#
@@ -54,8 +54,8 @@ Nib starts with 8 heat. Watch the fibre pale after each draw and darken again. T
 |---|---|---|
 | A | Pick up ← / Drop | Escape · 10.25s |
 | B | Pick up ← / Wait 2 / Drop | Escape · 11.12s |
-| Detour | Give Meltable ↘ / Pick up ↘ / Drop | Escape · 11.33s |
-| Compare | Pick up Nearby / Drop | Loop · 14.40s |
+| Detour | Give Meltable ↘ / Pick up ↘ / Drop | Escape · 11.30s |
+| Compare | Pick up Nearby / Drop | Loop · 13.80s |
 
 The slower program lets the fibre fill between draws. A familiar wick works here too. Let the player recognise what flax shares with it.
 
@@ -115,50 +115,48 @@ Both orders work. The decision is where to reach. Let the falling grains and the
 
 ## 42 · Low Tide
 
-**Can Nib move the cork without emptying the pool?** Pick up from below the cork and return water over the other side. The cork sinks while successive loads are in flight. It bottoms out on beat eight as Nib crosses above it, then rises again.
+**Can Nib leave with water?** Nib starts on sand at the left of the pool. Two corks float side by side, one directly beneath the outlet.
 
 ```text
 #####^###
-##N.PC..#
-##.JWW#.#
+##P.CC..#
+##SWWW#.#
 ##J####C#
 #########
 ```
 
-Nib starts with 4 heat. Watch the waterline and the gap beside the cork. In the fast escape the pool crosses its passability threshold and reverses repeatedly from 0.80 s. Holding each scoop for one or two beats loops.
+Nib starts with 4 heat. Drop before the diagonal scoop to lower the water beneath the corks. To carry water out, scoop below Nib and pull to the right. A three-beat pause changes when the next load is released.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Pick up ↘ / Drop | Escape · 3.85s |
-| B | Pick up ↓ / Push → / Wait 2 / Drop | Escape · 5.74s |
-| Compare | Pick up ↘ / Wait 1 / Drop | Loop · 13.40s |
-
-The slower solution pushes the cork while loaded and waits before releasing. Use the ordinary wick on the left. It gives the pool the same spare capacity as flax.
+| A | Drop / Pick up ↘ | Escape · 6.30s |
+| B | Pick up ↓ / Pull → / Wait 3 / Drop | Escape · 10.28s |
+| Compare | Pick up Nearby / Wait 2 / Drop | Loop · 5.60s |
 
 ## 43 · The Pump
 
-**When does a push change its target?** Nib pushes off the first rush to reach the pool, then drifts back with a quarter measure. The bottom rush takes part of each delivery away from the upper pair. As the first obstruction retracts, Nib travels farther. The very same Push now hits the far rush.
+**When does a push change its target?** Nib pushes off the first rush to reach the pool, then drifts back with a load. Once the first rush folds, the same Push reaches the second one.
 
 ```text
 #############
 #####TTSS####
-##...PAA....>
-###W#JJJ#..##
-#####A###.###
+####YPAA....>
+###wYJJJ#..##
+#########.###
 #########C###
 #############
 ```
 
-Nib starts with 12 heat. The first three loaded drops land at 2.80, 5.60 and 8.40 s. The push changes targets at 8.60 s. The far rush clears at 9.80 s. Moving the pickup into the delay strands the water on the wrong side.
+Nib starts with 12 heat. A half-full pocket feeds two wet braids. Nib scoops from the lower braid and drops water over the wick to reach both rushes.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Pick up ↙ / Push → / Push → / Wait 3 / Wait 3 / Drop | Escape · 20.00s |
-| B | Pick up ↙ / Wait 3 / Wait 3 / Drop / Push → / Push → | Escape · 22.50s |
-| Detour | Give Meltable ↑ / Give Meltable ↗ / Pick up → / Pick up ↓ / Drop | Escape · 10.94s |
-| Compare | Push → / Push → / Wait 3 / Pick up ↙ / Wait 3 / Drop | Loop · 11.00s |
+| A | Pick up ↙ / Push → / Push → / Wait 3 / Wait 3 / Drop | Escape · 16.99 s |
+| B | Pick up ↙ / Wait 3 / Wait 3 / Drop / Push → / Push → | Escape · 16.93 s |
+| Detour | Give Meltable ↑ / Give Meltable ↗ / Pick up → / Pick up ↓ / Drop | Escape · 10.94 s |
+| Compare | Push → / Push → / Wait 3 / Pick up ↙ / Wait 3 / Drop | No escape |
 
-Two water deliveries clear the first upper rush but give no escape within 50 s. Three suffice. The later pickup from a wick is incidental. The other solution shifts the pushes to the end of the strip.
+The first delivery opens only the nearer rush. The second lets Nib through. Moving the pickup into the delay strands the water on the wrong side.
 
 **Detour.** Melt the two pitch seals above the rushes. Scoop ahead to clear the ridge, then down to rejoin the passage.
 
@@ -215,34 +213,34 @@ Route A leaves 11 heat in the iron. Route B empties it. Add Give Flammable ← t
 
 ```text
 #########
-####B####
+####BT###
 ##HHPGXW#
-######A##
+#####SA##
 ####TS..#
 ####..v.#
 ```
 
-Nib starts with 22 heat. Each hot iron holds 28. The heat from burning flax dries the rush, so a sideways cast after a scoop can leave the rush blocking the shaft. To empty the pool, wait one beat before transferring heat to fuel on the right. Drop water into the rush until it folds away.
+Nib starts with 18 heat. Each hot iron holds 28. The heat from burning flax dries the rush, so a sideways cast after a scoop can leave the rush blocking the shaft. To empty the pool, wait one beat before transferring heat to fuel on the right. Drop water into the rush until it folds away.
 
 | Run | Program | Result |
 |---|---|---|
-| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up → / Drop / Wait 1 / Transfer Hot to Flammable → | Escape · 8.87s |
-| B | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable ↓ | Escape · 8.29s |
-| Wet fuel | Transfer Hot to Meltable / Transfer Hot to Meltable / Transfer Hot to Meltable / Give Wet + Flammable Nearby / Give Flammable Ahead | Escape · 7.03s |
-| Compare | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable → / Give Flammable → | Stall · 4.40s |
+| A | Transfer Hot to Meltable / Transfer Hot to Meltable / Pick up → / Drop / Wait 1 / Transfer Hot to Flammable → | Escape · 8.79 s |
+| B | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable ↓ | Escape · 8.48 s |
+| Wet fuel | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Wet + Flammable Nearby / Give Flammable Ahead | Escape · 7.42 s |
+| Compare | Transfer Hot to Meltable / Transfer Hot to Meltable / Give Flammable → / Give Flammable → | No escape |
 
 On route B the rush retracts before the flax burns. Nib follows the falling flax and fires down without scooping. Using ↓ instead of Nearby on Wet + Flammable and ↓ for the final Give heats the fibre too late for the fourth star.
 
 ## 47 · The Fork
 
-**Where should the heat come back?** One central fire warms two beams. A diagonal transfer draws from one beam to light the knot beyond it. The drained beam still bars the chosen corridor. A second transfer must heat that beam again.
+**Where should the heat come back?** Cold iron draws heat from the central fire as it warms two beams. A diagonal transfer draws from one beam to light the knot beyond it. The drained beam still bars the chosen corridor. A second transfer must heat that beam again.
 
 ```text
 ##########
 ##.#######
 ##J.OB...>
 ###B####.#
-##PO###T.#
+##POF##T.#
 ###B######
 ###.OB...>
 ######.#T#
@@ -288,11 +286,10 @@ The three-slot route burns the moss. A second transfer leaves it holding 1/16 me
 **Can one glyph melt both obstacles?** A pair of pushes sends Nib back toward the ice. Pick up checks for water before Give heats the ice, so Nib returns for the first scoop on a later pass. The two waits let Nib drift back over the wick before releasing the load.
 
 ```text
-########^##
-#######..##
+#######^###
 #######G###
 ##.Y###.H##
-##...PA.###
+##..P.A.###
 ###I#JJ####
 ###########
 ```
@@ -301,12 +298,12 @@ Nib starts with 16 heat. The iron holds 24. At the top, Transfer Nearby reaches 
 
 | Run | Program | Result |
 |---|---|---|
-| A | Pick up ↙ / Give Meltable Nearby / Push → / Push → / Wait 3 / Wait 3 / Drop / Transfer Hot to Meltable Nearby | Escape · 32.64 s · 10 scoops |
-| B | Give Meltable Nearby / Pick up ↙ / Wait 1 / Drop / Push → / Transfer Hot to Meltable Nearby | Escape · 26.32 s · 17 scoops |
-| Mastery | Pick up ↙ / Give Meltable Nearby / Push → / Drop / Push ← / Transfer Hot to Meltable Nearby | Escape · 28.81 s · no Wait |
-| Compare | Omit the last Transfer of A | Extinguished · 19.80 s |
+| A | Pick up ↙ / Give Meltable Nearby / Push → / Push → / Wait 3 / Wait 3 / Drop / Transfer Hot to Meltable Nearby | Escape · 22.48 s · 10 scoops |
+| B | Pick up Nearby / Give Meltable Nearby / Push → / Drop / Wait 2 / Transfer Hot to Meltable Nearby | Escape · 14.23 s · 23 scoops |
+| Mastery | Drop / Pick up ↙ / Push → / Transfer Hot to Meltable Nearby / Transfer Hot to Meltable Nearby / Pull → / Give Meltable Nearby | Escape · 10.83 s · no Wait |
+| Compare | Omit the last Transfer of A | Extinguished |
 
-The opposing pushes in the Mastery route replace the delay. Route B earns the six-glyph star. Both A and B leave the iron hot. Add Take Hot Nearby to the end of B to empty the iron instead.
+The Mastery strip starts with Drop so the next pass releases the previous load. Push and Pull control the return. B earns the six-glyph star. A and B leave the iron hot. Add Take Hot Nearby to the end of B to drain it.
 
 ## 50 · Rekindling
 
@@ -341,6 +338,6 @@ Route B lights the upper knot to ignite the timber indirectly. Omitting only the
 
 - The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the fourth stars in The Fork, The Pendulum and Rekindling.
 - The repetition check keeps only the first productive beat of Pick up in 39 and 41–43, Give on the upper Fork route and Transfer elsewhere. All 24 routes lose the escape. A beat can include multiple slots.
-- In The Pump, two loads open only the first upper rush. Three let Nib through. In The Dry Well the extra transfer keeps the moss wet.
-- Removing any single glyph from either eight-glyph solution loses the escape within the 50 s test window. The shorter alternatives change the program.
+- In The Pump, both routes need four productive Pick up beats. Three leave the second rush in the way. In The Dry Well the extra transfer keeps the moss wet.
+- Removing any single glyph from either eight-glyph solution loses the escape within the 30-second limit.
 - These checks establish that repetition matters for the listed solutions. Other solutions may exist. On a phone, check whether players can see the cork dip and identify the change of heat donor in 48.

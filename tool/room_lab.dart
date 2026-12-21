@@ -308,7 +308,7 @@ Trial probe(Study s, String strip) {
   final text = codes.join(' ');
   final program = s.level.form.usesStores ? airStrip(text) : marks(text);
   if (sign != null && hasWait(program)) throw ArgumentError(strip);
-  return Trial(s, Attempt(s.plan, program), sign);
+  return Trial(s, Attempt.diagnostic(s.plan, program), sign);
 }
 
 bool hasWait(Strip strip) => strip.any((m) {
@@ -339,7 +339,7 @@ void compare(Study s) {
   var redundant = 0;
 
   Outcome? original(Strip strip) =>
-      Trial(s, Attempt(level, strip), null).play();
+      Trial(s, Attempt.diagnostic(level, strip), null).play();
   for (final strip in earlierStrips(
     level,
   ).values.where((p) => eligible(level, p))) {
@@ -351,10 +351,12 @@ void compare(Study s) {
         }
       }
     }
-    shape.record(Trial(s, Attempt(s.plan, strip), null).play());
+    shape.record(Trial(s, Attempt.diagnostic(s.plan, strip), null).play());
     if (strip.length < level.slotCount && !hasWait(strip)) {
       for (final e in extended.entries) {
-        e.value.record(Trial(s, Attempt(s.plan, strip), e.key).play());
+        e.value.record(
+          Trial(s, Attempt.diagnostic(s.plan, strip), e.key).play(),
+        );
       }
     }
   }
@@ -397,7 +399,9 @@ void main() {
             ? airStrip(native)
             : marks(native);
         for (final strip in orders(program)) {
-          permutations.record(Trial(s, Attempt(s.plan, strip), t.sign).play());
+          permutations.record(
+            Trial(s, Attempt.diagnostic(s.plan, strip), t.sign).play(),
+          );
         }
         stdout.writeln(
           'ROUTE ${s.name} $code ${t.run.escapedThrough} ${t.events} orders $permutations',

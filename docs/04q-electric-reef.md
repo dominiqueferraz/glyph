@@ -23,14 +23,14 @@ Give and Take use Nearby. Each comma separates slots. Wait counts beats.
 | Room | Decision | Verified strip |
 |---|---|---|
 | 118 Sea Fan | Carry charge from the left into the empty store before moving the jumper. One drip passes through the grate and the other tank floods the vented shell. | Take ↙, Give ↘, Push → |
-| 113 Twin Pools | Find the pad that retains a scoop and feeds the next square. | Push ← |
+| 113 Twin Pools | Find the pad that retains a scoop and feeds the next square. | Push ↙ |
 | 124 Reef Crest | Let the wick fill and catch the bent reed. | Wait 3, Wait 1, Push Loose + Electrically conductive Nearby |
 | 122 Salt Lace | Compare two equally wet braids. Only the salty one carries the pulse. | Wait 3, Push Loose + Electrically conductive Nearby |
 | 143 Ebb Line | Drain the braid after the pulse leaves it. Wait 2 instead and the crossing fails. | Push →, Wait 3, Pick up ←, Give |
-| 145 Slack Water | Move charge across the mica to the store under the right jumper. Both paths meet at the wet pad. | Push →, Wait 1, Take Nearby, Give ↘ |
+| 145 Slack Water | Take the ceiling charge. Recoil from the left jumper brings the right one within reach. Both returns cross the wet pad. | Take ↗, Push ←, Push ←, Push →, Wait 2, Give ↘ |
 | 137 Backwash | Drain the near branch after the first crossing. | Push ←, Wait 3, Push →, Wait 3, Pick up ↙, Give |
 | 147 Rain Fork | Intercept the draining pad before the second pulse takes the short path. | Push ←, Wait 3, Wait 1, Pick up →, Give |
 | 133 The Rip Current | Watch brine restore the right branch above the solder. | Push →, Give |
-| 144 Two Tides | Feed the lower coil first and let the wick rise. | Push ←, Wait 3, Wait 2, Push →, Give |
+| 144 Two Tides | Time the left jumper for the rising float. Charge the right reserve while the wick fills. | Wait 1, Push ←, Wait 1, Push →, Give ↘ |
 
-In **Backwash**, the diagonal scoop lands on beat seven. Try Pick up ↓, Push ←, Wait 2, Push Heavy ↓, Push →, Give. Nib takes a scoop from the left square on beat ten and returns to the starting cell with the near branch dry. Push →, Wait 1, Push ←, Give makes the same return without carrying water. In **Two Tides**, try the upper coil first with Wait 3, Push →, Push →, Push ←, Wait 2, Give. Both orders earn the same star.
+In **Backwash**, the diagonal scoop lands on beat seven. Try Pick up ↓, Push ←, Wait 2, Push Heavy ↓, Push →, Give. Nib takes a scoop from the left square on beat ten and returns to the starting cell with the near branch dry. Push →, Wait 1, Push ←, Give makes the same return without carrying water. In **Two Tides**, the first pulse leaves the centre store on beat seven. It crosses the left jumper and travels through the upper seat to the lower coil. The second pulse starts under the right jumper and crosses the wick to reach the upper coil.

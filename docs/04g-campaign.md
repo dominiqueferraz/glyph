@@ -6,6 +6,12 @@
 
 See the [property register](03d-register.md), [room-by-room teaching plan](04l-property-plan.md) and [earlier review of 120 designs](04m-progression.md). The [Draw In replay](04j-spark-trials.md) shows how Take delays a pulse.
 
+## Solution duration
+
+Every authored escape must finish within **30 seconds at 1×**. Count simulation steps from release through the step that registers escape, including Wait and repeated passes. Exclude editing, pause time and the exit animation. The authored routes must also cut the best remaining distance by at least 10% in every full ten-second window. The [progress audit](../tool/solution_progress.dart) replays all three solution sets. A slower solution calls for a room redesign. The same limit applies during play, including manual steps. A slow stretch can trigger a [forecast](06-technical.md#progress-checks), but never stops a run that will escape on time. Only offline diagnostic replays can run longer.
+
+The [campaign tests](../test/campaign_test.dart), [star routes](../test/star_routes_test.dart), [Bind examples](../test/binding_test.dart), [solution key](../tool/check_solutions.dart) and [balance study](../tool/balanced_routes.dart) share the [same limit](../test/lesson_order.dart). See the [timing review](04n-room-scores.md#solution-duration).
+
 ## One player, five questions
 
 Nib still seeks an exit. The player still programs a repeating strip. A reach selects a place, a property selects a valid target, and a missed action skips. A change of form should let the player see a new use for something they already understand.
@@ -90,9 +96,9 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 | 102 · The Short Branch | Feed the upper coil through the drying tray. Bring the jumper back for the lower coil. | Pull →, Wait 2, Push →, Give Nearby |
 | 103 · Passing Contact | Use the starting contact for the lower shutter. The next charge can cross the near tray or go around it. | Push Heavy →, Push Loose →, Wait 3, Give Nearby |
 | 104 · The Steel Return | Both jumpers move. Which one connects the floor to the wall with the coil? | Push ←, Wait 3 |
-| 105 · Break Before Make | Mica separates the stores. Choose which side to connect first. | Push →, Wait 3, Push ←, Give Nearby |
+| 105 · Break Before Make | Recover the charge trapped above Nib. Feed both floor stores as the jumpers slide apart. | Take ↑, Push →, Wait 3, Push ←, Give ↘, Give ↙ |
 | 106 · Draw In | Pull the jumper into Nib’s old square as Nib moves left. The strip repeats before the next pulse leaves. | Wait 1, Pull →, Give ↓ |
-| 107 · In Series | Both gaps must close to carry one pulse across the floor. | Push ←, Push →, Wait 3 |
+| 107 · In Series | The first jumper can carry the pulse at rest. Close the other gap. | Push ←, Push →, Wait 3 |
 | 108 · Right of Way | Start along the longer branch before the nearer coil comes into contact. | Push ←, Wait 3, Push →, Give Nearby |
 | 109 · Follow Through | Follow the jumper until the capacitor comes within reach. Stack the two contacts to complete the second path. | Push →, Wait 3, Give ↘ |
 | 110 · The Relay | Launch through the wet return. Refill the central store for the short crossing. | Wait 2, Push ←, Wait 3, Push →, Give Nearby |

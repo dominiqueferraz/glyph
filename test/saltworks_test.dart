@@ -160,7 +160,7 @@ void main() {
     final a = Attempt(_line);
     Body feed(int x) =>
         a.waters.singleWhere((b) => b.column == x && b.row == 2);
-    final fresh = feed(2), brine = feed(4);
+    final fresh = feed(6), brine = feed(4);
     expect(fresh.saturation, 0);
     expect(brine.saturation, .75);
     expect(
@@ -174,7 +174,7 @@ void main() {
     expect(fresh.saturation, closeTo(brine.saturation, 1 / Body.waterLatent));
     expect(_salt(a), salt);
     for (final (code, expected) in [
-      ('GLl AM', Outcome.escaped),
+      (routes[_line]!.$1, Outcome.escaped),
       ('GLr AM', Outcome.stalled),
     ]) {
       final run = Attempt(_line, marks(code));
@@ -197,8 +197,25 @@ void main() {
         if (cell == (8, 1)) expect(joint.binderUnits, 0);
       },
     );
-    expect(cells, containsAllInOrder([(8, 1), (8, 2), (7, 2), (7, 1), (8, 1)]));
+    expect(
+      cells,
+      containsAllInOrder([
+        (6, 1),
+        (6, 2),
+        (7, 2),
+        (7, 1),
+        (6, 1),
+        (8, 1),
+        (7, 1),
+        (8, 1),
+      ]),
+    );
     expect(run.boundCost, greaterThan(0));
+    _replay(Attempt.diagnostic(_wheel, marks('AM PHx Jz')), Outcome.loop);
+    _replay(
+      Attempt.diagnostic(_wheel, marks('AM PHx PHx LHe')),
+      Outcome.stalled,
+    );
   });
 
   test(

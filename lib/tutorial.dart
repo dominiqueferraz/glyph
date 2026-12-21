@@ -454,7 +454,7 @@ extension RunLesson on Attempt {
     return (
       title: rule.meaning(form).title,
       detail: level == Level.kindling
-          ? 'Hold any object to inspect it. Press play.'
+          ? 'Hold an object to inspect it. Press play to escape in 30 seconds.'
           : 'Press play. The glyph repeats while it can.',
     );
   }

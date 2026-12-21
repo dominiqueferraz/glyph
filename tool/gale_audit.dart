@@ -13,7 +13,7 @@ void main() {
       final wins = <String>[];
       var limits = 0, tested = 0;
       for (final mark in choices(level)) {
-        final a = Attempt(level, [mark]);
+        final a = Attempt.diagnostic(level, [mark]);
         while (a.outcome == null && a.step < forecastSteps) {
           a.advance();
         }
@@ -40,7 +40,7 @@ void main() {
       for (final level in galeRoutes.keys) {
         final strip = airStrip(code);
         if (strip.length > level.slotCount) continue;
-        final a = Attempt(level, strip);
+        final a = Attempt.diagnostic(level, strip);
         while (a.outcome == null && a.step < forecastSteps) {
           a.advance();
         }
@@ -61,7 +61,7 @@ void main() {
       int wins = 0, limits = 0;
       for (final first in marks) {
         for (final second in marks) {
-          final a = Attempt(level, [first, second]);
+          final a = Attempt.diagnostic(level, [first, second]);
           while (a.outcome == null && a.step < forecastSteps) {
             a.advance();
           }
