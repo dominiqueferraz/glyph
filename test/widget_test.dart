@@ -32,6 +32,7 @@ import 'package:material_ui/material_ui.dart'
         IconButton,
         Icons,
         MaterialApp,
+        LinearProgressIndicator,
         Tab,
         TabBar,
         TabBarView,
@@ -596,12 +597,12 @@ void main() {
       ];
       firstMeters ??= meters;
       expect(meters, firstMeters, reason: label);
-      expect(find.text('$whole / ${run.capacity}'), findsOneWidget);
+      expect(find.text('$whole / ${run.capacity}'), findsNothing);
       expect(run.reserveUnits, units);
     }
   });
 
-  testWidgets('Gale shows current air and capacity', (tester) async {
+  testWidgets('Gale fills the bar from the exact air reserve', (tester) async {
     screen(tester, const Size(320, 568));
     for (final (units, expected) in [
       (0, '0'),
@@ -625,13 +626,13 @@ void main() {
       final meter = find.bySemanticsLabel('Air reserve $expected');
       expect(meter, findsOneWidget);
       expect(tester.getSize(meter), const Size(88, 52));
-      expect(
+      final bar = tester.widget<LinearProgressIndicator>(
         find.descendant(
           of: meter,
-          matching: find.text('$expected / ${run.capacity}'),
+          matching: find.byType(LinearProgressIndicator),
         ),
-        findsOneWidget,
       );
+      expect(bar.value, run.reserve / run.capacity);
     }
   });
 
@@ -1126,10 +1127,13 @@ void main() {
     final flame = find.descendant(of: meter, matching: find.byType(Icon));
     final flameBounds = tester.getRect(flame);
     expect(flameBounds.size, const Size.square(19));
-    final countCenter = tester.getCenter(
-      find.descendant(of: meter, matching: find.text('10 / 48')),
+    final barCenter = tester.getCenter(
+      find.descendant(
+        of: meter,
+        matching: find.byType(LinearProgressIndicator),
+      ),
     );
-    expect(flameBounds.center.dy, greaterThan(countCenter.dy));
+    expect(flameBounds.center.dy, barCenter.dy);
     expect(
       flameBounds.center.dy,
       tester.getCenter(find.byKey(const ValueKey('meter-pill'))).dy,
@@ -1139,7 +1143,7 @@ void main() {
     await tester.pump();
     final heat = find.descendant(
       of: meter,
-      matching: find.textContaining(' / 48'),
+      matching: find.byType(LinearProgressIndicator),
     );
     final debit = find.text('−4');
     double scale(Finder display) => tester
@@ -1152,7 +1156,7 @@ void main() {
     expect(scale(debit) / cost, closeTo(1.04, .001));
     expect(tester.getRect(meter), bounds);
     expect(tester.getRect(flame), flameBounds);
-    expect((tester.getCenter(heat) - countCenter).distance, lessThan(1e-9));
+    expect((tester.getCenter(heat) - barCenter).distance, lessThan(1e-9));
     await tester.pump(const Duration(milliseconds: 90));
     expect(scale(heat), lessThanOrEqualTo(before + .001));
     expect(scale(debit), closeTo(cost, .001));
@@ -1173,7 +1177,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
     final meter = find.bySemanticsLabel(RegExp('^Heat reserve '));
     for (final display in [
-      find.descendant(of: meter, matching: find.textContaining(' / 48')),
+      find.descendant(
+        of: meter,
+        matching: find.byType(LinearProgressIndicator),
+      ),
       find.text('−4'),
     ]) {
       expect(display, findsOneWidget);

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'cavern.dart' show nibArt;
 import 'shaft.dart';
 
 const mint = Color(0xff82f5d4);
@@ -11,49 +12,34 @@ const _ivory = Color(0xfffff6db);
 class GaleNib extends StatelessWidget {
   const GaleNib({super.key, this.full = true});
   final bool full;
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _Wisp(full), size: const Size.square(52));
-}
-
-class _Wisp extends CustomPainter {
-  const _Wisp(this.full);
-  final bool full;
-  @override
-  void paint(Canvas c, Size s) {
-    c.save();
-    c.scale(s.width / 100, s.height / 100);
-    final shape = Path()
-      ..moveTo(23, 50)
-      ..cubicTo(1, 21, 39, -1, 54, 15)
-      ..cubicTo(65, 27, 49, 39, 42, 27)
-      ..cubicTo(36, 34, 44, 45, 60, 38)
-      ..quadraticBezierTo(79, 30, 87, 13)
-      ..quadraticBezierTo(94, 34, 76, 47)
-      ..cubicTo(110, 99, 9, 115, 13, 60)
-      ..lineTo(4, 46)
-      ..close();
-    c.drawPath(
-      shape,
-      Paint()
-        ..color = _ink
-        ..strokeWidth = 7
-        ..strokeJoin = StrokeJoin.round
-        ..style = PaintingStyle.stroke,
-    );
-    c.drawPath(shape, Paint()..color = full ? mint : const Color(0xff60bcae));
-    c.drawOval(const Rect.fromLTWH(24, 50, 52, 37), Paint()..color = _ivory);
-    for (final x in [40.0, 60.0]) {
-      c.drawOval(
-        Rect.fromCenter(center: Offset(x, 68), width: 6, height: 11),
-        Paint()..color = _ink,
-      );
-    }
-    c.restore();
-  }
 
   @override
-  bool shouldRepaint(_Wisp old) => full != old.full;
+  Widget build(BuildContext context) => ColorFiltered(
+    // Map Flame's rim and core to teal and mint, keeping the eyes dark.
+    colorFilter: ColorFilter.matrix([
+      -.27,
+      .74,
+      .76,
+      0,
+      0,
+      full ? .44 : .32,
+      full ? .81 : .6,
+      0,
+      0,
+      0,
+      .45,
+      .48,
+      .05,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]),
+    child: Image.asset(nibArt, excludeFromSemantics: true),
+  );
 }
 
 class SeedFace extends CustomPainter {

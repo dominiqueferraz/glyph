@@ -478,7 +478,7 @@ class _RoomState extends State<Room>
     ),
   );
 
-  // Paint the new number immediately, then settle the indicator in place.
+  // Paint the new value immediately, then settle the indicator in place.
   // Key by the visible change, so fractional recovery never restarts it.
   Widget pulse(Object value, Widget child) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
@@ -703,54 +703,24 @@ class _RoomState extends State<Room>
                 Icon(symbol, size: 19, color: color),
                 const SizedBox(width: 5),
                 Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: pulse(
-                          reserve,
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: reserve,
-                                  style: TextStyle(
-                                    color: color,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: ' / ${a.capacity}',
-                                  style: const TextStyle(color: silver),
-                                ),
-                              ],
-                            ),
-                            style: GameText.smallNumber.copyWith(
-                              fontSize: 13,
-                              height: 1,
-                            ),
-                          ),
-                        ),
+                  child: pulse(
+                    reserve,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: fraction,
+                        minHeight: 8,
+                        color: color,
+                        backgroundColor: Colors.white24,
                       ),
-                      const SizedBox(height: 3),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: fraction,
-                          minHeight: 4,
-                          color: color,
-                          backgroundColor: Colors.white24,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],
             ),
             value: '$reserve of ${a.capacity}',
             width: RoomControls.reserveWidth,
-            padding: const EdgeInsets.only(left: 10, right: 2),
+            padding: const EdgeInsets.only(left: 10, right: 3),
           ),
           meter(
             'Momentum',
@@ -780,9 +750,8 @@ class _RoomState extends State<Room>
                   ),
               ],
             ),
-            // The reserve ends at its tap edge. Cargo starts 4 px inside its
-            // edge, so shift the chevrons 2 px right to balance the gaps.
-            padding: const EdgeInsets.only(left: 4),
+            // The bar and first cargo slot each sit 3 px inside their edge.
+            padding: EdgeInsets.zero,
           ),
           meter(
             'Cargo',
