@@ -368,29 +368,21 @@ extension Mechanics on HeatEngine {
     if (circuit?.desert?.fused.contains(b) == true) return;
     final dt = 1 / HeatEngine.hz;
     final width = b.faceWidth, height = b.heightFor(b.boundWater);
-    var floor = walls.length.toDouble(),
-        roof = 0.0,
-        left = 0.0,
-        right = walls.first.length.toDouble();
     double buoyancy = 0;
-    // When a loose block moves diagonally, the vertical step can put
-    // a previously clear corner in the way of the horizontal step.
-    const eps = 1e-7;
     final proposedX = b.left + b.drift * dt;
-    final corners = <(double, double, double, double)>[];
-    void limit(double x0, double y0, double x1, double y1) {
-      if (b.left + width > x0 + eps && b.left < x1 - eps) {
-        if (b.faceBottom <= y0 + eps) floor = math.min(floor, y0);
-        if (b.faceTop >= y1 - eps) roof = math.max(roof, y1 - b.gap);
-      }
-      if (b.faceBottom > y0 + eps && b.faceTop < y1 - eps) {
-        if (b.left + width <= x0 + eps) right = math.min(right, x0);
-        if (b.left >= x1 - eps) left = math.max(left, x1);
-      } else if ((b.left + width <= x0 + eps && proposedX + width > x0) ||
-          (b.left >= x1 - eps && proposedX < x1)) {
-        corners.add((x0, y0, x1, y1));
-      }
-    }
+    // The body is fixed while its surroundings are scanned. Read its faces
+    // once instead of on every comparison.
+    final faces = _Clearance(
+      left: b.left,
+      width: width,
+      top: b.faceTop,
+      bottom: b.faceBottom,
+      gap: b.gap,
+      proposedX: proposedX,
+      floor: walls.length.toDouble(),
+      right: walls.first.length.toDouble(),
+    );
+    final limit = faces.limit;
 
     for (
       int r = math.max(0, b.row - 2);
@@ -405,8 +397,16 @@ extension Mechanics on HeatEngine {
         if (walls[r][c]) limit(c.toDouble(), r.toDouble(), c + 1.0, r + 1.0);
       }
     }
+    final top = b.top, near = b.left;
     for (final other in bodies) {
       if (b == other || other == partner) continue;
+      // As with walls, only nearby faces can stop or float it in one step.
+      if (other.top > top + 3 ||
+          other.top < top - 3 ||
+          other.left > near + 3 ||
+          other.left + other.width < near - 3) {
+        continue;
+      }
       if (other.solid && other.faceBottom > other.faceTop) {
         limit(
           other.left,
@@ -457,16 +457,14 @@ extension Mechanics on HeatEngine {
         b._fallSpeed = 0;
       }
     }
+    final floor = faces.floor, roof = faces.roof;
     final ny = (b.top + b._fallSpeed * dt).clamp(
       roof,
       math.max(roof, floor - height),
     );
     if (ny == floor - height || ny == roof) b._fallSpeed = 0;
-    for (final (x0, y0, x1, y1) in corners) {
-      if (ny + height <= y0 + eps || ny + b.gap >= y1 - eps) continue;
-      if (b.left + width <= x0 + eps) right = math.min(right, x0);
-      if (b.left >= x1 - eps) left = math.max(left, x1);
-    }
+    faces.clearCorners(ny.toDouble(), height);
+    final left = faces.leftLimit, right = faces.right;
     final nx = proposedX.clamp(left, math.max(left, right - width));
     if (nx == left || nx == right - width) {
       circuit?.desert?.impact(b);
@@ -700,6 +698,56 @@ extension Mechanics on HeatEngine {
       } else {
         l.y = ny;
       }
+    }
+  }
+}
+
+// The faces that bound one loose body during a single integration step.
+// When a loose block moves diagonally, the vertical step can put a
+// previously clear corner in the way of the horizontal step.
+class _Clearance {
+  _Clearance({
+    required this.left,
+    required this.width,
+    required this.top,
+    required this.bottom,
+    required this.gap,
+    required this.proposedX,
+    required this.floor,
+    required this.right,
+  });
+  static const eps = 1e-7;
+  final double left, width, top, bottom, gap, proposedX;
+  double floor, right, roof = 0, leftLimit = 0;
+  List<double>? _corners;
+
+  void limit(double x0, double y0, double x1, double y1) {
+    if (left + width > x0 + eps && left < x1 - eps) {
+      if (bottom <= y0 + eps) floor = math.min(floor, y0);
+      if (top >= y1 - eps) roof = math.max(roof, y1 - gap);
+    }
+    if (bottom > y0 + eps && top < y1 - eps) {
+      if (left + width <= x0 + eps) right = math.min(right, x0);
+      if (left >= x1 - eps) leftLimit = math.max(leftLimit, x1);
+    } else if ((left + width <= x0 + eps && proposedX + width > x0) ||
+        (left >= x1 - eps && proposedX < x1)) {
+      (_corners ??= [])
+        ..add(x0)
+        ..add(y0)
+        ..add(x1)
+        ..add(y1);
+    }
+  }
+
+  void clearCorners(double ny, double height) {
+    final corners = _corners;
+    if (corners == null) return;
+    for (var i = 0; i < corners.length; i += 4) {
+      final x0 = corners[i], y0 = corners[i + 1];
+      final x1 = corners[i + 2], y1 = corners[i + 3];
+      if (ny + height <= y0 + eps || ny + gap >= y1 - eps) continue;
+      if (left + width <= x0 + eps) right = math.min(right, x0);
+      if (left >= x1 - eps) leftLimit = math.max(leftLimit, x1);
     }
   }
 }

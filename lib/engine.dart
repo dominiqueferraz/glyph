@@ -882,6 +882,17 @@ class HeatEngine {
   final Set<(int, int)> sockets;
   // Vertical rock faces between (x - 1, y) and (x, y).
   final Map<(int, int), double> banks;
+  // Bank depths by edge and row, NaN where there is none.
+  late final List<double> _bankFaces = () {
+    final width = walls.first.length + 1;
+    final faces = List<double>.filled(width * walls.length, double.nan);
+    for (final MapEntry(key: (col, row), :value) in banks.entries) {
+      if (row >= 0 && row < walls.length && col >= 0 && col < width) {
+        faces[row * width + col] = value;
+      }
+    }
+    return faces;
+  }();
   Map<_Cell, _Cell>? _thermalMounts;
   late List<ThermalCell> _loose = _unsupported();
   late List<_Leg> _legs = _plan(this);
