@@ -11,7 +11,7 @@
 ## Frost Nib
 
 - Nib swims through liquid. A shelf leaves room to swim across if the opening is at least 0.56 square high. Even a thin shelf blocks vertical passage through its base.
-- Each room has eight slots. Read the current cold and maximum above the bar. A full thermal pulse moves four units. Zero and overflow end the run immediately.
+- Each room has eight slots. Inspect Nib for the current cold and maximum. A full thermal pulse moves four units. Zero and overflow end the run immediately.
 - **Thermal energy** starts at −8 for a full ice cell. Each full warming pulse adds four. The cell becomes water at 0. Cooling it reverses the scale.
 - **Transfer · Liquid → Meltable** can freeze the source and thaw the target in the same pulse. Two full pulses exchange water at 0 and ice at −8. Hot matches neither. This also works in Flame.
 - **Give · Liquid** removes warmth first, then grows ice from the bottom of the square. A pulse can freeze half a cold square. Two pulses can freeze a whole one. Nearby includes Nib’s own square. Ice stops at Nib, granite and dropped loads. The inspector shows ice and liquid separately.

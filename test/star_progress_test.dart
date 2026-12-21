@@ -253,7 +253,7 @@ void main() {
       }
     }
   });
-  testWidgets('all forms align the reserve symbol, count and star pill', (
+  testWidgets('all forms align the reserve symbol, bar and star pill', (
     tester,
   ) async {
     screen(tester, const Size(390, 844));
@@ -317,17 +317,17 @@ void main() {
       final icon = tester.getRect(
         find.descendant(of: reserve, matching: find.byIcon(symbol)),
       );
-      final number = tester.getCenter(
+      final bar = tester.getRect(
         find.descendant(
           of: reserve,
-          matching: find.text('$count / ${level.capacity}'),
+          matching: find.byType(LinearProgressIndicator),
         ),
       );
       expect(icon.size, const Size.square(19));
       expect(icon.left, bounds.left + 10);
       expect(icon.center.dy, meters.center.dy);
-      expect(bounds.contains(number), isTrue);
-      expect(number.dy, lessThan(meters.center.dy));
+      expect(bar.left - icon.right, 5);
+      expect(bar.center.dy, meters.center.dy);
       final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
       expect(
         bounds.expandToInclude(cargo),
