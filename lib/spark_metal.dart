@@ -141,20 +141,18 @@ class MetalWalls extends CustomPainter {
       }
     }
 
-    for (final light in cave.lights) {
-      final lamp = view.at(light.dx, light.dy);
-      canvas.drawCircle(
-        lamp,
-        d * 2.8,
-        Paint()
-          ..shader = const RadialGradient(
-            colors: [Color(0xfff7c569), Color(0xff644730), Color(0x0013202a)],
-            stops: [0, .25, 1],
-          ).createShader(Rect.fromCircle(center: lamp, radius: d * 2.8)),
-      );
-    }
     for (final entry in cave._lights.entries) {
       final lamp = view.at(entry.value.dx, entry.value.dy);
+      // Fade to transparent before the shaft walls can crop the halo.
+      final halo = Rect.fromCircle(center: lamp, radius: d * .46);
+      canvas.drawOval(
+        halo,
+        Paint()
+          ..shader = const RadialGradient(
+            colors: [Color(0xbfffcd62), Color(0x53ffbb49), Color(0x00ffbb49)],
+            stops: [.49, .7, 1],
+          ).createShader(halo),
+      );
       paint.style = PaintingStyle.fill;
       canvas.drawCircle(lamp, d * .225, paint..color = sparkGold);
       canvas.drawCircle(lamp, d * .155, paint..color = const Color(0xfffffaec));
