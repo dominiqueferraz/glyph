@@ -30,6 +30,35 @@ void main() {
     }
   });
 
+  test('earlier strips miss the new drain or induction step', () {
+    for (final (room, code) in [
+      (Level.featherweight, 'Gz'),
+      (Level.ironBallast, 'Gc'),
+      (Level.acrossTheSeam, 'Tz'),
+      (Level.wedge, 'Au Gc Ad'),
+      (Level.overhead, 'Tc'),
+      (Level.twinGalleries, 'Tz'),
+      (Level.heartwood, 'Gu'),
+      (Level.fullShell, 'Tz'),
+      (Level.borrowedLift, 'Tx'),
+      (Level.crownFork, 'Tz'),
+      (Level.fallingStar, 'Gz'),
+      (Level.fallingStar, 'Gc'),
+      (Level.blindShaft, 'Al Gc Gz'),
+      (Level.secondPass, 'Gc PAr'),
+      (Level.acrossThePool, 'PAr Tx'),
+      (Level.clearWater, 'Al Gc'),
+      (Level.clearWater, 'PHx'),
+      (Level.clearWater, 'PWr'),
+    ]) {
+      expect(
+        play(room, code).outcome,
+        isNot(Outcome.escaped),
+        reason: '${room.title} accepted $code',
+      );
+    }
+  });
+
   for (final room in lodestoneRoutes.keys) {
     test('${room.title} requires a strip and all its exits are reachable', () {
       expect(play(room, '').outcome, Outcome.stalled);
