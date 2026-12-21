@@ -49,11 +49,11 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 21 Over the Crest | 34 | 6 | Give Meltable ↓, Wait 2, Wait 3, Wait 2, Pick up Loose ←<br>Give Flammable →, Pick up Loose → | 2<br>3 |
-| 22 The Conservatory | 38 | 6 | Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←, Drop<br>Pick up Loose ↑, Give Meltable ↑<br>Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←<br>Pick up Loose ↑, Push Loose or Heavy ←, Wait 2, Drop | 2<br>3<br>3<br>4 |
+| 22 The Conservatory | 38 | 6 | Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←, Drop<br>Pick up Loose ↑, Give Meltable ↑<br>Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←<br>Pick up Loose ↑, Push Loose or Heavy ←, Wait 2, Drop, Give Meltable ↓ | 2<br>3<br>3<br>4 |
 | 23 First Draw | 39 | 6 | Pick up Loose ←, Drop<br>Pick up Loose ←, Wait 2, Drop | 2<br>3 |
 | 24 The Skating Hall | 26 | 6 | Pick up Loose ↙, Drop<br>Pick up Loose ↓, Wait 1, Push Loose ←, Give Flammable Ahead<br>Pick up Loose ↓, Give Flammable ↑, Give Meltable Ahead | 2<br>2<br>3 |
 | 25 The Wet Fuse | 46 | 6 | Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Give Wet + Flammable Nearby, Give Flammable Ahead<br>Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Pick up Loose →, Drop, Wait 1, Transfer Hot to Flammable →<br>Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Give Flammable ↓ | 3<br>4<br>4 |
-| 26 The Cathedral | 28 | 6 | Give Flammable ←, Pick up Loose ←, Wait 2, Drop<br>Give Meltable ↑<br>Give Flammable ←, Pick up Loose ←<br>Give Meltable Nearby, Wait 2, Pull Heavy ↑<br>Pick up Loose ↙, Wait 2, Drop | 2<br>2<br>3<br>3<br>4 |
+| 26 The Cathedral | 28 | 6 | Give Flammable ←, Pick up Loose ←, Wait 2, Drop<br>Transfer Hot to Meltable Nearby, Take Hot ↗, Give Meltable ↑<br>Give Flammable ←, Pick up Loose ←<br>Pick up Loose →, Give Flammable →<br>Pick up Loose ↙, Wait 2, Drop | 2<br>2<br>2<br>3<br>4 |
 | 27 The Foundry | 07 | 4 | Give Flammable Ahead, Give Meltable Ahead, Take Hot Nearby<br>Transfer Hot to Flammable Nearby, Transfer Hot to Meltable Ahead<br>Transfer Hot to Flammable Nearby, Give Meltable Ahead | 2<br>3<br>4 |
 | 28 The Drip | 32 | 6 | Drop, Pick up Loose ↓<br>Pick up Loose ↓, Push Loose or Heavy →, Wait 1, Drop, Pick up Loose ← | 2<br>3 |
 | 29 Cold Shoulder | 08 | 4 | Take Hot →, Give Flammable Ahead, Give Meltable Ahead<br>Transfer Hot to Flammable ←, Give Meltable Ahead | 2<br>3 |
@@ -64,11 +64,11 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 31 The Dry Span | 21 | 4 | Give Flammable →, Pick up Loose ↓<br>Pull Heavy →, Give Meltable Nearby, Wait 3, Pick up Loose ↓ | 2<br>3 |
-| 32 The Wrong Bank | 35 | 6 | Pick up Loose ↑, Drop<br>Give Flammable ←, Pick up Loose ← | 2<br>3 |
-| 33 The Copper Fork | 36 | 6 | Give Meltable ↘, Wait 2, Drop, Pick up Loose ↓<br>Give Flammable →, Pick up Loose → | 2<br>3 |
+| 32 The Wrong Bank | 35 | 6 | Pick up Loose ↑, Drop, Give Flammable ↑<br>Give Flammable ←, Pick up Loose ← | 2<br>3 |
+| 33 The Copper Fork | 36 | 6 | Give Meltable ↘, Wait 2, Drop, Pick up Loose ↓, Pick up Loose ↓<br>Give Flammable →, Pick up Loose →, Transfer Hot to Meltable → | 2<br>3 |
 | 34 The Narrow Landing | 37 | 6 | Give Wet + Flammable Nearby, Give Meltable ↑<br>Pick up Loose ↓, Push Heavy ←, Wait 1, Drop, Pick up Loose ↓ | 2<br>3 |
 | 35 The Long Fuse | 09 | 4 | Transfer Hot to Meltable Nearby, Give Meltable Ahead<br>Give Flammable Nearby, Give Flammable Nearby, Give Meltable Ahead | 2<br>3 |
-| 36 The Thaw Line | 31 | 6 | Pick up Loose ↑, Drop<br>Give Meltable ↙, Pick up Loose → | 2<br>3 |
+| 36 The Thaw Line | 31 | 6 | Pick up Loose ↑, Drop, Give Meltable ↑<br>Give Meltable ↙, Pick up Loose → | 2<br>3 |
 | 37 The Thirsty Banks | 11 | 4 | Transfer Hot to Liquid ↘, Give Flammable Ahead<br>Give Liquid Ahead, Give Flammable Ahead | 2<br>3 |
 | 38 The Firebreak | 12 | 4 | Transfer Hot to Meltable Nearby, Give Flammable Ahead<br>Transfer Hot to Flammable Nearby, Give Flammable Ahead | 2<br>3 |
 | 39 The Frozen Sill | 05 | 4 | Give Meltable Ahead, Transfer Hot to Liquid ↘, Take Hot Nearby<br>Transfer Hot to Meltable Nearby, Give Liquid Ahead | 2<br>3 |

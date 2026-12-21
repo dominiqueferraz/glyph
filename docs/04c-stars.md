@@ -264,17 +264,17 @@ Each space separates slots. Use **Ahead** unless a suffix changes the reach. For
 | 25 | `Cd Bd` exits below | `Br Cr` reaches the right exit with the rush dry |
 | 26 | `Cz D` uses two slots | `Cd 1 PAl B` and `Cd Bu M` carry sand out through both exits |
 | 27 | `Mc Cr` exits right with solid ice | `Ml Cd` melts the ice before exiting below |
-| 28 | `Mu` exits above and `Bl Cl` exits left | Add `Mx 2 LAu` for right and `Cz 2 D` for the bottom |
+| 28 | `Cr Br` exits right and `Bl Cl` exits left | Add `THMx AHe Mu` for the top and `Cz 2 D` for the bottom |
 | 29 | `Cu D` opens the top | `Cq D Cr` wets the rush and exits below |
 | 30 | `GWx Cd` heats the wet braid | `Bu 1 Cr` opens the right path |
-| 31 | `Cu D` keeps the ice solid | `Mz Cr` spares the timber |
+| 31 | `Cu D Mu` keeps the ice solid | `Mz Cr` spares the timber |
 | 32 | `D Cd` uses two slots | `Cd PAr 1 D Cl` leaves the pumice dry and exits left |
 | 33 | `Bq Cl` opens the left path | `Cz PAl 3 D PAr 3` waters both rushes on different passes |
 | 34 | `Md 2 3 2 Cl` spares the timber | `Br Cr` keeps the ice solid |
-| 35 | `Cu D` spares the timber | `Bl Cl` exits left |
-| 36 | `Mc 2 D Cd` spares the timber | `Br Cr` keeps both ice cells solid |
+| 35 | `Cu D Bu` spares the timber | `Bl Cl` exits left |
+| 36 | `Mc 2 D Cd Cd` spares the timber | `Br Cr THMr` keeps both ice cells solid |
 | 37 | `GWx Mu` melts the upper pane | `Cd PAl 1 D Cd` leaves the pane standing and exits below |
-| 38 | `Cu Mu` exits at the top | Add `Bl LAl Cl` for the left and `Cu PAl 2 D` for the bottom |
+| 38 | `Cu Mu` exits at the top | Add `Bl LAl Cl` for the left and `Cu PAl 2 D Md` for the bottom |
 | 39 | `Cl D` drops immediately | `Cl 2 D` waits with water aboard |
 | 40 | `THM THM THF` transfers heat 16 times | `THM THM THF 2` transfers heat 13 times |
 | 41 | `Cl Cz D` clears the sand | `Cl Cz 2 D` leaves sand above the granite |

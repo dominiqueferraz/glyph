@@ -172,9 +172,9 @@ const routes = {
   },
   Level.copperTree: {'Mc Cr': east, 'Ml Cd': south},
   Level.cathedral: {
-    'Mu': north,
+    'THMx AHe Mu': north,
     'Bl Cl': west,
-    'Mx 2 LAu': east,
+    'Cr Br': east,
     'Cz 2 D': south,
   },
 };
@@ -576,9 +576,20 @@ void main() {
       },
     );
   }
-  test('timing changes a turn even with the same two actions', () {
-    final quick = run(Level.cathedral, 'Mx LAu');
-    expect(quick.escapedThrough?.dy, -1);
+  test(
+    'the cathedral needs a donor above and a drained braid on the right',
+    () {
+      for (final code in ['Mu', 'THMx Mu', 'AHe Mu', 'Br', 'Cr', 'Br Cr']) {
+        expect(
+          run(Level.cathedral, code).outcome,
+          isNot(Outcome.escaped),
+          reason: code,
+        );
+      }
+      expect(run(Level.cathedral, 'Cr D').escapedThrough?.dy, 1);
+    },
+  );
+  test('a shorter wait misses the elbow', () {
     expect(run(Level.elbow, 'Md 2 LAu').outcome, Outcome.extinguished);
   });
   test('pumice drains into a lower reservoir without a glyph', () {

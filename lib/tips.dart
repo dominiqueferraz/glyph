@@ -139,8 +139,8 @@ extension RoomTips on Level {
     ],
     Level.cathedral => const [
       'Work back from one opening at a time.',
-      'Look for exits behind a single kind of obstacle.',
-      'Try changing which branch opens first on each visit.',
+      'Compare the order of scooping and heating on opposite sides.',
+      'How much of the iron’s heat can reach the glass?',
       'Where can Nib release sand so gravity returns it to the pile?',
     ],
     Level.plug => const [
@@ -176,13 +176,13 @@ extension RoomTips on Level {
     ],
     Level.wrongBank => const [
       'Follow the water before choosing a bank.',
-      'Can moving water clear the path by itself?',
+      'What else can burn above the sand?',
       'Check which targets line up toward the opening.',
     ],
     Level.copperFork => const [
       'Which branch can open before the other one thaws?',
       'Watch where the first meltwater runs.',
-      'Which property excludes both frozen surfaces?',
+      'Which direction keeps the ice out of reach?',
     ],
     Level.narrowLanding => const [
       'Compare the braid with the other flammable material.',
@@ -192,7 +192,7 @@ extension RoomTips on Level {
     Level.conservatory => const [
       'Inspect the braid before choosing a target.',
       'Which obstacles line up with one opening?',
-      'Keep track of the branch Nib takes after the first turn.',
+      'Look past the rush for a second pane.',
       'Look for a place to release sand above the rush.',
     ],
     Level.firstDraw => const [

@@ -359,7 +359,7 @@ void main() {
       expect(settings.record(Level.siphon)!.count, 1);
       expect(settings.record(Level.siphon)!.fewest, isNull);
       const level = Level.cathedral;
-      for (final code in ['Mu', 'Mu', 'Cz 2 D']) {
+      for (final code in ['THMx AHe Mu', 'THMx AHe Mu', 'Cr D']) {
         settings.finish(run(level, code));
       }
       await Future<void>.delayed(Duration.zero);
@@ -367,19 +367,19 @@ void main() {
       final partial = settings.record(level)!;
       expect(partial.count, 1);
       expect(partial.exits, {Mouth.top, Mouth.bottom});
-      expect(partial.shortExits, {Mouth.top});
-      expect(partial.fewest, 1);
-      expect(partial.mostHeat, 40);
+      expect(partial.shortExits, {Mouth.bottom});
+      expect(partial.fewest, 2);
+      expect(partial.mostHeat, 30);
       expect(settings.finish(run(level, '')), isNull);
       expect(settings.finish(Attempt(level)), isNull);
       expect(settings.record(level), same(partial));
       expect(settings.finish(run(level, 'Bl Cl'))!.record.count, 2);
-      final complete = settings.finish(run(level, 'Mx 2 Lu'))!.record;
+      final complete = settings.finish(run(level, 'Cr Br'))!.record;
       expect(complete.count, 3);
       expect(complete.mastery, isFalse);
       expect(complete.exits, hasLength(4));
-      expect(complete.fewest, 1);
-      expect(complete.mostHeat, 40);
+      expect(complete.fewest, 2);
+      expect(complete.mostHeat, 30);
       await settings.resetLevels();
       settings = await GameSettings.load(store: store);
       expect(settings.records, isEmpty);
@@ -712,7 +712,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.8;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final settings = GameSettings(lastLevel: Level.cathedral.name);
-    final record = settings.finish(run(Level.cathedral, 'Mu'))!.record;
+    final record = settings.finish(run(Level.cathedral, 'THMx AHe Mu'))!.record;
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     Future<void> tap(Finder f) async {

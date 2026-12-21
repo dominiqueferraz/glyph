@@ -357,8 +357,13 @@ void main() {
     (e) => e.exit == down && !e.only(Appearance.ice).solid,
   );
   room(Level.cathedral, (play) {
-    final runs = [play('Mu'), play('Bl Cl'), play('Mx 2 LAu'), play('Cz 2 D')];
-    expect(runs.where((e) => e.slots <= 2).map((e) => e.exit), [up, left]);
+    final runs = [
+      play('THMx AHe Mu'),
+      play('Bl Cl'),
+      play('Cr Br'),
+      play('Cz 2 D'),
+    ];
+    expect(runs.where((e) => e.slots <= 2).map((e) => e.exit), [left, right]);
     expect(runs.map((e) => e.exit), [up, left, right, down]);
   });
   pair(
@@ -377,7 +382,7 @@ void main() {
   );
   pair(
     Level.thawLine,
-    'Cu D',
+    'Cu D Mu',
     'Mz Cr',
     (e) => e.only(Appearance.ice).solid,
     (e) => e.exit == down && e.spared(e.only(Appearance.timber)),
@@ -414,15 +419,15 @@ void main() {
   );
   pair(
     Level.wrongBank,
-    'Cu D',
+    'Cu D Bu',
     'Bl Cl',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.exit == left && e.slots <= 2,
   );
   pair(
     Level.copperFork,
-    'Mc 2 D Cd',
-    'Br Cr',
+    'Mc 2 D Cd Cd',
+    'Br Cr THMr',
     (e) => e.spared(e.only(Appearance.timber)),
     (e) => e.run.bodies.where((b) => b.meltsToWater && b.solid).length == 2,
   );
@@ -434,7 +439,7 @@ void main() {
     (e) => e.exit == down && e.only(Appearance.glass).solid,
   );
   room(Level.conservatory, (play) {
-    final runs = [play('Cu Mu'), play('Bl LAl Cl'), play('Cu PAl 2 D')];
+    final runs = [play('Cu Mu'), play('Bl LAl Cl'), play('Cu PAl 2 D Md')];
     expect(runs.map((e) => e.slots <= 2), [true, false, false]);
     expect(runs.map((e) => e.exit), [up, left, down]);
   });

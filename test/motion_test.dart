@@ -541,7 +541,7 @@ void main() {
     tester,
   ) async {
     screen(tester, const Size(390, 844));
-    final a = Attempt(Level.conservatory, marks('Cu PAl 2 D'));
+    final a = Attempt(Level.conservatory, marks('Cu PAl 2 D Md'));
     await tester.pumpWidget(
       MaterialApp(
         home: Room(
@@ -644,7 +644,7 @@ void main() {
       'stable slots and identical Conservatory escape at ${speed.label}',
       (tester) async {
         screen(tester, const Size(390, 844));
-        const program = 'Cu PAl 2 D';
+        const program = 'Cu PAl 2 D Md';
         final a = Attempt(Level.conservatory, marks(program));
         final reference = run(Level.conservatory, program);
         await tester.pumpWidget(

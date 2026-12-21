@@ -28,7 +28,7 @@ void main() {
   testWidgets('Push and Pick up share a beat in The Conservatory', (
     tester,
   ) async {
-    final run = Attempt(Level.conservatory, marks('Cu PAl 2 D'));
+    final run = Attempt(Level.conservatory, marks('Cu PAl 2 D Md'));
     final settings = GameSettings();
     await tester.pumpWidget(
       MaterialApp(

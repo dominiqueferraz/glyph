@@ -46,8 +46,7 @@ final programs = <Level, List<List<Inscription>>>{
     entry.key: [
       ...entry.value.keys.map(deep.marks),
       // Keep shorter escapes exposed by the material audit in the score.
-      if (const {Level.spillway, Level.conservatory}.contains(entry.key))
-        deep.marks('B'),
+      if (entry.key == Level.spillway) deep.marks('B'),
       if (entry.key == Level.undercroft) deep.marks('Bx'),
       if (entry.key == Level.shuttle) deep.marks('Cz PAl D PAr'),
     ],
@@ -61,6 +60,7 @@ final programs = <Level, List<List<Inscription>>>{
     entry.key: [
       deep.marks(entry.value.$1),
       deep.marks(entry.value.$2),
+      if (kilns.detours[entry.key] case final route?) deep.marks(route.$1),
       if (entry.key == Level.competingSupply) deep.marks('GLl AM'),
       if (entry.key == Level.theLoom) deep.marks('GLz AM'),
       if (entry.key == Level.brineLock) deep.marks('AM GLq'),

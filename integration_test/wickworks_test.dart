@@ -50,6 +50,7 @@ void main() {
         ['Push', 'Loose or Heavy', 'Left'],
         ['Wait 2'],
         ['Drop'],
+        ['Give', 'Meltable', 'Down'],
       ],
       (0, 1),
       7,

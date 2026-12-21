@@ -53,7 +53,7 @@ extension StarBook on Level {
   (int, int, String)? get starTarget => switch (this) {
     Level.drawbridge => (2, 2, 'Cork starting cell'),
     Level.counterweight => (3, 10, 'Sand pit'),
-    Level.conservatory => (5, 3, 'Above the rush'),
+    Level.conservatory => (6, 4, 'Above the rush'),
     Level.shallows => (4, 2, 'Ice beside Nib'),
     Level.afterglow => (2, 7, 'Above the lower exit'),
     _ => null,
