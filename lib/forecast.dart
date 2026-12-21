@@ -33,7 +33,8 @@ FailureForecast? _simulate(
   (RoomPlan, List<Composition>, Duration?, bool) input,
 ) {
   final (plan, parts, budget, liveRecoil) = input;
-  final run = Attempt(plan, parts.map(Inscription.assembled).toList());
+  final run = Attempt(plan, parts.map(Inscription.assembled).toList())
+    ..lookahead = true;
   final clock = Stopwatch()..start();
   var lastCastStep = 0;
   // Bound speculative work even if the state never repeats. Neither

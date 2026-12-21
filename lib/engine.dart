@@ -1824,8 +1824,16 @@ class HeatEngine {
     }
   }
 
+  // Tests set this. No attempt a player watches may need more simulated
+  // time to escape or to fail. The forecast worker looks further ahead.
+  static int? watchedStepLimit;
+  bool lookahead = false;
+
   void advance() {
     if (outcome != null) return;
+    if (!lookahead && step >= (watchedStepLimit ?? step + 1)) {
+      throw StateError('Attempt still running after ${step ~/ hz}s');
+    }
     if (step == 0) {
       if (_checkReserve()) return;
       _recordFills();
