@@ -82,12 +82,6 @@ class MagneticFace extends CustomPainter {
       }
       arrow(50, 29, true, _iron);
     } else if (':;'.contains(tile)) {
-      for (final y in [36.0, 64.0]) {
-        for (final x in [1.0, 82.0]) {
-          box(x, y - 10, 17, 21, 5, _iron);
-          box(x + 3, y - 6, 11, 13, 3, _copper);
-        }
-      }
       dot(50, 50, 23, _iron);
       if (fill > 0) {
         dot(50, 50, 13, tint);

@@ -59,6 +59,7 @@ void main() {
     await capture('levels');
     for (final level in [Level.kindling, Level.thinGlass, Level.firstLight]) {
       await tap(find.text(level.title));
+      if (level == Level.kindling) await tap(find.text('Continue'));
       if (level != Level.firstLight) {
         expect(find.text('Add a glyph'), findsOneWidget);
       }

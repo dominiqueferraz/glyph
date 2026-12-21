@@ -30,6 +30,35 @@ void main() {
     }
   });
 
+  test('earlier strips miss the new drain or induction step', () {
+    for (final (room, code) in [
+      (Level.featherweight, 'Gz'),
+      (Level.ironBallast, 'Gc'),
+      (Level.acrossTheSeam, 'Tz'),
+      (Level.wedge, 'Au Gc Ad'),
+      (Level.overhead, 'Tc'),
+      (Level.twinGalleries, 'Tz'),
+      (Level.heartwood, 'Gu'),
+      (Level.fullShell, 'Tz'),
+      (Level.borrowedLift, 'Tx'),
+      (Level.crownFork, 'Tz'),
+      (Level.fallingStar, 'Gz'),
+      (Level.fallingStar, 'Gc'),
+      (Level.blindShaft, 'Al Gc Gz'),
+      (Level.secondPass, 'Gc PAr'),
+      (Level.acrossThePool, 'PAr Tx'),
+      (Level.clearWater, 'Al Gc'),
+      (Level.clearWater, 'PHx'),
+      (Level.clearWater, 'PWr'),
+    ]) {
+      expect(
+        play(room, code).outcome,
+        isNot(Outcome.escaped),
+        reason: '${room.title} accepted $code',
+      );
+    }
+  });
+
   for (final room in lodestoneRoutes.keys) {
     test('${room.title} requires a strip and all its exits are reachable', () {
       expect(play(room, '').outcome, Outcome.stalled);
@@ -37,7 +66,7 @@ void main() {
       for (final code in lodestoneRoutes[room]!) {
         final a = play(room, code);
         expect(a.outcome, Outcome.escaped, reason: code);
-        expect(a.remaining, inInclusiveRange(0, quanta));
+        expect(a.remaining, inInclusiveRange(1, a.capacity * quanta));
         exits.add(a.escapedThrough!);
       }
       expect(exits, unorderedEquals(room.outlets));
@@ -67,6 +96,35 @@ void main() {
       }
     });
   }
+  // Disable just the second device. The original route must still work.
+  for (final (room, x, y) in [
+    (Level.wedge, 2, 5),
+    (Level.heartwood, 2, 5),
+    (Level.fullShell, 5, 5),
+    (Level.blindShaft, 4, 9),
+    (Level.longSlide, 2, 5),
+    (Level.heavyRain, 4, 11),
+    (Level.longWayUp, 2, 5),
+    (Level.clearWater, 2, 3),
+    (Level.floodLine, 8, 5),
+    (Level.lastPin, 5, 9),
+    (Level.underpass, 2, 3),
+  ]) {
+    test('${room.title} has an independent way to power the crossing', () {
+      final grid = room.grid.toList();
+      grid[y] = grid[y].replaceRange(x, x + 1, '#');
+      final disabled = RoomPlan(room, grid);
+      final paths = lodestoneRoutes[room]!;
+      for (final code in [paths.first, paths.last]) {
+        final a = Attempt(disabled, airStrip(code));
+        while (a.outcome == null && a.step < forecastSteps) {
+          a.advance();
+        }
+        expect(a.outcome == Outcome.escaped, code == paths.first, reason: code);
+      }
+    });
+  }
+
   test('one wide pulse launches two separate magnets', () {
     final a = Attempt(Level.throughStone, airStrip('Gc'));
     for (int i = 0; i < HeatEngine.beat * 2; i++) {
@@ -74,10 +132,12 @@ void main() {
     }
     expect(a.bodies.where((b) => b.rising), hasLength(2));
     expect(
-      a.remaining +
+      a.remaining -
+          a.recovered +
+          a.boundCost +
           a.magnet!.exhausted +
           a.magnet!.tanks.values.fold<int>(0, (n, t) => n + t.units),
-      quanta,
+      a.initialReserve,
     );
   });
   test('water blocks induction until the slider is drained', () {
@@ -142,8 +202,8 @@ void main() {
     final left = play(room, 'Gz Pl Cr Au Gc').score(null)!.record;
     expect(left.ingenuity && left.discovery, isTrue);
     expect(left.mastery, isFalse);
-    expect(play(room, 'Pr Cl Gc Au Gz Cd D').outcome, isNot(Outcome.escaped));
-    final right = play(room, 'Pr Cl Gc Au Gz Cd 3 D').score(null)!.record;
+    expect(play(room, 'PAr Cl Gc JHz Gz Cd D').outcome, isNot(Outcome.escaped));
+    final right = play(room, 'PAr Cl Gc JHz Gz Cd 3 D').score(null)!.record;
     expect(right.mastery, isTrue);
     expect(right.ingenuity || right.discovery, isFalse);
   });

@@ -26,7 +26,7 @@ void main() {
   }
   test('Slack Water loses a premature pulse', () {
     expect(replay(Level.slackWater, marks('Wx 3 Qx')).outcome, Outcome.stalled);
-    expect(replay(Level.slackWater, marks('Wx 2 Qx')).taken, greaterThan(0));
+    expect(replay(Level.slackWater, marks('Pr 1 Wx Qc')).taken, greaterThan(0));
   });
   test('Backwash returns with brine and the near branch disconnected', () {
     final a = Attempt(Level.backwash, marks('Cd Pl 2 PHd Pr Qx'));
@@ -136,8 +136,8 @@ void main() {
 
   test('grates pass the first drip, through pads retain one scoop', () {
     final grate = Attempt(Level.seaFan).circuit!..flow();
-    expect(grate.pads[(7, 2)]!.waterUnits, 0);
-    expect(grate.pads[(7, 3)]!.waterUnits, ReefPad.drip);
+    expect(grate.pads[(9, 3)]!.waterUnits, 0);
+    expect(grate.pads[(9, 4)]!.waterUnits, ReefPad.drip);
     final through = Attempt(Level.twinPools).circuit!
       ..flow()
       ..flow()

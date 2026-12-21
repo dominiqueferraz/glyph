@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
 import 'glyph.dart';
+import 'form_intro.dart';
 import 'material_guide.dart';
 import 'shaft.dart';
 import 'typography.dart';
@@ -176,7 +177,7 @@ class _Guide extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: contents(),
+                      children: contents(context),
                     ),
                   ),
                   const GuideCatalog(),
@@ -190,7 +191,7 @@ class _Guide extends StatelessWidget {
     ),
   );
 
-  List<Widget> contents() {
+  List<Widget> contents(BuildContext context) {
     return [
       entry(
         const Icon(Icons.touch_app_outlined, color: rust),
@@ -231,7 +232,7 @@ class _Guide extends StatelessWidget {
           'Leaving a climb pauses it. Tap Resume to continue before quitting the app.',
         ),
         note(
-          'A trapped loop repeats the same state without progress. Change a glyph to break the cycle. A blocked path means Nib cannot make further progress.',
+          'Choose when predicted failures appear in Settings. Until Loop shows 3s of repeated motion and waits 5s for other failures. Change a glyph to break a loop or open a blocked path.',
         ),
       ]),
       section('Glyphs', [
@@ -240,11 +241,11 @@ class _Guide extends StatelessWidget {
         ),
         action(
           HeatAction.give,
-          'Flame sends heat to the target. Frost gives cold to cool or freeze the target. Spark charges an empty capacitor.',
+          'Flame sends heat to the target. Frost gives cold to cool or freeze the target. Spark spends 2 charge to fill an empty capacitor.',
         ),
         action(
           HeatAction.take,
-          'Flame draws heat into Nib. Frost takes cold to warm or thaw the target. Spark takes charge from a full capacitor before launch.',
+          'Flame draws heat into Nib. Frost takes cold to warm or thaw the target. Spark takes 2 charge from a full capacitor before launch.',
         ),
         action(
           HeatAction.transfer,
@@ -273,11 +274,11 @@ class _Guide extends StatelessWidget {
         ),
         target(
           Property.chargeable,
-          'Spark can Give charge to an empty capacitor.',
+          'Spark can Give 2 charge to an empty capacitor.',
         ),
         target(
           Property.charged,
-          'Spark can Take charge from a full capacitor.',
+          'Spark can Take 2 charge from a full capacitor.',
         ),
         target(
           Property.pressurized,
@@ -314,6 +315,23 @@ class _Guide extends StatelessWidget {
         ),
         note(transferArrowHint),
       ]),
+      section('Reserves', [
+        note(
+          'Read the current amount and limit above the bar. Give spends the resource. Take restores it. Transfer moves it directly between objects.',
+        ),
+        note(
+          'Nib recovers slowly up to the starting amount. Reaching zero or exceeding capacity ends the run immediately.',
+        ),
+        Wrap(
+          children: [
+            for (final form in NibForm.values)
+              TextButton(
+                onPressed: () => FormIntro.show(context, form),
+                child: Text('${form.title} Nib'),
+              ),
+          ],
+        ),
+      ]),
       section('Flame', [
         note(
           'Give spends heat. Nib slowly recovers heat while the flame is lit. An empty meter means the flame goes out.',
@@ -333,7 +351,7 @@ class _Guide extends StatelessWidget {
       ]),
       section('Frost', [
         note(
-          'Give spends cold and Take restores it. A pause mark shows when storage limits a cast. Water cools before it freezes.',
+          'Give spends cold and Take restores it. Water cools before it freezes.',
         ),
         note(
           'Lingering in water chills it. Ice grows from below and can trap Nib. The crystal ring warns of freezing.',
@@ -383,6 +401,9 @@ class _Guide extends StatelessWidget {
       ]),
       section('Physical actions', [
         note(
+          'Bind spends ${Binding.cost} unit of the current resource. It holds one cargo slot until the joint breaks. Aim at touching solids. A block takes priority over a wall. Heavier loads snap sooner. Separate the pieces before binding them again.',
+        ),
+        note(
           'Momentum is mass times velocity. An impulse moves Nib and the target in opposite directions. A lighter piece changes speed more. A fixed wall stays put and Nib takes the recoil.',
         ),
         for (final op in PhysicalAction.values.where((op) => op.beats == 0))
@@ -416,9 +437,9 @@ class _Guide extends StatelessWidget {
         ),
         target(
           Property.looseOrHeavy,
-          'Push or Pull the first match, including walls.',
+          'Push or Pull the first match, including walls. After 10s at rest on a floor, water resists glancing hits.',
         ),
-        target(Property.heavy, 'Select heavy pieces and fixed walls.'),
+        target(Property.heavy, 'Select heavy pieces and fixed walls. Bolts show attachments.'),
         target(
           Property.looseWet,
           'Push or Pull only pieces that are both loose and wet.',

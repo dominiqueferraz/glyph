@@ -1,14 +1,26 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glyph/grid_constructor.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
 
 import '../tool/construct_rooms.dart' hide main;
 import '../tool/glyph_choices.dart';
+import '../tool/search_rooms.dart' show Search;
 import 'campaign_test.dart' show programs;
 
 void main() {
+  test('construction preserves shortcuts and grids with no escape', () {
+    expect(rockChannels(5, 3, [(0, 1, 'P...>')]), ['#####', 'P...>', '#####']);
+    expect(rockChannels(3, 3, [(1, 1, 'p')]), ['###', '#p#', '###']);
+    expect(() => buildGrid(['#', '##']), throwsArgumentError);
+    expect(
+      () => rockChannels(4, 3, [(1, 1, 'p~'), (2, 1, 'i')]),
+      throwsArgumentError,
+    );
+  });
+
   test('every stable ID resolves to a unique catalog entry', () {
     for (final level in Level.values) {
       final plan = RoomPlan(level, level.grid);

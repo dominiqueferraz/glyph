@@ -699,6 +699,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
       return TutorialBubble(
         action.label,
         detail: switch (action) {
+          PhysicalAction.bind => 'Draw two hooks joined by a diagonal.',
           PhysicalAction.push => 'Draw a right-facing angle.',
           PhysicalAction.pull => 'Draw a left-facing angle.',
           PhysicalAction.pickUp => 'Draw a square cup.',

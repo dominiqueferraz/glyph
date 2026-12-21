@@ -20,7 +20,7 @@ Try two ways past the first dune. In Stone Skip, compare waiting with dropping a
 
 ## The Organ Cliffs · 161–170
 
-Compare the two lower supply rooms. In High Register, can Nib stay empty? In Third Stop, count the scoops when the last seed comes into reach. Compare Upper Gallery with Off Beat. Try both exits of Full Chorus.
+Compare the two lower supply rooms. In High Register, which lift needs Nib to carry air? In Third Stop, count the scoops when the last seed comes into reach. Compare Upper Gallery with Off Beat. Try both exits of Full Chorus.
 
 ## The Seed Vault · 151–160
 
@@ -36,7 +36,7 @@ Try identical pushes in Soft Stop and Second Skin. Which ceramic should survive?
 
 ## The Electric Reef · designs 131–140
 
-In Slack Water, watch the first pulse without moving the jumper. Can you keep the charge until the reed returns? In Backwash, return to the starting cell carrying brine. In Two Tides, open the upper shutter first, then try the lower one first.
+In Slack Water, compare the long return through the reed with the path from the reserve. Can both use the same wet pad? In Backwash, return to the starting cell carrying brine. In Two Tides, open the upper shutter first, then try the lower one first.
 
 ## The Thunder Reeds · designs 111–120
 
@@ -182,7 +182,7 @@ See the [reference replays](04b-deepworks.md#replayed-routes) after trying the r
 - **29–32** Watch the gap beside the braid. Where does the water go when Nib takes a scoop? Can that load open a different exit?
 - **33** Follow the first release through two program passes. Does the second load reach the same rush?
 - **34–36** Trace the blue thread from the thaw to its destination. Compare heating a single ice cell with heating every nearby match.
-- **37** At quarter speed follow the wick as it falls onto the ledge. Watch where the first drop lands. Compare Wait 1 and Wait 3.
+- **37** Follow the turn from the lower sand pile past the glass and timber. Can one pickup direction clear both piles? Try again with a separate direction for each.
 - **38** Change just the delay before Drop. Find a way out of The Conservatory through each of its three openings.
 
 See the [Wickworks replays](04b-deepworks.md#2938--the-wickworks) after trying the rooms.
@@ -212,7 +212,7 @@ See the [Frozen Coast replays](04f-frozen-coast.md#playtest-key) after trying th
 ## The Tide Caves
 
 - **61–63.** Can a Heavy sponge still float? Watch which object receives the second Push. Try escaping with and without the circuit. Can a scoop free the rush?
-- **64–67.** Compare the cork, sponge and granite. Try the other exit in Cross Current and Twin Bells. Can you refreeze the exit in Hot Spring? In Slipstream, does a full scoop help?
+- **64–67.** Compare the cork, sponge and granite. Try the other exit in Cross Current and Silt Fork. Can you refreeze the exit in Hot Spring? In Slipstream, does a full scoop help?
 - **68–70.** Compare the cork and granite as you change exits. In The Loom, can you freeze the first feed while the rushes fill? In Undertow, what happens when Take points away from the chosen exit?
 
 See the [Tide Caves playtest key](04h-tide-caves.md#playtest-key) after trying the rooms.
@@ -221,7 +221,7 @@ See the [Tide Caves playtest key](04h-tide-caves.md#playtest-key) after trying t
 
 - **71–74.** Inspect the brine before release and after one beat. Which side freezes first? Can a scoop change how much ice forms in First Wash?
 - **75–77.** Can you cross the same dissolved joint twice? Where does the water go after the first joint dissolves? Try opening a joint without Drop.
-- **78–80.** Can you freeze the new passage in Salt Marsh? Find a shortcut in Double Wash. Which reaches close the side routes in Mother Liquor?
+- **78–80.** Can you freeze the new passage in Salt Marsh? Can you leave Brine Switchback without scooping sand? Which reaches close the side routes in Mother Liquor?
 
 ## The Hanging Glacier
 

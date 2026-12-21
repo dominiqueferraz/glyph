@@ -15,6 +15,7 @@ import 'inspection.dart';
 import 'tutorial.dart';
 
 part 'spark_painter.dart';
+part 'fixture_painter.dart';
 
 // Interpolate only between confirmed poses. In particular, quarter speed
 // should stay smooth on a high refresh display without predicting a contact.
@@ -52,6 +53,7 @@ abstract final class RoomControls {
   static const top =
       ControlBand.headerHeight - Etching.ruleInset + gap - inkInset;
   static const meterWidth = 48.0;
+  static const reserveWidth = 88.0;
   static const meterHeight = 52.0;
   static const starHeight = 48.0;
   static double starWidth(Level level) =>
@@ -70,7 +72,12 @@ abstract final class RoomControls {
         (level.frost ? Chamber.controlOverlap : -Etching.paperEdge);
     final width = starWidth(level);
     return (
-      meters: Rect.fromLTWH(safe.left + gap, y, 3 * meterWidth, meterHeight),
+      meters: Rect.fromLTWH(
+        safe.left + gap,
+        y,
+        reserveWidth + 2 * meterWidth,
+        meterHeight,
+      ),
       stars: Rect.fromLTWH(
         size.width - safe.right - gap - width,
         y,
@@ -117,11 +124,16 @@ class Chamber extends StatefulWidget {
     final level = attempt.level;
     final insets = boardInsets;
     if (insets == null) {
-      return viewFor(size, level, cave ?? Cavern.forLevel(level), safe: safe);
+      return viewFor(
+        size,
+        attempt.plan,
+        cave ?? Cavern.forLevel(attempt.plan),
+        safe: safe,
+      );
     }
     return ChamberView(
       insets.deflateSize(size),
-      level.grid,
+      attempt.grid,
       frost: level.frost,
       separateControls: true,
     ).shifted(insets.topLeft);
@@ -130,28 +142,28 @@ class Chamber extends StatefulWidget {
   final bool showStarTarget;
 
   static const controlOverlap = 10.0;
-  static ChamberView baseView(Size size, Level level) => ChamberView(
+  static ChamberView baseView(Size size, RoomPlan plan) => ChamberView(
     size,
-    level.grid,
-    verticalInset: level.frost ? controlOverlap : 0,
-    frost: level.frost,
-    reservePrompt: level.frost && level.materialLesson != null,
+    plan.grid,
+    verticalInset: plan.profile.frost ? controlOverlap : 0,
+    frost: plan.profile.frost,
+    reservePrompt: plan.profile.frost && plan.profile.materialLesson != null,
   );
 
   // Reserve both corners even before the first escape and while editing.
   static ChamberView viewFor(
     Size size,
-    Level level,
+    RoomPlan plan,
     Cavern cave, {
     EdgeInsets safe = EdgeInsets.zero,
   }) {
-    final controls = RoomControls.bounds(size, level, safe);
-    return baseView(size, level).clearControls(
+    final controls = RoomControls.bounds(size, plan.profile, safe);
+    return baseView(size, plan).clearControls(
       size,
       cave,
       controls.meters.inflate(3),
       controls.stars.inflate(3),
-      bottomInset: level.frost ? 16 : 10,
+      bottomInset: plan.profile.frost ? 16 : 10,
     );
   }
 
@@ -164,7 +176,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
   Attempt? preview;
 
   void previewWind() {
-    final still = Attempt(a.level, []);
+    final still = Attempt(a.plan, []);
     final controller = wind ??=
         AnimationController(
           vsync: this,
@@ -258,7 +270,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
     }
   }
 
-  late Cavern cave = Cavern.forLevel(a.level);
+  late Cavern cave = Cavern.forLevel(a.plan);
   Attempt get a => widget.attempt;
   // Use every display frame to animate the last settled transaction.
   // The solver and debug inspector always see the full debit and credit.
@@ -308,8 +320,8 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
       _lastCast = null;
     }
     recordCast();
-    if (a.level != oldWidget.attempt.level) {
-      cave = Cavern.forLevel(a.level);
+    if (a.plan != oldWidget.attempt.plan) {
+      cave = Cavern.forLevel(a.plan);
       if (needsShaders && shaders == null) loadShaders();
     }
   }
@@ -483,7 +495,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
         ),
       );
     }
-    final sprite = material == Appearance.timber ? 'wood' : material.name;
+    final spriteName = material == Appearance.timber ? 'wood' : material.name;
     Widget draw(Widget sprite) => material == Appearance.rope
         ? ropeCell(
             a.grid,
@@ -498,7 +510,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                   (other.top - b.top - (y - b.initialRow)).abs() < 1e-8,
             ),
           )
-        : sprite;
+        : fittedSprite(spriteName, sprite);
     final warmth = b.receivedAt(phase) / b.heatLimit;
     final moisture = animateMaterials ? b.quantityAt(sample) : b.boundWater;
     return object(
@@ -537,7 +549,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
               Image.asset(
                 material == Appearance.moss
                     ? '$art/states/png/moss-dry.png'
-                    : '$art/png/$sprite.png',
+                    : '$art/png/$spriteName.png',
                 color: Color.lerp(
                   Colors.transparent,
                   const Color(0xff97300a),
@@ -554,7 +566,9 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           if (b.lit)
             Opacity(
               opacity: math.sqrt(b.fraction) * (active ? phase : 1.0),
-              child: draw(Image.asset('$art/states/png/$sprite-burning.png')),
+              child: draw(
+                Image.asset('$art/states/png/$spriteName-burning.png'),
+              ),
             ),
           if (active && widget.showTargets)
             DecoratedBox(decoration: matchGlow(b)),
@@ -627,6 +641,14 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
     });
     final gap = pool.surfaceGap(phase: phase);
     var depth = (1 - gap - settling / pool.basinWidth).clamp(0.0, 1.0);
+    // Displacement lifts a connected water surface, but cannot create one
+    // in a dry bed reserved for a loose block. Keep the bed for refill.
+    if (pool.sea &&
+        pool.displaced > 0 &&
+        pool.liquidUnits == 0 &&
+        !pool.basin.any((cell) => cell.liquidUnits > 0)) {
+      depth = 0;
+    }
     if (animateMaterials && !pool.sea) {
       for (final cell in pool.basin) {
         final thaw = cell.thaw;
@@ -678,10 +700,13 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
               if (a.isCopper(source))
                 CustomPaint(painter: Specimen('K', heat: reserve))
               else if (a.isIron(source)) ...[
-                Image.asset('$art/png/iron.png'),
+                fittedSprite('iron', Image.asset('$art/png/iron.png')),
                 Opacity(
                   opacity: warmth,
-                  child: Image.asset('$art/states/png/iron-heated.png'),
+                  child: fittedSprite(
+                    'iron',
+                    Image.asset('$art/states/png/iron-heated.png'),
+                  ),
                 ),
               ] else ...[
                 Image.asset('$art/png/lava.png'),
@@ -771,10 +796,13 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           children: [
             Opacity(
               opacity: shaders == null ? 1 : 1 - softness,
-              child: Image.asset(
-                '${spriteRoot('G', pane.column, pane.initialRow)}/png/glass.png',
-                color: amber.withValues(alpha: .32 * warmth),
-                colorBlendMode: BlendMode.srcATop,
+              child: fittedSprite(
+                'glass',
+                Image.asset(
+                  '${spriteRoot('G', pane.column, pane.initialRow)}/png/glass.png',
+                  color: amber.withValues(alpha: .32 * warmth),
+                  colorBlendMode: BlendMode.srcATop,
+                ),
               ),
             ),
 
@@ -1124,6 +1152,10 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                 else
                   block(view, b),
             if (!a.frost) ...siphonObjects(view, a, waters, motion),
+            if (a.mounts case final mounts when mounts.isNotEmpty)
+              IgnorePointer(
+                child: CustomPaint(painter: _FixturePainter(a, view, mounts)),
+              ),
             for (final pile in a.deposits.values)
               object(
                 ashCentre(view, pile),
@@ -1168,6 +1200,37 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                   radius: view.cell * drop.radius,
                 ),
                 child: CargoBead(drop),
+              ),
+            for (final joint in a.bonds)
+              Positioned.fromRect(
+                rect: Rect.fromCenter(
+                  center: view.position(joint.joint.$1, joint.joint.$2),
+                  width: view.cell * .66,
+                  height: view.cell * .66,
+                ),
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: basalt,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Color.lerp(
+                          frostBlue,
+                          Colors.redAccent,
+                          joint.strain,
+                        )!,
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.link,
+                      color: paper,
+                      size: view.cell * .43,
+                      semanticLabel:
+                          'Bond ${(joint.strain * 100).round()}% worn',
+                    ),
+                  ),
+                ),
               ),
             if (widget.showTargets && a.interactions.isNotEmpty)
               IgnorePointer(
@@ -1740,9 +1803,8 @@ class _Effects extends CustomPainter {
           _parcel(v, p, blend),
           v.cell * radius * (1 + .3 * math.sin(p.id * 5.1)),
           smoke
-            ..color = const Color(0xff7b5444).withValues(
-              alpha: .24 + .09 * math.cos(p.id * 1.7),
-            ),
+            ..color = const Color(0xff7b5444)
+                .withValues(alpha: .24 + .09 * math.cos(p.id * 1.7)),
         );
       }
       canvas.restore();

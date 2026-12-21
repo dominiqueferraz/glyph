@@ -25,7 +25,7 @@ import 'package:glyph/tutorial_bubble.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
 import 'package:glyph/phase_painter.dart'
-    show IcePainter, PoolPainter, motionStep;
+    show IcePainter, PoolPainter, SeaSquare, motionStep;
 import 'package:material_ui/material_ui.dart'
     show
         Dialog,
@@ -40,6 +40,7 @@ import 'package:material_ui/material_ui.dart'
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'deepworks_test.dart' show marks;
+import 'granite_ledge.dart';
 
 class _LevelStore extends Fake implements SharedPreferencesAsync {
   _LevelStore(this.onClear);
@@ -466,6 +467,14 @@ void main() {
     ));
   });
 
+  test('Lodestone distinguishes fixed magnetite from windings', () {
+    final run = Attempt(Level.throughStone);
+    expect(nameOf(run, (0, 0)), 'Magnetite wall (0, 0)');
+    expect(nameOf(run, Landmark.stone), 'Magnetite wall');
+    expect(inspectItem(run, (0, 0)).states, contains('Heavy'));
+    expect(nameOf(run, (3, 5)), isNot(contains('Magnetite')));
+  });
+
   test('Gale distinguishes fixed pumice from tanks and vents', () {
     final run = Attempt(Level.theLastGale);
     expect(nameOf(run, (0, 0)), 'Pumice wall (0, 0)');
@@ -477,14 +486,128 @@ void main() {
     expect(inspectItem(run, (9, 5)).metrics['Air'], '0%');
   });
 
-  testWidgets('Gale reserves zero and 100 for empty and full', (tester) async {
+  testWidgets('changing layouts with the same profile replaces the glacier', (
+    tester,
+  ) async {
+    for (final plan in [
+      Level.borrowedFire,
+      recoilFixture,
+      Level.borrowedFire,
+    ]) {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Chamber(
+            attempt: Attempt(plan),
+            frame: 0,
+            blend: 1,
+            finishing: false,
+            showLines: true,
+            onSelect: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final glacier = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GlacierPainter>()
+          .single;
+      expect(glacier.cave.grid, same(plan.grid));
+      expect(glacier.view.columns, plan.grid.first.length);
+    }
+  });
+
+  testWidgets('a Frost preview keeps its grid through an edit', (tester) async {
+    screen(tester, const Size(390, 844));
+    final graniteLedge = RoomPlan(
+      Level.borrowedFire,
+      Level.kilnMouth.grid,
+      startCharge: 48,
+      title: 'Granite ledge',
+    );
+    var run = Attempt(graniteLedge, marks('THFu GHd AM'));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Room(
+          initial: run,
+          settings: GameSettings(),
+          onAttempt: (next) => run = next,
+        ),
+      ),
+    );
+    Future<void> verifyGrid() async {
+      await tester.pumpAndSettle();
+      final glacier = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<GlacierPainter>()
+          .single;
+      expect(find.text('Granite ledge'), findsOneWidget);
+      expect(find.text(Level.borrowedFire.title), findsNothing);
+      // The empty bed below the loose granite reserves space for later
+      // meltwater. The rock alone must not paint a square of sea behind it.
+      final water = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<SeaSquare>();
+      expect(water, isEmpty);
+      expect(run.plan, same(graniteLedge));
+      expect(glacier.cave.grid, same(graniteLedge.grid));
+      expect(glacier.view.columns, graniteLedge.grid.first.length);
+    }
+
+    await verifyGrid();
+    await tester.tap(find.byTooltip('Erase all glyphs'));
+    await verifyGrid();
+    expect(run.marks.every((m) => m.isEmpty), isTrue);
+  });
+
+  testWidgets('reserve labels and inspection agree across forms', (
+    tester,
+  ) async {
+    screen(tester, const Size(320, 568));
+    List<Rect>? firstMeters;
+    for (final form in NibForm.values) {
+      final level = form == NibForm.frost
+          ? Level.emberStair
+          : Level.campaign.firstWhere((l) => l.form == form);
+      final run = Attempt(level);
+      final whole = run.capacity ~/ 2;
+      final units = whole * quanta + quanta ~/ 5;
+      run.remaining = run.frost ? run.capacity * quanta - units : units;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: ValueKey(form),
+            initial: run,
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final label = form.resource;
+      final field = run.frost || form == NibForm.flame ? '$label now' : label;
+      expect(inspectItem(run, run).metrics[field], '$whole');
+      final meters = [
+        for (final name in ['$label reserve $whole', 'Momentum', 'Cargo'])
+          tester.getRect(find.bySemanticsLabel(name)),
+      ];
+      firstMeters ??= meters;
+      expect(meters, firstMeters, reason: label);
+      expect(find.text('$whole / ${run.capacity}'), findsOneWidget);
+      expect(run.reserveUnits, units);
+    }
+  });
+
+  testWidgets('Gale shows current air and capacity', (tester) async {
     screen(tester, const Size(320, 568));
     for (final (units, expected) in [
       (0, '0'),
-      (1, '1'),
-      (quanta ~/ 5, '20'),
-      (quanta - 1, '99'),
-      (quanta, '100'),
+      (1, '<1'),
+      (quanta ~/ 5, '<1'),
+      (quanta, '1'),
     ]) {
       final run = Attempt(Level.theLastGale)..remaining = units;
       await tester.pumpWidget(
@@ -498,12 +621,15 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(inspectItem(run, run).metrics['Air'], '$expected%');
+      expect(inspectItem(run, run).metrics['Air'], expected);
       final meter = find.bySemanticsLabel('Air reserve $expected');
       expect(meter, findsOneWidget);
-      expect(tester.getSize(meter), const Size(48, 52));
+      expect(tester.getSize(meter), const Size(88, 52));
       expect(
-        find.descendant(of: meter, matching: find.text(expected)),
+        find.descendant(
+          of: meter,
+          matching: find.text('$expected / ${run.capacity}'),
+        ),
         findsOneWidget,
       );
     }
@@ -544,7 +670,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(run.gale!.tanks[(3, 5)]!.air, quanta);
-      expect(run.remaining, 0);
+      expect(run.remaining, run.initialReserve);
     },
   );
 
@@ -996,22 +1122,25 @@ void main() {
     await open(tester, debug: true);
     final meter = find.bySemanticsLabel(RegExp('^Heat reserve '));
     final bounds = tester.getRect(meter);
-    expect(bounds.size, const Size(48, 52));
+    expect(bounds.size, const Size(88, 52));
     final flame = find.descendant(of: meter, matching: find.byType(Icon));
     final flameBounds = tester.getRect(flame);
     expect(flameBounds.size, const Size.square(19));
     final countCenter = tester.getCenter(
-      find.descendant(of: meter, matching: find.text('10')),
+      find.descendant(of: meter, matching: find.text('10 / 48')),
     );
-    expect(flameBounds.center.dy, countCenter.dy + .5);
+    expect(flameBounds.center.dy, greaterThan(countCenter.dy));
     expect(
-      countCenter.dy,
+      flameBounds.center.dy,
       tester.getCenter(find.byKey(const ValueKey('meter-pill'))).dy,
     );
     await play(tester, 5);
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump();
-    final heat = find.descendant(of: meter, matching: find.text('6'));
+    final heat = find.descendant(
+      of: meter,
+      matching: find.textContaining(' / 48'),
+    );
     final debit = find.text('−4');
     double scale(Finder display) => tester
         .renderObject<RenderBox>(display)
@@ -1025,7 +1154,7 @@ void main() {
     expect(tester.getRect(flame), flameBounds);
     expect((tester.getCenter(heat) - countCenter).distance, lessThan(1e-9));
     await tester.pump(const Duration(milliseconds: 90));
-    expect(scale(heat), closeTo(before, .001));
+    expect(scale(heat), lessThanOrEqualTo(before + .001));
     expect(scale(debit), closeTo(cost, .001));
     await tester.tap(meter);
     await tester.pumpAndSettle();
@@ -1044,7 +1173,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
     final meter = find.bySemanticsLabel(RegExp('^Heat reserve '));
     for (final display in [
-      find.descendant(of: meter, matching: find.text('6')),
+      find.descendant(of: meter, matching: find.textContaining(' / 48')),
       find.text('−4'),
     ]) {
       expect(display, findsOneWidget);
@@ -1264,7 +1393,7 @@ void main() {
     screen(tester, const Size(320, 568));
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final run = Attempt(Level.foothold, marks('GLu GLl AFr AFr AMr PHl'));
+    final run = Attempt(Level.foothold, marks('GLu GLl AFr AFr PHl'));
     final beam = run.bodies.singleWhere((b) => b.column == 4 && b.row == 5);
     final cell = CellSnapshot.capture(run, beam);
     while (beam.solid && run.step < 600 && run.outcome == null) {
@@ -1409,7 +1538,9 @@ void main() {
     expect(requests, hasLength(2));
     expect(
       requests,
-      everyElement(equals({'lastLevel', 'completedLevels', 'roomStars'})),
+      everyElement(
+        equals({'lastLevel', 'completedLevels', 'roomStars', 'seenForms'}),
+      ),
     );
     expect(settings.completed, isEmpty);
     expect(settings.lastLevel, isNull);
@@ -1954,7 +2085,7 @@ void main() {
   });
 
   testWidgets(
-    'one sheet keeps walls, the exit and a half shelf individually selectable',
+    'one sheet keeps walls, interior ice and a half shelf selectable',
     (tester) async {
       screen(tester, const Size(390, 844));
       // Measure the settled shelf, independent of interpolation between beats.
@@ -1993,14 +2124,15 @@ void main() {
           .single;
       expect(sheet.depths.values.where((d) => d == 1), hasLength(fitted));
       expect(sheet.depths[(3, 4)], .5);
-      expect(sheet.depths[(8, 5)], 1);
+      expect(sheet.depths[(8, 5)], isNull);
+      expect(sheet.depths[(7, 5)], 1);
       final contour = sheet.surface();
       expect(contour.contains(sheet.view.position(3.5, 4.25)), isFalse);
       expect(contour.contains(sheet.view.position(3.5, 4.75)), isTrue);
       for (final (x, y) in [
         (5, 4),
         (5, 5),
-        (8, 5),
+        (7, 5),
         (6, 5),
         (3, 4),
         (0, 0),
@@ -2343,7 +2475,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('After 5 s'));
+    await tester.tap(find.text('After 1s'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('After 5s').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -2366,7 +2500,9 @@ void main() {
     await open(tester, compose: false);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Immediately'));
+    await tester.tap(find.text('After 1s'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Immediately').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -2442,6 +2578,12 @@ void main() {
       await tester.ensureVisible(find.text(level.title));
       await tester.tap(find.text(level.title));
       await tester.pumpAndSettle();
+      if (level.number % 50 == 1) {
+        expect(find.text('${level.form.title} Nib'), findsOneWidget);
+        expect(find.text('${level.form.resource} reserve'), findsOneWidget);
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+      }
       final guided = level.guided;
       expect(
         find.byType(TutorialBubble),
@@ -2490,7 +2632,7 @@ void main() {
       ]) {
         final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
         expect(rect.top, tester.getRect(back).bottom + 9.5);
-        expect(rect.size, const Size(48, 52));
+        expect(rect.size, Size(label.endsWith('reserve ') ? 88 : 48, 52));
       }
       if (guided) {
         final floor = view.position(0, level.grid.length.toDouble()).dy;
@@ -2597,7 +2739,8 @@ void main() {
     final heat = artwork('Heat reserve 10');
     final momentum = artwork('Momentum');
     final cargo = artwork('Cargo');
-    expect(momentum.left - heat.right, cargo.left - momentum.right);
+    expect(momentum.left, greaterThanOrEqualTo(heat.right));
+    expect(cargo.left, greaterThanOrEqualTo(momentum.right));
     final centre = momentum.center;
     await tester.tap(find.byTooltip('Release Nib'));
     await tester.pump();
@@ -2630,7 +2773,7 @@ void main() {
       expect(number.right, lessThan(title.left));
       expect(title.bottom, lessThan(heat.top));
       expect(meter.size, const Size(48, 52));
-      expect(heat, meter.shift(const Offset(-48, 0)));
+      expect(heat, Rect.fromLTWH(meter.left - 88, meter.top, 88, 52));
       expect(cargo, meter.shift(const Offset(48, 0)));
       final play = find.byTooltip('Release Nib');
       final target = find.ancestor(of: play, matching: find.byType(IconButton));

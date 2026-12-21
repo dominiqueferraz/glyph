@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 
+import 'legacy_rooms.dart';
+
 import 'bench_banks.dart';
 import 'deepworks_test.dart' show advance, marks;
 
@@ -26,6 +28,71 @@ HeatEngine shaft({
 );
 
 void main() {
+  HeatEngine settlingShaft() {
+    final a = shaft(floor: 80);
+    // Keep the shaft active while the test drop rests.
+    a.released.add(
+      Load(Property.loose, .25, .25, 0)
+        ..x = 10.5
+        ..y = 2,
+    );
+    return a;
+  }
+
+  test('a recent landing or missing floor still allows sideways motion', () {
+    for (final removeFloor in [false, true]) {
+      final a = settlingShaft();
+      final load = Load(Property.liquid, .25, .25, 0);
+      load
+        ..x = 3.5
+        ..y = 80 - load.radius;
+      a.released.add(load);
+      final ticks = 10 * HeatEngine.hz - (removeFloor ? 0 : 1);
+      for (var i = 0; i < ticks; i++) {
+        a.advance();
+      }
+      if (removeFloor) a.walls[80][3] = false;
+      load
+        ..vx = 4
+        ..vy = .4;
+      a.advance();
+      expect(load.x, greaterThan(3.5));
+      expect(load.settled, !removeFloor);
+    }
+  });
+
+  test('a floor absorbs only short glancing water skids', () {
+    for (final (kind, gap, dx, vy, stops) in [
+      (Property.liquid, 0.0, .07, .5, true),
+      (Property.liquid, 0.0, -.06, .5, true),
+      (Property.liquid, 0.0, .06, 1.0, false),
+      (Property.liquid, 0.0, .071, .5, false),
+      (Property.liquid, 0.0, .06, -1.0, false),
+      (Property.liquid, 0.0, .06, 0.0, false),
+      (Property.liquid, .1, .06, .5, false),
+      (Property.loose, 0.0, .06, .5, false),
+    ]) {
+      final a = settlingShaft();
+      final load = Load(kind, .25, .25, 315);
+      load
+        ..x = 3.5
+        ..y = 80 - load.radius;
+      a.released.add(load);
+      for (var i = 0; i < 10 * HeatEngine.hz; i++) {
+        a.advance();
+      }
+      load
+        ..y -= gap
+        ..vx = dx * HeatEngine.hz
+        ..vy = vy;
+      a.advance();
+      expect(a.outcome, isNull, reason: '$kind $gap $dx $vy ${a.step}');
+      expect(load.x, closeTo(3.5 + (stops ? 0 : dx), 1e-10));
+      expect(load.volume, .25);
+      expect(load.heat, 315);
+    }
+  });
+
   test('every material falls in air without a fixing, including former wall stores', () {
     final tested = <Appearance>{};
     final stores = <String>{};
@@ -68,7 +135,7 @@ void main() {
   });
 
   test('a falling wick makes a new wet seam only on landing', () {
-    final a = Attempt(Level.narrowLanding);
+    final a = Attempt(fallingWick);
     final w = a.bodies.singleWhere((b) => b.capillaryRate > 0);
     final rush = a.bodies.singleWhere((b) => b.contraction > 0);
     expect(a.attached(w), isFalse);

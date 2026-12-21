@@ -8,6 +8,7 @@ import 'thaw_test.dart' show totals;
 // lowercase selects a reach, and a digit is a fixed Wait.
 Inscription glyph(String code) {
   // P/L mean Loose, PA/LA mean Loose or Heavy. C means Pick up Loose.
+  // PI/LI select Electrical, PE/LE select Loose + Electrical.
   // T takes two letters, donor then recipient. An optional direction follows.
   const heat = {
     'L': Property.liquid,
@@ -25,6 +26,7 @@ Inscription glyph(String code) {
     'G' => HeatAction.give,
     'T' => HeatAction.transfer,
     'M' || 'B' || 'Q' => HeatAction.give,
+    'J' => PhysicalAction.bind,
     'P' => PhysicalAction.push,
     'L' => PhysicalAction.pull,
     'C' => PhysicalAction.pickUp,
@@ -44,9 +46,10 @@ Inscription glyph(String code) {
       'C' => Property.loose,
       'P' || 'L' when code.contains('A') => Property.looseOrHeavy,
       'P' || 'L' when code.contains('W') => Property.looseWet,
+      'P' || 'L' when code.contains('I') => Property.electrical,
       'P' || 'L' when code.contains('E') => Property.looseElectrical,
-      'P' || 'L' when code.contains('H') => Property.heavy,
-      'P' || 'L' => Property.loose,
+      'J' || 'P' || 'L' when code.contains('H') => Property.heavy,
+      'J' || 'P' || 'L' => Property.loose,
       'T' => heat[code[2]],
       'M' => Property.meltable,
       'B' => Property.flammable,
@@ -62,6 +65,7 @@ Inscription glyph(String code) {
                 : explicit ||
                       code.contains('H') ||
                       code.contains('E') ||
+                      code.contains('I') ||
                       code.startsWith('PA') ||
                       code.startsWith('LA') ||
                       code.startsWith('PW') ||
@@ -172,9 +176,9 @@ const routes = {
   },
   Level.copperTree: {'Mc Cr': east, 'Ml Cd': south},
   Level.cathedral: {
-    'Mu': north,
+    'THMx AHe Mu': north,
     'Bl Cl': west,
-    'Mx 2 LAu': east,
+    'Cr Br': east,
     'Cz 2 D': south,
   },
 };
@@ -576,9 +580,20 @@ void main() {
       },
     );
   }
-  test('timing changes a turn even with the same two actions', () {
-    final quick = run(Level.cathedral, 'Mx LAu');
-    expect(quick.escapedThrough?.dy, -1);
+  test(
+    'the cathedral needs a donor above and a drained braid on the right',
+    () {
+      for (final code in ['Mu', 'THMx Mu', 'AHe Mu', 'Br', 'Cr', 'Br Cr']) {
+        expect(
+          run(Level.cathedral, code).outcome,
+          isNot(Outcome.escaped),
+          reason: code,
+        );
+      }
+      expect(run(Level.cathedral, 'Cr D').escapedThrough?.dy, 1);
+    },
+  );
+  test('a shorter wait misses the elbow', () {
     expect(run(Level.elbow, 'Md 2 LAu').outcome, Outcome.extinguished);
   });
   test('pumice drains into a lower reservoir without a glyph', () {

@@ -1,13 +1,65 @@
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/widgets.dart'
+    show Center, ColoredBox, RepaintBoundary, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart';
 import 'package:glyph/phase_painter.dart' show SeaSquare;
 import 'package:glyph/shaft.dart';
 
+import 'granite_ledge.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'block artwork has clear corners and only glass transmits light',
+    (tester) async {
+      for (final sprite in ['glass', 'wood', 'iron']) {
+        await tester.pumpWidget(
+          Center(
+            child: RepaintBoundary(
+              child: SizedBox.square(
+                dimension: 64,
+                child: fittedSprite(
+                  sprite,
+                  const ColoredBox(color: Color(0xffffffff)),
+                ),
+              ),
+            ),
+          ),
+        );
+        final layer = tester.renderObject<RenderRepaintBoundary>(
+          find
+              .ancestor(
+                of: find.byType(ColoredBox),
+                matching: find.byType(RepaintBoundary),
+              )
+              .first,
+        );
+        final data = await tester.runAsync(() async {
+          final image = await layer.toImage();
+          final bytes = await image.toByteData();
+          image.dispose();
+          return bytes;
+        });
+        int alpha(int x, int y) => data!.getUint8(4 * (y * 64 + x) + 3);
+        for (final x in [0, 63]) {
+          for (final y in [0, 63]) {
+            expect(alpha(x, y), 0, reason: sprite);
+          }
+        }
+        expect(
+          alpha(32, 32),
+          sprite == 'glass' ? inInclusiveRange(100, 200) : equals(255),
+          reason: sprite,
+        );
+        expect(alpha(32, 0), alpha(32, 32), reason: sprite);
+      }
+    },
+  );
 
   test('neighbouring sprites vary across rows and columns', () {
     for (final tile in ['B', 'G', 'L', 'W', 's', 'ash']) {
@@ -40,52 +92,57 @@ void main() {
     }
   });
 
-  test('Gale walls keep the passages and exit lights clear', () async {
-    for (final level in Level.values) {
-      expect(Cavern.forLevel(level).gale, level.form.usesStores);
-    }
-    for (final level in [
-      Level.ballastReturn,
-      Level.fullChorus,
-      Level.duneDivide,
-      Level.stormLadder,
-      Level.theLastGale,
-    ]) {
-      final cave = Cavern.forLevel(level);
-      for (final size in [const Size(320, 640), const Size(640, 360)]) {
-        final view = ChamberView(size, level.grid);
-        final recorder = PictureRecorder();
-        CavernPainter(cave, view, null).paint(Canvas(recorder), size);
-        final picture = recorder.endRecording();
-        final image = await picture.toImage(
-          size.width.toInt(),
-          size.height.toInt(),
-        );
-        final pixels = (await image.toByteData())!;
-        image.dispose();
-        picture.dispose();
-        Color at(Offset point) {
-          final i =
-              (point.dy.floor() * size.width.toInt() + point.dx.floor()) * 4;
-          return Color.fromARGB(
-            pixels.getUint8(i + 3),
-            pixels.getUint8(i),
-            pixels.getUint8(i + 1),
-            pixels.getUint8(i + 2),
+  test(
+    'Pumice and magnetite keep the passages and exit lights clear',
+    () async {
+      for (final level in Level.values) {
+        expect(Cavern.forLevel(level).gale, level.form.usesStores);
+      }
+      for (final level in [
+        Level.ballastReturn,
+        Level.fullChorus,
+        Level.duneDivide,
+        Level.stormLadder,
+        Level.theLastGale,
+        Level.throughStone,
+        Level.waxwing,
+      ]) {
+        final cave = Cavern.forLevel(level);
+        for (final size in [const Size(320, 640), const Size(640, 360)]) {
+          final view = ChamberView(size, level.grid);
+          final recorder = PictureRecorder();
+          CavernPainter(cave, view, null).paint(Canvas(recorder), size);
+          final picture = recorder.endRecording();
+          final image = await picture.toImage(
+            size.width.toInt(),
+            size.height.toInt(),
           );
-        }
+          final pixels = (await image.toByteData())!;
+          image.dispose();
+          picture.dispose();
+          Color at(Offset point) {
+            final i =
+                (point.dy.floor() * size.width.toInt() + point.dx.floor()) * 4;
+            return Color.fromARGB(
+              pixels.getUint8(i + 3),
+              pixels.getUint8(i),
+              pixels.getUint8(i + 1),
+              pixels.getUint8(i + 2),
+            );
+          }
 
-        final wall = at(const Offset(6, 6));
-        expect(wall.g, greaterThan(wall.r));
-        final row = level.grid.indexWhere((line) => line.contains('P'));
-        final column = level.grid[row].indexOf('P');
-        expect(at(view.position(column + .5, row + .5)), paper);
-        for (final lamp in cave.lights) {
-          expect(at(view.at(lamp.dx, lamp.dy)), amber);
+          final wall = at(const Offset(6, 6));
+          expect(level.lodestone ? wall.b : wall.g, greaterThan(wall.r));
+          final row = level.grid.indexWhere((line) => line.contains('P'));
+          final column = level.grid[row].indexOf('P');
+          expect(at(view.position(column + .5, row + .5)), paper);
+          for (final lamp in cave.lights) {
+            expect(at(view.at(lamp.dx, lamp.dy)), amber);
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test(
     'steel reaches the chamber edges without extending the circuit',
@@ -255,7 +312,7 @@ void main() {
     );
   });
 
-  test('the glacier fills the margins except for the carved exits', () {
+  test('the glacier and stone fill the margins around open exits', () {
     for (final level in Level.values.where((l) => l.frost)) {
       final cave = Cavern.forLevel(level);
       for (final size in [
@@ -271,10 +328,13 @@ void main() {
         };
         Path sheet() => GlacierPainter(cave, view, depths).surface(size: size);
         final ice = sheet();
+        bool bank(Offset p) =>
+            ice.contains(p) ||
+            cave.rock.contains((p - view.origin) / view.scale);
         final reason = '${level.title} at $size';
         for (final x in [.5, size.width - .5]) {
           for (final y in [.5, size.height - .5]) {
-            expect(ice.contains(Offset(x, y)), isTrue, reason: reason);
+            expect(bank(Offset(x, y)), isTrue, reason: reason);
           }
         }
         for (final entry in cave.openings.entries) {
@@ -283,7 +343,11 @@ void main() {
           final side = Offset(-axis.dy, axis.dx) * (.68 * view.cell);
           final centre = view.position(port.x + .5, port.y + .5);
           final light = view.at(entry.value.dx, entry.value.dy);
-          expect(ice.contains(centre), isTrue, reason: reason);
+          expect(
+            ice.contains(centre),
+            depths.containsKey((port.x, port.y)),
+            reason: reason,
+          );
           expect(ice.contains(light), isFalse, reason: reason);
           final bounds = Offset.zero & size;
           for (
@@ -291,9 +355,9 @@ void main() {
             bounds.contains(point);
             point += axis * (.1 * view.cell)
           ) {
-            expect(ice.contains(point), isFalse, reason: reason);
-            expect(ice.contains(point + side), isTrue, reason: reason);
-            expect(ice.contains(point - side), isTrue, reason: reason);
+            expect(bank(point), isFalse, reason: reason);
+            expect(bank(point + side), isTrue, reason: reason);
+            expect(bank(point - side), isTrue, reason: reason);
           }
           depths.remove((port.x, port.y));
           final opened = sheet();
@@ -418,6 +482,118 @@ void main() {
       }
     }
   });
+
+  test('Granite ledge continues into the frame on both sides of the exit', () {
+    final cave = Cavern.forLevel(graniteLedge);
+    const size = Size(390, 670);
+    final view = ChamberView(size, cave.grid, frost: true);
+    final ice = GlacierPainter(cave, view, const {}).surface(size: size);
+    final mouth = Offset(view.position(2.5, 8).dx, size.height - 1);
+    expect(ice.contains(mouth), isFalse);
+    expect(cave.rock.contains((mouth - view.origin) / view.scale), isFalse);
+    for (final x in [1.5, 3.5, 8.5]) {
+      final point = Offset(view.position(x, 8).dx, size.height - 1);
+      expect(ice.contains(point), isFalse);
+      expect(cave.rock.contains((point - view.origin) / view.scale), isTrue);
+    }
+    expect(ice.contains(view.position(6, -.5)), isTrue);
+  });
+
+  test('ice freezes flush to rock and opens a gap when released', () {
+    final cave = Cavern.forLevel(graniteLedge);
+    final view = ChamberView(const Size(390, 670), cave.grid, frost: true);
+    final bonded = GlacierPainter(cave, view, const {(2, 6): 1}).surface();
+    final shelf = GlacierPainter(cave, view, const {(2, 6): .5}).surface();
+    final loose = GlacierPainter(
+      cave,
+      view,
+      const {},
+      loose: [(2, 6, view.position(2, 6), 1.0)],
+    ).surface();
+    final contact = view.position(2.5, 6);
+    expect(bonded.contains(contact), isTrue);
+    expect(shelf.contains(contact), isFalse);
+    expect(loose.contains(contact), isFalse);
+    expect(shelf.contains(view.position(2, 6.75)), isTrue);
+  });
+
+  test('Frost bedrock follows the grid without internal boundaries', () {
+    for (final level in Level.campaign.where((l) => l.frost)) {
+      final cave = Cavern.forLevel(level);
+      final wall = cave.rock;
+      for (final (y, row) in level.grid.indexed) {
+        for (var x = 0; x < row.length; x++) {
+          final centre = Offset(
+            470 + 144 * (x + .5 - row.length / 2),
+            Cavern.gridTop + 144 * (y + .5),
+          );
+          final reason = '${level.title} ($x,$y)';
+          expect(wall.contains(centre), row[x] == '#', reason: reason);
+          if (row[x] != '#') continue;
+          if (x > 0 && row[x - 1] == '#') {
+            expect(
+              wall.contains(centre.translate(-72, 0)),
+              isTrue,
+              reason: reason,
+            );
+          }
+          if (y > 0 && level.grid[y - 1][x] == '#') {
+            expect(
+              wall.contains(centre.translate(0, -72)),
+              isTrue,
+              reason: reason,
+            );
+          }
+        }
+      }
+    }
+  });
+
+  for (final level in [
+    Level.emberStair,
+    Level.narrowLanding,
+    Level.kilnMouth,
+  ]) {
+    test('${level.title} has continuous rock across shared edges', () async {
+      final cave = Cavern.forLevel(level);
+      final recorder = PictureRecorder();
+      const cell = 36;
+      final width = cell * cave.grid.first.length;
+      final canvas = Canvas(recorder)
+        ..scale(cell / 144)
+        ..translate(72.0 * cave.grid.first.length - 470, -Cavern.gridTop);
+      cave.paintRock(canvas);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(width, cell * cave.grid.length);
+      final pixels = (await image.toByteData())!.buffer.asUint8List();
+      image.dispose();
+      picture.dispose();
+      // Opaque throughout, with the same dark wash across internal faces.
+      void expectStone(int x, int y) {
+        final i = 4 * (y * width + x);
+        expect(pixels[i + 3], 255);
+        expect(pixels[i], lessThan(64));
+      }
+
+      for (final (y, row) in cave.grid.indexed) {
+        for (var x = 0; x < row.length; x++) {
+          final cx = x * cell + cell ~/ 2;
+          final cy = y * cell + cell ~/ 2;
+          if (row[x] != '#') {
+            expect(pixels[4 * (cy * width + cx) + 3], 0);
+            continue;
+          }
+          expectStone(cx, cy);
+          if (x > 0 && row[x - 1] == '#') {
+            expectStone(x * cell, cy);
+          }
+          if (y > 0 && cave.grid[y - 1][x] == '#') {
+            expectStone(cx, y * cell);
+          }
+        }
+      }
+    });
+  }
 
   test(
     'etched hatching repeats in the rock and leaves the shaft clear',

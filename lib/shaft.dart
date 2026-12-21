@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart'
 import 'containment.dart';
 import 'engine.dart';
 import 'inscription.dart';
+import 'grid_constructor.dart';
 
 export 'engine.dart';
 export 'inscription.dart';
 
 part 'forecast.dart';
+part 'fixture_mounts.dart';
 part 'room_catalog.dart';
 part 'stars.dart';
 
@@ -30,22 +32,40 @@ enum CoastSetting {
 /// Catalog entries and offline proposals supply the same simulation inputs.
 sealed class RoomPlan {
   Level get profile;
+  String get title;
   List<String> get grid;
 
-  factory RoomPlan(Level profile, List<String> rows) = _Proposal;
+  int get startCharge;
+  factory RoomPlan(
+    Level profile,
+    List<String> rows, {
+    int? startCharge,
+    String title,
+  }) = _Proposal;
 }
 
 final class _Proposal implements RoomPlan {
-  _Proposal(this.profile, List<String> rows) : grid = List.unmodifiable(rows) {
-    if (grid.isEmpty ||
-        grid.any((row) => row.length != grid.first.length) ||
-        RegExp('[Pp]').allMatches(grid.join()).length != 1) {
+  _Proposal(
+    this.profile,
+    List<String> rows, {
+    int? startCharge,
+    this.title = 'Room preview',
+  }) : startCharge = startCharge ?? profile.startCharge,
+       grid = buildGrid(rows) {
+    if (this.startCharge < 1 || this.startCharge > profile.capacity) {
+      throw ArgumentError.value(this.startCharge, 'startCharge');
+    }
+    if (RegExp('[Pp]').allMatches(grid.join()).length != 1) {
       throw ArgumentError('Expected a rectangular grid with one start');
     }
   }
 
   @override
   final Level profile;
+  @override
+  final String title;
+  @override
+  final int startCharge;
   @override
   final List<String> grid;
 }
@@ -78,7 +98,7 @@ enum Level implements RoomPlan {
   rainRoom('The Rain Room', 18, seed: 17, slots: 6),
   skatingHall('The Skating Hall', 20, seed: 83, slots: 6),
   copperTree('The Copper Tree', 56, seed: 17, slots: 6, ironHeat: 6),
-  cathedral('The Cathedral', 40, seed: 83, slots: 6),
+  cathedral('The Cathedral', 30, seed: 83, ironHeat: 20, slots: 6),
   plug('The Plug', 24, seed: 17, slots: 6),
   leak('The Leak', 32, seed: 83, slots: 6),
   thawLine('The Thaw Line', 22, seed: 17, slots: 6),
@@ -86,9 +106,9 @@ enum Level implements RoomPlan {
   shuttle('The Shuttle', 30, seed: 17, slots: 6),
   overTheCrest('Over the Crest', 24, seed: 83, slots: 6),
   wrongBank('The Wrong Bank', 26, seed: 17, slots: 6),
-  copperFork('The Copper Fork', 38, seed: 83, slots: 6),
+  copperFork('The Copper Fork', 64, seed: 83, slots: 6),
   narrowLanding('The Narrow Landing', 64, seed: 17, slots: 6),
-  conservatory('The Conservatory', 72, seed: 83, slots: 6),
+  conservatory('The Conservatory', 96, seed: 83, slots: 6),
   firstDraw('First Draw', 8, seed: 17, slots: 6),
   tap('The Tap', 4, seed: 17, slots: 6, ironHeat: 21),
   hopper('The Hopper', 6, seed: 17, slots: 6),
@@ -102,8 +122,8 @@ enum Level implements RoomPlan {
   pendulum('The Pendulum', 16, seed: 17, slots: 8, ironHeat: 24),
   rekindling('Rekindling', 13, seed: 17, slots: 8, ironHeat: 8),
   firstRime('First Rime', 0, seed: 17, slots: 8, frost: true),
-  coldSpark('A Cold Spark', 0, seed: 17, slots: 8, frost: true),
-  twoWells('The Two Wells', 0, seed: 17, slots: 8, frost: true),
+  coldSpark('A Cold Spark', 6, seed: 17, slots: 8, frost: true),
+  twoWells('The Two Wells', 2, seed: 17, slots: 8, frost: true),
   foothold('A Foothold', 0, seed: 17, slots: 8, frost: true),
   fourthBeat(
     'The Last Degree',
@@ -113,9 +133,9 @@ enum Level implements RoomPlan {
     frost: true,
     ironHeat: 20,
   ),
-  letItSink('Let It Sink', 0, seed: 17, slots: 8, frost: true),
+  letItSink('Let It Sink', 6, seed: 17, slots: 8, frost: true),
   tradingPlaces('Trading Places', 0, seed: 17, slots: 8, frost: true),
-  shortPool('The Short Pool', 0, seed: 17, slots: 8, frost: true),
+  shortPool('The Short Pool', 2, seed: 17, slots: 8, frost: true),
   borrowedFire(
     'Borrowed Fire',
     0,
@@ -124,20 +144,20 @@ enum Level implements RoomPlan {
     frost: true,
     ironHeat: 18,
   ),
-  breakwater('Breakwater', 0, seed: 17, slots: 8, frost: true, ironHeat: 9),
+  breakwater('Breakwater', 2, seed: 17, slots: 8, frost: true, ironHeat: 9),
   buoyancy('Buoyancy', 0, seed: 17, slots: 8, frost: true),
-  ballast('Ballast', 0, seed: 17, slots: 8, frost: true),
+  ballast('Ballast', 4, seed: 17, slots: 8, frost: true),
   competingSupply('A Competing Supply', 0, seed: 17, slots: 8, frost: true),
   crossCurrent('Cross Current', 0, seed: 17, slots: 8, frost: true),
-  hotSpring('Hot Spring', 0, seed: 17, slots: 8, frost: true),
+  hotSpring('Hot Spring', 4, seed: 17, slots: 8, frost: true),
   slipstream('Slipstream', 0, seed: 17, slots: 8, frost: true),
-  twinBells('Twin Bells', 0, seed: 17, slots: 8, frost: true),
+  twinBells('Silt Fork', 0, seed: 17, slots: 8, frost: true, ironHeat: 18),
   theKeel('The Keel', 0, seed: 17, slots: 8, frost: true),
   theLoom('The Loom', 0, seed: 17, slots: 8, frost: true),
-  undertow('Undertow', 0, seed: 17, slots: 8, frost: true),
+  undertow('Undertow', 4, seed: 17, slots: 8, frost: true),
   saltLine('The Salt Line', 0, seed: 17, slots: 8, frost: true, salinity: .75),
-  shallows('The Shallows', 0, seed: 17, slots: 8, frost: true, salinity: .75),
-  splitPan('Split Pan', 0, seed: 17, slots: 8, frost: true, salinity: .75),
+  shallows('The Shallows', 3, seed: 17, slots: 8, frost: true, salinity: .75),
+  splitPan('Split Pan', 4, seed: 17, slots: 8, frost: true, salinity: .75),
   firstWash('First Wash', 0, seed: 17, slots: 8, frost: true, salinity: .5),
   saltWheel(
     'The Salt Wheel',
@@ -150,15 +170,22 @@ enum Level implements RoomPlan {
   whiteMortar('White Mortar', 0, seed: 17, slots: 8, frost: true, salinity: 1),
   brineLock(
     'Brine Lock',
-    0,
+    4,
     seed: 17,
     slots: 8,
     frost: true,
     salinity: 1,
     ironHeat: 6,
   ),
-  saltMarsh('Salt Marsh', 0, seed: 17, slots: 8, frost: true, salinity: .5),
-  doubleWash('Double Wash', 0, seed: 17, slots: 8, frost: true, salinity: .625),
+  saltMarsh('Salt Marsh', 4, seed: 17, slots: 8, frost: true, salinity: .5),
+  doubleWash(
+    'Brine Switchback',
+    0,
+    seed: 17,
+    slots: 8,
+    frost: true,
+    salinity: 1,
+  ),
   motherLiquor(
     'Mother Liquor',
     0,
@@ -168,16 +195,16 @@ enum Level implements RoomPlan {
     salinity: 1,
   ),
   firstDrops('First Drops', 0, seed: 17, slots: 8, frost: true),
-  rainShadow('Rain Shadow', 0, seed: 17, slots: 8, frost: true),
-  highWater('High Water', 0, seed: 17, slots: 8, frost: true, salinity: .5),
+  rainShadow('Rain Shadow', 8, seed: 17, slots: 8, frost: true),
+  highWater('High Water', 4, seed: 17, slots: 8, frost: true, salinity: .5),
   catchBasin('The Catch Basin', 0, seed: 17, slots: 8, frost: true),
-  twinFalls('Twin Falls', 0, seed: 17, slots: 8, frost: true),
-  thinNeck('Thin Neck', 0, seed: 17, slots: 8, frost: true, salinity: .75),
+  twinFalls('Twin Falls', 4, seed: 17, slots: 8, frost: true),
+  thinNeck('Thin Neck', 4, seed: 17, slots: 8, frost: true, salinity: .75),
   iceRaft('Ice Raft', 0, seed: 17, slots: 8, frost: true),
   calving('The Calving', 0, seed: 17, slots: 8, frost: true),
   coldStorage(
     'Cold Storage',
-    0,
+    4,
     seed: 17,
     slots: 8,
     frost: true,
@@ -186,11 +213,11 @@ enum Level implements RoomPlan {
   icefall('The Icefall', 0, seed: 17, slots: 8, frost: true),
   bankedFire('Banked Fire', 0, seed: 17, slots: 8, frost: true),
   longBurn('The Long Burn', 0, seed: 17, slots: 8, frost: true),
-  fireTongue('Fire Tongue', 0, seed: 17, slots: 8, frost: true),
+  fireTongue('Fire Tongue', 4, seed: 17, slots: 8, frost: true),
   flue('The Flue', 0, seed: 17, slots: 8, frost: true),
   hotCoals('Hot Coals', 0, seed: 17, slots: 8, frost: true, ironHeat: 9),
-  kilnMouth('The Kiln Mouth', 0, seed: 17, slots: 8, frost: true, salinity: .5),
-  cinderLake('Cinder Lake', 0, seed: 17, slots: 8, frost: true),
+  kilnMouth('Granite Ledge', 0, seed: 17, slots: 8, frost: true, ironHeat: 18),
+  cinderLake('Cinder Lake', 2, seed: 17, slots: 8, frost: true),
   emberStair('Ember Stair', 0, seed: 17, slots: 8, frost: true, salinity: .5),
   afterglow(
     'The Undertide',
@@ -240,7 +267,7 @@ enum Level implements RoomPlan {
     seed: 17,
     slots: 6,
     jumperMass: 1.65,
-    gusts: [Gust(5, 14)],
+    gusts: [Gust(5, 11)],
   ),
   shelter(
     'Shelter',
@@ -396,11 +423,25 @@ enum Level implements RoomPlan {
     jumperMass: 1.65,
   ),
   oilSlick('Oil Slick', 1, seed: 17, slots: 6, jumperMass: 1.35),
-  highBell('High Bell', 0, seed: 17, slots: 6, jumperMass: 1.35),
-  ballastBell('Ballast Bell', 1, seed: 17, slots: 6, jumperMass: 1.35),
+  highBell('High Bell', 0, seed: 17, slots: 6, jumperMass: 1.75),
+  ballastBell(
+    'Ballast Bell',
+    1,
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+    gusts: [Gust(0, 3), Gust(1, 4)],
+  ),
   saltPin('Salt Pin', 0, seed: 17, slots: 6, jumperMass: 1.35),
   twinVaults('Twin Vaults', 0, seed: 17, slots: 6, jumperMass: 1.35),
-  turnstile('Turnstile', 1, seed: 17, slots: 6, jumperMass: 1.35),
+  turnstile(
+    'Turnstile',
+    1,
+    seed: 17,
+    slots: 6,
+    jumperMass: 1.35,
+    gusts: [Gust(7, 11)],
+  ),
   ebbReturn(
     'Ebb Return',
     1,
@@ -416,44 +457,44 @@ enum Level implements RoomPlan {
   airPocket('Air Pocket', 0, seed: 17, slots: 2),
   crossDraft('Cross Draft', 0, seed: 17, slots: 1),
   wetHusk('Wet Husk', 1, seed: 17, slots: 2),
-  shortGust('Short Gust', 0, seed: 17, slots: 1),
+  shortGust('Short Gust', 0, seed: 17, slots: 2),
   seedExchange('Seed Exchange', 1, seed: 17, slots: 2),
   ballastReturn('Ballast Return', 0, seed: 17, slots: 3),
   catchTheGust('Catch the Gust', 0, seed: 17, slots: 3),
   twinLift('Twin Lift', 0, seed: 17, slots: 4),
   splitSky('Split Sky', 0, seed: 17, slots: 4),
-  pipeMouth('Pipe Mouth', 0, seed: 17, slots: 2),
-  borrowedBreath('Borrowed Breath', 0, seed: 17, slots: 2),
-  highRegister('High Register', 0, seed: 17, slots: 1),
-  echoChamber('Echo Chamber', 1, seed: 17, slots: 2),
+  pipeMouth('Pipe Mouth', 0, seed: 17, slots: 4),
+  borrowedBreath('Borrowed Breath', 0, seed: 17, slots: 6),
+  highRegister('High Register', 0, seed: 17, slots: 4),
+  echoChamber('Echo Chamber', 1, seed: 17, slots: 3),
   counterflow('Counterflow', 0, seed: 17, slots: 3),
   rainOrgan('Rain Organ', 0, seed: 17, slots: 4),
   upperGallery('Upper Gallery', 0, seed: 17, slots: 4),
   thirdStop('Third Stop', 1, seed: 17, slots: 6),
   offBeat('Off Beat', 0, seed: 17, slots: 4),
   fullChorus('Full Chorus', 0, seed: 17, slots: 4),
-  sandLift('Sand Lift', 1, seed: 17, slots: 3, sandFill: 0.96),
+  sandLift('Sand Lift', 1, seed: 17, slots: 4, sandFill: 0.96),
   stoneSkip('Stone Skip', 0, seed: 17, slots: 3, sandFill: 0.65),
-  dustLine('Dust Line', 0, seed: 17, slots: 2, sandFill: 0.96),
-  windStair('Wind Stair', 1, seed: 17, slots: 4, sandFill: 0.96),
+  dustLine('Dust Line', 0, seed: 17, slots: 4, sandFill: 0.96),
+  windStair('Wind Stair', 1, seed: 17, slots: 6, sandFill: 0.96),
   stoneSieve('Stone Sieve', 1, seed: 17, slots: 6, sandFill: 0.96),
   dryBank('Dry Bank', 0, seed: 17, slots: 6, sandFill: 0.98),
   reverseDrift('Reverse Drift', 0, seed: 17, slots: 6, sandFill: 0.98),
-  sandglass('Sandglass', 0, seed: 17, slots: 4, sandFill: 0.96),
+  sandglass('Sandglass', 0, seed: 17, slots: 6, sandFill: 0.96),
   brakeDust('Brake Dust', 1, seed: 17, slots: 6, sandFill: 0.96),
   duneDivide('Dune Divide', 1, seed: 17, slots: 6, sandFill: 0.96),
   corkSpire('Cork Spire', 1, seed: 17, slots: 4),
-  twoSpeeds('Two Speeds', 0, seed: 17, slots: 4),
-  thePlummet('The Plummet', 0, seed: 17, slots: 4),
+  twoSpeeds('Two Speeds', 0, seed: 17, slots: 6),
+  thePlummet('The Plummet', 0, seed: 17, slots: 6),
   tightWeave('Tight Weave', 1, seed: 17, slots: 6),
   crossStitch('Cross Stitch', 1, seed: 17, slots: 6, sandFill: 0.96),
   underPressure('Under Pressure', 0, seed: 17, slots: 6),
-  highShelf('High Shelf', 0, seed: 17, slots: 3),
-  needleEye('Needle Eye', 0, seed: 17, slots: 4),
+  highShelf('High Shelf', 0, seed: 17, slots: 6),
+  needleEye('Needle Eye', 0, seed: 17, slots: 6),
   crosswindCut('Crosswind Cut', 0, seed: 17, slots: 6, sandFill: 0.96),
   forkedSpire('Forked Spire', 0, seed: 17, slots: 6, sandFill: 0.96),
   rainScreen('Rain Screen', 0, seed: 17, slots: 3),
-  theDownpour('The Downpour', 0, seed: 17, slots: 3),
+  theDownpour('The Downpour', 0, seed: 17, slots: 6),
   windfall('Windfall', 1, seed: 17, slots: 3, sandFill: 0.96),
   stoneOrchard('Stone Orchard', 0, seed: 17, slots: 4),
   overUnder('Over Under', 1, seed: 17, slots: 6, sandFill: 0.96),
@@ -464,18 +505,18 @@ enum Level implements RoomPlan {
   theLastGale('The Last Gale', 1, seed: 17, slots: 8, sandFill: 0.96),
   throughStone('Through Stone', 1, seed: 17, slots: 1),
   twoTeeth('Two Teeth', 0, seed: 17, slots: 2),
-  featherweight('Featherweight', 1, seed: 17, slots: 1),
+  featherweight('Featherweight', 1, seed: 17, slots: 2),
   redEnds('Red Ends', 0, seed: 17, slots: 3),
   ironBallast('Iron Ballast', 1, seed: 17, slots: 2),
-  acrossTheSeam('Across the Seam', 0, seed: 17, slots: 1),
-  wedge('The Wedge', 0, seed: 17, slots: 3),
-  overhead('Overhead', 0, seed: 17, slots: 2),
+  acrossTheSeam('Across the Seam', 0, seed: 17, slots: 2),
+  wedge('The Wedge', 0, seed: 17, slots: 4),
+  overhead('Overhead', 0, seed: 17, slots: 3),
   runout('Runout', 1, seed: 17, slots: 4),
   twinGalleries('Twin Galleries', 0, seed: 17, slots: 4),
   heartwood('Heartwood', 1, seed: 17, slots: 2),
   rainSeed('Rain Seed', 1, seed: 17, slots: 2),
-  fullShell('Full Shell', 0, seed: 17, slots: 1),
-  borrowedLift('Borrowed Lift', 0, seed: 17, slots: 2),
+  fullShell('Full Shell', 0, seed: 17, slots: 2),
+  borrowedLift('Borrowed Lift', 0, seed: 17, slots: 3),
   waxwing('Waxwing', 0, seed: 17, slots: 3),
   twoMouths('Two Mouths', 1, seed: 17, slots: 4),
   rootLoop('Root Loop', 0, seed: 17, slots: 4),
@@ -493,7 +534,7 @@ enum Level implements RoomPlan {
   splitPulse('Split Pulse', 0, seed: 17, slots: 6),
   fault('The Fault', 0, seed: 17, slots: 6),
   copperTwin('Copper Twin', 0, seed: 17, slots: 4),
-  blindShaft('Blind Shaft', 0, seed: 17, slots: 4),
+  blindShaft('Blind Shaft', 0, seed: 17, slots: 6),
   longSlide('Long Slide', 0, seed: 17, slots: 4),
   heavyRain('Heavy Rain', 0, seed: 17, slots: 6),
   emptyHusk('The Empty Husk', 1, seed: 17, slots: 6),
@@ -502,7 +543,7 @@ enum Level implements RoomPlan {
   falseFloor('False Floor', 1, seed: 17, slots: 4),
   longWayUp('The Long Way Up', 0, seed: 17, slots: 6),
   twoWaysHome('Two Ways Home', 0, seed: 17, slots: 6),
-  acrossThePool('Across the Pool', 0, seed: 17, slots: 3),
+  acrossThePool('Across the Pool', 0, seed: 17, slots: 4),
   clearWater('Clear Water', 0, seed: 17, slots: 3),
   warmSpan('Warm Span', 1, seed: 17, slots: 3),
   floodLine('Flood Line', 1, seed: 17, slots: 4),
@@ -527,6 +568,7 @@ enum Level implements RoomPlan {
     this.gusts = const [],
   });
   Map<(int, int), double> get banks => _banks(grid, frost, spark);
+  @override
   final String title;
   final int startingHeat, ironHeat, lavaHeat;
   final double sandFill, salinity;
@@ -600,14 +642,202 @@ enum Level implements RoomPlan {
       salinity > 0 ||
       grid.any((row) => row.contains('m') || row.contains('E'));
   bool get tide => coast == CoastSetting.tideCaves;
-  static const coldCapacity = 8;
-  int get capacity => gale || lodestone
-      ? 1
-      : frost
-      ? coldCapacity
-      : spark
-      ? startingHeat + 1
-      : startingHeat;
+  // Starting stock and maximum are room parameters. Frost stores the
+  // complementary heat internally so every transfer conserves energy.
+  @override
+  int get startCharge => switch (this) {
+    _ when spark => startingHeat * 2 + 1,
+    catchTheGust || splitSky || wedge => 1,
+    threeBends ||
+    rainshadow ||
+    firstBreath ||
+    airPocket ||
+    crossDraft ||
+    wetHusk ||
+    shortGust ||
+    pipeMouth ||
+    borrowedBreath ||
+    counterflow ||
+    thirdStop ||
+    offBeat ||
+    fullChorus ||
+    stoneSkip ||
+    dustLine ||
+    stoneSieve ||
+    dryBank ||
+    twoSpeeds ||
+    highShelf ||
+    forkedSpire ||
+    stoneOrchard ||
+    theLastLedge ||
+    twoTeeth ||
+    acrossTheSeam ||
+    fullShell ||
+    waxwing ||
+    rootLoop ||
+    splitBark ||
+    graft ||
+    crownFork ||
+    fallingStar ||
+    brokenRing ||
+    backstroke ||
+    farBank ||
+    narrowWindow ||
+    splitPulse ||
+    switchYard ||
+    secondPass ||
+    falseFloor ||
+    acrossThePool ||
+    clearWater ||
+    stormLadder => 2,
+    seedExchange ||
+    highRegister ||
+    echoChamber ||
+    rainOrgan ||
+    sandLift ||
+    sandglass ||
+    crossStitch ||
+    theDownpour ||
+    overhead ||
+    runout ||
+    twinGalleries ||
+    twoMouths ||
+    breakaway ||
+    fault ||
+    copperTwin ||
+    emptyHusk ||
+    twoWaysHome ||
+    warmSpan ||
+    saltTongue ||
+    iceSeat ||
+    bellRope ||
+    ballastReturn ||
+    corkSpire => 3,
+    underPressure ||
+    twinLift ||
+    reverseDrift ||
+    brakeDust ||
+    duneDivide ||
+    thePlummet ||
+    tightWeave ||
+    crosswindCut ||
+    throughStone ||
+    rainSeed ||
+    heavyRain => 4,
+    theLastGale ||
+    upperGallery ||
+    windStair ||
+    needleEye ||
+    rainScreen ||
+    windfall ||
+    overUnder ||
+    oldFooting ||
+    longSlide => 5,
+    softLanding || blindShaft || underpass => 6,
+    lastPin => 7,
+    floodLine => 8,
+    redEnds || ironBallast || heartwood || borrowedLift => 9,
+    featherweight || lastAnchor => 10,
+    longWayUp => 12,
+    coldSpark => 20,
+    firstRime || undertow || longBurn || theLoom => 16,
+    twoWells ||
+    slipstream ||
+    firstDrops ||
+    rainShadow ||
+    splitPan ||
+    cinderLake => 24,
+    flue => 26,
+    kilnMouth => 48,
+    competingSupply || brineLock => 32,
+    fourthBeat ||
+    letItSink ||
+    firstWash ||
+    tradingPlaces ||
+    shortPool ||
+    theKeel ||
+    doubleWash ||
+    motherLiquor ||
+    bankedFire ||
+    twinFalls ||
+    calving ||
+    fireTongue => 40,
+    crossCurrent => 44,
+    buoyancy || saltLine || catchBasin || highWater || coldStorage => 48,
+    borrowedFire ||
+    ballast ||
+    foothold ||
+    shallows ||
+    thinNeck ||
+    hotCoals ||
+    twinBells ||
+    emberStair => 56,
+    hotSpring || whiteMortar || icefall => 64,
+    breakwater || saltMarsh || iceRaft || afterglow || lastCrossing => 72,
+    saltWheel => 80,
+    _ => startingHeat,
+  };
+  static const coldCapacity = 128;
+  int get capacity => switch (this) {
+    firstLight => 48,
+    frozenSill ||
+    pendulum ||
+    rekindling ||
+    cathedral ||
+    foundry ||
+    coldShoulder ||
+    threeChimneys ||
+    fork => startingHeat + 24,
+    shallows => startCharge + 3,
+    afterglow ||
+    breakwater ||
+    brineLock ||
+    buoyancy ||
+    calving ||
+    fireTongue ||
+    firstDrops ||
+    firstRime ||
+    firstWash ||
+    highWater ||
+    icefall ||
+    saltLine ||
+    saltMarsh ||
+    shortPool ||
+    slipstream ||
+    tradingPlaces ||
+    twinFalls ||
+    twoWells ||
+    undertow ||
+    whiteMortar => startCharge + 5,
+    borrowedFire || twinBells || cinderLake => startCharge + 6,
+    catchBasin ||
+    coldStorage ||
+    crossCurrent ||
+    foothold ||
+    hotSpring ||
+    doubleWash ||
+    motherLiquor ||
+    splitPan ||
+    theKeel => startCharge + 7,
+    kilnMouth => startCharge + 14,
+    ballast => startCharge + 8,
+    flue => startCharge + 15,
+    letItSink || rainShadow => startCharge + 10,
+    iceRaft => startCharge + 11,
+    emberStair => startCharge + 12,
+    saltWheel => startCharge + 13,
+    bankedFire => startCharge + 14,
+    coldSpark || fourthBeat => startCharge + 15,
+    competingSupply || theLoom => startCharge + 21,
+    hotCoals => startCharge + 23,
+    lastCrossing => startCharge + 24,
+    thinNeck => startCharge + 44,
+    longBurn => startCharge + 48,
+    _ when frost => coldCapacity,
+    _ when spark => startCharge + 2,
+    _ when gale || lodestone => startCharge + 3,
+    _ => startingHeat,
+  };
   NibForm get form => lodestone
       ? NibForm.lodestone
       : gale
@@ -621,247 +851,250 @@ enum Level implements RoomPlan {
   // Lowest demonstrated escape cost, checked by tool/room_scores.dart.
   int get complexity => switch (this) {
     kindling ||
-    spillway ||
-    undercroft ||
-    conservatory ||
     thinGlass ||
     firstLight ||
     corkLift ||
     interval ||
     drawbridge ||
-    elbow ||
     lastGrain ||
-    cathedral ||
+    spillway ||
+    undercroft ||
+    elbow ||
     borrowedFire ||
     openCircuit ||
-    inSeries => 2,
-    longFuse ||
-    narrowLanding ||
-    skatingHall ||
+    inSeries ||
+    softStop ||
+    secondSkin ||
+    twinPools ||
+    firstBreath ||
+    crossDraft ||
+    throughStone ||
+    twoTeeth ||
+    featherweight ||
+    acrossTheSeam => 2,
     cistern ||
     heatThief ||
-    afterthought ||
+    conservatory ||
+    skatingHall ||
+    longFuse ||
     thirstyBanks ||
-    tap => 3,
-    shelter => 2,
-    otherDiamond ||
+    tap ||
+    firstRime ||
     competingSupply ||
-    theLoom ||
-    brineLock ||
-    saltMarsh ||
     twinFalls ||
     thinNeck ||
-    coldStorage ||
-    kilnMouth ||
-    twoWells ||
-    ballast ||
-    slipstream ||
-    firstWash ||
-    saltWheel ||
-    whiteMortar ||
-    catchBasin ||
-    hotCoals ||
-    fourthBeat ||
-    wetFuse ||
-    chimney ||
-    plug ||
-    rainRoom ||
-    thawLine ||
-    drip ||
-    copperTree ||
-    wrongBank ||
-    kickoff ||
-    drySpan ||
-    leak ||
-    siphon ||
-    frozenSill ||
-    foundry ||
-    coldShoulder ||
-    firebreak ||
-    counterweight ||
-    firstDraw ||
-    lowTide ||
-    shuttle ||
-    overTheCrest ||
-    copperFork ||
-    coldSpark ||
-    breakwater ||
-    undertow ||
     iceRaft ||
-    firstRime ||
-    foothold ||
-    letItSink ||
-    tradingPlaces ||
-    shortPool ||
+    shelter ||
+    highBell => 3,
+    otherDiamond ||
+    siphon ||
+    kickoff ||
+    counterweight ||
+    plug ||
+    leak ||
+    shuttle ||
+    rainRoom ||
+    overTheCrest ||
+    firstDraw ||
+    wetFuse ||
+    cathedral ||
+    foundry ||
+    drip ||
+    coldShoulder ||
+    copperTree ||
+    drySpan ||
+    wrongBank ||
+    thawLine ||
+    firebreak ||
+    frozenSill ||
+    lowTide ||
+    chimney ||
     buoyancy ||
-    shallows ||
-    crossCurrent ||
+    ballast ||
+    coldSpark ||
+    twoWells ||
     hotSpring ||
-    twinBells ||
-    theKeel ||
+    breakwater ||
     saltLine ||
-    splitPan ||
-    doubleWash ||
-    motherLiquor ||
+    shallows ||
+    letItSink ||
+    firstWash ||
+    crossCurrent ||
+    tradingPlaces ||
+    undertow ||
     firstDrops ||
     rainShadow ||
-    highWater ||
+    shortPool ||
+    splitPan ||
+    whiteMortar ||
+    brineLock ||
+    theKeel ||
+    motherLiquor ||
+    catchBasin ||
     calving ||
+    longBurn ||
+    emberStair ||
     icefall ||
-    fireTongue ||
+    hotCoals ||
     cinderLake ||
     afterglow ||
     lastCrossing ||
     steelReturn ||
+    buriedLine ||
     firstContact ||
+    afterthought ||
     falseTwin ||
-    handoff => 4,
-    flue ||
-    emberStair ||
+    handoff ||
+    twinVaults ||
+    turnstile ||
+    hotWire ||
+    ballastBell ||
+    emptyShell ||
+    saltLace ||
+    reefCrest ||
+    saltPin ||
+    lowFlame ||
+    undertowReef ||
+    airPocket ||
+    wetHusk ||
+    shortGust ||
+    seedExchange ||
+    redEnds ||
+    ironBallast ||
+    overhead ||
+    runout ||
+    twinGalleries ||
+    heartwood ||
+    rainSeed ||
+    fullShell ||
+    borrowedLift ||
+    waxwing ||
+    rootLoop ||
+    fallingStar ||
+    brokenRing ||
+    backstroke ||
+    fault ||
+    longSlide ||
+    clearWater ||
+    warmSpan => 4,
     threeChimneys ||
     hopper ||
     returnFlame ||
-    bankedFire ||
-    longBurn ||
+    saltMarsh ||
+    flue ||
+    kilnMouth ||
+    roundAgain ||
     drawIn ||
-    roundAgain => 5,
-    dryWell || fork || followThrough || inTheLee => 6,
-    shortBranch || priority || crosswind || eyeOfTheStorm || quietBeat => 7,
-    passingContact || breakBeforeMake => 8,
-    theRelay => 9,
-    pump => 10,
-    rekindling => 11,
-    pendulum => 12,
-    buriedLine => 4,
-    glassHook => 2,
-    softStop => 2,
-    secondSkin => 2,
-    emptyShell => 4,
-    slowLane => 8,
-    lowFlame => 3,
-    hotWire => 4,
-    returnSpan => 5,
-    silverSeam => 7,
-    seaFan => 2,
-    twinPools => 2,
-    reefCrest => 4,
-    saltLace => 4,
-    ebbLine => 8,
-    slackWater => 6,
-    backwash => 7,
-    rainFork => 9,
-    undertowReef => 4,
-    twoTides => 8,
-    oilSlick => 5,
-    highBell => 2,
-    ballastBell => 2,
-    saltPin => 4,
-    twinVaults => 4,
-    turnstile => 2,
-    ebbReturn => 7,
-    cutLoose => 6,
-    lastSpark => 8,
-    theExchange => 7,
-    firstBreath => 2,
-    airPocket => 4,
-    crossDraft => 2,
-    wetHusk => 4,
-    seedExchange => 4,
-    shortGust => 2,
-    ballastReturn => 6,
-    catchTheGust => 6,
-    twinLift => 5,
-    splitSky => 6,
-    pipeMouth => 2,
-    borrowedBreath => 4,
-    highRegister => 2,
-    counterflow => 6,
-    echoChamber => 4,
-    rainOrgan => 8,
-    upperGallery => 8,
-    thirdStop => 8,
-    offBeat => 6,
-    fullChorus => 6,
-    sandLift => 6,
-    stoneSkip => 6,
-    dustLine => 4,
-    windStair => 7,
-    stoneSieve => 10,
-    dryBank => 9,
-    reverseDrift => 9,
-    sandglass => 8,
-    brakeDust => 8,
-    duneDivide => 9,
-    corkSpire => 7,
-    twoSpeeds => 6,
-    thePlummet => 8,
-    tightWeave => 9,
-    crossStitch => 9,
-    underPressure => 10,
-    highShelf => 6,
-    needleEye => 7,
-    crosswindCut => 10,
-    forkedSpire => 9,
-    rainScreen => 6,
-    theDownpour => 6,
-    windfall => 6,
-    stoneOrchard => 6,
-    overUnder => 10,
-    rainshadow => 10,
-    threeBends => 14,
-    theLastLedge => 13,
-    stormLadder => 11,
-    theLastGale => 10,
-    throughStone => 2,
-    twoTeeth => 2,
-    featherweight => 2,
-    overhead => 2,
-    ironBallast => 2,
-    acrossTheSeam => 2,
-    wedge => 5,
-    redEnds => 4,
-    runout => 4,
-    twinGalleries => 2,
-    heartwood => 2,
-    rainSeed => 4,
-    fullShell => 2,
-    waxwing => 4,
-    borrowedLift => 2,
-    twoMouths => 6,
-    rootLoop => 4,
-    splitBark => 7,
-    graft => 4,
-    crownFork => 2,
-    fallingStar => 2,
-    brokenRing => 4,
-    backstroke => 4,
-    farBank => 7,
-    softLanding => 5,
-    breakaway => 7,
-    oldFooting => 8,
-    narrowWindow => 5,
-    splitPulse => 7,
-    fault => 4,
-    copperTwin => 6,
-    longSlide => 6,
-    blindShaft => 5,
-    heavyRain => 9,
-    emptyHusk => 8,
-    switchYard => 6,
-    secondPass => 4,
-    falseFloor => 6,
-    longWayUp => 9,
-    twoWaysHome => 4,
-    acrossThePool => 4,
-    clearWater => 4,
-    warmSpan => 6,
-    floodLine => 8,
-    saltTongue => 7,
-    lastPin => 9,
-    iceSeat => 9,
-    underpass => 12,
-    bellRope => 11,
+    returnSpan ||
+    oilSlick ||
+    slackWater ||
+    twinLift ||
+    softLanding ||
+    graft ||
+    crownFork => 5,
+    narrowWindow ||
+    copperFork ||
+    fork ||
+    dryWell ||
+    foothold ||
+    fourthBeat ||
+    slipstream ||
+    saltWheel ||
+    coldStorage ||
+    highWater ||
+    fireTongue ||
+    doubleWash ||
+    theLoom ||
+    glassHook ||
+    seaFan ||
+    inTheLee ||
+    followThrough ||
+    shortBranch ||
+    cutLoose ||
+    ballastReturn ||
+    catchTheGust ||
+    splitSky ||
+    pipeMouth ||
+    echoChamber ||
+    counterflow ||
+    upperGallery ||
+    stoneSkip ||
+    dustLine ||
+    rainScreen ||
+    windfall ||
+    stoneOrchard ||
+    copperTwin ||
+    switchYard ||
+    secondPass ||
+    acrossThePool ||
+    farBank => 6,
+    sandLift ||
+    narrowLanding ||
+    bankedFire ||
+    crosswind ||
+    priority ||
+    backwash ||
+    silverSeam ||
+    breakBeforeMake ||
+    quietBeat ||
+    passingContact ||
+    eyeOfTheStorm ||
+    ebbReturn ||
+    theExchange ||
+    sandglass ||
+    wedge ||
+    splitBark ||
+    breakaway ||
+    blindShaft ||
+    offBeat ||
+    twoWaysHome ||
+    fullChorus ||
+    twoMouths => 7,
+    twinBells ||
+    pump ||
+    slowLane ||
+    theRelay ||
+    ebbLine ||
+    twoTides ||
+    lastSpark ||
+    highRegister ||
+    rainOrgan ||
+    thirdStop ||
+    stoneSieve ||
+    brakeDust ||
+    corkSpire ||
+    oldFooting ||
+    emptyHusk ||
+    floodLine ||
+    splitPulse ||
+    falseFloor => 8,
+    highShelf ||
+    rainFork ||
+    borrowedBreath ||
+    windStair ||
+    dryBank ||
+    reverseDrift ||
+    duneDivide ||
+    twoSpeeds ||
+    tightWeave ||
+    crossStitch ||
+    forkedSpire ||
+    overUnder ||
+    heavyRain ||
+    longWayUp ||
+    lastPin ||
+    iceSeat ||
     lastAnchor => 9,
+    underPressure ||
+    needleEye ||
+    crosswindCut ||
+    rainshadow ||
+    theLastGale ||
+    theDownpour ||
+    saltTongue => 10,
+    rekindling || thePlummet || stormLadder || bellRope => 11,
+    pendulum || underpass => 12,
+    theLastLedge || threeBends => 13,
   };
 
   // Flame alternates short lessons with applications. Sorting only by the
@@ -936,7 +1169,7 @@ enum Level implements RoomPlan {
     tradingPlaces,
     competingSupply,
     slipstream,
-    twinBells,
+    highWater,
     undertow,
     firstDrops,
     rainShadow,
@@ -950,7 +1183,7 @@ enum Level implements RoomPlan {
     motherLiquor,
     iceRaft,
     catchBasin,
-    highWater,
+    twinBells,
     bankedFire,
     twinFalls,
     coldStorage,
@@ -1099,6 +1332,7 @@ extension ActionLabel on GlyphAction {
     HeatAction.give => 'Give',
     HeatAction.take => 'Take',
     HeatAction.transfer => 'Transfer',
+    PhysicalAction.bind => 'Bind',
     PhysicalAction.push => 'Push',
     PhysicalAction.pull => 'Pull',
     PhysicalAction.pickUp => 'Pick up',
@@ -1111,6 +1345,8 @@ extension PhysicalHint on PhysicalAction {
   String explanationFor(NibForm form) => explanation;
 
   String get explanation => switch (this) {
+    PhysicalAction.bind =>
+      'Join a solid to a touching block or wall. Heavier loads snap sooner. Costs ${Binding.cost} reserve unit and one slot.',
     PhysicalAction.push => 'Push a matching object away. Nib recoils.',
     PhysicalAction.pull =>
       'Pull a loose object closer or brake against a wall.',
@@ -1214,6 +1450,20 @@ class Attempt extends HeatEngine {
     final art = <Body, Appearance>{};
     final sources = <HeatSource>[];
     late double x, y;
+    final dryBeds = level.frost && grid.any((row) => row.contains('_'));
+    void emptyBed(int col, int row) {
+      art[Body(
+            col,
+            row,
+            property: Property.liquid,
+            sea: true,
+            heatLimit: Body.waterLimit,
+            warmup: Body.waterWarmup,
+            missing: Body.waterLatent,
+          )] =
+          Appearance.water;
+    }
+
     for (final (row, line) in grid.indexed) {
       for (var col = 0; col < line.length; col++) {
         if (level.form.usesStores && 'oji'.contains(line[col])) {
@@ -1253,6 +1503,11 @@ class Attempt extends HeatEngine {
           }
           continue;
         }
+        // An empty water bed can extend under the dry start and sand.
+        // Occupancy accounts for the space the sand still fills.
+        if (dryBeds && (line[col] == 'P' || line[col] == 'S')) {
+          emptyBed(col, row);
+        }
         switch (line[col]) {
           case 'P':
             x = col + .5;
@@ -1265,18 +1520,7 @@ class Attempt extends HeatEngine {
             final tile = line[col];
             // A submerged solid initially fills this entire square. Keep
             // its empty bed so water can follow the block when it moves.
-            if (level.frost && tile != 'u') {
-              art[Body(
-                    col,
-                    row,
-                    property: Property.liquid,
-                    sea: true,
-                    heatLimit: Body.waterLimit,
-                    warmup: Body.waterWarmup,
-                    missing: Body.waterLatent,
-                  )] =
-                  Appearance.water;
-            }
+            if (level.frost && tile != 'u') emptyBed(col, row);
             if (tile == 'q') {
               // Unanchored pumice floats until water fills its pores.
               art[Body(
@@ -1564,7 +1808,9 @@ class Attempt extends HeatEngine {
         y: y,
         sources: sources,
         program: instructions.whereType<Rule>().toList(),
-        startingHeat: level.startingHeat,
+        startingHeat: level.frost
+            ? level.capacity - plan.startCharge
+            : plan.startCharge,
         frost: level.frost,
         capacity: level.capacity,
         outlets: gridOutlets(grid),
@@ -1596,6 +1842,7 @@ class Attempt extends HeatEngine {
         banks: _banks(grid, level.frost, level.spark),
       ) {
     validateLayout(level.title);
+    _fixtures = _fixtureMounts(level, grid);
   }
 
   @override
@@ -1627,40 +1874,88 @@ class Attempt extends HeatEngine {
     }
   }
 
+  late final Map<(int, int), (int, int)> _fixtures;
+
+  // Re-read live joints on a support change. Mounted store devices have
+  // dedicated brackets, including the sideways arms on induction rings.
+  Map<(int, int), (int, int)> get mounts {
+    if (level.form.usesStores) return _fixtures;
+    final live = thermalMounts;
+    if (_fixtures.isEmpty) return live;
+    if (live.isEmpty) return _fixtures;
+    return Map.unmodifiable({..._fixtures, ...live});
+  }
+
   final _events = _StarEvents();
   final RoomPlan plan;
   final Level level;
   // An edit creates a new attempt. Pausing and resuming the same timeline
   // can reuse the pending or completed forecast.
-  late final Future<FailureForecast?> forecast = forecastFailure(this)
-      .then((result) => _prediction = result);
+  Future<FailureForecast?>? _forecast;
+  bool _canRefresh = false;
+  Future<FailureForecast?> get forecast => _forecast ??= _predict();
+
+  Future<FailureForecast?> _predict() async {
+    final firstPass = _forecast == null && !trackingRecoil;
+    final result = await forecastFailure(this);
+    _canRefresh = firstPass && result == null;
+    return _prediction = result;
+  }
+
   FailureForecast? _prediction;
   Outcome? _heldFailure;
   bool _deferLoops = false;
   Duration _played = Duration.zero;
+  Duration? _loopVisibleSince;
+  static const loopPreview = Duration(seconds: 3);
 
   // Count only active playback, independent of speed. Keep the clock on the
   // attempt so leaving and reopening a paused room preserves the delay.
   void playFrame(
     Duration elapsed,
     Duration minimumPlayback,
-    void Function() simulate,
-  ) {
+    void Function() simulate, {
+    bool untilLoop = false,
+  }) {
     _played += elapsed;
     final waiting = _played < minimumPlayback;
-    if (_heldFailure != null) {
-      if (!waiting) {
+    final held = _heldFailure;
+    if (held != null) {
+      final waitForLoop = untilLoop && held == Outcome.loop;
+      if (waitForLoop ? _previewFinished : !waiting) {
         advance();
         return;
       }
       if (_heldFailure != Outcome.loop) return;
     }
 
-    _deferLoops = waiting;
+    _deferLoops = waiting || untilLoop;
     try {
       simulate();
     } finally {
       _deferLoops = false;
+    }
+    // A short worker budget can expire before the first sustained
+    // recoil. Recheck once if actual playback supplies that evidence.
+    if (_canRefresh &&
+        outcome == null &&
+        _heldFailure == null &&
+        trackingRecoil &&
+        step < forecastSteps) {
+      _canRefresh = false;
+      _forecast = _predict();
+    }
+    final result = _prediction;
+    if (untilLoop &&
+        outcome == null &&
+        (_heldFailure == Outcome.loop || result?.outcome == Outcome.loop)) {
+      // Use simulation steps to find the start, then active playback time
+      // so that speed changes and pauses preserve the viewing interval.
+      final start = result?.loopStartStep ?? loopStartStep;
+      if (start != null && step < start) return;
+      _loopVisibleSince ??= _played;
+      if (_previewFinished && result != null) _stopAtForecast(result);
+      return;
     }
     if (waiting) {
       if (outcome != null && outcome != Outcome.escaped) {
@@ -1669,26 +1964,23 @@ class Attempt extends HeatEngine {
       }
       return;
     }
-    final result = _prediction;
-    // Show ice rising to Nib in real time, including the last contact.
-    if (outcome != null ||
-        result == null ||
-        result.reason == StallReason.frozen) {
-      return;
-    }
-    // Never skip a future cast. Leave a full beat for the final pulse.
-    if (result.lastCastStep == 0 ||
-        step >= result.lastCastStep + HeatEngine.beat) {
-      _stopAtForecast(result);
-    }
+    // The delay is measured from release. A later cast or contact in the
+    // forecast must not extend it. A live outcome always takes precedence.
+    if (outcome == null && result != null) _stopAtForecast(result);
   }
 
+  bool get _previewFinished =>
+      _loopVisibleSince != null && _played - _loopVisibleSince! >= loopPreview;
+
+  bool _stoppedAtForecast = false;
+  bool get stoppedAtForecast => _stoppedAtForecast;
   Property? _forecastProperty;
   Property? get blockedProperty => _forecastProperty ?? blockedBy?.property;
 
   // A barrier can thaw before the predicted failure. Preserve its future
   // property for the explanation without changing the material on screen.
   void _stopAtForecast(FailureForecast result) {
+    _stoppedAtForecast = true;
     outcome = result.outcome;
     stallReason = result.reason;
     // A predicted failure can refer to a water bed that only appears

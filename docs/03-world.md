@@ -4,6 +4,14 @@
 
 ## What the player can count on
 
+### Form reserves
+
+The [room](../lib/shaft.dart) sets the initial amount and maximum. Nib uses heat as Flame, cold as Frost, charge as Spark, air as Gale and magnetic pulses as Lodestone. Each form has a single reserve. Reaching zero or exceeding the maximum ends the attempt immediately, even between slots. The maximum itself is safe.
+
+Give spends the quantity delivered. Take adds the quantity received, including any excess. Spark moves two units per capacitor pulse. A full vent or winding holds one unit. Flame recovers 0.6 per second and the other forms recover 0.02 per cast beat. Passive recovery stops at the starting amount. Only a successful Bind spends one unit and occupies a carry slot. A broken joint frees its slot without refunding the cost. Transfer bypasses the reserve.
+
+### Materials and motion
+
 Nib wants to leave, even during a cast. Matter takes time and energy to change. Equal inputs in the same situation produce equal results. If an effect is interrupted halfway, only the part that actually happened counts.
 
 The body, reserve and cast values below use game units. The later build studies describe proposed extensions. They preserve relationships such as mass scaling and latent heat. They do not claim to reproduce the real temperatures or properties of the depicted materials.
@@ -34,9 +42,9 @@ The pair still totals −8 and Nib pays nothing. The two intermediate readings a
 | Planning clearance | 0.03 cell on each side | Seek gaps at least 0.56 cell wide. Physical contact still uses the actual core. |
 | Empty mass | 1 mass unit | Added cargo increases inertia. |
 | Cargo limit | 0.5 mass unit and 0.5 volume | Each scoop takes at most 0.25 volume. Either limit can stop a pickup. |
-| Flame capacity | 24 in Kindling, 48 in Thin Glass, 10 in First Light, 64 in The Siphon | A full core cannot draw more. |
-| Flame recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to capacity, before any glyph resolves. |
-| Frost capacity | 8 cold, starting full | No passive recovery. A full core stops Take. An empty core stops Give. Contact cooling continues and releases excess heat to the surroundings. |
+| Flame capacity | 24 in Kindling, 48 in Thin Glass, 48 in First Light, 64 in The Siphon | Taking heat over capacity ends the run immediately. |
+| Flame recovery | 3 heat units every 5 seconds of simulation | Each live step restores heat up to the starting amount, before any glyph resolves. |
+| Frost capacity | [Room specific](04o-campaign-order.md#frost) | Give and contact spend cold. Take restores it. |
 | Propulsion limit | 2.25 force units | Empty Nib can change velocity by up to 2.25 cells per second each second under thrust alone. |
 | Cruise speed | 1 cell per second | An external force or rebound can exceed this speed. |
 | Rock restitution | 0.65 | A straight impact at speed 2 leaves at speed 1.3 before thrust and drag resume. |
@@ -46,7 +54,7 @@ The pair still totals −8 and Nib pays nothing. The two intermediate readings a
 
 Flame intensity follows the fraction of the room’s starting heat that remains. The [chamber renderer](../lib/chamber.dart) tints the same flame sprite continuously. Nib tucks in to pass a low water gap. Heat alone does not change the collision radius or reach. Zero heat extinguishes Flame Nib.
 
-Record passive recovery separately from glyphs and environmental transfers. Pause and either outcome stop recovery. Zero ends a Flame attempt before the next step can restore heat. Frost starts with eight cold and zero stored heat. Neither limit ends the run. Lingering in water exchanges heat with that square and can trap Nib. There is no automatic drain in still air. A repeated physical state and schedule can end a run. Ice catching Frost Nib also ends a run. From the first water room, cool gas, wet surfaces, mist and drops can exchange heat with Nib. Record losses separately from intentional transfers. Giving away the last unit is possible.
+Record passive recovery separately from glyphs and environmental transfers. Pause and terminal outcomes stop recovery. Run the limit check before recovery can mask depletion.
 
 ## Motion and cargo
 
@@ -134,7 +142,7 @@ An unbroken run of timber carries support back to an anchor. Lit wood stays conn
 
 Each cell keeps its identity in motion. Update collisions, routes, sight lines and thermal contacts at its new position. A moving cell can only supply a glyph while it is within the glyph’s range. Iron remains fixed. Lava columns can fall independently. They share heat while their faces touch.
 
-Rock must connect to the surrounding cave. A socket in the ceiling grips the top of each anchored rope. Smaller stone tabs overlap the supported edges of panes and other rigid cells. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, gravity and buoyancy determine its motion. Nib can move out from underneath it. The piece keeps its mass and heat as it moves. At its new position it can block a path and exchange heat with new neighbours.
+Rock must connect to the surrounding cave. A socket in the ceiling grips the top of each anchored rope. Bolted plates overlap the supporting faces of rigid fixtures. Fused ice forms a continuous sheet. It bonds directly to stone along its frozen edge. A loose shard or a partly melted shelf shows the gap where contact ends. The visible fixing follows live support and disappears when the piece breaks free. A rope needs an unbroken chain of edge-connected fibres to a fixing in the ceiling. A side wall cannot hold it up. Rigid materials can rest on a bed or span an opening from a wall. The [support check](../lib/suspension.dart) runs again when fuel burns through or a solid melts. If a piece loses its last support, gravity and buoyancy determine its motion. Nib can move out from underneath it. The piece keeps its mass and heat as it moves. At its new position it can block a path and exchange heat with new neighbours.
 
 In Three Chimneys two ribs of rock descend from the roof. The left rib anchors the rope and both ribs hold the glass. Each shaft leads to its own opening at the top. Fire can travel from the rope to the timber without releasing the glass. Nib starts in the right chimney. The iron at the lower end of the right rib is within reach on the approach to the ice. Thawing the ice connects the three chimneys across a shallow bed. The left fuse only comes within reach after Nib crosses that bed.
 
@@ -250,5 +258,7 @@ In [Spark](04j-spark-trials.md), a pulse advances one shared edge per beat. It k
 In [The Seed Vault](04t-seed-vault.md), an open vent consumes a full tank in three seconds. The updraft acts on Nib and the first exposed solid. The same force lifts a dry seed and leaves a soaked seed grounded. A scoop moves water from the seed to Nib, changing both masses. A capped tank stores its air until a glyph moves it.
 
 ## Magnetic pulses
+
+Gale and Lodestone fixtures have a physical support. A tank, vent, winding, bank, switch, dripstone or braid fastens to the surrounding rock or to an anchored device. A pickup fastens sideways so a magnet can pass through its cell. The [mount check](../test/fixture_test.dart) traces supports back to the boundary in every starting room. Loose pieces still fall under gravity.
 
 In [Lodestone](04x-lodestone.md), a battery holds its pulse until used. A full winding runs for three seconds. A white arrow repels a striped magnet. A powered copper ceiling attracts iron and Nib. Removing water changes the magnet’s mass. A pickup fires once when a magnet passes in the indicated direction and reduces its vertical speed to 55% of the incoming speed.

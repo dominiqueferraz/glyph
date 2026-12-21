@@ -17,8 +17,8 @@ void main() {
   }
   test('buried copper insulates and cannot connect a jumper', () {
     final c = Attempt(Level.buriedLine).circuit!;
-    expect(c.fixed[(3, 4)], SparkMaterial.pane);
-    expect(c.contacts.contains((3, 4)), isFalse);
+    expect(c.fixed[(4, 4)], SparkMaterial.pane);
+    expect(c.contacts.contains((4, 4)), isFalse);
   });
   test('impact breaks a bridge but exposes a sleeved conductor', () {
     final slow = solve(Level.softStop).circuit!;
@@ -39,13 +39,13 @@ void main() {
     }
   });
   test('the tray first conducts on beat six', () {
-    final a = Attempt(Level.lowFlame, marks('Pr Pr'));
+    final a = Attempt(Level.lowFlame, marks(sparkRoutes[Level.lowFlame]!));
     final c = a.circuit!;
     while (a.step < 6 * HeatEngine.beat && a.outcome == null) {
-      expect(c.contacts.contains((4, 6)), isFalse);
+      expect(c.contacts.contains((3, 3)), isFalse);
       a.advance();
     }
-    expect(c.contacts.contains((4, 6)), isTrue);
+    expect(c.contacts.contains((3, 3)), isTrue);
   });
   test('a strip needs two beats after the pulse arrives', () {
     final a = Attempt(Level.hotWire, marks(sparkRoutes[Level.hotWire]!));

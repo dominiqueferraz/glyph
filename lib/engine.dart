@@ -9,6 +9,7 @@ part 'gale.dart';
 part 'lodestone.dart';
 part 'frost.dart';
 part 'mechanics.dart';
+part 'binding.dart';
 part 'navigation.dart';
 part 'materials.dart';
 part 'phases.dart';
@@ -61,6 +62,7 @@ enum Property {
     electrical,
     looseElectrical,
   ];
+  static const bindable = [loose, heavy, looseOrHeavy];
   static const scoops = [loose];
   static const stores = [refillable, pressurized];
   static const capacitors = [chargeable, charged];
@@ -537,6 +539,7 @@ enum NibForm {
     if (action is PhysicalAction) {
       if (!action.needsReach) return const [];
       if (action == PhysicalAction.pickUp) return Property.scoops;
+      if (action == PhysicalAction.bind) return Property.bindable;
       return [
         Property.loose,
         Property.heavy,
@@ -573,7 +576,8 @@ enum PhysicalAction implements GlyphAction {
   drop,
   wait1,
   wait2,
-  wait3;
+  wait3,
+  bind;
 
   int get beats => switch (this) {
     wait1 => 1,
@@ -581,7 +585,8 @@ enum PhysicalAction implements GlyphAction {
     wait3 => 3,
     _ => 0,
   };
-  bool get needsReach => this == push || this == pull || this == pickUp;
+  bool get needsReach =>
+      this == push || this == pull || this == pickUp || this == bind;
 }
 
 typedef Outlet = ({int x, int y, int dx, int dy});
@@ -625,7 +630,8 @@ class Rule {
     : assert(
         op != PhysicalAction.push &&
             op != PhysicalAction.pull &&
-            op != PhysicalAction.pickUp,
+            op != PhysicalAction.pickUp &&
+            op != PhysicalAction.bind,
       ),
       target = null,
       source = null,
@@ -727,6 +733,7 @@ class HeatEngine {
     required this.y,
     required this.startingHeat,
     this.frost = false,
+
     required this.capacity,
     required List<List<bool>> walls,
     required this.exitLeft,
@@ -817,6 +824,7 @@ class HeatEngine {
   bool get kinetic =>
       frost || outlets.isNotEmpty || _hasFreeBlocks || _inertial;
   bool _inertial = false;
+  bool _trackWaterRest = false;
   late final bool _dynamic =
       form.usesStores ||
       form == NibForm.spark ||
@@ -874,12 +882,11 @@ class HeatEngine {
   final Set<(int, int)> sockets;
   // Vertical rock faces between (x - 1, y) and (x, y).
   final Map<(int, int), double> banks;
+  Map<_Cell, _Cell>? _thermalMounts;
   late List<ThermalCell> _loose = _unsupported();
   late List<_Leg> _legs = _plan(this);
   int _leg = 0;
   final casts = <GlyphCast>[];
-  // Remember the limit at the slot itself. A later slot can undo it.
-  final coreLimited = <Rule>{};
   // Keep the display aligned with the cast even if Nib changes cells mid-beat.
   (int, int)? nearbyCentre;
   int glyphDelta(ThermalCell cell) =>
@@ -911,7 +918,69 @@ class HeatEngine {
   int get contactHeat => flows.fold(0, (sum, f) => sum + f.returned);
   final deposits = <(int, int), Deposit>{};
   int taken = 0, given = 0;
+  int get initialReserve =>
+      (frost ? capacity - startingHeat : startingHeat) * quanta;
+  bool get chargeFailure =>
+      stallReason == StallReason.depleted ||
+      stallReason == StallReason.overload;
+  int boundCost = 0;
+  bool _checkReserve() {
+    if (reserveUnits > 0 && reserveUnits <= capacity * quanta) return false;
+    stallReason = reserveUnits <= 0
+        ? StallReason.depleted
+        : StallReason.overload;
+    outcome = Outcome.extinguished;
+    return true;
+  }
+
+  final _snapped = <(Body, Object)>{};
+  final _bonds = <Bond>[];
+  Iterable<Bond> get bonds => _bonds;
+
   final _progress = ProgressMonitor();
+  late final PhaseWatch? _phases =
+      program.any(
+        (r) =>
+            r.action == PhysicalAction.push || r.action == PhysicalAction.pull,
+      )
+      ? PhaseWatch(hz)
+      : null;
+  bool get trackingRecoil => _phases?.recurring ?? false;
+  int? _loopStartStep;
+  int? get loopStartStep => _loopStartStep;
+  final _recoil = RecoilWatch();
+  final _impulses = <Object>[];
+  // Mixed programs can still be preparing a transfer or waiting on a
+  // delayed cast. Leave those to the obstruction and exact checks.
+  late final WobbleWatch? _wobble =
+      program.isNotEmpty &&
+          program.every(
+            (r) =>
+                r.action == PhysicalAction.push ||
+                r.action == PhysicalAction.pull,
+          )
+      ? WobbleWatch()
+      : null;
+  // Mixed strips can settle into pure horizontal recoil long after
+  // their last transfer. Keep this evidence separate from tidal motion.
+  late final _obliqueContacts = <(int, int)>{};
+  late final WobbleWatch? _horizontal = _horizontalWatch();
+
+  WobbleWatch? _horizontalWatch() {
+    if (frost || circuit != null) return null;
+    var found = false;
+    for (final rule in program) {
+      if (rule.action == PhysicalAction.pull) return null;
+      if (rule.action != PhysicalAction.push) continue;
+      // A second aim can break the recoil much later (The Bell Rope).
+      if (found || rule.reach != Spell.left && rule.reach != Spell.right) {
+        return null;
+      }
+      found = true;
+    }
+    return found ? WobbleWatch() : null;
+  }
+
   int _restSteps = 0, _quietBeats = 0;
   Body? blockedBy;
   Body? _immersedCell;
@@ -1173,8 +1242,8 @@ class HeatEngine {
   void _cast() {
     stores?.transfers.clear();
     casts.clear();
-    coreLimited.clear();
     interactions.clear();
+    _impulses.clear();
     nearbyCentre = null;
     if (step < _resumeAt) return;
     waitingRule = null;
@@ -1182,7 +1251,9 @@ class HeatEngine {
     // changes to heat, material properties and the route ahead.
     while (_cursor < program.length) {
       final rule = program[_cursor++];
-      if (needsHeat && remaining == 0) break;
+      if (_bonds.isNotEmpty) _strainBonds(advance: false);
+      if (chargeFailure || needsHeat && remaining == 0) break;
+
       if (rule.action case PhysicalAction action) {
         if (action.beats > 0) {
           waitingRule = rule;
@@ -1197,8 +1268,8 @@ class HeatEngine {
         circuit!.exchange(rule);
       } else {
         _castHeat(rule);
-        continue;
       }
+      if (_checkReserve()) return;
       if (rule.reach == Spell.nearby && interactions.containsKey(rule)) {
         nearbyCentre = (x.floor(), y.floor());
       }
@@ -1222,7 +1293,7 @@ class HeatEngine {
     }
     final budget = switch (rule.action) {
       HeatAction.give => reserveUnits,
-      HeatAction.take => capacity * quanta - reserveUnits,
+      HeatAction.take => maxPulse,
       HeatAction.transfer => transferableHeat(source!, source: rule.source),
       PhysicalAction() => throw StateError('Expected a heat transfer'),
     };
@@ -1230,10 +1301,7 @@ class HeatEngine {
         ? flameTakePulse
         : maxPulse;
     final pulse = math.min(limit, budget);
-    if (pulse <= 0) {
-      if (frost && rule.action != HeatAction.transfer) coreLimited.add(rule);
-      return;
-    }
+    if (pulse <= 0) return;
     // Allocate indivisible quanta in cell order. Leaving one behind
     // every beat would let a depleted Nib survive on rounding alone.
     final base = pulse ~/ targets.length;
@@ -1311,7 +1379,74 @@ class HeatEngine {
     return Outcome.stalled;
   }
 
+  bool _floatingIce(Body b) => b.sea && b.meltsToWater && b.detached;
+
+  Object _bodyState(Body b, Object water) => (
+    b.property,
+    b._iceHeat,
+    water,
+    b.received,
+    b.vaporised,
+    b.reacted,
+    b.returned,
+    b.boundWater,
+    b.bedHeat,
+  );
+
+  // Keep the exact inventory and membership of each connected pool.
+  // The phase watch separately checks how far its water and ice move.
+  Object _phaseWater(Body b) {
+    if (!b.sea || b.property != Property.liquid) return b.missing;
+    final first = b._basin.first;
+    return (
+      first,
+      b == first ? b._basin.fold<int>(0, (n, c) => n + c.missing) : 0,
+    );
+  }
+
+  // A liquid glyph can depend on the exact local freezing point.
+  late final bool _targetsWater = program.any(
+    (r) => r.target == Property.liquid || r.source == Property.liquid,
+  );
+
+  bool _buoyantSolid(Body b) => b.free && b.solid && b.density < 1;
+
+  bool get canTrackBrine =>
+      frost &&
+      _hasSolutions &&
+      !_targetsWater &&
+      bodies.any(_buoyantSolid) &&
+      bodies.any(
+        (b) => b.sea && b.property == Property.liquid && b.soluteUnits > 0,
+      );
+
+  // Redistribution inside a basin is measured per cell below. Losing salt
+  // to another pool or to a sponge must still restart the comparison.
+  int _phaseSalt(Body b) {
+    if (!b.sea || b.property != Property.liquid) return b.soluteUnits;
+    if (b != b._basin.first) return 0;
+    return b._basin.fold<int>(0, (n, c) => n + c.soluteUnits);
+  }
+
   Outcome? _checkProgress() {
+    if (_phases case final phases?) {
+      // Recoil inside an exit can still carry the trailing edge through.
+      if (outlets.any((p) => p.x == x.floor() && p.y == y.floor())) {
+        phases.clear();
+      } else {
+        phases.move(x, y, x - previousX, y - previousY);
+      }
+    }
+    _wobble?.move(x, y, x - previousX, y - previousY);
+    if (_horizontal case final watch?) {
+      // Sideways aim is not proof of sideways recoil. Even a small
+      // vertical component can unlock a later cast (Twin Lift).
+      if (y != previousY || velocity != 0 || y != y.floor() + .5) {
+        watch.clear();
+      } else {
+        watch.move(x, y, x - previousX, 0);
+      }
+    }
     final boundary = step % beat == 0;
     if (boundary) _quietBeats = casts.isEmpty ? _quietBeats + 1 : 0;
     final resting = speed == 0 && obstacle != null && !_movingMaterial;
@@ -1333,95 +1468,270 @@ class HeatEngine {
     // multiple of the burn period). Never retain intermediate poses.
     if (!boundary) return null;
     if (circuit?.depleted ?? false) return Outcome.stalled;
-    if (bodies.any((b) => b.evaporating)) _progress.clear();
+    // Check once after the first wind cycle, allowing the opening casts to play.
+    if (step == Gust.period * beat &&
+        circuit != null &&
+        _isolatedSupply(circuit!)) {
+      stallReason = StallReason.noProgress;
+      return Outcome.stalled;
+    }
     final windPhase = circuit?.reeds.isNotEmpty == true
         ? circuit!.windPhase
         : 0;
+    // Share the resource and environment snapshot with the wobble
+    // check. Only the exact monitor needs the full kinematic state.
+    final environment = <Object>[
+      // PhaseWatch substitutes the recovery-adjusted reading at index zero.
+      (remaining, _leg),
+      for (final bond in _bonds) bond.state,
+      ..._snapped,
+      if (magnet case final field?) ...field.state,
+      if (stores case final wind?)
+        for (final tank in wind.tanks.values) tank.units,
+      if (circuit case final spark?) ...[
+        ...spark.charged,
+        ...spark.pulse,
+        ...?spark.desert?.state,
+        for (final pad in spark.pads.values)
+          (pad.waterUnits, pad.soluteUnits, pad.stopUnits),
+      ],
+      for (final source in sources)
+        (source.remaining, source.supply, source._drop, source._fallSpeed),
+    ];
+    final solutionStart = environment.length;
+    if (_hasSolutions) {
+      for (final b in bodies) {
+        environment.add((b.soluteUnits, b.binderUnits));
+      }
+    }
+    final bodyStart = environment.length;
+    for (final b in bodies) {
+      environment.add(_bodyState(b, b.missing));
+    }
+    final bodyEnd = environment.length;
+    environment.addAll([
+      for (final p in mist)
+        (
+          p.parent,
+          p.x,
+          p.y,
+          p.vy,
+          p.rise,
+          p.hold,
+          p.phase,
+          p.latent,
+          p.originalLatent,
+          p.evaporation?.y,
+          p.spread(step),
+          p.contactSteps,
+          p.evaporation == null
+              ? null
+              : math.min(beat, step - p.evaporation!.step),
+        ),
+      for (final f in flows)
+        (
+          f.parent,
+          f.x,
+          f.y,
+          f.impactOffset,
+          f.speed,
+          f.liquid,
+          f.drain,
+          f.caught,
+          f.settled,
+          f.returned,
+          f.conducted,
+        ),
+      for (final f in flows)
+        for (final d in f.rivulets) (d.x, d.y, d.vy, d.radius),
+      for (final p in particles)
+        (p.id, p.buoyant, p.x, p.y, p.vx, p.vy, p.touched, p.mass, p.energy),
+      for (final pile in deposits.values)
+        (pile.column, pile.row, pile.grains, pile.mass, pile.energy),
+      (exportedMass, exportedEnergy),
+    ]);
     final failure = _progress.observe(
+      step: step,
       phase: (_cursor, beatsLeft, windPhase),
+      trackWorld: circuit != null,
       changed: casts.isNotEmpty || interactions.isNotEmpty,
       state: [
-        (x, y, vx, velocity, remaining, _leg),
-        if (magnet case final field?) ...field.state,
-        if (stores case final wind?)
-          for (final tank in wind.tanks.values) tank.units,
-        if (circuit case final spark?) ...[
-          ...spark.charged,
-          ...spark.pulse,
-          ...?spark.desert?.state,
-          for (final pad in spark.pads.values)
-            (pad.waterUnits, pad.soluteUnits, pad.stopUnits),
-        ],
+        (x, y, vx, velocity),
         if (frost) (_immersedCell, math.min(_immersion, crossingBeats + 2)),
+        ...environment,
         if (cargo case final held?)
           for (final load in held.loads) ('carried', load.state),
-        for (final load in released) load.state,
+        for (final load in released) ...[
+          load.state,
+          // The first skid introduces a new state field, so repeats cannot
+          // straddle it. Until then the clock alone is not progress.
+          if (_trackWaterRest && load.property == Property.liquid)
+            load._restTicks,
+        ],
         for (final b in bodies) (b.offset, b.drift, b.mass, b.bulk),
-        if (_hasSolutions)
-          for (final b in bodies) (b.soluteUnits, b.binderUnits),
         for (final leg in _legs) (leg.dx, leg.dy, leg.end, leg.barrier),
-        for (final source in sources)
-          (source.remaining, source.supply, source._drop, source._fallSpeed),
         for (final b in bodies) (b._drop, b._fallSpeed),
-        for (final b in bodies)
-          (
-            b.property,
-            b._iceHeat,
-            b.missing,
-            b.received,
-            b.vaporised,
-            b.reacted,
-            b.returned,
-            b.boundWater,
-            b.bedHeat,
-          ),
-        for (final p in mist)
-          (
-            p.parent,
-            p.x,
-            p.y,
-            p.vy,
-            p.rise,
-            p.hold,
-            p.phase,
-            p.latent,
-            p.originalLatent,
-            p.evaporation?.y,
-            p.spread(step),
-            p.contactSteps,
-            p.evaporation == null
-                ? null
-                : math.min(beat, step - p.evaporation!.step),
-          ),
-        for (final f in flows)
-          (
-            f.parent,
-            f.x,
-            f.y,
-            f.impactOffset,
-            f.speed,
-            f.liquid,
-            f.drain,
-            f.caught,
-            f.settled,
-            f.returned,
-            f.conducted,
-          ),
-        for (final f in flows)
-          for (final d in f.rivulets) (d.x, d.y, d.vy, d.radius),
-        for (final p in particles)
-          (p.id, p.buoyant, p.x, p.y, p.vx, p.vy, p.touched, p.mass, p.energy),
-        for (final pile in deposits.values)
-          (pile.column, pile.row, pile.grains, pile.mass, pile.energy),
-        (exportedMass, exportedEnergy),
       ],
     );
+    if (failure == null &&
+        kinetic &&
+        _horizontal != null &&
+        _settledPush(environment, _horizontal)) {
+      _loopStartStep = step - _horizontal.beatsSinceFirstHit * beat;
+      blockedBy = obstacle;
+      stallReason = StallReason.noProgress;
+      return Outcome.loop;
+    }
+    if (failure == null && kinetic && _phases != null) {
+      final brine = canTrackBrine;
+      final tides = brine || frost && bodies.any(_floatingIce);
+      if (_bonds.isNotEmpty ||
+          casts.isNotEmpty ||
+          stores?.transfers.isNotEmpty == true ||
+          mist.isNotEmpty ||
+          particles.isNotEmpty ||
+          bodies.any((b) => b.lit || b.evaporating)) {
+        _phases.clear();
+      } else if (_phases.observe(
+        step,
+        [
+          // Frost stores cold as missing heat. Cancel only passive refill
+          // in the phase comparison. Exact state keeps the actual reserve.
+          if (frost) ...[
+            (remaining + recovered, _leg),
+            if (tides) ...[
+              ...environment.getRange(1, brine ? solutionStart : bodyStart),
+              if (brine)
+                for (final b in bodies) (_phaseSalt(b), b.binderUnits),
+              for (final b in bodies) _bodyState(b, _phaseWater(b)),
+              ...environment.skip(bodyEnd),
+            ] else
+              ...environment.skip(1),
+          ] else
+            ...environment,
+          for (final b in bodies)
+            (
+              b,
+              b.left,
+              tides && (_floatingIce(b) || brine && _buoyantSolid(b))
+                  ? null
+                  : b.top,
+              b.mass,
+              b.bulk,
+            ),
+          // Frost seeps can replace a droplet with a physically identical one.
+          for (final l in released)
+            if (frost && l.property == Property.liquid)
+              l.state
+            else
+              (
+                l,
+                l.property,
+                l.mass,
+                l.volume,
+                l.heat,
+                l.soluteUnits,
+                l.x,
+                l.y,
+              ),
+          if (cargo case final held?)
+            for (final l in held.loads)
+              (
+                l.property,
+                l.mass,
+                l.volume,
+                l.heat,
+                l.soluteUnits,
+                l.divisible,
+              ),
+        ],
+        allowAnchoredWaves: brine,
+        ripples: [
+          if (tides)
+            for (final b in bodies)
+              if (_floatingIce(b) || brine && _buoyantSolid(b))
+                b.top
+              else if (b.sea && b.property == Property.liquid) ...[
+                b.missing / Body.waterLatent,
+                if (brine) b.soluteUnits / Body.waterLatent,
+              ],
+        ],
+        canConfirm: !frost || reserveUnits >= initialReserve,
+        immersion: frost
+            ? (_immersedCell, math.min(_immersion, crossingBeats + 2))
+            : null,
+      )) {
+        _loopStartStep = _phases.start;
+        blockedBy = obstacle;
+        stallReason = StallReason.noProgress;
+        return Outcome.loop;
+      }
+    }
+    if (failure == null && kinetic) {
+      if (_bonds.isNotEmpty ||
+          (obstacle == null && !frost) ||
+          casts.isNotEmpty ||
+          cargo != null) {
+        _recoil.clear();
+        _wobble?.clear();
+      } else {
+        final contacts = [
+          for (final entry in interactions.entries) (entry.key, entry.value),
+        ];
+        final trapped =
+            !frost &&
+            _recoil.observe(x, y, vx, velocity, contacts) &&
+            _trappedRecoil();
+        if (trapped ||
+            _repeatingImpulses(
+              frost && _wobble != null
+                  ? [
+                      remaining,
+                      _immersedCell ?? false,
+                      math.min(_immersion, crossingBeats + 2),
+                      for (final s in sources)
+                        (s.remaining, s.supply, s._drop, s._fallSpeed),
+                      for (final b in bodies)
+                        (
+                          b.property,
+                          b._iceHeat,
+                          b.received,
+                          b.vaporised,
+                          b.reacted,
+                          b.returned,
+                          b.bedHeat,
+                          b.boundWater,
+                          b.binderUnits,
+                          b.soluteUnits,
+                          b.property == Property.liquid
+                              ? (b.missing * 32 / Body.waterLatent).round()
+                              : b.missing,
+                        ),
+                      bodies.fold<int>(0, (sum, b) => sum + b.missing),
+                      exportedEnergy,
+                      exportedMass,
+                    ]
+                  : environment,
+            )) {
+          final age = trapped
+              ? _recoil.beatsSinceFirstHit
+              : _wobble!.beatsSinceFirstHit;
+          _loopStartStep = step - age * beat;
+          blockedBy = obstacle;
+          stallReason = StallReason.noProgress;
+          return Outcome.loop;
+        }
+      }
+    }
     if (failure != null) {
       // A whole sequence can now undo itself in one pass. Prefer the
       // specific unreachable gate over a generic loop message.
       if (!_dynamic && obstacle != null && !_movingMaterial) {
         final barrier = _lockedBarrier(repeating: true);
         if (barrier != null) return _blocked(barrier);
+      }
+      if (failure == ProgressFailure.loop) {
+        _loopStartStep = _progress.repeatedStep;
       }
       blockedBy = obstacle;
       stallReason = _reason(blockedBy);
@@ -1438,6 +1748,7 @@ class HeatEngine {
   void advanceFlightTo(int elapsedSteps) {
     if (outcome != Outcome.escaped) return;
     while (_flightSteps < elapsedSteps) {
+      if (_bonds.isNotEmpty || _snapped.isNotEmpty) _strainBonds();
       _moveMatter();
       _moveParcels();
       _moveFluids();
@@ -1490,18 +1801,23 @@ class HeatEngine {
 
   void advance() {
     if (outcome != null) return;
-    if (step == 0) _recordFills();
+    if (step == 0) {
+      if (_checkReserve()) return;
+      _recordFills();
+    }
     previousX = x;
     previousY = y;
     stores?.flow();
     _move();
     _resolveMotion();
+    if (_bonds.isNotEmpty || _snapped.isNotEmpty) _strainBonds();
     _moveMatter();
     _moveParcels();
     _moveFluids();
+    if (_checkReserve()) return;
     step++;
     final gain = needsHeat
-        ? math.min(_recovery, capacity * quanta - remaining)
+        ? math.min(_recovery, math.max(0, initialReserve - remaining))
         : 0;
     remaining += gain;
     recovered += gain;
@@ -1526,15 +1842,21 @@ class HeatEngine {
       circuit?.desert?.advance();
       circuit?.flow();
       circuit?.advancePulse();
+      if (_checkReserve()) return;
+      if (!needsHeat && reserveUnits < initialReserve) {
+        final n = math.min(initialReserve - reserveUnits, quanta ~/ 50);
+        recovered += n;
+        remaining += frost ? -n : n;
+      }
       _cast();
-      circuit?.release();
-      if (frost) _chillWater();
+      if (!chargeFailure) circuit?.release();
+      if (frost && !chargeFailure) _chillWater();
+      if (_bonds.isNotEmpty) _strainBonds(advance: false);
       tickCost = before - remaining;
     }
     _recordFills();
-    if (needsHeat && remaining == 0) {
-      outcome = Outcome.extinguished;
-    } else if (outlets.isEmpty
+    if (chargeFailure || _checkReserve()) return;
+    if (outlets.isEmpty
         ? y + radius <= 0 && clear && _fitsOutlet
         : _crossedExit()) {
       outcome = Outcome.escaped;

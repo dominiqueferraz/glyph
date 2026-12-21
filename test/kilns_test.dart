@@ -27,6 +27,14 @@ const routes = {
   ),
 };
 
+// The extra strip sends Nib through a cell both regular routes miss.
+const detours = {
+  Level.firstDraw: ('Mc Cc D', (6, 3)),
+  Level.tap: ('Cc D THFx', (5, 3)),
+  Level.hopper: ('Mu Cl D', (4, 4)),
+  Level.pump: ('Mu Me Cr Cd D', (7, 1)),
+};
+
 // Keep the whole strip and clock, but remove just the repeated action
 // after its first productive beat. Several slots may fire on that beat.
 Attempt limited(
@@ -54,6 +62,22 @@ Attempt limited(
 }
 
 void main() {
+  for (final MapEntry(key: level, value: (strip, cell)) in detours.entries) {
+    test('${level.title} has a separate route through $cell', () {
+      final (a, b, _) = routes[level]!;
+      for (final code in [a, b, strip]) {
+        final attempt = Attempt(level, marks(code));
+        var visited = false;
+        while (attempt.outcome == null && attempt.step < 40 * HeatEngine.hz) {
+          attempt.advance();
+          visited |= (attempt.x.floor(), attempt.y.floor()) == cell;
+        }
+        expect(attempt.outcome, Outcome.escaped, reason: code);
+        expect(visited, code == strip, reason: code);
+      }
+    });
+  }
+
   test('Ahead acts like → while Nib faces the glass in The Tap', () {
     for (final code in ['THM', 'THMr']) {
       final a = Attempt(Level.tap, marks(code));

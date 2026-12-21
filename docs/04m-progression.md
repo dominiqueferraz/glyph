@@ -77,7 +77,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 34 Over the Crest | ice, rush, timber, wick | give | – – | Follow the wet edge uphill before teaching any capillary mark. |
 | 35 The Wrong Bank | braid, ice, rush, wick | pick up, give | – – | Check whether an ordinary scoop already skips the dry bank. |
 | 36 The Copper Fork | copper, ice, lava, rush, timber | give | – – | Keep both ice targets alike. Let the copper route distinguish them. |
-| 37 The Narrow Landing | braid, glass, rush, wick | pick up, push, wait, drop, give | – – | Show the loss of support before the strand falls. |
+| 37 The Narrow Landing | braid, glass, timber, sand | pick up, give, drop | – – | Scoop in opposite directions before and after the climb. |
 | 38 The Conservatory | braid, glass, rush, sand, timber, wick | pick up, give, pull, push, wait, drop | R R R | Check all three exits with any new filter on stored water. |
 
 ### The Kilns
@@ -122,7 +122,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 64 Cross Current | cork, ice, sponge, water | give, take | – – | Contrast wet sponge and cork. Keep exit choice tied to the bank frozen. |
 | 65 Hot Spring | ice, iron, sponge, water | give, take | – – | Retain the warm iron reopening the route and the refreeze goal. |
 | 66 Slipstream | granite, ice, sponge, water | give, take, pick up, pull | – – | Keep cargo and Heavy Pull as different solutions. |
-| 67 Twin Bells | ice, sponge, water | give, take | – – | Use nearly matching banks to test deliberate aim. |
+| 67 Silt Fork | ice, iron, timber, charcoal, sand | transfer, give, take, pick up, drop | – – | Ignite the timber, then choose where to spend cold. |
 | 68 The Keel | cork, granite, ice, iron, timber, water | give, take | – – | Show cork rising and granite sinking in the same medium. |
 | 69 The Loom | ice, rush, sponge, water | give, take, pick up | – – | Show relative fill on both rushes and sponges. Wet alone may match all. |
 | 70 Undertow | granite, ice, sponge, water | give, take | – – – | Map the eight successful opening reaches to three exits. Retry two cutoffs. |
@@ -139,7 +139,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 76 White Mortar | brine, ice, mortar, water | pick up, drop, give, take | – – | Show binder remaining separately from wet pore fill. |
 | 77 Brine Lock | brine, ice, iron, mortar, water | give, take | – – | Show a stopped wash restarting when fresh water arrives. |
 | 78 Salt Marsh | brine, ice, mortar, rush, sponge, water | give, take, pick up | – – | Check that the former joint becomes a viable freezing target. |
-| 79 Double Wash | brine, ice, mortar, water | give, take, wait | – – | Preserve the slower second joint beside the horizontal shortcut. |
+| 79 Brine Switchback | brine, ice, mortar, sand, water | scoop, push, give, take, pull | – – | Clear the first turn and cool the brine behind Nib. |
 | 80 Mother Liquor | brine, ice, mortar, water | give, take | R R – | Keep the lower passage viable alongside the other two exits. |
 
 ### The Hanging Glacier
@@ -148,27 +148,27 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 |---|---|---|---|---|
 | 81 First Drops | dripstone, ice, water | give, take, pick up | – – | Show where freezing interrupts a falling supply. |
 | 82 Rain Shadow | dripstone, ice, rush, water | give, take | – – | Test which of rush and dripstone is wet when the shortcut changes. |
-| 83 High Water | brine, dripstone, ice, water | give, take | – – | Protect upper and right routes while the drops are moving. |
-| 84 The Catch Basin | dripstone, ice, mortar, water | give, take, pick up, drop | – – | Separate the shrinking mortar seam from dripstone drainage. |
-| 85 Twin Falls | dripstone, ice, rush, sponge, water | give, take, pick up, drop | – – | Show relative fill as the two porous stores drain differently. |
-| 86 Thin Neck | brine, ice, sponge, water | give, take | – – | Preserve the choice to leave brine behind as the sponge moves. |
+| 83 High Water | ice, pumice, water | pick up, take, push, transfer | – – | Shove wet pumice above the sump. Compare a loaded crossing with a transfer. |
+| 84 The Catch Basin | charcoal, dripstone, ice, water | transfer, take, give | – – | Move heat across the corner or freeze a side pool to make reserve space. |
+| 85 Twin Falls | cork, ice, water | transfer, wait, bind, take | – – | Thaw the pocket above the cork so it rises clear of the passage. |
+| 86 Thin Neck | brine, granite, ice, charcoal, water | transfer, take | – – | Open a sump beneath the granite or double back through the brine to the bottom outlet. |
 | 87 Ice Raft | ice, water | give, take | – – | Show what holds each ice piece before one is released. |
 | 88 The Calving | granite, ice, water | give, take | – R | Trace the granite below the falling ice. Check the supported order. |
-| 89 Cold Storage | brine, dripstone, ice, mortar, water | give, take, pick up | – – | Keep concentration legible as water leaves the brine pocket. |
+| 89 Cold Storage | granite, ice, dripstone, water | push, pick up, transfer, wait, take | – – | Use recoil to approach the block again, carrying water or spacing out pushes. |
 | 90 The Icefall | dripstone, ice, rush, water | give, take | R C4 – | Protect the second strip’s circuit and both other exit routes. |
 
 ### The Thermal Divide
 
 | Room | Starting materials | Programmed actions | Paths | Review |
 |---|---|---|---|---|
-| 91 Banked Fire | charcoal, ice, water | give, take | – – | Repeat the wood-warming cue from 54 on submerged charcoal. |
+| 91 Banked Fire | granite, charcoal, dripstone, ice, water | bind, wait, transfer, take | – – | Hold granite above the route while the charcoal burns. Compare one bond with two. |
 | 92 The Long Burn | charcoal, ice, resin, water | give, take | – – | Distinguish ignition cost from how soon the resin route opens. |
 | 93 Fire Tongue | charcoal, ice, resin, water | give, take | – – | Keep the option to skip ignition. Burning is too late to select fresh fuel. |
-| 94 The Flue | charcoal, dripstone, ice, water | give, take, pick up | – – | Protect the cargo route while the dripstone feeds the chamber. |
+| 94 The Flue | resin, ice, water | transfer, give, take, wait | – – | Compare a transfer-only ignition with a timed liquid transfer that makes vapour. |
 | 95 Hot Coals | charcoal, ice, iron, water | give, take, transfer | – – | Retain the charcoal-sparing Transfer. Isolate rod expansion in a study. |
-| 96 The Kiln Mouth | brine, charcoal, ice, mortar, water | give, take, pick up | – R | Use different erosion and ignition cues for two disappearing obstacles. |
+| 96 Granite Ledge | charcoal, glass, granite, hot iron, ice | transfer, give, take | – – | Cool the iron before the granite loses its footing. |
 | 97 Cinder Lake | ice, resin, water | give, take | – R | Keep the lower and right exits as independent goals. |
-| 98 Ember Stair | brine, charcoal, dripstone, ice, mortar, rush, water | give, take | – – | Preserve the indirect diagonal freeze that saves stored water. |
+| 98 Ember Stair | charcoal, granite, ice, dripstone, water | give, take, push, transfer | – – | Climb the upper stair on recoil or burn through the lower channel. |
 | 99 The Undertide | brine, ice, mortar, sponge, water | give, take, push, pull | – R C4 | Protect the third strip’s return through the washed joint and the shorter dive. |
 | 100 The Last Crossing | charcoal, dripstone, ice, iron, mortar, resin, sponge, water | give, take, transfer, pick up | R – R | Keep all three routes including full cargo with empty cold reserve. |
 

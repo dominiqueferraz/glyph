@@ -93,7 +93,7 @@ void main() {
         switch (level) {
           Level.kindling || Level.thinGlass => (2, 0),
           Level.firstLight => (2, 2),
-          Level.siphon => (8, 8),
+          Level.siphon => (8, 36),
           _ => throw StateError(level.name),
         },
       );

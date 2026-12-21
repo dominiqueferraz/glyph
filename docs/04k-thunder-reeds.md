@@ -28,8 +28,8 @@ Each comma separates slots. Arrows specify reach, Give uses Nearby and the numbe
 |---|---|---|
 | 111 · First Contact | Give the jumper time to settle. Wait 2 instead loses contact on beat 7. | Push →, Wait 3 |
 | 112 · Crosswind | The wick fills the left branch first. Refill in flight for the later gust on the right. | Push ←, Wait 1, Push →, Give |
-| 113 · Afterthought | On the water film one push launches too late. The shoe leaves as the pulse tries to get out on beat 15. | Push →, Push → |
-| 114 · Shelter | Push the hollow jumper once. The hood keeps the upper shoe on its rest pads. | Push ← |
+| 113 · Afterthought | Pull the jumper back under the bent reed. An immediate pull loses the pulse on beat 12. | Wait 1, Pull ← |
+| 114 · Shelter | Time the hollow jumper under the sheltered shoe or use the wind to complete the long return. | Push ←, Wait 2 |
 | 115 · False Twin | The mica sled on the right attracts an unfiltered push. Select the conducting jumper or aim left with Push ←, Wait 3. | Push Loose + Electrically conductive Nearby, Wait 1, Wait 3 |
 | 116 · The Handoff | Pull the jumper into Nib’s old square. The first reed can open while the other still carries the pulse. | Wait 1, Pull → |
 | 117 · In the Lee | Solder fixes the jumper as the lower shoe switches branches. The sheltered contact above it holds the longer route together. | Push →, Wait 3, Give |

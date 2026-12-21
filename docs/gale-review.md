@@ -2,6 +2,12 @@
 
 [The Seed Vault](04t-seed-vault.md) · [The Organ Cliffs](04u-organ-cliffs.md) · [The Black Dunes](04v-black-dunes.md) · [The High Vents and The Storm Canopy](04w-gale-finale.md)
 
+The redesigned routes are in the [current solution key](solutions.md#gale). The [Gale tests](../test/gale_test.dart) check all 50 empty strips, reference escapes, and air conservation. Pipe Mouth now requires a second lift. A single Pull Nearby with Loose, Wet or both fails. In Borrowed Breath, empty the scoop between the wet seeds. In High Register, the distant Transfer leaves a second gate to drain.
+
+## Historical measurements before the room redesign
+
+The results below describe the preceding layouts and their search budgets. See [campaign order](04o-campaign-order.md) for updated scores.
+
 All 50 empty programs stall. The [reference set](../test/gale_routes.dart) contains 93 successful strips in 86 [route families](04n-room-scores.md) across 55 exits. The [simulation checks](../test/gale_test.dart) verify the air budget in Nib, the tanks and the exhaust.
 
 ## Difficulty across Gale

@@ -180,13 +180,15 @@ void main() {
   for (final target in [Property.hot, Property.liquid]) {
     for (final reversed in [false, true]) {
       test(
-        'ordered Give and Take $target identifies locked glass, reversed=$reversed',
+        'ordered Give and Take $target runs out before opening glass, reversed=$reversed',
         () {
           final take = mark(HeatAction.take, target);
           final run = play(reversed ? [take, give] : [give, take], 10);
-          expect(run.outcome, Outcome.stalled);
-          expect(run.stallReason, StallReason.noMatch);
-          expect(run.panes, contains(run.blockedBy));
+          expect(run.outcome, Outcome.extinguished);
+          expect(
+            run.stallReason,
+            anyOf(StallReason.overload, StallReason.depleted),
+          );
         },
       );
     }

@@ -17,7 +17,21 @@ final sparkCodes = [
   '2',
   '3',
   'D',
-  for (final p in ['P', 'L', 'PH', 'LH', 'PE', 'LE', 'C', 'Q', 'W'])
+  for (final p in [
+    'P',
+    'L',
+    'PH',
+    'LH',
+    'PE',
+    'LE',
+    'PA',
+    'LA',
+    'PI',
+    'LI',
+    'C',
+    'Q',
+    'W',
+  ])
     for (final d in ['r', 'l', 'x', 'u', 'd', 'z', 'c', 'e', 'q', '']) '$p$d',
 ];
 

@@ -32,29 +32,29 @@ void main() {
         await tap(find.text(LevelBook.group(level)));
         await tap(find.text(level.title));
         final glacier = level == Level.firstDrops;
-        final cell = glacier ? 'Dripstone (2, 1)' : 'Charcoal (4, 3)';
+        final cell = glacier ? 'Dripstone (2, 1)' : 'Charcoal (4, 2)';
         await tester.longPress(find.bySemanticsLabel(cell).hitTestable());
         await tester.pumpAndSettle();
         expect(find.text(cell), findsOneWidget);
         await tap(find.byTooltip('Close'));
-        for (var i = 0; i < (glacier ? 2 : 3); i++) {
+        for (final (i, mark) in marks(routes[level]!.$1).indexed) {
           await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
           await tap(find.text('Assemble'));
-          await tap(find.text(i == 0 ? 'Give' : 'Take'));
-          await tap(
-            find.text(
-              i == 0
-                  ? 'Liquid'
-                  : glacier || i == 2
-                  ? 'Meltable'
-                  : 'Flammable',
-            ),
-          );
-          await tap(
-            i == 0
-                ? find.bySemanticsLabel(glacier ? 'Down left' : 'Left')
-                : find.text('Ahead'),
-          );
+          final parts = mark.parts!;
+          await tap(find.text(parts.action!.label));
+          for (final property in [
+            parts.source,
+            parts.target,
+          ].whereType<Property>()) {
+            await tap(find.text(property.label));
+          }
+          if (parts.reach case final reach?) {
+            await tap(
+              reach == Spell.ahead || reach == Spell.nearby
+                  ? find.text(reach.reachLabel)
+                  : find.bySemanticsLabel(reach.reachLabel),
+            );
+          }
           await tap(find.byTooltip('Confirm spell'));
         }
       } else {

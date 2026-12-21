@@ -92,7 +92,11 @@ if __name__ == "__main__":
     result = construct(args.seed, args.swaps, args.budget, report)
     print(result["changes"])
     for trip in result["optional_flame_trips"]:
-        print(trip["passage"], trip["candidate"]["outbound"][0]["strip"],
-              "and back", trip["candidate"]["return"][0]["strip"])
+        room = trip["candidate"]
+        if "outbound" in room:
+            print(trip["passage"], room["outbound"][0]["strip"],
+                  "and back", room["return"][0]["strip"])
+        else:
+            print(trip["passage"], room["grid"])
     if args.output:
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

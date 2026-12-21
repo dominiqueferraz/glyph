@@ -13,20 +13,20 @@ import 'playback.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final (level, lesson, operations, exit, captureBeat) in [
-    (Level.firstRime, 'Frost Nib', <List<String>>[], (0, 0), 70.2),
+    (Level.firstRime, null, <List<String>>[], (0, 0), 63.0),
     (
       Level.firstRime,
-      'Frost Nib',
+      null,
       [
         ['Take', 'Liquid', 'Down'],
         ['Give', 'Liquid', 'Right'],
       ],
       (0, 0),
-      27.1,
+      0.0,
     ),
     (
       Level.firstRime,
-      'Frost Nib',
+      null,
       [
         ['Give', 'Liquid', 'Up'],
         ['Take', 'Meltable', 'Ahead'],
@@ -36,7 +36,7 @@ void main() {
     ),
     (
       Level.firstRime,
-      'Frost Nib',
+      null,
       [
         ['Give', 'Liquid', 'Up'],
         ['Take', 'Meltable', 'Right'],
@@ -46,7 +46,7 @@ void main() {
     ),
     (
       Level.coldSpark,
-      'Connected water',
+      null,
       [
         ['Give', 'Liquid', 'Down'],
         ['Take', 'Meltable', 'Up'],
@@ -56,7 +56,7 @@ void main() {
     ),
     (
       Level.coldSpark,
-      'Connected water',
+      null,
       [
         ['Give', 'Liquid', 'Up'],
         ['Give', 'Liquid', 'Up'],
@@ -139,6 +139,8 @@ void main() {
       [
         ['Give', 'Liquid', 'Left'],
         ['Take', 'Meltable', 'Right'],
+        ['Take', 'Flammable', 'Right'],
+        ['Take', 'Flammable', 'Right'],
       ],
       (1, 0),
       16.2,
@@ -170,11 +172,11 @@ void main() {
         exit == (1, 0) &&
         operations.lastOrNull?.last == 'Right';
     final idle = operations.isEmpty;
-    final trapped = level == Level.firstRime && !idle && exit == (0, 0);
+    final overload = level == Level.firstRime && !idle && exit == (0, 0);
     final bubbles = level == Level.coldSpark && exit == (0, 0);
     testWidgets(
-      trapped
-          ? 'Keep excess vapour under a new shelf in First Rime'
+      overload
+          ? 'First Rime stops taking cold at overload before the result appears'
           : bubbles
           ? 'Boil water under a shelf'
           : shortcut
@@ -183,7 +185,12 @@ void main() {
           ? 'Linger in First Rime'
           : 'Play ${level.title} from Home',
       (tester) async {
-        final settings = GameSettings(lastLevel: level.name);
+        final settings = GameSettings(
+          lastLevel: level.name,
+          failureDelay: idle || bubbles
+              ? FailureDelay.fiveSeconds
+              : FailureDelay.oneSecond,
+        );
         await tester.pumpWidget(GlyphApp(settings: settings));
         await tester.pumpAndSettle();
         Future<void> tap(Finder target) async {
@@ -209,6 +216,7 @@ void main() {
         await tap(find.text(LevelBook.group(level)));
         if (level == Level.firstRime) await capture('frostBook');
         await tap(find.text(level.title));
+        if (level.number % 50 == 1) await tap(find.text("Continue"));
         expect(find.text(level.numberLabel), findsOneWidget);
         if (lesson != null) expect(find.text(lesson), findsOneWidget);
         if (level == Level.firstRime) await capture('frostLesson');
@@ -243,6 +251,9 @@ void main() {
           await tester.pumpAndSettle();
         }
 
+        // Keep the contact warning visible before the deadline.
+        if (idle) await tap(find.text('1×'));
+        if (idle) await tap(find.text('2×'));
         if (shortcut) {
           await capture('before');
           // The wall stays warm for just two beats. Give slower devices
@@ -263,16 +274,15 @@ void main() {
           await tap(find.text('½×'));
           await tester.tap(find.byTooltip('Resume'));
         }
-        await pauseAt(captureBeat);
-        if (trapped) {
-          expect(run.step, greaterThan(624));
-          expect(
-            run.mist.any((p) => p.phase == Phase.vapour && p.vy == 0),
-            isTrue,
-          );
-          await capture('trappedBubble');
+        if (overload) {
+          await tester.pumpAndSettle();
+          expect(run.step, 4 * HeatEngine.beat);
+          expect(run.stallReason, StallReason.overload);
+          expect(run.stoppedAtForecast, isFalse);
+          expect(find.text('Too much cold.'), findsOneWidget);
           return;
         }
+        await pauseAt(captureBeat);
         if (idle) {
           expect(run.chilling, isNotNull);
           expect(run.outcome, isNull);

@@ -4,6 +4,14 @@
 
 **Nib and the Living Script** is the game. The launcher label is **Nib**. **Nib** is the wisp. Each form has fifty rooms. Give sends heat as Flame, cold as Frost, charge as Spark, compressed air as Gale and a pulse as Lodestone. Take recovers the same resource where available. A *glyph* is a mark the player makes. Keep glyphs unnamed so the strokes, their meaning and their effects stay connected.
 
+## Show what holds every attached piece
+
+Apply this to every form, campaign room, experiment and preview. Follow each fixed piece through intact, shared faces to a wall connected to the frame. Show the fixing across the face that carries the load. A continuous ice sheet shows its own connection. Ice freezes directly onto rock. Fit the frozen edge to the stone without adding hardware. Keep visible fasteners on mounted equipment, including equipment supported by ice. Ropes must reach a ceiling fixing. Use bolts for mounted equipment and solder for fused connections. When support changes, move or remove the fixing. Loose cargo must be visibly free.
+
+A bank that stops at an invisible grid edge can still look suspended. Show its footing in the playable view. Route outlets beside the footing so the wall still stands when the passage opens.
+
+Check the opening without glyphs and replay the intended routes. Watch what happens when a support burns, melts or moves. Reject unsupported walls and accidental lava contact with ice or water. Where heat must cross a barrier, show the conductor, support it and measure the delay before boiling. Check the [campaign layouts](../test/fixture_test.dart) and [release behaviour](../test/support_test.dart) before accepting changes.
+
 ## Let the outcome surprise the player
 
 A player must always be able to reason from the visible cause to the result. Before accepting a room, try a plausible unintended glyph. Pause on the first beat that differs. Can the player identify the eligible objects, see which one paid or received the pulse and explain the next change? Change the aim or order and replay to check the prediction. Inspection can confirm a number. The basic explanation should survive with the inspector closed.
@@ -67,7 +75,7 @@ A small result should look small. Equal heat produces equal softening whether it
 
 ## Keep the chamber readable
 
-Use faint square tracery inside irregular rock. Keep each square individually selectable. Draw touching ice as a single jagged sheet, including new ice. Use water and lighting to distinguish the Frost settings. Keep ice around every flooded chamber and reserve rock for local obstructions and supports. Check the divider between lava and water at phone size. A wall, a reservoir and a decorative seam must be easy to tell apart. Vary the contour even on a single block. Change the seed to vary the cut edge while preserving the route.
+Keep each square individually selectable without drawing block faces. In Flame and Frost, carry the etched background through connected rock to the edge of the screen. Keep the separate block outline for loose granite. Draw touching ice as a single jagged sheet, including new ice. Use water and lighting to distinguish the Frost settings. Keep ice around every flooded chamber and reserve rock for local obstructions and supports. Check the divider between lava and water at phone size. A wall, a reservoir and a decorative seam must be easy to tell apart. Vary the contour even on a single block. Change the seed to vary the cut edge while preserving the route.
 
 In The Siphon, the low ledge turns left and leaves a route underneath. Judge the whole silhouette at phone size before refining the rock. Break up long straight edges and repeated one-cell outlines without moving a collision face. Use one element per cell. Seat both lava cells on rock one row above the water. The right well and the pool meet only at a corner so they cannot exchange heat directly. A drawn seam cannot support lava over an empty square.
 
@@ -79,6 +87,6 @@ Before a trial, open and close Settings from Home and during a climb. Check for 
 
 The [room book](04-dungeons.md) covers 100 Flame and Frost rooms. The [ten Copper Orchard designs](04j-spark-trials.md) test whether a player can trace a pulse through a wall. In [The Thunder Reeds](04k-thunder-reeds.md), can they predict when the shoe can move safely? In the [trials](08-trials.md), compare what players notice when they change a reach, delay a freeze or carry water away. Can they explain why the new route worked and repeat it in another setting?
 
-In [Pipe Mouth](04u-organ-cliffs.md), compare two actions with a single Pull · Loose + Wet · Nearby. In [Across the Seam](04x-lodestone.md), compare both diagonal Transfers. Can players predict the selected piece or store before casting?
+In [Pipe Mouth](04u-organ-cliffs.md), compare Pull Loose + Wet Nearby with draining the wet seed and passing air between the vents. In [Across the Seam](04x-lodestone.md), compare both diagonal Transfers. Can players predict the selected piece or store before casting?
 
 Joined properties are playable. Rewind remains a proposal. The [campaign](04g-campaign.md) includes all five forms. [Lodestone](04x-lodestone.md) uses fixed windings and one-shot pickups.

@@ -22,6 +22,7 @@ class Load with Solution {
   double xAt(double blend) => x + ((_previousX ?? x) - x) * (1 - blend);
   double yAt(double blend) => y + ((_previousY ?? y) - y) * (1 - blend);
   bool settled = false;
+  int _restTicks = 0;
   double get radius => math.sqrt(volume) * .38;
   Object get state => (
     property,
@@ -74,6 +75,8 @@ extension Mechanics on HeatEngine {
   static const double defaultMomentum = 1;
   static const double capacityVolume = .5;
   static const double portion = .25;
+  static const int _restLimit = 10 * HeatEngine.hz;
+  static const double _waterSkidLimit = .07; // cells per physics tick
 
   Iterable<_Cell> _faces(Spell reach) sync* {
     final col = x.floor(), row = y.floor();
@@ -127,6 +130,10 @@ extension Mechanics on HeatEngine {
       final at = bodies.where(
         (b) => b.column == col && b.row == row && b.inPlace,
       );
+      if (action == PhysicalAction.bind) {
+        if (_bind(rule, at, (col, row))) return;
+        continue;
+      }
       if (action == PhysicalAction.pickUp) {
         if (_pick(col, row, at, rule.target!)) {
           _inertial = true;
@@ -158,6 +165,16 @@ extension Mechanics on HeatEngine {
       final k =
           (action == PhysicalAction.pull ? 1 : -1) * defaultMomentum / length;
       final ix = k * dx, iy = k * dy;
+      _phases?.hit(
+        _cursor - 1,
+        loose ?? piece ?? (col, row),
+        x,
+        y,
+        vx,
+        velocity,
+        ix / (1 + carriedMass),
+        iy / (1 + carriedMass),
+      );
       vx += ix / (1 + carriedMass);
       velocity += iy / (1 + carriedMass);
       if (loose != null) {
@@ -169,6 +186,15 @@ extension Mechanics on HeatEngine {
         piece._fallSpeed -= iy / piece.movingMass;
       }
       _inertial = true;
+      // Remember angled contact even after a long horizontal stretch.
+      // Twin Lift can return to the earlier angle minutes later.
+      if (_horizontal case final watch?) {
+        if (iy != 0) _obliqueContacts.add((col, row));
+        if (_obliqueContacts.contains((col, row))) watch.clear();
+      }
+      if (_wobble != null || _horizontal != null) {
+        _impulses.add((rule, loose ?? piece ?? (col, row)));
+      }
       interactions[rule] = (tx, ty);
       return;
     }
@@ -191,8 +217,8 @@ extension Mechanics on HeatEngine {
   bool _pick(int col, int row, Iterable<Body> at, Property target) {
     if (target != Property.loose) return false;
     final held = cargo;
-    final room = math.min(portion, capacityVolume - (held?.volume ?? 0));
-    final weight = HeatEngine.payloadLimit - (held?.mass ?? 0);
+    final room = math.min(portion, volumeLimit - (held?.volume ?? 0));
+    final weight = cargoLimit - (held?.mass ?? 0);
     if (room <= 1e-8 || weight <= 1e-8) return false;
     void store(
       Property kind,
@@ -230,8 +256,7 @@ extension Mechanics on HeatEngine {
           ? math.min(1.0, math.min(room / l.volume, weight / l.mass))
           : 1.0;
       if (!l.divisible &&
-          (l.mass > weight ||
-              l.volume > capacityVolume - (held?.volume ?? 0))) {
+          (l.mass > weight || l.volume > volumeLimit - (held?.volume ?? 0))) {
         continue;
       }
       final m = l.mass * fraction, v = l.volume * fraction;
@@ -260,6 +285,7 @@ extension Mechanics on HeatEngine {
       // A wet solid and the liquid in its pores are different targets.
       final contents = b.boundWater > 0 ? containedLiquid(b) : null;
       if (!hasProperty(contents ?? b, target)) continue;
+      if (contents == null && bondFor(b) != null) continue;
       final kind = liquid || contents != null ? Property.liquid : b.property;
       if (kind != Property.liquid && b.mass <= 0) continue;
       if (kind == Property.liquid) {
@@ -298,7 +324,7 @@ extension Mechanics on HeatEngine {
           ? math.min(b.bulk, math.min(room, weight / b.density))
           : b.bulk;
       final m = b.density * v;
-      if (v > capacityVolume - (held?.volume ?? 0) || m > weight || v <= 0) {
+      if (v > volumeLimit - (held?.volume ?? 0) || m > weight || v <= 0) {
         continue;
       }
       final heat = (b.heat * v / b.bulk).round();
@@ -311,8 +337,34 @@ extension Mechanics on HeatEngine {
     return false;
   }
 
+  double _displacement(Body b, Body other) {
+    final overlap =
+        math.min(other.left + other.width, b.left + b.faceWidth) -
+        math.max(other.left, b.left);
+    if (overlap > 0) {
+      // A fully submerged block may displace every drop in its own
+      // square. Only the connected waterline tells us if it is wet.
+      var surface = other.faceTop;
+      if (!other.inPlace) {
+        if (other._occupied == 0) return 0;
+        surface = other.bottom;
+        for (final neighbour in other.basin) {
+          if (!neighbour.inPlace) continue;
+          surface = math.min(surface, neighbour.faceTop);
+          if (surface <= other.top) break;
+        }
+        surface = math.max(surface, other.top);
+      }
+      return overlap *
+          (math.min(b.faceBottom, other.bottom - other.iceDepth) -
+                  math.max(b.faceTop, surface))
+              .clamp(0, 1);
+    }
+    return 0;
+  }
+
   // Integrate loose squares against the same solid faces used by Nib.
-  void _translate(Body b) {
+  void _translate(Body b, {Body? partner}) {
     if (circuit?.desert?.fused.contains(b) == true) return;
     final dt = 1 / HeatEngine.hz;
     final width = b.faceWidth, height = b.heightFor(b.boundWater);
@@ -354,7 +406,7 @@ extension Mechanics on HeatEngine {
       }
     }
     for (final other in bodies) {
-      if (b == other) continue;
+      if (b == other || other == partner) continue;
       if (other.solid && other.faceBottom > other.faceTop) {
         limit(
           other.left,
@@ -374,29 +426,7 @@ extension Mechanics on HeatEngine {
             other.bottom,
           );
         }
-        final overlap =
-            math.min(other.left + other.width, b.left + width) -
-            math.max(other.left, b.left);
-        if (overlap > 0) {
-          // A fully submerged block may displace every drop in its own
-          // square. Only the connected waterline tells us if it is wet.
-          var surface = other.faceTop;
-          if (!other.inPlace) {
-            if (other._occupied == 0) continue;
-            surface = other.bottom;
-            for (final neighbour in other.basin) {
-              if (!neighbour.inPlace) continue;
-              surface = math.min(surface, neighbour.faceTop);
-              if (surface <= other.top) break;
-            }
-            surface = math.max(surface, other.top);
-          }
-          buoyancy +=
-              overlap *
-              (math.min(b.faceBottom, other.bottom - other.iceDepth) -
-                      math.max(b.faceTop, surface))
-                  .clamp(0, 1);
-        }
+        buoyancy += _displacement(b, other);
       }
     }
     if (outcome == null) {
@@ -406,6 +436,15 @@ extension Mechanics on HeatEngine {
         x + HeatEngine.radius,
         y + HeatEngine.radius,
       );
+    }
+    // Gravity and buoyancy accelerate a joined pair as one load.
+    if (partner != null) {
+      for (final water in bodies) {
+        if (water.property == Property.liquid) {
+          buoyancy += _displacement(partner, water);
+        }
+      }
+      buoyancy *= b.movingMass / (b.movingMass + partner.movingMass);
     }
     b._fallSpeed = Gravity.fall(
       b._fallSpeed,
@@ -493,8 +532,21 @@ extension Mechanics on HeatEngine {
       // Recheck the support even for a resting load. Its floor can move,
       // retract or melt between steps.
       l.settled = false;
-      l.vy = Gravity.fall(l.vy);
       final r = l.radius;
+      // Resolve the combined impulse of the whole beat. A glancing hit
+      // against a flat floor otherwise creates a one-tick sideways skid.
+      final rest = l._restTicks;
+      l._restTicks = 0;
+      if (l.property == Property.liquid &&
+          l.vy > 0 &&
+          l.vy <= .1 * l.vx.abs() &&
+          l.vx.abs() / HeatEngine.hz <= _waterSkidLimit &&
+          (l.y + r - (l.y + r).round()).abs() < 1e-8 &&
+          _sealed(l.x.floor(), (l.y + r).round())) {
+        _trackWaterRest = true;
+        if (rest == _restLimit) l.vx = 0;
+      }
+      l.vy = Gravity.fall(l.vy);
       final next = l.x + l.vx / HeatEngine.hz;
       if (_sealed((next + r * l.vx.sign).floor(), l.y.floor())) {
         l.vx = 0;
@@ -635,6 +687,12 @@ extension Mechanics on HeatEngine {
           l.y = (contact?.faceTop ?? row.toDouble()) - r;
           l.settled = true;
           l.vx = 0;
+          if (l.property == Property.liquid &&
+              contact == null &&
+              l.x == l._previousX &&
+              l.y == l._previousY) {
+            l._restTicks = math.min(rest + 1, _restLimit);
+          }
         } else if (l.vy < 0) {
           l.y = (contact?.faceBottom ?? row + 1.0) + r;
         }

@@ -26,6 +26,8 @@ extension Reading on Composition {
       }
       final targets = op == PhysicalAction.pickUp
           ? Property.scoops
+          : op == PhysicalAction.bind
+          ? Property.bindable
           : Property.impulses;
       return targets.contains(target) && reach != Spell.empty ? reach : null;
     }
@@ -61,6 +63,7 @@ extension Reading on Composition {
 
 extension ActionStroke on GlyphAction {
   GlyphStroke get stroke => switch (this) {
+    PhysicalAction.bind => GlyphStroke.bind,
     PhysicalAction.push => GlyphStroke.push,
     PhysicalAction.pull => GlyphStroke.pull,
     PhysicalAction.pickUp => GlyphStroke.pickUp,
@@ -155,7 +158,8 @@ Composition? parseGlyph(
           GlyphStroke.pressurized => Property.pressurized,
           _ => Property.heatTargets.singleWhere((p) => p.stroke == symbol),
         };
-      case GlyphStroke.push ||
+      case GlyphStroke.bind ||
+          GlyphStroke.push ||
           GlyphStroke.pull ||
           GlyphStroke.pickUp ||
           GlyphStroke.drop ||

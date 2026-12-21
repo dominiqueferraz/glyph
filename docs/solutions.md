@@ -8,9 +8,11 @@ Each line is one escape. Enter one glyph per comma, leave spare slots empty and 
 
 **Stars** shows the total after each escape in the listed order, starting from a blank record. An unchanged count can still add an exit to a collection. For example, in 42 Three Chimneys the first route melts the middle pane with water. Collect all three exits across the remaining runs. [Goal details](04c-stars.md) explain what each star checks.
 
-The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/test tool/check_solutions.dart` to [replay the printed glyphs](../tool/check_solutions.dart) across 467 escapes and check all 488 stars. The separate [campaign comparison](04n-room-scores.md) uses 536 strips to measure route variety. The sets overlap. Neither is a shortest-solution search.
+The [star tests](../test/star_routes_test.dart) and [campaign replays](../test/campaign_test.dart) supply these routes. Run `bin/test tool/check_solutions.dart` to [replay the printed glyphs](../tool/check_solutions.dart) across 466 escapes and check all 488 stars. The separate [campaign comparison](04n-room-scores.md) uses 565 strips to measure route variety. The sets overlap. Neither is a shortest-solution search.
 
 [Flame](#flame) · [Frost](#frost) · [Spark](#spark) · [Gale](#gale) · [Lodestone](#lodestone)
+
+See also [four verified Bind escapes](04b-deepworks.md#verified-bind-routes) that depend on a joint snapping.
 
 ## Flame
 
@@ -49,11 +51,11 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 21 Over the Crest | 34 | 6 | Give Meltable ↓, Wait 2, Wait 3, Wait 2, Pick up Loose ←<br>Give Flammable →, Pick up Loose → | 2<br>3 |
-| 22 The Conservatory | 38 | 6 | Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←, Drop<br>Pick up Loose ↑, Give Meltable ↑<br>Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←<br>Pick up Loose ↑, Push Loose or Heavy ←, Wait 2, Drop | 2<br>3<br>3<br>4 |
+| 22 The Conservatory | 38 | 6 | Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←, Drop<br>Pick up Loose ↑, Give Meltable ↑<br>Give Flammable ←, Pull Loose or Heavy ←, Pick up Loose ←<br>Pick up Loose ↑, Push Loose or Heavy ←, Wait 2, Drop, Give Meltable ↓ | 2<br>3<br>3<br>4 |
 | 23 First Draw | 39 | 6 | Pick up Loose ←, Drop<br>Pick up Loose ←, Wait 2, Drop | 2<br>3 |
 | 24 The Skating Hall | 26 | 6 | Pick up Loose ↙, Drop<br>Pick up Loose ↓, Wait 1, Push Loose ←, Give Flammable Ahead<br>Pick up Loose ↓, Give Flammable ↑, Give Meltable Ahead | 2<br>2<br>3 |
 | 25 The Wet Fuse | 46 | 6 | Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Give Wet + Flammable Nearby, Give Flammable Ahead<br>Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Pick up Loose →, Drop, Wait 1, Transfer Hot to Flammable →<br>Transfer Hot to Meltable Ahead, Transfer Hot to Meltable Ahead, Give Flammable ↓ | 3<br>4<br>4 |
-| 26 The Cathedral | 28 | 6 | Give Flammable ←, Pick up Loose ←, Wait 2, Drop<br>Give Meltable ↑<br>Give Flammable ←, Pick up Loose ←<br>Give Meltable Nearby, Wait 2, Pull Heavy ↑<br>Pick up Loose ↙, Wait 2, Drop | 2<br>2<br>3<br>3<br>4 |
+| 26 The Cathedral | 28 | 6 | Give Flammable ←, Pick up Loose ←, Wait 2, Drop<br>Transfer Hot to Meltable Nearby, Take Hot ↗, Give Meltable ↑<br>Give Flammable ←, Pick up Loose ←<br>Pick up Loose →, Give Flammable →<br>Pick up Loose ↙, Wait 2, Drop | 2<br>2<br>2<br>3<br>4 |
 | 27 The Foundry | 07 | 4 | Give Flammable Ahead, Give Meltable Ahead, Take Hot Nearby<br>Transfer Hot to Flammable Nearby, Transfer Hot to Meltable Ahead<br>Transfer Hot to Flammable Nearby, Give Meltable Ahead | 2<br>3<br>4 |
 | 28 The Drip | 32 | 6 | Drop, Pick up Loose ↓<br>Pick up Loose ↓, Push Loose or Heavy →, Wait 1, Drop, Pick up Loose ← | 2<br>3 |
 | 29 Cold Shoulder | 08 | 4 | Take Hot →, Give Flammable Ahead, Give Meltable Ahead<br>Transfer Hot to Flammable ←, Give Meltable Ahead | 2<br>3 |
@@ -64,11 +66,11 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 31 The Dry Span | 21 | 4 | Give Flammable →, Pick up Loose ↓<br>Pull Heavy →, Give Meltable Nearby, Wait 3, Pick up Loose ↓ | 2<br>3 |
-| 32 The Wrong Bank | 35 | 6 | Pick up Loose ↑, Drop<br>Give Flammable ←, Pick up Loose ← | 2<br>3 |
-| 33 The Copper Fork | 36 | 6 | Give Meltable ↘, Wait 2, Drop, Pick up Loose ↓<br>Give Flammable →, Pick up Loose → | 2<br>3 |
-| 34 The Narrow Landing | 37 | 6 | Give Wet + Flammable Nearby, Give Meltable ↑<br>Pick up Loose ↓, Push Heavy ←, Wait 1, Drop, Pick up Loose ↓ | 2<br>3 |
+| 32 The Wrong Bank | 35 | 6 | Pick up Loose ↑, Drop, Give Flammable ↑<br>Give Flammable ←, Pick up Loose ← | 2<br>3 |
+| 33 The Copper Fork | 36 | 6 | Give Meltable ↘, Wait 2, Drop, Pick up Loose ↓, Pick up Loose ↓<br>Give Flammable →, Pick up Loose →, Transfer Hot to Meltable → | 2<br>3 |
+| 34 The Narrow Landing | 37 | 6 | Pick up Loose Ahead, Give Meltable Ahead, Give Flammable Ahead, Drop<br>Pick up Loose →, Give Meltable →, Give Flammable ↑, Drop, Pick up Loose ← | 2<br>3 |
 | 35 The Long Fuse | 09 | 4 | Transfer Hot to Meltable Nearby, Give Meltable Ahead<br>Give Flammable Nearby, Give Flammable Nearby, Give Meltable Ahead | 2<br>3 |
-| 36 The Thaw Line | 31 | 6 | Pick up Loose ↑, Drop<br>Give Meltable ↙, Pick up Loose → | 2<br>3 |
+| 36 The Thaw Line | 31 | 6 | Pick up Loose ↑, Drop, Give Meltable ↑<br>Give Meltable ↙, Pick up Loose → | 2<br>3 |
 | 37 The Thirsty Banks | 11 | 4 | Transfer Hot to Liquid ↘, Give Flammable Ahead<br>Give Liquid Ahead, Give Flammable Ahead | 2<br>3 |
 | 38 The Firebreak | 12 | 4 | Transfer Hot to Meltable Nearby, Give Flammable Ahead<br>Transfer Hot to Flammable Nearby, Give Flammable Ahead | 2<br>3 |
 | 39 The Frozen Sill | 05 | 4 | Give Meltable Ahead, Transfer Hot to Liquid ↘, Take Hot Nearby<br>Transfer Hot to Meltable Nearby, Give Liquid Ahead | 2<br>3 |
@@ -91,80 +93,82 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 
 ## Frost
 
+Bind spends one cold and occupies one carry slot until the joint breaks. See the [starting reserves](04o-campaign-order.md#frost).
+
 ### 51–60
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 51 Borrowed Fire | 59 | 8 | Give Liquid ←, Take Meltable Ahead<br>Transfer Liquid to Meltable Ahead | 2<br>3 |
-| 52 First Rime | 51 | 8 | Give Liquid ↑, Take Meltable Ahead<br>Give Liquid ↑, Take Meltable →, Pick up Loose Nearby | 2<br>3 |
+| 52 First Rime | 51 | 8 | Transfer Liquid to Meltable →, Transfer Liquid to Meltable →<br>Give Liquid ↑, Take Meltable →, Pick up Loose Nearby | 2<br>3 |
 | 53 Buoyancy | 61 | 8 | Give Liquid ←, Take Meltable Ahead<br>Give Liquid ↑, Take Meltable Ahead, Take Meltable → | 2<br>3 |
-| 54 Ballast | 62 | 8 | Give Liquid ↓, Take Meltable Ahead, Push Heavy Nearby, Push Heavy Nearby, Pull Heavy ↗<br>Give Liquid ↓, Take Meltable Ahead, Pull Heavy ↗ | 2<br>3 |
-| 55 A Cold Spark | 52 | 8 | Give Liquid ↓, Take Meltable ↑, Take Meltable ↖<br>Give Liquid ←, Take Meltable Ahead | 2<br>3 |
-| 56 The Two Wells | 53 | 8 | Give Liquid ↙, Give Liquid ↘, Take Meltable ↑, Take Meltable ↑<br>Give Liquid ↙, Give Liquid ↘, Take Meltable ↑, Take Meltable ↑, Wait 3, Wait 3 | 2<br>3 |
-| 57 A Foothold | 54 | 8 | Give Liquid ↑, Give Liquid ←, Take Flammable →, Take Flammable →, Take Meltable →, Push Heavy ←<br>Give Liquid ←, Take Meltable Ahead | 2<br>3 |
-| 58 Hot Spring | 65 | 8 | Give Liquid →, Take Meltable ←<br>Give Liquid Nearby, Take Meltable ← | 2<br>3 |
-| 59 The Last Degree | 55 | 8 | Transfer Hot to Meltable Nearby, Give Liquid Nearby, Take Meltable →, Push Heavy ←<br>Transfer Hot to Meltable Nearby, Wait 3, Transfer Hot to Meltable Nearby, Give Liquid Nearby, Take Meltable → | 2<br>3 |
-| 60 Breakwater | 60 | 8 | Push Heavy ↓, Give Liquid ↙, Take Meltable ↓<br>Give Liquid ←, Give Liquid Nearby, Take Meltable →, Take Meltable ↑<br>Give Liquid ↑, Take Meltable Ahead | 3<br>4<br>4 |
+| 54 Ballast | 62 | 8 | Take Meltable Ahead, Push Heavy Nearby, Push Heavy Nearby, Pull Heavy ↗<br>Take Meltable Ahead, Pick up Loose ← | 2<br>3 |
+| 55 A Cold Spark | 52 | 8 | Take Meltable Ahead, Transfer Liquid to Meltable ↑<br>Give Liquid ↘, Take Meltable Ahead | 2<br>3 |
+| 56 The Two Wells | 53 | 8 | Give Liquid ↙, Give Liquid ↘, Take Meltable ↑, Take Meltable ↑<br>Pick up Loose ←, Pick up Loose →, Drop | 2<br>3 |
+| 57 A Foothold | 54 | 8 | Give Liquid ↑, Bind Heavy Ahead, Take Flammable →, Take Flammable →<br>Give Liquid ↑, Give Liquid ←, Take Flammable Ahead, Take Flammable → | 2<br>3 |
+| 58 Hot Spring | 65 | 8 | Take Meltable ←, Transfer Liquid to Flammable ←, Transfer Hot to Meltable Ahead<br>Transfer Liquid to Flammable ←, Take Meltable ←, Give Flammable Nearby | 2<br>3 |
+| 59 The Last Degree | 55 | 8 | Bind Loose Nearby, Take Meltable →, Push Loose or Heavy ←<br>Transfer Hot to Meltable Nearby, Wait 3, Transfer Hot to Meltable Nearby, Take Flammable Ahead, Take Meltable → | 2<br>3 |
+| 60 Breakwater | 60 | 8 | Give Liquid ←, Bind Loose Nearby, Take Meltable →<br>Bind Loose ↗, Take Meltable Ahead<br>Give Liquid ←, Take Meltable →, Bind Loose ↘ | 2<br>3<br>4 |
 
 ### 61–70
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 61 The Salt Line | 71 | 8 | Give Liquid ←, Take Meltable Ahead<br>Give Liquid ↖, Take Meltable Ahead | 2<br>3 |
-| 62 The Shallows | 72 | 8 | Give Liquid →, Take Meltable Ahead, Pick up Loose Nearby<br>Give Liquid ↓, Take Meltable Ahead | 2<br>3 |
-| 63 Let It Sink | 56 | 8 | Give Liquid Nearby, Take Meltable →<br>Give Liquid ←, Push Heavy →, Take Meltable →, Take Meltable →, Wait 2 | 2<br>3 |
+| 62 The Shallows | 72 | 8 | Give Liquid →, Pick up Loose Nearby, Take Flammable Ahead<br>Give Liquid →, Take Flammable Ahead | 2<br>3 |
+| 63 Let It Sink | 56 | 8 | Take Meltable Ahead, Transfer Liquid to Flammable →<br>Give Liquid ←, Push Heavy →, Take Meltable Ahead | 2<br>3 |
 | 64 First Wash | 74 | 8 | Pick up Loose →, Drop, Give Liquid →, Take Meltable Ahead<br>Give Liquid →, Pick up Loose Nearby, Take Meltable Ahead | 2<br>3 |
-| 65 Cross Current | 64 | 8 | Give Liquid ↑, Take Meltable Ahead<br>Give Liquid Nearby, Take Meltable Ahead | 2<br>3 |
-| 66 Trading Places | 57 | 8 | Give Liquid →, Take Meltable Ahead<br>Give Liquid ↑, Take Meltable Ahead | 2<br>3 |
-| 67 A Competing Supply | 63 | 8 | Give Liquid ←, Take Meltable Ahead, Take Meltable ←<br>Give Liquid ←, Take Meltable Ahead, Pick up Loose Nearby | 2<br>3 |
-| 68 Slipstream | 66 | 8 | Give Liquid ←, Take Meltable Ahead, Pick up Loose Nearby<br>Give Liquid ←, Take Meltable Ahead, Pull Heavy ↗ | 2<br>3 |
-| 69 Twin Bells | 67 | 8 | Give Liquid ←, Take Meltable →<br>Give Liquid →, Take Meltable Ahead | 2<br>3 |
-| 70 Undertow | 70 | 8 | Give Liquid ↓, Take Meltable ↑<br>Give Liquid ↑, Take Meltable ↓<br>Give Liquid Nearby, Take Meltable → | 2<br>3<br>4 |
+| 65 Cross Current | 64 | 8 | Give Liquid ↑, Take Meltable Ahead<br>Push Heavy ↙, Take Meltable Ahead | 2<br>3 |
+| 66 Trading Places | 57 | 8 | Give Liquid ↙, Transfer Liquid to Flammable →<br>Give Liquid ↑, Take Meltable Ahead | 2<br>3 |
+| 67 A Competing Supply | 63 | 8 | Pull Heavy Ahead, Give Liquid ←, Take Meltable Ahead, Take Meltable ←, Take Flammable Ahead<br>Give Liquid ←, Take Meltable Ahead, Pick up Loose Nearby, Take Flammable Ahead | 2<br>3 |
+| 68 Slipstream | 66 | 8 | Pick up Loose Nearby, Push Loose or Heavy →, Transfer Liquid to Meltable →<br>Give Liquid ←, Take Meltable Ahead, Pull Heavy ↗ | 2<br>3 |
+| 69 High Water | 83 | 8 | Pick up Loose Nearby, Take Meltable →, Push Loose →<br>Take Meltable Nearby, Push Heavy →, Transfer Liquid to Meltable Nearby | 2<br>3 |
+| 70 Undertow | 70 | 8 | Take Meltable Ahead, Transfer Liquid to Meltable ↓<br>Give Liquid ←, Take Meltable →<br>Give Liquid →, Take Meltable Ahead | 2<br>3<br>4 |
 
 ### 71–80
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 71 First Drops | 81 | 8 | Give Liquid ↙, Take Meltable Ahead<br>Give Liquid ↙, Take Meltable Ahead, Pick up Loose ← | 2<br>3 |
-| 72 Rain Shadow | 82 | 8 | Give Liquid →, Take Meltable Ahead<br>Give Liquid ↘, Take Meltable Ahead | 2<br>3 |
-| 73 The Short Pool | 58 | 8 | Give Liquid ←, Give Liquid ←, Give Liquid Nearby, Take Meltable →, Take Meltable →<br>Give Liquid ←, Take Meltable → | 2<br>3 |
-| 74 Split Pan | 73 | 8 | Give Liquid →, Take Meltable Ahead, Give Liquid ↓, Pick up Loose Nearby<br>Give Liquid ←, Take Meltable → | 2<br>3 |
-| 75 The Salt Wheel | 75 | 8 | Give Liquid ↓, Take Meltable Ahead, Push Heavy Nearby, Pull Heavy ↗, Pick up Loose ↖, Push Heavy ↖<br>Give Liquid ↓, Take Meltable Ahead, Pull Heavy ↗ | 2<br>3 |
+| 72 Rain Shadow | 82 | 8 | Give Liquid →, Take Meltable Ahead, Transfer Liquid to Flammable ←<br>Take Meltable Ahead, Transfer Liquid to Flammable ←, Transfer Liquid to Meltable Ahead | 2<br>3 |
+| 73 The Short Pool | 58 | 8 | Give Liquid ←, Take Flammable →<br>Take Flammable Ahead, Pick up Loose ↓ | 2<br>3 |
+| 74 Split Pan | 73 | 8 | Give Liquid →, Take Meltable Ahead, Give Liquid ↓, Pick up Loose Nearby, Take Flammable Ahead<br>Give Liquid ←, Take Meltable → | 2<br>3 |
+| 75 The Salt Wheel | 75 | 8 | Take Meltable Ahead, Push Heavy Nearby, Bind Loose ↙<br>Give Liquid ↓, Take Meltable Ahead, Push Heavy Nearby, Push Heavy ↖ | 2<br>3 |
 | 76 White Mortar | 76 | 8 | Pick up Loose ←, Pick up Loose →, Drop, Give Liquid ←, Take Meltable Ahead<br>Give Liquid ←, Pick up Loose ←, Take Meltable Ahead | 2<br>3 |
 | 77 Brine Lock | 77 | 8 | Give Liquid ←, Take Meltable Ahead, Give Liquid ↖<br>Give Liquid ←, Take Meltable Ahead, Give Liquid ↑ | 2<br>3 |
-| 78 The Keel | 68 | 8 | Give Liquid →, Take Meltable ↑<br>Give Liquid ↑, Take Meltable → | 2<br>3 |
-| 79 Salt Marsh | 78 | 8 | Give Liquid →, Take Meltable Ahead, Give Liquid ↑<br>Give Liquid →, Take Meltable Ahead, Pick up Loose ↑ | 2<br>3 |
-| 80 Mother Liquor | 80 | 8 | Give Liquid ↙, Give Liquid ↘, Take Meltable ↓<br>Give Liquid →, Take Meltable ←<br>Give Liquid ←, Take Meltable → | 2<br>3<br>4 |
+| 78 The Keel | 68 | 8 | Transfer Liquid to Meltable ↑, Transfer Liquid to Meltable →, Take Flammable Ahead<br>Give Liquid ↑, Transfer Liquid to Meltable →, Take Flammable Ahead | 2<br>3 |
+| 79 Salt Marsh | 78 | 8 | Give Liquid →, Take Meltable Ahead, Give Liquid ↑, Take Flammable Ahead<br>Give Liquid →, Take Meltable Ahead, Pick up Loose ↑, Take Flammable Ahead | 2<br>3 |
+| 80 Mother Liquor | 80 | 8 | Transfer Liquid to Meltable ←, Push Heavy Nearby<br>Give Liquid ↙, Take Meltable Ahead<br>Give Liquid ↙, Give Liquid ↘, Take Meltable ↓ | 2<br>3<br>4 |
 
 ### 81–90
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 81 Ice Raft | 87 | 8 | Give Liquid →, Take Meltable Ahead<br>Give Liquid Nearby, Take Meltable ← | 2<br>3 |
-| 82 The Catch Basin | 84 | 8 | Give Liquid ←, Take Meltable Ahead, Pick up Loose ↑<br>Pick up Loose →, Drop, Give Liquid ←, Take Meltable Ahead, Give Liquid ← | 2<br>3 |
-| 83 High Water | 83 | 8 | Give Liquid ↙, Take Meltable ↑<br>Give Liquid Nearby, Take Meltable → | 2<br>3 |
-| 84 Banked Fire | 91 | 8 | Give Liquid ←, Take Flammable Ahead, Take Meltable Ahead<br>Give Liquid ↑, Take Flammable Ahead, Take Meltable Ahead | 2<br>3 |
-| 85 Twin Falls | 85 | 8 | Give Liquid →, Give Liquid ↙, Take Meltable Ahead<br>Give Liquid →, Pick up Loose ↖, Drop, Take Meltable Ahead | 2<br>3 |
-| 86 Cold Storage | 89 | 8 | Give Liquid →, Take Meltable Ahead, Give Liquid ↙<br>Give Liquid →, Pick up Loose ←, Take Meltable Ahead | 2<br>3 |
-| 87 Thin Neck | 86 | 8 | Give Liquid ←, Take Meltable Ahead, Give Liquid ↙<br>Give Liquid ←, Take Meltable Ahead, Give Liquid ↑ | 2<br>3 |
-| 88 The Calving | 88 | 8 | Give Liquid ↑, Take Meltable Ahead<br>Give Liquid ↓, Take Meltable Ahead | 2<br>3 |
-| 89 The Long Burn | 92 | 8 | Give Liquid ↘, Take Flammable ←, Take Meltable Ahead<br>Give Liquid ↑, Take Flammable →, Take Meltable Ahead, Give Liquid ↙, Take Flammable → | 2<br>3 |
-| 90 The Icefall | 90 | 8 | Give Liquid ↙, Give Liquid ↘, Take Meltable ↓<br>Give Liquid →, Take Meltable ←<br>Give Liquid ↓, Take Meltable Ahead | 2<br>3<br>4 |
+| 81 Ice Raft | 87 | 8 | Transfer Liquid to Flammable ←, Push Loose ↖<br>Take Flammable Ahead, Take Meltable ← | 2<br>3 |
+| 82 The Catch Basin | 84 | 8 | Transfer Liquid to Meltable ←, Take Flammable Ahead<br>Give Liquid →, Take Meltable Ahead, Take Flammable Ahead | 2<br>3 |
+| 83 Silt Fork | 67 | 8 | Transfer Hot to Flammable ↑, Give Hot ↓, Take Meltable →, Pick up Loose →, Drop<br>Transfer Hot to Flammable ↑, Take Flammable ←, Pick up Loose ←, Drop | 2<br>3 |
+| 84 Banked Fire | 91 | 8 | Bind Loose ↗, Wait 3, Transfer Liquid to Flammable Ahead, Transfer Liquid to Meltable Ahead<br>Bind Loose Nearby, Wait 3, Transfer Liquid to Flammable →, Take Meltable Ahead | 2<br>3 |
+| 85 Twin Falls | 85 | 8 | Transfer Liquid to Meltable Nearby, Transfer Liquid to Meltable Nearby<br>Wait 3, Transfer Liquid to Meltable ↗, Bind Loose ↑, Take Meltable Ahead | 2<br>3 |
+| 86 Cold Storage | 89 | 8 | Push Heavy →, Pick up Loose →, Transfer Liquid to Meltable Ahead<br>Push Heavy →, Wait 3, Push Heavy →, Take Meltable → | 2<br>3 |
+| 87 Thin Neck | 86 | 8 | Take Meltable Nearby, Take Flammable ↓, Transfer Liquid to Liquid ←<br>Take Meltable ↘, Transfer Liquid to Flammable →, Transfer Liquid to Liquid ↑ | 2<br>3 |
+| 88 The Calving | 88 | 8 | Give Liquid ↙, Take Meltable Ahead<br>Push Loose or Heavy →, Give Liquid ↙, Take Meltable Ahead | 2<br>3 |
+| 89 The Long Burn | 92 | 8 | Bind Heavy Nearby, Take Flammable ←<br>Give Liquid ↙, Take Flammable → | 2<br>3 |
+| 90 The Icefall | 90 | 8 | Transfer Liquid to Meltable Ahead, Push Heavy ↑<br>Give Liquid ↓, Take Meltable Ahead<br>Give Liquid ↙, Give Liquid ↘, Take Meltable ↓ | 2<br>3<br>4 |
 
 ### 91–100
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 91 Fire Tongue | 93 | 8 | Give Liquid ←, Take Flammable →, Take Meltable Ahead<br>Give Liquid ←, Take Meltable Ahead | 2<br>3 |
-| 92 Hot Coals | 95 | 8 | Give Liquid ←, Take Flammable ←, Give Liquid Nearby, Take Meltable Ahead<br>Transfer Hot to Meltable Nearby, Give Liquid Nearby, Take Meltable Ahead | 2<br>3 |
-| 93 The Loom | 69 | 8 | Give Liquid ←, Give Liquid ↙, Take Meltable Ahead<br>Give Liquid ←, Take Meltable Ahead, Pick up Loose ↑ | 2<br>3 |
-| 94 The Flue | 94 | 8 | Give Liquid →, Take Flammable Ahead, Take Meltable Ahead, Give Liquid ↙<br>Give Liquid ↙, Take Flammable Ahead, Pick up Loose ↓, Take Meltable → | 2<br>3 |
-| 95 Double Wash | 79 | 8 | Give Liquid ↑, Take Meltable →<br>Give Liquid ←, Take Meltable Ahead, Wait 2 | 2<br>3 |
-| 96 The Kiln Mouth | 96 | 8 | Give Liquid ↖, Take Flammable Ahead, Take Meltable Ahead<br>Give Liquid ←, Take Flammable Ahead, Take Meltable Ahead, Pick up Loose Nearby | 2<br>3 |
-| 97 Cinder Lake | 97 | 8 | Give Liquid ↑, Take Meltable ↓<br>Give Liquid ←, Take Meltable Ahead | 2<br>3 |
-| 98 Ember Stair | 98 | 8 | Give Liquid →, Take Flammable ↘, Take Meltable Ahead, Give Liquid ↑<br>Give Liquid →, Take Flammable ↘, Take Meltable Ahead, Give Liquid ↑, Give Liquid ↖ | 2<br>3 |
-| 99 The Undertide | 99 | 8 | Give Liquid ↓, Take Meltable Ahead, Push Heavy Nearby, Pull Heavy ↗, Pick up Loose Ahead<br>Give Liquid ↑, Take Meltable Ahead<br>Give Liquid ↓, Take Meltable Ahead | 2<br>3<br>4 |
-| 100 The Last Crossing | 100 | 8 | Give Liquid ↑, Take Flammable ↙, Take Meltable Ahead, Pick up Loose ↓<br>Give Liquid ↑, Take Meltable Ahead<br>Give Liquid ←, Transfer Hot to Flammable Ahead, Take Flammable Ahead, Take Meltable Ahead, Take Meltable Ahead, Pick up Loose Nearby | 2<br>3<br>4 |
+| 91 Fire Tongue | 93 | 8 | Give Liquid ←, Take Flammable →, Take Meltable Ahead, Take Flammable Ahead<br>Give Liquid ←, Take Meltable Ahead, Pull Heavy ↗ | 2<br>3 |
+| 92 Hot Coals | 95 | 8 | Give Liquid ←, Take Flammable ←, Give Liquid Nearby, Take Meltable Ahead, Take Liquid Ahead<br>Bind Loose Nearby, Take Meltable Ahead | 2<br>3 |
+| 93 The Loom | 69 | 8 | Give Liquid ←, Give Liquid ↙, Take Meltable Ahead, Take Flammable →<br>Give Liquid ←, Take Meltable Ahead, Pick up Loose ↑, Take Flammable → | 2<br>3 |
+| 94 The Flue | 94 | 8 | Transfer Liquid to Flammable Ahead, Transfer Liquid to Meltable Nearby, Transfer Liquid to Meltable Nearby, Transfer Liquid to Meltable Nearby<br>Wait 2, Give Liquid ↓, Transfer Liquid to Liquid Ahead, Take Flammable Ahead | 2<br>3 |
+| 95 Brine Switchback | 79 | 8 | Pick up Loose ←, Give Liquid →, Take Meltable Ahead<br>Push Heavy Ahead, Give Liquid →, Take Meltable Ahead, Pull Loose ↙ | 2<br>3 |
+| 96 Granite Ledge | 96 | 8 | Transfer Hot to Flammable ↑, Give Hot ↓, Take Meltable Ahead<br>Take Flammable Nearby, Give Hot ↓, Take Meltable Ahead | 2<br>3 |
+| 97 Cinder Lake | 97 | 8 | Give Liquid ↑, Push Heavy ↑, Take Meltable ↓<br>Take Meltable Ahead, Pick up Loose ← | 2<br>3 |
+| 98 Ember Stair | 98 | 8 | Give Liquid ↓, Take Meltable →, Push Heavy ↓<br>Transfer Liquid to Meltable →, Take Flammable Ahead | 2<br>3 |
+| 99 The Undertide | 99 | 8 | Give Liquid ↑, Take Meltable ↓, Push Loose or Heavy ↓<br>Give Liquid ↓, Take Meltable Ahead<br>Give Liquid ↘, Take Meltable Ahead, Bind Loose Ahead | 2<br>3<br>4 |
+| 100 The Last Crossing | 100 | 8 | Give Liquid ↑, Take Meltable Ahead<br>Transfer Hot to Flammable Ahead, Take Flammable Ahead, Take Meltable Ahead, Pick up Loose Nearby<br>Give Liquid ↑, Take Flammable ↙, Take Meltable Ahead, Pick up Loose ↓ | 2<br>3<br>4 |
 
 ## Spark
 
@@ -174,13 +178,13 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 |---|---:|---:|---|---:|
 | 101 Open Circuit | 101 | 4 | Push Loose → | 1 |
 | 102 The Steel Return | 104 | 6 | Push Loose ←, Wait 3 | 1 |
-| 103 Buried Copper | 121 | 6 | Push Loose →, Wait 2 | 1 |
+| 103 Buried Copper | 121 | 6 | Wait 1, Push Loose ← | 1 |
 | 104 In Series | 107 | 6 | Push Loose ←, Push Loose →, Wait 3 | 1 |
 | 105 Soft Stop | 123 | 6 | Push Loose →, Wait 2 | 1 |
 | 106 Second Skin | 124 | 6 | Push Loose → | 1 |
 | 107 First Contact | 111 | 6 | Push Loose →, Wait 3 | 1 |
-| 108 Afterthought | 113 | 6 | Push Loose →, Push Loose → | 1 |
-| 109 Shelter | 114 | 6 | Push Loose ← | 1 |
+| 108 Afterthought | 113 | 6 | Wait 1, Pull Loose ← | 1 |
+| 109 Shelter | 114 | 6 | Push Loose ←, Wait 2 | 1 |
 | 110 False Twin | 115 | 6 | Push Loose ←, Wait 3<br>Push Loose + Electrically conductive Nearby, Wait 1, Wait 3 | 2<br>3 |
 
 ### 111–120
@@ -191,10 +195,10 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | 112 Twin Vaults | 145 | 6 | Take Charged ↙, Give Chargeable ↘ | 1 |
 | 113 Twin Pools | 132 | 6 | Push Loose ← | 1 |
 | 114 Round Again | 118 | 6 | Push Loose ←, Push Loose →, Give Chargeable Nearby<br>Push Loose ←, Push Loose →, Give Chargeable Nearby, Push Heavy Nearby, Push Loose ←, Push Heavy ↙ | 2<br>3 |
-| 115 Turnstile | 146 | 6 | Give Chargeable ↘ | 1 |
-| 116 High Bell | 142 | 6 | Push Loose ← | 1 |
+| 115 Turnstile | 146 | 6 | Wait 2, Give Chargeable → | 1 |
+| 116 High Bell | 142 | 6 | Push Loose ←, Push Loose ← | 1 |
 | 117 Hot Wire | 128 | 6 | Push Loose →, Push Loose →, Give Chargeable Nearby | 1 |
-| 118 Sea Fan | 131 | 6 | Push Loose → | 1 |
+| 118 Sea Fan | 131 | 6 | Take Charged ↙, Give Chargeable ↘, Push Loose → | 1 |
 | 119 Ballast Bell | 143 | 6 | Wait 3, Give Chargeable ↗ | 1 |
 | 120 Empty Shell | 125 | 6 | Wait 1, Push Loose → | 1 |
 
@@ -202,7 +206,7 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 121 Glass Hook | 122 | 6 | Push Loose ← | 1 |
+| 121 Glass Hook | 122 | 6 | Take Charged ↗, Give Chargeable ↓, Push Loose ← | 1 |
 | 122 Salt Lace | 134 | 6 | Wait 3, Push Loose + Electrically conductive Nearby | 1 |
 | 123 Draw In | 106 | 6 | Wait 1, Pull Loose →, Give Chargeable ↓<br>Take Charged Nearby, Wait 2, Pull Loose →, Give Chargeable Nearby | 2<br>3 |
 | 124 Reef Crest | 133 | 6 | Wait 3, Wait 1, Push Loose + Electrically conductive Nearby | 1 |
@@ -210,33 +214,33 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | 126 Return Span | 129 | 6 | Push Loose ←, Push Loose →, Give Chargeable Nearby | 1 |
 | 127 Crosswind | 112 | 6 | Push Loose ←, Wait 1, Push Loose →, Give Chargeable Nearby | 1 |
 | 128 Salt Pin | 144 | 6 | Push Loose ↙, Wait 2 | 1 |
-| 129 Vanishing Film | 127 | 6 | Push Loose →, Push Loose → | 1 |
+| 129 Vanishing Film | 127 | 6 | Take Charged ↘, Pull Loose →, Give Chargeable ↙ | 1 |
 | 130 Follow Through | 109 | 6 | Push Loose →, Wait 3, Give Chargeable ↘ | 1 |
 
 ### 131–140
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 131 The Short Branch | 102 | 4 | Wait 3, Push Loose →, Wait 3, Give Chargeable Nearby | 1 |
+| 131 The Short Branch | 102 | 4 | Pull Loose →, Wait 2, Push Loose →, Give Chargeable Nearby | 1 |
 | 132 Right of Way | 108 | 6 | Push Loose ←, Wait 3, Push Loose →, Give Chargeable Nearby | 1 |
 | 133 The Rip Current | 139 | 6 | Push Loose →, Give Chargeable Nearby | 1 |
 | 134 Oil Slick | 141 | 6 | Wait 3, Wait 3, Give Chargeable ↓ | 1 |
 | 135 Slow Lane | 126 | 6 | Push Loose →, Wait 3, Push Loose ←, Wait 2, Give Chargeable Nearby | 1 |
 | 136 Cut Loose | 148 | 6 | Wait 3, Pick up Loose ←, Give Chargeable ↓ | 1 |
 | 137 Backwash | 137 | 6 | Push Loose ←, Wait 3, Push Loose →, Wait 3, Pick up Loose ↙, Give Chargeable Nearby | 1 |
-| 138 The Relay | 110 | 6 | Push Loose ←, Push Loose →, Wait 3, Wait 2, Push Loose →, Give Chargeable ↖ | 1 |
+| 138 The Relay | 110 | 6 | Wait 2, Push Loose ←, Wait 3, Push Loose →, Give Chargeable Nearby | 1 |
 | 139 Silver Seam | 130 | 6 | Push Loose →, Wait 3, Push Loose ←, Give Chargeable Nearby | 1 |
-| 140 Break Before Make | 105 | 6 | Push Loose →, Wait 3, Push Loose ←, Wait 3, Give Chargeable Nearby | 1 |
+| 140 Break Before Make | 105 | 6 | Push Loose →, Wait 3, Push Loose ←, Give Chargeable Nearby | 1 |
 
 ### 141–150
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 141 The Quiet Beat | 119 | 6 | Push Loose →, Wait 3, Push Loose ←, Give Chargeable Nearby | 1 |
-| 142 Passing Contact | 103 | 6 | Wait 3, Push Loose →, Push Loose →, Wait 3, Give Chargeable Nearby | 1 |
+| 142 Passing Contact | 103 | 6 | Push Heavy →, Push Loose →, Wait 3, Give Chargeable Nearby | 1 |
 | 143 Ebb Line | 135 | 6 | Push Loose →, Wait 3, Pick up Loose ←, Give Chargeable Nearby | 1 |
 | 144 Two Tides | 140 | 6 | Push Loose ←, Wait 3, Wait 2, Push Loose →, Give Chargeable Nearby | 1 |
-| 145 Slack Water | 136 | 6 | Take Charged Nearby, Wait 2, Give Chargeable Nearby | 1 |
+| 145 Slack Water | 136 | 6 | Push Loose →, Wait 1, Take Charged Nearby, Give Chargeable ↘ | 1 |
 | 146 Eye of the Storm | 120 | 6 | Push Loose ←, Push Loose ←, Wait 3, Wait 2, Push Loose →, Give Chargeable Nearby<br>Push Loose →, Wait 1, Push Loose ←, Give Chargeable Nearby | 2<br>3 |
 | 147 Rain Fork | 138 | 6 | Push Loose ←, Wait 3, Wait 1, Pick up Loose →, Give Chargeable Nearby | 1 |
 | 148 Ebb Return | 147 | 6 | Take Charged ↙, Push Loose ←, Push Loose →, Give Chargeable ↙, Wait 3, Give Chargeable ↘ | 1 |
@@ -253,7 +257,7 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | 152 Air Pocket | 152 | 2 | Take Pressurized ←, Give Refillable ↘<br>Take Pressurized Nearby, Give Refillable ↘ | 1<br>1 |
 | 153 Cross Draft | 153 | 1 | Transfer Pressurized to Refillable ↘ | 1 |
 | 154 Wet Husk | 154 | 2 | Pick up Loose →, Give Refillable ↘<br>Pick up Loose Nearby, Give Refillable ↘ | 1<br>1 |
-| 155 Short Gust | 155 | 1 | Transfer Pressurized to Refillable → | 1 |
+| 155 Short Gust | 155 | 2 | Transfer Pressurized to Refillable →, Pick up Loose → | 1 |
 | 156 Seed Exchange | 156 | 2 | Take Pressurized ↓, Give Refillable ↙<br>Take Pressurized Nearby, Give Refillable ↙ | 1<br>1 |
 | 157 Ballast Return | 157 | 3 | Pick up Loose →, Take Pressurized ↖, Give Refillable ↙<br>Pick up Loose Nearby, Take Pressurized ↖, Give Refillable ↙ | 1<br>1 |
 | 158 Catch the Gust | 158 | 3 | Take Pressurized ↓, Pick up Loose →, Give Refillable ↘<br>Take Pressurized ↙, Pick up Loose →, Give Refillable ↘ | 1<br>1 |
@@ -264,29 +268,29 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 161 Pipe Mouth | 161 | 2 | Pick up Loose →, Transfer Pressurized to Refillable ↘<br>Pull Loose + Wet Nearby | 1<br>1 |
-| 162 Borrowed Breath | 162 | 2 | Transfer Pressurized to Refillable →, Pick up Loose → | 1 |
-| 163 High Register | 163 | 1 | Transfer Pressurized to Refillable ← | 1 |
-| 164 Echo Chamber | 164 | 2 | Take Pressurized Nearby, Give Refillable ↘ | 1 |
+| 161 Pipe Mouth | 161 | 4 | Pick up Loose →, Transfer Pressurized to Refillable ↘, Take Pressurized ↓, Give Refillable ↘<br>Pick up Loose →, Take Pressurized Nearby, Give Refillable ↘ | 1<br>1 |
+| 162 Borrowed Breath | 162 | 6 | Transfer Pressurized to Refillable →, Pick up Loose →, Drop, Take Pressurized ↑, Give Refillable ↘<br>Transfer Pressurized to Refillable →, Pick up Loose →, Take Pressurized ↑, Give Refillable ↘, Drop | 1<br>1 |
+| 163 High Register | 163 | 4 | Transfer Pressurized to Refillable ←, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←<br>Transfer Pressurized to Refillable ←, Take Pressurized Nearby, Pick up Loose ←, Give Refillable ↙ | 1<br>1 |
+| 164 Echo Chamber | 164 | 3 | Take Pressurized Nearby, Give Refillable ↘, Pick up Loose → | 1 |
 | 165 Counterflow | 165 | 3 | Take Pressurized Nearby, Pick up Loose ←, Give Refillable ↙ | 1 |
 | 166 Rain Organ | 166 | 4 | Transfer Pressurized to Refillable ←, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←<br>Take Pressurized Nearby, Pick up Loose ←, Give Refillable ↙, Drop | 1<br>1 |
-| 167 Upper Gallery | 167 | 4 | Transfer Pressurized to Refillable ↙, Take Pressurized ↗, Pick up Loose →, Give Refillable ↘<br>Transfer Pressurized to Refillable ↙, Take Pressurized →, Pick up Loose →, Give Refillable ↘<br>Transfer Pressurized to Refillable ↙, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘ | 1<br>1<br>1 |
+| 167 Upper Gallery | 167 | 4 | Transfer Pressurized to Refillable ↙, Take Pressurized ↗, Pick up Loose →, Give Refillable ↘<br>Transfer Pressurized to Refillable ↙, Take Pressurized →, Pick up Loose →, Give Refillable ↘ | 1<br>1 |
 | 168 Third Stop | 168 | 6 | Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘, Drop<br>Take Pressurized ↓, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Drop | 1<br>1 |
-| 169 Off Beat | 169 | 4 | Pick up Loose ↑, Take Pressurized Nearby, Give Refillable ↙<br>Pick up Loose ↑, Take Pressurized ↖, Give Refillable ↙, Take Pressurized ↓ | 1<br>1 |
-| 170 Full Chorus | 170 | 4 | Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←<br>Take Pressurized Nearby, Give Refillable ↘, Pick up Loose →, Drop | 1<br>1 |
+| 169 Off Beat | 169 | 4 | Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↘, Give Refillable ↙<br>Pick up Loose ↓, Take Pressurized ↗, Give Refillable ↘, Give Refillable ↙ | 1<br>1 |
+| 170 Full Chorus | 170 | 4 | Pick up Loose ←, Give Refillable ↙, Pick up Loose ↓, Drop<br>Pick up Loose →, Give Refillable ↘, Pick up Loose ↑, Drop | 1<br>1 |
 
 ### 171–180
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 171 Sand Lift | 171 | 3 | Pick up Loose →, Give Refillable ↘, Take Pressurized ↓<br>Pick up Loose →, Give Refillable ↘, Take Pressurized ↑ | 1<br>1 |
+| 171 Sand Lift | 171 | 4 | Pick up Loose →, Give Refillable ↘, Drop, Pick up Loose ↓ | 1 |
 | 172 Stone Skip | 172 | 3 | Push Loose →, Wait 2, Pick up Loose →<br>Push Loose →, Pick up Loose →, Drop | 1<br>1 |
-| 173 Dust Line | 173 | 2 | Pick up Loose ←, Transfer Pressurized to Refillable ↙ | 1 |
-| 174 Wind Stair | 174 | 4 | Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙<br>Pick up Loose →, Drop, Take Pressurized Nearby, Give Refillable ↙ | 1<br>1 |
-| 175 Stone Sieve | 175 | 6 | Push Loose ←, Pick up Loose ←, Drop, Take Pressurized Nearby, Give Refillable ↙<br>Pick up Loose ←, Give Refillable ↙, Push Heavy ←, Drop, Take Pressurized Nearby | 1<br>1 |
+| 173 Dust Line | 173 | 4 | Pick up Loose ←, Transfer Pressurized to Refillable ↙, Drop<br>Pick up Loose ←, Drop, Take Pressurized Nearby, Give Refillable ↙ | 1<br>1 |
+| 174 Wind Stair | 174 | 6 | Pick up Loose →, Drop, Take Pressurized Nearby, Give Refillable ↙, Pick up Loose ←<br>Pick up Loose →, Drop, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ← | 1<br>1 |
+| 175 Stone Sieve | 175 | 6 | Push Loose or Heavy ←, Pick up Loose ←, Drop, Take Pressurized Nearby, Give Refillable ↙<br>Pick up Loose ←, Give Refillable ↙, Push Heavy ←, Drop | 1<br>1 |
 | 176 Dry Bank | 176 | 6 | Pick up Loose ↓, Drop, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘<br>Pick up Loose ↓, Drop, Take Pressurized ↑, Pick up Loose →, Give Refillable ↘, Take Pressurized ↓ | 1<br>1 |
 | 177 Reverse Drift | 177 | 6 | Pick up Loose ←, Drop, Take Pressurized Nearby, Give Refillable ↘, Pick up Loose →<br>Pick up Loose ←, Transfer Pressurized to Refillable ↙, Drop, Take Pressurized ↑, Pick up Loose →, Give Refillable ↘ | 1<br>1 |
-| 178 Sandglass | 178 | 4 | Pick up Loose ←, Drop, Take Pressurized Nearby, Give Refillable ↘ | 1 |
+| 178 Sandglass | 178 | 6 | Pick up Loose ←, Drop, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘ | 1 |
 | 179 Brake Dust | 179 | 6 | Push Loose →, Pick up Loose →, Give Refillable ↘, Drop<br>Push Heavy →, Pick up Loose →, Give Refillable ↘, Take Pressurized ↓, Drop | 1<br>1 |
 | 180 Dune Divide | 180 | 6 | Pick up Loose ←, Drop, Take Pressurized ↑, Pick up Loose ↓, Give Refillable ↘, Pick up Loose →<br>Pick up Loose →, Give Refillable ↘, Drop, Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↙<br>Pick up Loose →, Drop, Take Pressurized Nearby, Give Refillable ↙, Pick up Loose ↓ | 1<br>1<br>1 |
 
@@ -294,14 +298,14 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 181 Cork Spire | 181 | 4 | Give Refillable ↙, Take Pressurized ↓, Give Refillable ↘, Pick up Loose →<br>Transfer Pressurized to Refillable ↙, Take Pressurized ↓, Give Refillable ↘, Pick up Loose → | 1<br>1 |
-| 182 Two Speeds | 182 | 4 | Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↙, Take Pressurized ↓<br>Pick up Loose ↓, Take Pressurized Nearby, Give Refillable ↙ | 1<br>1 |
-| 183 The Plummet | 183 | 4 | Transfer Pressurized to Refillable ←, Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↘<br>Transfer Pressurized to Refillable ←, Pick up Loose ↓, Take Pressurized Nearby, Give Refillable ↘ | 1<br>1 |
+| 181 Cork Spire | 181 | 4 | Transfer Pressurized to Refillable ↙, Pick up Loose →, Take Pressurized ↓, Give Refillable ↘<br>Transfer Pressurized to Refillable ↙, Take Pressurized ↓, Give Refillable ↘, Pick up Loose → | 1<br>1 |
+| 182 Two Speeds | 182 | 6 | Pick up Loose ↓, Drop, Take Pressurized ↑, Give Refillable ↙, Take Pressurized ↓, Pick up Loose ←<br>Pick up Loose ↓, Drop, Take Pressurized Nearby, Give Refillable ↙, Pick up Loose ← | 1<br>1 |
+| 183 The Plummet | 183 | 6 | Transfer Pressurized to Refillable ←, Pick up Loose ↓, Drop, Take Pressurized ↑, Give Refillable ↘, Pick up Loose →<br>Transfer Pressurized to Refillable ←, Pick up Loose ↓, Drop, Take Pressurized Nearby, Give Refillable ↘, Pick up Loose → | 1<br>1 |
 | 184 Tight Weave | 184 | 6 | Give Refillable ↘, Pick up Loose ↓, Drop, Pick up Loose ←, Transfer Pressurized to Refillable ↙ | 1 |
 | 185 Cross Stitch | 185 | 6 | Pick up Loose ↓, Drop, Pick up Loose ←, Give Refillable ↙, Take Pressurized ↑<br>Pick up Loose ↓, Drop, Pick up Loose ←, Give Refillable ↙, Take Pressurized ↓ | 1<br>1 |
-| 186 Under Pressure | 186 | 6 | Pick up Loose ↓, Drop, Take Pressurized ↗, Pick up Loose →, Give Refillable ↙, Give Refillable ↘ | 1 |
-| 187 High Shelf | 187 | 3 | Pick up Loose ↑, Take Pressurized Nearby, Give Refillable ↘ | 1 |
-| 188 Needle Eye | 188 | 4 | Transfer Pressurized to Refillable →, Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↙<br>Take Pressurized Nearby, Pick up Loose ↓, Give Refillable ↘, Give Refillable ↙ | 1<br>1 |
+| 186 Under Pressure | 186 | 6 | Pick up Loose ↓, Drop, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↙, Give Refillable ↘<br>Pick up Loose ↓, Drop, Take Pressurized Nearby, Give Refillable ↙, Pick up Loose →, Give Refillable ↘ | 1<br>1 |
+| 187 High Shelf | 187 | 6 | Pick up Loose ↓, Give Refillable ↙, Push Loose ←, Pick up Loose ↑, Drop | 1 |
+| 188 Needle Eye | 188 | 6 | Transfer Pressurized to Refillable →, Pick up Loose ↓, Drop, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←<br>Take Pressurized Nearby, Pick up Loose ↓, Drop, Give Refillable ↘, Give Refillable ↙, Pick up Loose ← | 1<br>1 |
 | 189 Crosswind Cut | 189 | 6 | Transfer Pressurized to Refillable ↘, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←, Drop | 1 |
 | 190 Forked Spire | 190 | 6 | Pick up Loose ↑, Drop, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←<br>Pick up Loose ↑, Drop, Take Pressurized ↓, Give Refillable ↘, Pick up Loose → | 1<br>1 |
 
@@ -310,11 +314,11 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 191 Rain Screen | 191 | 3 | Transfer Pressurized to Refillable →, Take Pressurized ↑, Give Refillable ↘<br>Transfer Pressurized to Refillable →, Take Pressurized Nearby, Give Refillable ↘ | 1<br>1 |
-| 192 The Downpour | 192 | 3 | Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↘<br>Pick up Loose ↓, Take Pressurized Nearby, Give Refillable ↘ | 1<br>1 |
+| 192 The Downpour | 192 | 6 | Pick up Loose ←, Give Refillable ↙, Pick up Loose ↓, Drop, Push Heavy →, Give Refillable ↘ | 1 |
 | 193 Windfall | 193 | 3 | Pick up Loose →, Give Refillable ↘, Drop | 1 |
 | 194 Stone Orchard | 194 | 4 | Push Loose →, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘<br>Push Loose →, Pick up Loose →, Take Pressurized Nearby, Give Refillable ↘<br>Push Loose →, Take Pressurized ↑, Pick up Loose →, Give Refillable ↘<br>Push Loose →, Transfer Pressurized to Refillable Nearby, Pick up Loose → | 1<br>1<br>1<br>1 |
 | 195 Over Under | 195 | 6 | Give Refillable ↘, Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←, Drop<br>Give Refillable ↘, Pick up Loose ↓, Drop, Pick up Loose ←, Give Refillable ↙, Take Pressurized ↑ | 1<br>1 |
-| 196 Rainshadow | 196 | 6 | Take Pressurized Nearby, Pick up Loose ↓, Give Refillable ↙, Pick up Loose →, Give Refillable ↘, Drop | 1 |
+| 196 Rainshadow | 196 | 6 | Take Pressurized Nearby, Pick up Loose ↓, Give Refillable ↙, Pick up Loose →, Give Refillable ↘, Drop<br>Transfer Pressurized to Refillable ↙, Take Pressurized ↓, Pick up Loose ↓, Drop, Give Refillable ↘, Pick up Loose → | 1<br>1 |
 | 197 The Last Ledge | 197 | 8 | Push Loose or Heavy →, Wait 1, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘, Pick up Loose ←, Drop<br>Push Loose or Heavy →, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘, Pick up Loose ←, Drop, Wait 3 | 1<br>1 |
 | 198 Three Bends | 198 | 8 | Push Heavy →, Wait 2, Give Refillable ↘, Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↙, Pick up Loose →, Drop<br>Push Heavy →, Wait 2, Give Refillable ↘, Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↙, Drop, Pick up Loose → | 1<br>1 |
 | 199 Storm Ladder | 199 | 8 | Pick up Loose →, Drop, Take Pressurized Nearby, Pick up Loose Nearby, Push Loose ←, Give Refillable ↘<br>Pick up Loose →, Transfer Pressurized to Refillable ↘, Drop, Take Pressurized ↑, Pick up Loose ↓, Push Loose or Heavy ←, Give Refillable ↘, Wait 2<br>Pick up Loose →, Transfer Pressurized to Refillable ↘, Drop, Take Pressurized ↑, Pick up Loose Nearby, Push Loose or Heavy ←, Give Refillable ↘, Wait 2 | 2<br>3<br>4 |
@@ -328,71 +332,71 @@ The [star tests](../test/star_routes_test.dart) supply these routes. Run `bin/te
 |---|---:|---:|---|---:|
 | 201 Through Stone | 201 | 1 | Give Refillable ↘<br>Give Refillable ↙ | 1<br>1 |
 | 202 Two Teeth | 202 | 2 | Take Pressurized ←, Give Refillable ↘<br>Take Pressurized ↑, Give Refillable ↘<br>Transfer Pressurized to Refillable Nearby | 1<br>1<br>1 |
-| 203 Featherweight | 203 | 1 | Give Refillable ↙<br>Give Refillable ↘ | 1<br>1 |
+| 203 Featherweight | 203 | 2 | Pick up Loose ←, Give Refillable ↙<br>Give Refillable ↘ | 1<br>1 |
 | 204 Red Ends | 204 | 3 | Take Pressurized ←, Give Refillable ↘ | 1 |
-| 205 Iron Ballast | 205 | 2 | Pick up Loose ←, Give Refillable ↙<br>Give Refillable ↘ | 1<br>1 |
-| 206 Across the Seam | 206 | 1 | Transfer Pressurized to Refillable ↙<br>Transfer Pressurized to Refillable ↘ | 1<br>1 |
-| 207 The Wedge | 207 | 3 | Take Pressurized ↑, Give Refillable ↘, Take Pressurized ↓ | 1 |
-| 208 Overhead | 208 | 2 | Take Pressurized ↑, Give Refillable ↓<br>Transfer Pressurized to Refillable ↘ | 1<br>1 |
+| 205 Iron Ballast | 205 | 2 | Pick up Loose ←, Give Refillable ↙<br>Pick up Loose →, Give Refillable ↘ | 1<br>1 |
+| 206 Across the Seam | 206 | 2 | Pick up Loose ←, Transfer Pressurized to Refillable ↙<br>Transfer Pressurized to Refillable ↘ | 1<br>1 |
+| 207 The Wedge | 207 | 4 | Take Pressurized ↑, Pick up Loose →, Give Refillable ↘, Take Pressurized ↓<br>Transfer Pressurized to Refillable ↓, Take Pressurized ↓, Pick up Loose →, Give Refillable ↘ | 1<br>1 |
+| 208 Overhead | 208 | 3 | Take Pressurized ↑, Give Refillable ↓, Pick up Loose →<br>Transfer Pressurized to Refillable ↘, Pick up Loose → | 1<br>1 |
 | 209 Runout | 209 | 4 | Pick up Loose →, Give Refillable ↘<br>Pick up Loose →, Give Refillable ↘, Push Heavy →, Push Heavy Nearby | 1<br>1 |
-| 210 Twin Galleries | 210 | 4 | Take Pressurized ↑, Give Refillable ↙<br>Transfer Pressurized to Refillable ↙<br>Take Pressurized ↑, Give Refillable ↘ | 1<br>1<br>1 |
+| 210 Twin Galleries | 210 | 4 | Pick up Loose ←, Take Pressurized ↑, Give Refillable ↙<br>Pick up Loose →, Transfer Pressurized to Refillable ↘<br>Take Pressurized ↑, Give Refillable ↘, Pick up Loose → | 1<br>1<br>1 |
 
 ### 211–220
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 211 Heartwood | 211 | 2 | Give Refillable ↑ | 1 |
+| 211 Heartwood | 211 | 2 | Pick up Loose →, Give Refillable ↑ | 1 |
 | 212 Rain Seed | 212 | 2 | Pick up Loose ←, Give Refillable ↙<br>Pick up Loose →, Give Refillable ↘ | 1<br>1 |
-| 213 Full Shell | 213 | 1 | Transfer Pressurized to Refillable ↙ | 1 |
-| 214 Borrowed Lift | 214 | 2 | Take Pressurized →, Give Refillable ↖<br>Transfer Pressurized to Refillable Nearby | 1<br>1 |
+| 213 Full Shell | 213 | 2 | Pick up Loose ←, Transfer Pressurized to Refillable ↙ | 1 |
+| 214 Borrowed Lift | 214 | 3 | Take Pressurized →, Give Refillable ↑, Pick up Loose ←<br>Transfer Pressurized to Refillable Nearby, Pick up Loose ← | 1<br>1 |
 | 215 Waxwing | 215 | 3 | Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙<br>Take Pressurized ↑, Pick up Loose →, Give Refillable ↘<br>Transfer Pressurized to Refillable ↘, Pick up Loose → | 1<br>1<br>1 |
-| 216 Two Mouths | 216 | 4 | Pick up Loose →, Give Refillable ↘, Take Pressurized ↓<br>Pick up Loose →, Give Refillable ↘, Take Pressurized ↑ | 1<br>1 |
+| 216 Two Mouths | 216 | 4 | Pick up Loose →, Give Refillable ↘, Pick up Loose ↓, Push Loose ←<br>Pick up Loose →, Give Refillable ↘, Pick up Loose ↓, Push Heavy ← | 1<br>1 |
 | 217 Root Loop | 217 | 4 | Take Pressurized ↓, Give Refillable ↘<br>Take Pressurized Nearby, Give Refillable ↘, Push Loose or Heavy Nearby, Pull Loose or Heavy → | 1<br>1 |
 | 218 Split Bark | 218 | 6 | Take Pressurized →, Give Refillable ↙, Take Pressurized ↓, Pick up Loose ←<br>Take Pressurized →, Give Refillable ↙, Take Pressurized ↖, Pick up Loose ← | 1<br>1 |
-| 219 The Graft | 219 | 4 | Transfer Pressurized to Refillable ↘, Pick up Loose →<br>Take Pressurized ↖, Give Refillable ↘, Pick up Loose → | 1<br>1 |
-| 220 Crown Fork | 220 | 4 | Take Pressurized ↑, Give Refillable ↙<br>Take Pressurized ↑, Give Refillable ↘<br>Transfer Pressurized to Refillable ↙ | 1<br>1<br>1 |
+| 219 The Graft | 219 | 4 | Transfer Pressurized to Refillable ↘, Pick up Loose →, Pick up Loose ↓<br>Pick up Loose →, Give Refillable ↘, Pick up Loose ↓ | 1<br>1 |
+| 220 Crown Fork | 220 | 4 | Pick up Loose ←, Give Refillable ↙, Pick up Loose ↓<br>Pick up Loose →, Give Refillable ↘, Pick up Loose ↑ | 1<br>1 |
 
 ### 221–230
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 221 Falling Star | 221 | 3 | Give Refillable ↙<br>Give Refillable ↘ | 1<br>1 |
-| 222 Broken Ring | 222 | 3 | Take Pressurized ↓, Give Refillable ↙<br>Take Pressurized ↓, Pick up Loose →, Give Refillable ↘ | 1<br>1 |
+| 221 Falling Star | 221 | 3 | Pick up Loose ←, Give Refillable ↙<br>Pick up Loose →, Give Refillable ↘ | 1<br>1 |
+| 222 Broken Ring | 222 | 3 | Give Refillable ↙, Pick up Loose ↑<br>Give Refillable ↘, Pick up Loose ↓ | 1<br>1 |
 | 223 Backstroke | 223 | 2 | Take Pressurized ←, Give Refillable ↘ | 1 |
-| 224 Far Bank | 224 | 4 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↓<br>Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑ | 1<br>1 |
+| 224 Far Bank | 224 | 4 | Pick up Loose →, Give Refillable ↘, Transfer Pressurized to Refillable Nearby | 1 |
 | 225 Soft Landing | 225 | 6 | Give Refillable ↘, Take Pressurized ↑, Give Refillable ↗ | 1 |
 | 226 Breakaway | 226 | 6 | Take Pressurized →, Pick up Loose ←, Give Refillable ↙, Take Pressurized ↖, Drop<br>Take Pressurized →, Pick up Loose ←, Give Refillable ↙, Take Pressurized ↖ | 1<br>1 |
 | 227 Old Footing | 227 | 6 | Take Pressurized ↓, Give Refillable ↘, Take Pressurized ↖, Pick up Loose ←, Give Refillable ↙<br>Take Pressurized Nearby, Give Refillable ↘, Give Refillable ↙, Pick up Loose ←, Push Loose or Heavy →, Push Heavy Nearby | 1<br>1 |
-| 228 Narrow Window | 228 | 4 | Take Pressurized ←, Give Refillable ↘, Take Pressurized ↗<br>Take Pressurized ←, Give Refillable ↘, Take Pressurized ↓ | 1<br>1 |
-| 229 Split Pulse | 229 | 6 | Take Pressurized ←, Give Refillable ↘, Take Pressurized ↓, Pick up Loose →<br>Take Pressurized ←, Give Refillable ↘, Take Pressurized ↗, Pick up Loose → | 1<br>1 |
-| 230 The Fault | 230 | 6 | Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←<br>Take Pressurized ↑, Give Refillable ↘, Pick up Loose →<br>Transfer Pressurized to Refillable ↙, Pick up Loose ← | 1<br>1<br>1 |
+| 228 Narrow Window | 228 | 4 | Give Refillable ↙, Pick up Loose →, Push Loose or Heavy →<br>Give Refillable ↙, Pick up Loose →, Push Heavy → | 1<br>1 |
+| 229 Split Pulse | 229 | 6 | Pick up Loose →, Give Refillable ↘, Pick up Loose ↓, Take Pressurized ↑, Give Refillable ↙<br>Pick up Loose →, Give Refillable ↘, Pick up Loose ↓, Take Pressurized ↓, Give Refillable ↙ | 1<br>1 |
+| 230 The Fault | 230 | 6 | Give Refillable ↙, Pick up Loose ↓<br>Pick up Loose →, Give Refillable ↘, Wait 1, Push Heavy → | 1<br>1 |
 
 ### 231–240
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
 | 231 Copper Twin | 231 | 4 | Push Loose →, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘<br>Push Loose →, Take Pressurized ↑, Pick up Loose →, Give Refillable ↘<br>Push Loose →, Transfer Pressurized to Refillable Nearby, Pick up Loose → | 1<br>1<br>1 |
-| 232 Blind Shaft | 232 | 4 | Take Pressurized ←, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙<br>Take Pressurized ←, Give Refillable ↘, Give Refillable ↙ | 1<br>1 |
+| 232 Blind Shaft | 232 | 6 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙<br>Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Give Refillable ↙ | 1<br>1 |
 | 233 Long Slide | 233 | 4 | Take Pressurized ←, Give Refillable ↘, Take Pressurized ↖, Give Refillable ↙ | 1 |
 | 234 Heavy Rain | 234 | 6 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↖, Give Refillable ↙, Pick up Loose ↓ | 1 |
 | 235 The Empty Husk | 235 | 6 | Pick up Loose →, Give Refillable ↘, Take Pressurized ↖, Pick up Loose ←, Give Refillable ↙<br>Pick up Loose →, Give Refillable ↘, Drop, Take Pressurized ↖, Pick up Loose ←, Give Refillable ↙ | 1<br>1 |
-| 236 Switch Yard | 236 | 6 | Take Pressurized ↑, Give Refillable ↙, Pick up Loose ←<br>Take Pressurized ↑, Give Refillable ↘, Pick up Loose → | 1<br>1 |
-| 237 Second Pass | 237 | 3 | Give Refillable ↘, Push Loose →<br>Give Refillable ↘, Push Heavy → | 1<br>1 |
-| 238 False Floor | 238 | 4 | Give Refillable ↘, Take Pressurized ↓, Pick up Loose →<br>Give Refillable ↘, Take Pressurized ↑, Pick up Loose → | 1<br>1 |
-| 239 The Long Way Up | 239 | 6 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙ | 1 |
-| 240 Two Ways Home | 240 | 6 | Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙<br>Take Pressurized ↑, Give Refillable ↘, Pick up Loose →<br>Transfer Pressurized to Refillable ↙, Pick up Loose ← | 1<br>1<br>1 |
+| 236 Switch Yard | 236 | 6 | Give Refillable ↙, Pick up Loose ←, Drop<br>Give Refillable ↘, Pick up Loose →, Drop | 1<br>1 |
+| 237 Second Pass | 237 | 3 | Pick up Loose →, Give Refillable ↘, Push Loose or Heavy →<br>Pick up Loose →, Give Refillable ↘, Push Heavy → | 1<br>1 |
+| 238 False Floor | 238 | 4 | Pick up Loose ←, Give Refillable ↙, Drop, Push Loose or Heavy → | 1 |
+| 239 The Long Way Up | 239 | 6 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙<br>Give Refillable ↓, Take Pressurized Nearby, Pick up Loose →, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙ | 1<br>1 |
+| 240 Two Ways Home | 240 | 6 | Pick up Loose ←, Give Refillable ↙, Pick up Loose ↑, Drop<br>Give Refillable ↘, Pick up Loose ↓, Drop, Pick up Loose ←, Give Refillable ↙ | 1<br>1 |
 
 ### 241–250
 
 | Play | Design | Slots | Escapes in order | Stars |
 |---|---:|---:|---|---:|
-| 241 Across the Pool | 241 | 3 | Push Loose →, Take Pressurized Nearby, Give Refillable ↘<br>Push Loose →, Take Pressurized ↑, Give Refillable ↘<br>Push Loose →, Transfer Pressurized to Refillable Nearby | 1<br>1<br>1 |
-| 242 Clear Water | 242 | 3 | Take Pressurized ←, Give Refillable ↘ | 1 |
-| 243 Warm Span | 243 | 3 | Pick up Loose →, Give Refillable ↘, Take Pressurized ↓<br>Pick up Loose →, Give Refillable ↘, Take Pressurized ↑ | 1<br>1 |
-| 244 Flood Line | 244 | 4 | Give Refillable ↘, Push Loose →, Pick up Loose →, Take Pressurized ↓ | 1 |
-| 245 Salt Tongue | 245 | 6 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↗, Drop<br>Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↗ | 1<br>1 |
+| 241 Across the Pool | 241 | 4 | Push Loose or Heavy →, Take Pressurized Nearby, Pick up Loose →, Give Refillable ↘<br>Push Loose or Heavy →, Take Pressurized ↑, Pick up Loose →, Give Refillable ↘<br>Push Loose or Heavy →, Transfer Pressurized to Refillable Nearby, Pick up Loose → | 1<br>1<br>1 |
+| 242 Clear Water | 242 | 3 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘ | 1 |
+| 243 Warm Span | 243 | 3 | Pick up Loose ↓, Transfer Pressurized to Refillable Nearby | 1 |
+| 244 Flood Line | 244 | 4 | Give Refillable ↘, Push Loose or Heavy →, Pick up Loose →, Take Pressurized ↓<br>Give Refillable ↘, Wait 3, Push Loose or Heavy →, Pick up Loose → | 1<br>1 |
+| 245 Salt Tongue | 245 | 6 | Pick up Loose ↓, Pick up Loose →, Give Refillable ↘, Take Pressurized ↖, Drop, Give Refillable ↙ | 1 |
 | 246 The Last Pin | 246 | 6 | Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↖, Pick up Loose ←, Give Refillable ↙ | 1 |
 | 247 Ice Seat | 247 | 8 | Take Pressurized ←, Pick up Loose →, Drop, Give Refillable ↘, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙<br>Take Pressurized ←, Pick up Loose →, Give Refillable ↘, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙ | 1<br>1 |
-| 248 The Underpass | 248 | 8 | Take Pressurized ←, Pick up Loose →, Drop, Give Refillable ↘, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙, Pick up Loose ↓ | 1 |
+| 248 The Underpass | 248 | 8 | Take Pressurized ←, Pick up Loose →, Drop, Give Refillable ↘, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙, Pick up Loose ↓<br>Transfer Pressurized to Refillable ↓, Pick up Loose →, Drop, Take Pressurized ↑, Pick up Loose ←, Give Refillable ↙, Pick up Loose ↓ | 1<br>1 |
 | 249 The Bell Rope | 249 | 8 | Pick up Loose ←, Transfer Pressurized to Refillable ↙, Drop, Take Pressurized ↘, Pick up Loose Nearby, Push Loose or Heavy →, Give Refillable ↙, Wait 2<br>Pick up Loose ←, Drop, Take Pressurized Nearby, Pick up Loose Nearby, Push Loose →, Give Refillable ↙<br>Pick up Loose ←, Transfer Pressurized to Refillable ↙, Drop, Take Pressurized ↘, Pick up Loose ↓, Push Loose or Heavy →, Give Refillable ↙, Wait 2 | 2<br>3<br>4 |
-| 250 The Last Anchor | 250 | 8 | Give Refillable ↙, Push Loose ←, Pick up Loose →, Take Pressurized ↑, Give Refillable ↘<br>Push Loose or Heavy →, Pick up Loose ←, Give Refillable ↘, Take Pressurized ↑, Give Refillable ↙, Pick up Loose ↓, Wait 3, Drop | 3<br>4 |
+| 250 The Last Anchor | 250 | 8 | Give Refillable ↙, Push Loose ←, Pick up Loose →, Take Pressurized ↑, Give Refillable ↘<br>Push Loose or Heavy →, Pick up Loose ←, Give Refillable ↘, Bind Heavy ↙, Give Refillable ↙, Pick up Loose ↓, Wait 3, Drop | 3<br>4 |

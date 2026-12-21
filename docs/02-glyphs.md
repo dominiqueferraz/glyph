@@ -23,7 +23,7 @@ Designs 15–250 support physical actions, starting with The Cork Lift in play o
 
 Push and Pull target whole objects. A soaked block moves with its contents. A pool or the liquid inside a block cannot receive an impulse on its own. See [wet objects and their contents](03c-library.md#a-wet-object-and-its-contents).
 
-Push and Pull change the current velocity of a loose object and give Nib the opposite impulse. A socketed face takes the force through the wall. Gravity continues between casts, including during Wait. Picking up a moving portion combines its momentum with Nib’s. Drop preserves that velocity, then the released load rises or falls under gravity.
+Push and Pull change the current velocity of a loose object and give Nib the opposite impulse. A socketed face takes the force through the wall. Gravity continues between casts, including during Wait. Picking up a moving portion combines its momentum with Nib’s. Drop preserves that velocity, then the released load rises or falls under gravity. After 10 seconds motionless on a fixed floor, a water drop resists small sideways skids from glancing hits. Lifting the drop or removing its support frees it.
 
 ### What Give sends
 
@@ -33,7 +33,7 @@ Give sends Nib’s current resource to an eligible cell. Take brings the same re
 |---|---|---|---|
 | Flame | Spend heat to warm a target. | Draw heat from a target. | Move heat between two cells. |
 | Frost | Spend cold to cool a target. Liquid can freeze. | Recover cold by warming a target. Ice can thaw. | Move heat between two cells. |
-| Spark | Send one charge to a Chargeable cell. | Recover one charge from a Charged capacitor. | Unavailable |
+| Spark | Send two charge units to a Chargeable cell. | Recover two charge units from a Charged capacitor. | Unavailable |
 | Gale | Fill a tank from Nib. | Recover unspent air. | Move air directly between tanks. |
 | [Lodestone](04x-lodestone.md) | Power a winding, switch or bank. | Recover a stored pulse. | Move the pulse between stores. |
 
@@ -43,7 +43,7 @@ In [The Seed Vault](04t-seed-vault.md), add a reach and the store properties. Gi
 
 **Two properties on one object.** In Flame and Frost, Give and Take accept **Wet + Flammable**. Touch the double-loop Wet sign to the peaks in either order or pick the joined sign in Assemble. Draw the double loop alone for Wet. The drop by itself still means Liquid. Existing paired drawings using the drop remain valid. Leave Transfer endpoints apart, source on the left. The same fuel must hold moisture when the slot runs. Nearby shares only among eligible wet fuels. A pool beside dry timber never completes the pair. Flame and Frost Transfer moves heat between separate cells. In Spark, the bolt alone selects **Electrically conductive** for Push and Pull, including fixed conductors for recoil. Add the open curve for **Loose + Electrically conductive** to skip fixed conductors. Mica matches neither.
 
-**Loose + Wet.** In Flame, Frost, Gale or Lodestone draw Wet with Push or Pull to match wet objects, including fixed wet solids for recoil. Add the open curve or select Loose + Wet under Target to match loose wet pieces. Only a loose solid with moisture qualifies. A dry cork, a fixed wall and the surrounding liquid all fail this test. Try Pull · Loose + Wet · Nearby in 161 Pipe Mouth. It clears the room in one slot.
+**Loose + Wet.** In Flame, Frost, Gale or Lodestone draw Wet with Push or Pull to match wet objects, including fixed wet solids for recoil. Add the open curve or select Loose + Wet under Target to match loose wet pieces. Only a loose solid with moisture qualifies. A dry cork, a fixed wall and the surrounding liquid all fail this test. Try Pull · Loose + Wet · Nearby in 161 Pipe Mouth. The wet seed matches. The dry waxed seed at the next vent does not.
 
 **Other glyphs.** Select Loose to move a jumper past a fixed wall. Add the bolt to limit the match to loose conductors. Pick up still needs a reachable portion that fits. Drop still needs cargo. Neither can move a whole jumper. Wait 1, 2 and 3 delay the strip while the world continues. Ahead, Nearby and all eight arrows keep their geometry. The [editor checks](../test/inscription_test.dart) cover these combinations across all five forms.
 
@@ -51,11 +51,13 @@ Steel conducts along shared edges. The jumper’s exposed pads conduct above and
 
 ### Starting examples
 
+**Bind** takes Loose, Heavy or Loose or Heavy and one reach. In First Breath, Bind Loose → attaches the seed to the vent. The link in the room marks the joint. A matching link occupies a cargo pip. See [joint rules](04b-deepworks.md#bind) and [form reserves](03-world.md#form-reserves).
+
 | Player-facing phrase | Operational meaning |
 |---|---|
 | Heat flammable material ahead | Nib gives heat to the first flammable obstruction on the intended route within reach, up to ignition. |
 | Heat nearby flammable material | Split one pulse across all flammable cells in the 3×3 square centred on Nib’s cell. |
-| Give · Chargeable · Nearby in Spark | Send one charge to an empty capacitor in Nib’s 3×3 square. |
+| Give · Chargeable · Nearby in Spark | Send two charge units to an empty capacitor in Nib’s 3×3 square. |
 | Give · Liquid · ↑ in Frost | Spend up to four cold to cool water above Nib and start a shelf. |
 | Take · Meltable · Ahead in Frost | Recover cold by thawing ice in Nib’s path. |
 | Take · Hot · Ahead in Flame | The next obstruction gives stored heat to Nib if it is Hot and in reach, up to capacity. |
@@ -83,7 +85,7 @@ Use the world at the start of each slot, including all changes from earlier slot
 5. **Give** spends Nib’s reserve. **Take** needs room in it. **Transfer** bypasses Nib’s reserve. Find a cell with the chosen source property and usable heat. For Ahead and fixed arrows, exclude sources that have no target on the selected ray before comparing donors. Count the larger of the horizontal and vertical offsets. With Nearby, both endpoints must be inside Nib’s 3×3. Prefer cells that do not also match the target property. This keeps the first warm drop from diverting heat from its neighbours while another supply is available. Within each group choose the nearest face to Nib, breaking ties in simulation order. Remove the donor from the recipients. If no distinct pair exists, skip without changing either store.
 6. Divide up to 0.8 heat per Flame Take pulse or four units for other thermal pulses. Limit Give by the available reserve, Take by the space in the reserve and Transfer by the donor’s available heat. Split equally across eligible cells and cap each share by the change that cell can accept. Distribute indivisible remainders in cell order so shares differ by at most one quantum before capacity limits. Only the delivered amount counts. Recheck candidates before each glyph.
 
-**Frost Nib.** The snowflake starts with eight cold. Give · Liquid removes warmth first, then freezes a full measure for eight cold. Give · Hot and Transfer · Hot stop at 0. In Flame and Frost, Transfer · Liquid can continue by freezing water. Only the amount delivered leaves the source. A mixed square still matches Liquid. Take · Liquid melts the shelf before warming the water. Nearby includes the water Nib occupies. Contact cooling continues during Wait. When the last water freezes, the next slot sees Meltable and can take cold from the ice. A full reserve skips Take. An empty reserve skips Give. Both leave other slots and movement available. See [The Frozen Coast](04f-frozen-coast.md).
+**Frost Nib.** The snowflake shows current and maximum cold. Give · Liquid removes warmth first, then freezes a full measure for eight cold. Give · Hot and Transfer · Hot stop at 0. In Flame and Frost, Transfer · Liquid can continue by freezing water. Only the amount delivered leaves the source. A mixed square still matches Liquid. Take · Liquid melts the shelf before warming the water. Nearby includes the water Nib occupies. Contact cooling continues during Wait. When the last water freezes, the next slot sees Meltable and can take cold from the ice. Zero cold or a reading over capacity stops the run before the next slot. See [The Frozen Coast](04f-frozen-coast.md).
 
 **Hot is a state.** Check for strictly positive thermal energy in a material still in place. At 0 or below, even partly thawed ice fails the Hot test. Transfer · Meltable can still recover heat absorbed by that ice. A warmed pane is both Meltable and Hot. A cooled reservoir loses Hot. A boiling pool can give up its remaining warmth, while energy carried away by vapour remains unavailable. Two different cells can match the same property. Nib participates through Give and Take.
 
@@ -97,7 +99,7 @@ Glyphs contain no cell references. The interpreter scans the current surrounding
 
 In every playable room, a glyph resolves once on the 200 ms tick. Select the targets and commit the entire debit and all credits together. One Flame Take slot draws up to 0.8 heat per beat (4 per second). Give, Transfer and Frost Take can move 4 per beat. The thread travels, the flame dims and the grain changes colour over subsequent display frames. These effects show an exchange already recorded in the inspector. Pausing, stepping or changing speed cannot repeat the transfer.
 
-**Later continuous links under consideration.** Bind targets for one interval only. Recheck reach, path of the link, available quantity and accepting capacity as the world advances. Stop a link immediately when it breaks, a target ceases to qualify or there is no further work. A new target cannot inherit the rest of that pulse. If one shared target vanishes, the others keep their original shares.
+**Possible continuous heat transfer.** Select recipients for one interval only. Recheck reach, path of the link, available quantity and accepting capacity as the world advances. Stop a link immediately when it breaks, a target ceases to qualify or there is no further work. A new target cannot inherit the rest of that pulse. If one shared target vanishes, the others keep their original shares.
 
 The initial list of “ahead” candidates is bound for the interval. A change of heading alone will not jump an active link between targets. A newly traversable gap ends the obstruction match at the next evaluation. Physical separation or loss of the target's required properties interrupts it sooner.
 
@@ -119,7 +121,7 @@ Put **Transfer · Hot → Meltable · Nearby** before **Give · Liquid · Ahead*
 
 ### Drawing and giving
 
-With space in Flame Nib’s core, Take can draw 0.8 heat from a hot source and Give can spend 4 on the next slot. With a full core, Take skips and Give leaves room for the next pass. Putting Give first lets Take begin refilling that space immediately, provided Nib survives the debit. A direct Transfer bypasses the core and needs both endpoints in reach together.
+With space in Flame Nib’s core, Take can draw 0.8 heat from a hot source and Give can spend 4 on the next slot. Taking heat above capacity ends the attempt immediately. Putting Give first lets Take begin refilling that space immediately, provided Nib survives the debit. A direct Transfer bypasses the core and needs both endpoints in reach together.
 
 ### Edits and replay
 

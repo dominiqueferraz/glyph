@@ -10,7 +10,7 @@ HeatEngine _scene(List<Body> bodies, {bool bank = false, bool thaw = false}) =>
       x: 1.5,
       y: 3.5,
       startingHeat: thaw ? 8 : 0,
-      capacity: 8,
+      capacity: thaw ? 9 : 8,
       frost: true,
       walls: [
         for (final row in [

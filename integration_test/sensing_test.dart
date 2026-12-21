@@ -112,7 +112,7 @@ void main() {
     expect(find.text('Path blocked'), findsNothing);
   });
 
-  testWidgets('The Heat Thief plays every pulse before reporting the stall', (
+  testWidgets('The Heat Thief reports the stall before the last pulse', (
     tester,
   ) async {
     final run = Attempt(Level.heatThief, const [
@@ -127,10 +127,9 @@ void main() {
     await tester.tap(find.byTooltip('Release Nib'));
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
-    expect(run.panes.single.solid, isFalse);
-    expect(run.spentHeat, 32);
-    expect(run.step, greaterThanOrEqualTo(9 * HeatEngine.beat));
-    expect(run.step, lessThan(3 * HeatEngine.hz));
+    expect(run.stoppedAtForecast, isTrue);
+    expect(run.step, lessThan((await run.forecast)!.lastCastStep));
+    expect(run.spentHeat, lessThan(32));
     expect(find.text('Path blocked'), findsOneWidget);
   });
 
@@ -139,33 +138,20 @@ void main() {
       tester,
     ) async {
       final run = loop
-          ? Attempt(Level.rekindling, marks('Bd Bd THM Cr Cc D THF'))
+          ? Attempt(Level.conservatory, marks('Cx 1 D'))
           : Attempt(Level.firstLight, marks('B'));
       await open(tester, run);
       await tester.tap(find.byTooltip('Release Nib'));
-      for (
-        var i = 0;
-        i < 500 && run.casts.isEmpty && run.outcome == null;
-        i++
-      ) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
+      await tester.pump(const Duration(milliseconds: 250));
       expect(run.outcome, isNull);
-      expect(run.casts.first.rule.action, HeatAction.give);
       expect(find.text('Level failed'), findsNothing);
-      if (!loop) {
-        expect(run.heat, lessThan(10));
-        // Let the native surface present the transfer before taking the shot.
-        await tester.pump(const Duration(milliseconds: 55));
-        await capture('first-pulse');
-      }
       await tester.pumpAndSettle();
       expect(run.outcome, loop ? Outcome.loop : Outcome.extinguished);
-      expect(run.heat, loop ? greaterThan(0) : equals(0));
+      expect(run.heat, greaterThan(0));
       expect(find.text('Level failed'), findsOneWidget);
       expect(
         find.text(
-          loop ? 'Nib would get stuck in a loop.' : 'Nib ran out of heat.',
+          loop ? 'Nib would get stuck in a loop.' : 'Nib would run out of heat.',
         ),
         findsOneWidget,
       );

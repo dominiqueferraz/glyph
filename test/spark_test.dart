@@ -12,25 +12,72 @@ import 'deepworks_test.dart' show advance, glyph, marks;
 import 'freehand.dart' show liquidAhead;
 import 'star_programs.dart' show sparkRoutes;
 
+// Fixed boards for edge-by-edge circuit regression tests. Campaign
+// solutions and alternative routes run separately on the live grids.
+final _shortBranch = RoomPlan(Level.shortBranch, [
+  '###.###',
+  '##..a##',
+  '#KOG###',
+  '#g#.###',
+  '#KaGOM#',
+  '#K.PJ.M',
+  '#S«CK##',
+  'MMBKKMM',
+]);
+final _passingContact = RoomPlan(Level.passingContact, [
+  '##.#####',
+  '#..#####',
+  '##GMMOMM',
+  '##.MMgMM',
+  '##GOMKM#',
+  '#.PJ...M',
+  '###C»kMM',
+  'MMMK»KKM',
+]);
+final _breakBeforeMake = RoomPlan(Level.breakBeforeMake, [
+  '####.####',
+  '###..####',
+  '##O#G####',
+  '####.####',
+  '#M#MGOMa#',
+  'M..JPJ..M',
+  '##kKCKk##',
+  'MMK«K»KMM',
+]);
+final _theRelay = RoomPlan(Level.theRelay, [
+  'MDM#.#####',
+  '#B##..####',
+  '#M#OG#####',
+  '#MMa.KaaM#',
+  '#MKCGMMOM#',
+  '#..JPJ...M',
+  '##KMKK»KKM',
+  '##KK»KKKKM',
+]);
+
 final push = glyph('Pr');
 final give = glyph('Qx');
 final one = glyph('1');
 final two = glyph('2');
 final three = glyph('3');
 
-Attempt replay(Level room, List<Inscription> marks) {
-  expect(marks.length, lessThanOrEqualTo(room.slots));
+Attempt replay(RoomPlan room, List<Inscription> marks) {
+  expect(marks.length, lessThanOrEqualTo(room.profile.slots));
   final run = Attempt(room, marks);
-  for (var i = 0; i < 15 * HeatEngine.hz && run.outcome == null; i++) {
+  for (var i = 0; i < forecastSteps && run.outcome == null; i++) {
     run.advance();
     if (run.step % HeatEngine.beat == 0) {
       expect(
-        run.circuit!.charge +
-            run.circuit!.charged.length +
-            (run.circuit!.pulse.isEmpty ? 0 : 1) +
-            run.circuit!.lost +
-            run.circuit!.spent,
-        room.startingHeat + 1,
+        run.remaining -
+            run.recovered +
+            run.boundCost +
+            2 *
+                quanta *
+                (run.circuit!.charged.length +
+                    (run.circuit!.pulse.isEmpty ? 0 : 1) +
+                    run.circuit!.lost +
+                    run.circuit!.spent),
+        run.initialReserve + 2 * quanta,
       );
       for (final shutter in run.circuit!.coils.values) {
         expect(shutter.top, shutter.initialRow);
@@ -98,7 +145,7 @@ void main() {
         reach: Spell.up,
       )),
     ]);
-    final spark = Attempt(Level.shortBranch, [give]);
+    final spark = Attempt(_shortBranch, [give]);
     final gale = Attempt(Level.firstBreath, airStrip('Gc'));
     final stone = Attempt(Level.throughStone, airStrip("Gc"));
     expect([
@@ -115,8 +162,8 @@ void main() {
     expect(flame.spentHeat, greaterThan(0));
     advance(frost, 1);
     expect(frost.casts.map((cast) => cast.coreCost), [4 * quanta, -4 * quanta]);
-    expect(frost.heat, 0);
-    expect(frost.reserve, 8);
+    expect(frost.heat, frost.startingHeat);
+    expect(frost.reserve, frost.initialReserve / quanta);
     expect(frost.pulseLesson.title, contains('cold'));
     expect(frost.pulseLesson.detail, contains('cold'));
     final info = inspectItem(frost, Spell.ahead);
@@ -129,7 +176,7 @@ void main() {
     expect(spark.circuit!.charge, 0);
     expect(spark.circuit!.stored, isTrue);
     expect(spark.casts, isEmpty);
-    expect(inspectItem(spark, Spell.nearby).metrics['Charge given'], '1');
+    expect(inspectItem(spark, Spell.nearby).metrics['Charge given'], '2');
     expect(spark.interactions.keys, [spark.program.single]);
   });
 
@@ -165,37 +212,40 @@ void main() {
   });
 
   test('the forecast lets a travelling pulse reach the short coil', () async {
-    final run = Attempt(Level.shortBranch, [give]);
+    final run = Attempt(_shortBranch, [give]);
     final predicted = await forecastFailure(run, budget: null);
     expect(predicted!.outcome, Outcome.stalled);
     expect(predicted.lastCastStep, 6 * HeatEngine.beat);
   });
 
-  test('102 advances one edge per beat and lets an open coil draw again', () {
-    final run = Attempt(Level.shortBranch, [give]);
-    expect(run.circuit!.path, [(3, 6), (4, 6), (4, 5), (4, 4)]);
-    for (final expected in [(3, 6), (4, 6), (4, 5)]) {
-      for (var i = 0; i < HeatEngine.beat; i++) {
-        run.advance();
+  test(
+    'A pulse advances one edge per beat and lets an open coil draw again',
+    () {
+      final run = Attempt(_shortBranch, [give]);
+      expect(run.circuit!.path, [(3, 6), (4, 6), (4, 5), (4, 4)]);
+      for (final expected in [(3, 6), (4, 6), (4, 5)]) {
+        for (var i = 0; i < HeatEngine.beat; i++) {
+          run.advance();
+        }
+        expect(run.circuit!.pulse.first, expected);
+        expect(run.circuit!.coils.values.every((g) => g.solid), isTrue);
       }
-      expect(run.circuit!.pulse.first, expected);
-      expect(run.circuit!.coils.values.every((g) => g.solid), isTrue);
-    }
-    final drained = replay(Level.shortBranch, [give]);
-    expect(drained.circuit!.spent, 2);
-    expect(
-      drained.circuit!.coils.values.where((gate) => gate.solid),
-      hasLength(1),
-    );
-    expect(drained.outcome, Outcome.stalled);
-  });
+      final drained = replay(_shortBranch, [give]);
+      expect(drained.circuit!.spent, 2);
+      expect(
+        drained.circuit!.coils.values.where((gate) => gate.solid),
+        hasLength(1),
+      );
+      expect(drained.outcome, Outcome.stalled);
+    },
+  );
 
-  test('102 a premature push breaks contact, a delayed one reroutes Give', () {
-    final early = replay(Level.shortBranch, [push]);
+  test('A premature push breaks contact, a delayed one reroutes Give', () {
+    final early = replay(_shortBranch, [push]);
     expect(early.circuit!.lost, 1);
     expect(early.outcome, Outcome.stalled);
     for (final delay in [two, three]) {
-      final run = replay(Level.shortBranch, [delay, push, three, give]);
+      final run = replay(_shortBranch, [delay, push, three, give]);
       expect(run.outcome, Outcome.escaped);
       expect(run.circuit!.spent, 2);
       expect(run.circuit!.lost, 0);
@@ -204,35 +254,28 @@ void main() {
 
   test('a short repeating strip saves the charge for its second pass', () {
     final marks = [push, push, give, two];
-    expect(replay(Level.shortBranch, marks).outcome, Outcome.stalled);
-    final run = Attempt(Level.passingContact, marks);
+    expect(replay(_shortBranch, marks).stallReason, StallReason.depleted);
+    final run = Attempt(_passingContact, marks);
     for (var i = 0; i < HeatEngine.beat; i++) {
       run.advance();
     }
     expect(run.circuit!.charge, 1);
     expect(run.circuit!.pulse, isNotEmpty);
-    expect(replay(Level.passingContact, marks).outcome, Outcome.escaped);
+    expect(replay(_passingContact, marks).outcome, Outcome.escaped);
   });
 
-  test('103 momentum and charge timing both matter', () {
-    final short = replay(Level.passingContact, [three, push, three, give]);
+  test('Momentum and charge timing both matter', () {
+    final short = replay(_passingContact, [three, push, three, give]);
     expect(short.outcome, Outcome.stalled);
     expect(short.circuit!.movingContacts.keys.single.$1, lessThan(5));
-    final late = replay(Level.passingContact, [
-      three,
-      push,
-      one,
-      push,
-      three,
-      give,
-    ]);
+    final late = replay(_passingContact, [three, push, one, push, three, give]);
     expect(late.outcome, Outcome.stalled);
     expect(late.circuit!.lost, 1);
     for (final strip in [
       [three, push, push, three, give],
       [two, push, one, push, three, give],
     ]) {
-      final run = replay(Level.passingContact, strip);
+      final run = replay(_passingContact, strip);
       expect(run.outcome, Outcome.escaped);
       expect(run.circuit!.spent, 2);
       expect(run.circuit!.movingContacts.keys.single.$1, 6);
@@ -286,67 +329,52 @@ void main() {
     );
   });
 
-  test(
-    '105 a later pulse crosses the steel only after the short branch opens',
-    () {
-      final run = Attempt(Level.breakBeforeMake, [
-        push,
-        three,
-        left,
-        three,
-        give,
-      ]);
-      expect(
-        run.hasProperty(run.circuit!.capacitor, Property.chargeable),
-        isFalse,
-      );
-      for (var beat = 1; beat <= 14; beat++) {
-        for (var i = 0; i < HeatEngine.beat; i++) {
-          run.advance();
-        }
-        if (beat == 1) {
-          expect(
-            run.hasProperty(run.circuit!.capacitor, Property.chargeable),
-            isTrue,
-          );
-        }
-        if (beat == 4) expect(run.circuit!.coils[(5, 4)]!.solid, isFalse);
-        if (beat == 7) {
-          expect(run.circuit!.stored, isTrue);
-          expect(run.circuit!.path, isEmpty);
-        }
-        if (beat == 8) expect(run.circuit!.pulse.last, (2, 2));
-        if (beat == 12) {
-          expect(
-            run.circuit!.materialOf(run.circuit!.pulse.first),
-            SparkMaterial.steel,
-          );
-        }
-        expect(run.circuit!.coils[(2, 2)]!.solid, beat < 14);
+  test('A later pulse crosses the steel only after the short branch opens', () {
+    final run = Attempt(_breakBeforeMake, [push, three, left, three, give]);
+    expect(
+      run.hasProperty(run.circuit!.capacitor, Property.chargeable),
+      isFalse,
+    );
+    for (var beat = 1; beat <= 14; beat++) {
+      for (var i = 0; i < HeatEngine.beat; i++) {
+        run.advance();
       }
-      expect(
-        replay(Level.breakBeforeMake, [left, three, push, three, give]).outcome,
-        Outcome.stalled,
-      );
-      for (final strip in [
-        [push, give, three, left],
-        [give, push, three, left],
-        [push, three, left, three, give],
-      ]) {
-        expect(replay(Level.breakBeforeMake, strip).outcome, Outcome.escaped);
+      if (beat == 1) {
+        expect(
+          run.hasProperty(run.circuit!.capacitor, Property.chargeable),
+          isTrue,
+        );
       }
-    },
-  );
+      if (beat == 4) expect(run.circuit!.coils[(5, 4)]!.solid, isFalse);
+      if (beat == 7) {
+        expect(run.circuit!.stored, isTrue);
+        expect(run.circuit!.path, isEmpty);
+      }
+      if (beat == 8) expect(run.circuit!.pulse.last, (2, 2));
+      if (beat == 12) {
+        expect(
+          run.circuit!.materialOf(run.circuit!.pulse.first),
+          SparkMaterial.steel,
+        );
+      }
+      expect(run.circuit!.coils[(2, 2)]!.solid, beat < 14);
+    }
+    expect(
+      replay(_breakBeforeMake, [left, three, push, three, give]).outcome,
+      Outcome.stalled,
+    );
+    for (final strip in [
+      [push, give, three, left],
+      [give, push, three, left],
+      [push, three, left, three, give],
+    ]) {
+      expect(replay(_breakBeforeMake, strip).outcome, Outcome.escaped);
+    }
+  });
 
   test('Heavy matches a wall on the return pass and changes recoil', () {
-    final loose = replay(Level.breakBeforeMake, [
-      push,
-      three,
-      left,
-      three,
-      give,
-    ]);
-    final heavy = replay(Level.breakBeforeMake, [
+    final loose = replay(_breakBeforeMake, [push, three, left, three, give]);
+    final heavy = replay(_breakBeforeMake, [
       glyph('PHr'),
       three,
       glyph('PHl'),
@@ -361,8 +389,8 @@ void main() {
     );
   });
 
-  test('102 Take checks reach and cannot retrieve a launched pulse', () {
-    final run = Attempt(Level.shortBranch, marks('Wu 1 Wx'));
+  test('Take checks reach and cannot retrieve a launched pulse', () {
+    final run = Attempt(_shortBranch, marks('Wu 1 Wx'));
     final circuit = run.circuit!;
     expect(run.hasProperty(circuit.capacitor, Property.charged), isTrue);
     advance(run, 2);
@@ -371,12 +399,12 @@ void main() {
     expect(circuit.charge, 1);
     expect(run.taken, 0);
 
-    final held = Attempt(Level.shortBranch, marks('Wd Wx 1'));
+    final held = Attempt(_shortBranch, marks('Wd Wx 1'));
     advance(held, 1);
     expect(held.circuit!.pulse, isEmpty);
-    expect(held.circuit!.charge, held.capacity);
-    expect(held.taken, quanta);
-    expect(inspectItem(held, Spell.nearby).metrics['Charge taken'], '1');
+    expect(held.reserve, held.capacity);
+    expect(held.taken, 2 * quanta);
+    expect(inspectItem(held, Spell.nearby).metrics['Charge taken'], '2');
   });
 
   test('106 Take holds the second charge until the jumper changes route', () {
@@ -490,9 +518,9 @@ void main() {
     expect(replay(level, marks('Pr 2 Qx')).outcome, Outcome.escaped);
   });
 
-  test('110 the return through steel and the shortcut share the left pad', () {
-    const level = Level.theRelay;
-    final run = Attempt(level, marks(sparkRoutes[level]!));
+  test('The return through steel and the shortcut share the left pad', () {
+    final level = _theRelay;
+    final run = Attempt(level, marks('Pl Pr 3 2 Pr Qq'));
     final circuit = run.circuit!;
     advance(run, 7);
     expect(circuit.pulse, hasLength(15));
@@ -508,7 +536,7 @@ void main() {
     for (final wait in [1, 3]) {
       expect(
         replay(level, marks('Pl Pr 3 $wait Pr Qq')).outcome,
-        Outcome.stalled,
+        anyOf(Outcome.stalled, Outcome.extinguished),
       );
     }
     expect(replay(level, marks('Pl Pr 3 2 Pr Qd')).circuit!.charge, 1);

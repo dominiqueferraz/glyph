@@ -11,6 +11,7 @@ String nameOf(Attempt run, Object item) => switch (item) {
   Attempt() when run.level.gale => 'Gale Nib',
   (int x, int y) when run.gale?.tanks[item] != null =>
     '${run.gale!.tanks[item]!.vent ? "Vent" : "Air tank"} ($x, $y)',
+  (int x, int y) when run.level.lodestone => 'Magnetite wall ($x, $y)',
   (int x, int y) when run.level.gale => 'Pumice wall ($x, $y)',
   Attempt() when run.level.spark => 'Spark Nib',
   Attempt() => run.frost ? 'Frost Nib' : 'Nib',
@@ -60,13 +61,13 @@ String nameOf(Attempt run, Object item) => switch (item) {
     '${run.circuit!.fixed[item]!.label} ($x, $y)',
   (int x, int y) =>
     run.slip.containsKey(item) ? 'Polished basalt ($x, $y)' : 'Stone ($x, $y)',
+  Landmark.stone when run.level.lodestone => 'Magnetite wall',
   Landmark.stone => run.level.gale ? 'Pumice wall' : 'Stone',
   Landmark.exit => 'Exit',
   Spell() => 'Glyph',
   _ => throw ArgumentError.value(item),
 };
 
-// Keep 100 for a truly full tank and zero for a completely empty one.
 String airReading(int units) {
   if (units == 0) return '0';
   if (units == quanta) return '100';
@@ -160,6 +161,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   ];
   List<String> stateOf(Object subject, List<String> states) => {
     ...states,
+    if (subject is Body && run.bondFor(subject) != null) 'Bound',
     for (final property in allProperties ? Property.values : overview)
       if (property != Property.looseOrHeavy &&
           run.hasProperty(subject, property))
@@ -169,7 +171,9 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   if (run.magnet case final field?) {
     if (item is Attempt) {
       return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
-        'Pulse': '${airReading(run.remaining)}%',
+        'Capacity': '${run.capacity}',
+        if (run.bonds.isNotEmpty) 'Bonds': '${run.bonds.length}',
+        'Pulse': amount(run.reserve),
         'Cargo': run.carriedMass.toStringAsFixed(2),
         'Cell': _cell(run.x, run.y),
       });
@@ -197,7 +201,9 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   if (run.gale case final wind?) {
     if (item is Attempt) {
       return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
-        'Air': '${airReading(run.remaining)}%',
+        'Capacity': '${run.capacity}',
+        if (run.bonds.isNotEmpty) 'Bonds': '${run.bonds.length}',
+        'Air': amount(run.reserve),
         'Cargo': run.carriedMass.toStringAsFixed(2),
         'Cell': _cell(run.x, run.y),
       });
@@ -230,7 +236,9 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
   if (run.circuit case final circuit?) {
     if (item is Attempt) {
       return Inspection(run.speed == 0 ? 'At rest' : 'Moving', {
-        'Charge': '${circuit.charge}',
+        'Capacity': '${run.capacity}',
+        if (run.bonds.isNotEmpty) 'Bonds': '${run.bonds.length}',
+        'Charge': amount(run.reserve),
         'Speed': '${_percent(run.speed)}/s',
         'Cell': _cell(run.x, run.y),
       });
@@ -388,6 +396,7 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           else
             'Heat now': amount(run.heat),
           'Capacity': '${run.capacity}',
+          if (run.bonds.isNotEmpty) 'Bonds': '${run.bonds.length}',
           'Speed': '${_percent(run.speed)}/s',
         },
         details: () => {
@@ -751,14 +760,14 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           'Slots': '${run.marks.length}',
           'Casts': '${run.casts.length + run.interactions.length}',
           if (run.magnet != null)
-            'Pulse': '${airReading(run.remaining)}%'
+            'Pulse': amount(run.reserve)
           else if (run.gale != null)
-            'Air': '${airReading(run.remaining)}%'
+            'Air': amount(run.reserve)
           else if (run.circuit != null) ...{
             'Charge taken':
-                '${run.interactions.keys.where((r) => r.action == HeatAction.take).length}',
+                '${(Circuit.pulseCost ~/ quanta) * run.interactions.keys.where((r) => r.action == HeatAction.take).length}',
             'Charge given':
-                '${run.interactions.keys.where((r) => r.action == HeatAction.give).length}',
+                '${(Circuit.pulseCost ~/ quanta) * run.interactions.keys.where((r) => r.action == HeatAction.give).length}',
           } else if (run.frost) ...{
             'Cold moved': _heat(
               run.casts
@@ -805,11 +814,7 @@ Readings _slot(Attempt run, int index, Inscription mark) {
           ? 'Adjacent'
           : '${rule.range} cells',
       if (cast == null)
-        'This tick': run.coreLimited.contains(rule)
-            ? rule.action == HeatAction.take
-                  ? 'Storage full'
-                  : 'Storage empty'
-            : 'No transfer'
+        'This tick': 'No transfer'
       else ...{
         if (cast.donor case final donor?)
           nameOf(run, donor): _change(-cast.amount, glyph: true)

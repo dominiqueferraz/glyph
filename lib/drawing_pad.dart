@@ -194,6 +194,7 @@ class Handwriting extends CustomPainter {
       GlyphStroke.refillable ||
       GlyphStroke.bolt ||
       GlyphStroke.heavy => small ? const Color(0xff7fe6d3) : teal,
+      GlyphStroke.bind ||
       GlyphStroke.push ||
       GlyphStroke.pull ||
       GlyphStroke.pickUp ||

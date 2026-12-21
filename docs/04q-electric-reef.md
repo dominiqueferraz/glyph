@@ -22,12 +22,12 @@ Give and Take use Nearby. Each comma separates slots. Wait counts beats.
 
 | Room | Decision | Verified strip |
 |---|---|---|
-| 118 Sea Fan | Follow one drip through the grate. The other tank floods the vented shell. | Push → |
+| 118 Sea Fan | Carry charge from the left into the empty store before moving the jumper. One drip passes through the grate and the other tank floods the vented shell. | Take ↙, Give ↘, Push → |
 | 113 Twin Pools | Find the pad that retains a scoop and feeds the next square. | Push ← |
 | 124 Reef Crest | Let the wick fill and catch the bent reed. | Wait 3, Wait 1, Push Loose + Electrically conductive Nearby |
 | 122 Salt Lace | Compare two equally wet braids. Only the salty one carries the pulse. | Wait 3, Push Loose + Electrically conductive Nearby |
 | 143 Ebb Line | Drain the braid after the pulse leaves it. Wait 2 instead and the crossing fails. | Push →, Wait 3, Pick up ←, Give |
-| 145 Slack Water | Hold the charge while the upper pad drains into the lower path. | Take, Wait 2, Give |
+| 145 Slack Water | Move charge across the mica to the store under the right jumper. Both paths meet at the wet pad. | Push →, Wait 1, Take Nearby, Give ↘ |
 | 137 Backwash | Drain the near branch after the first crossing. | Push ←, Wait 3, Push →, Wait 3, Pick up ↙, Give |
 | 147 Rain Fork | Intercept the draining pad before the second pulse takes the short path. | Push ←, Wait 3, Wait 1, Pick up →, Give |
 | 133 The Rip Current | Watch brine restore the right branch above the solder. | Push →, Give |

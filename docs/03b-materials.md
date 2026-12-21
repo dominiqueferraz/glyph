@@ -120,7 +120,7 @@ For the reference pane, begin softening at 24 and calibrate support loss near 32
 |---|---|
 | Rename timber and replace its art | Identical ignition, debris, heat history and path. |
 | Set mineral residue to zero while reallocating the mass to gas | No ash falls. The smoke and gas account changes by the same mass. |
-| Bind water into the original timber | The burn is delayed and moisture contributes to the water cycle. |
+| Soak the original timber | The burn is delayed and moisture contributes to the water cycle. |
 | Replace Nib with a moving test body of identical geometry, temperature, surface and mass following the same thrust | The shower parts and transfers heat identically. |
 | Increase the mass of otherwise identical falling parcels at fixed incoming speed | The available downward impulse increases. |
 | Reduce slag viscosity or adhesion at the same mass and initial velocity | Initial impact remains comparable. Contact duration or retained load decreases in the controlled slide test. |

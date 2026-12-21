@@ -10,6 +10,8 @@ In The Last Grain, Nearby shares heat with the cork. The timber receives less. A
 
 ## The first minute
 
+The first visit to each form opens its introduction. Tap **Continue** to return to the untouched room. Read the amount and maximum above the resource bar. [Zero or overflow](03-world.md#form-reserves) ends the run immediately.
+
 Open **Kindling** from Home. One timber blocks the light. Tap **+** to open a blank sheet. Draw a vertical wave to send heat from Nib. Lift your finger, draw three connected peaks for flammable material, then add an arch to aim ahead. Read the combined instruction, save with the check mark and release Nib. Watch each pulse add 4 heat until the timber catches at 12.
 
 In **Thin Glass**, draw all three parts again. Keep Give and Ahead, but replace the peaks with a diamond to select meltable material. Watch the pane soften and pull Nib down as it falls. Both **Draw** and **Assemble** start empty.
@@ -20,7 +22,7 @@ Choose **First Light** from Home. The room opens on a cream shaft cut through da
 
 To see why the Kindling glyph fails here, tap any of the four empty slots. Unused slots are skipped. Draw a vertical wave for **Give**, three connected peaks (`^^^`) for **Flammable** and an arch for **Ahead**. Draw the parts in any order. Lift after each stroke. Long press a line to erase it. Each recognised line stays coloured while you edit. Unfamiliar strokes keep their original ink. To build the same mark by tapping, open **Assemble**. Set **Action** to **Give**, **Target** to **Flammable** and **Reach** to **Ahead**. Confirm the mark and release Nib.
 
-Watch the glyph pulse three times. The last pulse uses the rest of Nib’s heat, then **Level failed** appears. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
+With the default delay, **Level failed** predicts that Nib would run out of heat. Step through the program in Debug mode to see the final pulse. The meter started at 10. The wood needs 12 to ignite, and both neighbours take some of the heat.
 
 Keep the peaks on the right. Draw a horizontal wave for **Transfer**, a triangle on the left for **Hot** and a circle above the signs for **Nearby**. The wells pay for the pulses and all three timbers burn. Nib keeps all 10 heat.
 
@@ -62,14 +64,16 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 
 ### What can go wrong
 
+**Show loops and failures** in Settings controls when a predicted failure interrupts play. Choose **Immediately**, **After 1s** (default) or **After 5s**. **Until Loop** shows three seconds of a loop and uses five seconds for other failures. A forecast can end playback before the last cast or contact. The board shows the moment playback stopped.
+
 | Situation | Player sees | Recovery |
 |---|---|---|
-| Flame Nib would run out of heat | The glyphs play through their last pulse before **Level failed** explains the loss. | Retry, or rewind once available. |
-| Ice catches Frost Nib | The crystal ring grows and the ice reaches Nib. “Nib froze in place.” | Aim Give away from Nib or open a passage sooner. Wait lets contact cooling continue. |
+| Flame Nib would run out of heat | **Level failed** warns that Nib would run out of heat. | Retry, or rewind once available. |
+| Ice catches Frost Nib | An early warning says “Nib would freeze in place.” If the ice already reached Nib, the message says “Nib froze in place.” | Aim Give away from Nib or open a passage sooner. Wait lets contact cooling continue. |
 | Proposed crushing hazard in a later room | Freeze the point of impact and show the incoming path. | Inspect how that body was released. |
 | A transfer lacks a source | The slot stays quiet. Another rule can run on the same beat. | Change the rule or the preceding conditions. |
 | No route can open or the room stops changing | Nib stays lit. **Path blocked** says “Nib can’t get through.” If a drawing is unreadable, the message identifies its slot. | Edit the glyph or return to Levels. |
-| The same state recurs after motion or other changes | **Level failed** says “Nib would get stuck in a loop.” | Edit the glyph or return to Levels. |
+| The same state recurs or repeated impulses keep Nib wobbling without progress | After the selected delay or three seconds of the loop under **Until Loop**, **Level failed** says “Nib would get stuck in a loop.” | Edit the glyph or return to Levels. |
 | The player backgrounds the app | The world stops immediately. | Return paused with the same program and state. |
 
 Check the entire room after every simulation step. A repeat at the same point in the schedule means the attempt cannot progress on its own. Compare the exact values driving play. A warming surface, a falling grain or recovering heat can keep the room changing even when Nib holds still. Pauses and display animation never count towards failure.
@@ -82,11 +86,11 @@ The important difference between these runs is the amount of water Nib met and t
 
 ## Playing as Frost
 
-From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Nib swims through flooded ice passages and starts with eight cold and can finish with none. On the sixth consecutive beat in one water square, Nib starts drawing heat from it. Warm water cools first. Cold water starts freezing under Nib. Crystals around the wisp warn that the opening is closing. Giving cold to Liquid freezes a chosen square much faster. Taking cold from Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Taking cold from Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
+From [The Frozen Coast](04f-frozen-coast.md) through The Thermal Divide, Nib swims through flooded ice passages. The starting reserve varies by room. Keep some cold until the exit. On the sixth consecutive beat in one water square, Nib starts drawing heat from it. Warm water cools first. Cold water starts freezing under Nib. Crystals around the wisp warn that the opening is closing. Giving cold to Liquid freezes a chosen square much faster. Taking cold from Meltable can open an exit seal or cut through any ice wall inside the grid. The new passage fills with water. Taking cold from Liquid melts a submerged shelf. Plan a route that leaves time to swim clear before the next cast.
 
 ## Playing as Spark, Gale and Lodestone
 
-In **101 Open Circuit**, push the jumper right and watch the stored charge follow the conducting path. In **123 Draw In**, Take can hold a second charge until the contact moves. Spark has no Transfer glyph.
+In **101 Open Circuit**, push the jumper right and watch the stored charge follow the conducting path. In **123 Draw In**, Take can store two more units of charge until the contact moves. Spark has no Transfer glyph.
 
 In **151 First Breath**, Give ↘ powers the vent under a seed. In **201 Through Stone**, the same gesture powers a winding. Both forms let Nib take back an unspent supply or transfer it between stores. The [campaign guide](04g-campaign.md) explains what air can lift and which pieces respond to a field.
 

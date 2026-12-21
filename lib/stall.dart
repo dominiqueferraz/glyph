@@ -1,6 +1,8 @@
 part of 'engine.dart';
 
 enum StallReason {
+  depleted,
+  overload,
   frozen,
   empty,
   noMatch,
@@ -55,6 +57,304 @@ extension _Stalls on HeatEngine {
         if (!canPass(b) && !b.basin.any(canReceive.contains))
           for (int i = 0; i < b.width; i++) (b.column + i, b.row),
     };
+    final visited = _reachable(closed);
+    // Overestimate which cells could enter range during an approach.
+    final range = program.any((r) => r.range == Rule.transferRange)
+        ? Rule.transferRange
+        : 1;
+    final options = <ThermalCell>{};
+    for (final c in _cells) {
+      if (!visited.any((p) => _inNeighbourhood(c, p.$1, p.$2, range))) {
+        continue;
+      }
+      options.add(c);
+      if (c is Body) options.addAll(c.basin);
+    }
+    return options;
+  }
+
+  // A pinned piece may receive velocity on every cast without moving.
+  // Track displacement and resources instead. A spent seep can leave
+  // droplets circulating, but a live source can still change the room.
+  bool _settledPush(List<Object> environment, WobbleWatch watch) {
+    if (_bonds.isNotEmpty ||
+        casts.isNotEmpty ||
+        stores?.transfers.isNotEmpty == true ||
+        mist.isNotEmpty ||
+        particles.isNotEmpty ||
+        bodies.any((b) => b.lit || b.evaporating)) {
+      watch.clear();
+      return false;
+    }
+    return watch.observe(
+      [
+        ...environment,
+        for (final b in bodies) (b, b.left, b.top, b.mass, b.bulk),
+        for (final l in released) l.state,
+        if (cargo case final held?)
+          for (final l in held.loads)
+            (l.property, l.mass, l.volume, l.heat, l.soluteUnits, l.divisible),
+      ],
+      _impulses,
+      const [],
+      const [],
+    );
+  }
+
+  bool _repeatingImpulses(List<Object> environment) {
+    final watch = _wobble;
+    if (watch == null) return false;
+    if (mist.isNotEmpty ||
+        circuit?.pulse.isNotEmpty == true ||
+        released.any((l) => l.property != Property.liquid || l.heat != 0) ||
+        bodies.any(
+          (b) => b.evaporating || b.lit || b.seep > 0 && b.boundWater > 0,
+        )) {
+      watch.clear();
+      return false;
+    }
+    return watch.observe(
+      [
+        if (!frost) obstacle!,
+        ...environment,
+        for (final b in bodies) (b, b.mass, b.bulk),
+        for (final l in released) (l, l.mass, l.volume, l.soluteUnits),
+      ],
+      _impulses,
+      released.map((l) => (l, l.x.floor(), l.y.floor())),
+      bodies.map((b) => (b.left, b.top)),
+      tidal: frost,
+    );
+  }
+
+  // A jumper may still move, but cannot bridge a full ring of fixed
+  // mica. Without an exchange, every charge stays inside its ring.
+  bool _isolatedSupply(Circuit spark) {
+    if (spark.pulse.isNotEmpty ||
+        spark.charged.isEmpty ||
+        program.any((r) => r.action is HeatAction)) {
+      return false;
+    }
+    for (final (x, y) in spark.charged) {
+      for (final cell in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]) {
+        if (spark.fixed[cell] != SparkMaterial.mica) return false;
+      }
+    }
+    // Ignore all loose objects. An open alternative exit must stay playable.
+    final gates = <_Cell>{
+      for (final gate in spark.coils.values)
+        if (gate.solid && !gate.free) (gate.column, gate.row),
+    };
+    return gates.isNotEmpty && _cutOff(gates);
+  }
+
+  // Never infer a loop from similar positions. Even if steering changes
+  // tomorrow, a fixed wall cut must still separate Nib from every exit.
+  bool _trappedRecoil() {
+    if (_movingMaterial ||
+        released.any((l) => !needsHeat || l.heat != 0) ||
+        sources.isNotEmpty ||
+        particles.isNotEmpty ||
+        mist.isNotEmpty ||
+        flows.isNotEmpty ||
+        deposits.isNotEmpty ||
+        banks.isNotEmpty ||
+        _hasSolutions ||
+        bodies.any(
+          (b) => b.evaporating || b.seep > 0 || b.property == Property.liquid,
+        )) {
+      return false;
+    }
+    if (needsHeat) {
+      // Without a donor or heat glyph, full, wall-mounted dry gates cannot
+      // burn, melt, shrink or be carried. Ignore every other obstruction.
+      if (program.any((r) => r.action is HeatAction) ||
+          bodies.any((b) => b.heat != 0 || b.bedHeat != 0 || b.lit)) {
+        return false;
+      }
+      final gates = <_Cell>{
+        for (final b in bodies)
+          if (attached(b) &&
+              b.faceWidth == 1 &&
+              b.faceTop == b.row &&
+              b.faceBottom == b.row + 1 &&
+              b.left == b.column &&
+              !b.porous &&
+              !b.divisible &&
+              !b.hangs &&
+              !b.detached &&
+              (b.property == Property.meltable ||
+                  b.property == Property.flammable) &&
+              _againstWall(b))
+            (b.column, b.row),
+      };
+      return gates.isNotEmpty && _cutOff(gates);
+    }
+    if (circuit case final spark?) {
+      // The entire non-pose state has held through every gust phase.
+      // Do not extrapolate a pulse in flight or an untried exchange.
+      if (_progress.unchangedBeats < Gust.period ||
+          spark.pulse.isNotEmpty ||
+          program.any((r) => r.action is HeatAction)) {
+        return false;
+      }
+    } else if (stores case final field?) {
+      if (field.tanks.values.any((t) => t.active) ||
+          (magnet?.relays.values.any((t) => t.active) ?? false) ||
+          _canPowerMotion(field)) {
+        return false;
+      }
+    } else {
+      return false;
+    }
+    if (bodies.any(
+          (b) =>
+              (!b.free && circuit == null) ||
+              !b.solid ||
+              b.left != b.column ||
+              b.faceTop != b.row ||
+              b.faceBottom != b.row + 1 ||
+              b.faceWidth != 1 ||
+              b._fallSpeed != 0 ||
+              b.drift != 0 ||
+              b.divisible ||
+              b.free && b.row + 1 < walls.length && !walls[b.row + 1][b.column],
+        ) ||
+        program.any((r) => r.action == PhysicalAction.pickUp)) {
+      return false;
+    }
+    final cells = {for (final b in bodies) (b.column, b.row)};
+    final reachable = _reachable(cells);
+    if (reachable.isEmpty || _hasExit(reachable)) return false;
+    // Overestimate by allowing casts from every reachable square. A wall
+    // impulse cannot move a seed. An impulse on a seed usually can.
+    for (final r in program) {
+      if (r.action != PhysicalAction.push && r.action != PhysicalAction.pull) {
+        continue;
+      }
+      for (final b in bodies) {
+        if (attached(b) || !hasProperty(b, r.target!)) continue;
+        final d = r.reach.direction;
+        for (final (col, row) in reachable) {
+          final dx = b.column - col, dy = b.row - row;
+          if (dx.abs() > 1 || dy.abs() > 1 || d != null && d != (dx, dy)) {
+            continue;
+          }
+          if (r.reach == Spell.ahead && dx != 0 && dy != 0) continue;
+          // A one-cell piece pushed into a blind end has nowhere to go.
+          // Off-centre contact can also kick it sideways. Require both
+          // sides closed on any axis with no known impulse direction.
+          if (circuit == null &&
+              r.action == PhysicalAction.push &&
+              _braced(b, dx, dy)) {
+            continue;
+          }
+          return circuit == null && _pinnedRow();
+        }
+      }
+    }
+    return true;
+  }
+
+  bool _braced(Body b, int dx, int dy) {
+    bool fixed(int x, int y) =>
+        x < 0 ||
+        y < 0 ||
+        y >= walls.length ||
+        x >= walls.first.length ||
+        walls[y][x];
+    final x = b.column, y = b.row;
+    // Pickup contacts see velocity before the next collision response.
+    if (magnet?.pickups.containsKey((x, y)) ?? false) return false;
+    return (dx > 0 || fixed(x - 1, y)) &&
+        (dx < 0 || fixed(x + 1, y)) &&
+        (dy > 0 || fixed(x, y - 1)) &&
+        (dy < 0 || fixed(x, y + 1));
+  }
+
+  // Allow any order and reach. Even a distant switch may drive a relay.
+  // A charged bank alone cannot move anything without a way to spend it.
+  bool _canPowerMotion(PulseStores<PulseStore> field) {
+    if (!program.any((r) => r.action is HeatAction)) return false;
+    if (field.tanks.values.any((t) => t.units > 0)) return true;
+    if (remaining == 0 || !program.any((r) => r.action == HeatAction.give)) {
+      return false;
+    }
+    final f = magnet;
+    if (f == null) return true;
+    return f.tanks.values.any(
+      (t) =>
+          t.enabled &&
+          (f.tile(t.cell) == '8' ||
+              bodies.any(
+                (b) => f.responds(b) && f.inField(t.cell, b.column, b.top + .5),
+              )),
+    );
+  }
+
+  bool _againstWall(Body b) {
+    final c = b.column, r = b.row;
+    return c == 0 ||
+        c == walls.first.length - 1 ||
+        r == walls.length - 1 ||
+        walls[r][c - 1] ||
+        walls[r][c + 1] ||
+        walls[r + 1][c] ||
+        r > 0 && walls[r - 1][c];
+  }
+
+  bool _hasExit(Set<_Cell> cells) => outlets.isEmpty
+      ? cells.any((p) => p.$2 == 0 && isOutlet(p.$1))
+      : outlets.any((p) => cells.contains((p.x, p.y)));
+
+  bool _cutOff(Set<_Cell> gates) {
+    final cells = _reachable(gates);
+    return cells.isNotEmpty && !_hasExit(cells);
+  }
+
+  // A horizontal push through the centre of a backed piece cannot
+  // lift it. The backing wall or second piece absorbs the displacement.
+  // Check steering from every possible start
+  // on this side, including cells reached only by recoil.
+  bool _pinnedRow() {
+    final b = obstacle!;
+    final row = b.row;
+    final dir = (b.column - x.floor()).sign;
+    if (dir == 0 ||
+        y != row + .5 ||
+        velocity != 0 ||
+        !kinetic ||
+        vx.abs() > 2 ||
+        program.where((r) => r.action == PhysicalAction.push).length != 1 ||
+        (b.column + dir >= 0 &&
+            b.column + dir < walls.first.length &&
+            !walls[row][b.column + dir] &&
+            !bodies.any(
+              (other) => other.row == row && other.column == b.column + dir,
+            )) ||
+        program.any(
+          (r) =>
+              r.action == PhysicalAction.pull ||
+              r.action == PhysicalAction.push &&
+                  r.reach != Spell.ahead &&
+                  r.reach.direction != (dir, 0),
+        )) {
+      return false;
+    }
+    for (
+      var col = b.column - dir;
+      col >= 0 && col < walls.first.length;
+      col -= dir
+    ) {
+      if (walls[row][col]) return (col - x.floor()) * dir < 0;
+      if (bodies.any((e) => e.row == row && e.column == col)) return false;
+      final leg = _plan(this, from: (col, row)).firstOrNull;
+      if (leg == null || leg.dx != dir || leg.barrier != b) return false;
+    }
+    return false;
+  }
+
+  Set<_Cell> _reachable(Set<_Cell> closed) {
     final pending = [(x.floor(), y.floor())];
     final visited = <_Cell>{};
     while (pending.isNotEmpty) {
@@ -76,19 +376,7 @@ extension _Stalls on HeatEngine {
         (col, row + 1),
       ]);
     }
-    // Overestimate which cells could enter range during an approach.
-    final range = program.any((r) => r.range == Rule.transferRange)
-        ? Rule.transferRange
-        : 1;
-    final options = <ThermalCell>{};
-    for (final c in _cells) {
-      if (!visited.any((p) => _inNeighbourhood(c, p.$1, p.$2, range))) {
-        continue;
-      }
-      options.add(c);
-      if (c is Body) options.addAll(c.basin);
-    }
-    return options;
+    return visited;
   }
 
   bool _canShareReach(ThermalCell target, ThermalCell source, Rule rule) {

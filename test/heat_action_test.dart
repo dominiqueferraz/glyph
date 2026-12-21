@@ -463,29 +463,30 @@ void main() {
   });
 
   test(
-    'each Flame Take slot draws four heat per second plus passive recovery',
+    'each Flame Take slot draws four heat per second above the starting level',
     () {
       for (final count in [1, 2]) {
         final source = HeatSource.lava(0, 3, supply: 30);
         // Keep the donor in reach for all five pulses.
-        final run = scene(
-          List.filled(count, takeHot),
-          lava: [source],
-          banks: const {(1, 3): 1},
-        )
-          ..y = 3.5
-          ..walls[4][0] = true;
+        final run =
+            scene(
+                List.filled(count, takeHot),
+                lava: [source],
+                banks: const {(1, 3): 1},
+              )
+              ..y = 3.5
+              ..walls[4][0] = true;
         for (var step = 0; step < HeatEngine.hz; step++) {
           run.advance();
         }
         expect(run.taken, count * 4 * quanta);
         expect(source.supplied, run.taken);
-        expect(run.heat, 12.6 + count * 4);
+        expect(run.heat, 12.0 + count * 4);
       }
     },
   );
 
-  test('Take splits the available space and stops when Nib is full', () {
+  test('Take splits its pulse and overloads above capacity', () {
     final left = HeatSource(0, 2, supply: 30);
     final right = HeatSource(2, 2, supply: 30);
     final far = HeatSource(2, 4, supply: 30);
@@ -499,11 +500,10 @@ void main() {
     expect(left.supplied, right.supplied);
     expect(run.taken, draw);
     beat(run);
-    expect(run.taken, quanta - run.recovered);
-    expect(run.heat, 24);
+    expect(run.taken, 2 * draw);
+    expect(run.heat, 24.6);
     expect(far.supplied, 0);
-    beat(run);
-    expect(run.casts, isEmpty);
+    expect(run.stallReason, StallReason.overload);
   });
 
   test('Take waits for the next barrier to enter Nib’s 3 × 3', () {

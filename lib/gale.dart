@@ -138,11 +138,13 @@ abstract class PulseStores<T extends PulseStore> {
         if (n <= 0) continue;
         t.units += n;
         run.remaining -= n;
+        run.given += n;
       } else if (rule.action == HeatAction.take) {
-        final n = math.min(t.units, run.capacity * quanta - run.remaining);
+        final n = t.units;
         if (n <= 0) continue;
         t.units -= n;
         run.remaining += n;
+        run.taken += n;
       } else {
         if (t.units == 0) continue;
         T? receiver;

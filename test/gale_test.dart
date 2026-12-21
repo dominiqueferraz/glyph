@@ -7,7 +7,9 @@ Attempt play(Level level, String strip, {int steps = forecastSteps}) {
   final run = Attempt(level, airStrip(strip));
   final wind = run.gale!;
   int total() =>
-      run.remaining +
+      run.remaining -
+      run.recovered +
+      run.boundCost +
       wind.exhausted +
       wind.tanks.values.fold<int>(0, (n, t) => n + t.air);
   final initial = total();
@@ -15,7 +17,7 @@ Attempt play(Level level, String strip, {int steps = forecastSteps}) {
     run.advance();
     if (run.step % HeatEngine.beat == 0) {
       expect(total(), initial, reason: '${level.title} tick ${run.step}');
-      expect(run.remaining, inInclusiveRange(0, quanta));
+      expect(run.remaining, inInclusiveRange(0, run.capacity * quanta));
       for (final t in wind.tanks.values) {
         expect(t.air, inInclusiveRange(0, quanta));
       }
@@ -27,7 +29,10 @@ Attempt play(Level level, String strip, {int steps = forecastSteps}) {
 void main() {
   for (final e in galeRoutes.entries) {
     test('${e.key.title} needs a program and balances air on every escape', () {
-      expect(play(e.key, '').outcome, Outcome.stalled);
+      expect(
+        play(e.key, '').outcome,
+        anyOf(Outcome.stalled, Outcome.extinguished),
+      );
       for (final code in e.value) {
         final a = play(e.key, code);
         expect(a.outcome, Outcome.escaped, reason: code);
@@ -35,8 +40,42 @@ void main() {
       }
     });
   }
+  test('the forked vents in Counterflow lead to different exits', () {
+    expect(play(Level.counterflow, 'Ax Cl Gz').escapedThrough!.dx, -1);
+    expect(play(Level.counterflow, 'Au Cr Gc').escapedThrough!.dx, 1);
+  });
+
+  test('the wet gate and second vent stop unassisted pulls', () {
+    for (final target in [Property.loose, Property.wet, Property.looseWet]) {
+      final a = Attempt(Level.pipeMouth, [
+        Inscription.assembled((
+          action: PhysicalAction.pull,
+          source: null,
+          target: target,
+          reach: Spell.nearby,
+        )),
+      ]);
+      while (a.outcome == null && a.step < forecastSteps) {
+        a.advance();
+      }
+      expect(a.outcome, isNot(Outcome.escaped), reason: target.label);
+    }
+  });
+
   test('Old shortcuts stop at the new crossings', () {
     for (final (level, code) in [
+      (Level.shortGust, 'Tr'),
+      (Level.highRegister, 'Tl'),
+      (Level.pipeMouth, 'Cr Tc'),
+      (Level.borrowedBreath, 'Cr Ax Gc'),
+      (Level.echoChamber, 'Ax Gc'),
+      (Level.dustLine, 'Cl Tz'),
+      (Level.windStair, 'Cr D Ax Gz'),
+      (Level.sandglass, 'Cl D Ax Gc'),
+      (Level.twoSpeeds, 'Cd Ax Gz'),
+      (Level.thePlummet, 'Tl Cd Au Gc'),
+      (Level.needleEye, 'Tr Cd Au Gz'),
+      (Level.theDownpour, 'Cd Au Gc'),
       (Level.upperGallery, 'Ax Cr Gc'),
       (Level.dryBank, 'Ax Cl Gz D'),
       (Level.corkSpire, 'Gz'),
@@ -65,7 +104,10 @@ void main() {
   });
 
   test('Upper Gallery transfers the lower supply before Take can claim it', () {
-    expect(play(Level.upperGallery, 'Ae Cr Gc Tz').outcome, Outcome.stalled);
+    expect(
+      play(Level.upperGallery, 'Ae Cr Gc Tz').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
     expect(play(Level.upperGallery, 'Tz Ae Cr Gc').escapedThrough!.dx, -1);
   });
 
@@ -100,7 +142,10 @@ void main() {
     expect(run.score(null)!.record.discovery, isFalse);
     expect(run.score(null)!.record.ingenuity, isFalse);
     expect(run.cargo!.loads.single.property, Property.liquid);
-    expect(play(level, 'Cr D Au Cx PAl Gc 2').outcome, Outcome.stalled);
+    expect(
+      play(level, 'Cr D Au Cx PAl Gc 2').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
   });
 
   test('The Last Gale separates a compact escape from a full refill', () {
@@ -115,14 +160,23 @@ void main() {
     expect(short.score(null)!.record.ingenuity, isTrue);
     expect(short.score(null)!.record.mastery, isFalse);
     final loaded = play(level, 'PAr Cr Gc Ae Gz Cd 2');
-    expect(loaded.remaining, quanta);
+    expect(
+      loaded.remaining,
+      loaded.initialReserve + loaded.taken - loaded.given + loaded.recovered,
+    );
     expect(loaded.cargo, isNotNull);
     expect(loaded.score(null)!.record.mastery, isFalse);
     final early = play(level, 'PAr Cr Gc Au Gz Cd 2 D');
-    expect(early.remaining, 0);
+    expect(
+      early.remaining,
+      early.initialReserve + early.taken - early.given + early.recovered,
+    );
     expect(early.score(null)!.record.mastery, isFalse);
     final spare = play(level, 'PAr Cr Gc Au Gz Cd 3 D');
-    expect(spare.remaining, quanta);
+    expect(
+      spare.remaining,
+      spare.initialReserve + spare.taken - spare.given + spare.recovered,
+    );
     expect(spare.score(null)!.record.mastery, isTrue);
     expect(spare.score(null)!.record.discovery, isFalse);
     expect(spare.score(null)!.record.ingenuity, isFalse);
@@ -176,7 +230,10 @@ void main() {
 
   test('Crosswind Cut needs the opening transfer on its taught route', () {
     const l = Level.crosswindCut;
-    expect(play(l, 'Au Gz Cl D').outcome, Outcome.stalled);
+    expect(
+      play(l, 'Au Gz Cl D').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
     expect(play(l, 'Cr D Ax Gz Cl').outcome, isNot(Outcome.escaped));
     final a = play(l, 'Tc Au Gz Cl D', steps: HeatEngine.beat + 1);
     expect(a.gale!.tanks[(3, 5)]!.air, quanta - Gale.drain);
@@ -188,22 +245,34 @@ void main() {
     expect(seed.bodies.last.top, lessThan(3));
     expect(stone.bodies.first.top, 4);
     expect(stone.gale!.tanks[(1, 5)]!.blowing, isTrue);
-    expect(play(Level.firstBreath, 'Gz').outcome, Outcome.stalled);
-    expect(play(Level.firstBreath, 'Gx').outcome, Outcome.stalled);
+    expect(
+      play(Level.firstBreath, 'Gz').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
+    expect(
+      play(Level.firstBreath, 'Gx').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
   });
   test('the transfer arrow crosses Nib and never uses core space', () {
     final a = play(Level.crossDraft, 'Tc', steps: 24);
-    expect(a.remaining, 0);
+    expect(a.remaining, a.initialReserve);
     expect(a.gale!.transfers.values.single, ((1, 3), (3, 5)));
     expect(a.gale!.tanks[(3, 5)]!.air, quanta);
-    expect(play(Level.crossDraft, 'Tq').outcome, Outcome.stalled);
+    expect(
+      play(Level.crossDraft, 'Tq').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
     expect(
       play(Level.crossDraft, 'Tc', steps: 25).gale!.tanks[(3, 5)]!.air,
       quanta - Gale.drain,
     );
     final b = play(Level.shortGust, 'Tr', steps: 24);
     expect(b.gale!.transfers.values.single, ((3, 5), (4, 5)));
-    expect(play(Level.shortGust, 'Tl').outcome, Outcome.stalled);
+    expect(
+      play(Level.shortGust, 'Tl').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
   });
   test('a full destination refuses Transfer without spending its source', () {
     final a = Attempt(Level.crossDraft, airStrip('Tc'));
@@ -217,14 +286,20 @@ void main() {
     wind.cast(a.program.single);
     expect(source.air, quanta - 17);
     expect(target.air, quanta);
-    expect(a.remaining, 0);
+    expect(a.remaining, a.initialReserve);
   });
   test('a partial Take saves only the unspent supply', () {
     final a = play(Level.catchTheGust, 'Ad', steps: 24);
-    expect(a.remaining, quanta - 24 * Gale.drain);
+    expect(a.remaining, a.initialReserve + quanta - 24 * Gale.drain);
     expect(a.gale!.tanks[(2, 5)]!.blowing, isFalse);
-    expect(play(Level.catchTheGust, 'Cr Gc').outcome, Outcome.stalled);
-    expect(play(Level.catchTheGust, 'Ad Gc').outcome, Outcome.stalled);
+    expect(
+      play(Level.catchTheGust, 'Cr Gc').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
+    expect(
+      play(Level.catchTheGust, 'Ad Gc').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
   });
   test('rain changes the porous seed but leaves its waxed twin light', () {
     final a = play(Level.twinLift, '');
@@ -237,20 +312,35 @@ void main() {
     expect(waxed.movingMass, .5);
     expect(seed.movingMass, .75);
     expect(a.hasProperty(seed, Property.heavy), isTrue);
-    expect(play(Level.wetHusk, 'Gc').outcome, Outcome.stalled);
+    expect(
+      play(Level.wetHusk, 'Gc').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
     expect(play(Level.wetHusk, 'Cr Gc').carriedMass, .25);
   });
   test('Ballast Return needs the water from the launch gate', () {
     final heavy = play(Level.ballastReturn, 'Cr Aq Gz');
     expect(heavy.carriedMass, .25);
     expect(heavy.escapedThrough!.dx, -1);
-    expect(play(Level.ballastReturn, 'Aq Gz').outcome, Outcome.stalled);
-    expect(play(Level.ballastReturn, 'Cr Gz').outcome, Outcome.stalled);
-    expect(play(Level.ballastReturn, 'Ax Cr Gc').outcome, Outcome.stalled);
+    expect(
+      play(Level.ballastReturn, 'Aq Gz').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
+    expect(
+      play(Level.ballastReturn, 'Cr Gz').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
+    expect(
+      play(Level.ballastReturn, 'Ax Cr Gc').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
   });
   test('the two late lifts resist the old two-glyph shortcut', () {
     for (final level in [Level.twinLift, Level.splitSky]) {
-      expect(play(level, 'Ax Gz').outcome, Outcome.stalled);
+      expect(
+        play(level, 'Ax Gz').outcome,
+        anyOf(Outcome.stalled, Outcome.extinguished),
+      );
     }
   });
   test('Twin Lift needs opposite aims on the return', () {
@@ -264,7 +354,7 @@ void main() {
       expect(a.escapedThrough!.dx, dx);
       expect(
         play(Level.splitSky, dx < 0 ? 'Au Gz' : 'Au Gc Cr').outcome,
-        Outcome.stalled,
+        anyOf(Outcome.stalled, Outcome.extinguished),
       );
     }
   });
@@ -272,17 +362,29 @@ void main() {
   test('a long Transfer crosses the wall before Nib reaches the pipe', () {
     final a = play(Level.highRegister, 'Tl', steps: 24);
     expect(a.gale!.transfers.values.single, ((4, 5), (3, 5)));
-    expect(a.remaining, 0);
-    expect(play(Level.highRegister, 'Tr').outcome, Outcome.stalled);
+    expect(a.remaining, a.initialReserve);
+    expect(
+      play(Level.highRegister, 'Tr').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
   });
   test('a third soaked seed needs space for water', () {
-    expect(play(Level.thirdStop, 'Ax Cr Gc').outcome, Outcome.stalled);
+    expect(
+      play(Level.thirdStop, 'Ax Cr Gc').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
     expect(play(Level.thirdStop, 'Ax Cr Gc D').outcome, Outcome.escaped);
   });
   test('both sides of Full Chorus open and the third scoop needs Drop', () {
-    expect(play(Level.fullChorus, 'Au Gz Cl').escapedThrough!.dx, -1);
-    expect(play(Level.fullChorus, 'Ax Gc Cr D').escapedThrough!.dx, 1);
-    expect(play(Level.fullChorus, 'Ax Gc Cr').outcome, Outcome.stalled);
+    expect(play(Level.fullChorus, 'Cl Gz Cd D').escapedThrough!.dx, -1);
+    expect(play(Level.fullChorus, 'Cr Gc Cu D').escapedThrough!.dy, -1);
+    for (final code in ['Cl Gz Cd', 'Cr Gc Cu', 'Au Gz Cl', 'Ax Gc Cr D']) {
+      expect(
+        play(Level.fullChorus, code).outcome,
+        Outcome.stalled,
+        reason: code,
+      );
+    }
   });
 
   test('the remaining dune lifts after two scoops', () {
@@ -291,8 +393,14 @@ void main() {
     final lifted = play(Level.sandLift, 'Cr Gc', steps: 168);
     expect(lifted.bodies.first.mass, closeTo(.46, 1e-6));
     expect(lifted.bodies.first.top, lessThan(4));
-    expect(play(Level.sandLift, 'Cr').outcome, Outcome.stalled);
-    expect(play(Level.sandLift, 'Gc').outcome, Outcome.stalled);
+    expect(
+      play(Level.sandLift, 'Cr').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
+    expect(
+      play(Level.sandLift, 'Gc').outcome,
+      anyOf(Outcome.stalled, Outcome.extinguished),
+    );
   });
   test('a stone drops into the pit before the sand crossing', () {
     final a = play(Level.stoneSkip, 'PAr 2 Cr');

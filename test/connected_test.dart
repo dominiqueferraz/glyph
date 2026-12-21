@@ -24,7 +24,7 @@ HeatEngine tank(
   x: 3.5,
   y: 2.5,
   startingHeat: 0,
-  capacity: 8,
+  capacity: 12,
   frost: true,
   walls: List.generate(5, (_) => List.filled(7, false)),
   exitLeft: 0,
@@ -154,7 +154,7 @@ void main() {
   });
 
   test('Breakwater releases the central tongue while the ceiling holds', () {
-    final a = Attempt(Level.breakwater, marks('GLl GLx AMr AMu'));
+    final a = Attempt(Level.breakwater, marks('GLl Jx AMr'));
     final tip = a.bodies.singleWhere((b) => b.column == 5 && b.row == 5);
     final ceiling = a.bodies.singleWhere((b) => b.column == 5 && b.row == 0);
     expect(a.attached(tip), isTrue);
@@ -162,10 +162,10 @@ void main() {
     expect(a.attached(ceiling), isTrue);
     expect(ceiling.top, 0);
     expect(a.attached(tip), isFalse);
-    expect(tip.solid, isTrue);
-    expect(tip.top, lessThan(5));
-    expect(tip.rising, isTrue);
-    advance(a, 10);
+    expect(tip.solid, isFalse);
+    expect(tip.top, 5);
+    expect(tip.property, Property.liquid);
+    advance(a, 100);
     expect(a.escapedThrough?.dx, 1);
   });
 
@@ -188,28 +188,54 @@ void main() {
     }
   });
 
-  test('meltable glacier walls enclose all flooded mazes', () {
+  test('ice outnumbers fixed rock in every Frost maze', () {
     final coast = Level.values.where((l) => l.frost);
     expect(coast, hasLength(50));
+    final mouths = coast.expand((l) => l.outlets.map((p) => l.grid[p.y][p.x]));
+    expect(mouths, containsAll(['<', '>', '^', 'v', '←', '→', '↑', '↓']));
     for (final level in coast) {
       final layout = level.grid.join();
-      expect(
-        layout,
-        isNot(contains(RegExp(r'[.PWw_s^<>v]'))),
-        reason: level.title,
-      );
-      expect('p'.allMatches(layout), hasLength(1), reason: level.title);
+      if (level == Level.kilnMouth || level == Level.doubleWash) {
+        // Dry starts with catch beds along the lower passage.
+        expect('P'.allMatches(layout), hasLength(1));
+        expect(layout, isNot(contains('p')));
+        final run = Attempt(level);
+        for (final (y, row) in level.grid.indexed) {
+          for (final (x, tile) in row.split('').indexed) {
+            if (!'_PS'.contains(tile)) continue;
+            final bed = run.waters.singleWhere(
+              (b) => b.row == y && b.column == x,
+            );
+            if (y >= 3 || tile == 'P') expect(bed.liquidDepth, 0);
+          }
+        }
+        expect(
+          run.waters.any((b) => b.liquidDepth > 0),
+          level == Level.doubleWash,
+        );
+      } else if (level == Level.twinBells) {
+        expect(layout, isNot(contains(RegExp(r'[.pWws]'))));
+        expect('P'.allMatches(layout), hasLength(1));
+        final beds = Attempt(level).waters;
+        expect(beds, hasLength(7));
+        expect(beds.every((bed) => bed.liquidDepth == 0), isTrue);
+      } else {
+        expect(
+          layout,
+          isNot(contains(RegExp(r'[.PWw_s]'))),
+          reason: level.title,
+        );
+        expect('p'.allMatches(layout), hasLength(1), reason: level.title);
+      }
       expect(level.outlets, isNotEmpty);
       expect(
-        level.outlets.every((p) => '↑↓←→'.contains(level.grid[p.y][p.x])),
+        level.outlets.every((p) => '↑↓←→^v<>'.contains(level.grid[p.y][p.x])),
         isTrue,
       );
 
-      expect(
-        'i'.allMatches(layout).length,
-        greaterThan('#'.allMatches(layout).length),
-        reason: level.title,
-      );
+      final ice = 'i'.allMatches(layout).length;
+      final rock = '#'.allMatches(layout).length;
+      expect(ice, greaterThan(rock), reason: level.title);
       expect(level.banks, isEmpty);
       final run = Attempt(level);
       expect(run.waters.every((b) => b.sea), isTrue, reason: level.title);
@@ -235,7 +261,17 @@ void main() {
       if (level.index < Level.buoyancy.index) {
         expect(layout.contains('B'), level.coast == CoastSetting.frozenWreck);
       }
-      expect(layout.contains('LL'), level.coast == CoastSetting.volcanicShelf);
+      // The shelf has two double reservoirs and two single-cell cups.
+      final lava = run.sources.where((s) => s.isLava);
+      expect(
+        lava,
+        hasLength(switch (level) {
+          Level.shortPool || Level.breakwater => 1,
+          _ when level.coast == CoastSetting.volcanicShelf => 2,
+          _ => 0,
+        }),
+        reason: level.title,
+      );
     }
   });
 
@@ -405,7 +441,7 @@ void main() {
   });
 
   test('burning through the wreck opens a flooded shortcut under the arch', () {
-    final direct = Attempt(Level.foothold, marks('GLu GLl AFr AFr AMr PHl'));
+    final direct = Attempt(Level.foothold, marks('GLu JH AFr AFr'));
     final beam = direct.bodies.singleWhere((b) => b.column == 4 && b.row == 5);
     final before = totals(direct);
     expect(beam.property, Property.flammable);
@@ -415,7 +451,7 @@ void main() {
     expect(beam.property, Property.liquid);
     expect(beam.liquidDepth, greaterThan(0));
     expect(totals(direct).$2, closeTo(before.$2, 1e-7));
-    final over = run(Level.foothold, 'GLl AM');
+    final over = run(Level.foothold, 'GLu GLl AF AFr');
     expect(over.outcome, Outcome.escaped);
     expect(
       over.bodies.singleWhere((b) => b.column == 4 && b.row == 5).solid,
@@ -423,8 +459,8 @@ void main() {
     );
   });
 
-  test('the first freeze alone selects the other exit', () {
-    for (final (code, dx, dy) in [('GLu AM', 1, 0), ('GLr AM', 0, -1)]) {
+  test('the flax chimney and ice passage lead to different exits', () {
+    for (final (code, dx, dy) in [('GLu AM', 1, 0), ('GLz TLFr', 0, -1)]) {
       final a = run(Level.tradingPlaces, code);
       expect(a.outcome, Outcome.escaped);
       expect((a.escapedThrough!.dx, a.escapedThrough!.dy), (dx, dy));

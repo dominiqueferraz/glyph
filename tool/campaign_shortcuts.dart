@@ -7,8 +7,14 @@ import 'package:glyph/shaft.dart';
 import '../test/campaign_test.dart' show programs;
 import 'glyph_choices.dart' show key;
 import 'room_scores.dart' show Route;
+import 'solution_variety.dart' as variety;
 
 void main() {
+  // The deeper audit adds order, necessity and physical outcomes to reuse.
+  if (const bool.fromEnvironment('VARIETY')) {
+    variety.main();
+    return;
+  }
   for (final form in NibForm.values) {
     test('try earlier strips and single deletions in ${form.name}', () {
       final earlier = <String, List<Inscription>>{};

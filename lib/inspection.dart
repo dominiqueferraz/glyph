@@ -347,12 +347,15 @@ class _Symbol extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
         child: FractionalTranslation(
           translation: Offset(0, -top / (2 * 256)),
-          child: Image.asset(
-            'concepts/sprites/png/$sprite.png',
-            width: 26,
-            height: 26,
-            excludeFromSemantics: true,
-            cacheWidth: 96,
+          child: fittedSprite(
+            sprite,
+            Image.asset(
+              'concepts/sprites/png/$sprite.png',
+              width: 26,
+              height: 26,
+              excludeFromSemantics: true,
+              cacheWidth: 96,
+            ),
           ),
         ),
       );

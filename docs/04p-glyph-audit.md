@@ -55,7 +55,7 @@ Allowing water at zero to supply Transfer initially produced 34 one-glyph rooms.
 | 31 The Dry Span | A swollen braid closes the lower bend. | Heat the upper path or use a timed thaw, then remove water from the braid. |
 | 32 The Wrong Bank | Timber and sand guard the left bank. | Keep the reserve by draining the braid above, or burn through to the left. |
 | 33 The Copper Fork | Both branches lead to sand. | Release cargo on the lower route or clear the right branch. |
-| 34 The Narrow Landing | A second wet braid guards the shaft above the glass. | Scoop or heat the braid, or time a drop and a final scoop below. |
+| 34 The Narrow Landing | A turn separates the glass and fuel from the return passage. | Follow the turn with Ahead or aim at each sand pile separately. |
 | 53 A Cold Spark | Granite at the upper bend replaces ice. | Cut through the shelf or leave it intact. |
 | 60 Breakwater | An extra water pocket changes the local supply. | Choose a channel or take the return circuit. |
 | 65 Undertow | The upper bend widens beside granite. | All three exits and the lower circuit remain. |
@@ -75,7 +75,7 @@ The room table covers the full campaign, including fresh simulations for every c
 | Single glyph | 34,244 | 48 |
 | One replacement | 8,543 | 564 |
 
-Across both passes, 1,415 attempts reached the time limit. These remain unresolved. 210 escapes use an essential mark absent from the room’s references. A trapped loop repeats a state without progress. A successful circuit revisits a cell after at least four different cells and still reaches an exit.
+Across both passes, 1,415 attempts reached the time limit. These remain unresolved. 210 escapes use an essential mark absent from the room’s references. A trapped loop repeats a state or a pattern of impulses without progress. A successful circuit revisits a cell after at least four different cells and still reaches an exit.
 
 The [extra-slot pass](../tool/glyph_context.dart) inserts a Nearby or reachless mark before or after a short reference. It samples combinations without enumerating every possible strip.
 

@@ -170,6 +170,8 @@ These interactions arise even if the spell never explicitly refers to the earlie
 
 ## Extend to matter and motion
 
+Draw two hooks joined by a rising diagonal for **Bind**. Add Loose, Heavy or both, then a reach. Assemble offers Bind from 14 The Undercroft. Only solid faces qualify, including the solid host of a wet object. See [Bind](04b-deepworks.md#bind).
+
 Keep the wave and valley for heat. Test a cup-shaped stroke with a bead for taking water into cargo and an overturned cup for giving it back. The medium being moved is water mass, while the enclosing outline describes its host. A wet, porous solid can therefore supply water without being a liquid.
 
 For momentum, test a curling stroke gathering into the centre for borrowing motion. Preserve the source's actual vector. The player cannot rotate the stroke to invent a favourable direction. The earlier Stir sketch is a possible visual root. Defer any outward counterpart until a room establishes a legitimate recipient and a useful effect within Nib's limited strength.

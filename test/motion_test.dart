@@ -13,6 +13,9 @@ import 'package:glyph/recognizer.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
+
+import 'legacy_rooms.dart';
+
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' show advance, marks, run;
@@ -354,11 +357,7 @@ void main() {
         ),
       );
       final board = tester.getRect(find.byType(Chamber));
-      final view = Chamber.viewFor(
-        board.size,
-        a.level,
-        Cavern.forLevel(a.level),
-      );
+      final view = Chamber.viewFor(board.size, a.plan, Cavern.forLevel(a.plan));
       if (a.level.spark) {
         final nib = find.byType(SparkNib);
         final middle =
@@ -394,10 +393,10 @@ void main() {
       await check(Attempt(level), 1);
     }
     final relay = Attempt(Level.theRelay, marks(sparkRoutes[Level.theRelay]!));
-    advance(relay, 25);
-    expect(relay.y, greaterThan(5.6));
+    advance(relay, 15);
+    expect(relay.y, greaterThan(5.5));
     await check(relay, 1);
-    final falling = Attempt(Level.narrowLanding, marks('Cd PAl 1 D'));
+    final falling = Attempt(fallingWick, marks('Cd PAl 1 D'));
     advance(falling, 2);
     expect(falling.bodies.any((b) => b.falling), isTrue);
     final moving = Attempt(Level.corkLift, marks('PAr'));
@@ -409,7 +408,7 @@ void main() {
     }
   });
 
-  testWidgets('the last Give pulse continues through the failure delay in 04', (
+  testWidgets('the last Give stops motion before the result delay ends', (
     tester,
   ) async {
     screen(tester, const Size(390, 844));
@@ -429,14 +428,14 @@ void main() {
       expect(run.casts.single.rule.action, HeatAction.give);
     }
     expect(run.remaining, 0);
+    expect(run.stallReason, StallReason.depleted);
     expect(run.outcome, isNull);
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(board().frame, HeatEngine.beat / 2);
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(run.step, 4 * HeatEngine.beat);
     expect(run.outcome, Outcome.extinguished);
     expect(board().finishing, isFalse);
-    expect(find.byType(SpentNib), findsOneWidget);
     await tester.pumpAndSettle();
+    expect(find.byType(SpentNib), findsNWidgets(2));
   });
 
   test('motion and moisture interpolate without changing gameplay', () {
@@ -541,7 +540,7 @@ void main() {
     tester,
   ) async {
     screen(tester, const Size(390, 844));
-    final a = Attempt(Level.conservatory, marks('Cu PAl 2 D'));
+    final a = Attempt(Level.conservatory, marks('Cu PAl 2 D Md'));
     await tester.pumpWidget(
       MaterialApp(
         home: Room(
@@ -644,7 +643,7 @@ void main() {
       'stable slots and identical Conservatory escape at ${speed.label}',
       (tester) async {
         screen(tester, const Size(390, 844));
-        const program = 'Cu PAl 2 D';
+        const program = 'Cu PAl 2 D Md';
         final a = Attempt(Level.conservatory, marks(program));
         final reference = run(Level.conservatory, program);
         await tester.pumpWidget(

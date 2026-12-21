@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'containment.dart';
 import 'shaft.dart'
-    show CoastSetting, Level, Outlet, gridOutlets, Load, Property, Body;
+    show CoastSetting, RoomPlan, Outlet, gridOutlets, Load, Property, Body;
 
 part 'etched_stone.dart';
 part 'gale_walls.dart';
@@ -68,6 +68,38 @@ String spriteRoot(String tile, int column, int row) {
     'W' || 's' || 'ash' => variants[(column + row) % variants.length],
     _ => base,
   };
+}
+
+// Fit full-bleed block artwork inside its cell. Apply this to the visual
+// layers only so the square hit area and the mount across it stay intact.
+Widget fittedSprite(String sprite, Widget art) {
+  if (sprite != 'glass' && sprite != 'iron' && sprite != 'wood') return art;
+  return ClipPath(
+    clipper: const _BlockCorners(),
+    child: sprite == 'glass' ? Opacity(opacity: .64, child: art) : art,
+  );
+}
+
+class _BlockCorners extends CustomClipper<Path> {
+  const _BlockCorners();
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width, h = size.height, cut = size.shortestSide * .105;
+    return Path()
+      ..moveTo(cut, 0)
+      ..lineTo(w - cut, 0)
+      ..lineTo(w, cut)
+      ..lineTo(w, h - cut)
+      ..lineTo(w - cut, h)
+      ..lineTo(cut, h)
+      ..lineTo(0, h - cut)
+      ..lineTo(0, cut)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_BlockCorners oldClipper) => false;
 }
 
 // Follow the adjoining fibres, retaining a separate knot in each cell.
@@ -151,23 +183,27 @@ class Cavern {
 
   // The Etched stone study used variation 17 and one-based room numbers.
   // Keep that pattern independent of the paper tile used by each room.
-  Cavern.forLevel(Level level)
+  Cavern.forLevel(RoomPlan plan)
     : this(
-        level.grid,
-        level.seed,
-        metal: level.spark,
-        gale: level.form.usesStores,
-        stoneSeed: 17 * 3719 + (level.index + 1) * 149,
+        plan.grid,
+        plan.profile.seed,
+        metal: plan.profile.spark,
+        frost: plan.profile.frost,
+        gale: plan.profile.form.usesStores,
+        lodestone: plan.profile.lodestone,
+        stoneSeed: 17 * 3719 + (plan.profile.index + 1) * 149,
       );
 
-  final bool gale;
+  final bool gale, lodestone, frost;
 
   Cavern(
     this.grid,
     this.seed, {
     int? stoneSeed,
     bool metal = false,
+    this.frost = false,
     this.gale = false,
+    this.lodestone = false,
   }) {
     if (metal) {
       _stoneSeed = stoneSeed ?? seed;
@@ -452,7 +488,8 @@ class Cavern {
   );
   final List<String> grid;
   // A cut on any edge uses the same board coordinates as the solver.
-  // Gale ends every shaft in a lit pocket. Older stone rooms leave
+  // Frost cuts every exit through the backdrop. Gale ends each shaft
+  // in a lit pocket. Older stone rooms leave
   // their first arch open to the edge of the screen.
   final openings = <Outlet, Offset>{};
   Offset getLight(Outlet? port, int column) =>
@@ -493,7 +530,14 @@ class Cavern {
               port != null && port.dx == dy && port.dy == -dx;
           if (i == 0) path.moveTo(pt.dx, pt.dy);
           final end = pt + axis * 144;
-          if (!free && '.P<>^v'.contains(tile)) {
+          if (!free && lodestone && '.P<>^v'.contains(tile)) {
+            final bevel = normal * seams.range(-12, 12);
+            for (final d in [24.0, 120.0]) {
+              final corner = pt + axis * d + bevel;
+              path.lineTo(corner.dx, corner.dy);
+            }
+            path.lineTo(end.dx, end.dy);
+          } else if (!free && '.P<>^v'.contains(tile)) {
             final middle = pt + axis * 72 + normal * (seams.range(-13, 18));
             path.quadraticBezierTo(
               pt.dx + axis.dx * 24,
@@ -523,7 +567,7 @@ class Cavern {
       final light = centre + dir * 166;
       openings[p] = light;
       _lights[i] = light;
-      final outer = centre + dir * (!gale && i == 0 ? 6000 : 175);
+      final outer = centre + dir * (!gale && (frost || i == 0) ? 6000 : 175);
       final cut = Rect.fromPoints(centre, outer).inflate(72);
       air.addRRect(RRect.fromRectAndRadius(cut, const Radius.circular(62)));
     }
@@ -920,23 +964,10 @@ class CavernPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (coast != null) {
       _tunnels(canvas, size);
-      // Only the authored rock plugs belong inside the glacier. The rest
-      // of the cutout extends past the grid and would cover the exit light.
-      if (cave.grid.any((row) => row.contains('#'))) {
-        canvas.save();
-        canvas.clipRect(
-          Rect.fromPoints(
-            view.position(0, 0),
-            view.position(
-              cave.grid.first.length.toDouble(),
-              cave.grid.length.toDouble(),
-            ),
-          ),
-        );
-        view.transform(canvas);
-        cave.paintRock(canvas, grain: grain);
-        canvas.restore();
-      }
+      canvas.save();
+      view.transform(canvas);
+      cave.paintRock(canvas, grain: grain);
+      canvas.restore();
       return;
     }
     const sky = paper;

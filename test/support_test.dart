@@ -132,8 +132,10 @@ void main() {
       }
     });
     final wall = switch (level.form) {
+      NibForm.frost => 'continuous banks between open exit tunnels',
       NibForm.spark => 'separate steel panels',
-      NibForm.lodestone || NibForm.gale => 'an enclosed pumice passage',
+      NibForm.lodestone => 'an enclosed magnetite passage',
+      NibForm.gale => 'an enclosed pumice passage',
       _ => 'one rock mass',
     };
     test('${level.title} has $wall and supported starting cells', () {
@@ -141,6 +143,8 @@ void main() {
       final grid = level.grid;
       final cave = Cavern.forLevel(level);
       final outlines = switch (level.form) {
+        // Each outward tunnel cuts the background all the way to the frame.
+        NibForm.frost => level.outlets.length,
         NibForm.spark => '#'.allMatches(grid.join()).length,
         NibForm.lodestone || NibForm.gale => galeOutlines(grid),
         _ => 1,
@@ -224,7 +228,18 @@ void main() {
               reason: 'Conductor at ($x,$y) needs a rock face',
             );
           }
-          if ('Ws_IL'.contains(cell)) {
+          if (level.frost && cell == '_') {
+            // The empty bed can drain into the next connected square once
+            // the timber gives way. Check the whole column down to its base.
+            var below = y + 1;
+            while (below < grid.length &&
+                run.bodies.any(
+                  (b) => b.column == x && b.row == below && b.sea,
+                )) {
+              below++;
+            }
+            expect(run.walls[below][x], isTrue);
+          } else if ('Ws_IL'.contains(cell)) {
             expect(
               rock(x, y + 1) || 'LHFKZ'.contains(grid[y + 1][x]),
               isTrue,
@@ -281,12 +296,14 @@ void main() {
     final run = shaft([tail, diagonal, link, top]);
     expect(run.attached(tail), isTrue);
     expect(run.attached(diagonal), isFalse);
+    expect(run.thermalMounts, {(1, 1): (1, 0), (1, 2): (1, 1), (1, 3): (1, 2)});
     link.received = link.heatLimit;
     while (link.solid && run.step < 60) {
       run.advance();
       expect(tail.top, 3);
     }
     expect(run.attached(tail), isFalse);
+    expect(run.thermalMounts, {(1, 1): (1, 0)});
     expect(diagonal.top, greaterThan(4));
     run.advance();
     expect(tail.falling, isTrue);

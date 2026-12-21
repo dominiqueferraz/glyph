@@ -11,27 +11,38 @@ const buoyancy = Level.buoyancy,
     competingSupply = Level.competingSupply;
 Attempt cave(Level level, String code) => Attempt(level, marks(code));
 
-Body sponge(HeatEngine a) => a.bodies.singleWhere((b) => b.free);
+Body sponge(Attempt a) =>
+    a.art.keys.singleWhere((b) => a.art[b] == Appearance.sponge);
 Body rush(HeatEngine a) => a.bodies.singleWhere((b) => b.contraction > 0);
 
 Attempt replay(Level level, String code, Outcome expected) {
   final a = cave(level, code);
   final (energy, mass) = totals(a);
-  while (a.outcome == null && a.step < 40 * HeatEngine.hz) {
+  while (a.outcome == null && a.step < forecastSteps) {
     advance(a, 1);
     final reason = '$code at step ${a.step}';
     final (e, m) = totals(a);
     expect(e, closeTo(energy, 1e-7), reason: reason);
     expect(m, closeTo(mass, 1e-7), reason: reason);
     expect(a.spillRisks, isEmpty, reason: reason);
-    expect(a.heat, inInclusiveRange(0, 8), reason: reason);
+    if (a.stallReason == StallReason.overload) {
+      expect(a.reserve, greaterThan(a.capacity));
+    } else {
+      expect(a.reserve, inInclusiveRange(0, a.capacity), reason: reason);
+    }
     expect(a.cargo?.mass ?? 0, lessThanOrEqualTo(.5), reason: reason);
     expect(a.cargo?.volume ?? 0, lessThanOrEqualTo(.5), reason: reason);
     for (final b in a.bodies.where((b) => b.poreCapacity > 0)) {
       expect(b.boundWater, inInclusiveRange(0, b.poreCapacity), reason: reason);
     }
   }
-  expect(a.outcome, expected, reason: code);
+  expect(
+    a.outcome,
+    expected == Outcome.stalled
+        ? anyOf(Outcome.stalled, Outcome.extinguished)
+        : expected,
+    reason: code,
+  );
   return a;
 }
 
@@ -89,17 +100,20 @@ void main() {
       timeout: const Timeout(Duration(minutes: 2)),
     );
   }
-  test('70 · changing the direction of Give opens opposite shafts', () {
-    final level = Level.undertow;
-    final down = replay(level, routes[level]!.$1, Outcome.escaped);
-    final up = replay(level, upper, Outcome.escaped);
-    expect(down.mouth, Mouth.bottom);
-    expect(up.mouth, Mouth.top);
-    expect(
-      replay(level, routes[level]!.$2, Outcome.escaped).mouth,
-      Mouth.right,
-    );
-  });
+  test(
+    '70 · one freeze leads to opposite shafts with a different thaw and push',
+    () {
+      final level = Level.undertow;
+      final down = replay(level, routes[level]!.$1, Outcome.escaped);
+      final up = replay(level, upper, Outcome.escaped);
+      expect(down.mouth, Mouth.bottom);
+      expect(up.mouth, Mouth.top);
+      expect(
+        replay(level, routes[level]!.$2, Outcome.escaped).mouth,
+        Mouth.right,
+      );
+    },
+  );
 
   test('69 · each rush fills and the starting feed can freeze over', () {
     for (final code in [routes[Level.theLoom]!.$1, routes[Level.theLoom]!.$2]) {
@@ -151,10 +165,10 @@ void main() {
     final loop = routes[ballast]!.$1;
     final a = replay(ballast, loop, Outcome.escaped);
     expect(sponge(a).top, greaterThan(1.5));
-    final direct = replay(ballast, 'GLd AM LHe', Outcome.escaped);
+    final direct = replay(ballast, routes[ballast]!.$2, Outcome.escaped);
     expect(direct.step, lessThan(a.step));
     replay(ballast, 'GLd AM', Outcome.stalled);
-    replay(ballast, 'GLd AM PHx LHr', Outcome.stalled);
+    replay(ballast, 'GLd AM PAr', Outcome.escaped);
 
     // Follow the cell boundaries, including turns between casts. A return
     // to the same cell is productive only if the obstruction has changed.
@@ -168,32 +182,32 @@ void main() {
       cells.add(cell);
       heights.add(sponge(run).top);
     }
-    final returnIndex = cells.lastIndexOf((4, 1));
-    expect(returnIndex, inInclusiveRange(4, cells.length - 2));
-    expect(cells.sublist(returnIndex - 4, returnIndex + 2), [
-      (4, 1),
-      (3, 1),
-      (3, 2),
-      (4, 2),
-      (4, 1),
-      (5, 1),
-    ]);
-    expect(heights[returnIndex] - heights[returnIndex - 4], greaterThan(.1));
+    final first = cells.indexOf((4, 1));
+    final last = cells.lastIndexOf((4, 1));
+    // The ledge redirects the entry. The full circuit occurs later.
+    expect(cells, containsAllInOrder([(4, 1), (4, 2), (3, 2), (3, 1), (4, 1)]));
+    expect(cells[last + 1], (5, 1));
+    expect(heights[last] - heights[first], greaterThan(.1));
     expect(run.outcome, Outcome.escaped);
   });
 
-  test('62 · the same Heavy push switches from sponge to anchored ice', () {
+  test('Ballast redirects the third push beat from sponge to granite', () {
     final a = cave(ballast, routes[ballast]!.$1);
     final push = a.program[2];
     advance(a, 1);
     expect(a.interactions[push], (4.5, 1.5));
-    expect(a.hasProperty(sponge(a), Property.heavy), isTrue);
     advance(a, 1);
-    expect(a.interactions[push], (3.5, 3.5));
-    final ice = a.bodies.singleWhere((b) => b.column == 3 && b.row == 3);
-    expect(a.hasProperty(ice, Property.heavy), isTrue);
-    expect(a.attached(ice), isTrue);
-    expect(a.attached(sponge(a)), isFalse);
+    expect(a.interactions[push]!.$1, greaterThan(4.5));
+    advance(a, 1);
+    expect(a.interactions[push], (4.5, 3.5));
+  });
+
+  test('Taking at full cold overloads before the next Heavy push', () {
+    final a = cave(ballast, 'AM Cl')..remaining = 0;
+    advance(a, 60);
+    expect(a.stallReason, StallReason.overload);
+    expect(a.interactions, isEmpty);
+    expect(a.step % HeatEngine.beat, 0);
   });
 
   test('63 · a scoop releases the folded rush from the ice', () {

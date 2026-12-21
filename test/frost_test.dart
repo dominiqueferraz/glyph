@@ -6,17 +6,34 @@ import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 
 // Two escapes and a nearby miss. GL gives cold to Liquid, AM takes cold from Meltable.
 const routes = {
-  Level.firstRime: ('GLu AM', 'GLu AMr Cx', 'GLd AMr'),
-  Level.coldSpark: ('GLd AMu AMq', 'GLl AM', 'GLu AMu'),
-  Level.twoWells: ('GLz GLc AMu AMu', 'GLz GLc AMu AMu 3 3', 'GLx GLx AMu AMu'),
-  Level.foothold: ('GLu GLl AFr AFr AMr PHl', 'GLl AM', 'GLu GLl AFr AMr'),
-  Level.fourthBeat: ('THMx GLx AMr PAl', 'THMx 3 THMx GLx AMr', 'THMx GLx AMr'),
-  Level.letItSink: ('GLx AMr', 'GLl PAr AMr AMr 2', 'GLl AMu'),
-  Level.tradingPlaces: ('GLr AM', 'GLu AM', 'GLl AMr'),
-  Level.shortPool: ('GLl GLl GLx AMr AMr', 'GLl AMr', 'GLl AMu'),
+  Level.firstRime: ('TLMr TLMr', 'GLu AMr Cx', 'GLd AMr'),
+  Level.coldSpark: ('AM TLMu', 'GLc AM', 'GLr AM'),
+  Level.twoWells: ('GLz GLc AMu AMu', 'Cl Cr D', 'GLx GLx AMu AMu'),
+  Level.foothold: ('GLu JH AFr AFr', 'GLu GLl AF AFr', 'GLu GLl AFr AMr'),
+  Level.fourthBeat: ('Jx AMr PAl', 'THMx 3 THMx AF AMr', 'THMx GLx AMr'),
+  Level.letItSink: ('AM TLFr', 'GLl PHr AM', 'GLx AMr'),
+  Level.tradingPlaces: ('GLz TLFr', 'GLu AM', 'GLl AMr'),
+  Level.shortPool: ('GLl AFr', 'AF Cd', 'GLl AMu'),
   Level.borrowedFire: ('GLl AM', 'TLM', 'THMx'),
-  Level.breakwater: ('GLl GLx AMr AMu', 'GLu AM', 'THMx'),
+  Level.breakwater: ('GLl Jx AMr', 'Je AM', 'THMx'),
 };
+
+// Fixed geometry for contact timing and off-exit border swimming.
+final _bend = RoomPlan(Level.firstRime, const [
+  'iiiiiiiii',
+  'iiii~~~ii',
+  'iii~~i~ii',
+  'iii~~i~ii',
+  'iii~~i~~i',
+  'ii~p~i~~→',
+  'iii~~iiii',
+  'ii~~~iiii',
+  'ii~iiiiii',
+  'ii~i~~~ii',
+  'ii~i~iiii',
+  'ii~i~~iii',
+  'iiiiiiiii',
+]);
 
 HeatEngine wellBench(String code) => HeatEngine(
   x: 2.5,
@@ -51,7 +68,103 @@ const _blockedTransfers = {
   Level.iceRaft: 'TLM',
 };
 
+// Each control removes every occurrence of the indicated action.
+// Check what actually fired, including repeated slots, before testing the cut.
+const _combinations = {
+  Level.firstRime: ('PHd GLu AMr Cx', 'C'),
+  Level.ballast: ('AM Cl', 'C'),
+  Level.coldSpark: ('AM TLMu', 'T'),
+  Level.twoWells: ('Cl Cr D', 'D'),
+  Level.foothold: ('GLu JH AFr AFr', 'J'),
+  Level.hotSpring: ('AMl TLFl', 'T'),
+  Level.fourthBeat: ('Jx AMr', 'J'),
+  Level.breakwater: ('GLl Jx AMr', 'J'),
+  Level.shallows: ('GLr Cx AF', 'GL'),
+  Level.letItSink: ('AM TLFr', 'T'),
+  Level.tradingPlaces: ('GLz TLFr', 'T'),
+  Level.competingSupply: ('LH GLl AM AMl AF', 'L'),
+  Level.slipstream: ('Cx PAr TLMr', 'C'),
+  Level.twinBells: ('THFu AFl Cl D', 'T'),
+  Level.undertow: ('AM TLMd', 'T'),
+  Level.rainShadow: ('AM TLFl TLM', 'T'),
+  Level.shortPool: ('AF Cd', 'C'),
+  Level.splitPan: ('GLr AM GLd Cx AF', 'AF'),
+  Level.saltWheel: ('AM PHx Jz', 'J'),
+  Level.brineLock: ('GLl AM GLq', 'GL'),
+  Level.theKeel: ('TLMu TLMr AF', 'T'),
+  Level.saltMarsh: ('GLr AM Cu AF', 'AM'),
+  Level.motherLiquor: ('TLMl PHx', 'P'),
+  Level.iceRaft: ('TLFl Pq', 'P'),
+  Level.catchBasin: ('TLMl AF', 'T'),
+  Level.highWater: ('Cx AMr Pr', 'C'),
+  Level.bankedFire: ('Je 3 TLF TLM', 'J'),
+  Level.twinFalls: ('TLMx TLMx', 'T'),
+  Level.coldStorage: ('PHr Cr TLM', 'C'),
+  Level.thinNeck: ('AMc TLFr TLLu', 'TLL'),
+  Level.calving: ('PAr GLz AM', 'AM'),
+  Level.longBurn: ('JHx AFl', 'J'),
+  Level.icefall: ('TLM PHu', 'T'),
+  Level.fireTongue: ('LHe GLl AM LHe', 'L'),
+  Level.hotCoals: ('Jx AM', 'J'),
+  Level.theLoom: ('GLl GLz AM AFr', 'AM'),
+  Level.flue: ('TLF TLMx TLMx TLMx', 'T'),
+  Level.doubleWash: ('Cl GLr AM', 'GL'),
+  Level.kilnMouth: ('THFu GHd AM', 'GH'),
+  Level.cinderLake: ('AM Cl', 'C'),
+  Level.emberStair: ('GLd AMr PHd', 'P'),
+  Level.afterglow: ('GLc AM J', 'J'),
+  Level.lastCrossing: ('GLu AM', 'AM'),
+};
+
 void main() {
+  for (final entry in _combinations.entries) {
+    final level = entry.key;
+    final (code, remove) = entry.value;
+    test('${level.title} escapes with $code and fails without $remove', () {
+      final run = Attempt(level, marks(code));
+      final active = <Rule>{};
+      while (run.outcome == null && run.step < forecastSteps) {
+        run.advance();
+        if (run.step % HeatEngine.beat != 0) continue;
+        active.addAll(
+          run.casts.where((cast) => cast.amount != 0).map((cast) => cast.rule),
+        );
+        active.addAll(run.interactions.keys);
+        if (run.waitingRule case final wait?) active.add(wait);
+      }
+      expect(run.outcome, Outcome.escaped);
+      expect(active, unorderedEquals(run.program));
+      final control = code
+          .split(' ')
+          .where((w) => !w.startsWith(remove))
+          .join(' ');
+      final cut = Attempt(level, marks(control));
+      while (cut.outcome == null && cut.step < forecastSteps) {
+        cut.advance();
+      }
+      expect(
+        cut.outcome,
+        anyOf(Outcome.stalled, Outcome.loop, Outcome.extinguished),
+        reason: control,
+      );
+    });
+  }
+
+  test('coast gates stop the old two-slot escapes', () {
+    for (final (level, code) in [
+      (Level.twoWells, 'GLl AM'),
+      (Level.foothold, 'GLl AM'),
+      (Level.fourthBeat, 'GLl AM'),
+      (Level.shortPool, 'GLl AMr'),
+    ]) {
+      expect(
+        run(level, code).outcome,
+        anyOf(Outcome.stalled, Outcome.extinguished),
+        reason: level.title,
+      );
+    }
+  });
+
   for (final entry in _blockedTransfers.entries) {
     test('${entry.key.title} needs more than a repeated water transfer', () {
       final a = Attempt(entry.key, marks(entry.value));
@@ -124,18 +237,23 @@ void main() {
         final result = checkedRun(e.key, code);
         expect(
           result.outcome,
-          code == a || code == b ? Outcome.escaped : Outcome.stalled,
+          code == a || code == b
+              ? Outcome.escaped
+              : anyOf(Outcome.stalled, Outcome.extinguished),
           reason: code,
         );
         if (code.isEmpty) expect(result.stallReason, StallReason.frozen);
-        expect(result.recovered, 0);
-        expect(result.heat, inInclusiveRange(0, 8));
+        expect(result.recovered, greaterThanOrEqualTo(0));
+        expect(
+          result.reserve > result.capacity,
+          result.stallReason == StallReason.overload,
+        );
       }
     });
   }
 
   test('Nib can swim into a melted border away from the exit', () {
-    final a = Attempt(Level.firstRime, marks('GLd AMr'));
+    final a = Attempt(RoomPlan(Level.saltWheel, _bend.grid), marks('GLd AMr'));
     final edge = a.bodies.singleWhere((b) => b.column == 8 && b.row == 2);
     expect(a.canPass(edge), isFalse);
     for (var i = 0; i < 200 && a.x < 8 && a.outcome == null; i++) {
@@ -151,10 +269,9 @@ void main() {
   });
 
   test('Give spends cold and Take restores it within the same beat', () {
-    final a = wellBench('ALl GLl ALl');
+    final a = wellBench('GLl ALl');
     expect(a.reserve, 8);
     advance(a, 1);
-    expect(a.coreLimited, contains(a.program.first));
     expect(a.casts.map((cast) => cast.coreCost), [4 * quanta, -4 * quanta]);
     expect(a.given, 4 * quanta);
     expect(a.taken, a.given);
@@ -175,8 +292,8 @@ void main() {
     expect(a.hasProperty(well, Property.hot), isFalse);
     expect(a.hasProperty(well, Property.liquid), isTrue);
     advance(a, 1);
-    expect(a.heat, 8);
-    expect(a.reserve, 0);
+    expect(a.heat, 7.98);
+    expect(a.reserve, .02);
     expect(well.iceDepth, 1);
     expect(well.liquidDepth, 0);
     expect(a.hasProperty(well, Property.heavy), isTrue);
@@ -185,16 +302,16 @@ void main() {
   });
 
   test('contact builds gradually and holds Nib at the surface', () {
-    final a = Attempt(Level.firstRime);
+    final a = Attempt(_bend);
     // Swim around the overhang before lingering at the exit.
-    advance(a, 55 + HeatEngine.crossingBeats);
+    advance(a, 54 + HeatEngine.crossingBeats);
     expect(a.immersion, HeatEngine.crossingBeats);
-    expect(a.heat, 0);
+    expect(a.heat, a.startingHeat);
     expect(a.chilling, isNull);
     advance(a, 1);
     final well = a.chilling!;
     expect(well.iceDepth, 1 / 32);
-    expect(a.heat, .25);
+    expect(a.heat, a.startingHeat + .25);
     expect(a.waterContactHeat, quanta ~/ 4);
     expect(a.spentHeat, 0);
     expect(a.outcome, isNull);
@@ -255,32 +372,45 @@ void main() {
     expect(a.outcome, Outcome.escaped);
   });
 
-  for (final (level, x, y) in [
-    (Level.twoWells, 4, 3),
-    (Level.foothold, 8, 5),
-    (Level.shortPool, 8, 9),
-  ]) {
-    test('${level.title} forms a partial shelf before opening the passage', () {
+  for (final level in [Level.foothold, Level.shortPool]) {
+    test('${level.title} forms a shelf on the way to open water', () {
       final (first, second, _) = routes[level]!;
       for (final code in [first, second]) {
         final a = Attempt(level, marks(code));
-        final seal = a.bodies.singleWhere(
-          (b) => b.initialColumn == x && b.initialRow == y,
-        );
         var mixed = false;
-        for (var i = 0; i < 200 && a.outcome == null; i++) {
-          advance(a, 1);
-
-          mixed |= a.waters.any(
-            (b) => b != seal && b.iceDepth > 0 && b.liquidDepth > 0,
-          );
-          if (seal.fusionHeat > 0) break;
+        while (a.step < forecastSteps && a.outcome == null) {
+          a.advance();
+          mixed |= a.waters.any((b) => b.iceDepth > 0 && b.liquidDepth > 0);
         }
         expect(mixed, isTrue, reason: code);
-        expect(seal.fusionHeat, Body.fusion);
+        expect(a.outcome, Outcome.escaped);
+        final mouth = a.escapedThrough!;
+        expect(level.grid[mouth.y][mouth.x], '>');
       }
     });
   }
+
+  test('The Two Wells forms a partial shelf before opening the passage', () {
+    const level = Level.twoWells;
+    // Both timings of the thermal route open the same seal.
+    for (final code in [routes[level]!.$1, 'GLz GLc AMu AMu 3 3']) {
+      final a = Attempt(level, marks(code));
+      final seal = a.bodies.singleWhere(
+        (b) => b.initialColumn == 4 && b.initialRow == 3,
+      );
+      var mixed = false;
+      for (var i = 0; i < 200 && a.outcome == null; i++) {
+        advance(a, 1);
+
+        mixed |= a.waters.any(
+          (b) => b != seal && b.iceDepth > 0 && b.liquidDepth > 0,
+        );
+        if (seal.fusionHeat > 0) break;
+      }
+      expect(mixed, isTrue, reason: code);
+      expect(seal.fusionHeat, Body.fusion);
+    }
+  });
 
   test('pushing off the iron beats contact freezing on the deck', () {
     final a = run(Level.fourthBeat, routes[Level.fourthBeat]!.$3);
@@ -301,26 +431,12 @@ void main() {
     advance(a, 1);
     expect(a.casts.map((c) => c.amount), [4 * quanta, 4 * quanta]);
     expect(well.heat, 0);
-    expect(a.coreLimited, contains(a.program.last));
+    expect(a.stallReason, StallReason.depleted);
+    expect(a.outcome, Outcome.extinguished);
     expect(well.iceDepth, .75);
     expect(well.liquidDepth, .25);
-    expect(a.heat, 8);
+    expect(a.reserve, 0);
     expect(well.fusionHeat + a.remaining, 2 * quanta);
-    a.program[0] = const Rule(
-      Property.liquid,
-      Spell.left,
-      action: HeatAction.take,
-    );
-    a.program.removeRange(1, 3);
-    advance(a, 1);
-    expect(well.iceDepth, .25);
-    expect(well.liquidDepth, .75);
-    expect(well.heat, 0);
-    advance(a, 1);
-    expect(well.iceDepth, 0);
-    expect(well.heat, 2 * quanta);
-    expect(well.fusionHeat, 0);
-    expect(a.heat, 0);
   });
 
   test('a half-full well thaws back to the same depth repeatedly', () {
@@ -391,7 +507,7 @@ void main() {
       expect(a.transferableHeat(well), 4 * quanta);
       expect(a.hasProperty(well, Property.hot), isFalse);
       expect(a.hasProperty(ice, Property.hot), isFalse);
-      expect(a.recovered > 0, !frost);
+      expect(a.recovered, 0);
       advance(a, 1);
       expect(a.casts.single.donor, same(well));
       expect(well.thermalEnergy, -8 * quanta);

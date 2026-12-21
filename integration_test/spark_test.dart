@@ -27,6 +27,7 @@ void main() {
 
       await tap(find.text(LevelBook.group(level)));
       await tap(find.text(level.title));
+      if (level.number % 50 == 1) await tap(find.text("Continue"));
       if (level == Level.firstContact) {
         final reed = find.bySemanticsLabel(RegExp('Reed base')).hitTestable();
         await tester.tap(reed);
@@ -115,7 +116,7 @@ void main() {
       await tester.tap(find.byTooltip('Release Nib'));
       if (level == Level.breakBeforeMake || level == Level.theRelay) {
         final relay = level == Level.theRelay;
-        final beat = relay ? 25 : 12;
+        final beat = relay ? 15 : 6;
         for (
           var i = 0;
           i < 260 && run.step < beat * HeatEngine.beat && run.outcome == null;
@@ -125,7 +126,7 @@ void main() {
         }
         await tester.tap(find.byTooltip('Pause'));
         await tester.pumpAndSettle();
-        expect(run.circuit!.pulse.last, relay ? (7, 4) : (2, 2));
+        expect(run.circuit!.pulse.last, relay ? (2, 2) : (6, 4));
         if (relay) {
           final spark = tester.getRect(find.byType(SparkNib));
           final gate = tester.getRect(find.bySemanticsLabel('Shutter (4, 4)'));

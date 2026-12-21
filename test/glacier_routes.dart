@@ -3,27 +3,27 @@ import 'package:glyph/shaft.dart';
 // Ingenuity, Discovery and a near miss.
 const routes = {
   Level.firstDrops: ('GLz AM', 'GLz AM Cl', 'GLz AM 3 Cl'),
-  Level.rainShadow: ('GLr AM', 'GLc AM', 'GLl AM'),
-  Level.highWater: ('GLz AMu', 'GLx AMr', 'GLu AM'),
-  Level.catchBasin: ('GLl AM Cu', 'Cr D GLl AM GLl', 'GLr AM'),
-  Level.twinFalls: ('GLr GLz AM', 'GLr Cq D AM', 'GLl AMr'),
-  Level.thinNeck: ('GLl AM GLz', 'GLl AM GLu', 'GLr AM'),
-  Level.iceRaft: ('GLr AM', 'GLx AMl', 'GLr AMu'),
-  Level.calving: ('GLu AM', 'GLd AM', 'GLx AMd'),
-  Level.coldStorage: ('GLr AM GLz', 'GLr Cl AM', 'GLl AM'),
-  Level.icefall: ('GLr AMl', 'GLd AM', 'GLx AMr'),
-  Level.bankedFire: ('GLl AF AM', 'GLu AF AM', 'GLl AM'),
-  Level.longBurn: ('GLc AFl AM', 'GLu AFr AM GLz AFr', 'GLz AFr AM'),
-  Level.fireTongue: ('GLl AFr AM', 'GLl AM', 'GLr AF AM'),
-  Level.flue: ('GLr AF AM GLz', 'GLz AF Cd AMr', 'GLx AF AM'),
-  Level.hotCoals: ('GLl AFl GLx AM', 'THMx GLx AM', 'THM'),
-  Level.kilnMouth: ('GLq AF AM', 'GLl AF AM Cx', 'GLr AF AM'),
-  Level.cinderLake: ('GLu AMd', 'GLl AM', 'GLx AM'),
-  Level.emberStair: ('GLr AFc AM GLu', 'GLr AFc AM GLu GLq', 'GLr AFc AM'),
-  Level.afterglow: ('GLu AM', 'GLd AM', 'GLx AM'),
-  Level.lastCrossing: ('GLu AM', 'GLl THF AF AM AM Cx', 'GLl THF AM AM Cx'),
+  Level.rainShadow: ('GLr AM TLFl', 'AM TLFl TLM', 'GLl AM'),
+  Level.highWater: ('Cx AMr Pr', 'AMx PHr TLMx', 'AMr Pr'),
+  Level.catchBasin: ('TLMl AF', 'GLr AM AF', 'AF'),
+  Level.twinFalls: ('TLMx TLMx', '3 TLMe Ju AM', 'TLMx'),
+  Level.thinNeck: ('AMx AFd TLLl', 'AMc TLFr TLLu', 'AMc'),
+  Level.iceRaft: ('TLFl Pq', 'AF AMl', 'GLr AMu'),
+  Level.calving: ('GLz AM', 'PAr GLz AM', 'GLu AM'),
+  Level.coldStorage: ('PHr Cr TLM', 'PHr 3 PHr AMr', 'PHr AMr'),
+  Level.icefall: ('TLM PHu', 'GLd AM', 'GLx AMr'),
+  Level.bankedFire: ('Je 3 TLF TLM', 'Jx 3 TLFr AM', 'AF AM'),
+  Level.longBurn: ('JHx AFl', 'GLz AFr', 'GLz AF'),
+  Level.fireTongue: ('GLl AFr AM AF', 'GLl AM LHe', 'GLr AF AM'),
+  Level.flue: ('TLF TLMx TLMx TLMx', '2 GLd TLL AF', 'TLM AL'),
+  Level.hotCoals: ('GLl AFl GLx AM AL', 'Jx AM', 'THM'),
+  Level.kilnMouth: ('THFu GHd AM', 'AFx GHd AM', 'THFu AM'),
+  Level.cinderLake: ('GLu PHu AMd', 'AM Cl', 'GLx AM'),
+  Level.emberStair: ('GLd AMr PHd', 'TLMr AF', 'AMr'),
+  Level.afterglow: ('GLu AMd PAd', 'GLd AM', 'GLx AM'),
+  Level.lastCrossing: ('GLu AM', 'THF AF AM Cx', 'GLl THF AM AM Cx'),
 };
 
 const lower = 'GLz GLc AMd';
-const circuit = 'GLd AM PHx LHe C';
+const circuit = 'GLc AM J';
 const fullLoad = 'GLu AFz AM Cd';

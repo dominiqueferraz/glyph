@@ -36,13 +36,13 @@ void main() {
       () {
         final run = Attempt(level, [...marks('ALd'), ...marks('GLr')]);
         final (energy, mass) = totals(run);
-        while (run.outcome == null && run.step < 1200) {
+        while (run.outcome == null && run.step < forecastSteps) {
           run.advance();
           final now = totals(run);
           expect(now.$1, closeTo(energy, 1e-7));
           expect(now.$2, closeTo(mass, 1e-7), reason: 'Step ${run.step}');
         }
-        expect(run.stallReason, StallReason.frozen);
+        expect(run.stallReason, StallReason.overload);
       },
     );
   }

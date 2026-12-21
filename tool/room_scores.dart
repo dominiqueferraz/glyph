@@ -51,9 +51,9 @@ class Route {
     destinations.putIfAbsent(r, () => {}).add(cells);
   }
 
-  void play() {
+  void play({int maxSteps = forecastSteps}) {
     walk.sample(a);
-    while (a.outcome == null && a.step < forecastSteps) {
+    while (a.outcome == null && a.step < maxSteps) {
       a.advance();
       walk.sample(a);
       if (a.step % HeatEngine.beat != 0) continue;
@@ -99,6 +99,20 @@ extension on Attempt {
 void main() {
   test('compare verified route families', () {
     var strips = 0, familiesTotal = 0, alternatives = 0, outlets = 0;
+    // A new loop is welcome. Keep the existing detours playable by save ID.
+    const retainedLoops = {
+      Level.undercroft,
+      Level.shuttle,
+      Level.rainRoom,
+      Level.ballast,
+      Level.saltWheel,
+      Level.roundAgain,
+      Level.returnSpan,
+      Level.ebbReturn,
+      Level.runout,
+      Level.rootLoop,
+      Level.oldFooting,
+    };
     final circuits = <int>[];
     int? previous;
     var pageCost = 0, pageVariety = 0, pageAlternatives = 0;
@@ -124,6 +138,9 @@ void main() {
       familiesTotal += families;
       outlets += exits;
       if (families > 1) alternatives++;
+      if (retainedLoops.contains(l)) {
+        expect(loop, isTrue, reason: '${l.title} lost its circuit');
+      }
       if (loop) circuits.add(l.number);
       expect(complexity, l.complexity, reason: l.title);
       if (previous != null && complexity >= previous + 4) {

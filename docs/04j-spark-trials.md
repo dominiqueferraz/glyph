@@ -4,7 +4,25 @@
 
 The trials use design numbers. See [current play numbers and material introductions](04s-drowned-exchange.md#where-the-ideas-first-appear). In Series now crosses a striped rail from left to right. The Short Branch has an evaporating tray. Draw In feeds a salt braid.
 
+## Nine circuit comparisons
+
+These are current play numbers. The [regression tests](../test/spark_progression_test.dart) check which cells the pulse actually visits. Each pair spends one pulse per shutter without losing charge. Push and Pull target Loose unless marked Heavy. Give targets Chargeable and Take targets Charged. A bare number means Wait that many beats.
+
+| Play | First strip | Second strip | What changes |
+|---|---|---|---|
+| 103 Buried Copper | 1, Push ← | Push →, 2, Push ← | The hollow jumper closes the left rail or the solid jumper closes the right. Both routes need to clear the exit lane. |
+| 108 Afterthought | 1, Pull ← | 1, Push ← | Pull catches the bent reed under the coil. Push sends the jumper over the film to the fixed return. |
+| 109 Shelter | Push ←, 2 | Push →, Push → | The hollow jumper feeds the sheltered shoe. The solid one feeds the exposed reed and the copper rim. |
+| 129 Vanishing Film | Take ↘, Pull →, Give ↙ | 1, Push → | Move charge to the reserve under the tray or leave it in place and use the reed and salt stop. |
+| 131 The Short Branch | Pull →, 2, Push →, Give Nearby | 3, Push →, Give ↘ | Reversing the jumper catches the near landing. A single outward push carries it to the farther one. |
+| 138 The Relay | 2, Push ←, 3, Push →, Give Nearby | 2, Push →, 3, Push ←, Give Nearby | Launch from the centre and refill it or charge the reserve before the long path closes. The second strip preserves the original charge for the other shutter. |
+| 140 Break Before Make | Push →, 3, Push ←, Give Nearby | Push ←, 3, Push →, Give Nearby | The isolated stores allow either shutter to open first. |
+| 142 Passing Contact | Push Heavy →, Push →, 3, Give Nearby | 1, Push →, Push →, 3, Give Nearby | The same jumper carries both pulses. The second crosses the drying tray or passes beyond it to the far pad. |
+| 145 Slack Water | Push →, 1, Take Nearby, Give ↘ | Push ←, Push ←, 2 | Transfer to the right store for a short path or keep the charge on the left and use the reed and perimeter. |
+
 ## Trial log
+
+The original designs 102, 103, 105 and 110 below are preserved as [test fixtures](../test/spark_test.dart). Their timings and search counts describe those boards.
 
 **Question.** Can the same steel wall carry a pulse, hold up a loose part and give Nib something to push against? A useful puzzle should make it possible to point to the connection that changes the outcome.
 
@@ -28,7 +46,7 @@ The trials use design numbers. See [current play numbers and material introducti
 
 In **The Steel Return** enable the inspector and select the capacitor before moving. Both jumpers share the floor’s electrical connection. Tap the coil and trace its walls. Mica above the left jumper and glass above the right block the crossing. Step through Push ← and Wait 3. The left jumper slides beneath steel. Tap that cell again to see the floor and coil in the same group. The gold path covers six edges. Pushing right instead joins the wrong wall.
 
-In **Break Before Make**, pause on beat 12 of the five-slot replay above. The pulse has already left the jumper and entered steel. Removing a connection behind a pulse is safe. Moving the jumper while the pulse still needs its pad consumes the charge. Exchanging the two pushes loses one charge and leaves a shutter closed.
+In **Break Before Make**, pause on beat six of the first strip above. The pulse is travelling toward the lower coil. Reverse the push order and watch which coil receives the first pulse.
 
 | Object | Physical target | Electrical behaviour |
 |---|---|---|
@@ -44,9 +62,9 @@ Hold a cell for a snapshot of its properties and the number of reachable cells. 
 
 The strip reuses Push, Pull, Give, Take, Wait, Heavy, arrows and Nearby. Choose Chargeable for Give and Charged for Take. Add the Nearby ring or an arrow pointing at the capacitor. Each transfers one charge. Nib starts with room for the capacitor’s charge, holding up to one in single-shutter rooms and two in double-shutter rooms. The strip acts before automatic launch. Take can recover a stored charge even while another pulse travels. It cannot retrieve the travelling pulse. Push and Pull require a target in every form. The open curve selects Loose, including free heavy blocks. The square selects Heavy, including fixed walls. Draw both signs for Loose or Heavy to act on the first match in reach. In these route sketches, plain Push and Pull mean Loose, Give means Give Chargeable and Take means Take Charged.
 
-The [property queries](../lib/properties.dart) distinguish electrical contact from thermal conductivity. A [single graph](../lib/spark.dart) drives the inspector, path preview, release and each subsequent crossing. Each pulse follows one route. It does not divide among parallel paths. The simulation uses a single store per trial, latching shutters and one beat per edge regardless of material. It models neither resistance nor current heating. The editor offers the ordinary physical actions and reaches.
+The [property queries](../lib/properties.dart) distinguish electrical contact from thermal conductivity. A [single graph](../lib/spark.dart) drives the inspector, path preview, release and each subsequent crossing. Each pulse follows one route. It does not divide among parallel paths. The simulation uses a charged capacitor and, in some rooms, an empty reserve, latching shutters and one beat per edge regardless of material. It models neither resistance nor current heating. The editor offers the ordinary physical actions and reaches.
 
-## Replays and observations
+## Original replays and observations
 
 The [simulation tests](../test/spark_test.dart) cover both successful and failed strips, charge accounting, shared edges, two matching contacts and the change in recoil when walls match Heavy. The [device test](../integration_test/spark_test.dart) programs all ten rooms from Home and inspects steel and mica.
 
@@ -56,7 +74,7 @@ The searches below used the initial limited sets of marks. They do not establish
 - In 105, eight of the 8 + 64 + 512 + 4,096 = 4,680 nonempty strips through four slots escaped within 1,800 simulation steps. None needed fewer than four slots. These reduced to two action orders with four Loose or Heavy combinations each. Both orders start with Push → and Give in either order, followed by Wait 3 and Push ←. The first Give misses the full capacitor. Repeating the strip supplies the second pulse.
 - In 104, compare Push ←, Wait 3, Push →, Push → with all pushes Loose, then all Heavy. The same coil fires. Loose clears the exit in 742 steps. Heavy keeps pushing against the shaft and takes 2,779 steps. At 120 steps per second these are 6.18 and 23.16 seconds. A short search can miss a valid escape. Some Heavy strips continued moving after five simulated minutes. Pause or hold the playback button to reset the run. No time limit decides a loss.
 
-## Rooms 106–110
+## Original rooms 106–110
 
 The [campaign table](04g-campaign.md#the-copper-orchard-trial) gives a strip for each room. The [replays](../test/spark_test.dart) use the same steps as the game and check the charge balance on every beat. These rooms change the geometry, mass and starting charge. They use the same properties, contacts and glyphs as the first five.
 

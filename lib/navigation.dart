@@ -11,7 +11,11 @@ class _Leg {
   final Body? barrier;
 }
 
-List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
+List<_Leg> _plan(
+  HeatEngine world, {
+  Set<Body> impassable = const {},
+  _Cell? from,
+}) {
   final walls = world.walls;
   final height = walls.length, width = walls.first.length;
   final occupied = <_Cell, Body>{
@@ -36,10 +40,12 @@ List<_Leg> _plan(HeatEngine world, {Set<Body> impassable = const {}}) {
         : body;
   }
 
-  final start = (
-    world.x.floor().clamp(0, width - 1),
-    world.y.floor().clamp(0, height - 1),
-  );
+  final start =
+      from ??
+      (
+        world.x.floor().clamp(0, width - 1),
+        world.y.floor().clamp(0, height - 1),
+      );
   final distance = {start: 0};
   final previous = <_Cell, _Cell>{};
   final frontier = {start};

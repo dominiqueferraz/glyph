@@ -22,7 +22,7 @@ Inscription transfer(Property target, [Spell reach = Spell.ahead]) =>
 (double, double) totals(HeatEngine a) {
   var energy =
       a.heat -
-      a.recoveredHeat +
+      (a.frost ? -1 : 1) * (a.recoveredHeat - a.boundCost / quanta) +
       a.exportedEnergy -
       a.contactHeat / quanta +
       a.wallHeat / quanta;

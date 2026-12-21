@@ -119,6 +119,7 @@ class _HomeState extends State<_Home> {
           settings: settings,
           initial: initial,
           returning: returning,
+          introduce: settings.shouldIntroduce(level),
           onAttempt: (a) => attempts[level] = a,
         ),
       ),

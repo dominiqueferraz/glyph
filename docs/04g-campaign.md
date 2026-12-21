@@ -34,9 +34,9 @@ The first four designs establish the strip at play numbers 01, 02, 03 and 09. Th
 
 ## Frost · 51–100
 
-**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Give cold to water above Nib, then follow the channel or melt through its wall. Ice, wreckage, lava and waterlogged sponges shape the first ten rooms. The table uses design numbers. Play opens with 51 Borrowed Fire, then 52 First Rime. See [play order](04o-campaign-order.md#frost) for the mixed pages. Water and meltable ice remain the terrain through room 100. Later rooms use occasional rock plugs as anchors.
+**First sight.** Water fills tunnels cut through the [Frozen Coast](04f-frozen-coast.md). Give cold to water above Nib, then follow the channel or melt through its wall. Ice, wreckage, lava and waterlogged sponges shape the first ten rooms. The table uses design numbers. Play opens with 51 Borrowed Fire, then 52 First Rime. See [play order](04o-campaign-order.md#frost) for the mixed pages. Water and meltable ice remain the terrain through room 100. Meltable ice outnumbers fixed rock in every Frost room. Short rock ribs limit which walls Nib can thaw.
 
-Frost starts with eight cold. The number beside the snowflake falls by four on a full Give. Give cold to water to freeze it. Take cold from ice to thaw a passage. At zero, Give skips but Nib can keep swimming. Contact cooling continues and excess heat leaves the room. Flame retains its existing recovery and cannot swim.
+Frost starts with a [room-specific reserve](04o-campaign-order.md#frost). A full Give spends four cold. Take warms the target and restores cold. Zero or overflow ends the run, including between glyphs.
 
 | Rooms | Place | Central challenge |
 |---|---|---|
@@ -52,7 +52,7 @@ The earlier Flame study of sponge and black sand used retired room numbers. All 
 
 [The Undertide and The Last Crossing](04g-frost-finale.md#two-part-finale) each have eight slots and four stars. The Undertide brings buoyancy, dissolving supports and freezing together. Compare a dive through the lower seal with a return trip from that same seal. For Mastery, circle back through the joint at the far end of the brine channel.
 
-The Last Crossing brings Flame’s two fuels into a flooded maze. Cut through the left ice without lighting either fuel, transfer heat into the resin on the far side, or swim through the charcoal gate and leave with a full load and no cold left.
+The Last Crossing combines two fuels. Spare both, transfer heat to resin or burn the charcoal and carry water out.
 
 ## Spark · 101–150
 
@@ -87,19 +87,19 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 | Room | What to compare | One escape |
 |---|---|---|
 | 101 · Open Circuit | The capacitor waits until the moving jumper closes the gap. | Push → |
-| 102 · The Short Branch | Give alone feeds the lower coil twice. Moving the jumper too soon interrupts the first pulse. | Wait 3, Push →, Wait 3, Give Nearby |
-| 103 · Passing Contact | Steel side weights mark the heavier jumper. The second pulse must cross while the jumper slides past the far pad. | Wait 3, Push →, Push →, Wait 3, Give Nearby |
+| 102 · The Short Branch | Feed the upper coil through the drying tray. Bring the jumper back for the lower coil. | Pull →, Wait 2, Push →, Give Nearby |
+| 103 · Passing Contact | Use the starting contact for the lower shutter. The next charge can cross the near tray or go around it. | Push Heavy →, Push Loose →, Wait 3, Give Nearby |
 | 104 · The Steel Return | Both jumpers move. Which one connects the floor to the wall with the coil? | Push ←, Wait 3 |
-| 105 · Break Before Make | Free the first shutter, break its connection and use the steel return for the second charge. | Push →, Wait 3, Push ←, Wait 3, Give Nearby |
+| 105 · Break Before Make | Mica separates the stores. Choose which side to connect first. | Push →, Wait 3, Push ←, Give Nearby |
 | 106 · Draw In | Pull the jumper into Nib’s old square as Nib moves left. The strip repeats before the next pulse leaves. | Wait 1, Pull →, Give ↓ |
 | 107 · In Series | Both gaps must close to carry one pulse across the floor. | Push ←, Push →, Wait 3 |
 | 108 · Right of Way | Start along the longer branch before the nearer coil comes into contact. | Push ←, Wait 3, Push →, Give Nearby |
 | 109 · Follow Through | Follow the jumper until the capacitor comes within reach. Stack the two contacts to complete the second path. | Push →, Wait 3, Give ↘ |
-| 110 · The Relay | Hold the left pad for both pulses. The first takes the steel return. The second crosses both jumpers. | Push ←, Push →, Wait 3, Wait 2, Push →, Give ↖ |
+| 110 · The Relay | Launch through the wet return. Refill the central store for the short crossing. | Wait 2, Push ←, Wait 3, Push →, Give Nearby |
 
-The [replays](../test/spark_test.dart) also check a staggered double push in 103. Compare Wait 2 → Push → Wait 1 → Push → Wait 3 → Give with a first wait of three. The latter loses contact. The initial search in 102 and 103 used only Push Right, Give Nearby and the three Wait lengths. Five choices per slot give 5 + 25 + 125 + 625 = 780 strips per room. Six escape in 102 and nine in 103. Within that set both need at least four slots and no winning strip is shared. These are different programs, including different timings of the same manoeuvre. In 103, Push → Push → Give → Wait 2 skips Give while the capacitor is full and succeeds on a later pass.
+See [two approaches per revised room](04j-spark-trials.md#nine-circuit-comparisons). The original circuit timing trials remain as [fixed test boards](../test/spark_test.dart).
 
-These ten layouts use a single initially charged capacitor. Later rooms add an empty reserve. See [the Spark teaching order](04s-drowned-exchange.md#where-the-ideas-first-appear) for early encounters with glass, films, salt and directional contacts.
+These ten layouts use a single initially charged capacitor. Some also have an empty reserve. See [the Spark teaching order](04s-drowned-exchange.md#where-the-ideas-first-appear) for early encounters with glass, films, salt and directional contacts.
 
 ## Gale · 151–200
 
@@ -108,7 +108,7 @@ These ten layouts use a single initially charged capacitor. Later rooms add an e
 | Rooms | Place | Central challenge |
 |---|---|---|
 | 151–160 | [The Seed Vault](04t-seed-vault.md) | Drain a soaked seed and reuse one supply for successive lifts. |
-| 161–170 | [The Organ Cliffs](04u-organ-cliffs.md) | Route air across a wall, drain three seeds and choose a side in Full Chorus. |
+| 161–170 | [The Organ Cliffs](04u-organ-cliffs.md) | Route air across a wall, drain three seeds and clear two braids after the turn in Full Chorus. |
 | 171–180 | [The Black Dunes](04v-black-dunes.md) | Scoop enough sand for an updraft to lift it, send a stone into a pit and reverse direction under the first crossing. |
 | 181–190 | [The High Vents](04w-gale-finale.md) | Lift cork, drain braid and choose a side in Forked Spire. |
 | 191–200 | [The Storm Canopy](04w-gale-finale.md) | Manage rain and falling loads. Cross three floors, then choose a descent and finish with air to spare. |

@@ -61,7 +61,7 @@ void main() {
         run.advance();
       }
       expect(run.outcome, Outcome.escaped);
-      expect(run.circuit!.lost, 0);
+      expect(run.circuit!.lost, loops ? 1 : 0);
       if (loops) {
         final start = visits.indexOf((4, 5, 1));
         expect(start, isNonNegative);
@@ -81,10 +81,10 @@ void main() {
       }
     }
   });
-  test('an early push and a late pulse lose different crossings', () {
+  test('early push and pull lose contact on different beats', () {
     for (final (level, strip, beat) in [
       (Level.firstContact, 'Pr 2', 7),
-      (Level.afterthought, 'Pr', 15),
+      (Level.afterthought, 'Ll', 12),
     ]) {
       final run = replay(level, marks(strip));
       expect(run.circuit!.lost, 1);
@@ -107,7 +107,7 @@ void main() {
         }
         expect(c.coils[first]!.solid, isFalse);
         expect(c.coils.values.where((gate) => gate.solid), hasLength(1));
-        while (run.outcome == null && run.step < 1800) {
+        while (run.outcome == null && run.step < forecastSteps) {
           run.advance();
         }
         expect(c.spent, 2);

@@ -13,8 +13,9 @@ enum SettingsResult { resetLevels }
 
 enum FailureDelay {
   immediate('Immediately', Duration.zero),
-  oneSecond('After 1 s', Duration(seconds: 1)),
-  fiveSeconds('After 5 s', Duration(seconds: 5));
+  oneSecond('After 1s', Duration(seconds: 1)),
+  fiveSeconds('After 5s', Duration(seconds: 5)),
+  untilLoop('Until Loop', Duration(seconds: 5));
 
   const FailureDelay(this.label, this.duration);
   final String label;
@@ -42,6 +43,21 @@ class GameSettings {
   bool isComplete(Level level) => _records.containsKey(level);
   Future<void> _pending = Future.value();
 
+  final _seenForms = <NibForm>{};
+  bool shouldIntroduce(Level level) =>
+      level.number % 50 == 1 &&
+      !_seenForms.contains(level.form) &&
+      !isComplete(level);
+
+  Future<void> introduce(NibForm form) async {
+    if (!_seenForms.add(form)) return;
+    final seen = _seenForms.map((f) => f.name).toList();
+    _pending = _pending.then(
+      (_) => _save((store) => store.setStringList('seenForms', seen)),
+    );
+    await _pending;
+  }
+
   String? lastLevel;
   bool debug;
   bool lines;
@@ -63,6 +79,7 @@ class GameSettings {
         'failureDelay',
         'lastLevel',
         'roomStars',
+        'seenForms',
       },
     );
     final names = Level.values.asNameMap();
@@ -100,6 +117,11 @@ class GameSettings {
       } on FormatException catch (error) {
         debugPrint('Could not read stars. $error');
       }
+    }
+    if (values['seenForms'] case List<Object?> seen) {
+      settings._seenForms.addAll(
+        NibForm.values.where((f) => seen.contains(f.name)),
+      );
     }
     return settings;
   }
@@ -146,10 +168,11 @@ class GameSettings {
   Future<void> resetLevels() async {
     await _pending;
     await _store?.clear(
-      allowList: {'lastLevel', 'completedLevels', 'roomStars'},
+      allowList: {'lastLevel', 'completedLevels', 'roomStars', 'seenForms'},
     );
     lastLevel = null;
     _records.clear();
+    _seenForms.clear();
   }
 
   void setDebug(bool value) {
@@ -305,14 +328,15 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: GameText.label.copyWith(color: basalt),
                       ),
                       const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: [
-                          for (final delay in FailureDelay.values)
-                            delayButton(delay),
-                        ],
-                      ),
+                      delaySelector(settings),
+                      if (settings.failureDelay == FailureDelay.untilLoop)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            'Watch the loop for 3s. Other failures wait 5s.',
+                            style: subtitleStyle,
+                          ),
+                        ),
                       const Divider(height: 26, color: Color(0xffdfd0bd)),
                       setting(
                         'Show drawings as assembled glyphs',
@@ -366,23 +390,46 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget delayButton(FailureDelay delay) {
-    final selected = widget.settings.failureDelay == delay;
-    return Semantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      child: TextButton(
-        style: paperButtonStyle(primary: selected, compact: true).copyWith(
-          padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 12),
-          ),
-          textStyle: WidgetStatePropertyAll(GameText.caption),
-        ),
-        onPressed: () => setState(() => widget.settings.setFailureDelay(delay)),
-        child: Text(delay.label),
+  Widget delaySelector(GameSettings settings) => Semantics(
+    label: 'Show loops and failures',
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0xffffe4b8),
+        borderRadius: BorderRadius.circular(14),
       ),
-    );
-  }
+      child: ButtonTheme(
+        alignedDropdown: true,
+        child: DropdownButton<FailureDelay>(
+          value: settings.failureDelay,
+          isExpanded: true,
+          underline: const SizedBox.shrink(),
+          dropdownColor: paper,
+          borderRadius: BorderRadius.circular(14),
+          style: GameText.label.copyWith(color: basalt),
+          icon: const Icon(Icons.expand_more_rounded, color: basalt),
+          selectedItemBuilder: (_) => [
+            for (final delay in FailureDelay.values) Text(delay.label),
+          ],
+          items: [
+            for (final delay in FailureDelay.values)
+              DropdownMenuItem(
+                value: delay,
+                child: Row(
+                  children: [
+                    Expanded(child: Text(delay.label)),
+                    if (settings.failureDelay == delay)
+                      const Icon(Icons.check_rounded, color: teal),
+                  ],
+                ),
+              ),
+          ],
+          onChanged: (delay) {
+            if (delay != null) setState(() => settings.setFailureDelay(delay));
+          },
+        ),
+      ),
+    ),
+  );
 
   Widget setting(
     String title,

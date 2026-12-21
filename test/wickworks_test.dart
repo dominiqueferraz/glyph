@@ -9,22 +9,18 @@ const shuttle = 'Cz PAl 3 D PAr 3';
 const routes = {
   Level.plug: {'Cu D': north, 'Cq D Cr': south},
   Level.leak: {'GWx Cd': south, 'Cz 2 D Cd': south, 'Bu 1 Cr': east},
-  Level.thawLine: {'Cu D': north, 'Mz Cr': south, 'Cr Bd': south},
+  Level.thawLine: {'Cu D Mu': north, 'Mz Cr': south, 'Cr Bd': south},
   Level.drip: {'D Cd': south, 'Cd PAr 1 D Cl': west},
   Level.shuttle: {shuttle: south, 'Bq Cl': west},
   Level.overTheCrest: {'Md 2 3 2 Cl': west, 'Br Cr': east},
-  Level.wrongBank: {'Cu D': north, 'Bl Cl': west},
-  Level.copperFork: {'Mc 2 D Cd': south, 'Br Cr': east},
-  Level.narrowLanding: {
-    'Cd PAl 1 D Cd': south,
-    'Cu Mu': north,
-    'GWx Mu': north,
-  },
+  Level.wrongBank: {'Cu D Bu': north, 'Bl Cl': west},
+  Level.copperFork: {'Mc 2 D Cd Cd': south, 'Br Cr THMr': east},
+  Level.narrowLanding: {'C M B D': west, 'Cr Mr Bu D Cl': west},
   Level.conservatory: {
     'Cu Mu': north,
     'GWx Mu': north,
     'Bl LAl Cl': west,
-    'Cu PAl 2 D': south,
+    'Cu PAl 2 D Md': south,
   },
 };
 
@@ -44,6 +40,12 @@ void main() {
   });
   for (final (level, code) in [
     (Level.shuttle, 'B'),
+    (Level.wrongBank, 'Cu D'),
+    (Level.thawLine, 'Cu D'),
+    (Level.copperFork, 'Br Cr'),
+    (Level.copperFork, 'Mc 2 D Cd'),
+    (Level.conservatory, 'B'),
+    (Level.conservatory, 'Cu PAl 2 D'),
     (Level.overTheCrest, 'Md'),
     (Level.overTheCrest, 'Br'),
     (Level.copperFork, 'Mc'),
@@ -132,13 +134,13 @@ void main() {
     },
   );
 
-  test('moving the release by two beats misses the narrow landing', () {
+  test('the landing needs Drop and the conservatory needs the right delay', () {
     expect(
-      run(Level.narrowLanding, 'Cd PAl 3 D Cd').outcome,
+      run(Level.narrowLanding, 'Cr Mr Bu Cl').outcome,
       isNot(Outcome.escaped),
     );
     expect(
-      run(Level.conservatory, 'Cu PAl 3 D').outcome,
+      run(Level.conservatory, 'Cu PAl 3 D Md').outcome,
       isNot(Outcome.escaped),
     );
   });

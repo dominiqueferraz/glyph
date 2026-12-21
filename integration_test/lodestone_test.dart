@@ -31,6 +31,7 @@ void main() {
 
       await tap(find.text(LevelBook.group(level)));
       await tap(find.text(level.title));
+      if (level.number % 50 == 1) await tap(find.text("Continue"));
       final marks = airStrip(route.value.first);
       for (final (i, mark) in marks.indexed) {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));

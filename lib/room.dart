@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'cavern.dart';
 import 'gale_art.dart';
+import 'form_intro.dart';
 import 'lodestone_art.dart';
 import 'chamber.dart';
 import 'completion_mark.dart';
@@ -28,6 +29,16 @@ extension on Outcome {
 extension on Attempt {
   String? get explanation {
     if (outcome == Outcome.loop) return 'Nib would get stuck in a loop.';
+    if (stallReason == StallReason.overload) {
+      return stoppedAtForecast
+          ? 'Nib would take on too much ${form.resource.toLowerCase()}.'
+          : 'Too much ${form.resource.toLowerCase()}.';
+    }
+    if (stallReason == StallReason.depleted) {
+      return stoppedAtForecast
+          ? 'Nib would run out of ${form.resource.toLowerCase()}.'
+          : 'Nib ran out of ${form.resource.toLowerCase()}.';
+    }
     if (outcome == Outcome.extinguished) {
       return remaining > 0
           ? 'Nib would run out of heat.'
@@ -36,7 +47,11 @@ extension on Attempt {
     if (outcome != Outcome.stalled) return null;
     final invalid = unreadable;
     if (invalid >= 0) return 'Nib couldn’t read the drawing.';
-    if (stallReason == StallReason.frozen) return 'Nib froze in place.';
+    if (stallReason == StallReason.frozen) {
+      return stoppedAtForecast
+          ? 'Nib would freeze in place.'
+          : 'Nib froze in place.';
+    }
     return 'Nib can’t get through.';
   }
 }
@@ -48,10 +63,12 @@ class Room extends StatefulWidget {
     required this.initial,
     required this.onAttempt,
     this.returning = false,
+    this.introduce = false,
   });
   final GameSettings settings;
   final Attempt initial;
   final bool returning;
+  final bool introduce;
   final ValueChanged<Attempt> onAttempt;
   @override
   State<Room> createState() => _RoomState();
@@ -91,7 +108,8 @@ class _RoomState extends State<Room>
       : heldBeat > 0
       ? heldBeat * HeatEngine.beat
       : frame;
-  bool get finishing => a.outcome == Outcome.extinguished && finalBeat < 1;
+  bool get finishing =>
+      a.outcome == Outcome.extinguished && !a.chargeFailure && finalBeat < 1;
 
   Future<void> openSettings() async {
     pause();
@@ -209,6 +227,13 @@ class _RoomState extends State<Room>
     showStarLesson = widget.returning || widget.settings.isComplete(a.level);
     if (widget.settings.debug) selected = a;
     WidgetsBinding.instance.addObserver(this);
+    if (widget.introduce) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await FormIntro.show(context, a.form);
+        if (mounted) widget.settings.introduce(a.form);
+      });
+    }
   }
 
   @override
@@ -247,7 +272,7 @@ class _RoomState extends State<Room>
           remainder -= stepUnits;
         }
         if (a.outcome != null && a.outcome != Outcome.escaped) remainder = 0;
-      });
+      }, untilLoop: widget.settings.failureDelay == FailureDelay.untilLoop);
       if (a.outcome != null) {
         ticker.stop();
         fadeFlash();
@@ -277,9 +302,8 @@ class _RoomState extends State<Room>
         microseconds: (Chamber.flightSeconds * stepUnits / speed.quarters)
             .round(),
       ),
-      Outcome.extinguished when a.remaining == 0 => Duration(
-        milliseconds: lastBeatMs.round() + 750,
-      ),
+      Outcome.extinguished when !a.chargeFailure && a.remaining == 0 =>
+        Duration(milliseconds: lastBeatMs.round() + 750),
       Outcome.extinguished || Outcome.stalled || Outcome.loop => Duration.zero,
     };
     // Playback renders one step behind the solver. Carry the part of this
@@ -307,6 +331,7 @@ class _RoomState extends State<Room>
       builder: (context) => RoomDialog(
         glyphsOnLeft: widget.settings.glyphsOnLeft,
         child: _ResultDialog(
+          capacity: a.capacity,
           form: a.form,
           outcome: outcome,
           reason: a.explanation,
@@ -342,7 +367,7 @@ class _RoomState extends State<Room>
       flash.reset();
       lastPulse = null;
       showStarLesson = false;
-      a = Attempt(a.level, marks);
+      a = Attempt(a.plan, marks);
       if (selected != null) selected = a;
       widget.onAttempt(a);
     });
@@ -420,14 +445,17 @@ class _RoomState extends State<Room>
     String label,
     String detail,
     Widget icon, {
+    String? value,
+    double width = RoomControls.meterWidth,
     required EdgeInsets padding,
   }) => Semantics(
     label: label,
+    value: value,
     button: widget.settings.debug,
     child: InkWell(
       onTap: widget.settings.debug ? () => inspectMeter(label, detail) : null,
       child: SizedBox(
-        width: RoomControls.meterWidth,
+        width: width,
         height: RoomControls.meterHeight,
         child: Padding(
           // Centre the ink in the pill without reducing the tap target.
@@ -510,8 +538,9 @@ class _RoomState extends State<Room>
 
   Widget header({required bool split}) {
     final complete = widget.settings.isComplete(a.level);
-    final title = a.level.title;
-    final description = 'Level ${a.level.number}, $title';
+    final title = a.plan.title;
+    final preview = a.plan != a.level;
+    final description = preview ? title : 'Level ${a.level.number}, $title';
     return ControlBand(
       top: true,
       sidePanel: split,
@@ -556,7 +585,7 @@ class _RoomState extends State<Room>
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    a.level.numberLabel,
+                                    preview ? 'Lab' : a.level.numberLabel,
                                     style: GameText.levelNumber.copyWith(
                                       color: Colors.white,
                                     ),
@@ -618,25 +647,29 @@ class _RoomState extends State<Room>
 
   Widget indicators() {
     final speed = a.speed;
-    final reserve = a.level.form.usesStores
-        ? airReading(a.remaining)
-        : amount(a.reserve);
+    final reserve = amount(a.reserve);
+    final fraction = (a.reserve / a.capacity).clamp(0.0, 1.0);
     final (symbol, tint) = switch (a.form) {
-      NibForm.lodestone => (Icons.bolt_rounded, const Color(0xffd6b1ff)),
+      NibForm.lodestone => (Icons.explore_rounded, const Color(0xffd6b1ff)),
       NibForm.gale => (Icons.air_rounded, const Color(0xff85f5dc)),
       NibForm.flame => (Icons.local_fire_department_rounded, amber),
       NibForm.frost => (Icons.ac_unit_rounded, frostBlue),
       NibForm.spark => (Icons.bolt_rounded, sparkGold),
     };
-    final detail = switch (a.form) {
+    final resourceHelp = switch (a.form) {
       NibForm.flame => 'Give spends heat. Take draws it back. Nib slowly recovers heat while the flame is lit.',
-      NibForm.frost => 'Give cold to freeze. Take cold to thaw. Lingering in water can trap Nib in ice.',
+      NibForm.frost => 'Starting cold varies. Give to freeze. Take to thaw. Lingering in water can trap Nib in ice.',
       NibForm.lodestone => 'Give powers a winding. Take recovers a pulse. Transfer moves it directly between cells.',
       NibForm.gale =>
         'Give fills a tank. Take draws air. A full vent blows upward.',
       NibForm.spark =>
-        'Take holds a charge before launch. Give refills an empty capacitor.',
+        'Take stores 2 charge. Give spends 2 to refill a capacitor.',
     };
+    final detail =
+        '$resourceHelp Zero or over ${a.capacity} ends the run. Bind spends ${Binding.cost}.';
+    final color = a.reserve <= 1 || a.reserve > a.capacity
+        ? Colors.redAccent
+        : tint;
     final cargo = a.cargo;
     final fullness = cargo == null
         ? 0.0
@@ -660,26 +693,57 @@ class _RoomState extends State<Room>
             detail,
             Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: Icon(symbol, size: 19, color: tint),
-                ),
+                Icon(symbol, size: 19, color: color),
+                const SizedBox(width: 5),
                 Expanded(
-                  child: pulse(
-                    reserve,
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        reserve,
-                        style: GameText.smallNumber.copyWith(color: paper),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: pulse(
+                          reserve,
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: reserve,
+                                  style: TextStyle(
+                                    color: color,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: ' / ${a.capacity}',
+                                  style: const TextStyle(color: silver),
+                                ),
+                              ],
+                            ),
+                            style: GameText.smallNumber.copyWith(
+                              fontSize: 13,
+                              height: 1,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 3),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: fraction,
+                          minHeight: 4,
+                          color: color,
+                          backgroundColor: Colors.white24,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            // Inset the artwork inside the pill, keeping the full tap area.
-            padding: const EdgeInsets.only(left: 10),
+            value: '$reserve of ${a.capacity}',
+            width: RoomControls.reserveWidth,
+            padding: const EdgeInsets.only(left: 10, right: 2),
           ),
           meter(
             'Momentum',
@@ -715,32 +779,47 @@ class _RoomState extends State<Room>
           ),
           meter(
             'Cargo',
-            cargo == null
+            a.bonds.isNotEmpty
+                ? 'Bind uses ${a.bonds.length} of 3 slots.'
+                : cargo == null
                 ? 'Nib is carrying nothing.'
                 : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5. Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (var i = 0; i < 3; i++)
-                  Container(
-                    width: 8,
-                    height: 8,
-                    margin: const EdgeInsets.all(1),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        colors: const [amber, Colors.transparent],
-                        stops: List.filled(
-                          2,
-                          (fullness * 3 - i).clamp(0.0, 1.0),
+                for (var i = 0; i < Binding.slots; i++)
+                  if (i >= Binding.slots - a.bonds.length)
+                    const Icon(
+                      Icons.link,
+                      size: 12,
+                      color: frostBlue,
+                      semanticLabel: 'Bound',
+                    )
+                  else
+                    Container(
+                      width: 10,
+                      height: 12,
+                      margin: const EdgeInsets.symmetric(horizontal: 1),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(3),
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: const [amber, Colors.transparent],
+                          stops: List.filled(
+                            2,
+                            (fullness * 3 - i).clamp(0.0, 1.0),
+                          ),
                         ),
+                        border: Border.all(color: silver, width: 1.5),
                       ),
-                      border: Border.all(color: silver, width: 1.5),
                     ),
-                  ),
               ],
             ),
-            padding: const EdgeInsets.only(right: 10),
+            value: a.bonds.isEmpty
+                ? null
+                : '${a.bonds.length} of ${Binding.slots} slots bound',
+            padding: const EdgeInsets.only(right: 8),
           ),
         ],
       ),
@@ -836,9 +915,6 @@ class _RoomState extends State<Room>
           ),
         );
       }
-      if (a.coreLimited.contains(rule)) {
-        return const Icon(Icons.pause_rounded, color: frostBlue, size: 10);
-      }
       if (mark.isEmpty) return null;
       return Transform.rotate(
         angle: math.pi / 4,
@@ -861,11 +937,7 @@ class _RoomState extends State<Room>
           : null,
       button: true,
       value: remaining == 0
-          ? a.coreLimited.contains(rule)
-                ? (rule?.action == HeatAction.take
-                      ? "Storage full"
-                      : "Storage empty")
-                : null
+          ? null
           : '$remaining ${remaining == 1 ? "beat" : "beats"} left',
       label: 'Edit glyph ${index + 1}. ${mark.label}',
       child: InkWell(
@@ -1602,7 +1674,9 @@ class _ChamberTrim extends CustomClipper<Path> {
 
 class _ResultDialog extends StatelessWidget {
   final NibForm form;
+  final int capacity;
   const _ResultDialog({
+    required this.capacity,
     required this.form,
     required this.outcome,
     required this.reason,
@@ -1698,7 +1772,7 @@ class _ResultDialog extends StatelessWidget {
                               win.record,
                               previous: win.previous,
                               coldCapacity: form == NibForm.frost
-                                  ? Level.coldCapacity
+                                  ? capacity
                                   : null,
                             ),
                             StarList(win.record, win.goals, result: true),

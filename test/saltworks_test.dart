@@ -99,29 +99,41 @@ void _replay(HeatEngine run, Outcome expected, {void Function()? onStep}) {
     expect(m, closeTo(mass, 1e-7), reason: 'water at step ${run.step}');
     expect(_salt(run), salt, reason: 'solute at step ${run.step}');
     expect(run.spillRisks, isEmpty);
-    expect(run.heat, inInclusiveRange(0, 8));
+    if (run.stallReason == StallReason.overload) {
+      expect(run.reserve, greaterThan(run.capacity));
+    } else {
+      expect(run.reserve, inInclusiveRange(0, run.capacity));
+    }
     expect(run.cargo?.volume ?? 0, lessThanOrEqualTo(.5));
     expect(run.cargo?.mass ?? 0, lessThanOrEqualTo(HeatEngine.payloadLimit));
   }
-  expect(run.outcome, expected);
+  expect(
+    run.outcome,
+    expected == Outcome.stalled
+        ? anyOf(Outcome.stalled, Outcome.extinguished)
+        : expected,
+  );
 }
 
 void main() {
-  test('the two bonus routes require a change in the following room', () {
-    for (final entry in routes.entries) {
-      if (entry.key == Level.motherLiquor) break;
-      final next = Level.values[entry.key.index + 1];
-      for (final strip in [entry.value.$1, entry.value.$2]) {
-        final run = Attempt(next, marks(strip));
-        advance(run, forecastSteps ~/ HeatEngine.beat);
-        expect(
-          run.outcome,
-          anyOf(Outcome.stalled, Outcome.loop),
-          reason: '${next.title} · $strip',
-        );
+  test(
+    'the two bonus routes require a change in the next Saltworks design',
+    () {
+      for (final entry in routes.entries) {
+        if (entry.key == Level.motherLiquor) break;
+        final next = Level.values[entry.key.index + 1];
+        for (final strip in [entry.value.$1, entry.value.$2]) {
+          final run = Attempt(next, marks(strip));
+          advance(run, forecastSteps ~/ HeatEngine.beat);
+          expect(
+            run.outcome,
+            anyOf(Outcome.stalled, Outcome.loop, Outcome.extinguished),
+            reason: '${next.title} · $strip',
+          );
+        }
       }
-    }
-  });
+    },
+  );
 
   for (final entry in routes.entries) {
     final l = entry.key;
@@ -186,7 +198,7 @@ void main() {
       },
     );
     expect(cells, containsAllInOrder([(8, 1), (8, 2), (7, 2), (7, 1), (8, 1)]));
-    expect(run.cargo?.mass, HeatEngine.payloadLimit);
+    expect(run.boundCost, greaterThan(0));
   });
 
   test(

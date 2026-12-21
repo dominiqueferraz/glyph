@@ -38,10 +38,21 @@ enum GlyphStroke {
   pressurized,
   refillable,
   wet,
+  bind,
 }
 
 // Use the same paths for the assembly palette and the templates.
 Path strokePath(GlyphStroke stroke) => switch (stroke) {
+  GlyphStroke.bind =>
+    Path()
+      ..moveTo(20, 16)
+      ..lineTo(6, 16)
+      ..lineTo(6, 48)
+      ..lineTo(20, 48)
+      ..lineTo(44, 16)
+      ..lineTo(58, 16)
+      ..lineTo(58, 48)
+      ..lineTo(44, 48),
   GlyphStroke.push =>
     Path()
       ..moveTo(12, 6)

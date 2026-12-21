@@ -482,9 +482,12 @@ class _GuideCatalogState extends State<GuideCatalog>
       'Ash': 'ash',
     };
     if (sprites[name] case final sprite?) {
-      return Image.asset(
-        'concepts/sprites/png/$sprite.png',
-        excludeFromSemantics: true,
+      return fittedSprite(
+        sprite,
+        Image.asset(
+          'concepts/sprites/png/$sprite.png',
+          excludeFromSemantics: true,
+        ),
       );
     }
     const tiles = {

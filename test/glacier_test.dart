@@ -7,6 +7,75 @@ import 'thaw_test.dart' show totals;
 import 'tide_caves_test.dart' show replay, singleGlyphs;
 
 void main() {
+  test('no ordering of the Salt Marsh trio opens the nine new crossings', () {
+    for (final level in [
+      Level.catchBasin,
+      Level.highWater,
+      Level.bankedFire,
+      Level.twinFalls,
+      Level.coldStorage,
+      Level.thinNeck,
+      Level.flue,
+      Level.kilnMouth,
+      Level.emberStair,
+    ]) {
+      for (final code in [
+        'AM GLu AF',
+        'AM AF GLu',
+        'GLu AM AF',
+        'GLu AF AM',
+        'AF AM GLu',
+        'AF GLu AM',
+      ]) {
+        final run = Attempt(level, marks(code));
+        while (run.outcome == null && run.step < forecastSteps) {
+          run.advance();
+        }
+        expect(
+          run.outcome,
+          isNot(Outcome.escaped),
+          reason: '${level.title} $code',
+        );
+      }
+    }
+  });
+
+  test('pumice sinks, cork rises and the thawed support drops granite', () {
+    for (final (level, kind, down) in [
+      (Level.highWater, Appearance.pumice, true),
+      (Level.twinFalls, Appearance.cork, false),
+      (Level.thinNeck, Appearance.granite, true),
+    ]) {
+      final code = level == Level.thinNeck
+          ? routes[level]!.$2
+          : routes[level]!.$1;
+      final a = replay(level, code, Outcome.escaped);
+      final body = a.art.keys.singleWhere((b) => a.art[b] == kind);
+      expect(
+        body.row,
+        down ? greaterThan(body.initialRow) : lessThan(body.initialRow),
+      );
+      if (kind == Appearance.pumice) expect(body.boundWater, greaterThan(0));
+    }
+  });
+
+  test(
+    'the timed Flue route makes vapour and the other moves heat directly',
+    () {
+      final (direct, timed, _) = routes[Level.flue]!;
+      for (final code in [direct, timed]) {
+        final a = Attempt(Level.flue, marks(code));
+        var steam = false;
+        while (a.outcome == null && a.step < forecastSteps) {
+          a.advance();
+          steam |= a.mist.any((p) => p.phase == Phase.vapour);
+        }
+        expect(a.outcome, Outcome.escaped);
+        expect(steam, code == timed);
+      }
+    },
+  );
+
   test('Icefall returns the exposed corner of drifting ice to the pool', () {
     final run = Attempt(Level.icefall, marks('GLd AMu'));
     final (energy, mass) = totals(run);
@@ -36,11 +105,7 @@ void main() {
         ]) {
           replay(level, strip, Outcome.escaped);
         }
-        replay(
-          level,
-          miss,
-          level == Level.emberStair ? Outcome.loop : Outcome.stalled,
-        );
+        replay(level, miss, Outcome.stalled);
         replay(level, '', Outcome.stalled);
       },
     );
@@ -72,7 +137,10 @@ void main() {
       run.advance();
     }
     expect(stone.boundWater, .75 - 1 / 16);
-    final frozen = replay(Level.firstDrops, 'GLx AM', Outcome.escaped);
+    final frozen = Attempt(Level.firstDrops, marks('GLx AM'));
+    while (frozen.step < 24 && frozen.outcome == null) {
+      frozen.advance();
+    }
     final bed = frozen.art.keys.singleWhere(
       (b) => b.initialColumn == 2 && b.initialRow == 2,
     );
@@ -87,68 +155,72 @@ void main() {
     );
   });
 
+  test('92 · a bond speeds the charcoal crossing', () {
+    final slow = replay(
+      Level.longBurn,
+      routes[Level.longBurn]!.$1,
+      Outcome.escaped,
+    );
+    final fast = replay(
+      Level.longBurn,
+      routes[Level.longBurn]!.$2,
+      Outcome.escaped,
+    );
+    // Some heat can flow back to a touching well before ignition.
+    Body fuel(Attempt run, Appearance type) =>
+        run.art.keys.singleWhere((b) => run.art[b] == type);
+    final coal = fuel(slow, Appearance.charcoal);
+    final resin = fuel(fast, Appearance.resin);
+    final start = Attempt(Level.longBurn);
+    expect(fuel(start, Appearance.charcoal).heatLimit, 4 * quanta);
+    expect(fuel(start, Appearance.resin).heatLimit, 8 * quanta);
+    expect(coal.reacted, 48);
+    expect(resin.reacted, 32);
+    expect(slow.given, lessThan(fast.given));
+    expect(slow.boundCost, greaterThan(0));
+    expect(slow.step, lessThan(fast.step));
+    expect(slow.escapedThrough!.dx, -1);
+    expect(fast.escapedThrough!.dx, 1);
+  });
+
   test(
-    '92 · a smaller charge opens charcoal but the longer fire delays passage',
+    '99 · the sponge sinks and the bond opens a route through the joint',
     () {
-      final slow = replay(
-        Level.longBurn,
-        routes[Level.longBurn]!.$1,
-        Outcome.escaped,
+      final a = Attempt(Level.afterglow, marks(circuit));
+      final sponge = a.art.keys.singleWhere(
+        (b) => a.art[b] == Appearance.sponge,
       );
-      final fast = replay(
-        Level.longBurn,
-        routes[Level.longBurn]!.$2,
-        Outcome.escaped,
+      final ice = a.art.keys.singleWhere(
+        (b) => b.initialColumn == 8 && b.initialRow == 5,
       );
-      // Some heat can flow back to a touching well before ignition.
-      Body fuel(Attempt run, Appearance type) =>
-          run.art.keys.singleWhere((b) => run.art[b] == type);
-      final coal = fuel(slow, Appearance.charcoal);
-      final resin = fuel(fast, Appearance.resin);
-      final start = Attempt(Level.longBurn);
-      expect(fuel(start, Appearance.charcoal).heatLimit, 4 * quanta);
-      expect(fuel(start, Appearance.resin).heatLimit, 8 * quanta);
-      expect(coal.reacted, 48);
-      expect(resin.reacted, 32);
-      expect(slow.given, lessThan(fast.given));
-      expect(slow.step, greaterThan(fast.step));
-      expect(slow.escapedThrough!.dx, -1);
-      expect(fast.escapedThrough!.dx, 1);
+      final trail = <(int, int)>[];
+      expect(ice.detached, isFalse);
+      while (a.outcome == null && a.step < 40 * HeatEngine.hz) {
+        a.advance();
+        final cell = (a.x.floor(), a.y.floor());
+        if (trail.lastOrNull == cell) continue;
+        trail.add(cell);
+        if (cell == (9, 1)) {
+          expect(
+            a.art.keys
+                .where((b) => a.art[b] == Appearance.mortar)
+                .map((b) => b.binderUnits),
+            everyElement(0),
+          );
+          expect(ice.detached, isTrue);
+        }
+      }
+      expect(a.mouth, Mouth.right);
+      expect(ice.row, lessThan(ice.initialRow));
+      expect(sponge.row, greaterThan(sponge.initialRow));
+      expect(trail, containsAllInOrder([(1, 5), (1, 1), (9, 1)]));
+      expect(a.boundCost, quanta);
+      expect(a.score(null)!.record.mastery, isTrue);
+      final direct = replay(Level.afterglow, 'GLz AM LHe', Outcome.escaped);
+      expect(direct.mouth, Mouth.right);
+      expect(direct.score(null)!.record.count, 1);
     },
   );
-
-  test('99 · the sponge sinks and the joint opens a four-cell circuit', () {
-    final a = Attempt(Level.afterglow, marks(circuit));
-    final sponge = a.art.keys.singleWhere((b) => a.art[b] == Appearance.sponge);
-    final ice = a.art.keys.singleWhere(
-      (b) => b.initialColumn == 8 && b.initialRow == 5,
-    );
-    final trail = <(int, int)>[];
-    expect(ice.detached, isFalse);
-    while (a.outcome == null && a.step < 40 * HeatEngine.hz) {
-      a.advance();
-      final cell = (a.x.floor(), a.y.floor());
-      if (trail.lastOrNull == cell) continue;
-      trail.add(cell);
-      if (cell == (9, 1)) {
-        expect(
-          a.art.keys
-              .where((b) => a.art[b] == Appearance.mortar)
-              .map((b) => b.binderUnits),
-          everyElement(0),
-        );
-        expect(ice.detached, isTrue);
-      }
-    }
-    expect(a.mouth, Mouth.right);
-    expect(ice.row, lessThan(ice.initialRow));
-    expect(sponge.row, greaterThan(sponge.initialRow));
-    expect(trail, containsAllInOrder([(9, 1), (9, 2), (8, 2), (8, 1), (9, 1)]));
-    expect(a.score(null)!.record.mastery, isTrue);
-    final direct = replay(Level.afterglow, 'GLd AM PHx LHe', Outcome.escaped);
-    expect(direct.mouth, Mouth.right);
-    expect(direct.score(null)!.record.count, 1);
-  });
 
   test('100 · the resin route carries water through the washed joint', () {
     final a = replay(
@@ -165,7 +237,7 @@ void main() {
     expect(a.score(null)!.record.discovery, isTrue);
     final withoutTransfer = replay(
       Level.lastCrossing,
-      'GLq AFz AM AMd Cx',
+      'GLq AF AM',
       Outcome.escaped,
     );
     expect(withoutTransfer.mouth, Mouth.bottom);
@@ -173,7 +245,7 @@ void main() {
     expect(withoutTransfer.score(null)!.record.discovery, isFalse);
   });
 
-  test('100 · only the charcoal crossing earns Mastery with no cold and a full load', () {
+  test('100 · only the charcoal crossing earns Mastery with a full load', () {
     for (final code in [fullLoad, 'GLu AM Cd']) {
       final a = replay(Level.lastCrossing, code, Outcome.escaped);
       final coal = a.art.keys.singleWhere(
@@ -181,7 +253,7 @@ void main() {
       );
       expect(a.mouth, Mouth.left);
       expect(coal.reacted, code == fullLoad ? 48 : 0);
-      expect(a.heat, 8);
+      expect(a.reserve, greaterThan(0));
       expect(a.cargo?.mass, HeatEngine.payloadLimit);
       expect(a.score(null)!.record.mastery, code == fullLoad);
     }

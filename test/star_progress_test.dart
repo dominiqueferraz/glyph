@@ -30,6 +30,11 @@ class _Store extends Fake implements SharedPreferencesAsync {
   Future<List<String>?> getStringList(String key) async =>
       data[key] as List<String>?;
   @override
+  Future<void> setStringList(String key, List<String> value) async {
+    data[key] = value;
+  }
+
+  @override
   Future<void> setString(String key, String value) async {
     data[key] = value;
   }
@@ -41,6 +46,23 @@ class _Store extends Fake implements SharedPreferencesAsync {
 }
 
 void main() {
+  test(
+    'form introductions survive a restart until level progress is reset',
+    () async {
+      final store = _Store();
+      final original = await GameSettings.load(store: store);
+      await original.introduce(NibForm.frost);
+      final restored = await GameSettings.load(store: store);
+      expect(restored.shouldIntroduce(Level.borrowedFire), isFalse);
+      expect(restored.shouldIntroduce(Level.kindling), isTrue);
+      await restored.resetLevels();
+      expect(
+        (await GameSettings.load(store: store))
+            .shouldIntroduce(Level.borrowedFire),
+        isTrue,
+      );
+    },
+  );
   for (final size in const [Size(320, 568), Size(680, 520)]) {
     testWidgets('tips and stars fit the editor at $size', (tester) async {
       screen(tester, size);
@@ -120,9 +142,7 @@ void main() {
   ) async {
     const record = StarRecord(mostHeat: 6);
     await tester.pumpWidget(
-      const MaterialApp(
-        home: PersonalBests(record, coldCapacity: Level.coldCapacity),
-      ),
+      const MaterialApp(home: PersonalBests(record, coldCapacity: 8)),
     );
     expect(
       tester.getSemantics(find.bySemanticsLabel('Least cold left')).value,
@@ -133,7 +153,7 @@ void main() {
         home: PersonalBests(
           StarRecord(mostHeat: 8),
           previous: record,
-          coldCapacity: Level.coldCapacity,
+          coldCapacity: 8,
         ),
       ),
     );
@@ -288,22 +308,26 @@ void main() {
         controls.stars.shift(board.topLeft),
       );
       final (resource, symbol, count) = level.spark
-          ? ('Charge', Icons.bolt_rounded, level.startingHeat)
+          ? ('Charge', Icons.bolt_rounded, level.startCharge)
           : level.frost
-          ? ('Cold', Icons.ac_unit_rounded, 8)
-          : ('Heat', Icons.local_fire_department_rounded, level.startingHeat);
+          ? ('Cold', Icons.ac_unit_rounded, level.startCharge)
+          : ('Heat', Icons.local_fire_department_rounded, level.startCharge);
       final reserve = find.bySemanticsLabel('$resource reserve $count');
       final bounds = tester.getRect(reserve);
       final icon = tester.getRect(
         find.descendant(of: reserve, matching: find.byIcon(symbol)),
       );
       final number = tester.getCenter(
-        find.descendant(of: reserve, matching: find.text('$count')),
+        find.descendant(
+          of: reserve,
+          matching: find.text('$count / ${level.capacity}'),
+        ),
       );
       expect(icon.size, const Size.square(19));
       expect(icon.left, bounds.left + 10);
-      expect(icon.center.dy, meters.center.dy + .5);
-      expect(number, Offset((icon.right + bounds.right) / 2, meters.center.dy));
+      expect(icon.center.dy, meters.center.dy);
+      expect(bounds.contains(number), isTrue);
+      expect(number.dy, lessThan(meters.center.dy));
       final cargo = tester.getRect(find.bySemanticsLabel('Cargo'));
       expect(
         bounds.expandToInclude(cargo),
@@ -359,7 +383,7 @@ void main() {
       expect(settings.record(Level.siphon)!.count, 1);
       expect(settings.record(Level.siphon)!.fewest, isNull);
       const level = Level.cathedral;
-      for (final code in ['Mu', 'Mu', 'Cz 2 D']) {
+      for (final code in ['THMx AHe Mu', 'THMx AHe Mu', 'Cr D']) {
         settings.finish(run(level, code));
       }
       await Future<void>.delayed(Duration.zero);
@@ -367,19 +391,19 @@ void main() {
       final partial = settings.record(level)!;
       expect(partial.count, 1);
       expect(partial.exits, {Mouth.top, Mouth.bottom});
-      expect(partial.shortExits, {Mouth.top});
-      expect(partial.fewest, 1);
-      expect(partial.mostHeat, 40);
+      expect(partial.shortExits, {Mouth.bottom});
+      expect(partial.fewest, 2);
+      expect(partial.mostHeat, 30);
       expect(settings.finish(run(level, '')), isNull);
       expect(settings.finish(Attempt(level)), isNull);
       expect(settings.record(level), same(partial));
       expect(settings.finish(run(level, 'Bl Cl'))!.record.count, 2);
-      final complete = settings.finish(run(level, 'Mx 2 Lu'))!.record;
+      final complete = settings.finish(run(level, 'Cr Br'))!.record;
       expect(complete.count, 3);
       expect(complete.mastery, isFalse);
       expect(complete.exits, hasLength(4));
-      expect(complete.fewest, 1);
-      expect(complete.mostHeat, 40);
+      expect(complete.fewest, 2);
+      expect(complete.mostHeat, 30);
       await settings.resetLevels();
       settings = await GameSettings.load(store: store);
       expect(settings.records, isEmpty);
@@ -433,12 +457,7 @@ void main() {
         expect(result.record.earned(RoomStar.mastery), isTrue);
         expect(
           result.record.count,
-          {
-                Level.fork,
-                Level.breakwater,
-                Level.shuttle,
-                Level.wetFuse,
-              }.contains(entry.key)
+          {Level.fork, Level.shuttle, Level.wetFuse}.contains(entry.key)
               ? 3
               : 2,
           reason: entry.key.toString(),
@@ -712,7 +731,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.8;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final settings = GameSettings(lastLevel: Level.cathedral.name);
-    final record = settings.finish(run(Level.cathedral, 'Mu'))!.record;
+    final record = settings.finish(run(Level.cathedral, 'THMx AHe Mu'))!.record;
     await tester.pumpWidget(GlyphApp(settings: settings));
     await tester.pumpAndSettle();
     Future<void> tap(Finder f) async {

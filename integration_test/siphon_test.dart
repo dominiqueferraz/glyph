@@ -172,8 +172,9 @@ void main() {
     await tap(find.byTooltip('Confirm spell'));
     await tester.tap(find.byTooltip('Release Nib'));
     await finish(Outcome.extinguished);
-    expect(run().step, 31 * HeatEngine.beat);
-    expect(find.textContaining('ran out of heat'), findsOneWidget);
+    expect(run().stoppedAtForecast, isTrue);
+    expect(run().step, lessThan(31 * HeatEngine.beat));
+    expect(find.textContaining('would run out of heat'), findsOneWidget);
     await capture('nearby');
   });
 }

@@ -227,6 +227,7 @@ extension Lesson on Level {
     PhysicalAction.pull => Level.drawbridge,
     PhysicalAction.pickUp => Level.lastGrain,
     PhysicalAction.drop => Level.spillway,
+    PhysicalAction.bind => Level.undercroft,
   });
 
   bool introducesTarget(Property target) => reached(switch (target) {

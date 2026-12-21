@@ -51,6 +51,7 @@ void main() {
       }
 
       await tap(find.text(level.title));
+      if (level == Level.kindling) await tap(find.text('Continue'));
       final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       expect(
         prompt('Add a glyph').center.dx,

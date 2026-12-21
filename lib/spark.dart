@@ -233,7 +233,8 @@ class Circuit {
 
   Contacts get contacts => Contacts(this, movingContacts);
   List<(int, int)> get path => contacts.route;
-  int get charge => run.remaining ~/ quanta;
+  static const pulseCost = 2 * quanta;
+  int get charge => run.remaining ~/ pulseCost;
   final stores = <(int, int)>[];
   final charged = <(int, int)>{};
   bool get stored => charged.isNotEmpty;
@@ -243,7 +244,8 @@ class Circuit {
       !stored &&
       pulse.isEmpty &&
       coils.values.any((gate) => gate.solid) &&
-      (charge == 0 || !run.program.any((r) => r.target == Property.chargeable));
+      (charge == 0 && run.initialReserve < pulseCost ||
+          !run.program.any((r) => r.target == Property.chargeable));
 
   void advancePulse() {
     if (pulse.isNotEmpty) {
@@ -278,7 +280,7 @@ class Circuit {
   void exchange(Rule rule) {
     if (!run.form.targets(rule.action).contains(rule.target)) return;
     final taking = rule.action == HeatAction.take;
-    if (taking ? charge >= run.capacity : charge == 0) return;
+    if (!taking && charge == 0) return;
     // Keep compass order for equal distances, starting above Nib.
     (int, int)? target;
     var nearest = double.infinity;
@@ -292,12 +294,12 @@ class Circuit {
     }
     if (target == null) return;
     if (taking) {
-      run.remaining += quanta;
-      run.taken += quanta;
+      run.remaining += pulseCost;
+      run.taken += pulseCost;
       charged.remove(target);
     } else {
-      run.remaining -= quanta;
-      run.given += quanta;
+      run.remaining -= pulseCost;
+      run.given += pulseCost;
       charged.add(target);
     }
     run.interactions[rule] = (target.$1 + .5, target.$2 + .5);

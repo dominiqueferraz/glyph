@@ -179,6 +179,51 @@ class GlacierPainter extends CustomPainter {
       ..fillType = PathFillType.evenOdd
       ..addRect((Offset.zero & size).inflate(u))
       ..addRect(field);
+    // Carry each run of boundary rock through the decorative glacier.
+    // Use one spreading shoulder per bank, never one stripe per cell.
+    final banks = Path();
+    final grid = cave.grid;
+    void extend(String edge, Offset start, Offset along, Offset out) {
+      for (final run in RegExp(r'#+').allMatches(edge)) {
+        final near = start + along * (run.start * u);
+        final far = start + along * (run.end * u);
+        final dice = WallDice(
+          cave._stoneSeed ^ (run.start * 7919 + run.end * 131),
+        );
+        List<Offset> shoulder(Offset base, double sign, bool corner) {
+          final points = [base];
+          final distance = size.longestSide + u;
+          for (var d = .35 * u; d < distance; d += dice.range(.28, .7) * u) {
+            final spread = corner
+                ? d
+                : math.min(d * .35, u * .45) + dice.range(-.09, .09) * u;
+            points.add(base + out * d + along * (sign * spread));
+          }
+          points.add(
+            base +
+                out * distance +
+                along * (sign * (corner ? distance : u * .45)),
+          );
+          return points;
+        }
+
+        banks.addPolygon([
+          ...shoulder(near, -1, run.start == 0),
+          ...shoulder(far, 1, run.end == edge.length).reversed,
+        ], true);
+      }
+    }
+
+    const right = Offset(1, 0), down = Offset(0, 1);
+    extend(grid.first, field.topLeft, right, -down);
+    extend(grid.last, field.bottomLeft, right, down);
+    extend(grid.map((row) => row[0]).join(), field.topLeft, down, -right);
+    extend(
+      grid.map((row) => row[row.length - 1]).join(),
+      field.topRight,
+      down,
+      right,
+    );
     final tunnels = Path();
     for (final port in cave.openings.keys) {
       final axis = Offset(port.dx.toDouble(), port.dy.toDouble());
@@ -205,7 +250,8 @@ class GlacierPainter extends CustomPainter {
 
       tunnels.addPolygon([...bank(-1), ...bank(1).reversed], true);
     }
-    return Path.combine(PathOperation.difference, frame, tunnels);
+    final surround = Path.combine(PathOperation.difference, frame, banks);
+    return Path.combine(PathOperation.difference, surround, tunnels);
   }
 
   Path surface({Size? size}) {
@@ -242,13 +288,22 @@ class GlacierPainter extends CustomPainter {
           ? origin + Offset((x + dx) * u, (y + dy) * u)
           : moving + Offset(dx * u, dy * u);
       final points = <Offset>[];
-      void side(Offset a, Offset b, bool exposed) {
+      bool rock(int col, int row) =>
+          moving == null &&
+          row >= 0 &&
+          row < cave.grid.length &&
+          col >= 0 &&
+          col < cave.grid.first.length &&
+          cave.grid[row][col] == '#';
+      void side(Offset a, Offset b, bool exposed, bool frozenToRock) {
         points.add(a);
         final delta = b - a;
         final normal = Offset(-delta.dy, delta.dx);
         for (var i = 1; i <= 5; i++) {
           final f = (i + dice.range(-.34, .34)) / 6;
-          final chip = dice.range(.005, .066);
+          // Fit ice into the stone instead of cutting a gap along the
+          // joint. A floating shard or a low shelf keeps its free edge.
+          final chip = dice.range(.005, .066) * (frozenToRock ? -.55 : 1);
           if (exposed) {
             points.add(
               a + delta * f + normal * chip * math.min(1.0, depth * 4),
@@ -258,14 +313,20 @@ class GlacierPainter extends CustomPainter {
         points.add(b);
       }
 
-      side(at(tl, t), at(1 - tr, t), top);
+      side(at(tl, t), at(1 - tr, t), top, depth == 1 && rock(x, y - 1));
       side(
         at(1, t + tr),
         at(1, 1 - math.min(right, depth) - br),
         right < depth,
+        rock(x + 1, y),
       );
-      side(at(1 - br, 1), at(bl, 1), bottom);
-      side(at(0, 1 - math.min(left, depth) - bl), at(0, t + tl), left < depth);
+      side(at(1 - br, 1), at(bl, 1), bottom, rock(x, y + 1));
+      side(
+        at(0, 1 - math.min(left, depth) - bl),
+        at(0, t + tl),
+        left < depth,
+        rock(x - 1, y),
+      );
       ice.addPolygon(points, true);
     }
 

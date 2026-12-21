@@ -1,20 +1,27 @@
 part of 'engine.dart';
 
 extension Suspension on HeatEngine {
-  bool _mountedSource(HeatSource s) {
-    if (!hasProperty(s, Property.needsAttachment)) return false;
+  bool _mountedSource(HeatSource s) => _sourceFace(s) != null;
+
+  _Cell? _sourceFace(HeatSource s) {
+    if (!hasProperty(s, Property.needsAttachment)) return null;
     final x = s.column, y = s.initialRow;
-    bool rock(int col, int row) =>
-        row >= 0 &&
-        walls[row][col] &&
-        !sources.any((other) => other.column == col && other.initialRow == row);
-    return x == 0 ||
-        x == walls.first.length - 1 ||
-        y == walls.length - 1 ||
-        rock(x - 1, y) ||
-        rock(x + 1, y) ||
-        rock(x, y - 1) ||
-        rock(x, y + 1);
+    for (final (col, row) in [(x, y + 1), (x - 1, y), (x + 1, y), (x, y - 1)]) {
+      if (row >= 0 &&
+          row < walls.length &&
+          col >= 0 &&
+          col < walls[row].length &&
+          walls[row][col] &&
+          !sources.any(
+            (other) => other.column == col && other.initialRow == row,
+          )) {
+        return (col, row);
+      }
+    }
+    if (y == walls.length - 1) return (x, y + 1);
+    if (x == 0) return (-1, y);
+    if (x == walls.first.length - 1) return (x + 1, y);
+    return null;
   }
 
   bool _fixedWall(int col, int row) =>
@@ -131,42 +138,83 @@ extension Suspension on HeatEngine {
 
   // Ropes need an overhead fixing. Rigid pieces can span an opening
   // from either bank. Only intact, original joints carry a load.
+  _Cell? _fixedFace(Body b) {
+    if (b.detached || b._drop != 0 || b.offset != 0) return null;
+    final x = b.column, y = b.row;
+    if (y > 0 && _fixedWall(x, y - 1)) return (x, y - 1);
+    if (hasProperty(b, Property.needsCeiling)) return null;
+    if (x > 0 && _fixedWall(x - 1, y)) return (x - 1, y);
+    if (x + b.width < walls[y].length && _fixedWall(x + b.width, y)) {
+      return (x + b.width, y);
+    }
+    if (y + 1 < walls.length && _fixedWall(x, y + 1)) return (x, y + 1);
+    if (y == 0 && b.sea) return (x, -1);
+    if (x == 0) return (-1, y);
+    if (x + b.width == walls[y].length) return (x + b.width, y);
+    if (y + 1 == walls.length) return (x, y + 1);
+    return null;
+  }
+
+  // Burnt links disappear from the same face graph used for heat.
+  // Solid joints and hanging strands transmit support separately.
+  Iterable<(Body, Body)> get _supportJoints =>
+      _contacts.whereType<(Body, Body)>().where((pair) {
+        final (a, b) = pair;
+        if (a.detached || b.detached) return false;
+        // A low shelf cannot hold the piece across the gap above it.
+        if (a.row < b.row && b.frozenBed && b.iceDepth < 1) return false;
+        return a._drop == 0 &&
+            b._drop == 0 &&
+            a.offset == 0 &&
+            b.offset == 0 &&
+            hasProperty(a, Property.needsCeiling) ==
+                hasProperty(b, Property.needsCeiling);
+      });
+
+  // Follow the same live face graph as gravity. Start at actual fixings
+  // so a chain cannot appear to support itself after a link burns away.
+  Map<(int, int), (int, int)> get thermalMounts {
+    if (_thermalMounts != null) return _thermalMounts!;
+    final attachedBodies = bodies
+        .where((b) => hasProperty(b, Property.needsAttachment) && attached(b))
+        .toList();
+    final faces = <_Cell, _Cell>{
+      for (final source in sources)
+        (source.column, source.row): ?_sourceFace(source),
+    };
+    final links = {for (final b in attachedBodies) b: <Body>[]};
+    for (final (a, b) in _supportJoints) {
+      if (!links.containsKey(a) || !links.containsKey(b)) continue;
+      links[a]!.add(b);
+      links[b]!.add(a);
+    }
+    final queue = <Body>[];
+    for (final b in attachedBodies) {
+      if (_fixedFace(b) case final face?) {
+        faces[(b.column, b.row)] = face;
+        queue.add(b);
+      }
+    }
+    for (var i = 0; i < queue.length; i++) {
+      final b = queue[i];
+      for (final next in links[b]!) {
+        final cell = (next.column, next.row);
+        if (faces.containsKey(cell)) continue;
+        faces[cell] = (b.column, b.row);
+        queue.add(next);
+      }
+    }
+    return _thermalMounts = Map.unmodifiable(faces);
+  }
+
   List<ThermalCell> _unsupported() {
+    _thermalMounts = null;
     final loose = bodies
         .where((b) => hasProperty(b, Property.needsAttachment))
         .toSet();
-    bool fixed(Body b) {
-      final col = b.column, row = b.row;
-      if (b.detached) return false;
-      if (b._drop != 0 || b.offset != 0) return false;
-      if (row > 0 && _fixedWall(col, row - 1)) return true;
-      if (hasProperty(b, Property.needsCeiling)) return false;
-      return row == 0 && b.sea ||
-          col == 0 ||
-          _fixedWall(col - 1, row) ||
-          col + b.width == walls[row].length ||
-          _fixedWall(col + b.width, row) ||
-          row + 1 == walls.length ||
-          _fixedWall(col, row + 1);
-    }
-
-    // Burnt links disappear from the same face graph used for heat.
-    // Solid joints and hanging strands transmit support separately.
-    final joints = _contacts.whereType<(Body, Body)>().where((pair) {
-      final (a, b) = pair;
-      if (a.detached || b.detached) return false;
-      // A low shelf cannot hold the piece across the gap above it.
-      if (a.row < b.row && b.frozenBed && b.iceDepth < 1) return false;
-      return a._drop == 0 &&
-          b._drop == 0 &&
-          a.offset == 0 &&
-          b.offset == 0 &&
-          hasProperty(a, Property.needsCeiling) ==
-              hasProperty(b, Property.needsCeiling);
-    });
     final anchored = <Body>{
-      for (final piece in _components(loose, joints))
-        if (piece.any(fixed)) ...piece,
+      for (final piece in _components(loose, _supportJoints))
+        if (piece.any((b) => _fixedFace(b) != null)) ...piece,
     };
     loose.removeAll(anchored);
     // A floor is a collision, not a permanent bond. Recheck it every
@@ -232,14 +280,30 @@ extension Suspension on HeatEngine {
     // Integrate once, bottom to top, including when the support is itself
     // a movable block. Never use the original grid as a resting place.
     if (_loose.length > 1) _loose.sort((a, b) => b.top.compareTo(a.top));
+    final movedPairs = _bonds.isEmpty ? null : <Bond>{};
+    if (movedPairs != null) {
+      for (final b in _loose.whereType<Body>()) {
+        b._previousTop = b.top;
+        b._previousLeft = b.left;
+      }
+    }
     for (final b in _loose) {
       final row = b.row, col = b.column;
-      final top = b.top;
+      final top = movedPairs != null && b is Body ? b._previousTop! : b.top;
       b._previousTop = top;
       if (b is Body && b.property != Property.liquid) {
-        b._previousLeft = b.left;
+        if (movedPairs == null) b._previousLeft = b.left;
         if (!b.solid) continue;
-        _translate(b);
+        final bond = movedPairs == null ? null : bondFor(b);
+        if (bond == null) {
+          _translate(b);
+        } else if (movedPairs!.add(bond)) {
+          _moveBond(bond);
+          if (bond.first.top != bond.first._previousTop ||
+              bond.first.left != bond.first._previousLeft) {
+            changedRow = true;
+          }
+        }
       } else {
         final room = _clearance(b);
         final speed = Gravity.fall(b._fallSpeed);

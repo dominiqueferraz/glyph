@@ -4,6 +4,7 @@
 
 ## Gameplay and interface
 
+- Every attached object must show a physical connection to its actual support in every form, including experiments and previews. Trace each connection through intact faces to a structural wall or the room boundary. Show a visible fixing at the joint, remove it on release, and leave loose objects free. Draw fixed rock as a continuous etched cave surface extending into the frame, without individual block faces. Keep loose granite distinct. Ice bonds directly to rock. Show that contact through the fitted frozen edge without hardware. Check supports and heat exposure in the starting state and during play. A hidden grid boundary alone does not explain a suspended wall. Give rock banks visible footings or show how the structure carries their weight. Reject unsupported overhangs and unintended direct lava contact with ice or water.
 - Do not use middle dots in app text, including accessibility labels.
 - For every feature, add only the bare minimum of player-facing text needed to use it unless the user explicitly requests more. Keep tutorial text out of star goals and results.
 - Teach interactions through the game itself. Use visual cues for gestures, give immediate feedback, and keep labels and instructions brief. Give interactive elements accessible names.
