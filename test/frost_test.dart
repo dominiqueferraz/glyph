@@ -187,7 +187,7 @@ void main() {
   test('contact builds gradually and holds Nib at the surface', () {
     final a = Attempt(Level.firstRime);
     // Swim around the overhang before lingering at the exit.
-    advance(a, 55 + HeatEngine.crossingBeats);
+    advance(a, 54 + HeatEngine.crossingBeats);
     expect(a.immersion, HeatEngine.crossingBeats);
     expect(a.heat, 0);
     expect(a.chilling, isNull);

@@ -14,11 +14,11 @@ The [shared rules](../lib/solution.dart) use one solute. One measure of fresh wa
 
 ## What to watch
 
-**71–73.** Inspect the brine to the right of Nib in The Salt Line. It starts at 75% saturation. Connected water dilutes it before the first cast. Both directions now supply a full pulse, but the new ice blocks different routes. In The Shallows, turn through the marked ice or swim underneath with cargo. Split Pan opens in both directions.
+**71–73.** Inspect the brine to the right of Nib in The Salt Line. It starts at 75% saturation. Connected water dilutes it before the first cast. Both directions now supply a full pulse, but the new ice blocks different routes. In The Shallows, turn through the marked ice or swim underneath with cargo. Both routes heat charcoal beside the left mouth. In Split Pan, only the left approach has a charcoal block. The right route can stay entirely in ice and water.
 
-**74–77.** In First Wash the water can attack a joint directly. Compare the shelf left by scooping and dropping with the shelf left by keeping the water. In The Salt Wheel the circuit crosses the dissolved joint twice. White Mortar has two joints and a change of direction. Carrying water out leaves less in the upper brine. In Brine Lock, saturated water cannot wash out the dense joint until the adjacent ice opens.
+**74–77.** In First Wash the water can attack a joint directly. Compare the shelf left by scooping and dropping with the shelf left by keeping the water. In The Salt Wheel the circuit crosses the dissolved joint twice. A lower pool beneath the sponge opens into a wider turning space. White Mortar has two joints and a change of direction. Carrying water out leaves less in the upper brine. In Brine Lock, saturated water cannot wash out the dense joint until the adjacent ice opens.
 
-**78–80.** In Salt Marsh the former joint can freeze after it dissolves. In Double Wash a horizontal Take cuts a shortcut around the lower joint. Try a slower route through the second joint to use up all cold. Mother Liquor offers a left and right passage and a lower shaft.
+**78–80.** In Salt Marsh a cork sits beside the joint. Its former bed can freeze after the joint dissolves. Save a Take for the charcoal at the left edge. In Double Wash a horizontal Take cuts a shortcut around the lower joint. Space the second route with two waits to use up all cold before leaving. Both routes warm charcoal in the extension. Mother Liquor has a brackish pocket to the left, an open passage to the right and a lower shaft.
 
 ## Playtest key
 
@@ -29,12 +29,12 @@ The first two escapes earn different [bonus stars](04c-stars.md). All ten compar
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|
 | 71 The Salt Line | `GLl AM` | `GLq AM` | `GLr AM` | — |
-| 72 The Shallows | `GLr AM Cx` | `GLd AM` | `GLr AM GLl Cx` | — |
-| 73 Split Pan | `GLr AM GLd Cx` | `GLl AMr` | `GLx AMd` | — |
+| 72 The Shallows | `GLr AM Cx AF` | `GLd AM AF` | `GLr AM GLl Cx` | — |
+| 73 Split Pan | `GLr AM GLd Cx AF` | `GLl AMr` | `GLx AMd` | — |
 | 74 First Wash | `Cr D GLr AM` | `GLr Cx AM` | `GLl AM` | — |
 | 75 The Salt Wheel | `GLd AM PHx LHe Cq PHq` | `GLd AM LHe` | `GLd AM` | — |
 | 76 White Mortar | `Cl Cr D GLl AM` | `GLl Cl AM` | `Cr AM` | — |
 | 77 Brine Lock | `GLl AM GLq` | `GLl AM GLu` | `GLr AM` | — |
-| 78 Salt Marsh | `GLr AM GLu` | `GLr AM Cu` | `GLl AM` | — |
-| 79 Double Wash | `GLu AMr` | `GLl AM 2` | `GLr AM` | — |
+| 78 Salt Marsh | `GLr AM GLu AF` | `GLr AM Cu AF` | `GLl AM` | — |
+| 79 Double Wash | `GLu AMr AF` | `GLl 2 AM 2 AF` | `GLr AM` | — |
 | 80 Mother Liquor | `GLr AMl` | `GLl AMr` | `GLx AM` | `GLz GLc AMd` |

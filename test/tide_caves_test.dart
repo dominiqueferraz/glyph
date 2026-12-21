@@ -11,7 +11,8 @@ const buoyancy = Level.buoyancy,
     competingSupply = Level.competingSupply;
 Attempt cave(Level level, String code) => Attempt(level, marks(code));
 
-Body sponge(HeatEngine a) => a.bodies.singleWhere((b) => b.free);
+Body sponge(Attempt a) =>
+    a.art.keys.singleWhere((b) => a.art[b] == Appearance.sponge);
 Body rush(HeatEngine a) => a.bodies.singleWhere((b) => b.contraction > 0);
 
 Attempt replay(Level level, String code, Outcome expected) {
