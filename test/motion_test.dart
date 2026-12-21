@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 
 import 'deepworks_test.dart' show advance, marks, run;
 import 'freehand.dart';
+import 'gale_routes.dart' show airStrip;
 import 'star_programs.dart' show sparkRoutes;
 import 'widget_test.dart' show cycleTo, screen;
 
@@ -575,6 +576,85 @@ void main() {
     expect(glowing(), isEmpty);
   });
 
+  testWidgets('each sprite makes room for cargo and eases back on release', (
+    tester,
+  ) async {
+    for (final a in [
+      Attempt(Level.conservatory, marks('Cu 2 D')),
+      Attempt(Level.slipstream, marks('Cx PAr TLMr')),
+      Attempt(Level.ebbLine, marks('Pr 3 Cl Qx')),
+      Attempt(Level.wetHusk, airStrip('Cr Gc')),
+      Attempt(Level.twinGalleries, airStrip('Cl Au Gz')),
+    ]) {
+      Future<void> render({bool reduced = false}) => tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: reduced),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Chamber(
+              attempt: a,
+              frame: 0,
+              blend: 1,
+              finishing: false,
+              showLines: true,
+              highlight: 1,
+              onSelect: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      await render();
+      final sprite = find.byType(AnimatedScale);
+      double scale() => tester
+          .widget<ScaleTransition>(
+            find.descendant(of: sprite, matching: find.byType(ScaleTransition)),
+          )
+          .scale
+          .value;
+      expect(scale(), 1);
+      while (a.cargo == null && a.outcome == null && a.step < forecastSteps) {
+        a.advance();
+      }
+      expect(a.cargo, isNotNull, reason: a.level.title);
+      await render();
+      expect(scale(), 1);
+      const half = Duration(milliseconds: 80);
+      await tester.pump(half);
+      expect(scale(), inExclusiveRange(.86, 1));
+      await tester.pump(half);
+      expect(scale(), closeTo(.86, .001));
+      final load = a.cargo;
+      a.cargo = null;
+      await render();
+      expect(scale(), closeTo(.86, .001));
+      await tester.pump(half);
+      expect(scale(), inExclusiveRange(.86, 1));
+      await tester.pump(half);
+      expect(scale(), 1);
+
+      a.cargo = load;
+      await render();
+      await tester.pump(half);
+      final halfway = scale();
+      a.cargo = null;
+      await render();
+      expect(scale(), halfway);
+      await tester.pump(half);
+      expect(scale(), inExclusiveRange(halfway, 1));
+      await tester.pump(half);
+
+      a.cargo = load;
+      await render(reduced: true);
+      await tester.pump();
+      expect(scale(), closeTo(.86, .001));
+      a.cargo = null;
+      await render(reduced: true);
+      await tester.pump();
+      expect(scale(), 1);
+    }
+  });
+
   testWidgets(
     'physical lines share a contact and follow the glyph line preference',
     (tester) async {
@@ -668,7 +748,7 @@ void main() {
         await tester.pump(Duration(microseconds: 840000 ~/ speed.quarters));
         expect(a.interactions, isNotEmpty);
         expect(slots(), idle);
-        final flame = tester.getRect(find.image(const AssetImage(nibArt)));
+        final flame = tester.getRect(find.byType(AnimatedScale));
         final bead = tester.getRect(find.byType(CargoBead));
         expect(bead.center.dx, closeTo(flame.center.dx, .01));
         expect(bead.top, greaterThanOrEqualTo(flame.top + .74 * flame.height));

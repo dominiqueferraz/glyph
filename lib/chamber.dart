@@ -387,37 +387,43 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
   bool get canSelect =>
       widget.selected != null && !widget.editing && widget.ending.isCompleted;
 
-  Widget object(Offset centre, double size, Object item, Widget child) =>
-      Positioned.fromRect(
-        rect: Rect.fromCenter(center: centre, width: size, height: size),
-        child: Semantics(
-          label: nameOf(a, item),
-          value:
-              widget.showLines &&
-                  !widget.editing &&
-                  phase < 1 &&
-                  item is ThermalCell
-              ? heatRole(item)
-              : null,
-          button: canSelect || canPreview(item),
-          hint: canPreview(item) ? 'Preview gusts' : null,
-          onLongPress: widget.onInspect == null
+  Widget object(
+    Offset centre,
+    double size,
+    Object item,
+    Widget child,
+  ) => Positioned.fromRect(
+    // Keep the sprite's animation alive when pickup removes a stack sibling.
+    key: item is Attempt ? ObjectKey(item) : null,
+    rect: Rect.fromCenter(center: centre, width: size, height: size),
+    child: Semantics(
+      label: nameOf(a, item),
+      value:
+          widget.showLines &&
+              !widget.editing &&
+              phase < 1 &&
+              item is ThermalCell
+          ? heatRole(item)
+          : null,
+      button: canSelect || canPreview(item),
+      hint: canPreview(item) ? 'Preview gusts' : null,
+      onLongPress: widget.onInspect == null
+          ? null
+          : () => widget.onInspect!(snapshot(item)),
+      child: Listener(
+        onPointerDown: (event) => touch(event, item),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: canPreview(item)
+              ? previewWind
+              : !canSelect
               ? null
-              : () => widget.onInspect!(snapshot(item)),
-          child: Listener(
-            onPointerDown: (event) => touch(event, item),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: canPreview(item)
-                  ? previewWind
-                  : !canSelect
-                  ? null
-                  : () => widget.onSelect(item),
-              child: ExcludeSemantics(child: child),
-            ),
-          ),
+              : () => widget.onSelect(item),
+          child: ExcludeSemantics(child: child),
         ),
-      );
+      ),
+    ),
+  );
 
   String? heatRole(ThermalCell cell) {
     final activity = a.visibleActivity(cell);
@@ -964,33 +970,42 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           maxHeight: flameSize,
           minWidth: flameSize,
           minHeight: flameSize,
-          child: a.level.lodestone
-              ? LodestoneNib(full: a.remaining > 0)
-              : a.level.gale
-              ? GaleNib(full: a.remaining > 0)
-              : a.level.spark
-              ? SparkNib(size: flameSize, charged: a.remaining > 0)
-              : spent
-              ? const SpentNib()
-              : a.frost
-              ? CustomPaint(
-                  foregroundPainter: a.immersion > 3
-                      ? IceWarning(
-                          a.immersion,
-                          a.stallReason == StallReason.frozen,
-                        )
-                      : null,
-                  child: FrostNib(charge: strength),
-                )
-              : Image.asset(
-                  nibArt,
-                  color: Color.lerp(
-                    const Color(0xffa16c4a),
-                    Colors.white,
-                    strength,
+          // Only the artwork moves. Cargo and hit testing use the full cell.
+          child: AnimatedScale(
+            scale: a.cargo == null ? 1 : .86,
+            alignment: Alignment.topCenter,
+            curve: Curves.easeInOut,
+            duration: motion
+                ? const Duration(milliseconds: 160)
+                : Duration.zero,
+            child: a.level.lodestone
+                ? LodestoneNib(full: a.remaining > 0)
+                : a.level.gale
+                ? GaleNib(full: a.remaining > 0)
+                : a.level.spark
+                ? SparkNib(size: flameSize, charged: a.remaining > 0)
+                : spent
+                ? const SpentNib()
+                : a.frost
+                ? CustomPaint(
+                    foregroundPainter: a.immersion > 3
+                        ? IceWarning(
+                            a.immersion,
+                            a.stallReason == StallReason.frozen,
+                          )
+                        : null,
+                    child: FrostNib(charge: strength),
+                  )
+                : Image.asset(
+                    nibArt,
+                    color: Color.lerp(
+                      const Color(0xffa16c4a),
+                      Colors.white,
+                      strength,
+                    ),
+                    colorBlendMode: BlendMode.modulate,
                   ),
-                  colorBlendMode: BlendMode.modulate,
-                ),
+          ),
         ),
       );
       final foreground = ClipRect(
