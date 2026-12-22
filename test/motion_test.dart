@@ -9,6 +9,7 @@ import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
+import 'package:glyph/phase_painter.dart' show PoolPainter;
 import 'package:glyph/recognizer.dart';
 import 'package:glyph/room.dart';
 import 'package:glyph/settings.dart';
@@ -574,6 +575,44 @@ void main() {
     await tester.tap(find.byTooltip('Pause'));
     await tester.pumpAndSettle();
     expect(glowing(), isEmpty);
+  });
+
+  testWidgets('Reduce Motion stills pool waves', (tester) async {
+    final run = Attempt(Level.siphon, marks('Cx'));
+    Future<PoolPainter> pool({required bool reduced}) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: reduced),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Chamber(
+              attempt: run,
+              frame: 0,
+              blend: 1,
+              finishing: false,
+              showLines: true,
+              highlight: 1,
+              onSelect: (_) {},
+            ),
+          ),
+        ),
+      );
+      return tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<PoolPainter>()
+          .first;
+    }
+
+    for (var i = 0; i < 30; i++) {
+      run.advance();
+    }
+    final moving = await pool(reduced: false);
+    final still = await pool(reduced: true);
+    expect(moving.time, greaterThan(0));
+    expect(still.time, 0);
+    expect(still.hits, isEmpty);
+    expect(still.depth, moving.depth);
   });
 
   testWidgets('each sprite makes room for cargo and eases back on release', (

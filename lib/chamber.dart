@@ -670,7 +670,10 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
             (pool.evaporatedThisBeat / HeatEngine.maxPulse).clamp(0.0, 1.0),
           )
         : 0.0;
-    return PoolPainter(depth, time, boiling, hits, pool.column);
+    // Reduce Motion stills the waves and bubbles. The level still changes.
+    return MediaQuery.disableAnimationsOf(context)
+        ? PoolPainter(depth, 0, boiling, const [], pool.column)
+        : PoolPainter(depth, time, boiling, hits, pool.column);
   }
 
   Iterable<Widget> siphonObjects(
