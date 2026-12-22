@@ -137,7 +137,7 @@ void main() {
     (Level.ebbLine, (6, 0), (6, 1)),
     (Level.slackWater, (8, 0), (8, 1)),
     (Level.theRelay, (1, 0), (1, 1)),
-    (Level.theExchange, (1, 2), (1, 4)),
+    (Level.theExchange, (2, 2), (2, 4)),
   ]) {
     test(
       '${level.title} uses its changing contact on the reference escape',

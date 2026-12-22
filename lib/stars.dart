@@ -238,17 +238,17 @@ class _StarEvents {
     }
     if (a.level == Level.theExchange) {
       final c = a.circuit!;
-      upperContact |= c.pulse.firstOrNull == (6, 6);
-      redirectedAcrossJoint |= redirected && c.pulse.firstOrNull == (6, 7);
+      upperContact |= c.pulse.firstOrNull == (7, 6);
+      redirectedAcrossJoint |= redirected && c.pulse.firstOrNull == (7, 7);
       // Recover a refill and supply the other store on the same beat.
-      if (!c.conducts((4, 7))) {
+      if (!c.conducts((5, 7))) {
         var recovered = false;
         for (final e in a.interactions.entries) {
           final cell = (e.value.$1.floor(), e.value.$2.floor());
-          if (e.key.action == HeatAction.take && cell == (3, 6)) {
+          if (e.key.action == HeatAction.take && cell == (4, 6)) {
             recovered = true;
           }
-          if (recovered && e.key.action == HeatAction.give && cell == (5, 6)) {
+          if (recovered && e.key.action == HeatAction.give && cell == (6, 6)) {
             redirected = true;
           }
         }

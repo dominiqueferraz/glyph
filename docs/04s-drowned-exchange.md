@@ -51,7 +51,7 @@ The [Spark progression checks](../test/spark_progression_test.dart) follow the h
 | 147 Rain Fork | The falling shell closes the bend in the left branch. The final reed can carry the pulse toward the left coil. |
 | 148 Ebb Return | Compare the fresh braid at the upper coil with the shallow drain between stores. One gains a contact as the other loses one. |
 | 149 Last Spark | Trace the return from the heated strip through the hollow jumper and the moving reed to the oil cap. |
-| 150 The Final Split | The near charge crosses a sinking contact after the wick fills. The other branch still offers a choice between the upper crossing and the washed joint. |
+| 150 The Final Split | The near charge must cross after the wick fills and before the pad beside the lower coil drains. The other branch still offers a choice between the upper crossing and the washed joint. |
 
 ## Reading the board
 
@@ -94,7 +94,7 @@ The [circuit tests](../test/spark_progression_test.dart) follow the pulse on bot
 
 **149 · Last Spark.** Push the hollow jumper onto the solder pad. The first pulse heats the strip. Scoop the brine on the right to cut the spent branch, then recharge the floor store. One more beat of waiting misses the left reed. Put Drop before the first Push to release the brine on the next pass. For Mastery, keep the scoop and use recoil to reach the right light.
 
-**150 · The Final Split.** For Mastery, redirect the refill across the lower joint without wasting a pulse. Each of the two shutters receives one pulse. The shallow drain sits one row below the stores, beyond the opening scoop. A short escape uses `Wz 3 Qz Qc`. The main strip crosses the upper contact. Try `Wz 3 3 Qz 3 Qc` to open the lower shutter first. Move the last Wait after Give ↘ instead and the upper shutter opens first via the lower joint.
+**150 · The Final Split.** For Mastery, redirect the refill across the lower joint without wasting a pulse. Each of the two shutters receives one pulse. The shallow drain sits one row below the stores, beyond the opening scoop. On the left, three brine tanks feed a draining pad beside the lower coil. The pad stops conducting on beat 31, before Nib can replace a wasted pulse. A short escape uses `Wz 3 Qz Qc`. The main strip crosses the upper contact. Try `Wz 3 3 Qz 3 Qc` to open the lower shutter first. Move the last Wait after Give ↘ instead and the upper shutter opens first via the lower joint.
 
 | Mastery | Top row | Bottom row |
 |---|---|---|

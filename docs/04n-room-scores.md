@@ -8,11 +8,13 @@ Room numbers refer to the original designs except in the page summaries and the 
 
 The [reference set](../test/campaign_test.dart) covers 539 successful strips in 509 families across 314 exits. In 206 rooms, at least two families escape. Verified circuits occur in 14, 19, 20, 54, 75, 114, 126, 148, 209, 217 and 227.
 
-The [forecast audit](../tool/forecast_audit.dart) replayed those 539 strips and 859 variants made by removing one instruction from a room’s first strip. All 539 reference strips and 92 omissions escaped. The worker predicted 760 of the 767 failures. The remaining 7 reached the 30-second deadline. No forecast cut off an escape.
+The [forecast audit](../tool/forecast_audit.dart) replayed those 539 strips and 859 variants made by removing one instruction from a room’s first strip. All 539 reference strips and 91 omissions escaped. The worker predicted 761 of the 768 failures. The remaining 7 reached the 30-second deadline. No forecast cut off an escape.
 
 ## Solution duration
 
 The [30-second limit](04g-campaign.md#solution-duration) covers the campaign, the balance study, the all-star key and the four Bind examples. The [progress audit](../tool/solution_progress.dart) checks 626 distinct room and strip combinations from the first three sets. The [Bind tests](../test/binding_test.dart) check the examples separately. No authored escape triggers the 10% warning over ten seconds. The longest is The Bell Rope at 3,565 of 3,600 steps (29.71 seconds).
+
+In [The Final Split](04s-drowned-exchange.md#two-part-finale), the five published and campaign routes yield 207 distinct nonempty strips when any number of glyphs can be omitted without changing their order. The draining pad blocks all 13 delayed escapes. The same ten faster strips still escape, the longest in 1,365 steps (11.38 seconds). None triggers a movement warning.
 
 ### Repeat solutions
 

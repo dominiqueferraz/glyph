@@ -36,6 +36,7 @@ const redesigned = {
   Level.roundAgain,
   Level.returnSpan,
   Level.ebbReturn,
+  Level.theExchange,
   Level.runout,
   Level.twoWaysHome,
 };
@@ -138,6 +139,29 @@ void main() {
     stdout.writeln('$total unique routes, longest $longest steps');
     expect(issues, isEmpty);
   }, timeout: const Timeout(Duration(minutes: 6)));
+  test('the split also rejects slow wins after multiple omissions', () {
+    const room = Level.theExchange;
+    final variants = <String, Strip>{};
+    for (final strip in all[room]!.values) {
+      for (var mask = 1; mask < (1 << strip.length); mask++) {
+        final subset = [
+          for (var i = 0; i < strip.length; i++)
+            if ((mask >> i).isOdd) strip[i],
+        ];
+        variants[key(subset)] = subset;
+      }
+    }
+    var escaped = 0;
+    for (final entry in variants.entries) {
+      final (run, warning) = replay(room, entry.value);
+      if (run.outcome != Outcome.escaped) continue;
+      expect(warning, isNull, reason: entry.key);
+      escaped++;
+    }
+    stdout.writeln(
+      'The Final Split: $escaped escapes from ${variants.length} strips',
+    );
+  });
   test('retired strips and single omissions never produce a slow win', () {
     var checked = 0, escaped = 0;
     for (final room in redesigned) {

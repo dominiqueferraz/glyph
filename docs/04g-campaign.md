@@ -78,7 +78,7 @@ Spark can charge a store and discharge it through touching conductors. Show the 
 
 ### 149–150 · A two-part grand finale
 
-[Last Spark and The Final Split](04s-drowned-exchange.md#two-part-finale) each have eight slots and four stars. In 149, a scoop cuts the spent branch and changes Nib’s recoil. Choose whether to drop the load or carry it into the right shaft. In 150, a falling waterline separates two stores. Recover a refill and send it across before the next automatic launch.
+[Last Spark and The Final Split](04s-drowned-exchange.md#two-part-finale) each have eight slots and four stars. In 149, a scoop cuts the spent branch and changes Nib’s recoil. Choose whether to drop the load or carry it into the right shaft. In 150, a falling waterline separates two stores. The pad beside the lower coil drains next. Recover a refill and send it across before the next automatic launch.
 
 ### The Copper Orchard trial
 

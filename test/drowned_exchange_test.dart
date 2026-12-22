@@ -203,6 +203,19 @@ void main() {
       expect(a.outcome, isNot(Outcome.escaped), reason: code);
     }
   });
+  test('the split dries out before either late refill', () {
+    for (final code in ['Qc 3 3 Qz 3', 'Wz 3 3 Qz 1 Wz Qc']) {
+      final a = Attempt(Level.theExchange, marks(code));
+      final c = a.circuit!;
+      expect(c.conducts((1, 4)), isTrue);
+      while (a.outcome == null && a.step < playStepLimit) {
+        a.advance();
+      }
+      expect(c.conducts((1, 4)), isFalse);
+      expect(c.coils[(0, 4)]!.solid, isTrue, reason: code);
+      expect(a.outcome, isNot(Outcome.escaped), reason: code);
+    }
+  });
   test('the split supports a fast crossing and a later washed joint', () {
     for (final (code, fast) in [
       (sparkRoutes[Level.theExchange]!, true),
@@ -219,15 +232,15 @@ void main() {
         for (final entry in a.interactions.entries) {
           if (entry.key.action == HeatAction.give) {
             writes[(entry.value.$1.floor(), entry.value.$2.floor())] = c
-                .conducts((4, 7));
+                .conducts((5, 7));
           }
         }
       }
       expect(a.outcome, Outcome.escaped);
-      expect(writes[(5, 6)], fast);
-      expect(writes[(3, 6)], isFalse);
-      expect(crossed.contains((6, 7)), !fast);
-      expect(crossed.contains((6, 6)), fast);
+      expect(writes[(6, 6)], fast);
+      expect(writes[(4, 6)], isFalse);
+      expect(crossed.contains((7, 7)), !fast);
+      expect(crossed.contains((7, 6)), fast);
     }
   });
 }

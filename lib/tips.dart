@@ -674,7 +674,7 @@ extension RoomTips on Level {
     Level.theExchange => const [
       'Follow the arrows from each store to the joint. Which way can a pulse cross?',
       'When does the higher contact join the live path?',
-      'Which store has the shorter route to the lower coil?',
+      'Can you reach the lower coil before the pad beside it dries?',
       'Can the redirected pulse avoid hitting an open coil?',
     ],
     Level.firstBreath => const [
