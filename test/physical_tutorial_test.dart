@@ -14,6 +14,7 @@ import 'package:glyph/tutorial_bubble.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'deepworks_test.dart' show advance, marks;
+import 'inscription_test.dart' show trace;
 import 'widget_test.dart' show game, screen;
 
 void main() {
@@ -399,6 +400,96 @@ void main() {
     }
   });
 
+  testWidgets('target lessons prompt only for a missing reach', (tester) async {
+    screen(tester, const Size(320, 568));
+    const choices = 'Add an arch, circle or arrow.';
+    for (final (level, action, targets, label)
+        in <(Level, GlyphAction, List<Property>, String?)>[
+          (
+            Level.corkLift,
+            PhysicalAction.push,
+            [Property.loose],
+            'Draw an arch',
+          ),
+          (
+            Level.drawbridge,
+            PhysicalAction.pull,
+            [Property.loose],
+            'Draw an arrow',
+          ),
+          (
+            Level.lastGrain,
+            PhysicalAction.pickUp,
+            [Property.loose],
+            'Draw an arch',
+          ),
+          (Level.openCircuit, HeatAction.give, [Property.chargeable], choices),
+          (Level.openCircuit, HeatAction.take, [Property.charged], choices),
+          (Level.firstBreath, HeatAction.give, [Property.refillable], choices),
+          (Level.firstBreath, HeatAction.take, [Property.pressurized], choices),
+          (Level.airPocket, HeatAction.take, [Property.pressurized], choices),
+          (
+            Level.leak,
+            HeatAction.give,
+            [Property.wet, Property.flammable],
+            choices,
+          ),
+          (
+            Level.crossCurrent,
+            PhysicalAction.push,
+            [Property.loose, Property.wet],
+            choices,
+          ),
+          (
+            Level.falseTwin,
+            PhysicalAction.push,
+            [Property.loose, Property.electrical],
+            choices,
+          ),
+          (Level.interval, PhysicalAction.push, [Property.loose], null),
+        ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            key: UniqueKey(),
+            initial: Attempt(level),
+            settings: GameSettings(),
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
+      await tester.pumpAndSettle();
+      Future<void> draw(GlyphStroke symbol) async {
+        final line = InkStroke(trace(symbol));
+        expect(line.symbol, symbol, reason: level.title);
+        tester.widget<DrawingPad>(find.byType(DrawingPad)).onStroke(line);
+        await tester.pumpAndSettle();
+      }
+
+      final bubble = find.byType(TutorialBubble);
+      await draw(action.stroke);
+      for (final target in targets) {
+        await draw(target.stroke);
+      }
+      if (label == null) {
+        expect(bubble, findsNothing);
+        continue;
+      }
+      final hint = tester.widget<TutorialBubble>(bubble);
+      expect(hint.label, label, reason: level.title);
+      if (level == Level.drawbridge) {
+        expect((hint.example! as Mark).spell, Spell.downRight);
+      }
+      await draw(GlyphStroke.right);
+      expect(bubble, findsNothing, reason: level.title);
+      await tester.tap(find.byTooltip('Undo'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TutorialBubble>(bubble).label, label);
+    }
+  });
+
   testWidgets('drawing Push earns a completion mark for the numbered room', (
     tester,
   ) async {
@@ -423,7 +514,7 @@ void main() {
     for (final (stroke, y, extent) in [
       (GlyphStroke.push, .64, .46),
       (GlyphStroke.loose, .66, .28),
-      (GlyphStroke.right, .21, .25),
+      (GlyphStroke.ahead, .21, .25),
     ]) {
       final path = strokePath(stroke);
       final bounds = path.getBounds();
@@ -447,6 +538,11 @@ void main() {
           ),
         );
         expect(sign.slot, Property.loose);
+      } else if (stroke == GlyphStroke.loose) {
+        final hint = tester.widget<TutorialBubble>(find.byType(TutorialBubble));
+        expect(hint.label, 'Draw an arch');
+        expect((hint.example! as Mark).spell, Spell.ahead);
+        expect((hint.example! as Mark).layer, 2);
       } else {
         expect(find.byType(TutorialBubble), findsNothing);
       }

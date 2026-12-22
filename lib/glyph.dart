@@ -670,13 +670,11 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
   Widget targetSign(Property target) =>
       Mark(Spell.ahead, layer: 1, slot: target, ink: amber, size: 42);
 
-  // Later rooms demonstrate just the new sign, once per program.
-  Widget? newSign() {
-    if (!drawing) return null;
-    if (lines.isNotEmpty) {
-      if (lines.length != 1) return null;
-      final property = switch ((widget.palette, lines.single.symbol)) {
+  // Later lessons follow only the sign being introduced.
+  Property? lessonTarget(GlyphStroke? action) =>
+      switch ((widget.palette, action)) {
         (Level.corkLift, GlyphStroke.push) ||
+        (Level.drawbridge, GlyphStroke.pull) ||
         (Level.lastGrain, GlyphStroke.pickUp) => Property.loose,
         (Level.openCircuit, GlyphStroke.give) => Property.chargeable,
         (Level.openCircuit, GlyphStroke.take) => Property.charged,
@@ -685,6 +683,53 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         (Level.airPocket, GlyphStroke.take) => Property.pressurized,
         _ => null,
       };
+
+  Property? get combinedTarget => switch (widget.palette) {
+    Level.leak => Property.wetFlammable,
+    Level.crossCurrent => Property.looseWet,
+    Level.falseTwin => Property.looseElectrical,
+    _ => null,
+  };
+
+  Widget reachHint(Spell reach, String label, [String? detail]) =>
+      TutorialBubble(
+        label,
+        detail: detail,
+        example: Mark(reach, layer: 2, size: 42, ink: amber),
+      );
+
+  Widget? missingReach() {
+    // Ask the parser so a finished or conflicting drawing gets no extra sign.
+    final parts = parseGlyph([
+      for (final line in lines) line.symbol,
+      GlyphStroke.ahead,
+    ], form: widget.form);
+    if (parts == null || parts.target == null) return null;
+    if (parts.target == combinedTarget) {
+      if (parts.target == Property.wetFlammable && lines.joinSegment == null) {
+        return null;
+      }
+    } else if (parts.target != lessonTarget(parts.action!.stroke)) {
+      return null;
+    }
+    return switch (widget.palette) {
+      Level.corkLift || Level.lastGrain => aheadHint(),
+      Level.drawbridge => reachHint(Spell.downRight, 'Draw an arrow'),
+      _ => const TutorialBubble('Add an arch, circle or arrow.'),
+    };
+  }
+
+  Widget aheadHint() => reachHint(
+    Spell.ahead,
+    drawing ? 'Draw an arch' : 'Choose a reach',
+    'Ahead follows Nib’s path.',
+  );
+
+  Widget? newSign() {
+    if (!drawing) return null;
+    if (lines.isNotEmpty) {
+      if (lines.length != 1) return missingReach();
+      final property = lessonTarget(lines.single.symbol);
       if (property == null) return null;
       return TutorialBubble(property.label, example: targetSign(property));
     }
@@ -709,12 +754,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         example: actionSign(action),
       );
     }
-    final target = switch (widget.palette) {
-      Level.leak => Property.wetFlammable,
-      Level.crossCurrent => Property.looseWet,
-      Level.falseTwin => Property.looseElectrical,
-      _ => null,
-    };
+    final target = combinedTarget;
     if (target == null || rules.any((rule) => rule.target == target)) {
       return null;
     }
@@ -804,20 +844,14 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         },
         example: targetSign(target),
       ),
-      _Cue.reach => TutorialBubble(
-        drawing
-            ? (transfer ? 'Draw a circle' : 'Draw an arch')
-            : 'Choose a reach',
-        detail: transfer
-            ? 'Nearby reaches all around Nib.'
-            : 'Ahead follows Nib’s path.',
-        example: Mark(
-          transfer ? Spell.nearby : Spell.ahead,
-          layer: 2,
-          size: 42,
-          ink: amber,
-        ),
-      ),
+      _Cue.reach =>
+        transfer
+            ? reachHint(
+                Spell.nearby,
+                drawing ? 'Draw a circle' : 'Choose a reach',
+                'Nearby reaches all around Nib.',
+              )
+            : aheadHint(),
       _ => const TutorialBubble(
         'This part is set',
         detail: 'Choose a replacement or tap another part.',
