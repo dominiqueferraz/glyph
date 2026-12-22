@@ -419,18 +419,22 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
               'Give glyphs': _heat(run.given),
               'Take glyphs': _heat(run.taken),
               'Spent in water': _heat(run.waterContactHeat),
+              if (run.boundCost > 0) 'Bind': _heat(run.boundCost),
+              'Recovery': amount(run.recoveredHeat),
             },
           'Heat gained since start': {
-            'Recovery': amount(run.recoveredHeat),
+            if (!run.frost) 'Recovery': amount(run.recoveredHeat),
             if (!run.frost) 'Take glyphs': glyphHeat(run.taken),
             if (run.frost) 'Giving cold': _heat(run.given),
             if (run.frost) 'Water contact': _heat(run.waterContactHeat),
             'From slag': _heat(run.contactHeat),
           },
           'Heat spent since start': {
-            (run.frost ? 'Taking cold' : 'Give glyphs'): _heat(
-              (run.spentHeat * quanta).round() - run.evaporationHeat,
-            ),
+            if (run.frost)
+              'Taking cold': _heat(run.taken)
+            else
+              'Give glyphs': _heat(run.given),
+            if (!run.frost && run.boundCost > 0) 'Bind': _heat(run.boundCost),
             'Evaporation': _heat(run.evaporationHeat),
             'Total spent': amount(run.spentHeat),
           },

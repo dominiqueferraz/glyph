@@ -1030,14 +1030,9 @@ class HeatEngine {
   int get reserveUnits => frost ? capacity * quanta - remaining : remaining;
   double get reserve => reserveUnits / quanta;
   double get heat => remaining / quanta;
+  // Frost pays for Bind in cold, so only the other forms spend heat on it.
   double get spentHeat =>
-      (startingHeat * quanta +
-          recovered +
-          contactHeat +
-          waterContactHeat +
-          (frost ? given : taken) -
-          remaining) /
-      quanta;
+      ((frost ? taken : given + boundCost) + evaporationHeat) / quanta;
   int get pulseCost => casts.fold(0, (sum, cast) => sum + cast.amount);
   int get coreCost => casts.fold(0, (sum, cast) => sum + cast.coreCost);
   int tickCost = 0;

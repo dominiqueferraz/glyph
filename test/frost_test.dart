@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/inspection.dart';
 
+import 'campaign_test.dart' show programs;
 import 'deepworks_test.dart' show advance, checkedRun, marks, run;
 
 // Two escapes and a nearby miss. GL gives cold to Liquid, AM takes cold from Meltable.
@@ -277,6 +278,35 @@ void main() {
     expect(a.taken, a.given);
     expect(a.reserve, 8);
     expect(a.bodies.single.iceDepth, 0);
+  });
+
+  test('recovery and Bind stay out of the heat Frost spends', () {
+    final still = wellBench('GLl');
+    advance(still, 2);
+    expect(still.recoveredHeat, .02);
+    expect(still.spentHeat, 0);
+
+    var bound = 0;
+    for (final (level, routes) in [
+      for (final e in programs.entries)
+        if (e.key.frost) (e.key, e.value),
+    ]) {
+      final a = Attempt(level, routes.first);
+      while (a.outcome == null && a.step < forecastSteps) {
+        a.advance();
+      }
+      bound += a.boundCost;
+      final gained = a.given + a.waterContactHeat + a.contactHeat + a.boundCost;
+      expect(
+        a.startingHeat + (gained - a.recovered) / quanta - a.spentHeat,
+        closeTo(a.heat, 1e-9),
+        reason: level.title,
+      );
+      final heat = inspectItem(a, a).heat!();
+      expect(heat['Cold since start'], contains('Recovery'));
+      expect(heat['Heat gained since start'], isNot(contains('Recovery')));
+    }
+    expect(bound, greaterThan(0));
   });
 
   test('the first pulse leaves a liquid surface and an ice floor', () {
