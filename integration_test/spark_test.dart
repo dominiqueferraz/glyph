@@ -41,9 +41,9 @@ void main() {
       }
       final reading = switch (level) {
         Level.oilSlick => ('Oil cap (7, 2)', '2/8 (separate)'),
-        Level.highBell => ('Sealed float (2, 3)', '5/8 water'),
+        Level.highBell => ('Sealed float (6, 3)', '5/8 water'),
         Level.ballastBell => ('Flooding float (5, 4)', '4/8 water'),
-        Level.saltPin => ('Salt stop (2, 3)', '3.0/8'),
+        Level.saltPin => ('Salt stop (6, 3)', '3.0/8'),
         Level.turnstile => ('West contact (4, 6)', 'Left only'),
         _ => null,
       };
@@ -136,8 +136,11 @@ void main() {
         }
         await tester.tap(find.byTooltip('Resume'));
       }
-      for (var i = 0; i < 350 && run.outcome == null; i++) {
-        await pumpPlayback(tester, run, 60);
+      // Allow the full play window plus the initial ticker frame.
+      const frameMs = 60;
+      final frames = (playStepLimit * 1000 / (HeatEngine.hz * frameMs)).ceil();
+      for (var i = 0; i <= frames && run.outcome == null; i++) {
+        await pumpPlayback(tester, run, frameMs);
       }
       expect(run.outcome, Outcome.escaped);
       expect(settings.completed, contains(level));
