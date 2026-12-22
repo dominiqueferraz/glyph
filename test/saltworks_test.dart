@@ -6,7 +6,7 @@ import 'package:glyph/shaft.dart';
 import 'deepworks_test.dart' show advance, marks;
 import 'salt_routes.dart';
 import 'thaw_test.dart' show totals;
-import 'tide_caves_test.dart' show singleGlyphs;
+import 'single_glyphs.dart' show expectNoSingleGlyphEscapes;
 
 const _line = Level.saltLine,
     _wheel = Level.saltWheel,
@@ -145,15 +145,12 @@ void main() {
       _replay(Attempt(l, marks(miss)), Outcome.stalled);
       _replay(Attempt(l), Outcome.stalled);
     });
-    test('${l.number} · one glyph cannot escape within the forecast', () {
-      for (final mark in singleGlyphs()) {
-        final a = Attempt(l, [mark]);
-        while (a.outcome == null && a.step < forecastSteps) {
-          a.advance();
-        }
-        expect(a.outcome, isNot(Outcome.escaped), reason: mark.label);
-      }
-    }, timeout: const Timeout(Duration(minutes: 3)));
+    test(
+      '${l.number} · one glyph cannot escape within the forecast',
+      () => expectNoSingleGlyphEscapes(l),
+      tags: 'exhaustive',
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
   }
 
   test('71 · brine mixes through open faces before the first cast', () {

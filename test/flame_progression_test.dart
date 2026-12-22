@@ -19,15 +19,20 @@ void main() {
     Level.wrongBank,
     Level.narrowLanding,
   ]) {
-    test('${level.title} requires more than one glyph', () {
-      for (final glyph in choices(level)) {
-        final attempt = Attempt(level, [glyph]);
-        while (attempt.outcome == null && attempt.step < forecastSteps) {
-          attempt.advance();
+    test(
+      '${level.title} requires more than one glyph',
+      () {
+        for (final glyph in choices(level)) {
+          final attempt = Attempt(level, [glyph]);
+          while (attempt.outcome == null && attempt.step < forecastSteps) {
+            attempt.advance();
+          }
+          expect(attempt.outcome, isNot(Outcome.escaped), reason: glyph.label);
         }
-        expect(attempt.outcome, isNot(Outcome.escaped), reason: glyph.label);
-      }
-    }, timeout: const Timeout(Duration(minutes: 2)));
+      },
+      tags: 'exhaustive',
+      timeout: const Timeout(Duration(minutes: 2)),
+    );
   }
 
   test('the rain room has a direct and a circling route to the same exit', () {

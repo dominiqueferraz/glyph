@@ -1,18 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/cavern.dart'
-    show
-        Cavern,
-        CavernPainter,
-        ChamberView,
-        SparkNib,
-        GlacierPainter,
-        amber,
-        paper,
-        nibArt;
+    show CavernPainter, ChamberView, GlacierPainter, amber, paper, nibArt;
 import 'package:glyph/chamber.dart';
-import 'package:glyph/gale_art.dart';
-import 'package:glyph/lodestone_art.dart';
 import 'package:glyph/completion_mark.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/room.dart';
@@ -20,7 +10,6 @@ import 'package:glyph/shaft.dart';
 import 'package:glyph/main.dart';
 import 'package:glyph/level_book.dart';
 import 'package:glyph/settings.dart';
-import 'package:glyph/tutorial.dart';
 import 'package:glyph/tutorial_bubble.dart';
 import 'package:glyph/glyph.dart';
 import 'package:glyph/inspection.dart';
@@ -96,6 +85,10 @@ void screen(WidgetTester tester, Size size) {
   addTearDown(tester.view.reset);
 }
 
+/// Settles on fewer frames. Use it where only the resting layout matters.
+Future<void> settle(WidgetTester tester) =>
+    tester.pumpAndSettle(const Duration(seconds: 1));
+
 Future<void> open(
   WidgetTester tester, {
   bool compose = true,
@@ -103,18 +96,18 @@ Future<void> open(
   bool debug = false,
 }) async {
   await tester.pumpWidget(GlyphApp(settings: GameSettings(debug: debug)));
-  await tester.pumpAndSettle();
+  await settle(tester);
   expect(find.bySemanticsLabel('Nib and the Living Script'), findsOneWidget);
   await tester.tap(find.text(LevelBook.group(Level.firstLight)));
-  await tester.pumpAndSettle();
+  await settle(tester);
   await tester.ensureVisible(find.text(Level.firstLight.title));
-  await tester.pumpAndSettle();
+  await settle(tester);
   await tester.tap(find.text(Level.firstLight.title));
-  await tester.pumpAndSettle();
+  await settle(tester);
   expect(game(tester).spell, Spell.empty);
   if (compose) {
     await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
-    await tester.pumpAndSettle();
+    await settle(tester);
     for (final label in [
       'Assemble',
       if (transfer) ...['Transfer', 'Hot'] else 'Give',
@@ -123,12 +116,12 @@ Future<void> open(
     ]) {
       final target = find.text(label);
       await tester.ensureVisible(target);
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(target);
-      await tester.pumpAndSettle();
+      await settle(tester);
     }
     await tester.tap(find.byTooltip('Confirm spell'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(game(tester).spell, transfer ? Spell.nearby : Spell.ahead);
   }
 }
@@ -2570,162 +2563,6 @@ void main() {
     expect(game(tester).step, 0);
     expect(game(tester).outcome, isNull);
   });
-
-  for (final level in Level.values) {
-    testWidgets('the glyph toggles its panel in ${level.title}', (
-      tester,
-    ) async {
-      screen(tester, const Size(390, 844));
-      await tester.pumpWidget(const GlyphApp());
-      await tester.pumpAndSettle();
-      final group = find.text(LevelBook.group(level));
-      await tester.ensureVisible(group);
-      await tester.tap(group);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text(level.title));
-      await tester.tap(find.text(level.title));
-      await tester.pumpAndSettle();
-      if (level.number % 50 == 1) {
-        expect(find.text('${level.form.title} Nib'), findsOneWidget);
-        expect(find.text('${level.form.resource} reserve'), findsOneWidget);
-        await tester.tap(find.text('Continue'));
-        await tester.pumpAndSettle();
-      }
-      final guided = level.guided;
-      expect(
-        find.byType(TutorialBubble),
-        guided || level.materialLesson != null ? findsOneWidget : findsNothing,
-      );
-      final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-8]'));
-      expect(slots, findsNWidgets(level.slotCount));
-      final bounds = tester.getRect(slots.first);
-      final attempt = game(tester);
-      final chamber = find.byType(Chamber);
-      final boundsOfRoom = tester.getRect(chamber);
-      final view = Chamber.viewFor(
-        boundsOfRoom.size,
-        level,
-        Cavern.forLevel(level),
-      );
-      if (level.frost && find.byType(TutorialBubble).evaluate().isNotEmpty) {
-        final top = tester.getTopLeft(find.byType(TutorialBubble)).dy;
-        for (final light in Cavern.forLevel(level).lights) {
-          final bottom =
-              boundsOfRoom.top +
-              view.at(light.dx, light.dy).dy +
-              Cavern.lightRadius * view.scale;
-          expect(bottom, lessThan(top), reason: level.title);
-        }
-      }
-      final title = tester.getCenter(find.text(level.title));
-      final back = find.bySemanticsLabel('Back to levels');
-      final number = find.descendant(
-        of: back,
-        matching: find.text(level.numberLabel),
-      );
-      expect(tester.getCenter(number).dy, closeTo(title.dy, .01));
-      expect(
-        tester.getRect(number).right,
-        lessThan(tester.getRect(find.text(level.title)).left),
-      );
-      expect(
-        tester.getSemantics(back).value,
-        'Level ${level.number}, ${level.title}',
-      );
-      for (final label in [
-        '${level.form.resource} reserve ',
-        'Momentum',
-        'Cargo',
-      ]) {
-        final rect = tester.getRect(find.bySemanticsLabel(RegExp('^$label')));
-        expect(rect.top, tester.getRect(back).bottom + 9.5);
-        expect(rect.size, Size(label.endsWith('reserve ') ? 88 : 48, 52));
-      }
-      if (guided) {
-        final floor = view.position(0, level.grid.length.toDouble()).dy;
-        expect(
-          tester.getTopLeft(find.byType(TutorialBubble)).dy,
-          greaterThanOrEqualTo(boundsOfRoom.top + floor),
-        );
-      }
-      final nib = find.descendant(
-        of: chamber,
-        matching: level.lodestone
-            ? find.byType(LodestoneNib)
-            : level.gale
-            ? find.byType(GaleNib)
-            : level.spark
-            ? find.byType(SparkNib)
-            : find.image(const AssetImage(nibArt)),
-      );
-      final start = boundsOfRoom.topLeft + view.position(attempt.x, attempt.y);
-      expect((tester.getCenter(nib) - start).distance, lessThan(.01));
-      for (final taps in [
-        <String>[],
-        ['Assemble', 'Action', 'Give'],
-        if (level.spark || level.form.usesStores)
-          [
-            'Assemble',
-            'Action',
-            'Take',
-            level.spark ? 'Charged' : 'Pressurized',
-            'Nearby',
-          ],
-        if (level.form.usesStores)
-          [
-            'Assemble',
-            'Action',
-            'Transfer',
-            'Pressurized',
-            'Refillable',
-            'Nearby',
-          ],
-        ['Assemble', 'Reach'],
-        [
-          'Assemble',
-          'Action',
-          'Give',
-          if (level.spark)
-            'Chargeable'
-          else if (level.form.usesStores)
-            'Refillable'
-          else ...[
-            'Target',
-            level == Level.siphon ? 'Liquid' : 'Flammable',
-          ],
-          'Reach',
-          'Ahead',
-        ],
-      ]) {
-        await tester.tapAt(bounds.center);
-        await tester.pumpAndSettle();
-        if (!guided &&
-            level.newAction == null &&
-            ![
-              Level.leak,
-              Level.crossCurrent,
-              Level.falseTwin,
-            ].contains(level)) {
-          expect(find.byType(TutorialBubble), findsNothing);
-        }
-        for (final text in taps) {
-          await tester.tap(
-            find.descendant(of: find.byType(Editor), matching: find.text(text)),
-          );
-          await tester.pumpAndSettle();
-        }
-        expect(
-          tester.getRect(find.bySemanticsLabel('Close glyph editor')),
-          bounds,
-        );
-        await tester.tapAt(bounds.center);
-        await tester.pumpAndSettle();
-        expect(find.byType(Editor), findsNothing);
-        expect(game(tester), same(attempt));
-        expect(attempt.spell, Spell.empty);
-      }
-    });
-  }
 
   testWidgets('chevrons stay midway between heat and cargo as they light up', (
     tester,

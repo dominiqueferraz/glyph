@@ -31,18 +31,23 @@ void main() {
   });
 
   test('constructor menus and drawn signs agree for every profile', () {
+    // Rooms share most signs. Each form reads a composition once.
+    final readings = <(NibForm, Composition), Composition?>{};
     for (final level in Level.campaign) {
       final menu = choices(level).toList();
       final byTag = {for (final mark in menu) tag(mark): mark};
       expect(byTag, hasLength(menu.length), reason: level.name);
       for (final mark in menu) {
         final parts = mark.parts!;
-        final read = parseGlyph([
-          parts.action!.stroke,
-          if (parts.source case final p?) ...p.signs,
-          if (parts.target case final p?) ...p.signs,
-          if (parts.reach case final r?) r.stroke,
-        ], form: level.form);
+        final read = readings.putIfAbsent(
+          (level.form, parts),
+          () => parseGlyph([
+            parts.action!.stroke,
+            if (parts.source case final p?) ...p.signs,
+            if (parts.target case final p?) ...p.signs,
+            if (parts.reach case final r?) r.stroke,
+          ], form: level.form),
+        );
         if (read != parts) fail('${level.name}: ${tag(mark)} reads as $read');
       }
       if (level.hasPhysicalGlyphs) {

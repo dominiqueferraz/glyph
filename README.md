@@ -130,6 +130,8 @@ bin/test
 bin/flutter devices
 ```
 
+For a quicker check while editing, run `bin/test --exclude-tags exhaustive`. It skips the tests that try every glyph alone in a room. Run plain `bin/test` before finishing a change.
+
 Use the [grid constructor](docs/constructor.md#build-grids) to build rooms. The [offline tools](docs/constructor.md) can separately search for solutions, vary the Hollow Cube and compare campaign execution against a local revision.
 
 The launcher finds Flutter on PATH or in `FLUTTER_ROOT`. Use it for Flutter commands and plugin generation. It prepares a shared Flutter tool so Xcode uses the named app target for plugin registration and prepares framework headers before signing.

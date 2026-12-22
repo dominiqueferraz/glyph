@@ -5,7 +5,8 @@ import 'deepworks_test.dart' show marks;
 import 'glacier_routes.dart';
 import 'legacy_rooms.dart';
 import 'thaw_test.dart' show totals;
-import 'tide_caves_test.dart' show replay, singleGlyphs;
+import 'single_glyphs.dart' show expectNoSingleGlyphEscapes;
+import 'tide_caves_test.dart' show replay;
 
 void main() {
   test('no ordering of the Salt Marsh trio opens the nine new crossings', () {
@@ -130,15 +131,8 @@ void main() {
     );
     test(
       '${level.number} · no single glyph escapes within the forecast window',
-      () {
-        for (final mark in singleGlyphs()) {
-          final a = Attempt(level, [mark]);
-          while (a.outcome == null && a.step < forecastSteps) {
-            a.advance();
-          }
-          expect(a.outcome, isNot(Outcome.escaped), reason: mark.label);
-        }
-      },
+      () => expectNoSingleGlyphEscapes(level),
+      tags: 'exhaustive',
       timeout: const Timeout(Duration(minutes: 3)),
     );
   }

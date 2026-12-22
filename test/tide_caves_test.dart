@@ -5,6 +5,7 @@ import 'package:glyph/shaft.dart';
 import 'deepworks_test.dart' show advance, marks;
 import 'tide_routes.dart';
 import 'thaw_test.dart' show totals;
+import 'single_glyphs.dart' show expectNoSingleGlyphEscapes;
 
 const buoyancy = Level.buoyancy,
     ballast = Level.ballast,
@@ -46,37 +47,6 @@ Attempt replay(Level level, String code, Outcome expected) {
   return a;
 }
 
-Iterable<Inscription> singleGlyphs() sync* {
-  for (final action in HeatAction.values) {
-    for (final source
-        in action == HeatAction.transfer ? Property.heatTargets : [null]) {
-      for (final target in Property.heatTargets) {
-        for (final reach in Spell.reaches) {
-          yield Inscription.assembled((
-            action: action,
-            source: source,
-            target: target,
-            reach: reach,
-          ));
-        }
-      }
-    }
-  }
-  for (final action in PhysicalAction.values) {
-    for (final target
-        in action.needsReach ? NibForm.frost.targets(action) : [null]) {
-      for (final reach in action.needsReach ? Spell.reaches : [null]) {
-        yield Inscription.assembled((
-          action: action,
-          source: null,
-          target: target,
-          reach: reach,
-        ));
-      }
-    }
-  }
-}
-
 void main() {
   for (final entry in routes.entries) {
     final level = entry.key;
@@ -90,13 +60,8 @@ void main() {
     });
     test(
       '${level.number} · no single glyph escapes within the forecast window',
-      () {
-        for (final mark in singleGlyphs()) {
-          final a = Attempt(level, [mark]);
-          advance(a, forecastSteps ~/ HeatEngine.beat);
-          expect(a.outcome, isNot(Outcome.escaped), reason: mark.label);
-        }
-      },
+      () => expectNoSingleGlyphEscapes(level),
+      tags: 'exhaustive',
       timeout: const Timeout(Duration(minutes: 2)),
     );
   }

@@ -336,7 +336,7 @@ Route B lights the upper knot to ignite the timber indirectly. Omitting only the
 
 ## What the replays establish
 
-- The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/campaign_test.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the fourth stars in The Fork, The Pendulum and Rekindling.
+- The [simulation tests](../test/kilns_test.dart) replay the 24 primary escapes, the twelve comparisons and the empty strip. The [campaign tests](../test/form_rooms.dart) run the escapes through Release and check completion. The [star tests](../test/star_routes_test.dart) cover every bonus, including the fourth stars in The Fork, The Pendulum and Rekindling.
 - The repetition check keeps only the first productive beat of Pick up in 39 and 41–43, Give on the upper Fork route and Transfer elsewhere. All 24 routes lose the escape. A beat can include multiple slots.
 - In The Pump, both routes need four productive Pick up beats. Three leave the second rush in the way. In The Dry Well the extra transfer keeps the moss wet.
 - Removing any single glyph from either eight-glyph solution loses the escape within the 30-second limit.

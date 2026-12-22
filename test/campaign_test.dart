@@ -1,15 +1,10 @@
 import 'lesson_routes.dart';
 import 'lodestone_routes.dart';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glyph/room.dart';
-import 'package:glyph/settings.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp;
 
-import 'lesson_order.dart';
 import 'gale_routes.dart';
 import 'deepworks_test.dart' as deep;
 import 'glacier_routes.dart' as glacier;
@@ -20,7 +15,6 @@ import 'frost_test.dart' as frost;
 import 'kilns_test.dart' as kilns;
 import 'wickworks_test.dart' as wick;
 import 'star_programs.dart' show sparkAlternatives, sparkMastery, sparkRoutes;
-import 'widget_test.dart' show screen;
 
 // Each detour visits a square missed by all other retained solutions.
 // The last strip removes the physical action for comparison.
@@ -312,58 +306,4 @@ void main() {
   test('every playable room has a replay', () {
     expect(programs.keys, orderedEquals(Level.values));
   });
-
-  for (final level in programs.keys) {
-    testWidgets('${level.title} completes through every exit', (tester) async {
-      screen(tester, const Size(390, 844));
-      final exits = <Outlet>{};
-      final chimneys = <int>{};
-      for (final program in programs[level]!) {
-        final settings = GameSettings();
-        expectTaught(level, program);
-        final a = Attempt(level, program);
-        final reason = program.map((g) => g.label).join(' / ');
-        expect(a.program, hasLength(program.length), reason: reason);
-        await tester.pumpWidget(
-          MaterialApp(
-            key: UniqueKey(),
-            home: Room(settings: settings, initial: a, onAttempt: (_) {}),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Release Nib'));
-        await tester.pump();
-        const frames = forecastSteps ~/ (HeatEngine.hz ~/ 2);
-        for (var i = 0; i < frames && a.outcome == null; i++) {
-          await tester.pump(const Duration(milliseconds: 500));
-        }
-        expectSolution(a, reason: reason);
-        expect(
-          a.remaining,
-          !a.needsHeat ? greaterThanOrEqualTo(0) : greaterThan(0),
-          reason: reason,
-        );
-        expect(settings.isComplete(level), isTrue, reason: reason);
-        if (level.outlets.isEmpty) {
-          expect(a.isOutlet(a.x.floor()), isTrue, reason: reason);
-          chimneys.add(a.x.floor());
-        } else {
-          exits.add(a.escapedThrough!);
-        }
-      }
-      expect(exits, unorderedEquals(level.outlets));
-      if (level.spark) {
-        expect(
-          chimneys,
-          unorderedEquals([
-            for (var x = 0; x < level.grid.first.length; x++)
-              if (level.grid.first[x] == '.') x,
-          ]),
-        );
-      }
-      if (level == Level.threeChimneys) {
-        expect(chimneys, unorderedEquals([0, 2, 4]));
-      }
-    });
-  }
 }

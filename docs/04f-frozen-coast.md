@@ -23,7 +23,7 @@
 
 In First Rime, give cold upward and inspect the water before the next beat. A single pulse spends four cold and makes half a square of ice. The surface still matches Liquid. Take cold from that same Liquid to undo the change, or give a second pulse to freeze the square and use Take on Meltable. In Borrowed Fire, try the transfer below. Its heat moves directly from a Liquid cell to a Meltable one, leaving Nib’s reserve alone during the cast.
 
-The [campaign replays](../test/campaign_test.dart) cover every Frost room. The [all-star key](solutions.md#frost) lists all bonus and Mastery routes.
+The [campaign replays](../test/form_rooms.dart) cover every Frost room. The [all-star key](solutions.md#frost) lists all bonus and Mastery routes.
 
 ## Playtest key
 

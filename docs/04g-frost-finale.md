@@ -36,7 +36,7 @@ On the original Icefall board, `GLd AMu` repeatedly thaws drifting ice against a
 
 Read the glyphs from left to right. **GL** gives cold to Liquid, **AM** takes cold from Meltable, **AF** takes cold from Flammable and **THM** transfers from Hot to Meltable. **THF** transfers from Hot to Flammable. **TLM** transfers from Liquid to Meltable. **TLF** transfers from Liquid to Flammable. **J** binds Loose, **P** pushes Loose, **PH** pushes Heavy and **LH** pulls Heavy. **PA** and **LA** select Loose or Heavy. **C** picks up Loose and **D** drops. A number waits that many beats. Without a suffix the reach is Ahead. **l r u d** mean left, right, up and down. **q e z c** are the four diagonals in reading order. **x** means Nearby.
 
-The first two escapes earn different [bonus stars](04c-stars.md). Each comparison strip fails to escape. [Campaign replays](../test/campaign_test.dart) cover every exit through the Release button.
+The first two escapes earn different [bonus stars](04c-stars.md). Each comparison strip fails to escape. [Campaign replays](../test/form_rooms.dart) cover every exit through the Release button.
 
 | Room | Ingenuity | Discovery | Near miss | Mastery |
 |---|---|---|---|---|

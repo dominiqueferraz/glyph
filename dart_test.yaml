@@ -1,0 +1,3 @@
+tags:
+  # Tries every glyph alone in a room. Skip with --exclude-tags exhaustive.
+  exhaustive:
