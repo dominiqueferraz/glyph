@@ -1,0 +1,140 @@
+binding_test.dart: The Leak escapes using a bond and fails without Bind
+binding_test.dart: The Rain Room escapes using a bond and fails without Bind
+campaign_test.dart: Ebb Return completes through every exit
+campaign_test.dart: Old Footing completes through every exit
+campaign_test.dart: Salt Tongue completes through every exit
+campaign_test.dart: Storm Ladder completes through every exit
+campaign_test.dart: The Bell Rope completes through every exit
+campaign_test.dart: The Counterweight completes through every exit
+campaign_test.dart: The Last Anchor completes through every exit
+campaign_test.dart: The Pendulum completes through every exit
+campaign_test.dart: The Salt Wheel completes through every exit
+campaign_test.dart: Three Bends completes through every exit
+campaign_test.dart: Warm Span completes through every exit
+campaign_test.dart: the shared Frost shortcuts no longer clear the whole group
+constructor_test.dart: constructor menus and drawn signs agree for every profile
+constructor_test.dart: generate a playable frost variant
+constructor_test.dart: seeded tunnel needs both marks on both trips
+deepworks_test.dart: The Counterweight blocks an empty run and has escapes through every mouth
+drowned_exchange_test.dart: Ebb Return accepts early storage or a late refill before the far launch
+drowned_exchange_test.dart: the high and low seats never bridge simultaneously
+electric_reef_test.dart: drain early and break a pulse, drain behind it and escape
+flame_progression_test.dart: The Copper Tree requires more than one glyph
+flame_progression_test.dart: The Drip requires more than one glyph
+flame_progression_test.dart: The Dry Span requires more than one glyph
+flame_progression_test.dart: The Leak requires more than one glyph
+flame_progression_test.dart: The Plug requires more than one glyph
+flame_progression_test.dart: The Rain Room requires more than one glyph
+flame_progression_test.dart: The Skating Hall requires more than one glyph
+flame_progression_test.dart: The Wrong Bank requires more than one glyph
+forecast_test.dart: High Water strip loops in Banked Fire only after settling
+forecast_test.dart: High Water strip loops in The Salt Wheel only after settling
+forecast_test.dart: Low Tide still escapes after several minutes of impulses
+forecast_test.dart: Spark refill loops match the live circuit and the reed clock
+forecast_test.dart: Twin Bells forecasts bounded impulses and empty Push sweeps
+forecast_test.dart: a temporary flat stretch can still end in exhaustion
+forecast_test.dart: contact-free steering chatter in a still room is a loop
+forecast_test.dart: mixed Frost recoil with floating ice resolves in forecast and live play
+forecast_test.dart: paired pushes settle Pendulum water before the repeat window
+forecast_test.dart: recoil inside an outlet can still lead to escape
+forecast_test.dart: repeated impulses use simulated time and matching cast phases
+forecast_test.dart: sideways aiming can still lead to a late escape
+forecast_test.dart: slow tides finish only after the repeat is confirmed
+forecast_test.dart: the old Ballast layout keeps its late escape
+forecast_test.dart: the old Twin Lift can break a long apparent wobble
+forecast_test.dart: the standard horizon covers late stalls
+frost_test.dart: Silt Fork escapes with THFu AFl Cl D and fails without T
+frost_test.dart: The Salt Wheel escapes with AM PHx Jz and fails without J
+gale_test.dart: Old shortcuts stop at the new crossings
+gale_test.dart: Storm Ladder needs a program and balances air on every escape
+gale_test.dart: Storm Ladder requires a transfer that actually powers the first lift
+gale_test.dart: The Last Gale separates a compact escape from a full refill
+gale_test.dart: Three Bends needs a program and balances air on every escape
+gale_test.dart: neighbouring challenges cannot reuse each other’s reference strips
+gale_test.dart: the dune and braid crossings resist their old airless shortcuts
+gale_test.dart: the old six-slot sweep fails on both later bends
+glacier_test.dart: 100 · no single glyph escapes within the forecast window
+glacier_test.dart: 69 · no single glyph escapes within the forecast window
+glacier_test.dart: 71 · no single glyph escapes within the forecast window
+glacier_test.dart: 72 · no single glyph escapes within the forecast window
+glacier_test.dart: 81 · no single glyph escapes within the forecast window
+glacier_test.dart: 82 · no single glyph escapes within the forecast window
+glacier_test.dart: 84 · no single glyph escapes within the forecast window
+glacier_test.dart: 85 · no single glyph escapes within the forecast window
+glacier_test.dart: 86 · no single glyph escapes within the forecast window
+glacier_test.dart: 87 · no single glyph escapes within the forecast window
+glacier_test.dart: 88 · no single glyph escapes within the forecast window
+glacier_test.dart: 89 · no single glyph escapes within the forecast window
+glacier_test.dart: 90 · no single glyph escapes within the forecast window
+glacier_test.dart: 91 · no single glyph escapes within the forecast window
+glacier_test.dart: 92 · no single glyph escapes within the forecast window
+glacier_test.dart: 94 · no single glyph escapes within the forecast window
+glacier_test.dart: 96 · no single glyph escapes within the forecast window
+glacier_test.dart: 97 · no single glyph escapes within the forecast window
+glacier_test.dart: 98 · no single glyph escapes within the forecast window
+glacier_test.dart: 99 · no single glyph escapes within the forecast window
+glacier_test.dart: Icefall returns the exposed corner of drifting ice to the pool
+kilns_test.dart: The Pendulum loses the long route without any one glyph
+kilns_test.dart: The Pendulum requires repeated action and fits the heat and cargo budgets
+lodestone_test.dart: Gale and Lodestone finales require different strips
+lodestone_test.dart: Old Footing offers a circuit and a direct escape
+lodestone_test.dart: Old Footing requires a strip and all its exits are reachable
+lodestone_test.dart: Salt Tongue requires a strip and all its exits are reachable
+lodestone_test.dart: The Bell Rope Mastery depends on every glyph
+lodestone_test.dart: The Bell Rope requires a strip and all its exits are reachable
+lodestone_test.dart: The Bell Rope separates the compact route from both full returns
+lodestone_test.dart: The Last Anchor Mastery depends on every glyph
+lodestone_test.dart: The Last Anchor keeps braking separate from a compact exit
+lodestone_test.dart: The Last Anchor requires a strip and all its exits are reachable
+lodestone_test.dart: Warm Span requires a strip and all its exits are reachable
+lodestone_test.dart: earlier strips miss the new drain or induction step
+saltworks_test.dart: 61 · one glyph cannot escape within the forecast
+saltworks_test.dart: 62 · one glyph cannot escape within the forecast
+saltworks_test.dart: 64 · one glyph cannot escape within the forecast
+saltworks_test.dart: 74 · one glyph cannot escape within the forecast
+saltworks_test.dart: 75 · The Salt Wheel conserves heat, water and salt
+saltworks_test.dart: 75 · a second visit takes Nib through the dissolved joint
+saltworks_test.dart: 75 · one glyph cannot escape within the forecast
+saltworks_test.dart: 76 · one glyph cannot escape within the forecast
+saltworks_test.dart: 79 · one glyph cannot escape within the forecast
+saltworks_test.dart: 80 · one glyph cannot escape within the forecast
+saltworks_test.dart: 95 · one glyph cannot escape within the forecast
+saltworks_test.dart: the two bonus routes require a change in the next Saltworks design
+spark_progression_test.dart: Eye of the Storm uses its changing contact on the reference escape
+spark_progression_test.dart: Rain Fork uses its changing contact on the reference escape
+spark_progression_test.dart: Silver Seam uses its changing contact on the reference escape
+spark_progression_test.dart: Slow Lane uses its changing contact on the reference escape
+spark_progression_test.dart: Spark timing windows rule out repeated shortcuts
+spark_progression_test.dart: The Final Split uses its changing contact on the reference escape
+spark_progression_test.dart: The Quiet Beat uses its changing contact on the reference escape
+spark_test.dart: The return through steel and the shortcut share the left pad
+star_progress_test.dart: finale stars survive reload and a different escape
+star_routes_test.dart: 149 Last Spark star routes
+star_routes_test.dart: 150 The Final Split star routes
+star_routes_test.dart: 198 Three Bends star routes
+star_routes_test.dart: 199 Storm Ladder star routes
+star_routes_test.dart: 227 Old Footing star routes
+star_routes_test.dart: 23 The Counterweight star routes
+star_routes_test.dart: 243 Warm Span star routes
+star_routes_test.dart: 245 Salt Tongue star routes
+star_routes_test.dart: 249 The Bell Rope star routes
+star_routes_test.dart: 250 The Last Anchor star routes
+star_routes_test.dart: 49 The Pendulum star routes
+star_routes_test.dart: 75 The Salt Wheel star routes
+thaw_sweep_test.dart: Every single glyph settles in The Frozen Sill
+thaw_sweep_test.dart: Every single glyph settles in The Thirsty Banks
+thunder_reeds_test.dart: both firing orders escape but a shorter wait repeats the left coil
+tide_caves_test.dart: 53 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 54 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 58 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 65 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 67 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 68 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 70 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 78 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 83 · Silt Fork routes balance heat and mass
+tide_caves_test.dart: 83 · no single glyph escapes within the forecast window
+tide_caves_test.dart: 93 · no single glyph escapes within the forecast window
+wickworks_test.dart: The Copper Fork requires another action after Br
+wickworks_test.dart: The Copper Fork requires another action after Br Cr
+wickworks_test.dart: the landing needs Drop and the conservatory needs the right delay
