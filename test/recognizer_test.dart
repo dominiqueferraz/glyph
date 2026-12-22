@@ -26,6 +26,22 @@ List<Offset> rotate(List<Offset> points, double degrees) => [
 ];
 
 void main() {
+  test('Loose accepts wide and narrow openings in tilted Cs', () {
+    for (final degrees in [160, 180, 220, 280]) {
+      final sweep = degrees * math.pi / 180;
+      final ink = curve(math.pi - sweep / 2, sweep);
+      for (final tilt in [-25.0, 0.0, 25.0]) {
+        expectReading(rotate(ink, tilt), GlyphStroke.loose);
+      }
+    }
+    expectReading(const [
+      Offset(80, 0),
+      Offset(0, 50),
+      Offset(80, 100),
+    ], GlyphStroke.pull);
+    expectReading(curve(math.pi / 9, 16 * math.pi / 9), GlyphStroke.nearby);
+  });
+
   test('tilted palette strokes keep their identity between compass points', () {
     for (final symbol in GlyphStroke.values) {
       final path = strokePath(symbol);

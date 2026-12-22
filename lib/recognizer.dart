@@ -250,6 +250,19 @@ final _templates = {
   for (final stroke in GlyphStroke.values) stroke: _sample(strokePath(stroke)),
 };
 
+// A handwritten C can stop at the poles or curl farther around the right.
+// Keep these open arcs in the same competition as Pull and the other signs.
+final _looseArcs = [
+  for (final sweep in [math.pi, 14 * math.pi / 9])
+    _sample(
+      Path()..addArc(
+        const Rect.fromLTWH(0, 0, 100, 100),
+        math.pi + sweep / 2,
+        -sweep,
+      ),
+    ),
+];
+
 // A bump adds travel without changing the intended shape. Try a symmetric
 // three-point average on the recognition copy only, keeping both ends fixed.
 List<Offset> _steady(List<Offset> ink) {
@@ -565,7 +578,16 @@ bool _heatWave(Iterable<Offset> points, double width) {
 }
 
 double _error(List<Offset> ink, GlyphStroke stroke) {
-  final template = _templates[stroke]!;
+  var best = _distance(ink, _templates[stroke]!);
+  if (stroke == GlyphStroke.loose) {
+    for (final arc in _looseArcs) {
+      best = math.min(best, _distance(ink, arc));
+    }
+  }
+  return best;
+}
+
+double _distance(List<Offset> ink, List<Offset> template) {
   var error = 0.0;
   for (var i = 0; i < ink.length; i++) {
     error += (ink[i] - template[i]).distanceSquared;
