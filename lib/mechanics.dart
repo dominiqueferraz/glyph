@@ -200,13 +200,13 @@ extension Mechanics on HeatEngine {
     }
   }
 
-  bool _sealed(int col, int row) =>
+  bool _sealed(int col, int row, [List<Body>? among]) =>
       row < 0 ||
       col < 0 ||
       row >= walls.length ||
       col >= walls.first.length ||
       walls[row][col] ||
-      bodies.any(
+      (among ?? bodies).any(
         (b) =>
             b.column == col &&
             b.row == row &&
@@ -524,6 +524,15 @@ extension Mechanics on HeatEngine {
   }
 
   void _transport() {
+    if (released.isEmpty) return;
+    // Many drops can rest at once. Scan only the bodies in each one's column.
+    // Bodies keep their columns here, but can melt, fill or swell.
+    final columns = <int, List<Body>>{};
+    for (final b in bodies) {
+      (columns[b.column] ??= []).add(b);
+    }
+    bool sealed(int col, int row) =>
+        _sealed(col, row, columns[col] ?? const []);
     for (final l in released.toList()) {
       l._previousX = l.x;
       l._previousY = l.y;
@@ -540,13 +549,13 @@ extension Mechanics on HeatEngine {
           l.vy <= .1 * l.vx.abs() &&
           l.vx.abs() / HeatEngine.hz <= _waterSkidLimit &&
           (l.y + r - (l.y + r).round()).abs() < 1e-8 &&
-          _sealed(l.x.floor(), (l.y + r).round())) {
+          sealed(l.x.floor(), (l.y + r).round())) {
         _trackWaterRest = true;
         if (rest == _restLimit) l.vx = 0;
       }
       l.vy = Gravity.fall(l.vy);
       final next = l.x + l.vx / HeatEngine.hz;
-      if (_sealed((next + r * l.vx.sign).floor(), l.y.floor())) {
+      if (sealed((next + r * l.vx.sign).floor(), l.y.floor())) {
         l.vx = 0;
       } else {
         l.x = next;
@@ -555,7 +564,7 @@ extension Mechanics on HeatEngine {
       final col = l.x.floor(), row = (ny + r * l.vy.sign).floor();
       // A dry bed has its surface exactly on the floor seam. Sweep
       // across that seam before testing the solid in the next square.
-      final contact = bodies
+      final contact = (columns[col] ?? const <Body>[])
           .where(
             (b) =>
                 b.column == col &&
@@ -676,7 +685,7 @@ extension Mechanics on HeatEngine {
           }
         }
       }
-      if (_sealed(col, row) &&
+      if (sealed(col, row) &&
           (contact == null ||
               (l.vy >= 0
                   ? ny + r >= contact.faceTop
