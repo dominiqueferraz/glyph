@@ -121,7 +121,9 @@ void main() {
       }
       final material = level == Level.kindling ? 'timber' : 'glass';
       prompt('Nib gives heat to $material');
-      expect(find.text(run.pulseLesson.detail), findsOneWidget);
+      final combined = run.pulseLesson.detail;
+      expect(combined, contains(level == Level.kindling ? 'ash' : 'drains'));
+      expect(find.text(combined), findsOneWidget);
       expect(run.pulseLesson.detail, isNot(matches(r'[0-9]')));
       await tester.tap(find.byTooltip('Pause'));
       await tester.pumpAndSettle();
@@ -132,6 +134,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(run.reaction, isNotNull);
+      for (var i = 0; i < 12; i++) {
+        prompt('Nib gives heat to $material');
+        expect(find.text(combined), findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
       prompt(run.reaction!.title);
       if (level == Level.kindling) {
         expect(find.text('The timber caught fire'), findsOneWidget);
@@ -306,6 +315,39 @@ void main() {
     expect(run.pulseLesson.title, 'Glyphs act in order');
     expect(run.pulseLesson.detail, isNot(matches(r'[0-9]')));
   });
+
+  for (final speed in [1, 4]) {
+    test('The Siphon groups only rapid transfers at $speed×', () {
+      final run = Attempt(Level.siphon, [
+        for (final rule in Level.siphon.examples)
+          Inscription.assembled((
+            action: rule.action,
+            source: rule.source,
+            target: rule.target,
+            reach: rule.reach,
+          )),
+      ]);
+      final lesson = PlaybackLesson();
+      final titles = <String>[];
+      while (run.outcome == null && run.step < 30 * HeatEngine.hz) {
+        run.advance();
+        if (run.step % HeatEngine.beat != 0) continue;
+        lesson.elapse(Duration(milliseconds: 200 ~/ speed));
+        if (run.casts.isEmpty) continue;
+        lesson.cast(run);
+        final title = run.pulseLesson.title;
+        if (titles.lastOrNull != title) titles.add(title);
+        if (titles.length == 2) {
+          expect(
+            lesson.guidance(run),
+            speed == 4 ? (title: titles.first, detail: title) : run.pulseLesson,
+          );
+        }
+      }
+      expect(titles.length, greaterThanOrEqualTo(2));
+      expect(run.outcome, Outcome.escaped);
+    });
+  }
 
   test('Nearby explains a split, then the result of burning the gate', () {
     final run = Attempt(Level.firstLight, [

@@ -3,6 +3,51 @@ import 'shaft.dart';
 
 typedef Prompt = ({String title, String detail});
 
+// Repeated beats describe one event. Keep a short pair of distinct casts
+// together when the second arrives before the first could be read.
+class PlaybackLesson {
+  static const readingTime = Duration(seconds: 3);
+  Duration _sinceCast = Duration.zero;
+  Duration _sinceChange = Duration.zero;
+  Prompt? _latest;
+  Prompt? _shown;
+
+  void elapse(Duration elapsed) {
+    _sinceCast += elapsed;
+    _sinceChange += elapsed;
+  }
+
+  void cast(Attempt run) {
+    final next = run.pulseLesson;
+    final previous = _sinceCast < readingTime ? _latest : null;
+    // Another beat extends the hold, but does not make an old tip new.
+    _sinceCast = Duration.zero;
+    // A simultaneous cast already occupies both lines.
+    if (run.casts.length != 1) {
+      _latest = null;
+      _shown = next;
+      return;
+    }
+    if (previous?.title == next.title) return;
+    if (previous != null && _sinceChange < readingTime) {
+      if (_shown?.title == next.title) return;
+      _shown = (title: previous.title, detail: next.title);
+    } else {
+      _shown = next;
+    }
+    _latest = next;
+    _sinceChange = Duration.zero;
+  }
+
+  Prompt guidance(Attempt run) {
+    if (_shown != null && (_sinceCast < readingTime || run.casts.isNotEmpty)) {
+      return _shown!;
+    }
+    if (run.casts.isNotEmpty) return run.pulseLesson;
+    return run.reaction ?? run.waiting;
+  }
+}
+
 extension Lesson on Level {
   // These ideas help with an alternate escape or a bonus star.
   Prompt? get starLesson => switch (this) {
@@ -566,8 +611,18 @@ extension RunLesson on Attempt {
         'Taking cold warms the target.',
       _ when rule.action == HeatAction.take =>
         'Nib refills by cooling the target.',
+      // Teach the whole sequence once, including the brief final beat.
+      Body() when level == Level.kindling =>
+        'Timber catches fire and burns to ash, clearing the path.',
+      Body()
+          when level.guided && first.property == Property.meltable && !split =>
+        'Melting glass weighs Nib down until it drains away.',
       _ when split => 'Nearby shares the pulse across matches.',
       HeatSource() => 'Stored heat makes this cell Hot.',
+      Body() when level == Level.firstLight =>
+        'Heat can ignite timber. Fire spreads to touching beams.',
+      Body() when level == Level.siphon && first.property == Property.liquid =>
+        'Water warms, then boils away until Nib can pass.',
       Body()
           when first.meltsToWater &&
               first.property == Property.liquid &&
@@ -579,8 +634,6 @@ extension RunLesson on Attempt {
             : first.evaporating
             ? 'Water turns to steam. The pool falls.'
             : 'The water warms before it boils.',
-      Body() when level == Level.firstLight && !first.lit =>
-        'Heat spreads into the adjoining timber.',
       Body() when first.lit => 'The ${material(first)} caught fire.',
       Body() when first.boundWater > 0 =>
         'Heat dries the ${material(first)} before it burns.',

@@ -164,8 +164,7 @@ class _RoomState extends State<Room>
   }
 
   int? editing;
-  Prompt? lastPulse;
-  int lastPulseStep = 0;
+  var playbackLesson = PlaybackLesson();
   // Only use wall time to finish a pulse when the simulation stops.
   late final flash = AnimationController(
     vsync: this,
@@ -188,8 +187,7 @@ class _RoomState extends State<Room>
         (a.casts.isNotEmpty ||
             a.interactions.isNotEmpty ||
             startingWait != null)) {
-      if (a.level.guided) lastPulse = a.pulseLesson;
-      lastPulseStep = a.step;
+      if (a.level.guided) playbackLesson.cast(a);
       flash.value = 1;
       if (!playing) fadeFlash();
     }
@@ -269,6 +267,7 @@ class _RoomState extends State<Room>
           heldBeat + dt.inMicroseconds / (1000 * lastBeatMs),
         );
       }
+      if (a.level.guided) playbackLesson.elapse(dt);
       a.playFrame(dt, widget.settings.failureDelay.duration, () {
         remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
         while (remainder >= stepUnits && a.outcome == null) {
@@ -371,7 +370,7 @@ class _RoomState extends State<Room>
       interpolating = false;
       heldBeat = 0;
       flash.reset();
-      lastPulse = null;
+      playbackLesson = PlaybackLesson();
       showStarLesson = false;
       a.cancelForecast();
       a = Attempt(a.plan, marks);
@@ -1050,13 +1049,7 @@ class _RoomState extends State<Room>
     }
     if (editing != null || selected != null || a.outcome != null) return null;
     if (a.step == 0 && (!playing || a.program.isEmpty)) return a.ready;
-    if (a.casts.isNotEmpty) return lastPulse ?? a.pulseLesson;
-    // Hold short casts long enough to read, then follow the next obstacle.
-    if (a.reaction case final effect?) return effect;
-    if (lastPulse != null && a.step - lastPulseStep < HeatEngine.hz * 2) {
-      return lastPulse;
-    }
-    return a.waiting;
+    return playbackLesson.guidance(a);
   }
 
   Widget lessonBubble(Prompt prompt) =>
