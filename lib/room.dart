@@ -79,6 +79,57 @@ class Room extends StatefulWidget {
   State<Room> createState() => _RoomState();
 }
 
+/// Tells the moving parts of a room that a new frame is ready.
+class _Frames extends ChangeNotifier {
+  void advance() => notifyListeners();
+}
+
+/// Rebuilds one moving part of the room between full rebuilds. With [watch],
+/// it skips frames in which the watched value stays the same.
+class _Live extends StatefulWidget {
+  const _Live(this.frames, {this.watch, required this.builder});
+  final Listenable frames;
+  final Object? Function()? watch;
+  final WidgetBuilder builder;
+  @override
+  State<_Live> createState() => _LiveState();
+}
+
+class _LiveState extends State<_Live> {
+  Object? shown;
+
+  void update() {
+    final watch = widget.watch;
+    if (watch == null || watch() != shown) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.frames.addListener(update);
+  }
+
+  @override
+  void didUpdateWidget(_Live old) {
+    super.didUpdateWidget(old);
+    if (old.frames == widget.frames) return;
+    old.frames.removeListener(update);
+    widget.frames.addListener(update);
+  }
+
+  @override
+  void dispose() {
+    widget.frames.removeListener(update);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    shown = widget.watch?.call();
+    return widget.builder(context);
+  }
+}
+
 class _RoomState extends State<Room>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker ticker = createTicker(tick);
@@ -86,6 +137,11 @@ class _RoomState extends State<Room>
     vsync: this,
     value: 1,
   )..addListener(updateEnding);
+  final frames = _Frames();
+  late final boardFrames = Listenable.merge([frames, ending]);
+  // The tip in the last full build. It is the only part of the layout that
+  // can change while a run plays.
+  Prompt? shownPrompt;
   double flightBlend = 1;
   late Attempt a = widget.initial;
   late bool showStarLesson;
@@ -169,7 +225,7 @@ class _RoomState extends State<Room>
   late final flash = AnimationController(
     vsync: this,
     animationBehavior: AnimationBehavior.preserve,
-  )..addListener(() => setState(() {}));
+  )..addListener(frames.advance);
 
   // Wait fires once. The dots alone count down its remaining beats.
   Rule? get startingWait {
@@ -245,6 +301,7 @@ class _RoomState extends State<Room>
     flash.dispose();
     ending.dispose();
     ticker.dispose();
+    frames.dispose();
     super.dispose();
   }
 
@@ -260,28 +317,31 @@ class _RoomState extends State<Room>
       pause();
       return;
     }
-    setState(() {
-      if (a.needsHeat && a.remaining == 0 && a.step > 0) {
-        heldBeat = math.min(
-          1,
-          heldBeat + dt.inMicroseconds / (1000 * lastBeatMs),
-        );
+    if (a.needsHeat && a.remaining == 0 && a.step > 0) {
+      heldBeat = math.min(
+        1,
+        heldBeat + dt.inMicroseconds / (1000 * lastBeatMs),
+      );
+    }
+    if (a.level.guided) playbackLesson.elapse(dt);
+    a.playFrame(dt, widget.settings.failureDelay.duration, () {
+      remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
+      while (remainder >= stepUnits && a.outcome == null) {
+        advance();
+        interpolating = true;
+        remainder -= stepUnits;
       }
-      if (a.level.guided) playbackLesson.elapse(dt);
-      a.playFrame(dt, widget.settings.failureDelay.duration, () {
-        remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
-        while (remainder >= stepUnits && a.outcome == null) {
-          advance();
-          interpolating = true;
-          remainder -= stepUnits;
-        }
-        if (a.outcome != null && a.outcome != Outcome.escaped) remainder = 0;
-      }, untilLoop: widget.settings.failureDelay == FailureDelay.untilLoop);
-      if (a.outcome != null) {
-        ticker.stop();
-        fadeFlash();
-      }
-    });
+      if (a.outcome != null && a.outcome != Outcome.escaped) remainder = 0;
+    }, untilLoop: widget.settings.failureDelay == FailureDelay.untilLoop);
+    if (a.outcome != null) {
+      ticker.stop();
+      fadeFlash();
+    }
+    if (a.outcome != null || guidance != shownPrompt) {
+      setState(() {});
+    } else {
+      frames.advance();
+    }
     if (a.outcome != null) finish(elapsedSteps: frame);
   }
 
@@ -295,6 +355,7 @@ class _RoomState extends State<Room>
       flightBlend = elapsed - steps;
       if (ending.isAnimating) return;
     }
+    if (ending.isAnimating) return frames.advance();
     setState(() {});
   }
 
@@ -325,6 +386,7 @@ class _RoomState extends State<Room>
       await endingInspection;
       endingInspection = null;
       if (!mounted) return;
+      setState(() {});
       await ending.forward();
     }
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
@@ -651,8 +713,30 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget indicators() {
-    final speed = a.speed;
+  Widget indicators() => meterPill(
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Live(
+          frames,
+          watch: () => (a.reserve, a.capacity),
+          builder: (_) => reserveMeter(),
+        ),
+        _Live(
+          frames,
+          watch: () => (momentumBars, momentum),
+          builder: (_) => momentumMeter(),
+        ),
+        _Live(
+          frames,
+          watch: () => (a.cargo?.mass, a.cargo?.volume, a.bonds.length),
+          builder: (_) => cargoMeter(),
+        ),
+      ],
+    ),
+  );
+
+  Widget reserveMeter() {
     final reserve = amount(a.reserve);
     final fraction = (a.reserve / a.capacity).clamp(0.0, 1.0);
     final (symbol, tint) = switch (a.form) {
@@ -676,6 +760,84 @@ class _RoomState extends State<Room>
     final color = a.reserve <= 1 || a.reserve > a.capacity
         ? Colors.redAccent
         : tint;
+    return meter(
+      '${a.form.resource} reserve $reserve',
+      detail,
+      Row(
+        children: [
+          Icon(symbol, size: 19, color: color),
+          const SizedBox(width: 5),
+          Expanded(
+            child: pulse(
+              reserve,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: fraction,
+                  minHeight: 8,
+                  color: color,
+                  backgroundColor: Colors.white24,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      value: '$reserve of ${a.capacity}',
+      width: RoomControls.reserveWidth,
+      padding: const EdgeInsets.only(left: 10, right: 3),
+    );
+  }
+
+  int get momentumBars => a.speed < .03
+      ? 0
+      : a.speed < .4
+      ? 1
+      : a.speed < .82
+      ? 2
+      : 3;
+
+  String get momentum {
+    final direction = a.speed == 0
+        ? ''
+        : a.vx != 0
+        ? (a.vx > 0 ? ' right' : ' left')
+        : a.velocity < 0
+        ? ' upward'
+        : ' downward';
+    return '${(a.speed * 100).round()}% of a cell per second$direction';
+  }
+
+  Widget momentumMeter() {
+    final bars = momentumBars;
+    return meter(
+      'Momentum',
+      momentum,
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 3; i++)
+            TweenAnimationBuilder<double>(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 120),
+              tween: Tween(end: i < bars ? 1 : 0),
+              curve: Curves.easeOut,
+              builder: (context, t, _) => CustomPaint(
+                size: const Size(10, 12),
+                painter: _MomentumChevron(
+                  Color.lerp(const Color(0xff806f65), amber, t)!,
+                ),
+              ),
+            ),
+        ],
+      ),
+      // The bar and first cargo slot each sit 3 px inside their edge.
+      padding: EdgeInsets.zero,
+    );
+  }
+
+  Widget cargoMeter() {
     final cargo = a.cargo;
     final fullness = cargo == null
         ? 0.0
@@ -683,121 +845,46 @@ class _RoomState extends State<Room>
             cargo.mass / HeatEngine.payloadLimit,
             cargo.volume / Mechanics.capacityVolume,
           );
-    final bars = speed < .03
-        ? 0
-        : speed < .4
-        ? 1
-        : speed < .82
-        ? 2
-        : 3;
-    return meterPill(
-      child: Row(
+    return meter(
+      'Cargo',
+      a.bonds.isNotEmpty
+          ? 'Bind uses ${a.bonds.length} of 3 slots.'
+          : cargo == null
+          ? 'Nib is carrying nothing.'
+          : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5. Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
+      Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          meter(
-            '${a.form.resource} reserve $reserve',
-            detail,
-            Row(
-              children: [
-                Icon(symbol, size: 19, color: color),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: pulse(
-                    reserve,
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: fraction,
-                        minHeight: 8,
-                        color: color,
-                        backgroundColor: Colors.white24,
-                      ),
-                    ),
+          for (var i = 0; i < Binding.slots; i++)
+            if (i >= Binding.slots - a.bonds.length)
+              const Icon(
+                Icons.link,
+                size: 12,
+                color: frostBlue,
+                semanticLabel: 'Bound',
+              )
+            else
+              Container(
+                width: 10,
+                height: 12,
+                margin: const EdgeInsets.symmetric(horizontal: 1),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(3),
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: const [amber, Colors.transparent],
+                    stops: List.filled(2, (fullness * 3 - i).clamp(0.0, 1.0)),
                   ),
+                  border: Border.all(color: silver, width: 1.5),
                 ),
-              ],
-            ),
-            value: '$reserve of ${a.capacity}',
-            width: RoomControls.reserveWidth,
-            padding: const EdgeInsets.only(left: 10, right: 3),
-          ),
-          meter(
-            'Momentum',
-            '${(speed * 100).round()}% of a cell per second${speed == 0
-                ? ''
-                : a.vx != 0
-                ? (a.vx > 0 ? ' right' : ' left')
-                : a.velocity < 0
-                ? ' upward'
-                : ' downward'}',
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 3; i++)
-                  TweenAnimationBuilder<double>(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 120),
-                    tween: Tween(end: i < bars ? 1 : 0),
-                    curve: Curves.easeOut,
-                    builder: (context, t, _) => CustomPaint(
-                      size: const Size(10, 12),
-                      painter: _MomentumChevron(
-                        Color.lerp(const Color(0xff806f65), amber, t)!,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            // The bar and first cargo slot each sit 3 px inside their edge.
-            padding: EdgeInsets.zero,
-          ),
-          meter(
-            'Cargo',
-            a.bonds.isNotEmpty
-                ? 'Bind uses ${a.bonds.length} of 3 slots.'
-                : cargo == null
-                ? 'Nib is carrying nothing.'
-                : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5. Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < Binding.slots; i++)
-                  if (i >= Binding.slots - a.bonds.length)
-                    const Icon(
-                      Icons.link,
-                      size: 12,
-                      color: frostBlue,
-                      semanticLabel: 'Bound',
-                    )
-                  else
-                    Container(
-                      width: 10,
-                      height: 12,
-                      margin: const EdgeInsets.symmetric(horizontal: 1),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(3),
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: const [amber, Colors.transparent],
-                          stops: List.filled(
-                            2,
-                            (fullness * 3 - i).clamp(0.0, 1.0),
-                          ),
-                        ),
-                        border: Border.all(color: silver, width: 1.5),
-                      ),
-                    ),
-              ],
-            ),
-            value: a.bonds.isEmpty
-                ? null
-                : '${a.bonds.length} of ${Binding.slots} slots bound',
-            padding: const EdgeInsets.only(right: 8),
-          ),
+              ),
         ],
       ),
+      value: a.bonds.isEmpty
+          ? null
+          : '${a.bonds.length} of ${Binding.slots} slots bound',
+      padding: const EdgeInsets.only(right: 8),
     );
   }
 
@@ -817,22 +904,32 @@ class _RoomState extends State<Room>
     ],
   );
 
-  Widget glyphInk(Inscription mark, Rule? rule, GlyphCast? cast) {
+  GlyphCast? castOf(int index) => a.outcome == null || finishing
+      ? a.casts.where((c) => c.rule == a.instructions[index]).firstOrNull
+      : null;
+
+  double glow(int index) {
+    final rule = a.instructions[index];
     // Water can accept a tiny fraction of a pulse as heat spreads.
-    final fired =
-        rule != null &&
-        (a.interactions.containsKey(rule) || rule == startingWait);
-    final glow = fired
-        ? highlight
-        : cast != null && a.castInReach(cast)
+    if (rule != null &&
+        (a.interactions.containsKey(rule) || rule == startingWait)) {
+      return highlight;
+    }
+    final cast = castOf(index);
+    return cast != null && a.castInReach(cast)
         ? highlight * math.sqrt(cast.amount / HeatEngine.maxPulse)
         : 0.0;
-    return GlyphPulse(
-      mark: mark,
-      strength: glow,
-      assembleDrawings: widget.settings.assembleDrawings,
-    );
   }
+
+  Widget glyphInk(int index) => _Live(
+    frames,
+    watch: () => glow(index),
+    builder: (_) => GlyphPulse(
+      mark: a.marks[index],
+      strength: glow(index),
+      assembleDrawings: widget.settings.assembleDrawings,
+    ),
+  );
 
   void moveGlyph(int from, int to) {
     final marks = [...a.marks];
@@ -848,17 +945,29 @@ class _RoomState extends State<Room>
     restart(marks);
   }
 
-  Widget glyphSlot(BuildContext context, int index, {Size? tile}) {
+  int waitLeft(int index) {
+    final rule = a.instructions[index];
+    return rule != null && rule == a.waitingRule ? a.beatsLeft : 0;
+  }
+
+  Widget glyphSlot(int index, {Size? tile}) => _Live(
+    frames,
+    watch: () => (
+      waitLeft(index),
+      widget.settings.debug ? (castOf(index), a.step ~/ HeatEngine.beat) : null,
+    ),
+    builder: (context) => slotFace(context, index, tile: tile),
+  );
+
+  Widget slotFace(BuildContext context, int index, {Size? tile}) {
     final mark = a.marks[index];
-    final cast = a.outcome == null || finishing
-        ? a.casts.where((c) => c.rule == a.instructions[index]).firstOrNull
-        : null;
+    final cast = castOf(index);
     final rule = a.instructions[index];
     final beats = switch (rule?.action) {
       PhysicalAction action => action.beats,
       _ => 0,
     };
-    final remaining = rule != null && rule == a.waitingRule ? a.beatsLeft : 0;
+    final remaining = waitLeft(index);
     Widget? status() {
       if (beats > 0) {
         return Row(
@@ -954,14 +1063,14 @@ class _RoomState extends State<Room>
                           mark.isEmpty ? 44.0 : 84.0,
                         ),
                   child: tile == null
-                      ? glyphInk(mark, rule, cast)
+                      ? glyphInk(index)
                       : mark.isEmpty
                       ? const Icon(
                           Icons.add_rounded,
                           color: Color(0xffc4af99),
                           size: 30,
                         )
-                      : FittedBox(child: glyphInk(mark, rule, cast)),
+                      : FittedBox(child: glyphInk(index)),
                 ),
                 if (status() case final indicator?)
                   Positioned(
@@ -1097,11 +1206,7 @@ class _RoomState extends State<Room>
                             children: [
                               for (int col = 0; col < columns; col++) ...[
                                 if (col > 0) const SizedBox(width: gap),
-                                glyphSlot(
-                                  context,
-                                  row * columns + col,
-                                  tile: tile,
-                                ),
+                                glyphSlot(row * columns + col, tile: tile),
                               ],
                             ],
                           ),
@@ -1136,6 +1241,12 @@ class _RoomState extends State<Room>
         : () => restart(const []),
   );
 
+  String get status => a.outcome == Outcome.escaped
+      ? 'Nib escaped.'
+      : a.chilling != null && a.outcome == null
+      ? 'Ice is forming around Nib.'
+      : a.explanation ?? '';
+
   Widget footer(BuildContext context, {required bool split}) {
     final width = split
         ? 48.0
@@ -1143,11 +1254,6 @@ class _RoomState extends State<Room>
     Widget control(Widget child) =>
         SizedBox.square(dimension: width, child: child);
 
-    final status = a.outcome == Outcome.escaped
-        ? 'Nib escaped.'
-        : a.chilling != null && a.outcome == null
-        ? 'Ice is forming around Nib.'
-        : a.explanation ?? '';
     final action = playing
         ? 'Pause'
         : a.outcome != null
@@ -1155,10 +1261,14 @@ class _RoomState extends State<Room>
         : a.step == 0
         ? 'Release Nib'
         : 'Resume';
-    final announcement = Semantics(
-      liveRegion: true,
-      label: status,
-      child: const SizedBox.shrink(),
+    final announcement = _Live(
+      frames,
+      watch: () => status,
+      builder: (_) => Semantics(
+        liveRegion: true,
+        label: status,
+        child: const SizedBox.shrink(),
+      ),
     );
     final changeSpeed = Semantics(
       button: true,
@@ -1250,7 +1360,7 @@ class _RoomState extends State<Room>
           announcement,
           Align(alignment: Alignment.centerLeft, child: control(eraseButton)),
           ControlBand.glyphStrip(context, a.marks.length, [
-            for (var i = 0; i < a.marks.length; i++) glyphSlot(context, i),
+            for (var i = 0; i < a.marks.length; i++) glyphSlot(i),
           ]),
           Align(
             alignment: Alignment.centerRight,
@@ -1335,44 +1445,46 @@ class _RoomState extends State<Room>
     );
   }
 
-  Widget chamber(EdgeInsets scenery, {EdgeInsets? boardInsets}) =>
-      AnimatedBuilder(
-        animation: ending,
-        builder: (context, _) => Chamber(
-          boardInsets: boardInsets,
-          scenery: scenery,
-          attempt: a,
-          showStarTarget: true,
-          highlight: highlight,
-          editing: editing != null,
-          showLines: widget.settings.showLines,
-          selected: trackedItem(selected),
-          onSelect: select,
-          onInspect: inspect,
-          frame: pulseFrame,
-          ending: ending.view,
-          blend: a.outcome == Outcome.escaped
-              ? flightBlend
-              : interpolating && a.outcome == null
-              ? frame
-              : 1,
-          finishing: finishing,
-        ),
-      );
+  Widget chamber(EdgeInsets scenery, {EdgeInsets? boardInsets}) => _Live(
+    boardFrames,
+    builder: (_) => Chamber(
+      boardInsets: boardInsets,
+      scenery: scenery,
+      attempt: a,
+      showStarTarget: true,
+      highlight: highlight,
+      editing: editing != null,
+      showLines: widget.settings.showLines,
+      selected: trackedItem(selected),
+      onSelect: select,
+      onInspect: inspect,
+      frame: pulseFrame,
+      ending: ending.view,
+      blend: a.outcome == Outcome.escaped
+          ? flightBlend
+          : interpolating && a.outcome == null
+          ? frame
+          : 1,
+      finishing: finishing,
+    ),
+  );
 
   Widget inspector(bool split) => SafeArea(
-    child: Inspector(
-      glyphsOnLeft: widget.settings.glyphsOnLeft,
-      sidePanel: split,
-      run: a,
-      selection: selected!,
-      onSelect: select,
-      onStep: step,
-      pause: pause,
-      onClose: () => setState(() {
-        widget.settings.setDebug(false);
-        selected = null;
-      }),
+    child: _Live(
+      frames,
+      builder: (_) => Inspector(
+        glyphsOnLeft: widget.settings.glyphsOnLeft,
+        sidePanel: split,
+        run: a,
+        selection: selected!,
+        onSelect: select,
+        onStep: step,
+        pause: pause,
+        onClose: () => setState(() {
+          widget.settings.setDebug(false);
+          selected = null;
+        }),
+      ),
     ),
   );
 
@@ -1488,6 +1600,7 @@ class _RoomState extends State<Room>
 
   @override
   Widget build(BuildContext context) {
+    shownPrompt = guidance;
     final media = MediaQuery.of(context);
     final layout = RoomLayout(
       media,

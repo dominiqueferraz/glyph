@@ -8,6 +8,7 @@ import 'package:glyph/cavern.dart'
 import 'package:glyph/chamber.dart';
 import 'package:glyph/drawing_pad.dart';
 import 'package:glyph/glyph.dart';
+import 'package:glyph/how_to_play.dart' show HelpAndSettings;
 import 'package:glyph/inspection.dart';
 import 'package:glyph/phase_painter.dart' show PoolPainter;
 import 'package:glyph/recognizer.dart';
@@ -19,6 +20,7 @@ import 'legacy_rooms.dart';
 
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 
+import 'campaign_test.dart' show programs;
 import 'deepworks_test.dart' show advance, marks, run;
 import 'freehand.dart';
 import 'gale_routes.dart' show airStrip;
@@ -813,5 +815,51 @@ void main() {
         await tester.pumpAndSettle();
       },
     );
+  }
+
+  for (final size in const [Size(390, 844), Size(1180, 820)]) {
+    testWidgets('play only rebuilds the moving parts at $size', (tester) async {
+      screen(tester, size);
+      final a = Attempt(Level.siphon, programs[Level.siphon]!.first);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(settings: GameSettings(), initial: a, onAttempt: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 17));
+
+      final rebuilt = <Type, int>{};
+      debugOnRebuildDirtyWidget = (element, _) => rebuilt.update(
+        element.widget.runtimeType,
+        (n) => n + 1,
+        ifAbsent: () => 1,
+      );
+      final step = a.step;
+      try {
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 17));
+        }
+      } finally {
+        debugOnRebuildDirtyWidget = null;
+      }
+      expect(a.step, greaterThan(step));
+      expect(a.outcome, isNull);
+      expect(rebuilt[Chamber], 20);
+      for (final still in [Room, HelpAndSettings, ControlBand, EraseButton]) {
+        expect(rebuilt[still], isNull, reason: '$still');
+      }
+
+      // The reserve meter still follows the run.
+      expect(
+        find.bySemanticsLabel(
+          '${a.form.resource} reserve ${amount(a.reserve)}',
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpAndSettle();
+    });
   }
 }
