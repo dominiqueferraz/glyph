@@ -37,6 +37,7 @@ Future<FailureForecast?> forecastFailure(
         budget,
         run.trackingRecoil,
         run._diagnostic,
+        run.destination,
       ),
       debugName: 'Nib failure forecast',
       onExit: port.sendPort,
@@ -78,20 +79,23 @@ class ForecastWorker {
 }
 
 void _work(
-  (SendPort, RoomPlan, List<Composition>, Duration?, bool, bool) input,
+  (SendPort, RoomPlan, List<Composition>, Duration?, bool, bool, Outlet?) input,
 ) {
-  final (port, plan, parts, budget, liveRecoil, diagnostic) = input;
-  Isolate.exit(port, _simulate((plan, parts, budget, liveRecoil, diagnostic)));
+  final (port, plan, parts, budget, liveRecoil, diagnostic, target) = input;
+  Isolate.exit(
+    port,
+    _simulate((plan, parts, budget, liveRecoil, diagnostic, target)),
+  );
 }
 
 FailureForecast? _simulate(
-  (RoomPlan, List<Composition>, Duration?, bool, bool) input,
+  (RoomPlan, List<Composition>, Duration?, bool, bool, Outlet?) input,
 ) {
-  final (plan, parts, budget, liveRecoil, diagnostic) = input;
+  final (plan, parts, budget, liveRecoil, diagnostic, target) = input;
   final marks = parts.map(Inscription.assembled).toList();
   final run = diagnostic
-      ? Attempt.diagnostic(plan, marks)
-      : Attempt(plan, marks);
+      ? Attempt.diagnostic(plan, marks, target)
+      : Attempt(plan, marks, target);
   final progress = diagnostic ? null : ExitProgress(run);
   final clock = Stopwatch()..start();
   var lastCastStep = 0;

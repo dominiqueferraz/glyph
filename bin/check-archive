@@ -2,8 +2,16 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+case "$*" in
+  "") hollow_cube=false ;;
+  --hollow-cube) hollow_cube=true ;;
+  *) echo "Usage: bin/check-archive [--hollow-cube]" >&2; exit 2 ;;
+esac
+
 python3 tool/check_hollow_cube.py
 exec bin/flutter test \
+  "--dart-define=HOLLOW_CUBE=$hollow_cube" \
+  test/hollow_cube_test.dart \
   test/archive_content_test.dart \
   test/launch_test.dart \
   test/drawing_test.dart \

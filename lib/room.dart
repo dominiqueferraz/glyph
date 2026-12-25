@@ -67,9 +67,11 @@ class Room extends StatefulWidget {
     required this.settings,
     required this.initial,
     required this.onAttempt,
+    this.onPassage,
     this.returning = false,
     this.introduce = false,
   });
+  final ValueChanged<CampaignRoom>? onPassage;
   final GameSettings settings;
   final Attempt initial;
   final bool returning;
@@ -144,6 +146,8 @@ class _RoomState extends State<Room>
   Prompt? shownPrompt;
   double flightBlend = 1;
   late Attempt a = widget.initial;
+  bool directTravel = false;
+  bool get campaign => a.plan is CampaignRoom;
   late bool showStarLesson;
   Duration previous = Duration.zero;
   int remainder = 0;
@@ -243,7 +247,7 @@ class _RoomState extends State<Room>
         (a.casts.isNotEmpty ||
             a.interactions.isNotEmpty ||
             startingWait != null)) {
-      if (a.level.guided) playbackLesson.cast(a);
+      if (!campaign && a.level.guided) playbackLesson.cast(a);
       flash.value = 1;
       if (!playing) fadeFlash();
     }
@@ -323,7 +327,7 @@ class _RoomState extends State<Room>
         heldBeat + dt.inMicroseconds / (1000 * lastBeatMs),
       );
     }
-    if (a.level.guided) playbackLesson.elapse(dt);
+    if (!campaign && a.level.guided) playbackLesson.elapse(dt);
     a.playFrame(dt, widget.settings.failureDelay.duration, () {
       remainder += dt.inMicroseconds * HeatEngine.hz * speed.quarters;
       while (remainder >= stepUnits && a.outcome == null) {
@@ -390,6 +394,14 @@ class _RoomState extends State<Room>
       await ending.forward();
     }
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    final crossing = a.crossedPassage;
+    final target = HollowOpening.roomAt(crossing?.address);
+    if (directTravel && crossing != null) {
+      directTravel = false;
+      arrive(crossing, target);
+      return;
+    }
+    directTravel = false;
     final replay = await showDialog<bool>(
       context: context,
       useSafeArea: false,
@@ -403,10 +415,19 @@ class _RoomState extends State<Room>
           timedOut: a.stallReason == StallReason.timeLimit,
           reason: a.explanation,
           result: result,
+          destination: campaign ? target?.title ?? 'Home' : null,
+          crossing: crossing,
+          returnRoom: campaign && crossing != null && target == null
+              ? a.plan.title
+              : null,
         ),
       ),
     );
     if (!mounted || replay == null) return;
+    if (!replay && crossing != null && target != null) {
+      arrive(crossing, target);
+      return;
+    }
     reset();
     if (!replay) {
       back();
@@ -427,6 +448,7 @@ class _RoomState extends State<Room>
 
   void restart(List<Inscription> marks) {
     pause();
+    directTravel = false;
     setState(() {
       remainder = 0;
       interpolating = false;
@@ -471,7 +493,51 @@ class _RoomState extends State<Room>
     Navigator.of(context).pop();
   }
 
-  void inspectMeter(String title, String body) {
+  void arrive(CubePassage crossing, CampaignRoom? target) {
+    if (target == null) {
+      inspectMeter(
+        crossing.label,
+        crossing.discovery ?? crossing.title,
+        scene: crossing.address,
+      );
+      return;
+    }
+    pause();
+    widget.onPassage?.call(target);
+    back();
+  }
+
+  void passage(CubePassage link) {
+    if (ending.isAnimating ||
+        editing != null ||
+        !ModalRoute.of(context)!.isCurrent) {
+      return;
+    }
+    final room = a.plan as CampaignRoom;
+    final port = room.port(link.side);
+    if (!a.outletOpen(port) &&
+        !(link.gate == CubeGate.shoot && a.program.isNotEmpty)) {
+      inspectMeter(link.label, link.gate.hint);
+      return;
+    }
+    if (a.escapedThrough == port) {
+      arrive(link, HollowOpening.roomAt(link.address));
+      return;
+    }
+    pause();
+    if (a.outcome != null && a.outcome != Outcome.escaped) reset();
+    directTravel = true;
+    if (a.step == 0) {
+      a = Attempt(room, a.marks, port);
+      widget.onAttempt(a);
+    } else {
+      a.redirect(port);
+    }
+    remainder = 0;
+    toggle();
+  }
+
+  void inspectMeter(String title, String body, {String? scene}) {
     pause();
     showRoomSheet<void>(
       glyphsOnLeft: widget.settings.glyphsOnLeft,
@@ -494,6 +560,7 @@ class _RoomState extends State<Room>
                   ),
                 ],
               ),
+              if (scene != null) _Discovery(scene),
               Text(body, style: GameText.body.copyWith(color: basalt)),
             ],
           ),
@@ -605,7 +672,7 @@ class _RoomState extends State<Room>
   }
 
   Widget header({required bool split}) {
-    final complete = widget.settings.isComplete(a.level);
+    final complete = !campaign && widget.settings.isComplete(a.level);
     final title = a.plan.title;
     final preview = a.plan != a.level;
     final description = preview ? title : 'Level ${a.level.number}, $title';
@@ -620,7 +687,11 @@ class _RoomState extends State<Room>
               onTap: back,
               child: Semantics(
                 button: true,
-                label: editing == null ? 'Back to levels' : 'Cancel changes',
+                label: editing != null
+                    ? 'Cancel changes'
+                    : campaign
+                    ? 'Home'
+                    : 'Back to levels',
                 value: complete ? '$description, complete' : description,
                 child: ExcludeSemantics(
                   child: Row(
@@ -653,7 +724,11 @@ class _RoomState extends State<Room>
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
-                                    preview ? 'Lab' : a.level.numberLabel,
+                                    a.plan is CampaignRoom
+                                        ? (a.plan as CampaignRoom).address
+                                        : preview
+                                        ? 'Lab'
+                                        : a.level.numberLabel,
                                     style: GameText.levelNumber.copyWith(
                                       color: Colors.white,
                                     ),
@@ -681,7 +756,7 @@ class _RoomState extends State<Room>
               ),
             ),
           ),
-          if (editing != null)
+          if (!campaign && editing != null)
             SizedBox(
               // A 320-point split panel leaves 62 points between the
               // level badge and three 48-point buttons after padding.
@@ -693,9 +768,10 @@ class _RoomState extends State<Room>
               child: starButton(widget.settings.record(a.level)),
             ),
           HelpAndSettings(
+            campaign: campaign,
             pause: pause,
             onSettings: openSettings,
-            onTips: widget.settings.tipMode
+            onTips: !campaign && widget.settings.tipMode
                 ? () {
                     pause();
                     showStarGoals(
@@ -999,7 +1075,7 @@ class _RoomState extends State<Room>
           ),
         );
       }
-      if (mark.isEmpty) return null;
+      if (mark.isEmpty || campaign) return null;
       return Transform.rotate(
         angle: math.pi / 4,
         child: const SizedBox.square(
@@ -1138,6 +1214,26 @@ class _RoomState extends State<Room>
   }
 
   Prompt? get guidance {
+    if (campaign) {
+      if (editing != null ||
+          selected != null ||
+          a.outcome != null ||
+          playing ||
+          a.step != 0) {
+        return null;
+      }
+      if (a.marks.any((m) => !m.isEmpty)) {
+        if (a.unreadable >= 0) return a.ready;
+        return (title: a.ready.title, detail: 'Release Nib.');
+      }
+      if (a.plan == HollowOpening.northDoor) {
+        return (title: 'Release Nib', detail: 'Or tap an open passage.');
+      }
+      if (a.plan == HollowOpening.vestibule) {
+        return (title: 'Melt the ice', detail: 'What will happen to the cork?');
+      }
+      return null;
+    }
     if (a.level.starLesson case final lesson?) {
       if (editing != null || selected != null || a.outcome != null) return null;
       // Keep actionable drawing errors available even on the first visit.
@@ -1422,7 +1518,38 @@ class _RoomState extends State<Room>
                 : Padding(padding: scenery, child: chamber),
           ),
         ),
-        if (prompt != null)
+        if (prompt != null && campaign)
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final room = a.plan as CampaignRoom;
+                final view = ChamberView.opening(
+                  constraints.biggest,
+                  room,
+                  meterHeight: RoomControls.bounds(
+                    constraints.biggest,
+                    room.profile,
+                    MediaQuery.paddingOf(context),
+                  ).meters.bottom,
+                );
+                // Float in clear air, below Nib or above the cork.
+                final row = room == HollowOpening.vestibule ? .87 : 5.94;
+                final height = math.min(64.0, 1.52 * view.cell);
+                return Stack(
+                  children: [
+                    Positioned(
+                      top: view.position(0, row).dy - height / 2,
+                      height: height,
+                      left: inset,
+                      right: inset,
+                      child: Center(child: lessonBubble(prompt)),
+                    ),
+                  ],
+                );
+              },
+            ),
+          )
+        else if (prompt != null)
           Positioned(
             bottom: 10,
             left: inset,
@@ -1451,7 +1578,8 @@ class _RoomState extends State<Room>
       boardInsets: boardInsets,
       scenery: scenery,
       attempt: a,
-      showStarTarget: true,
+      showStarTarget: !campaign,
+      onPassage: campaign ? passage : null,
       highlight: highlight,
       editing: editing != null,
       showLines: widget.settings.showLines,
@@ -1472,18 +1600,21 @@ class _RoomState extends State<Room>
   Widget inspector(bool split) => SafeArea(
     child: _Live(
       frames,
-      builder: (_) => Inspector(
-        glyphsOnLeft: widget.settings.glyphsOnLeft,
-        sidePanel: split,
-        run: a,
-        selection: selected!,
-        onSelect: select,
-        onStep: step,
-        pause: pause,
-        onClose: () => setState(() {
-          widget.settings.setDebug(false);
-          selected = null;
-        }),
+      builder: (_) => ColoredBox(
+        color: rockBase,
+        child: Inspector(
+          glyphsOnLeft: widget.settings.glyphsOnLeft,
+          sidePanel: split,
+          run: a,
+          selection: selected!,
+          onSelect: select,
+          onStep: step,
+          pause: pause,
+          onClose: () => setState(() {
+            widget.settings.setDebug(false);
+            selected = null;
+          }),
+        ),
       ),
     ),
   );
@@ -1553,11 +1684,12 @@ class _RoomState extends State<Room>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   indicators(),
-                  SizedBox(
-                    width: RoomControls.starWidth(a.level),
-                    height: RoomControls.starHeight,
-                    child: starButton(record),
-                  ),
+                  if (!campaign)
+                    SizedBox(
+                      width: RoomControls.starWidth(a.level),
+                      height: RoomControls.starHeight,
+                      child: starButton(record),
+                    ),
                 ],
               ),
             ),
@@ -1646,7 +1778,7 @@ class _RoomState extends State<Room>
                       ),
                     ),
                   ),
-                  const VerticalDivider(
+                  VerticalDivider(
                     width: 3,
                     thickness: 2,
                     color: Etching.ruleColor,
@@ -1754,11 +1886,39 @@ class _ChamberTrim extends CustomClipper<Path> {
   bool shouldReclip(_ChamberTrim old) => old.footer != footer;
 }
 
+class _Discovery extends StatelessWidget {
+  const _Discovery(this.address);
+  final String address;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: AspectRatio(
+      aspectRatio: 600 / 248,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 1300),
+        curve: Curves.easeOut,
+        builder: (_, t, child) =>
+            CustomPaint(painter: ThresholdScene(address, t)),
+      ),
+    ),
+  );
+}
+
 class _ResultDialog extends StatelessWidget {
+  final CubePassage? crossing;
+  final String? returnRoom;
   final NibForm form;
   final int capacity;
   final bool timedOut;
+  final String? destination;
   const _ResultDialog({
+    this.destination,
+    this.crossing,
+    this.returnRoom,
     required this.timedOut,
     required this.capacity,
     required this.form,
@@ -1773,14 +1933,28 @@ class _ResultDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final won = outcome == Outcome.escaped;
+
+    final glimpse = returnRoom != null;
     Widget action(bool retry) {
+      if (glimpse && retry) {
+        return TextButton.icon(
+          style: paperButtonStyle(primary: false),
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.turn_left_rounded, size: 19),
+          label: Text('Back to $returnRoom'),
+        );
+      }
       final primary = retry != won;
       return TextButton.icon(
         style: paperButtonStyle(primary: primary),
         onPressed: () => Navigator.pop(context, retry),
         icon: Icon(
           !retry
-              ? Icons.list_rounded
+              ? destination == null
+                    ? Icons.list_rounded
+                    : destination == 'Home'
+                    ? Icons.home_outlined
+                    : Icons.arrow_forward_rounded
               : outcome.needsEdit
               ? Icons.edit_rounded
               : Icons.replay_rounded,
@@ -1788,7 +1962,7 @@ class _ResultDialog extends StatelessWidget {
         ),
         label: Text(
           !retry
-              ? 'Levels'
+              ? destination ?? 'Levels'
               : outcome.needsEdit
               ? 'Edit glyph'
               : 'Retry',
@@ -1821,29 +1995,36 @@ class _ResultDialog extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                       child: Column(
                         children: [
-                          CustomPaint(
-                            foregroundPainter: _Sparks(won),
-                            child: SizedBox.square(
-                              dimension: won ? 52 : 66,
-                              child: form == NibForm.lodestone
-                                  ? const LodestoneNib()
-                                  : form == NibForm.gale
-                                  ? const GaleNib()
-                                  : form == NibForm.spark
-                                  ? const SparkNib(size: 52)
-                                  : form == NibForm.frost
-                                  ? const FrostNib()
-                                  : outcome != Outcome.extinguished
-                                  ? Image.asset(
-                                      nibArt,
-                                      excludeFromSemantics: true,
-                                    )
-                                  : const SpentNib(),
+                          if (glimpse) const SizedBox(width: double.infinity),
+                          if (!glimpse)
+                            CustomPaint(
+                              foregroundPainter: _Sparks(won),
+                              child: SizedBox.square(
+                                dimension: won ? 52 : 66,
+                                child: form == NibForm.lodestone
+                                    ? const LodestoneNib()
+                                    : form == NibForm.gale
+                                    ? const GaleNib()
+                                    : form == NibForm.spark
+                                    ? const SparkNib(size: 52)
+                                    : form == NibForm.frost
+                                    ? const FrostNib()
+                                    : outcome != Outcome.extinguished
+                                    ? Image.asset(
+                                        nibArt,
+                                        excludeFromSemantics: true,
+                                      )
+                                    : const SpentNib(),
+                              ),
                             ),
-                          ),
                           Text(
                             switch (outcome) {
-                              Outcome.escaped => 'Level complete!',
+                              Outcome.escaped =>
+                                destination == 'Home'
+                                    ? crossing?.title ?? 'Level complete!'
+                                    : crossing == null
+                                    ? 'Level complete!'
+                                    : 'Through the North Door',
                               Outcome.stalled =>
                                 timedOut ? 'Time limit' : 'Path blocked',
                               Outcome.loop ||
@@ -1852,6 +2033,13 @@ class _ResultDialog extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: GameText.title,
                           ),
+                          if (glimpse) _Discovery(crossing!.address),
+                          if (crossing?.discovery case final text?)
+                            Text(
+                              text,
+                              textAlign: TextAlign.center,
+                              style: GameText.body.copyWith(color: basalt),
+                            ),
                           if (result case final win?) ...[
                             PersonalBests(
                               win.record,
@@ -1879,7 +2067,7 @@ class _ResultDialog extends StatelessWidget {
                       child: IconButton(
                         tooltip: 'Close',
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
                           size: 20,
                           color: Color(0xff775747),

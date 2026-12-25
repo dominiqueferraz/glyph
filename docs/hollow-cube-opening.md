@@ -2,7 +2,41 @@
 
 [Atlas and gates](04j-hollow-cube.md) · [Example walk](04j-hollow-cube.md#one-complete-route) · [The nursery wakes](04m-the-nursery-wakes.md)
 
-**Opening design proposal.** Count the first ten distinct rooms of the example walk. The numbers below are for discussion only. The player sees a place with several exits, including a shortcut from room 3 straight to room 6. Keep the existing connections, forms and repairs. Layouts, cues and target selections below are prototype briefs. The connected rooms do not yet run in the simulation.
+## Playable opening
+
+Enable the campaign with `bin/archive --hollow-cube` or `bin/flutter run --dart-define=HOLLOW_CUBE=true`. Choose **Campaign** and turn the five pages. The two rooms below share a two-way passage. Keep the opening inside the Cube. Amber light marks open passages and the outer door stays sealed. Save the first view outside for the end of the campaign. Each is a side view looking south along the Flame shaft. South is ahead at the light, north is the near threshold below Nib. West and east are left and right. The round valve marks the way up a floor. The keyhole marks the way down. The leaf marks each seed shutter. In the Vestibule this hatch is the lower of the two left passages, leaving a solid bank for the shoot on the right. Tap an open mouth to send Nib through it. Tap a locked one to inspect it. Release follows the south passage by default. Only 3C1 and 3C2 are playable.
+
+| Face | North Door | Vestibule |
+| --- | --- | --- |
+| North | Outside, three seals | Return to North Door |
+| South | Vestibule | Crossing, seed shutter |
+| West | Short Orbit, frozen collar | Spiral Stair, frozen collar |
+| East | Door School, open | Map Stair, seed shutter |
+| Up | Roof Junction, valve | Sliding Index, valve |
+| Down | Wave Light, iron key | Sieve, iron key |
+
+Arrows mark simulated outlet cells. The drawing, collision checks and travel destination share these coordinates. The south and east routes in Vestibule both rise to the top of the side view.
+
+```
+3C1 North Door    3C2 Vestibule
+^.^##             ^.^.^
+....#             .....
+.....             <.C.#
+<...>             ##I##
+#.P..             #...#
+#....             <P..#
+##v.v             ..w_#
+                  v####
+```
+
+1. **North Door** teaches release. Watch the forked wick sink below the slit of the cold lamp. Leave the slot empty and release Nib (`P`) into the open shaft. Choose **Vestibule** at the light. Alternatively, tap the east stair to cross into the Door School threshold.
+2. **Vestibule** teaches targeting. The cork (`C`) rests on ice (`I`) fitted between two rock faces. A blank run toward the shutter stalls. The return passage works immediately. Assemble **Give → Meltable → Ahead**, confirm and release. The ice melts and the cork falls into the basin below. The two-cell cup (`w_`) fills as the ice melts. The cork displaces water over the right lip, washing the husk into an open soil nook just beyond the sill. The first root catches in the bed shared with the Crossing. A shoot grows through the right wall to the end of the lifting rod. The tip coils around the rod before lifting it, turning the two pinions and opening both shutters together. Nib clears the narrow passage. Choose **Home** to finish or **Back to Vestibule** to return to the fork. The right opening leads to Map Stair. Tap the lower return passage to return to North Door, then the south light to come back. Both rooms keep their attempts during this visit. Replaying or changing a glyph resets the local puzzle. A fresh crossing gets its own 30-second limit. Turning during a run keeps the current deadline.
+
+[Simulation tests](../test/hollow_cube_test.dart) check all twelve mouths, the return trip, and the idle supports. Traversal to Door School, the Crossing and Map Stair ends at the boundary. These rooms share the Flame controls and reserves. They award no Free levels stars. Crossing each of these three thresholds reveals a short illustrated scene. The live water level and displacement determine when the soil fills. The shoot varies with each attempt and stays within the soil nook and masonry. Its animation follows the simulation clock. Meltwater joins from above. The left retaining wall rises to 94% of a cell, above the 75% sill on the soil side. The game checks containment throughout play. A separate drain for meltwater, independent seed physics, the full lamp sequence, playable neighbouring rooms and progress across launches remain proposals.
+
+## Connected opening proposal
+
+ Count the first ten distinct rooms of the example walk. The numbers below are for discussion only. The player sees a place with several exits, including a shortcut from room 3 straight to room 6. Keep the existing connections, forms and repairs. Layouts, cues and target selections below are prototype briefs. Only the two linked rooms above are playable.
 
 ## What the player should remember
 

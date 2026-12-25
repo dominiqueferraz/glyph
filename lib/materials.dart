@@ -1,6 +1,20 @@
 part of 'engine.dart';
 
 extension Materials on HeatEngine {
+  /// Draw fresh water into an adjacent bed, carrying its share of heat.
+  ({int units, int heat}) spillWater(Body pool, int limit) {
+    assert(pool.sea && pool.soluteUnits == 0);
+    final units = math.min(limit, pool.liquidUnits);
+    if (units <= 0) return (units: 0, heat: 0);
+    final heat = math.max(0, pool.heat) * units ~/ pool.liquidUnits;
+    final open = pool.passable;
+    pool.received -= heat;
+    pool.missing += units;
+    _levelPool(pool);
+    if (open != pool.passable && outcome == null) _replan();
+    return (units: units, heat: heat);
+  }
+
   // A thawed square joins the same horizontal surface as its neighbours.
   // A burned divider between two pools instead contributes empty space.
   void _fillBed(Body cell, {required bool empty}) {

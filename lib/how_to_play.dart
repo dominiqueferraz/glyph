@@ -13,8 +13,10 @@ class HelpAndSettings extends StatelessWidget {
     required this.onSettings,
     this.pause,
     this.onTips,
+    this.campaign = false,
   });
 
+  final bool campaign;
   final VoidCallback onSettings;
   final VoidCallback? pause, onTips;
 
@@ -36,7 +38,7 @@ class HelpAndSettings extends StatelessWidget {
         Icons.help_outline_rounded,
         () {
           pause?.call();
-          showDialog<void>(context: context, builder: (_) => const _Guide());
+          showDialog<void>(context: context, builder: (_) => _Guide(campaign));
         },
         onPaper: pause == null,
         padding: EdgeInsetsDirectional.only(
@@ -59,7 +61,8 @@ class HelpAndSettings extends StatelessWidget {
 }
 
 class _Guide extends StatelessWidget {
-  const _Guide();
+  const _Guide(this.campaign);
+  final bool campaign;
 
   Widget section(String title, List<Widget> children) => ExpansionTile(
     title: Text(title, style: GameText.section),
@@ -195,8 +198,10 @@ class _Guide extends StatelessWidget {
     return [
       entry(
         const Icon(Icons.touch_app_outlined, color: rust),
-        'Find a path to the light',
-        'Nib moves automatically. Hold any object to inspect it, even while editing. Use the list to find hidden objects.',
+        campaign ? 'Choose a passage' : 'Find a path to the light',
+        campaign
+            ? 'Tap an open passage to send Nib through it. Tap a locked one to inspect it. Release heads south.'
+            : 'Nib moves automatically. Hold any object to inspect it, even while editing. Use the list to find hidden objects.',
       ),
       entry(
         const Mark(Spell.ahead),
@@ -213,9 +218,10 @@ class _Guide extends StatelessWidget {
         note(
           'Drag a glyph to another slot. Glyphs in the way shift forward to the next gap, wrapping to the first slot. Moving a glyph restarts the climb.',
         ),
-        note(
-          'Tap the stars to see the goals. Turn on Tip mode in Settings, then tap the lightbulb and choose a star for a hint.',
-        ),
+        if (!campaign)
+          note(
+            'Tap the stars to see the goals. Turn on Tip mode in Settings, then tap the lightbulb and choose a star for a hint.',
+          ),
         note(
           'Hold a stroke to erase it. Undo reverses one edit. The editor eraser clears the draft. The bottom-left eraser clears the current glyphs and restarts the climb. Tap the cross to cancel. Saving a change restarts the climb.',
         ),
@@ -439,7 +445,10 @@ class _Guide extends StatelessWidget {
           Property.looseOrHeavy,
           'Push or Pull the first match, including walls. After 10s at rest on a floor, water resists glancing hits.',
         ),
-        target(Property.heavy, 'Select heavy pieces and fixed walls. Bolts show attachments.'),
+        target(
+          Property.heavy,
+          'Select heavy pieces and fixed walls. Bolts show attachments.',
+        ),
         target(
           Property.looseWet,
           'Push or Pull only pieces that are both loose and wet.',

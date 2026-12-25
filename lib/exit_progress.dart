@@ -17,6 +17,7 @@ class ExitProgress {
   ExitProgress(HeatEngine run) {
     final width = run.walls.first.length;
     for (final port in run.outlets) {
+      if (!run.aimsAt(port)) continue;
       _distance[(port.x, port.y)] = 1;
     }
     if (run.outlets.isEmpty) {

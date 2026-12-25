@@ -725,19 +725,24 @@ Inspection inspectItem(Attempt run, Object item, {bool allProperties = false}) {
           run.clear ? 'Clear' : 'Blocked',
           {
             'Openings': '${run.outlets.length}',
+            if (run.plan is CampaignRoom)
+              'Open': '${run.outlets.where(run.outletOpen).length}',
             'Mass escaped': amount(run.exportedMass),
             'Heat escaped': amount(run.exportedEnergy),
           },
           details: () => {
             'Exits': {
               for (final p in run.outlets)
-                '${p.x}, ${p.y}': p.dx < 0
-                    ? 'Left'
-                    : p.dx > 0
-                    ? 'Right'
-                    : p.dy > 0
-                    ? 'Down'
-                    : 'Up',
+                if (run.plan case CampaignRoom room)
+                  room.passage(p)!.label: run.outletOpen(p) ? 'Open' : 'Blocked'
+                else
+                  '${p.x}, ${p.y}': p.dx < 0
+                      ? 'Left'
+                      : p.dx > 0
+                      ? 'Right'
+                      : p.dy > 0
+                      ? 'Down'
+                      : 'Up',
             },
           },
         );

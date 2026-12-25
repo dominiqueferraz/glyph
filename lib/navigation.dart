@@ -55,7 +55,9 @@ List<_Leg> _plan(
     );
     frontier.remove(cell);
     final (x, y) = cell;
-    final port = world.outlets.where((p) => p.x == x && p.y == y).firstOrNull;
+    final port = world.outlets
+        .where((p) => p.x == x && p.y == y && world.aimsAt(p))
+        .firstOrNull;
     if (port != null || world.outlets.isEmpty && y == 0 && world.isOutlet(x)) {
       final path = [cell];
       while (path.last != start) {
@@ -175,18 +177,18 @@ extension _Steering on HeatEngine {
         height = walls.length.toDouble();
     if (outlets.isNotEmpty) {
       for (int col = 0; col < width; col++) {
-        if (!outlets.any((p) => p.x == col && p.dy < 0)) {
+        if (!outlets.any((p) => p.x == col && p.dy < 0 && outletOpen(p))) {
           face(col.toDouble(), -1, col + 1.0, 0);
         }
-        if (!outlets.any((p) => p.x == col && p.dy > 0)) {
+        if (!outlets.any((p) => p.x == col && p.dy > 0 && outletOpen(p))) {
           face(col.toDouble(), height, col + 1.0, height + 1);
         }
       }
       for (int row = 0; row < height; row++) {
-        if (!outlets.any((p) => p.y == row && p.dx < 0)) {
+        if (!outlets.any((p) => p.y == row && p.dx < 0 && outletOpen(p))) {
           face(-1, row.toDouble(), 0, row + 1.0);
         }
-        if (!outlets.any((p) => p.y == row && p.dx > 0)) {
+        if (!outlets.any((p) => p.y == row && p.dx > 0 && outletOpen(p))) {
           face(width, row.toDouble(), width + 1, row + 1.0);
         }
       }
@@ -232,6 +234,7 @@ extension _Steering on HeatEngine {
 
   bool _crossedExit() {
     for (final p in outlets) {
+      if (!outletOpen(p)) continue;
       final normal = (x - p.x - .5) * p.dx + (y - p.y - .5) * p.dy;
       final side = (x - p.x - .5) * p.dy - (y - p.y - .5) * p.dx;
       if (normal >= .5 + HeatEngine.radius &&

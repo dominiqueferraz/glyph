@@ -14,6 +14,7 @@ export 'inscription.dart';
 part 'forecast.dart';
 part 'fixture_mounts.dart';
 part 'room_catalog.dart';
+part 'campaign_constructor.dart';
 part 'stars.dart';
 
 String levelNumber(int index) => (index + 1).toString().padLeft(2, '0');
@@ -1465,19 +1466,23 @@ const timberMass = 21.0;
 /// Decode the board once. Only physical quantities and geometry are passed
 /// to the simulation. Names and artwork remain on the room side.
 class Attempt extends HeatEngine {
-  factory Attempt(RoomPlan plan, [List<Inscription>? glyphs]) =>
-      Attempt._build(plan, glyphs, false);
+  factory Attempt(RoomPlan plan, [List<Inscription>? glyphs, Outlet? target]) =>
+      Attempt._build(plan, glyphs, false, target);
 
   /// Uncapped physics for offline searches and historical regressions only.
-  factory Attempt.diagnostic(RoomPlan plan, [List<Inscription>? glyphs]) =>
-      Attempt._build(plan, glyphs, true);
+  factory Attempt.diagnostic(
+    RoomPlan plan, [
+    List<Inscription>? glyphs,
+    Outlet? target,
+  ]) => Attempt._build(plan, glyphs, true, target);
 
   final bool _diagnostic;
   factory Attempt._build(
     RoomPlan plan,
     List<Inscription>? glyphs,
-    bool diagnostic,
-  ) {
+    bool diagnostic, [
+    Outlet? target,
+  ]) {
     final level = plan.profile;
     final grid = plan.grid;
     final slots = level.slotCount;
@@ -1811,7 +1816,10 @@ class Attempt extends HeatEngine {
                   col,
                   row,
                   property: Property.liquid,
-                  sea: level.frost,
+                  sea:
+                      level.frost ||
+                      plan is CampaignRoom &&
+                          (plan.seedBed?.contains(col, row) ?? false),
                   warmup: Body.waterWarmup,
                   heatLimit: Body.waterLimit,
                   solute: switch (line[col]) {
@@ -1830,9 +1838,19 @@ class Attempt extends HeatEngine {
         }
       }
     }
-    return Attempt._(diagnostic, plan, level, grid, art, x, y, sources, marks, [
-      for (final mark in marks) mark.compile(form: level.form),
-    ]);
+    return Attempt._(
+      diagnostic,
+      plan,
+      level,
+      grid,
+      art,
+      x,
+      y,
+      sources,
+      marks,
+      target,
+      [for (final mark in marks) mark.compile(form: level.form)],
+    );
   }
 
   Attempt._(
@@ -1845,6 +1863,7 @@ class Attempt extends HeatEngine {
     double y,
     List<HeatSource> sources,
     this.marks,
+    Outlet? target,
     this.instructions,
   ) : super(
         x: x,
@@ -1857,6 +1876,7 @@ class Attempt extends HeatEngine {
         frost: level.frost,
         capacity: level.capacity,
         outlets: gridOutlets(grid),
+        destination: target ?? (plan is CampaignRoom ? plan.forward : null),
         slip: {
           for (final (y, line) in grid.indexed)
             for (var x = 0; x < line.length; x++)
@@ -1882,7 +1902,9 @@ class Attempt extends HeatEngine {
               if (level.spark ? row[x] == 'G' : socketTiles.contains(row[x]))
                 (x, y),
         },
-        banks: _banks(grid, level.frost, level.spark),
+        banks: plan is CampaignRoom && plan.seedBed != null
+            ? plan.seedBed!.banks(grid)
+            : _banks(grid, level.frost, level.spark),
       ) {
     validateLayout(level.title);
     _fixtures = _fixtureMounts(level, grid);
@@ -1909,10 +1931,33 @@ class Attempt extends HeatEngine {
     if (step == 0 && checkRelease()) return;
     if (outcome != null) return;
     super.advance();
+    if (seedBed case final bed?) {
+      final lip = bed.lip(this);
+      const limit = SeedBed.sillUnits;
+      final excess = lip.basin.fold<int>(
+        0,
+        (sum, b) =>
+            sum +
+            b.liquidUnits -
+            (b.row == bed.row
+                ? (limit - (b.displaced * Body.waterLatent).round()).clamp(
+                    0,
+                    limit,
+                  )
+                : 0),
+      );
+      if (excess > 0) {
+        final spill = spillWater(lip, excess);
+        soilWater += spill.units;
+        soilHeat += spill.heat;
+        if (soilWater >= SeedBed.germination) _spillStep ??= step;
+      }
+      bed.checkContainment(this);
+    }
     _events.observe(this);
     // Winning on the final tick counts. Never advance a deferred loop
     // beyond the same deadline, even during its preview.
-    if (!_diagnostic && step >= playStepLimit) {
+    if (!_diagnostic && step - _routeStart >= playStepLimit) {
       if (outcome == null) {
         outcome = _heldFailure ?? Outcome.stalled;
         if (_heldFailure == null) stallReason = StallReason.timeLimit;
@@ -1925,6 +1970,63 @@ class Attempt extends HeatEngine {
       _heldFailure = outcome;
       outcome = null;
     }
+  }
+
+  // A single seed goes over the lip. Keep its progress on this attempt
+  // through pauses and return trips, using the same clock as the cork.
+  late final SeedBed? seedBed = switch (plan) {
+    CampaignRoom room => room.seedBed,
+    _ => null,
+  };
+  @override
+  double displacedHeight(Body cell, double overlap) {
+    final bed = seedBed;
+    if (bed == null || !bed.contains(cell.column, cell.row)) return overlap;
+    // Before contact the surface is half the volume. Once the full-width
+    // plug touches it, the opposite cell receives everything that no
+    // longer fits below the plug, up to the sill.
+    final water =
+        cell.basin.fold<int>(0, (sum, b) => sum + b.liquidUnits) /
+        Body.waterLatent;
+    final under = 1 - overlap;
+    final depth = (water - under).clamp(0.0, 1 - SeedBed.lipGap);
+    return (depth - under).clamp(0.0, overlap);
+  }
+
+  int soilWater = 0, soilHeat = 0;
+  int? _spillStep;
+  double get shootProgress {
+    final start = _spillStep;
+    return start == null
+        ? 0
+        : ((step - start) / (4 * HeatEngine.hz)).clamp(0.0, 1.0);
+  }
+
+  int _routeStart = 0;
+  CubePassage? get crossedPassage => switch (plan) {
+    CampaignRoom room => room.passage(escapedThrough),
+    _ => null,
+  };
+
+  @override
+  bool outletOpen(Outlet port) {
+    final room = plan;
+    if (room is! CampaignRoom) return true;
+    final link = room.passage(port)!;
+    return link.open(link.gate == CubeGate.shoot && HollowOpening.rooted(this));
+  }
+
+  @override
+  void redirect(Outlet port) {
+    if (outcome == Outcome.escaped) _routeStart = step;
+    super.redirect(port);
+    // A forecast made at spawn cannot describe a mid-room change of course.
+    cancelForecast();
+    _forecast = Future.value(null);
+    _prediction = null;
+    _canRefresh = false;
+    _heldFailure = null;
+    _loopVisibleSince = null;
   }
 
   late final Map<(int, int), (int, int)> _fixtures;

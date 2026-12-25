@@ -30,6 +30,7 @@ flutter:
     - shaders/vapour.frag
     - shaders/slag.frag
   assets:
+    - assets/hollow_cube/
     - assets/fonts/OFL.txt
     - ios/Glyph/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png
     - ios/Glyph/Assets.xcassets/LaunchMark.imageset/LaunchMark@3x.png

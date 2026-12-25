@@ -151,6 +151,7 @@ class GameSettings {
   }
 
   StarResult? finish(Attempt run) {
+    if (run.plan is CampaignRoom) return null;
     final result = run.score(record(run.level));
     if (result != null) {
       _records[run.level] = result.record;

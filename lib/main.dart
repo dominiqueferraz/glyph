@@ -4,11 +4,15 @@ import 'package:flutter/services.dart';
 import 'cavern.dart';
 import 'shaft.dart';
 import 'home_screen.dart';
+import 'hollow_cube.dart';
+import 'typography.dart';
 import 'level_book.dart';
 import 'room.dart';
 import 'settings.dart';
 
 export 'home_screen.dart';
+
+const _hollowCubeEnabled = bool.fromEnvironment('HOLLOW_CUBE');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -53,6 +57,10 @@ class _StartupState extends State<_Startup> {
       await Future.wait([
         precacheImage(HomeCover.landscape, context),
         precacheImage(HomeCover.mark, context),
+        if (_hollowCubeEnabled) ...[
+          precacheImage(HomeOptions.campaignArt, context),
+          precacheImage(HomeOptions.freeArt, context),
+        ],
       ]);
     } finally {
       binding.allowFirstFrame();
@@ -66,12 +74,17 @@ class _StartupState extends State<_Startup> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ready == null ? const LaunchScreen() : GlyphApp(settings: ready);
+  Widget build(BuildContext context) => ready == null
+      ? const LaunchScreen()
+      : GlyphApp.fromBuild(settings: ready);
 }
 
 class GlyphApp extends StatelessWidget {
-  const GlyphApp({super.key, this.settings});
+  const GlyphApp({super.key, this.settings, this.hollowCube = false});
+  const GlyphApp.fromBuild({super.key, this.settings})
+    : hollowCube = _hollowCubeEnabled;
+
+  final bool hollowCube;
   final GameSettings? settings;
 
   @override
@@ -86,12 +99,13 @@ class GlyphApp extends StatelessWidget {
       scaffoldBackgroundColor: basalt,
       splashFactory: NoSplash.splashFactory,
     ),
-    home: _Home(settings),
+    home: _Home(settings, hollowCube),
   );
 }
 
 class _Home extends StatefulWidget {
-  const _Home(this.settings);
+  const _Home(this.settings, this.hollowCube);
+  final bool hollowCube;
   final GameSettings? settings;
   @override
   State<_Home> createState() => _HomeState();
@@ -143,18 +157,76 @@ class _HomeState extends State<_Home> {
     refresh(result);
   }
 
+  Future<void> campaign() async {
+    final navigator = Navigator.of(context);
+    final enter = await navigator.push<bool>(
+      MaterialPageRoute(builder: (_) => const HollowCubePrologue()),
+    );
+    if (enter != true || !mounted) return;
+    final rooms = HollowOpening.rooms;
+    var current = rooms.first;
+    final visits = <CampaignRoom, Attempt>{};
+    while (mounted) {
+      CampaignRoom? next;
+      var run = visits[current] ?? Attempt(current);
+      final result = await navigator.push<SettingsResult>(
+        MaterialPageRoute(
+          builder: (_) => Room(
+            settings: settings,
+            initial: run,
+            onAttempt: (attempt) => run = attempt,
+            onPassage: (target) => next = target,
+          ),
+        ),
+      );
+      run.cancelForecast();
+      if (result == SettingsResult.resetLevels) refresh(result);
+      if (next == null) return;
+      visits[current] = run;
+      current = next!;
+    }
+  }
+
+  Widget levelBook(Future<void> Function(Level) onOpen) => LevelBook(
+    key: ObjectKey(attempts),
+    levels: Level.campaign,
+    initialLevel: Level.values.asNameMap()[settings.lastLevel],
+    attempts: attempts,
+    record: settings.record,
+    onOpen: onOpen,
+  );
+
+  void browse() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text('Free levels', style: GameText.pageTitle)),
+          body: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 528),
+                child: StatefulBuilder(
+                  builder: (context, rebuild) => levelBook((level) async {
+                    await open(level);
+                    if (context.mounted) rebuild(() {});
+                  }),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => HomeScreen(
     onSettings: () async => refresh(await settings.open(context)),
-    child: LevelBook(
-      // A fresh set of attempts also returns Home to the top.
-      key: ObjectKey(attempts),
-      levels: Level.campaign,
-      initialLevel: Level.values.asNameMap()[settings.lastLevel],
-      attempts: attempts,
-      record: settings.record,
-      onOpen: open,
-    ),
+    child: widget.hollowCube
+        ? HomeOptions(onCampaign: campaign, onFreeLevels: browse)
+        : levelBook(open),
   );
 }
 

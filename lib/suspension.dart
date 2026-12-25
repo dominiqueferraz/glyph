@@ -259,7 +259,11 @@ extension Suspension on HeatEngine {
             limit = math.min(limit, other.faceTop);
           }
         case Body(property: Property.liquid, inPlace: true):
-          limit = math.min(limit, other.top + other.gap);
+          // A falling parcel joins a displacement basin at its top face.
+          // Let the vertical water link distribute it before the two
+          // bodies can occupy the same square.
+          final joins = other.sea && b is Body && b.property == Property.liquid;
+          limit = math.min(limit, other.top + (joins ? 0 : other.gap));
         default:
           break;
       }

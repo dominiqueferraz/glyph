@@ -6,9 +6,21 @@ import 'package:flutter/widgets.dart';
 
 import 'containment.dart';
 import 'shaft.dart'
-    show CoastSetting, RoomPlan, Outlet, gridOutlets, Load, Property, Body;
+    show
+        CampaignRoom,
+        CubeGate,
+        SeedBed,
+        CoastSetting,
+        RoomPlan,
+        Outlet,
+        gridOutlets,
+        Load,
+        Property,
+        Body;
 
 part 'etched_stone.dart';
+part 'campaign_story.dart';
+part 'campaign_passages.dart';
 part 'gale_walls.dart';
 part 'coast.dart';
 part 'spark_metal.dart';
@@ -180,6 +192,7 @@ class Cavern {
   static const gridTop = 370.0;
   static const sunlightY = 180.0;
   static const lightRadius = 40.0;
+  static const passageReach = 178.0;
 
   // The Etched stone study used variation 17 and one-based room numbers.
   // Keep that pattern independent of the paper tile used by each room.
@@ -187,6 +200,8 @@ class Cavern {
     : this(
         plan.grid,
         plan.profile.seed,
+        seedBed: plan is CampaignRoom ? plan.seedBed : null,
+        campaignRoom: plan is CampaignRoom && plan.passages.isNotEmpty,
         metal: plan.profile.spark,
         frost: plan.profile.frost,
         gale: plan.profile.form.usesStores,
@@ -194,12 +209,14 @@ class Cavern {
         stoneSeed: 17 * 3719 + (plan.profile.index + 1) * 149,
       );
 
-  final bool gale, lodestone, frost;
+  final bool gale, lodestone, frost, campaignRoom;
 
   Cavern(
     this.grid,
     this.seed, {
     int? stoneSeed,
+    this.campaignRoom = false,
+    SeedBed? seedBed,
     bool metal = false,
     this.frost = false,
     this.gale = false,
@@ -231,7 +248,7 @@ class Cavern {
       }
       return;
     }
-    final banks = containerWalls(grid);
+    final banks = seedBed?.banks(grid) ?? containerWalls(grid);
     // Rooms share paper textures. Mix in the layout so they can have
     // different silhouettes, even when their entrance spans match.
     final shape = grid
@@ -257,7 +274,7 @@ class Cavern {
     // connected to the surrounding rock above the playable cells.
     final ports = gridOutlets(grid);
     if (ports.isNotEmpty) {
-      _carve(grid, ports, ox, banks, seams, sockets);
+      _carve(grid, ports, ox, banks, seams, sockets, seedBed);
       return;
     }
     final mouths = RegExp(r'[^#]+').allMatches(grid.first).toList();
@@ -501,8 +518,12 @@ class Cavern {
     Map<(int, int), double> banks,
     WallDice seams,
     WallDice sockets,
+    SeedBed? seedBed,
   ) {
     final air = Path();
+    if (seedBed != null) {
+      air.addPath(SeedChannel.nook(seedBed, grid.first.length), Offset.zero);
+    }
     bool open(int x, int y) =>
         x >= 0 &&
         y >= 0 &&
@@ -515,6 +536,67 @@ class Cavern {
         final pos = Offset(ox + x * 144, gridTop + y * 144);
         final tile = line[x];
         final port = ports.where((p) => p.x == x && p.y == y).firstOrNull;
+        if (campaignRoom && '.P<>^v'.contains(tile)) {
+          bool free(int dx, int dy) =>
+              open(x + dx, y + dy) ||
+              port != null && port.dx == dx && port.dy == dy;
+          Radius corner(int dx, int dy) => !free(dx, 0) && !free(0, dy)
+              ? const Radius.circular(54)
+              : Radius.zero;
+          air.addRRect(
+            RRect.fromRectAndCorners(
+              pos & const Size.square(144),
+              topLeft: corner(-1, -1),
+              topRight: corner(1, -1),
+              bottomRight: corner(1, 1),
+              bottomLeft: corner(-1, 1),
+            ),
+          );
+          // Ease exposed faces outward. Keep load-bearing seams intact.
+          for (final (dx, dy) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+            if (free(dx, dy)) continue;
+            final mid = pos + Offset(72.0 * (1 + dx), 72.0 * (1 + dy));
+            final normal = Offset(dx.toDouble(), dy.toDouble());
+            final tangent = Offset(-normal.dy, normal.dx);
+            final a = mid - tangent * (free(dy, -dx) ? 89 : 43) - normal * 21;
+            final b = mid + tangent * (free(-dy, dx) ? 89 : 43) - normal * 21;
+            final p = a + normal * seams.range(21, 46),
+                q = b + normal * seams.range(20, 42);
+            air.addPath(
+              Path()
+                ..moveTo(a.dx, a.dy)
+                ..cubicTo(p.dx, p.dy, q.dx, q.dy, b.dx, b.dy)
+                ..close(),
+              Offset.zero,
+            );
+          }
+          // Curl around an exposed corner without rounding off an ice joint.
+          for (final (dx, dy) in const [(1, 1), (-1, 1), (-1, -1), (1, -1)]) {
+            if (!open(x + dx, y) ||
+                !open(x, y + dy) ||
+                open(x + dx, y + dy) ||
+                !'.P<>^v'.contains(grid[y][x + dx]) ||
+                !'.P<>^v'.contains(grid[y + dy][x])) {
+              continue;
+            }
+            final joint = pos + Offset(72.0 * (1 + dx), 72.0 * (1 + dy));
+            final horizontal = Offset(dx * 53.0, -dy * 2.0),
+                vertical = Offset(-dx * 2.0, dy * 53.0);
+            // Preserve the stock's winding when reflecting this corner.
+            final (start, end) = dx == dy
+                ? (horizontal, vertical)
+                : (vertical, horizontal);
+            air.addPath(
+              Path()
+                ..moveTo(-2.0 * dx, -2.0 * dy)
+                ..lineTo(start.dx, start.dy)
+                ..quadraticBezierTo(0, 0, end.dx, end.dy)
+                ..close(),
+              joint,
+            );
+          }
+          continue;
+        }
         final path = Path();
         for (final (i, (a, b, dx, dy)) in const [
           (0, 0, 1, 0),
@@ -553,7 +635,12 @@ class Cavern {
             );
           } else {
             path.lineTo(end.dx, end.dy);
-            if (!free && (tile != 'R' || dx == 1)) {
+            final spillway =
+                seedBed != null &&
+                y == seedBed.row &&
+                x + 1 == seedBed.soil &&
+                dy == 1;
+            if (!free && !spillway && (tile != 'R' || dx == 1)) {
               _lip(end, -axis, seams, sockets, tile, corner: false);
             }
           }
@@ -564,17 +651,37 @@ class Cavern {
     for (final (i, p) in ports.indexed) {
       final centre = Offset(ox + (p.x + .5) * 144, gridTop + (p.y + .5) * 144);
       final dir = Offset(p.dx.toDouble(), p.dy.toDouble());
-      final light = centre + dir * 166;
+      final light = centre + dir * (campaignRoom ? passageReach : 166);
       openings[p] = light;
       _lights[i] = light;
-      final outer = centre + dir * (!gale && (frost || i == 0) ? 6000 : 175);
-      final cut = Rect.fromPoints(centre, outer).inflate(72);
-      air.addRRect(RRect.fromRectAndRadius(cut, const Radius.circular(62)));
+      if (campaignRoom) {
+        // Curve the cut past the grid seam. Inside the grid the entire
+        // cell remains open so the drawn path fits the swept core.
+        final normal = Offset(-dir.dy, dir.dx);
+        Offset at(double d, double w) => centre + dir * d + normal * w;
+        air.addPolygon([
+          centre - normal * 72,
+          at(72, -72),
+          at(72, 72),
+          centre + normal * 72,
+        ], true);
+        final throat = Path()..moveTo(at(64, -72).dx, at(64, -72).dy);
+        void curve(Offset a, Offset b, Offset end) =>
+            throat.cubicTo(a.dx, a.dy, b.dx, b.dy, end.dx, end.dy);
+        curve(at(127, -72), at(119, -84), at(176, -83));
+        curve(at(284, -82), at(292, 86), at(173, 83));
+        curve(at(124, 82), at(111, 72), at(64, 72));
+        air.addPath(throat..close(), Offset.zero);
+      } else {
+        final outer = centre + dir * (!gale && (frost || i == 0) ? 6000 : 175);
+        final cut = Rect.fromPoints(centre, outer).inflate(72);
+        air.addRRect(RRect.fromRectAndRadius(cut, const Radius.circular(62)));
+      }
     }
     sunlight = openings.values.first;
     // With every exit enclosed, the passage is a hole in the outer wall.
     // Preserve that hole when copying the combined contours into rock.
-    if (gale) rock.fillType = PathFillType.evenOdd;
+    if (gale || campaignRoom) rock.fillType = PathFillType.evenOdd;
     rock.addPath(
       Path.combine(
         PathOperation.difference,
@@ -586,6 +693,20 @@ class Cavern {
     for (final entry in banks.entries) {
       final (x, y) = entry.key;
       final base = Offset(ox + 144 * x, gridTop + (y + 1) * 144);
+      if (seedBed != null && (x, y) == (seedBed.column, seedBed.row)) {
+        final top = -entry.value * 144;
+        retainingRock.addPath(
+          Path()
+            ..moveTo(-49, 10)
+            ..cubicTo(-48, -14, -26, -18, -28, -56)
+            ..cubicTo(-29, -83, -17, top, -7, top)
+            ..quadraticBezierTo(9, top, 9, top + 11)
+            ..cubicTo(9, -84, 3, -28, 18, 10)
+            ..close(),
+          base,
+        );
+        continue;
+      }
       retainingRock.addRRect(
         RRect.fromLTRBR(
           base.dx - 10,
@@ -938,6 +1059,46 @@ class ChamberView {
     );
   }
 
+  // Front elevation looking along the shaft. Allow space behind the floor
+  // for the north threshold and to either side for the recessed galleries.
+  factory ChamberView.opening(
+    Size size,
+    CampaignRoom room, {
+    double meterHeight = 0,
+  }) {
+    // Center the whole silhouette, including asymmetric side passages.
+    // Use the union of the idle and raised mechanism so opening the doors
+    // and dismissing a prompt never move a touch target.
+    final columns = room.grid.first.length;
+    final left = 470 - 72.0 * columns;
+    var bounds = Rect.fromLTWH(
+      left,
+      Cavern.gridTop,
+      columns * 144.0,
+      room.grid.length * 144.0,
+    );
+    for (final link in room.passages) {
+      final port = room.port(link.side);
+      final p = Offset(
+        left + (port.x + .5) * 144 + port.dx * Cavern.passageReach,
+        Cavern.gridTop + (port.y + .5) * 144 + port.dy * Cavern.passageReach,
+      );
+      bounds = bounds.expandToInclude(Rect.fromCircle(center: p, radius: 89));
+      if (link.gate == CubeGate.shoot) {
+        // Include the end of the rack at full lift and the open leaf.
+        bounds = bounds.expandToInclude(
+          Rect.fromLTRB(p.dx - 115, p.dy - 168, p.dx + 212, p.dy + 90),
+        );
+      }
+    }
+    final area = Rect.fromLTRB(0, meterHeight, size.width, size.height);
+    final scale = math.min(
+      (area.width - 24) / bounds.width,
+      (area.height - 28) / bounds.height,
+    );
+    return ChamberView._(columns, scale, area.center - bounds.center * scale);
+  }
+
   const ChamberView._(this.columns, this.scale, this.origin);
   final int columns;
   final double scale;
@@ -974,8 +1135,10 @@ class CavernPainter extends CustomPainter {
     canvas.drawColor(sky, BlendMode.src);
     canvas.save();
     view.transform(canvas);
-    for (final light in cave.lights) {
-      canvas.drawCircle(light, Cavern.lightRadius, Paint()..color = amber);
+    if (!cave.campaignRoom) {
+      for (final light in cave.lights) {
+        canvas.drawCircle(light, Cavern.lightRadius, Paint()..color = amber);
+      }
     }
     final line = Paint()
       ..color = const Color(0xffefdec7)
@@ -1009,6 +1172,9 @@ class CavernPainter extends CustomPainter {
       _paintGaleWalls(canvas, size, cave, view, grain);
     } else {
       cave.paintRock(canvas, grain: grain);
+    }
+    if (cave.campaignRoom) {
+      _mortar(canvas, (-view.origin / view.scale) & (size / view.scale), cave);
     }
     for (final (p, s) in cave.plants) {
       grass(canvas, p, s);

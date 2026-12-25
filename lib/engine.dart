@@ -744,14 +744,19 @@ class HeatEngine {
     this.sockets = const {},
     this.banks = const {},
     this.outlets = const [],
+    Outlet? destination,
     this.slip = const {},
-  }) : bodies = [...bodies],
+  }) : _destination = destination,
+       bodies = [...bodies],
        sources = [...sources],
        walls = sources.isNotEmpty
            ? [
                for (final row in walls) [...row],
              ]
            : walls {
+    if (destination != null && !outlets.contains(destination)) {
+      throw ArgumentError.value(destination, 'destination');
+    }
     // Mark the current occupied cells for routing, air and particles.
     // Mark thermal stores separately so a falling source vacates its cell.
     for (final cell in sources) {
@@ -761,6 +766,10 @@ class HeatEngine {
   }
 
   late final _seaCells = bodies.where((b) => b.sea).toList();
+  // Displacement in open water can use the full cell. A shallow vessel
+  // may have a dry rim and a lower free surface.
+  double displacedHeight(Body cell, double overlap) => overlap;
+
   void _linkBasins() {
     final water = bodies.where((b) => b.property == Property.liquid).toList();
     if (_seaCells.isNotEmpty) _occupancy(water);
@@ -812,6 +821,33 @@ class HeatEngine {
   final List<Outlet> outlets;
   final Map<(int, int), double> slip;
   Outlet? escapedThrough;
+  Outlet? _destination;
+  Outlet? get destination => _destination;
+  // Steering may approach a shutter before it opens. Collision and escape
+  // always consult the live gate, including crossings caused by recoil.
+  bool aimsAt(Outlet port) => destination == null || port == destination;
+  bool outletOpen(Outlet port) => true;
+
+  void redirect(Outlet port) {
+    if (!outlets.contains(port)) throw ArgumentError.value(port, 'port');
+    if (outcome != null && outcome != Outcome.escaped) {
+      throw StateError('Reset a failed attempt first');
+    }
+    if (escapedThrough case final last?) {
+      // Start the return at the inside of the sill. Keep all changes to
+      // matter and elapsed heat, including the previous flight.
+      _flightBase = _flightSteps;
+      x = previousX = last.x + .5;
+      y = previousY = last.y + .5;
+      velocity = vx = 0;
+      outcome = null;
+      escapedThrough = null;
+    }
+    _destination = port;
+    _progress.clear();
+    _replan();
+  }
+
   int _plannedX = -1, _plannedY = -1;
   final List<Load> released = [];
   Cargo? cargo;
@@ -857,7 +893,7 @@ class HeatEngine {
 
   // The outer bounds can include solid ribs between separate openings.
   bool isOutlet(int column) => outlets.isNotEmpty
-      ? outlets.any((p) => p.x == column && p.dy < 0)
+      ? outlets.any((p) => p.x == column && p.dy < 0 && outletOpen(p))
       : column >= 0 &&
             column < walls.first.length &&
             column >= exitLeft &&
@@ -1018,7 +1054,7 @@ class HeatEngine {
   late double previousX = x, previousY = y;
   double exportedMass = 0, exportedEnergy = 0;
   int step = 0, recovered = 0;
-  int _flightSteps = 0;
+  int _flightSteps = 0, _flightBase = 0;
   int get sceneStep => step + _flightSteps;
   late int remaining = startingHeat * quanta;
   Outcome? outcome;
@@ -1770,7 +1806,7 @@ class HeatEngine {
   // the same fixed-step rules, without another cast, recovery or Nib contact.
   void advanceFlightTo(int elapsedSteps) {
     if (outcome != Outcome.escaped) return;
-    while (_flightSteps < elapsedSteps) {
+    while (_flightSteps < _flightBase + elapsedSteps) {
       if (_bonds.isNotEmpty || _snapped.isNotEmpty) _strainBonds();
       _moveMatter();
       _moveParcels();

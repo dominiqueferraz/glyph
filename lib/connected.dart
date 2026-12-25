@@ -167,7 +167,9 @@ extension ConnectedMatter on HeatEngine {
             math.min(b.left + b.faceWidth, c.left + 1) -
             math.max(b.left, c.left);
         final h = math.min(b.faceBottom, c.bottom) - math.max(b.faceTop, c.top);
-        if (w > 0 && h > 0) total += w * h * Body.waterLatent;
+        if (w > 0 && h > 0) {
+          total += w * displacedHeight(c, h) * Body.waterLatent;
+        }
       }
       var units = total.round() - start;
       for (final p in mist) {

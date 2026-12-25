@@ -85,13 +85,14 @@ def archive_app(args, checkout, history):
         print("Warning: skipping bin/check-archive.", file=sys.stderr)
     else:
         print("Running bin/check-archive (override with --skip-checks)", flush=True)
-        run(ROOT / "bin/check-archive")
+        run(ROOT / "bin/check-archive", *(["--hollow-cube"] if args.hollow_cube else []))
 
     archives = Path.home() / "Developer/GameArtifacts" / BUNDLE_ID / "archives"
     archives.mkdir(parents=True, exist_ok=True)
     archive_folder = Path(tempfile.mkdtemp(prefix=f"{build_name}+{build_number}-", dir=archives))
     archive = archive_folder / f"{APP_NAME}.xcarchive"
-    details = dict(version=build_name, build=build_number, archive=str(archive))
+    details = dict(version=build_name, build=build_number, archive=str(archive),
+                   hollow_cube=args.hollow_cube)
     started = monotonic()
     if not args.no_codesign:
         commit = git_head()
@@ -125,9 +126,11 @@ def build_and_verify_archive(args, archive, build_name, build_number):
         ROOT / "bin/flutter", "build", "ios", "--release",
         "--flavor", APP_NAME, "--config-only", f"--build-name={build_name}",
         f"--build-number={build_number}",
+        f"--dart-define=HOLLOW_CUBE={str(args.hollow_cube).lower()}",
     ]
     if args.no_codesign:
         flutter_command.append("--no-codesign")
+    print("Hollow Cube:", "enabled" if args.hollow_cube else "disabled", flush=True)
     print(f"Preparing Flutter release {build_name} ({build_number})", flush=True)
     run(*flutter_command)
 
@@ -177,6 +180,8 @@ def main():
     for part in VERSION_PARTS:
         version.add_argument(f"--{part}", dest="bump", action="store_const", const=part,
                              help=f"Increment the {part} version component")
+    parser.add_argument("--hollow-cube", action="store_true",
+                        help="Enable the Hollow Cube campaign and two-option Home (default: off)")
     parser.add_argument("--no-codesign", action="store_true", help="Build an unsigned archive for local verification")
     parser.add_argument("--open", action="store_true", help="Open the verified archive in Xcode Organizer")
     parser.add_argument("--build-number", type=int, help="Use an explicit build number")

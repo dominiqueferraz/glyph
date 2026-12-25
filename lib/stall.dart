@@ -353,7 +353,7 @@ extension _Stalls on HeatEngine {
 
   bool _hasExit(Set<_Cell> cells) => outlets.isEmpty
       ? cells.any((p) => p.$2 == 0 && isOutlet(p.$1))
-      : outlets.any((p) => cells.contains((p.x, p.y)));
+      : outlets.any((p) => aimsAt(p) && cells.contains((p.x, p.y)));
 
   bool _cutOff(Set<_Cell> gates) {
     final cells = _reachable(gates);

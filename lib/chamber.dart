@@ -105,6 +105,7 @@ class Chamber extends StatefulWidget {
     this.editing = false,
     this.boardInsets,
     this.showStarTarget = false,
+    this.onPassage,
   });
   final Attempt attempt;
   final EdgeInsets scenery;
@@ -123,6 +124,13 @@ class Chamber extends StatefulWidget {
   ChamberView view(Size size, EdgeInsets safe, {Cavern? cave}) {
     final level = attempt.level;
     final insets = boardInsets;
+    if (attempt.plan case CampaignRoom room
+        when insets != null && room.passages.isNotEmpty) {
+      return ChamberView.opening(
+        insets.deflateSize(size),
+        room,
+      ).shifted(insets.topLeft);
+    }
     if (insets == null) {
       return viewFor(
         size,
@@ -140,6 +148,7 @@ class Chamber extends StatefulWidget {
   }
 
   final bool showStarTarget;
+  final ValueChanged<CubePassage>? onPassage;
 
   static const controlOverlap = 10.0;
   static ChamberView baseView(Size size, RoomPlan plan) => ChamberView(
@@ -157,6 +166,17 @@ class Chamber extends StatefulWidget {
     Cavern cave, {
     EdgeInsets safe = EdgeInsets.zero,
   }) {
+    if (plan is CampaignRoom && plan.passages.isNotEmpty) {
+      return ChamberView.opening(
+        size,
+        plan,
+        meterHeight: RoomControls.bounds(
+          size,
+          plan.profile,
+          safe,
+        ).meters.bottom,
+      );
+    }
     final controls = RoomControls.bounds(size, plan.profile, safe);
     return baseView(size, plan).clearControls(
       size,
@@ -271,6 +291,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
   }
 
   late Cavern cave = Cavern.forLevel(a.plan);
+  SeedChannel? channel;
   Attempt get a => widget.attempt;
   // Use every display frame to animate the last settled transaction.
   // The solver and debug inspector always see the full debit and credit.
@@ -316,12 +337,14 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
       pending = null;
     }
     if (a != oldWidget.attempt) {
+      channel = null;
       _glows.clear();
       _lastCast = null;
     }
     recordCast();
     if (a.plan != oldWidget.attempt.plan) {
       cave = Cavern.forLevel(a.plan);
+      channel = null;
       if (needsShaders && shaders == null) loadShaders();
     }
   }
@@ -746,7 +769,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
           children: [
             if (water.depth > 0)
               CustomPaint(
-                painter: pool.sea
+                painter: pool.sea && a.level.coast != null
                     ? SeaSquare(
                         pool.column,
                         pool.row,
@@ -833,7 +856,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
 
   Widget flight(ChamberView v, Widget nib) {
     final t = widget.ending.value;
-    if (t == 1) return const SizedBox.shrink();
+    if (t == 1 && a.plan is! CampaignRoom) return const SizedBox.shrink();
     final from = v.position(a.previousX, a.previousY);
     final light = cave.getLight(a.escapedThrough, a.x.floor());
     final travel = v.at(light.dx, light.dy) - from;
@@ -842,7 +865,7 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
     // turn towards the light and come to rest at its centre.
     final offset =
         travel * (t * t * (3 - 2 * t)) + tangent * (t * (1 - t) * (1 - t));
-    final fade = ((t - .5) * 2).clamp(0.0, 1.0);
+    final fade = a.plan is CampaignRoom ? 0.0 : ((t - .5) * 2).clamp(0.0, 1.0);
     return Transform.translate(
       offset: offset,
       child: Opacity(
@@ -920,6 +943,14 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
         cave: cave,
       );
       final waters = {for (final b in a.waters) b: poolPainter(b)};
+      final bed = a.seedBed;
+      if (bed != null) {
+        channel ??= SeedChannel(
+          cave,
+          a.plan as CampaignRoom,
+          seed: identityHashCode(a),
+        );
+      }
       final lava = [
         if (a.frost)
           for (final source in a.sources)
@@ -1389,7 +1420,63 @@ class _ChamberState extends State<Chamber> with SingleTickerProviderStateMixin {
                     ),
             ),
           ),
+          if (a.plan case CampaignRoom room)
+            IgnorePointer(
+              child: CustomPaint(
+                painter: PassagePainter(cave, view, room, a.shootProgress),
+              ),
+            ),
+          if (channel case final path?)
+            IgnorePointer(
+              child: CustomPaint(
+                painter: FirstShoot(view, path, a.shootProgress),
+              ),
+            ),
+          if (a.plan == HollowOpening.northDoor)
+            IgnorePointer(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: a.step == 0 ? 0 : 1, end: 1),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 1450),
+                curve: Curves.easeInOut,
+                builder: (_, t, child) =>
+                    CustomPaint(painter: SleepingLamp(view, t)),
+              ),
+            ),
           foreground,
+          if (bed != null)
+            IgnorePointer(
+              child: CustomPaint(
+                painter: FloatingHusk(
+                  view,
+                  channel!,
+                  a.shootProgress,
+                  waters[bed.lip(a)]!.depth,
+                ),
+              ),
+            ),
+          if (a.plan case CampaignRoom room
+              when widget.onPassage != null && !widget.editing)
+            for (final link in room.passages)
+              Positioned.fromRect(
+                rect: Rect.fromCenter(
+                  center:
+                      view.origin +
+                      cave.openings[room.port(link.side)]! * view.scale,
+                  width: math.max(45, view.cell),
+                  height: math.max(45, view.cell),
+                ),
+                child: Semantics(
+                  button: true,
+                  label:
+                      '${link.label}, ${a.outletOpen(room.port(link.side)) ? "open" : "blocked"}',
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => widget.onPassage!(link),
+                  ),
+                ),
+              ),
         ],
       );
     },
