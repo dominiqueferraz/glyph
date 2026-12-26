@@ -217,9 +217,9 @@ Preview checkout-specific caches and Xcode intermediates with `bin/storage clean
 
 ## iOS archives
 
-Hollow Cube is off by default. Use `bin/archive --hollow-cube` to include the campaign on Home for that archive. Combine it with `--no-codesign` for local verification. The next plain `bin/archive` opens directly to the level list again. The archive history records the selection. Run `bin/check-archive --hollow-cube` to check the enabled configuration alone. For development, pass `--dart-define=HOLLOW_CUBE=true` to `bin/flutter run` or `bin/flutter build`.
+Hollow Cube is off by default. Use `bin/archive --hollow-cube` to include the campaign on Home for that archive. Combine it with `--no-codesign` for local verification. The next plain `bin/archive` opens directly to the level list again. The archive history records the selection. Run `bin/flutter test --dart-define=HOLLOW_CUBE=true test/hollow_cube_test.dart` to test the enabled configuration. For development, pass `--dart-define=HOLLOW_CUBE=true` to `bin/flutter run` or `bin/flutter build`.
 
-Before building, `bin/archive` runs `bin/check-archive` to check launch and drawing visuals, room solutions, tutorials, the README star total and the printed solutions and Hollow Cube walkthroughs. Run it separately to diagnose failures without creating an archive or counting a test build. Extend `bin/check-archive` when adding release checks. Use `bin/archive --skip-checks` to bypass these checks for one build. Archive verification still runs.
+`bin/archive` builds and verifies the archive without running tests. Run `python3 tool/check_hollow_cube.py` to check campaign progression and `bin/flutter test tool/check_solutions.dart` to check solutions separately.
 
 Set your Apple developer team in `ios/Flutter/Signing.local.xcconfig` for signed device builds. Git ignores this file.
 
