@@ -6,37 +6,16 @@ import 'typography.dart';
 /// A single prompt attached to the current gesture or control. Its tail
 /// extends into the gap between the bubble and the target.
 class TutorialBubble extends StatelessWidget {
-  const TutorialBubble(
-    this.label, {
-    super.key,
-    this.detail,
-    this.example,
-    this.direction = AxisDirection.down,
-    this.endInset,
-  });
+  const TutorialBubble(this.label, {super.key, this.detail, this.example});
 
   static const _radius = Radius.circular(15);
   static const _stroke = 1.8;
   static const _padding = EdgeInsets.symmetric(horizontal: 13, vertical: 8);
   static final _labelStyle = GameText.action.copyWith(color: paper);
 
-  // Long-press labels share the tutorial surface without a directional tail.
-  static final tooltipTheme = TooltipThemeData(
-    padding: _padding,
-    textStyle: _labelStyle,
-    textAlign: TextAlign.center,
-    decoration: BoxDecoration(
-      color: basalt,
-      borderRadius: const BorderRadius.all(_radius),
-      border: Border.all(color: amber, width: _stroke),
-    ),
-  );
-
   final String label;
   final String? detail;
   final Widget? example;
-  final AxisDirection direction;
-  final double? endInset;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -50,7 +29,7 @@ class TutorialBubble extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: bounds.maxWidth),
             child: CustomPaint(
-              painter: _BubbleShape(direction, endInset),
+              painter: const _BubbleShape(),
               child: Padding(
                 padding: _padding,
                 child: Row(
@@ -92,30 +71,15 @@ class TutorialBubble extends StatelessWidget {
 }
 
 class _BubbleShape extends CustomPainter {
-  const _BubbleShape(this.direction, this.endInset);
-  final AxisDirection direction;
-  final double? endInset;
+  const _BubbleShape();
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final body = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, TutorialBubble._radius));
-    final tip = switch (direction) {
-      AxisDirection.left => rect.centerLeft,
-      AxisDirection.right => rect.centerRight,
-      AxisDirection.down => Offset(
-        size.width - (endInset ?? size.width / 2),
-        size.height,
-      ),
-      AxisDirection.up => rect.topCenter,
-    };
-    final normal = switch (direction) {
-      AxisDirection.left => const Offset(-1, 0),
-      AxisDirection.right => const Offset(1, 0),
-      AxisDirection.down => const Offset(0, 1),
-      AxisDirection.up => const Offset(0, -1),
-    };
+    final tip = rect.bottomCenter;
+    const normal = Offset(0, 1);
     final base = tip - normal * 2;
     final side = Offset(normal.dy, -normal.dx) * 9;
     final tail = Path()
@@ -134,6 +98,5 @@ class _BubbleShape extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BubbleShape old) =>
-      direction != old.direction || endInset != old.endInset;
+  bool shouldRepaint(_BubbleShape old) => false;
 }

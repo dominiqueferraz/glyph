@@ -69,14 +69,14 @@ void main() {
     expect(run.deposits[(4, 4)]?.grains, greaterThan(0));
     expect(run.panes.single.solid, isTrue);
 
-    await tester.longPress(find.byTooltip('Resume'));
+    await tester.longPress(find.bySemanticsLabel('Resume'));
     await tester.pumpAndSettle();
     final replay = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
       debugPrint('Recording The Other Diamond');
       await tester.pump(const Duration(seconds: 2));
     }
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var i = 0; i < 400 && replay.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }

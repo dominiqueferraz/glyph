@@ -188,15 +188,17 @@ class Inspector extends StatelessWidget {
                   ),
                 ),
                 _Time(run.step, dark: true),
-                IconButton(
-                  tooltip: 'Close debug mode',
-                  onPressed: onClose,
-                  alignment: Alignment.centerRight,
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    color: _secondary,
-                    size: 21,
+                Semantics(
+                  label: 'Close debug mode',
+                  child: IconButton(
+                    onPressed: onClose,
+                    alignment: Alignment.centerRight,
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: _secondary,
+                      size: 21,
+                    ),
                   ),
                 ),
               ],
@@ -586,15 +588,19 @@ class _SheetHeader extends StatelessWidget {
               ),
             ),
             if (browse != null)
-              IconButton(
-                tooltip: 'Browse objects',
-                icon: const Icon(Icons.list_rounded, color: teal),
-                onPressed: browse,
+              Semantics(
+                label: 'Browse objects',
+                child: IconButton(
+                  icon: const Icon(Icons.list_rounded, color: teal),
+                  onPressed: browse,
+                ),
               ),
-            IconButton(
-              tooltip: 'Close',
-              icon: const Icon(Icons.close_rounded, color: basalt),
-              onPressed: () => Navigator.pop(context),
+            Semantics(
+              label: 'Close',
+              child: IconButton(
+                icon: const Icon(Icons.close_rounded, color: basalt),
+                onPressed: () => Navigator.pop(context),
+              ),
             ),
           ],
         ),
@@ -717,10 +723,12 @@ class _PickerState extends State<_Picker> {
                     prefixIcon: const Icon(Icons.search, color: _ink),
                     suffixIcon: filter.text.isEmpty
                         ? null
-                        : IconButton(
-                            tooltip: 'Clear filter',
-                            icon: const Icon(Icons.cancel, color: _ink),
-                            onPressed: () => setState(filter.clear),
+                        : Semantics(
+                            label: 'Clear filter',
+                            child: IconButton(
+                              icon: const Icon(Icons.cancel, color: _ink),
+                              onPressed: () => setState(filter.clear),
+                            ),
                           ),
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     filled: true,
@@ -733,10 +741,12 @@ class _PickerState extends State<_Picker> {
                 ),
               ),
               if (typing)
-                IconButton(
-                  tooltip: 'Close',
-                  icon: const Icon(Icons.close_rounded, color: basalt),
-                  onPressed: () => Navigator.pop(context),
+                Semantics(
+                  label: 'Close',
+                  child: IconButton(
+                    icon: const Icon(Icons.close_rounded, color: basalt),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                 ),
             ],
           ),

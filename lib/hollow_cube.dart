@@ -189,12 +189,14 @@ class _HollowCubePrologueState extends State<HollowCubePrologue> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconButton(
-                tooltip: index == 0 ? 'Back' : 'Previous page',
-                onPressed: index == 0
-                    ? () => Navigator.pop(context)
-                    : () => setState(() => index--),
-                icon: const Icon(Icons.arrow_back_rounded),
+              Semantics(
+                label: index == 0 ? 'Back' : 'Previous page',
+                child: IconButton(
+                  onPressed: index == 0
+                      ? () => Navigator.pop(context)
+                      : () => setState(() => index--),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                ),
               ),
               const SizedBox(width: 16),
               for (var i = 0; i < _pages.length; i++)
@@ -208,10 +210,12 @@ class _HollowCubePrologueState extends State<HollowCubePrologue> {
                   ),
                 ),
               const SizedBox(width: 16),
-              IconButton(
-                tooltip: last ? 'Enter North Door' : 'Next page',
-                onPressed: advance,
-                icon: const Icon(Icons.arrow_forward_rounded),
+              Semantics(
+                label: last ? 'Enter North Door' : 'Next page',
+                child: IconButton(
+                  onPressed: advance,
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                ),
               ),
             ],
           ),

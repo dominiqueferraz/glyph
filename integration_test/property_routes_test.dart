@@ -70,14 +70,14 @@ void main() {
         if (level == Level.drawIn || level == Level.wetFuse) {
           await capture(level.name);
         }
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
       }
       final a = tester.widget<Chamber>(find.byType(Chamber)).attempt;
       expect(
         a.marks.take(program.length).map((m) => m.parts),
         program.map((m) => m.parts),
       );
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (var i = 0; i < 370 && a.outcome == null; i++) {
         await pumpPlayback(tester, a, 60);
       }

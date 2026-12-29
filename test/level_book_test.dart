@@ -237,7 +237,7 @@ void main() {
       await tester.tap(find.text(first.title));
       await tester.pumpAndSettle();
       expect(opened, first);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
       expect(find.byType(ListTile), findsNothing);
     }

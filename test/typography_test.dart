@@ -76,7 +76,7 @@ void main() {
       expect(decoration.border, isNotNull);
       expect(decoration.color, isNotNull);
 
-      await tap(find.byTooltip('Star goals'));
+      await tap(find.bySemanticsLabel(RegExp('^Star goals,')));
       final title = tester.widget<Text>(
         find.text('${room.numberLabel} The Siphon'),
       );

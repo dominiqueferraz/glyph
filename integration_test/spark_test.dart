@@ -37,7 +37,7 @@ void main() {
         await tester.longPress(reed);
         await tester.pumpAndSettle();
         expect(find.text('Flexible'), findsOneWidget);
-        await tap(find.byTooltip('Close'));
+        await tap(find.bySemanticsLabel('Close'));
       }
       final reading = switch (level) {
         Level.oilSlick => ('Oil cap (7, 2)', '2/8 (separate)'),
@@ -51,7 +51,7 @@ void main() {
         await tester.longPress(find.bySemanticsLabel(reading.$1).hitTestable());
         await tester.pumpAndSettle();
         expect(find.text(reading.$2), findsOneWidget);
-        await tap(find.byTooltip('Close'));
+        await tap(find.bySemanticsLabel('Close'));
       }
       if (level == Level.saltLace) {
         for (final (name, salt, trait) in [
@@ -64,7 +64,7 @@ void main() {
           expect(find.text(salt), findsOneWidget);
           expect(find.text(trait), findsOneWidget);
           expect(find.text('≥ 2/8 water and ≥ 25% salt'), findsOneWidget);
-          await tap(find.byTooltip('Close'));
+          await tap(find.bySemanticsLabel('Close'));
         }
       }
       if (level == Level.softStop) {
@@ -73,7 +73,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('1.5 cells/s'), findsOneWidget);
-        await tap(find.byTooltip('Close'));
+        await tap(find.bySemanticsLabel('Close'));
       }
       if (level == Level.steelReturn) {
         for (final (name, trait) in [
@@ -84,7 +84,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text(name), findsOneWidget);
           expect(find.text(trait), findsOneWidget);
-          await tap(find.byTooltip('Close'));
+          await tap(find.bySemanticsLabel('Close'));
         }
       }
       final marks = starProgram(route.value);
@@ -105,7 +105,7 @@ void main() {
                 : find.bySemanticsLabel(mark.reach.reachLabel),
           );
         }
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
       }
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
       expect(run.level, level);
@@ -113,7 +113,7 @@ void main() {
         run.marks.take(marks.length).map((m) => m.parts),
         marks.map((m) => m.parts),
       );
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       if (level == Level.breakBeforeMake || level == Level.theRelay) {
         final relay = level == Level.theRelay;
         final beat = relay ? 15 : 6;
@@ -124,7 +124,7 @@ void main() {
         ) {
           await pumpPlayback(tester, run, 30);
         }
-        await tester.tap(find.byTooltip('Pause'));
+        await tester.tap(find.bySemanticsLabel('Pause'));
         await tester.pumpAndSettle();
         expect(run.circuit!.pulse.last, relay ? (2, 2) : (7, 4));
         if (relay) {
@@ -134,7 +134,7 @@ void main() {
           expect(spark.center.dx, closeTo(gate.center.dx, .1));
           expect(spark.center.dy, closeTo(gate.center.dy + gate.height, .1));
         }
-        await tester.tap(find.byTooltip('Resume'));
+        await tester.tap(find.bySemanticsLabel('Resume'));
       }
       // Allow the full play window plus the initial ticker frame.
       const frameMs = 60;

@@ -68,12 +68,12 @@ void main() {
       );
       expect(backgrounds, findsNWidgets(2));
       final targets = [
-        find.byTooltip('How to Play'),
-        find.byTooltip('Settings'),
-        find.byTooltip('Erase all glyphs'),
+        find.bySemanticsLabel('How to Play'),
+        find.bySemanticsLabel('Settings'),
+        find.bySemanticsLabel('Erase all glyphs'),
         find.bySemanticsLabel(RegExp('Edit glyph 1')),
         find.bySemanticsLabel(RegExp('Playback speed,')),
-        find.byTooltip('Release Nib'),
+        find.bySemanticsLabel('Release Nib'),
       ];
       final boxes = <Rect>[];
       for (final f in targets) {
@@ -111,11 +111,11 @@ void main() {
       await tester.tap(find.bySemanticsLabel('West, Spiral Stair, blocked'));
       await tester.pumpAndSettle();
       expect(find.text(CubeGate.collar.hint), findsOneWidget);
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
       await tester.tap(targets[3]);
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Cancel changes'), findsWidgets);
+      expect(find.bySemanticsLabel('Cancel changes').last, findsWidgets);
       expect(tester.takeException(), isNull);
     });
   }
@@ -145,20 +145,20 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.byTooltip('How to Play'));
+      await tap(find.bySemanticsLabel('How to Play'));
       expect(find.byType(Dialog), findsOneWidget);
       expect(
         find.text('Choose a passage'),
         campaign ? findsOneWidget : findsNothing,
       );
-      await tap(find.byTooltip('Close'));
-      await tap(find.byTooltip('Settings'));
+      await tap(find.bySemanticsLabel('Close'));
+      await tap(find.bySemanticsLabel('Settings'));
       await tester.drag(find.byType(ListView), const Offset(0, -700));
       await tester.pumpAndSettle();
       await tap(find.text('Reset levels'));
       expect(find.byType(AlertDialog), findsOneWidget);
       await tap(find.text('Cancel'));
-      await tap(find.byTooltip('Back'));
+      await tap(find.bySemanticsLabel('Back'));
       expect(tester.takeException(), isNull);
     });
   }

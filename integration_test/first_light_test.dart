@@ -75,10 +75,10 @@ void main() {
         .settings!;
     final debug = settings.debug, lines = settings.lines;
     if (debug || !lines) {
-      await tap(find.byTooltip('Settings'));
+      await tap(find.bySemanticsLabel('Settings'));
       if (debug) await tap(find.text('Debug mode'));
       if (!lines) await tap(find.text('Glyph lines'));
-      await tap(find.byTooltip('Back'));
+      await tap(find.bySemanticsLabel('Back'));
     }
     await capture('home');
     await tap(find.text(LevelBook.group(Level.firstLight)));
@@ -103,18 +103,18 @@ void main() {
     );
     final fullSize = tester.getSize(flame);
     final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     expect(room().step, 0);
     await tester.pumpAndSettle();
     expect(room().outcome, Outcome.stalled);
     expect(room().heat, 10);
     expect(find.text('Edit glyph'), findsOneWidget);
     await capture('stalled');
-    await tap(find.byTooltip('Close'));
+    await tap(find.bySemanticsLabel('Close'));
     expect(room().y, 7.5);
     expect(tester.getRect(find.byType(Chamber)), frame);
     await capture('stopped');
-    await tester.longPress(find.byTooltip('Play again'));
+    await tester.longPress(find.bySemanticsLabel('Play again'));
     await tester.pumpAndSettle();
     final toggle = tester.getCenter(slot);
     await tap(slot);
@@ -145,8 +145,8 @@ void main() {
     await tap(find.text('Nearby'));
     checkEditor();
     await capture('shared');
-    await tap(find.byTooltip('Confirm spell'));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pumpAndSettle();
     expect(room().stoppedAtForecast, isTrue);
     expect(room().step, lessThan(31 * HeatEngine.beat));
@@ -157,16 +157,16 @@ void main() {
     expect(find.text('Level failed'), findsOneWidget);
     expect(find.textContaining('would run out of heat'), findsOneWidget);
     await capture('loss');
-    await tap(find.byTooltip('Close'));
+    await tap(find.bySemanticsLabel('Close'));
     await capture('spent');
-    await tester.longPress(find.byTooltip('Play again'));
+    await tester.longPress(find.bySemanticsLabel('Play again'));
     await tester.pumpAndSettle();
     await tap(slot);
     for (final label in ['Give', 'Transfer', 'Hot']) {
       await tap(find.text(label));
     }
-    await tap(find.byTooltip('Confirm spell'));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await until(700);
     expect(room().casts.single.donor, same(room().sources.first));
     expect(room().heat, 10);
@@ -203,13 +203,13 @@ void main() {
     // Reload from the platform before any dialog action can reset the attempt.
     expect((await GameSettings.load()).isComplete(Level.firstLight), isTrue);
     await capture('complete');
-    await tap(find.byTooltip('Close'));
+    await tap(find.bySemanticsLabel('Close'));
     await capture('escape');
     await tester.tapAt(
       tester.getCenter(find.bySemanticsLabel('Heat reserve 10')),
     );
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Close'), findsNothing);
+    expect(find.bySemanticsLabel('Close'), findsNothing);
     final ash = find.bySemanticsLabel(RegExp('^Ash pile'));
     expect(ash, findsNWidgets(3));
     void checkAshCells() {
@@ -238,18 +238,18 @@ void main() {
     checkAshCells();
     await tester.tapAt(tester.getCenter(ash.first));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Close'), findsNothing);
-    await tester.longPress(find.byTooltip('Play again'));
+    expect(find.bySemanticsLabel('Close'), findsNothing);
+    await tester.longPress(find.bySemanticsLabel('Play again'));
     await tester.pumpAndSettle();
     await tap(find.text('1×'));
     expect(find.text('2×'), findsOneWidget);
     await capture('speeds');
-    await tap(find.byTooltip('Settings'));
+    await tap(find.bySemanticsLabel('Settings'));
     await capture('settings');
     await tap(find.text('Glyph lines'));
     await tap(find.text('Debug mode'));
     await capture('override');
-    await tap(find.byTooltip('Back'));
+    await tap(find.bySemanticsLabel('Back'));
     expect(tester.widget<Chamber>(find.byType(Chamber)).showLines, isTrue);
     await tap(find.bySemanticsLabel('Middle timber'));
     for (int i = 0; i < 29; i++) {
@@ -263,25 +263,25 @@ void main() {
     await tap(find.bySemanticsLabel('Heat reserve 10'));
     expect(find.textContaining('Give spends heat'), findsOneWidget);
     await capture('debug-heat');
-    await tap(find.byTooltip('Close'));
+    await tap(find.bySemanticsLabel('Close'));
     await tap(find.text('Step'));
     expect(room().step, 697);
     await tap(find.text('2×'));
     expect(find.text('4×'), findsOneWidget);
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     await until(16 * HeatEngine.hz);
     expect(room().outcome, Outcome.escaped);
     await tester.pumpAndSettle();
-    await tap(find.byTooltip('Close'));
+    await tap(find.bySemanticsLabel('Close'));
     await tap(ash.first);
     checkAshCells();
     await capture('deposited');
-    await tap(find.byTooltip('Close debug mode'));
+    await tap(find.bySemanticsLabel('Close debug mode'));
     expect(tester.widget<Chamber>(find.byType(Chamber)).showLines, isFalse);
-    await tap(find.byTooltip('Settings'));
+    await tap(find.bySemanticsLabel('Settings'));
     if (lines) await tap(find.text('Glyph lines'));
     if (debug) await tap(find.text('Debug mode'));
-    await tap(find.byTooltip('Back'));
+    await tap(find.bySemanticsLabel('Back'));
   });
 
   testWidgets('Nearby draws from both local lava wells in turn', (
@@ -317,9 +317,9 @@ void main() {
     ]) {
       await tap(find.text(label));
     }
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var i = 0; i < 500 && run.step < 750 && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 25));
     }
@@ -378,7 +378,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     await capture('draw-arrow');
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(
       tester.widget<Chamber>(find.byType(Chamber)).attempt.program.single.reach,
       Spell.upRight,
@@ -404,10 +404,10 @@ void main() {
     await tap(find.text('Down right'));
     await tap(find.bySemanticsLabel('Up'));
     await capture('assemble-ready');
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     expect(run.program.single.reach, Spell.up);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var i = 0; i < 400 && run.casts.isEmpty && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 25));
     }

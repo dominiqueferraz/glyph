@@ -98,7 +98,7 @@ void main() {
           ),
           findsWidgets,
         );
-        await tap(find.byTooltip('Undo'));
+        await tap(find.bySemanticsLabel('Undo'));
         await drop(transfer ? 110 : 60);
         expect(
           find.text(
@@ -108,7 +108,7 @@ void main() {
         );
       }
       await capture(mode.toLowerCase());
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       final parts = tester
           .widget<Chamber>(find.byType(Chamber))
           .attempt

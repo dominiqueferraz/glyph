@@ -39,7 +39,7 @@ void main() {
               .writeAsBytes(bytes);
         }
       }
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
     }
     expect(run.step, 0);
@@ -89,7 +89,7 @@ void main() {
               .writeAsBytes(bytes);
         }
       }
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
     }
   });
@@ -144,7 +144,7 @@ void main() {
     await tester.pumpAndSettle();
     final hint = find.text(PhysicalAction.pull.explanationFor(NibForm.spark));
     expect(hint, findsNothing);
-    await tester.tap(find.byTooltip('How to Play'));
+    await tester.tap(find.bySemanticsLabel('How to Play'));
     await tester.pumpAndSettle();
     expect(find.text('How to Play'), findsOneWidget);
     if (Platform.isIOS && const bool.fromEnvironment('GLYPH_GUIDE_PROOF')) {
@@ -165,7 +165,7 @@ void main() {
       await File('${Directory.systemTemp.path}/glyph-spark.png')
           .writeAsBytes(bytes);
     }
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Assemble'), findsOneWidget);
   });
@@ -193,7 +193,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     await tester.pump();
     final target = find.bySemanticsLabel('Middle timber');
     final point = tester.getCenter(target);
@@ -232,14 +232,14 @@ void main() {
     expect(find.text('Heat removed'), findsOneWidget);
     expect(find.text('Contact with neighbours'), findsOneWidget);
     expect(run.step, stopped);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
     expect(settings.debug, isFalse);
     expect(find.byType(Inspector), findsNothing);
     expect(run.step, stopped);
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     await tester.pump(const Duration(milliseconds: 250));
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     expect(run.step, greaterThan(stopped));
   });

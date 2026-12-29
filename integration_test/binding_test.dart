@@ -45,13 +45,13 @@ void main() {
     await tap(find.text('Bind'));
     await tap(find.text('Loose'));
     await tap(find.bySemanticsLabel('Right'));
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(a.program.single.action, PhysicalAction.bind);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     while (a.step < 48 && a.outcome == null) {
       await pumpPlayback(tester, a, 55);
     }
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     expect(a.bonds, isNotEmpty);
     await capture('BOND_READY');

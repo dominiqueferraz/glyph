@@ -43,7 +43,7 @@ void main() {
           expect(find.text('Campaign'), findsNothing);
           expect(find.byType(LevelBook), findsOneWidget);
         }
-        final settings = find.byTooltip('Settings');
+        final settings = find.bySemanticsLabel('Settings');
         final top = tester.getRect(cover);
         final button = tester.getRect(settings);
         expect(find.byIcon(Icons.search_rounded), findsNothing);
@@ -110,7 +110,7 @@ void main() {
       expect(background.height, closeTo(height, .01));
       expect(title, background);
       expect(find.text(Level.firstLight.title), findsNothing);
-      expect(find.byTooltip('Settings'), findsNothing);
+      expect(find.bySemanticsLabel('Settings'), findsNothing);
 
       await tester.pumpWidget(const GlyphApp.fromBuild());
       await tester.pumpAndSettle();
@@ -124,7 +124,7 @@ void main() {
             ? findsNothing
             : findsOneWidget,
       );
-      final settings = find.byTooltip('Settings');
+      final settings = find.bySemanticsLabel('Settings');
       expect(settings.hitTestable(), findsOneWidget);
       expect(tester.getTopRight(settings).dy, greaterThanOrEqualTo(top));
       expect(tester.getTopRight(settings).dx, closeTo(size.width - 12, .01));

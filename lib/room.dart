@@ -148,7 +148,24 @@ class _RoomState extends State<Room>
   late Attempt a = widget.initial;
   bool directTravel = false;
   bool get campaign => a.plan is CampaignRoom;
-  late bool showStarLesson;
+  late final bool firstVisit;
+  bool get teaching =>
+      firstVisit &&
+      !widget.settings.debug &&
+      !widget.settings.isComplete(a.level);
+  Prompt? routePrompt;
+
+  void offerRouteLesson() {
+    final lesson = a.level.routeLesson;
+    if (campaign ||
+        lesson == null ||
+        widget.settings.hasSeenRoute(a.level) ||
+        widget.settings.record(a.level)?.earned(lesson.goal) == true) {
+      return;
+    }
+    routePrompt = lesson.prompt;
+  }
+
   Duration previous = Duration.zero;
   int remainder = 0;
   // Pausing freezes the fractional pose too. Explicit debugger steps
@@ -286,8 +303,8 @@ class _RoomState extends State<Room>
   @override
   void initState() {
     super.initState();
-    // Earning a star during this visit must not turn Retry into a re-entry.
-    showStarLesson = widget.returning || widget.settings.isComplete(a.level);
+    firstVisit = !widget.returning && !widget.settings.isComplete(a.level);
+    if (!firstVisit) offerRouteLesson();
     if (widget.settings.debug) selected = a;
     WidgetsBinding.instance.addObserver(this);
     if (widget.introduce) {
@@ -455,7 +472,6 @@ class _RoomState extends State<Room>
       heldBeat = 0;
       flash.reset();
       playbackLesson = PlaybackLesson();
-      showStarLesson = false;
       a.cancelForecast();
       a = Attempt(a.plan, marks);
       if (selected != null) selected = a;
@@ -468,7 +484,7 @@ class _RoomState extends State<Room>
     if (a.outcome != null) reset();
     previous = Duration.zero;
     setState(() {
-      showStarLesson = false;
+      routePrompt = null;
       if (a.step == 0) interpolating = true;
       ticker.start();
     });
@@ -477,7 +493,10 @@ class _RoomState extends State<Room>
 
   void edit(int index) {
     pause();
-    setState(() => editing = index);
+    setState(() {
+      routePrompt = null;
+      editing = index;
+    });
   }
 
   void close(Inscription? applied) {
@@ -553,10 +572,13 @@ class _RoomState extends State<Room>
               Row(
                 children: [
                   Expanded(child: Text(title, style: GameText.title)),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    tooltip: 'Close',
-                    icon: const Icon(Icons.close, color: basalt),
+                  Semantics(
+                    label: 'Close',
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context),
+
+                      icon: const Icon(Icons.close, color: basalt),
+                    ),
                   ),
                 ],
               ),
@@ -631,9 +653,7 @@ class _RoomState extends State<Room>
         record,
         glyphsOnLeft: widget.settings.glyphsOnLeft,
       );
-      if (mounted && a.level.starLesson != null) {
-        setState(() => showStarLesson = true);
-      }
+      if (mounted) setState(offerRouteLesson);
     }
 
     return Semantics(
@@ -641,28 +661,25 @@ class _RoomState extends State<Room>
       label: 'Star goals, ${record?.count ?? 0} of ${a.level.starCount} stars',
       onTap: review,
       excludeSemantics: true,
-      child: Tooltip(
-        message: 'Star goals',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: review,
-          child: Align(
-            alignment: editing == null ? Alignment.topRight : Alignment.center,
-            child: Padding(
-              padding: EdgeInsets.only(
-                top: editing == null ? RoomControls.inkInset : 0,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: review,
+        child: Align(
+          alignment: editing == null ? Alignment.topRight : Alignment.center,
+          child: Padding(
+            padding: EdgeInsets.only(
+              top: editing == null ? RoomControls.inkInset : 0,
+            ),
+            child: Container(
+              key: const ValueKey('star-pill'),
+              padding: EdgeInsets.symmetric(
+                horizontal: editing == null ? 7 : 2,
+                vertical: 3.5,
               ),
-              child: Container(
-                key: const ValueKey('star-pill'),
-                padding: EdgeInsets.symmetric(
-                  horizontal: editing == null ? 7 : 2,
-                  vertical: 3.5,
-                ),
-                decoration: pill(),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: CompletionMark(a.level, record, size: 21),
-                ),
+              decoration: pill(),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: CompletionMark(a.level, record, size: 21),
               ),
             ),
           ),
@@ -933,7 +950,7 @@ class _RoomState extends State<Room>
           'Bind uses ${a.bonds.length} of ${Binding.slots} slots.',
         if (cargo != null)
           'Mass ${cargo.mass.toStringAsFixed(2)} of ${a.cargoLimit.toStringAsFixed(2)}. '
-          'Volume ${cargo.volume.toStringAsFixed(2)} of ${a.volumeLimit.toStringAsFixed(2)}.'
+              'Volume ${cargo.volume.toStringAsFixed(2)} of ${a.volumeLimit.toStringAsFixed(2)}.'
         else if (a.bonds.isEmpty)
           'Nib is carrying nothing.',
       ].join(' '),
@@ -1246,25 +1263,16 @@ class _RoomState extends State<Room>
       }
       return null;
     }
-    if (a.level.starLesson case final lesson?) {
-      if (editing != null || selected != null || a.outcome != null) return null;
-      // Keep actionable drawing errors available even on the first visit.
-      if (a.level.guided && a.step == 0 && a.unreadable >= 0) return a.ready;
-      if (widget.settings.debug) return null;
-      if (showStarLesson) return lesson;
-    }
-    if (!a.level.guided) {
-      if (a.step == 0 &&
-          !playing &&
-          editing == null &&
-          selected == null &&
-          a.program.isEmpty &&
-          !widget.settings.debug) {
-        return a.level.materialLesson;
-      }
-      return null;
-    }
     if (editing != null || selected != null || a.outcome != null) return null;
+    if (a.level.guided && a.step == 0 && a.unreadable >= 0) return a.ready;
+    if (widget.settings.debug) return null;
+    if (!playing && routePrompt != null) return routePrompt;
+    if (!teaching) return null;
+    if (!a.level.guided) {
+      return a.step == 0 && !playing && a.marks.every((m) => m.isEmpty)
+          ? a.level.mechanicLesson
+          : null;
+    }
     if (a.step == 0 && (!playing || a.program.isEmpty)) return a.ready;
     return playbackLesson.guidance(a);
   }
@@ -1420,36 +1428,33 @@ class _RoomState extends State<Room>
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Tooltip(
-                message: action,
-                child: Semantics(
-                  onLongPressHint: 'Restart with the same glyphs',
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: amber,
-                      foregroundColor: basalt,
-                      minimumSize: const Size(48, 48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+              child: Semantics(
+                onLongPressHint: 'Restart with the same glyphs',
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: amber,
+                    foregroundColor: basalt,
+                    minimumSize: const Size(48, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
-                    onPressed: toggle,
-                    onLongPress: reset,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            playing
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            size: 26,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(action, style: GameText.action),
-                        ],
-                      ),
+                  ),
+                  onPressed: toggle,
+                  onLongPress: reset,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          playing
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          size: 26,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(action, style: GameText.action),
+                      ],
                     ),
                   ),
                 ),
@@ -1722,6 +1727,7 @@ class _RoomState extends State<Room>
                   assembleDrawings: widget.settings.assembleDrawings,
                   sidePanel: split,
                   palette: a.level,
+                  teaching: teaching,
                   form: a.form,
                   marks: a.marks,
                   index: editing!,
@@ -1739,6 +1745,15 @@ class _RoomState extends State<Room>
   @override
   Widget build(BuildContext context) {
     shownPrompt = guidance;
+    if (routePrompt != null &&
+        shownPrompt == routePrompt &&
+        !widget.settings.hasSeenRoute(a.level)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && routePrompt != null && shownPrompt == routePrompt) {
+          unawaited(widget.settings.markRouteSeen(a.level));
+        }
+      });
+    }
     final media = MediaQuery.of(context);
     final layout = RoomLayout(
       media,
@@ -2070,13 +2085,15 @@ class _ResultDialog extends StatelessWidget {
                     Positioned(
                       top: 1,
                       right: 1,
-                      child: IconButton(
-                        tooltip: 'Close',
-                        onPressed: () => Navigator.pop(context),
-                        icon: Icon(
-                          Icons.close_rounded,
-                          size: 20,
-                          color: Color(0xff775747),
+                      child: Semantics(
+                        label: 'Close',
+                        child: IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: Icon(
+                            Icons.close_rounded,
+                            size: 20,
+                            color: Color(0xff775747),
+                          ),
                         ),
                       ),
                     ),

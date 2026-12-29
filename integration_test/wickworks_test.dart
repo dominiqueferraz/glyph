@@ -194,7 +194,7 @@ void main() {
           );
         }
         if (i == 7) await capture('${level.name}Editor');
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
       }
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
       if (level.slotCount == 8) {
@@ -206,13 +206,13 @@ void main() {
           tester.getRect(find.bySemanticsLabel('Close glyph editor')),
           bounds,
         );
-        await tap(find.byTooltip('Erase glyph'));
-        await tap(find.byTooltip('Cancel changes'));
+        await tap(find.bySemanticsLabel('Erase glyph'));
+        await tap(find.bySemanticsLabel('Cancel changes').last);
         expect(tester.widget<Chamber>(find.byType(Chamber)).attempt, same(run));
         await capture('${level.name}Ready');
       }
       if (level == Level.conservatory) await capture('dryConservatory');
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (final (beat, name) in [
         (captureBeat, level.name),
         if (level == Level.narrowLanding) (4.5, 'landed'),
@@ -226,7 +226,7 @@ void main() {
         ) {
           await tester.pump(const Duration(milliseconds: 20));
         }
-        await tester.tap(find.byTooltip('Pause'));
+        await tester.tap(find.bySemanticsLabel('Pause'));
         await tester.pumpAndSettle();
         if (level == Level.narrowLanding) {
           final wick = run.bodies.singleWhere((b) => b.capillaryRate > 0);
@@ -239,7 +239,7 @@ void main() {
           }
         }
         await capture(name);
-        await tester.tap(find.byTooltip('Resume'));
+        await tester.tap(find.bySemanticsLabel('Resume'));
       }
       for (var i = 0; i < 400 && run.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 60));

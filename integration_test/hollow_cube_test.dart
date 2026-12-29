@@ -33,7 +33,7 @@ void main() {
       Future<void> play(String name, String destination) async {
         expect(find.text(name), findsOneWidget);
         if (name == 'North Door') await proof(name);
-        await tester.tap(find.byTooltip('Release Nib'));
+        await tester.tap(find.bySemanticsLabel('Release Nib'));
         for (
           int i = 0;
           i < 300 && find.text(destination).evaluate().isEmpty;
@@ -56,7 +56,7 @@ void main() {
           await tap(find.bySemanticsLabel('East, Map Stair, open'));
           expect(find.text('East, Map Stair'), findsOneWidget);
           expect(find.textContaining('copper fruit'), findsOneWidget);
-          await tap(find.byTooltip('Close'));
+          await tap(find.bySemanticsLabel('Close'));
           await tap(find.bySemanticsLabel('Home'));
           return;
         }
@@ -82,22 +82,22 @@ void main() {
       }
       await tap(find.text('Campaign'));
       for (int i = 0; i < 4; i++) {
-        await tap(find.byTooltip('Next page'));
+        await tap(find.bySemanticsLabel('Next page'));
       }
-      await tap(find.byTooltip('Enter North Door'));
+      await tap(find.bySemanticsLabel('Enter North Door'));
       await play('North Door', 'Vestibule');
       await proof('Closed');
       await tap(find.bySemanticsLabel('North, North Door, open'));
       expect(find.text('North Door'), findsOneWidget);
       await tap(find.bySemanticsLabel('East, Door School, open'));
       expect(find.textContaining('Three little seals'), findsOneWidget);
-      await tap(find.byTooltip('Close'));
+      await tap(find.bySemanticsLabel('Close'));
       await tap(find.bySemanticsLabel('South, Vestibule, open'));
       await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
       for (final choice in ['Assemble', 'Give', 'Meltable', 'Ahead']) {
         await tap(find.text(choice));
       }
-      await tap(find.byTooltip('Apply and restart'));
+      await tap(find.bySemanticsLabel('Apply and restart'));
       await play('Vestibule', 'Home');
       expect(find.text('Free levels'), findsOneWidget);
       expect(settings.lastLevel, before);

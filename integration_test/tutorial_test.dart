@@ -10,6 +10,7 @@ import 'package:glyph/main.dart';
 import 'package:glyph/recognizer.dart';
 import 'package:glyph/shaft.dart';
 import 'package:glyph/tutorial_bubble.dart';
+import 'package:glyph/tutorial.dart';
 import 'package:integration_test/integration_test.dart';
 
 import '../test/freehand.dart';
@@ -61,7 +62,7 @@ void main() {
       await tap(find.text(level.title));
       if (level == Level.kindling) await tap(find.text('Continue'));
       if (level != Level.firstLight) {
-        expect(find.text('Add a glyph'), findsOneWidget);
+        expect(find.text(level.introduction.title), findsOneWidget);
       }
       await capture(level.name);
       await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
@@ -118,14 +119,14 @@ void main() {
       expect(example().spell, Spell.ahead);
       await capture('${level.name}-arch');
       await draw(liquidAhead[GlyphStroke.ahead]!);
-      expect(find.text('Save'), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
       await capture('${level.name}-complete');
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
       expect(run.spell, Spell.ahead);
       expect(find.byType(TutorialBubble), findsOneWidget);
       await capture('${level.name}-ready');
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.byType(TutorialBubble), findsOneWidget);
       await capture('${level.name}-climb');
@@ -170,8 +171,8 @@ void main() {
         await tap(find.text(level.title));
         expect(find.byType(CompletionMark), findsOneWidget);
         await capture('completed-room');
-        expect(find.byTooltip('Retry'), findsNothing);
-        await tester.longPress(find.byTooltip('Release Nib'));
+        expect(find.bySemanticsLabel('Retry'), findsNothing);
+        await tester.longPress(find.bySemanticsLabel('Release Nib'));
         await tester.pumpAndSettle();
         expect(find.byType(CompletionMark), findsOneWidget);
         await tap(find.text(level.title));

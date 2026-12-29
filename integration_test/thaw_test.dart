@@ -68,7 +68,7 @@ void main() {
         await File('${Directory.systemTemp.path}/glyph-thaw-ordered.png')
             .writeAsBytes(bytes);
       }
-      await tester.tap(find.byTooltip('Resume'));
+      await tester.tap(find.bySemanticsLabel('Resume'));
       for (var i = 0; i < 300 && run.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 75));
       }
@@ -117,11 +117,11 @@ void main() {
         await tap(find.text(label));
       }
       expect(find.byType(TutorialBubble), findsNothing);
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
     }
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     await capture('ready');
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (int i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 55));
     }
@@ -190,7 +190,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       if (column == null) {
         await tester.pumpAndSettle();
         expect(find.text('Path blocked'), findsOneWidget);
@@ -255,7 +255,7 @@ void main() {
       expect(run.bodies.singleWhere((b) => b.hangs).solid, column != 0);
       if (column == 4) {
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Close'));
+        await tester.tap(find.bySemanticsLabel('Close'));
         await tester.pumpAndSettle();
         expect(find.bySemanticsLabel('Ice (4, 6)'), findsNothing);
         expect(find.bySemanticsLabel('Water (4, 6)'), findsOneWidget);
@@ -330,7 +330,7 @@ void main() {
           .widget<Chamber>(find.byType(Chamber))
           .view(board.size, EdgeInsets.zero);
       final floor = view.position(0, level.grid.length.toDouble());
-      if (!level.guided && level.materialLesson == null) {
+      if (!level.guided && level.mechanicLesson == null) {
         expect(find.byType(TutorialBubble), findsNothing);
       } else if (level.guided) {
         final prompt = tester.getRect(find.byType(TutorialBubble));

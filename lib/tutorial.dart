@@ -49,35 +49,12 @@ class PlaybackLesson {
 }
 
 extension Lesson on Level {
-  // These ideas help with an alternate escape or a bonus star.
-  Prompt? get starLesson => switch (this) {
-    Level.interval => (
-      title: 'Wait',
-      detail: 'Casting pauses while Nib keeps moving.',
-    ),
-    Level.siphon => (
-      title: 'Reach',
-      detail: 'Ahead follows Nib’s path. Nearby also reaches to either side.',
-    ),
-    Level.kickoff => (
-      title: 'Double glyphs',
-      detail: 'Put the same glyph in two slots to cast it twice in one beat.',
-    ),
-    Level.undercroft => (
-      title: 'Return paths',
-      detail: 'Nib can revisit a passage after the room changes.',
-    ),
-    Level.falseTwin => (
-      title: 'Loose conductors',
-      detail: 'Join the open curve and the bolt to skip fixed metal and mica.',
-    ),
-    _ => null,
-  };
-
-  Prompt? get materialLesson => switch (this) {
+  // Introduce each interaction once. Form powers and materials have their
+  // own reference pages, and optional star hints belong to Tip mode.
+  Prompt? get mechanicLesson => switch (this) {
     Level.corkLift => (
       title: 'Push',
-      detail: 'Loose selects free pieces. Heavy includes walls. Use both for either.',
+      detail: 'Pushing a wall sends Nib in the opposite direction.',
     ),
     Level.drawbridge => (
       title: 'Pull',
@@ -85,161 +62,75 @@ extension Lesson on Level {
     ),
     Level.lastGrain => (
       title: 'Pick up',
-      detail: 'Scoop liquid even from a fixed object. Cargo adds weight.',
+      detail: 'A heavier load makes it harder for Nib to climb.',
     ),
     Level.spillway => (
       title: 'Drop',
       detail: 'Released cargo keeps Nib’s speed and direction.',
     ),
-    Level.throughStone => (
-      title: 'Twin arrows',
-      detail: 'Give powers a wide winding. Its field spreads sideways through rock.',
-    ),
-    Level.twoTeeth => (
-      title: 'Stored pulses',
-      detail: 'Take draws a pulse from a bank or powered winding.',
-    ),
-    Level.redEnds => (
-      title: 'Iron',
-      detail: 'A powered copper ceiling attracts iron and Nib.',
-    ),
-    Level.graft => (
-      title: 'Induction',
-      detail: 'A rising magnet slows at the violet ring and powers its matching arrow.',
-    ),
-    Level.backstroke => (
-      title: 'Induction',
-      detail: 'A falling magnet triggers the blue pickup.',
-    ),
-    Level.softLanding => (
-      title: 'Stored pulses',
-      detail: 'A pickup can charge a relay bank for later use.',
-    ),
-    Level.firstBreath => (
-      title: 'Vents',
+    Level.undercroft => (
+      title: 'Bind',
       detail:
-          'Give air to a Refillable vent to start a jet.',
+          'Join touching solids. Each bond uses a carry slot until it breaks.',
     ),
-    Level.airPocket => (
-      title: 'Air tanks',
-      detail: 'Take draws air from a Pressurized tank. Capped tanks hold their air.',
-    ),
-    Level.crossDraft => (
-      title: 'Transfer',
-      detail:
-          'Aim from one tank to another, even through rock.',
-    ),
-    Level.wetHusk => (
-      title: 'Rain',
-      detail:
-          'Porous seeds soak up water and get heavier. Wax sheds the drops.',
-    ),
-    Level.seedExchange => (
-      title: 'Reusing air',
-      detail: 'A blowing vent can still supply air until it runs dry.',
-    ),
-    Level.openCircuit => (
-      title: 'Jumpers',
-      detail: 'A jumper conducts between its top and bottom contacts.',
+    Level.leak => (
+      title: 'Combine properties',
+      detail: 'Join two signs to target only objects that match both.',
     ),
     Level.priority => (
       title: 'Pulse routes',
       detail:
-          'A pulse follows the shortest path at launch, even to an open coil.',
-    ),
-    Level.twinVaults => (
-      title: 'Charge',
-      detail:
-          'Take draws from a Charged capacitor. Give fills a Chargeable one.',
-    ),
-    Level.inSeries => (
-      title: 'Directional contacts',
-      detail: 'Stripes show which way a pulse can cross.',
-    ),
-    Level.firstContact => (
-      title: 'Friction',
-      detail: 'Water lets a jumper slide farther. Pitch slows it down.',
-    ),
-    Level.reefCrest => (
-      title: 'Wicks',
-      detail: 'Brine climbs a wick and can connect a circuit.',
-    ),
-    Level.leak => (
-      title: 'Wet + Flammable',
-      detail: 'Touch the double loop to the peaks to select wet fuel.',
+          'A pulse takes the shortest path at launch, even to an open coil.',
     ),
     Level.handoff => (
       title: 'Moving contacts',
       detail: 'A contact can open safely once the pulse has passed.',
     ),
-    Level.inTheLee => (
-      title: 'Solder',
-      detail:
-          'A pulse softens solder. Lasting contact fuses the jumper in place.',
+    Level.graft => (
+      title: 'Induction',
+      detail: 'A magnet rising through the ring slows down and powers the matching arrow.',
     ),
-    Level.roundAgain => (
-      title: 'Recharging',
-      detail: 'A capacitor can accept a fresh charge after launch.',
+    _ => null,
+  };
+
+  // These mechanics open alternate routes. The goal is the evidence that
+  // the player has already discovered the interaction.
+  ({RoomStar goal, Prompt prompt})? get routeLesson => switch (this) {
+    Level.interval => (
+      goal: RoomStar.discovery,
+      prompt: (
+        title: 'Wait',
+        detail:
+            'Nib keeps moving while casting pauses. Each dot marks one beat.',
+      ),
     ),
-    Level.softStop => (
-      title: 'Ceramic bridge',
-      detail: 'A hard impact breaks the conductor.',
+    Level.siphon => (
+      goal: RoomStar.discovery,
+      prompt: (
+        title: 'Reach',
+        detail: 'Ahead follows Nib’s path. Nearby also reaches to either side.',
+      ),
     ),
-    Level.secondSkin => (
-      title: 'Ceramic sleeve',
-      detail: 'A hard impact exposes the copper inside.',
+    Level.kickoff => (
+      goal: RoomStar.discovery,
+      prompt: (
+        title: 'Double casts',
+        detail: 'Put the same glyph in two slots to cast it twice in one beat.',
+      ),
     ),
-    Level.hotWire => (
-      title: 'Expansion',
-      detail: 'A passing pulse heats the strip until it bridges the gap.',
+    Level.undercroft => (
+      goal: RoomStar.ingenuity,
+      prompt: (
+        title: 'Return paths',
+        detail: 'When the room changes, Nib can take a different turn at the same junction.',
+      ),
     ),
-    Level.twinPools => (
-      title: 'Reef pads',
-      detail: 'A through pad passes excess water down. A blind pad holds it.',
-    ),
-    Level.saltLace => (
-      title: 'Brine',
-      detail: 'Gold rims mark pads with enough water and salt to conduct.',
-    ),
-    Level.seaFan => (
-      title: 'Flooding float',
-      detail: 'Water enters the vented shell and the contact sinks.',
-    ),
-    Level.firstDrops => (
-      title: 'Dripstone',
-      detail: 'Ice below the stone blocks the drip.',
-    ),
-    Level.saltLine => (
-      title: 'Brine',
-      detail: 'Dissolved salt limits how much water can freeze.',
-    ),
-    Level.firstWash => (
-      title: 'Salt mortar',
-      detail: 'Fresh water dissolves the joint faster than brine.',
-    ),
-    Level.whiteMortar => (
-      title: 'Saturation',
-      detail: 'Dilute the brine with fresh water to dissolve more salt.',
-    ),
-    Level.buoyancy => (
-      title: 'Sponge',
-      detail: 'A filling sponge becomes Heavy before it sinks.',
-    ),
-    Level.crossCurrent => (
-      title: 'Loose + Wet',
-      detail: 'Pair the open curve with the double loop to skip dry pieces and walls.',
-    ),
-    Level.borrowedFire => (
-      title: 'Frost',
-      detail: 'Giving cold can freeze water. Taking cold can thaw ice.',
-    ),
-    Level.plug => (
-      title: 'Cork braid',
-      detail: 'A wet braid shrinks as it loses water.',
-    ),
-    Level.overTheCrest => (
-      title: 'Lamp wick',
-      detail: 'Fibres carry water uphill.',
+    Level.falseTwin => (
+      goal: RoomStar.discovery,
+      prompt: (
+        title: 'Narrow the target',
+        detail: 'Join Loose to the bolt to move only conductors that are free.',
+      ),
     ),
     _ => null,
   };
@@ -250,6 +141,7 @@ extension Lesson on Level {
     Level.drawbridge => PhysicalAction.pull,
     Level.lastGrain => PhysicalAction.pickUp,
     Level.spillway => PhysicalAction.drop,
+    Level.undercroft => PhysicalAction.bind,
     _ => null,
   };
 
@@ -290,20 +182,20 @@ extension Lesson on Level {
 
   Prompt get introduction => switch (this) {
     Level.kindling => (
-      title: 'Add a glyph',
-      detail: 'Timber burns when it gets hot enough.',
+      title: 'Build a glyph',
+      detail: 'Combine an action, a target and a reach in one slot.',
     ),
     Level.thinGlass => (
-      title: 'Add a glyph',
-      detail: 'Glass softens as it heats, then melts and falls.',
+      title: 'Target a property',
+      detail: 'Hold an object to see which signs match it.',
     ),
     Level.firstLight => (
-      title: 'Lava stores heat',
-      detail: 'Heat can move between materials without draining Nib.',
+      title: 'Transfer heat',
+      detail: 'Move heat between two objects without spending Nib’s reserve.',
     ),
     Level.siphon => (
-      title: 'Liquid',
-      detail: 'Draw a drop for water or molten lava.',
+      title: 'Chain glyphs',
+      detail: 'Nib tries each slot from left to right and skips glyphs that can’t act.',
     ),
     _ => throw StateError('No introduction for $title'),
   };
@@ -502,18 +394,12 @@ extension RunLesson on Attempt {
     return (
       title: rule.meaning(form).title,
       detail: level == Level.kindling
-          ? 'Hold an object to inspect it. Tap the play button to start.'
-          : 'Release Nib. The glyph repeats while it can.',
+          ? 'Nib repeats the glyph while the target is in reach.'
+          : rule.meaning(form).detail,
     );
   }
 
   Prompt get waiting {
-    if (sources.any((cell) => cell.molten && cell.falling)) {
-      return (
-        title: 'Lava flows down',
-        detail: 'It spreads while hot and hardens as it cools.',
-      );
-    }
     if (program.length > 1) {
       return (
         title: 'Glyphs run in order',
@@ -548,37 +434,11 @@ extension RunLesson on Attempt {
     );
   }
 
-  // The first two rooms have just one barrier. Its state survives a pause
-  // or a trip to Home even after the last glow has faded.
   Prompt? get reaction {
     if (carriedMass > 0) {
       return (
-        title: 'Melted glass weighs Nib down',
-        detail: 'Nib rises again as the glass drains.',
-      );
-    }
-    if (level == Level.siphon && flows.any((f) => f.toWater > 0)) {
-      return (
-        title: 'Hot slag warms the water',
-        detail: 'As the glass cools, water can turn to steam.',
-      );
-    }
-    if (level == Level.kindling && fuel.single.lit) {
-      return (
-        title: 'The timber caught fire',
-        detail: 'Burning timber turns to ash and clears the path.',
-      );
-    }
-    if (level == Level.thinGlass && panes.single.full) {
-      return (
-        title: 'The hot glass melts and falls',
-        detail: 'Nib can rise once the glass drains away.',
-      );
-    }
-    if (level == Level.firstLight && fuel.any((b) => b.lit)) {
-      return (
-        title: 'The timber caught fire',
-        detail: 'Fire spreads between touching pieces of timber.',
+        title: 'Extra weight',
+        detail: 'Nib can rise again as the load drains away.',
       );
     }
     return null;
@@ -609,48 +469,13 @@ extension RunLesson on Attempt {
     }
     final cast = casts.single;
     final rule = cast.rule;
-    final first = cast.transfers.keys.first;
     final split = cast.transfers.length > 1;
     final title = _summary(cast);
-    final detail = switch (first) {
-      _ when frost && rule.action == HeatAction.give =>
-        'Giving cold cools the target.',
-      _ when frost && rule.action == HeatAction.take =>
-        'Taking cold warms the target.',
-      _ when rule.action == HeatAction.take =>
-        'Nib refills by cooling the target.',
-      // Teach the whole sequence once, including the brief final beat.
-      Body() when level == Level.kindling =>
-        'Timber catches fire and burns to ash, clearing the path.',
-      Body()
-          when level.guided && first.property == Property.meltable && !split =>
-        'Melting glass weighs Nib down until it drains away.',
+    final detail = switch (rule.action) {
+      HeatAction.take => 'Take restores Nib’s reserve.',
       _ when split => 'Nearby shares the pulse across matches.',
-      HeatSource() => 'Stored heat makes this cell Hot.',
-      Body() when level == Level.firstLight =>
-        'Heat can ignite timber. Fire spreads to touching beams.',
-      Body() when level == Level.siphon && first.property == Property.liquid =>
-        'Water warms, then boils away until Nib can pass.',
-      Body()
-          when first.meltsToWater &&
-              first.property == Property.liquid &&
-              rule.target == Property.meltable =>
-        'The ice melted. Liquid now matches.',
-      Body() when first.property == Property.liquid =>
-        first.passable
-            ? 'The water is low enough to pass.'
-            : first.evaporating
-            ? 'Water turns to steam. The pool falls.'
-            : 'The water warms before it boils.',
-      Body() when first.lit => 'The ${material(first)} caught fire.',
-      Body() when first.boundWater > 0 =>
-        'Heat dries the ${material(first)} before it burns.',
-      Body() when first.full => 'The glass melts and falls onto the path.',
-      Body() when first.warmup > 0 && first.received >= first.warmup =>
-        'The pane supports ash until it melts.',
-      Body() when first.property == Property.flammable =>
-        'The ${material(first)} heats up before it catches fire.',
-      Body() => 'The ${material(first)} warms until it melts.',
+      HeatAction.transfer => 'The source supplies the heat instead of Nib.',
+      _ => 'Each cast spends some of Nib’s reserve.',
     };
     return (title: title, detail: detail);
   }

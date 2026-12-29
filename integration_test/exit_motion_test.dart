@@ -52,7 +52,7 @@ void main() {
     while (glass.evaluate().isEmpty) {
       await tester.pump();
     }
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     final flight = tester.widget<Chamber>(find.byType(Chamber)).ending;
     while (run.outcome == null) {
       await tester.pump();

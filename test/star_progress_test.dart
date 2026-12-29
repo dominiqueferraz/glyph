@@ -63,6 +63,19 @@ void main() {
       );
     },
   );
+  test('route lessons survive a restart and reset with progress', () async {
+    final store = _Store();
+    final original = await GameSettings.load(store: store);
+    await original.markRouteSeen(Level.interval);
+    final restored = await GameSettings.load(store: store);
+    expect(restored.hasSeenRoute(Level.interval), isTrue);
+    expect(restored.hasSeenRoute(Level.kickoff), isFalse);
+    await restored.resetLevels();
+    expect(
+      (await GameSettings.load(store: store)).hasSeenRoute(Level.interval),
+      isFalse,
+    );
+  });
   for (final size in const [Size(320, 568), Size(680, 520)]) {
     testWidgets('tips and stars fit the editor at $size', (tester) async {
       screen(tester, size);
@@ -82,7 +95,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(level.numberLabel), findsOneWidget);
       for (final label in ['Star goals', 'Tips']) {
-        await tester.tap(find.byTooltip(label));
+        await tester.tap(
+          find.bySemanticsLabel(
+            label == 'Star goals' ? RegExp('^Star goals,') : label,
+          ),
+        );
         await tester.pumpAndSettle();
         expect(find.byType(StarList), findsOneWidget);
         if (label == 'Tips') {
@@ -92,7 +109,7 @@ void main() {
         }
         await tester.tap(find.text('Close'));
         await tester.pumpAndSettle();
-        expect(find.byTooltip('Confirm spell'), findsOneWidget);
+        expect(find.bySemanticsLabel('Confirm spell'), findsOneWidget);
       }
       expect(settings.records, isEmpty);
     });
@@ -112,7 +129,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Tips'));
+    await tester.tap(find.bySemanticsLabel('Tips'));
     await tester.pumpAndSettle();
     expect(find.text(level.tips.single), findsOneWidget);
   });
@@ -317,7 +334,7 @@ void main() {
       expect(stars.height, meters.height);
       expect(
         find.descendant(
-          of: find.byTooltip('Star goals'),
+          of: find.bySemanticsLabel(RegExp('^Star goals,')),
           matching: find.byType(Text),
         ),
         findsNothing,
@@ -328,7 +345,7 @@ void main() {
       final board = tester.getRect(find.byType(Chamber));
       final controls = RoomControls.bounds(board.size, level, EdgeInsets.zero);
       expect(
-        tester.getRect(find.byTooltip('Star goals')),
+        tester.getRect(find.bySemanticsLabel(RegExp('^Star goals,'))),
         controls.stars.shift(board.topLeft),
       );
       final (resource, symbol, count) = level.spark
@@ -376,7 +393,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final stars = tester.getRect(find.byTooltip('Star goals'));
+      final stars = tester.getRect(
+        find.bySemanticsLabel(RegExp('^Star goals,')),
+      );
       final title = tester.getRect(find.text(level.title));
       expect(stars.right, 310);
       expect(stars.top, greaterThan(title.bottom));
@@ -384,7 +403,7 @@ void main() {
         tester.getRect(find.bySemanticsLabel('Heat reserve 42')).top,
         stars.top,
       );
-      await tester.tap(find.byTooltip('Star goals'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Star goals,')));
       await tester.pumpAndSettle();
       expect(
         find.text('${Level.counterweight.numberLabel} The Counterweight'),
@@ -663,7 +682,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pumpAndSettle();
       expect(find.text('New personal bests'), findsOneWidget);
       expect(find.text('Nib escaped'), findsOneWidget);
@@ -673,7 +692,7 @@ void main() {
       expect(find.text('Levels').hitTestable(), findsOneWidget);
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Star goals'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Star goals,')));
       await tester.pumpAndSettle();
       expect(find.text('Personal bests'), findsOneWidget);
       expect(find.textContaining('→'), findsNothing);
@@ -708,8 +727,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Star goals'), findsOneWidget);
-      await tester.tap(find.byTooltip('Release Nib'));
+      expect(find.bySemanticsLabel(RegExp('^Star goals,')), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pumpAndSettle();
       expect(
         find.text('Leave the rush wet and water in the pool'),
@@ -737,7 +756,7 @@ void main() {
         2,
       );
       expect(find.textContaining('Scoops ×'), findsNothing);
-      await tester.tap(find.byTooltip('Star goals'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Star goals,')));
       await tester.pumpAndSettle();
       expect(find.text('Personal bests'), findsOneWidget);
       expect(
@@ -769,7 +788,7 @@ void main() {
 
     await tap(find.text(LevelBook.group(Level.cathedral)));
     await tap(find.text('The Cathedral'));
-    await tap(find.byTooltip('Star goals'));
+    await tap(find.bySemanticsLabel(RegExp('^Star goals,')));
     expect(find.text('Use all four exits'), findsOneWidget);
     expect(find.text('Use two exits in ≤2 glyphs each'), findsOneWidget);
     expect(find.textContaining('1 of 4'), findsNothing);

@@ -36,7 +36,7 @@ void main() {
         await tester.longPress(find.bySemanticsLabel(cell).hitTestable());
         await tester.pumpAndSettle();
         expect(find.text(cell), findsOneWidget);
-        await tap(find.byTooltip('Close'));
+        await tap(find.bySemanticsLabel('Close'));
         for (final (i, mark) in marks(routes[level]!.$1).indexed) {
           await tap(find.bySemanticsLabel(RegExp('Edit glyph ${i + 1}')));
           await tap(find.text('Assemble'));
@@ -55,7 +55,7 @@ void main() {
                   : find.bySemanticsLabel(reach.reachLabel),
             );
           }
-          await tap(find.byTooltip('Confirm spell'));
+          await tap(find.bySemanticsLabel('Confirm spell'));
         }
       } else {
         await tester.pumpWidget(
@@ -87,7 +87,7 @@ void main() {
         await tap(find.text('1×'));
         await tap(find.text('2×'));
       }
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       if (capture) {
         for (
           var i = 0;
@@ -96,12 +96,12 @@ void main() {
         ) {
           await pumpPlayback(tester, run, 40);
         }
-        await tester.tap(find.byTooltip('Pause'));
+        await tester.tap(find.bySemanticsLabel('Pause'));
         await tester.pumpAndSettle();
         final bytes = await binding.takeScreenshot(level.name);
         await File('${Directory.systemTemp.path}/frost-finale.png')
             .writeAsBytes(bytes);
-        await tester.tap(find.byTooltip('Resume'));
+        await tester.tap(find.bySemanticsLabel('Resume'));
       }
       for (var i = 0; i < 650 && run.outcome == null; i++) {
         await pumpPlayback(tester, run, 60);

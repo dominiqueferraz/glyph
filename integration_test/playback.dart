@@ -11,7 +11,7 @@ Future<void> pumpPlayback(
   // A frame gap over a second pauses the room on a busy simulator.
   // Continue the same attempt without retrying a failed escape.
   if (run.outcome == null && run.step == step) {
-    final resume = find.byTooltip(step == 0 ? 'Release Nib' : 'Resume');
+    final resume = find.bySemanticsLabel(step == 0 ? 'Release Nib' : 'Resume');
     if (resume.evaluate().isNotEmpty) await tester.tap(resume);
   }
 }

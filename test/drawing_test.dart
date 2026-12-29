@@ -89,8 +89,8 @@ void main() {
           expect(find.text('Draw a vertical wave'), findsOneWidget);
           await draw(liquidAhead[GlyphStroke.give]!);
           await draw(transferAhead[GlyphStroke.ahead]!);
-          expect(find.text('Save'), findsOneWidget);
-          await tap(find.byTooltip('Confirm spell'));
+          expect(find.text('Save'), findsNothing);
+          await tap(find.bySemanticsLabel('Confirm spell'));
           expect(
             find.text('Nib gives heat to meltable material'),
             findsOneWidget,
@@ -109,21 +109,21 @@ void main() {
         );
         await draw(nearbyCircle);
         expect(find.text('Transfer moves heat'), findsOneWidget);
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
         expect(find.text('Check the drawing'), findsOneWidget);
         expect(find.textContaining('source on the left'), findsOneWidget);
-        await tap(find.byTooltip('Release Nib'));
+        await tap(find.bySemanticsLabel('Release Nib'));
         expect(game(tester).step, 0);
         expect(find.text('Nib couldn’t read the drawing.'), findsOneWidget);
         await tap(find.text('Edit glyph'));
         expect(tester.widget<DrawingPad>(pad).lines, hasLength(3));
         await draw(transferAhead[GlyphStroke.hot]!);
-        expect(find.text('Save'), findsOneWidget);
-        await tap(find.byTooltip('Confirm spell'));
+        expect(find.text('Save'), findsNothing);
+        await tap(find.bySemanticsLabel('Confirm spell'));
         final run = game(tester);
         expect(run.instructions.last!.source, Property.hot);
         expect(run.instructions.last!.reach, Spell.nearby);
-        await tap(find.byTooltip('Release Nib'));
+        await tap(find.bySemanticsLabel('Release Nib'));
         expect(run.outcome, Outcome.escaped);
       },
       variant: TargetPlatformVariant.mobile(),
@@ -163,10 +163,10 @@ void main() {
       for (var i = 0; i <= 6; i++) Offset(12 + 12.0 * i, i.isEven ? 45 : 20),
     ]);
     await draw(nearbyCircle);
-    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Confirm spell'));
     await tester.pumpAndSettle();
     expect(game(tester).program.single.action, HeatAction.transfer);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pumpAndSettle();
     expect(game(tester).outcome, Outcome.escaped);
   }, variant: TargetPlatformVariant.mobile());
@@ -196,7 +196,7 @@ void main() {
       ]) {
         await tap(find.text(text));
       }
-      final confirm = find.byTooltip('Confirm spell');
+      final confirm = find.bySemanticsLabel('Confirm spell');
       expect(
         tester
             .widget<ActionButton>(
@@ -211,7 +211,7 @@ void main() {
       for (final text in ['Hot', 'From Hot', 'Liquid']) {
         await tap(find.text(text));
       }
-      await tap(find.byTooltip('Undo'));
+      await tap(find.bySemanticsLabel('Undo'));
       expect(find.text('From Hot'), findsOneWidget);
       await tap(find.text('From Hot'));
       await tap(find.text('Liquid'));
@@ -281,12 +281,12 @@ void main() {
       expect(find.text('Source'), findsOneWidget);
       expect(find.text('To Liquid'), findsOneWidget);
       expect(find.text('Nearby'), findsOneWidget);
-      await tap(find.byTooltip('Undo'));
+      await tap(find.bySemanticsLabel('Undo'));
       expect(find.text('Give'), findsOneWidget);
       for (final text in ['Liquid', 'Hot', 'Give', 'Take']) {
         await tap(find.text(text));
       }
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       final mark = game(tester).marks.first;
       expect(mark.parts, (
         action: HeatAction.take,
@@ -329,7 +329,7 @@ void main() {
       expect(points.first.dx, closeTo(300 - points.last.dx, .01));
       expect(points.first.dy, closeTo(150, .01));
       expect(points.last.dy, closeTo(150, .01));
-      await tester.tap(find.byTooltip('Confirm spell'));
+      await tester.tap(find.bySemanticsLabel('Confirm spell'));
       await tester.pumpAndSettle();
       await tester.tap(slot);
       await tester.pumpAndSettle();
@@ -369,7 +369,7 @@ void main() {
       await tester.longPressAt(centre + const Offset(-40, 4));
       await tester.pumpAndSettle();
       expect(lines(), [original.last]);
-      await tap(find.byTooltip('Undo'));
+      await tap(find.bySemanticsLabel('Undo'));
       expect(lines(), original);
       // Both lines cross here. Only the one on top should disappear.
       await tester.longPressAt(centre);
@@ -386,15 +386,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(lines(), hasLength(2));
       expect(lines().first, same(original.first));
-      await tap(find.byTooltip('Undo'));
-      await tap(find.byTooltip('Undo'));
+      await tap(find.bySemanticsLabel('Undo'));
+      await tap(find.bySemanticsLabel('Undo'));
       expect(lines(), original);
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       await tap(slot);
       await tester.longPressAt(centre);
       await tester.pumpAndSettle();
       expect(lines(), [original.first]);
-      await tap(find.byTooltip('Cancel changes'));
+      await tap(find.bySemanticsLabel('Cancel changes').last);
       expect(game(tester).marks.first.ink, original);
     },
   );
@@ -451,7 +451,7 @@ void main() {
       final pad = find.byType(DrawingPad);
       final centre = tester.getCenter(pad);
       if (tester.widget<DrawingPad>(pad).lines.isNotEmpty) {
-        await tap(find.byTooltip('Erase glyph'));
+        await tap(find.bySemanticsLabel('Erase glyph'));
       }
       for (final (i, index) in order.indexed) {
         final points = i.isOdd ? strokes[index].reversed : strokes[index];
@@ -462,7 +462,7 @@ void main() {
         await pen.up();
       }
       await tester.pump();
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       final glyph = game(tester).marks.first;
       expect(glyph.parts, (
         action: HeatAction.give,
@@ -521,7 +521,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       expect(glowing, findsNothing);
       expect(painter().strokeColor(painter().lines.last), flammableInk);
-      await tester.tap(find.byTooltip('Confirm spell'));
+      await tester.tap(find.bySemanticsLabel('Confirm spell'));
       await tester.pump();
       final saved = painter();
       expect(saved.strokeColor(saved.lines.first), paper);
@@ -529,7 +529,7 @@ void main() {
       expect(game(tester).program, isEmpty);
       await tester.pumpAndSettle();
       expect(glowing, findsNothing);
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(glowing, findsNothing);
@@ -541,7 +541,7 @@ void main() {
       await tester.tap(find.text('Edit glyph'));
       await tester.pumpAndSettle();
       expect(painter().strokeColor(painter().lines.last), flammableInk);
-      await tester.tap(find.byTooltip('Undo'));
+      await tester.tap(find.bySemanticsLabel('Undo'));
       await tester.pumpAndSettle();
       expect(painter().lines.single.symbol, isNull);
     },
@@ -617,8 +617,8 @@ void main() {
         );
         for (final control in [
           find.text('Assemble'),
-          find.byTooltip('Undo'),
-          find.byTooltip('Erase glyph'),
+          find.bySemanticsLabel('Undo'),
+          find.bySemanticsLabel('Erase glyph'),
         ]) {
           expect(find.descendant(of: sheet, matching: control), findsOneWidget);
         }
@@ -636,7 +636,7 @@ void main() {
       await tap(find.text('Give'));
       await tap(find.text('Draw'));
       expect(lines(), all);
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       final invalid = game(tester);
       expect(invalid.program, isEmpty);
       expect(invalid.marks.first.ink, all);
@@ -648,16 +648,16 @@ void main() {
       expect(invalid.heat, 10);
       await tap(slot);
       expect(lines(), all);
-      await tap(find.byTooltip('Erase glyph'));
+      await tap(find.bySemanticsLabel('Erase glyph'));
       expect(lines(), isEmpty);
-      await tap(find.byTooltip('Undo'));
-      await tap(find.byTooltip('Undo'));
+      await tap(find.bySemanticsLabel('Undo'));
+      await tap(find.bySemanticsLabel('Undo'));
       expect(lines(), hasLength(3));
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       expect(game(tester).spell, Spell.nearby);
       await tap(slot);
       await tap(pad);
-      await tap(find.byTooltip('Cancel changes'));
+      await tap(find.bySemanticsLabel('Cancel changes').last);
       expect(game(tester).marks.first.ink, hasLength(3));
     });
   }
@@ -686,7 +686,7 @@ void main() {
       for (final slot in [1, 2]) {
         await tap(find.bySemanticsLabel(RegExp('Edit glyph $slot')));
         if (tester.widget<DrawingPad>(pad).lines.isNotEmpty) {
-          await tap(find.byTooltip('Erase glyph'));
+          await tap(find.bySemanticsLabel('Erase glyph'));
         }
         final centre = tester.getCenter(pad);
         final order = [first, ...slot == 1 ? rest : rest.toList().reversed];
@@ -701,7 +701,7 @@ void main() {
           final ink = tester.widget<DrawingPad>(pad).lines;
           expect(ink.map((s) => s.symbol), order.take(i + 1));
         }
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
         final mark = game(tester).marks[slot - 1];
         expect(mark.ink!.map((s) => s.symbol), order);
         expect(mark.compile()!.target, Property.liquid);
@@ -738,7 +738,7 @@ void main() {
       ]) {
         await tap(find.text(label));
       }
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
     }
     final run = game(tester);
     expect(run.program.map((r) => r.target), [
@@ -754,7 +754,7 @@ void main() {
     screen(tester, const Size(390, 844));
     await open(tester);
     Chamber chamber() => tester.widget<Chamber>(find.byType(Chamber));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     for (var i = 0; i < 80 && game(tester).casts.isEmpty; i++) {
       expect(chamber().highlight, 0);
@@ -762,7 +762,7 @@ void main() {
     }
     expect(game(tester).casts.single.transfers.keys, [game(tester).fuel[1]]);
     expect(chamber().highlight, greaterThan(0));
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     expect(chamber().highlight, 0);
   });

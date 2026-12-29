@@ -31,7 +31,7 @@ void main() {
       expect(sign, findsNothing);
       expect(bubble, level == Level.leak ? findsOneWidget : findsNothing);
       if (level == Level.leak) {
-        expect(find.text('Wet + Flammable'), findsOneWidget);
+        expect(find.text('Combine properties'), findsOneWidget);
       }
       expect(attempt.program, isEmpty);
       if (Platform.isIOS &&

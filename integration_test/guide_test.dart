@@ -46,9 +46,9 @@ void main() {
     Finder search(Finder catalog) =>
         find.descendant(of: catalog, matching: find.byType(TextField));
     Finder clear(Finder catalog) =>
-        find.descendant(of: catalog, matching: find.byTooltip('Clear search'));
+        find.descendant(of: catalog, matching: find.bySemanticsLabel('Clear search'));
 
-    await tap(find.byTooltip('How to Play'));
+    await tap(find.bySemanticsLabel('How to Play'));
     await tap(find.text('Materials'));
     await tester.enterText(search(materials), 'cork');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -76,7 +76,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Wet'), findsOneWidget);
     await proof('glyph-properties');
-    await tap(find.byTooltip('Close'));
+    await tap(find.bySemanticsLabel('Close'));
     expect(find.byType(TutorialBubble), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
     await tap(find.text('Assemble'));
@@ -86,7 +86,7 @@ void main() {
 
     await tap(find.text('Loose'));
     await tap(find.bySemanticsLabel('Right'));
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(find.bySemanticsLabel(RegExp('Push, Loose, Right')), findsWidgets);
     final plug = Attempt(Level.plug);
     await tester.pumpWidget(
@@ -113,7 +113,7 @@ void main() {
     expect(find.text('Absorbent'), findsOneWidget);
     expect(find.text('Thermally conductive'), findsOneWidget);
     await proof('contents');
-    await tap(find.byTooltip('Close'));
+    await tap(find.bySemanticsLabel('Close'));
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
     await tap(find.text('Assemble'));
     await tester.ensureVisible(find.text('Pick up'));
@@ -122,7 +122,7 @@ void main() {
     expect(find.text('Wet'), findsNothing);
     await tap(find.text('Loose'));
     await tap(find.bySemanticsLabel('Up'));
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(find.bySemanticsLabel(RegExp('Pick up, Loose, Up')), findsWidgets);
 
     var leak = Attempt(Level.leak);
@@ -148,7 +148,7 @@ void main() {
     await tap(wetTarget);
     await tap(find.text('Nearby'));
     await proof('wet-target');
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(leak.program.single.target, Property.wet);
   });
 }

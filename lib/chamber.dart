@@ -156,7 +156,7 @@ class Chamber extends StatefulWidget {
     plan.grid,
     verticalInset: plan.profile.frost ? controlOverlap : 0,
     frost: plan.profile.frost,
-    reservePrompt: plan.profile.frost && plan.profile.materialLesson != null,
+    reservePrompt: plan.profile.frost && plan.profile.mechanicLesson != null,
   );
 
   // Reserve both corners even before the first escape and while editing.

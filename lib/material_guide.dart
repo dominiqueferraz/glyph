@@ -593,10 +593,12 @@ class _GuideCatalogState extends State<GuideCatalog>
               prefixIcon: const Icon(Icons.search, color: basalt),
               suffixIcon: filter.text.isEmpty
                   ? null
-                  : IconButton(
-                      tooltip: 'Clear search',
-                      icon: const Icon(Icons.cancel, color: basalt),
-                      onPressed: () => setState(filter.clear),
+                  : Semantics(
+                      label: 'Clear search',
+                      child: IconButton(
+                        icon: const Icon(Icons.cancel, color: basalt),
+                        onPressed: () => setState(filter.clear),
+                      ),
                     ),
               filled: true,
               fillColor: const Color(0xfff4e6d4),

@@ -34,7 +34,7 @@ void main() {
           await tap(find.text(i == 0 ? 'Give' : 'Take'));
           await tap(find.text(i == 0 ? 'Liquid' : 'Meltable'));
           await tap(find.bySemanticsLabel(i == 0 ? 'Down' : 'Up'));
-          await tap(find.byTooltip('Confirm spell'));
+          await tap(find.bySemanticsLabel('Confirm spell'));
         }
       } else {
         await tester.pumpWidget(
@@ -54,7 +54,7 @@ void main() {
         await tap(find.text('1×'));
         await tap(find.text('2×'));
       }
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       if (level == Level.undertow) {
         for (
           var i = 0;
@@ -64,9 +64,9 @@ void main() {
           await tester.pump(const Duration(milliseconds: 40));
         }
         expect(run.step, greaterThanOrEqualTo(2 * HeatEngine.hz));
-        await tester.tap(find.byTooltip('Pause'));
+        await tester.tap(find.bySemanticsLabel('Pause'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Resume'));
+        await tester.tap(find.bySemanticsLabel('Resume'));
       }
       for (var i = 0; i < 500 && run.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 60));

@@ -43,7 +43,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     var venting = false, simultaneous = false, draining = false;
     for (var i = 0; i < 3000 && run.outcome == null; i++) {
       await tester.pump();

@@ -52,7 +52,7 @@ void main() {
       }
     }
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
-    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Confirm spell'));
     await tester.pumpAndSettle();
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     expect(run.program.single.action, HeatAction.transfer);
@@ -62,11 +62,11 @@ void main() {
       find.descendant(of: slot, matching: find.byType(Mark)),
       findsNothing,
     );
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Show drawings as assembled glyphs'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
     expect(
       find.descendant(of: slot, matching: find.byType(Mark)),
@@ -113,9 +113,9 @@ void main() {
         ]);
         expect(find.text('Liquid → Hot'), findsOneWidget);
         await drawStroke(tester, nearbyCircle);
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
         expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
-        await tap(find.byTooltip('Release Nib'));
+        await tap(find.bySemanticsLabel('Release Nib'));
         expect(find.text('Nib can’t get through.'), findsOneWidget);
         await tap(find.text('Edit glyph'));
         expect(find.text('Liquid → Hot'), findsOneWidget);
@@ -151,9 +151,9 @@ void main() {
           expect(line.points, hasLength(points.length + 1)); // Includes lift.
         }
       }
-      expect(find.text('Save'), findsOneWidget);
+      expect(find.text('Save'), findsNothing);
       await capture('drawing');
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       if (water) {
         expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 3')));
@@ -173,7 +173,7 @@ void main() {
         );
         await capture('crossed-diamond');
         await drawStroke(tester, liquidAhead[GlyphStroke.ahead]!);
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
         expect(
           find.text('Nib tries glyphs from left to right'),
           findsOneWidget,
@@ -181,7 +181,7 @@ void main() {
         await capture('ready');
       }
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (
         var i = 0;
         i < 400 && run.casts.isEmpty && run.outcome == null;
@@ -277,7 +277,7 @@ void main() {
               .writeAsBytes(bytes);
         }
       }
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       Attempt room() => tester.widget<Chamber>(find.byType(Chamber)).attempt;
       final rule = room().program.single;
       expect(rule.action, HeatAction.transfer);
@@ -290,10 +290,10 @@ void main() {
       for (final label in ['Assemble', 'Give', 'Meltable', 'Ahead']) {
         await tap(find.text(label));
       }
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       final run = room();
       expect(run.marks.first.ink, isNotNull);
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (
         var i = 0;
         i < 400 && run.outcome == null && run.waters.first.received == 0;
@@ -306,7 +306,7 @@ void main() {
       expect(run.casts.single.donor, same(run.sources.last));
       expect(run.sources.first.supplied, 0);
       expect(run.sources.last.supplied, 4 * quanta);
-      await tap(find.byTooltip('Pause'));
+      await tap(find.bySemanticsLabel('Pause'));
     },
   );
 
@@ -407,11 +407,11 @@ void main() {
     expect(drawing.strokeColor(drawing.lines.first), heatInk);
     expect(drawing.strokeColor(drawing.lines[2]), basalt);
     await capture('editing');
-    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Confirm spell'));
     await tester.pump();
     expect(room().attempt.program, isEmpty);
     expect(glow(), 0);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(glow(), 0);
@@ -439,10 +439,10 @@ void main() {
     await tap(find.text('Target'));
     await capture('assembled');
     await tap(find.text('Draw'));
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(room().attempt.spell, Spell.nearby);
     await tap(slot);
-    await tap(find.byTooltip('Erase glyph'));
+    await tap(find.bySemanticsLabel('Erase glyph'));
     // Draw the outer arch first and the heat wave last.
     await draw(circle.skip(24).toList());
     await draw(const [
@@ -459,7 +459,7 @@ void main() {
     ]);
     await draw(wave.reversed.toList());
     await capture('reordered');
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(room().attempt.spell, Spell.ahead);
     expect(glow(), 0);
     // Three Take slots draw up to 2.4 heat per beat from the right well.
@@ -469,14 +469,14 @@ void main() {
       await tap(find.text('Take'));
       await tap(find.text('Hot'));
       await tap(find.bySemanticsLabel('Down right'));
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
     }
     for (final speed in ['1×', '2×', '4×', '¼×']) {
       await tap(find.text(speed));
     }
     expect(find.text('½×'), findsOneWidget);
     await capture('idle');
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(glow(), 0);
@@ -509,11 +509,11 @@ void main() {
         expect(glow(), 0);
       }
     }
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     expect(room().highlight, 0);
     expect(glow(), 0);
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     await tester.pumpAndSettle();
     expect(room().attempt.outcome, Outcome.escaped);
     expect(room().attempt.sources.last.supplied, greaterThan(0));

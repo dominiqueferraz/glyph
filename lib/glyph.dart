@@ -352,19 +352,22 @@ class ActionButton extends StatelessWidget {
   final VoidCallback? onTap, onLongPress;
   final bool primary, compact, onPaper;
   @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: onTap,
-    onLongPress: onLongPress,
-    tooltip: label,
-    style: IconButton.styleFrom(
-      padding: padding,
-      foregroundColor: primary || onPaper ? basalt : paper,
-      disabledForegroundColor: onPaper ? basalt.withValues(alpha: .36) : null,
-      minimumSize: Size.square(compact ? 42 : 48),
-      tapTargetSize: MaterialTapTargetSize.padded,
-      backgroundColor: primary ? amber : null,
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: label,
+    child: IconButton(
+      onPressed: onTap,
+      onLongPress: onLongPress,
+      style: IconButton.styleFrom(
+        padding: padding,
+        foregroundColor: primary || onPaper ? basalt : paper,
+        disabledForegroundColor: onPaper ? basalt.withValues(alpha: .36) : null,
+        minimumSize: Size.square(compact ? 42 : 48),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        backgroundColor: primary ? amber : null,
+      ),
+      icon: Icon(icon, size: primary && !compact ? 27 : 24),
     ),
-    icon: Icon(icon, size: primary && !compact ? 27 : 24),
   );
 }
 
@@ -420,6 +423,7 @@ class Editor extends StatefulWidget {
     super.key,
     this.assembleDrawings = false,
     required this.palette,
+    this.teaching = true,
     this.sidePanel = false,
     this.form = NibForm.flame,
     required this.marks,
@@ -428,6 +432,7 @@ class Editor extends StatefulWidget {
     required this.close,
   });
   final Level palette;
+  final bool teaching;
   final bool sidePanel, assembleDrawings;
   final NibForm form;
   final List<Inscription> marks;
@@ -679,8 +684,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         (Level.openCircuit, GlyphStroke.give) => Property.chargeable,
         (Level.openCircuit, GlyphStroke.take) => Property.charged,
         (Level.firstBreath, GlyphStroke.give) => Property.refillable,
-        (Level.firstBreath, GlyphStroke.take) ||
-        (Level.airPocket, GlyphStroke.take) => Property.pressurized,
+        (Level.firstBreath, GlyphStroke.take) => Property.pressurized,
         _ => null,
       };
 
@@ -761,7 +765,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
     return TutorialBubble(target.label, example: targetSign(target));
   }
 
-  Widget instruction() {
+  Widget? instruction() {
     final step = cue;
     if (step == _Cue.save) {
       final meaning = completedRule.meaning(widget.form);
@@ -831,17 +835,14 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
       ),
       _Cue.source => TutorialBubble(
         'Choose a source',
-        detail: 'Hot matches lava.',
+        detail: 'Choose where the heat comes from.',
         example: targetSign(Property.hot),
       ),
       _Cue.target => TutorialBubble(
         drawing ? 'Draw $shape' : 'Choose a target',
-        detail: switch (target) {
-          Property.hot => 'Hot matches lava.',
-          Property.meltable => 'Meltable matches glass and ice.',
-          Property.liquid => 'Liquid matches water and molten lava.',
-          _ => 'Flammable matches timber.',
-        },
+        detail: taking
+            ? 'Take draws heat from a ${target.label} target.'
+            : '${target.label} selects what receives heat.',
         example: targetSign(target),
       ),
       _Cue.reach =>
@@ -852,10 +853,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                 'Nearby reaches all around Nib.',
               )
             : aheadHint(),
-      _ => const TutorialBubble(
-        'This part is set',
-        detail: 'Choose a replacement or tap another part.',
-      ),
+      _ => null,
     };
   }
 
@@ -1311,26 +1309,6 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
 
   bool get canErase => drawing ? lines.isNotEmpty : draft != emptySlot;
 
-  Widget guidedTool(ActionButton button, _Cue step) => Stack(
-    clipBehavior: Clip.none,
-    alignment: Alignment.center,
-    children: [
-      button,
-      if (widget.palette.guided &&
-          (drawing || menu != _Menu.reaches) &&
-          cue == step &&
-          !(step == _Cue.undo && earlierMiss))
-        Positioned(
-          bottom: 59,
-          right: step == _Cue.back ? 0 : null,
-          child: TutorialBubble(
-            step == _Cue.undo ? 'Undo' : 'Back',
-            endInset: step == _Cue.back ? 24 : null,
-          ),
-        ),
-    ],
-  );
-
   Widget get tools {
     final canUndo = drawing
         ? lines.isNotEmpty || inkHistory.isNotEmpty
@@ -1358,24 +1336,18 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: 8),
-          guidedTool(
-            ActionButton(
-              'Undo',
-              Icons.undo_rounded,
-              canUndo ? undo : null,
-              onPaper: true,
-            ),
-            _Cue.undo,
+          ActionButton(
+            'Undo',
+            Icons.undo_rounded,
+            canUndo ? undo : null,
+            onPaper: true,
           ),
           if (choosing)
-            guidedTool(
-              ActionButton(
-                'Back to strokes',
-                Icons.arrow_back_rounded,
-                () => setState(() => menu = _Menu.preview),
-                onPaper: true,
-              ),
-              _Cue.back,
+            ActionButton(
+              'Back to strokes',
+              Icons.arrow_back_rounded,
+              () => setState(() => menu = _Menu.preview),
+              onPaper: true,
             )
           else
             EraseButton(
@@ -1508,35 +1480,13 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                     alignment: Alignment.centerRight,
                     child: SizedBox(
                       width: control,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.none,
-                        children: [
-                          ActionButton(
-                            widget.restarting && !unchanged
-                                ? 'Apply and restart'
-                                : 'Confirm spell',
-                            Icons.check_rounded,
-                            canConfirm ? confirm : null,
-                            primary: true,
-                          ),
-                          if (widget.palette.guided && cue == _Cue.save)
-                            Positioned(
-                              right: 62,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: math.max(
-                                    48,
-                                    screen.width / 2 - inset - 80,
-                                  ),
-                                ),
-                                child: const TutorialBubble(
-                                  'Save',
-                                  direction: AxisDirection.right,
-                                ),
-                              ),
-                            ),
-                        ],
+                      child: ActionButton(
+                        widget.restarting && !unchanged
+                            ? 'Apply and restart'
+                            : 'Confirm spell',
+                        Icons.check_rounded,
+                        canConfirm ? confirm : null,
+                        primary: true,
                       ),
                     ),
                   ),
@@ -1547,7 +1497,11 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
         ),
       ),
     );
-    if (!widget.palette.guided && !drawing) return panel;
+    // Recognition is live feedback even after the lesson has finished.
+    if (!drawing && !(widget.teaching && widget.palette.guided)) return panel;
+    final hint = widget.palette.guided
+        ? (widget.teaching || cue == _Cue.undo ? instruction() : null)
+        : (widget.teaching ? newSign() : null);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1563,7 +1517,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                 constraints: BoxConstraints(maxHeight: screen.height * .21),
                 child: AnimatedBuilder(
                   animation: recognition,
-                  child: widget.palette.guided ? instruction() : newSign(),
+                  child: hint,
                   builder: (context, hint) {
                     if (!recognition.isAnimating) {
                       return hint ?? const SizedBox.shrink();
@@ -1897,13 +1851,16 @@ class EraseButton extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: label,
-    onPressed: onPressed,
-    icon: CustomPaint(
-      size: const Size.square(22),
-      painter: _Eraser(
-        onPressed == null ? color.withValues(alpha: .36) : color,
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: label,
+    child: IconButton(
+      onPressed: onPressed,
+      icon: CustomPaint(
+        size: const Size.square(22),
+        painter: _Eraser(
+          onPressed == null ? color.withValues(alpha: .36) : color,
+        ),
       ),
     ),
   );

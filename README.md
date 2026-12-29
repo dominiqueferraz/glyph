@@ -40,7 +40,7 @@ The level list shows twenty-five groups in two columns. The star beside each tot
 
 **Combine properties.** In 17 The Leak, touch the double loop to the peaks in either order. Draw connects small gaps. In Assemble pick Wet + Flammable to see them joined. For Transfer, leave space between the left source and right target. In 65 Cross Current, add the double loop to Push Loose or Pull Loose to select Loose + Wet. This filter also appears in Gale and Lodestone. In 161 Pipe Mouth, compare Pull Loose + Wet Nearby with draining the first seed and recovering air for the second lift. In 110 False Twin, add a bolt to Push Loose or Pull Loose for a loose conductor. In 123 try Take Charged Nearby, Wait 2, Pull Loose Right, Give Chargeable Nearby. The capacitor cannot launch the charge while Nib carries it.
 
-A result can surprise you. You should always be able to work out why. Hold a cell to inspect it and turn on **Glyph lines** to follow a cast. Lava is Liquid and starts Hot. Cork is Loose and Flammable. A broad cast may split between several materials. New signs appear in illustrated bubbles as you progress.
+A result can surprise you. You should always be able to work out why. Hold a cell to inspect it and turn on **Glyph lines** to follow a cast. Lava is Liquid and starts Hot. Cork is Loose and Flammable. A broad cast may split between several materials. Illustrated prompts introduce new mechanics and signs on the first visit. Five rooms explain an extra mechanic once when you close Star goals or return with its star still missing. For optional star hints, enable **Tip mode** in Settings and tap the lightbulb.
 
 See the [room scores and route comparisons](docs/04n-room-scores.md) and the [glyph audit](docs/04p-glyph-audit.md) for the original 120 rooms.
 

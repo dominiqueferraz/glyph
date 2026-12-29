@@ -50,7 +50,7 @@ void main() {
                 : find.bySemanticsLabel(mark.reach.reachLabel),
           );
         }
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
       }
       final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
       expect(run.level, level);
@@ -58,17 +58,17 @@ void main() {
         run.marks.take(marks.length).map((m) => m.parts),
         marks.map((m) => m.parts),
       );
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (var i = 0; i < 120 && run.outcome == null; i++) {
         await pumpPlayback(tester, run, 300);
         if (const bool.fromEnvironment('LODESTONE_CAPTURE') &&
             level == Level.throughStone &&
             i == 6) {
-          await tester.tap(find.byTooltip('Pause'));
+          await tester.tap(find.bySemanticsLabel('Pause'));
           await tester.pumpAndSettle();
           debugPrint('Lodestone paused for capture');
           await Future<void>.delayed(const Duration(seconds: 8));
-          await tester.tap(find.byTooltip('Resume'));
+          await tester.tap(find.bySemanticsLabel('Resume'));
         }
       }
       expect(run.outcome, Outcome.escaped);

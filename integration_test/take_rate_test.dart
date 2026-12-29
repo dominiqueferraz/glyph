@@ -35,7 +35,7 @@ void main() {
         await tester.tap(find.text(speed));
         await tester.pumpAndSettle();
       }
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (var i = 0; i < 250 && run.outcome == null; i++) {
         await pumpPlayback(tester, run, 80);
       }

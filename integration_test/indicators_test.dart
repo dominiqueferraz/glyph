@@ -30,7 +30,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('$resource reserve $count'), findsOneWidget);
       if (level.spark) {
-        await tester.tap(find.byTooltip('Release Nib'));
+        await tester.tap(find.bySemanticsLabel('Release Nib'));
         for (
           var i = 0;
           i < 160 && run.step < 12 * HeatEngine.beat && run.outcome == null;
@@ -38,7 +38,7 @@ void main() {
         ) {
           await pumpPlayback(tester, run, 30);
         }
-        await tester.tap(find.byTooltip('Pause'));
+        await tester.tap(find.bySemanticsLabel('Pause'));
         await tester.pumpAndSettle();
         expect(run.reserve, 0);
       }
@@ -50,14 +50,14 @@ void main() {
 
       await tap(find.bySemanticsLabel(title));
       expect(find.text(title), findsNothing);
-      await tap(find.byTooltip('Settings'));
+      await tap(find.bySemanticsLabel('Settings'));
       await tap(find.text('Debug mode'));
-      await tap(find.byTooltip('Back'));
+      await tap(find.bySemanticsLabel('Back'));
       await tap(find.bySemanticsLabel(title));
       expect(find.text(title), findsOneWidget);
       expect(find.textContaining(hint), findsOneWidget);
       expect(find.textContaining('Max '), findsNothing);
-      await tap(find.byTooltip('Close'));
+      await tap(find.bySemanticsLabel('Close'));
     });
   }
 }

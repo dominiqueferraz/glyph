@@ -34,7 +34,7 @@ void main() {
   }
 
   Future<void> escape(WidgetTester tester, Attempt run) async {
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var i = 0; i < 250 && run.outcome == null; i++) {
       await pumpPlayback(tester, run, 80);
     }
@@ -102,7 +102,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Star goals'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Star goals,')), findsOneWidget);
       for (final speed in ['1×', '2×']) {
         await tester.tap(find.text(speed));
         await tester.pumpAndSettle();
@@ -122,7 +122,7 @@ void main() {
       if (level == Level.conservatory) {
         await capture(tester, 'sand-target');
       }
-      await tester.tap(find.byTooltip('Star goals'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Star goals,')));
       await tester.pumpAndSettle();
       expect(find.text(title), findsOneWidget);
       await capture(tester, '${level.name}-goals');
@@ -191,7 +191,7 @@ void main() {
       if (reach == Spell.ahead) {
         await capture(tester, 'replay');
       }
-      await tap(find.byTooltip('Star goals'));
+      await tap(find.bySemanticsLabel(RegExp('^Star goals,')));
       expect(find.text('Personal bests'), findsOneWidget);
       await tap(find.text('Close'));
     }
@@ -206,7 +206,7 @@ void main() {
     expect(find.text('3 / 26'), findsOneWidget);
     await capture(tester, 'tutorials');
     await tap(find.text('The Siphon'));
-    await tap(find.byTooltip('Star goals'));
+    await tap(find.bySemanticsLabel(RegExp('^Star goals,')));
     expect(find.text('Melt both panes'), findsOneWidget);
     await capture(tester, 'goals');
     await tap(find.text('Close'));

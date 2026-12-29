@@ -60,7 +60,7 @@ void main() {
         )),
       ]);
       await open(tester, run);
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (var i = 0; i < 90 && run.step < 30 && run.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -93,7 +93,7 @@ void main() {
     ]);
     await open(tester, run);
     final watch = Stopwatch()..start();
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var i = 0; i < 150 && run.outcome == null; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -124,7 +124,7 @@ void main() {
       )),
     ]);
     await open(tester, run);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
     expect(run.stoppedAtForecast, isTrue);
@@ -141,7 +141,7 @@ void main() {
           ? Attempt(Level.conservatory, marks('Cx 1 D'))
           : Attempt(Level.firstLight, marks('B'));
       await open(tester, run);
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pump(const Duration(milliseconds: 250));
       expect(run.outcome, isNull);
       expect(find.text('Level failed'), findsNothing);
@@ -174,7 +174,7 @@ void main() {
     final toggle = tester
         .widget<IconButton>(
           find.ancestor(
-            of: find.byTooltip('Release Nib'),
+            of: find.bySemanticsLabel('Release Nib'),
             matching: find.byType(IconButton),
           ),
         )
@@ -191,7 +191,7 @@ void main() {
     expect(find.text('Level failed'), findsOneWidget);
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Release Nib'), findsOneWidget);
+    expect(find.bySemanticsLabel('Release Nib'), findsOneWidget);
     expect(find.text('Level failed'), findsNothing);
   });
 }

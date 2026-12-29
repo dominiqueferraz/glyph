@@ -43,7 +43,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('¼×'), findsOneWidget);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var n = 0; n < 120 && run.step < HeatEngine.beat + 4; n++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -55,13 +55,13 @@ void main() {
       lines.targets.values.expand((v) => v),
       unorderedEquals([PhysicalAction.pickUp, PhysicalAction.push]),
     );
-    await tester.tap(find.byTooltip('Settings'));
+    await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Glyph lines'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     for (var n = 0; n < 120 && run.step < 3 * HeatEngine.beat + 2; n++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
@@ -81,7 +81,7 @@ void main() {
           .ink,
       paper,
     );
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
   });
 
@@ -121,18 +121,18 @@ void main() {
         await tester.pumpAndSettle();
         await tap(direction);
       }
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
     }
     final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
     expect(run.program, hasLength(3));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var n = 0; n < 80 && run.cargo == null; n++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
     expect(run.cargo, isNotNull);
-    await tap(find.byTooltip('Pause'));
+    await tap(find.bySemanticsLabel('Pause'));
     await capture(tester, 'spillway');
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     for (var n = 0; n < 220 && run.outcome == null; n++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
@@ -179,19 +179,19 @@ void main() {
       if (op == 'Push' || op == 'Pull') await tap(find.text('Loose or Heavy'));
       if (op == 'Give') await tap(find.text('Flammable'));
       if (direction.isNotEmpty) await tap(find.bySemanticsLabel(direction));
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
     }
     expect(run.program, hasLength(6));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     for (var n = 0; n < 100 && run.cargo == null; n++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
     expect(run.cargo, isNotNull);
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     expect(run.beatsLeft, greaterThan(0));
     await capture(tester, 'delivery');
-    await tester.tap(find.byTooltip('Resume'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     for (var n = 0; n < 400 && run.outcome == null; n++) {
       await tester.pump(const Duration(milliseconds: 60));
     }

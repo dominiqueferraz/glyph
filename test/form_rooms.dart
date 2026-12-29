@@ -45,7 +45,7 @@ void testRooms(NibForm form) {
       final guided = level.guided;
       expect(
         find.byType(TutorialBubble),
-        guided || level.materialLesson != null ? findsOneWidget : findsNothing,
+        guided || level.mechanicLesson != null ? findsOneWidget : findsNothing,
       );
       final slots = find.bySemanticsLabel(RegExp('Edit glyph [1-8]'));
       expect(slots, findsNWidgets(level.slotCount));
@@ -196,7 +196,7 @@ void testRooms(NibForm form) {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('Release Nib'));
+        await tester.tap(find.bySemanticsLabel('Release Nib'));
         await tester.pump();
         // One second is the longest frame a room plays without pausing.
         const frames = forecastSteps ~/ HeatEngine.hz;

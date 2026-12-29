@@ -234,7 +234,7 @@ void main() {
                   : find.bySemanticsLabel(operation.last),
             );
           }
-          await tap(find.byTooltip('Confirm spell'));
+          await tap(find.bySemanticsLabel('Confirm spell'));
         }
         final run = tester.widget<Chamber>(find.byType(Chamber)).attempt;
         Future<void> pauseAt(double beat) async {
@@ -247,7 +247,7 @@ void main() {
           ) {
             await pumpPlayback(tester, run, 20);
           }
-          await tester.tap(find.byTooltip('Pause'));
+          await tester.tap(find.bySemanticsLabel('Pause'));
           await tester.pumpAndSettle();
         }
 
@@ -262,7 +262,7 @@ void main() {
             await tap(find.text(speed));
           }
         }
-        await tester.tap(find.byTooltip('Release Nib'));
+        await tester.tap(find.bySemanticsLabel('Release Nib'));
         if (shortcut) {
           final wall = run.bodies.singleWhere(
             (b) => b.column == 5 && b.row == 5,
@@ -272,7 +272,7 @@ void main() {
           expect(wall.received, greaterThan(0));
           await capture('warming');
           await tap(find.text('½×'));
-          await tester.tap(find.byTooltip('Resume'));
+          await tester.tap(find.bySemanticsLabel('Resume'));
         }
         if (overload) {
           await tester.pumpAndSettle();
@@ -291,7 +291,7 @@ void main() {
           expect(run.mist, hasLength(4));
           expect(run.waters.every((b) => b.gap == 0), isTrue);
           await capture('bubbles');
-          await tester.tap(find.byTooltip('Resume'));
+          await tester.tap(find.bySemanticsLabel('Resume'));
           for (var i = 0; i < 100 && run.mist.isNotEmpty; i++) {
             await pumpPlayback(tester, run, 20);
           }
@@ -300,7 +300,7 @@ void main() {
             run.waters.singleWhere((b) => b.column == 4 && b.row == 5).returned,
             4 * quanta,
           );
-          await tester.tap(find.byTooltip('Pause'));
+          await tester.tap(find.bySemanticsLabel('Pause'));
           await tester.pumpAndSettle();
           return;
         }
@@ -319,13 +319,13 @@ void main() {
         if (level == Level.firstRime && !idle && !shortcut) {
           expect(run.y, inExclusiveRange(1, 2));
         }
-        await tester.tap(find.byTooltip('Resume'));
+        await tester.tap(find.bySemanticsLabel('Resume'));
         if (shortcut) {
           await pauseAt(29.5);
           expect(run.waters.any((b) => b.column == 8 && b.row == 5), isTrue);
           expect(run.x, inExclusiveRange(8, 9));
           await capture('outerEdge');
-          await tester.tap(find.byTooltip('Resume'));
+          await tester.tap(find.bySemanticsLabel('Resume'));
         }
         for (var i = 0; i < 400 && run.outcome == null; i++) {
           await pumpPlayback(tester, run, 60);

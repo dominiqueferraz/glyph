@@ -43,6 +43,18 @@ class GameSettings {
   bool isComplete(Level level) => _records.containsKey(level);
   Future<void> _pending = Future.value();
 
+  final _seenRoutes = <Level>{};
+  bool hasSeenRoute(Level level) => _seenRoutes.contains(level);
+
+  Future<void> markRouteSeen(Level level) async {
+    if (!_seenRoutes.add(level)) return;
+    final seen = _seenRoutes.map((l) => l.name).toList();
+    _pending = _pending.then(
+      (_) => _save((store) => store.setStringList('seenRouteLessons', seen)),
+    );
+    await _pending;
+  }
+
   final _seenForms = <NibForm>{};
   bool shouldIntroduce(Level level) =>
       level.number % 50 == 1 &&
@@ -80,6 +92,7 @@ class GameSettings {
         'lastLevel',
         'roomStars',
         'seenForms',
+        'seenRouteLessons',
       },
     );
     final names = Level.values.asNameMap();
@@ -117,6 +130,11 @@ class GameSettings {
       } on FormatException catch (error) {
         debugPrint('Could not read stars. $error');
       }
+    }
+    if (values['seenRouteLessons'] case List<Object?> seen) {
+      settings._seenRoutes.addAll(
+        Level.values.where((l) => seen.contains(l.name)),
+      );
     }
     if (values['seenForms'] case List<Object?> seen) {
       settings._seenForms.addAll(
@@ -169,11 +187,18 @@ class GameSettings {
   Future<void> resetLevels() async {
     await _pending;
     await _store?.clear(
-      allowList: {'lastLevel', 'completedLevels', 'roomStars', 'seenForms'},
+      allowList: {
+        'lastLevel',
+        'completedLevels',
+        'roomStars',
+        'seenForms',
+        'seenRouteLessons',
+      },
     );
     lastLevel = null;
     _records.clear();
     _seenForms.clear();
+    _seenRoutes.clear();
   }
 
   void setDebug(bool value) {

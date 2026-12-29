@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
     await capture('home');
     expect(find.byIcon(Icons.search_rounded), findsNothing);
-    final settingsButton = find.byTooltip('Settings');
+    final settingsButton = find.bySemanticsLabel('Settings');
     final gear = tester.getRect(settingsButton);
     final inset = MediaQuery.paddingOf(tester.element(cover)).right;
     expect(gear.right, closeTo(beforeDrag.right - inset - 12, .01));
@@ -60,7 +60,7 @@ void main() {
     await tap(find.text('Kindling'));
     await tap(find.text('Kindling'));
     expect(find.text(LevelBook.group(Level.kindling)), findsOneWidget);
-    await tap(find.byTooltip('Back'));
+    await tap(find.bySemanticsLabel('Back'));
     expect(find.byType(ListTile), findsNothing);
     await tap(find.text(LevelBook.group(last)));
     await tap(find.widgetWithText(ListTile, last.title));
@@ -89,9 +89,9 @@ void main() {
       findsOneWidget,
     );
     await capture('restored');
-    await tap(find.byTooltip('Back'));
+    await tap(find.bySemanticsLabel('Back'));
 
-    await tap(find.byTooltip('Settings'));
+    await tap(find.bySemanticsLabel('Settings'));
     expect(settings.failureDelay, FailureDelay.oneSecond);
     await tap(find.text('After 1s'));
     await tap(find.text('Immediately').last);
@@ -111,11 +111,11 @@ void main() {
     expect(find.text('0 / 26').hitTestable(), findsOneWidget);
     await tap(find.text(LevelBook.group(Level.kindling)));
     await tap(find.text(Level.kindling.title));
-    expect(find.text('Add a glyph'), findsOneWidget);
+    expect(find.text('Build a glyph'), findsOneWidget);
     await capture('tutorial');
     await tap(find.text(Level.kindling.title));
 
-    await tap(find.byTooltip('Back'));
+    await tap(find.bySemanticsLabel('Back'));
     expect(tester.getRect(settingsButton), gear);
     await capture('reset-home');
   });

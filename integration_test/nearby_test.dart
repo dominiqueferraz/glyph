@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Glyph 1'), findsOneWidget);
     await capture('details');
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Right water'));
     await tester.pumpAndSettle();
@@ -93,7 +93,7 @@ void main() {
     await tester.tap(find.text('Step').hitTestable());
     await tester.pumpAndSettle();
     expect(run.step, step + 1);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.bySemanticsLabel('Close'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Right water'));
     await tester.pumpAndSettle();

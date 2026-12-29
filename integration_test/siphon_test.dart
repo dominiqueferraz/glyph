@@ -68,7 +68,7 @@ void main() {
         reach == 'Down right' ? find.bySemanticsLabel(reach) : find.text(reach),
       );
       if (previous == null) await capture(label.toLowerCase());
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
     }
 
     Future<void> finish(Outcome expected) async {
@@ -86,7 +86,7 @@ void main() {
     await capture('ready');
     await compose('Liquid', 'Down right');
     await compose('Meltable', 'Ahead');
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await until(145);
     await capture('climb');
     await until(900);
@@ -140,19 +140,19 @@ void main() {
     await tap(find.text('2×'));
     expect(find.text('4×'), findsOneWidget);
     await compose('Meltable', 'Nearby', 'Ahead');
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await finish(Outcome.escaped);
     expect(run().heat, closeTo(9.72, .01));
     await tap(find.text('Retry'));
     settings.setLines(true);
     await compose('Liquid', 'Nearby', 'Down right');
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await finish(Outcome.escaped);
     expect(run().sources.first.supplied, 0);
     expect(run().sources.last.supplied / quanta, closeTo(55.91, .01));
     expect(run().panes.every((pane) => pane.full), isTrue);
     await tap(find.text('Levels'));
-    await tap(find.byTooltip('Back'));
+    await tap(find.bySemanticsLabel('Back'));
     await tap(find.text(LevelBook.group(Level.firstLight)));
     await tap(find.text(Level.firstLight.title));
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
@@ -169,8 +169,8 @@ void main() {
         find.descendant(of: find.byType(Editor), matching: find.text(label)),
       );
     }
-    await tap(find.byTooltip('Confirm spell'));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await finish(Outcome.extinguished);
     expect(run().stoppedAtForecast, isTrue);
     expect(run().step, lessThan(31 * HeatEngine.beat));

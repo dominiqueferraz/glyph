@@ -124,10 +124,9 @@ void main() {
         (entry) =>
             entry.key.frost &&
             !entry.key.guided &&
-            entry.key.materialLesson == null &&
-            entry.key.starLesson == null,
+            entry.key.mechanicLesson == null,
       );
-      expect(rooms, hasLength(43));
+      expect(rooms, hasLength(50));
       final independent = rooms.where(
         (entry) => entry.value.any((strip) {
           final actions = strip.map((mark) => mark.parts!.action).toSet();

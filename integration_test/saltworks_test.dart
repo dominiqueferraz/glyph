@@ -39,7 +39,7 @@ void main() {
             await tap(find.text('Loose'));
             await tap(find.bySemanticsLabel(reach));
           }
-          await tap(find.byTooltip('Confirm spell'));
+          await tap(find.bySemanticsLabel('Confirm spell'));
         }
         for (final (slot, action, property) in [
           (4, 'Give', 'Liquid'),
@@ -52,7 +52,7 @@ void main() {
           await tap(
             slot == 4 ? find.bySemanticsLabel('Left') : find.text('Ahead'),
           );
-          await tap(find.byTooltip('Confirm spell'));
+          await tap(find.bySemanticsLabel('Confirm spell'));
         }
         for (final (cell, reading) in [
           ('Brine (4, 1)', 'Solution saturation 100%'),
@@ -62,7 +62,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text(cell), findsOneWidget);
           expect(find.bySemanticsLabel(reading), findsOneWidget);
-          await tester.tap(find.byTooltip('Close'));
+          await tester.tap(find.bySemanticsLabel('Close'));
           await tester.pumpAndSettle();
         }
         if (const bool.fromEnvironment('GLYPH_SALTWORKS_SCREEN')) {
@@ -89,7 +89,7 @@ void main() {
       expect(a.level, level);
       await tap(find.text('1×'));
       await tap(find.text('2×'));
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       for (var i = 0; i < 500 && a.outcome == null; i++) {
         await tester.pump(const Duration(milliseconds: 60));
       }

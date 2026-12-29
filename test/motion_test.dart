@@ -336,7 +336,7 @@ void main() {
           matching: find.byType(Mark),
         );
         expect(tester.getCenter(preview), centre, reason: glyph.label);
-        await tester.tap(find.byTooltip('Cancel changes'));
+        await tester.tap(find.bySemanticsLabel('Cancel changes').last);
         await tester.pumpAndSettle();
       }
     });
@@ -423,7 +423,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     Chamber board() => tester.widget<Chamber>(find.byType(Chamber));
     for (var i = 0; i < 4; i++) {
@@ -561,7 +561,7 @@ void main() {
         if (pulse.strength > 0) index + 1,
     };
     expect(glowing(), isEmpty);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 210));
     expect(glowing(), {1, 2, 3});
@@ -574,7 +574,7 @@ void main() {
     expect(glowing(), isEmpty);
     await tester.pump(const Duration(milliseconds: 200));
     expect(glowing(), {4});
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     expect(glowing(), isEmpty);
   });
@@ -784,7 +784,7 @@ void main() {
             ),
         ];
         final idle = slots();
-        await tester.tap(find.byTooltip('Release Nib'));
+        await tester.tap(find.bySemanticsLabel('Release Nib'));
         await tester.pump();
         await tester.pump(Duration(microseconds: 840000 ~/ speed.quarters));
         expect(a.interactions, isNotEmpty);
@@ -797,10 +797,10 @@ void main() {
         double blend() => tester.widget<Chamber>(find.byType(Chamber)).blend;
         final fraction = blend();
         expect(fraction, inExclusiveRange(0, 1));
-        await tester.tap(find.byTooltip('Pause'));
+        await tester.tap(find.bySemanticsLabel('Pause'));
         await tester.pumpAndSettle();
         expect(blend(), fraction);
-        await tester.tap(find.byTooltip('Resume'));
+        await tester.tap(find.bySemanticsLabel('Resume'));
         await tester.pump();
         expect(blend(), fraction);
         for (var i = 0; i < 160 && a.outcome == null; i++) {
@@ -827,7 +827,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 17));
 

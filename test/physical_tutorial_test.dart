@@ -1,4 +1,5 @@
 import 'lesson_routes.dart';
+import 'star_programs.dart' show starProgram;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph/level_book.dart';
@@ -119,10 +120,9 @@ void main() {
     for (final level in [
       Level.spillway,
       Level.leak,
-      Level.borrowedFire,
-      Level.crossCurrent,
-      Level.roundAgain,
-      Level.twinVaults,
+      Level.handoff,
+      Level.priority,
+      Level.graft,
     ]) {
       final run = Attempt(level);
       await tester.pumpWidget(
@@ -146,33 +146,79 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         bubble,
-        [Level.spillway, Level.leak, Level.crossCurrent].contains(level)
+        [Level.spillway, Level.leak].contains(level)
             ? findsOneWidget
             : findsNothing,
       );
-      if (level == Level.leak || level == Level.crossCurrent) {
+      if (level == Level.leak) {
         final sign = tester.widget<Mark>(
           find.descendant(of: bubble, matching: find.byType(Mark)),
         );
         expect(sign.layer, 1);
-        expect(
-          sign.slot,
-          level == Level.leak ? Property.wetFlammable : Property.looseWet,
-        );
+        expect(sign.slot, Property.wetFlammable);
       }
       expect(run.marks.every((mark) => mark.isEmpty), isTrue);
     }
   });
 
-  for (final level in [
-    Level.interval,
-    Level.siphon,
-    Level.kickoff,
-    Level.undercroft,
-    Level.falseTwin,
+  for (final (level, strip) in [
+    (Level.interval, 'PAl 2'),
+    (Level.siphon, 'THLc Mx'),
+    (Level.kickoff, 'Br Br Cr'),
+    (Level.undercroft, 'Mx PAx'),
+    (Level.falseTwin, 'PEx Pr 3'),
   ]) {
+    testWidgets('${level.title} skips the lesson after earning its star', (
+      tester,
+    ) async {
+      final settings = GameSettings();
+      final run = Attempt(level, starProgram(strip));
+      advance(run, 200);
+      final result = settings.finish(run)!;
+      expect(result.record.earned(level.routeLesson!.goal), isTrue);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Room(
+            initial: Attempt(level),
+            settings: settings,
+            onAttempt: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TutorialBubble), findsNothing);
+    });
+
+    testWidgets('${level.title} teaches the alternate route on return', (
+      tester,
+    ) async {
+      screen(tester, const Size(320, 568));
+      final settings = GameSettings(completed: [level]);
+      for (final expected in [findsOneWidget, findsNothing]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Room(
+              key: UniqueKey(),
+              initial: Attempt(level),
+              settings: settings,
+              onAttempt: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(level.routeLesson!.prompt.detail), expected);
+        final bubble = find.byType(TutorialBubble);
+        if (bubble.evaluate().isNotEmpty) {
+          final rect = tester.getRect(bubble);
+          expect(rect.intersect(const Rect.fromLTWH(0, 0, 320, 568)), rect);
+          final slot = find.bySemanticsLabel(RegExp('Edit glyph 1')).first;
+          expect(rect.overlaps(tester.getRect(slot)), isFalse);
+        }
+      }
+    });
+
     testWidgets(
-      '${level.title} saves bonus guidance for goals and return visits',
+      '${level.title} keeps star goals separate and skips repeat lessons',
       (tester) async {
         screen(tester, const Size(390, 844));
         await tester.pumpWidget(const GlyphApp());
@@ -186,22 +232,19 @@ void main() {
 
         await tap(find.text(LevelBook.group(level)));
         await tap(find.text(level.title));
-        final detail = level.starLesson!.detail;
+        final bubble = find.byType(TutorialBubble);
+        final detail = level.routeLesson!.prompt.detail;
         expect(find.text(detail), findsNothing);
-        await tap(find.byTooltip('Star goals'));
+        await tap(find.bySemanticsLabel(RegExp('^Star goals,')));
         expect(find.textContaining(detail, findRichText: true), findsNothing);
         await tap(find.text('Close'));
         expect(find.text(detail), findsOneWidget);
+        expect(bubble, findsOneWidget);
         await tap(find.bySemanticsLabel('Back to levels'));
         await tap(find.text(level.title));
-        expect(find.text(detail), findsOneWidget);
+        expect(bubble, findsNothing);
         await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')).first);
-        expect(
-          find.byType(TutorialBubble),
-          [Level.interval, Level.falseTwin, Level.siphon].contains(level)
-              ? findsOneWidget
-              : findsNothing,
-        );
+        expect(bubble, findsNothing);
       },
     );
   }
@@ -220,7 +263,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pumpAndSettle();
     expect(settings.isComplete(Level.interval), isTrue);
     await tester.tap(find.text('Retry'));
@@ -239,28 +282,42 @@ void main() {
       Level.lastAnchor,
     ]) {
       expect(level.guided, isFalse, reason: level.title);
-      expect(level.materialLesson, isNull, reason: level.title);
+      expect(level.mechanicLesson, isNull, reason: level.title);
     }
-    expect(Level.kickoff.starLesson!.detail, contains('twice in one beat'));
-    final lessons = <Prompt>{};
+    expect(
+      Level.kickoff.routeLesson!.prompt.detail,
+      contains('twice in one beat'),
+    );
+    expect(Level.campaign.where((l) => l.routeLesson != null), hasLength(5));
+    expect(
+      Level.campaign.where((l) => l.guided || l.mechanicLesson != null),
+      hasLength(13),
+    );
+    final lessons = <String>{};
     for (final level in Level.campaign) {
-      if (level.materialLesson ?? level.starLesson case final lesson?) {
-        expect(lessons.add(lesson), isTrue, reason: level.title);
+      for (final lesson in [
+        level.mechanicLesson,
+        level.routeLesson?.prompt,
+        if (level.guided) level.introduction,
+      ].whereType<Prompt>()) {
+        expect(lessons.add(lesson.title), isTrue, reason: level.title);
       }
     }
   });
 
   test('room guidance avoids quantities and recipes across the campaign', () {
     for (final level in Level.campaign) {
-      final prompt = level.guided
-          ? level.introduction
-          : level.materialLesson ?? level.starLesson;
-      if (prompt == null) continue;
-      expect(
-        '${prompt.title} ${prompt.detail}',
-        isNot(matches(r'[0-9¼½%]|Try |→')),
-        reason: level.title,
-      );
+      for (final prompt in [
+        level.mechanicLesson,
+        level.routeLesson?.prompt,
+        if (level.guided) level.introduction,
+      ].whereType<Prompt>()) {
+        expect(
+          '${prompt.title} ${prompt.detail}',
+          isNot(matches(r'[0-9¼½%]|Try |→')),
+          reason: level.title,
+        );
+      }
     }
   });
 
@@ -394,7 +451,7 @@ void main() {
         );
         expect(tester.widget<CustomPaint>(paints).painter, isA<Handwriting>());
         expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
-        await tester.tap(find.byTooltip('Cancel changes'));
+        await tester.tap(find.bySemanticsLabel('Cancel changes').last);
         await tester.pumpAndSettle();
       }
     }
@@ -427,7 +484,7 @@ void main() {
           (Level.openCircuit, HeatAction.take, [Property.charged], choices),
           (Level.firstBreath, HeatAction.give, [Property.refillable], choices),
           (Level.firstBreath, HeatAction.take, [Property.pressurized], choices),
-          (Level.airPocket, HeatAction.take, [Property.pressurized], choices),
+          (Level.airPocket, HeatAction.take, [Property.pressurized], null),
           (
             Level.leak,
             HeatAction.give,
@@ -484,7 +541,7 @@ void main() {
       }
       await draw(GlyphStroke.right);
       expect(bubble, findsNothing, reason: level.title);
-      await tester.tap(find.byTooltip('Undo'));
+      await tester.tap(find.bySemanticsLabel('Undo'));
       await tester.pumpAndSettle();
       expect(tester.widget<TutorialBubble>(bubble).label, label);
     }
@@ -548,10 +605,10 @@ void main() {
       }
     }
     expect(find.bySemanticsLabel('Example matched'), findsNothing);
-    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Confirm spell'));
     await tester.pumpAndSettle();
     expect(game(tester).marks.first.ink, hasLength(3));
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(settings.completed, {Level.corkLift});
     expect(find.text('Level complete!'), findsOneWidget);
@@ -609,12 +666,12 @@ void main() {
           await tap(direction);
         }
         expect(find.bySemanticsLabel('Example matched'), findsNothing);
-        await tap(find.byTooltip('Confirm spell'));
+        await tap(find.bySemanticsLabel('Confirm spell'));
         expect(game(tester).marks[i].parts, mark.parts);
         expect(cached, same(game(tester)));
       }
       expect(game(tester).program, hasLength(3));
-      await tap(find.byTooltip('Release Nib'));
+      await tap(find.bySemanticsLabel('Release Nib'));
       expect(settings.completed, {Level.spillway});
       expect(find.text('Level complete!'), findsOneWidget);
     },

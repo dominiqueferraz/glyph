@@ -98,17 +98,17 @@ void main() {
         expect(slots.hitTestable(), findsNWidgets(level.slotCount));
         final first = tester.getRect(slots.first);
         final last = tester.getRect(slots.last);
-        final erase = tester.getRect(find.byTooltip('Erase all glyphs'));
+        final erase = tester.getRect(find.bySemanticsLabel('Erase all glyphs'));
         final speed = tester.getRect(
           find.bySemanticsLabel(RegExp('Playback speed')),
         );
         expect(first.left - erase.right, closeTo(speed.left - last.right, .01));
         double right = 0;
         for (final target in [
-          find.byTooltip('Erase all glyphs'),
+          find.bySemanticsLabel('Erase all glyphs'),
           for (var i = 0; i < level.slotCount; i++) slots.at(i),
           find.bySemanticsLabel(RegExp('Playback speed')),
-          find.byTooltip('Release Nib'),
+          find.bySemanticsLabel('Release Nib'),
         ]) {
           expect(target.hitTestable(), findsOneWidget);
           final rect = tester.getRect(target);
@@ -163,7 +163,9 @@ void main() {
         expect(icons[i].center - icons[i - 1].center, const Offset(36, 0));
       }
       for (final label in ['Tips', 'How to Play', 'Settings']) {
-        final target = tester.getRect(find.byTooltip(label).hitTestable());
+        final target = tester.getRect(
+          find.bySemanticsLabel(label).hitTestable(),
+        );
         expect(target.width, greaterThanOrEqualTo(48));
         expect(target.height, greaterThanOrEqualTo(48));
       }
@@ -189,8 +191,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final help = tester.getRect(find.byTooltip('How to Play'));
-        final settings = tester.getRect(find.byTooltip('Settings'));
+        final help = tester.getRect(find.bySemanticsLabel('How to Play'));
+        final settings = tester.getRect(find.bySemanticsLabel('Settings'));
         expect(settings.left, closeTo(help.right, .01));
         expect(settings.center.dy, closeTo(help.center.dy, .01));
         final question = tester.getCenter(
@@ -201,7 +203,7 @@ void main() {
         expect(question.dy, closeTo(gear.dy, .01));
         expect(help.width, greaterThanOrEqualTo(48));
         expect(settings.width, greaterThanOrEqualTo(48));
-        final erase = tester.getRect(find.byTooltip('Erase all glyphs'));
+        final erase = tester.getRect(find.bySemanticsLabel('Erase all glyphs'));
         final speed = tester.getRect(
           find.bySemanticsLabel(RegExp('Playback speed')),
         );
@@ -261,13 +263,13 @@ void main() {
     await resize(portrait);
     await tester.tap(find.text('Ahead'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Confirm spell'));
+    await tester.tap(find.bySemanticsLabel('Confirm spell'));
     await tester.pumpAndSettle();
     expect(game(tester).spell, Spell.ahead);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     final run = game(tester);
     final step = run.step;
@@ -276,7 +278,7 @@ void main() {
       await resize(size);
       expect(game(tester), same(run));
       expect(run.step, step);
-      expect(find.byTooltip('Resume').hitTestable(), findsOneWidget);
+      expect(find.bySemanticsLabel('Resume').hitTestable(), findsOneWidget);
     }
   });
 
@@ -294,14 +296,14 @@ void main() {
           await open(tester, compose: false);
           final attempt = game(tester);
           if (left) {
-            await tester.tap(find.byTooltip('Settings'));
+            await tester.tap(find.bySemanticsLabel('Settings'));
             await tester.pumpAndSettle();
             final toggle = find.text('Glyphs on the left');
             await tester.scrollUntilVisible(toggle, 120);
             await tester.pumpAndSettle();
             await tester.tap(toggle);
             await tester.pumpAndSettle();
-            await tester.tap(find.byTooltip('Back'));
+            await tester.tap(find.bySemanticsLabel('Back'));
             await tester.pumpAndSettle();
             expect(game(tester), same(attempt));
           }
@@ -320,7 +322,7 @@ void main() {
             closeTo(left == right ? 867 * .44 : 951 * .44 - 84, .01),
           );
           final first = tester.getRect(slot());
-          final release = tester.getRect(find.byTooltip('Release Nib'));
+          final release = tester.getRect(find.bySemanticsLabel('Release Nib'));
           expect(first.left, closeTo(controls.left + 16, .01));
           expect(release.right, closeTo(controls.right - 16, .01));
           await tester.tap(slot());
@@ -330,7 +332,7 @@ void main() {
           await tester.drag(pad, const Offset(12, 42));
           await tester.pumpAndSettle();
           expect(tester.getRect(pad), area);
-          await tester.tap(find.byTooltip('Cancel changes'));
+          await tester.tap(find.bySemanticsLabel('Cancel changes').last);
           await tester.pumpAndSettle();
           expect(tester.getRect(slot()), first);
           expect(tester.getRect(board), frame);
@@ -346,22 +348,22 @@ void main() {
             isTrue,
           );
           expect(tester.getRect(board), frame);
-          await tester.tap(find.byTooltip('Close'));
+          await tester.tap(find.bySemanticsLabel('Close'));
           await tester.pumpAndSettle();
-          expect(tester.getRect(find.byTooltip('Release Nib')), release);
+          expect(tester.getRect(find.bySemanticsLabel('Release Nib')), release);
         },
       );
     }
   }
 
-  testWidgets('showing and hiding a lesson leaves all eight glyphs in place', (
+  testWidgets('showing and hiding a lesson leaves all glyphs in place', (
     tester,
   ) async {
     screen(tester, openBook);
     await tester.pumpWidget(
       MaterialApp(
         home: Room(
-          initial: Attempt(Level.firstDrops),
+          initial: Attempt(Level.leak),
           settings: GameSettings(),
           onAttempt: (_) {},
         ),
@@ -373,15 +375,16 @@ void main() {
     List<Rect> geometry() => [
       tester.getRect(board),
       tester.getRect(find.byType(ControlBand).last),
-      for (var i = 0; i < 8; i++) tester.getRect(slots.at(i)),
+      for (var i = 0; i < Level.leak.slotCount; i++)
+        tester.getRect(slots.at(i)),
     ];
     final before = geometry();
     expect(hint, findsOneWidget);
-    await tester.tap(find.byTooltip('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     expect(hint, findsNothing);
     expect(geometry(), before);
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.bySemanticsLabel('Pause'));
     await tester.pumpAndSettle();
     expect(geometry(), before);
   });
@@ -436,7 +439,7 @@ void main() {
         }
         for (final target in [
           find.byType(Inspector),
-          find.byTooltip('Release Nib'),
+          find.bySemanticsLabel('Release Nib'),
           find.byKey(const ValueKey('meter-pill')),
         ]) {
           final rect = tester.getRect(target);
@@ -454,7 +457,7 @@ void main() {
         }
         expect(pad.hitTestable(), findsOneWidget);
         if (stacked) {
-          await tester.tap(find.byTooltip('Cancel changes'));
+          await tester.tap(find.bySemanticsLabel('Cancel changes').last);
         } else {
           await tester.tapAt(frame.center);
         }

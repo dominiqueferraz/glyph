@@ -14,26 +14,19 @@ import 'package:glyph/tutorial_bubble.dart';
 import 'widget_test.dart' show game, screen;
 
 void main() {
-  testWidgets('control labels use the tutorial bubble theme', (tester) async {
+  testWidgets('Settings has an accessible name without a popup', (
+    tester,
+  ) async {
     await tester.pumpWidget(const GlyphApp());
     await tester.pumpAndSettle();
-    await tester.longPress(find.byTooltip('Settings'));
-    await tester.pump(const Duration(milliseconds: 250));
-    final label = find.text('Settings');
-    final theme = TutorialBubble.tooltipTheme;
-    expect(tester.widget<Text>(label).style, theme.textStyle);
-    expect(
-      find.ancestor(
-        of: label,
-        matching: find.byWidgetPredicate(
-          (w) => w is Container && w.decoration == theme.decoration,
-        ),
-      ),
-      findsOneWidget,
+    final press = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Settings')),
     );
+    await tester.pump(const Duration(milliseconds: 850));
     await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNothing);
+    await press.cancel();
   });
-
 
   for (final (level, target) in [
     (Level.kindling, Property.flammable),
@@ -75,7 +68,7 @@ void main() {
       if (level == Level.kindling) await tap(find.text('Continue'));
       final slot = find.bySemanticsLabel(RegExp('Edit glyph 1'));
       expect(
-        prompt('Add a glyph').center.dx,
+        prompt(level.introduction.title).center.dx,
         closeTo(tester.getCenter(slot).dx, .01),
       );
       await tap(slot);
@@ -91,11 +84,9 @@ void main() {
       expect(sign.parts!.action, HeatAction.give);
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(pad);
-      expect(
-        prompt('Undo').center.dx,
-        closeTo(tester.getCenter(find.byTooltip('Undo')).dx, .01),
-      );
-      await tap(find.byTooltip('Undo'));
+      prompt('Check the drawing');
+      expect(find.text('Undo'), findsNothing);
+      await tap(find.bySemanticsLabel('Undo'));
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(find.text('Assemble'));
       for (final choice in ['Give', target.label, 'Ahead']) {
@@ -111,16 +102,17 @@ void main() {
       await tap(find.text('Draw'));
       expect(tester.widget<DrawingPad>(pad).lines, isEmpty);
       await tap(find.text('Assemble'));
-      await tap(find.byTooltip('Erase glyph'));
+      await tap(find.bySemanticsLabel('Erase glyph'));
       prompt('Choose an action');
-      await tap(find.byTooltip('Undo'));
-      expect(
-        prompt('Save').right,
-        lessThan(tester.getRect(find.byTooltip('Confirm spell')).left),
-      );
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Undo'));
+      expect(find.text('Save'), findsNothing);
       expect(bubble, findsOneWidget);
-      expect(find.byTooltip('Release Nib').hitTestable(), findsOneWidget);
+      await tap(find.bySemanticsLabel('Confirm spell'));
+      expect(bubble, findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Release Nib').hitTestable(),
+        findsOneWidget,
+      );
       final run = game(tester);
       expect(run.marks.single.parts, (
         action: HeatAction.give,
@@ -130,11 +122,11 @@ void main() {
       ));
       await tap(slot);
       await tap(find.text('Draw'));
-      await tap(find.byTooltip('Confirm spell'));
+      await tap(find.bySemanticsLabel('Confirm spell'));
       expect(find.byType(DrawingPad), findsOneWidget);
-      await tap(find.byTooltip('Cancel changes'));
+      await tap(find.bySemanticsLabel('Cancel changes').last);
       expect(game(tester), same(run));
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pump();
       prompt('Ahead checks the next barrier');
       for (var i = 0; i < 150 && run.casts.isEmpty; i++) {
@@ -143,18 +135,18 @@ void main() {
       final material = level == Level.kindling ? 'timber' : 'glass';
       prompt('Nib gives heat to $material');
       final combined = run.pulseLesson.detail;
-      expect(combined, contains(level == Level.kindling ? 'ash' : 'drains'));
+      expect(combined, contains('reserve'));
       expect(find.text(combined), findsOneWidget);
       expect(run.pulseLesson.detail, isNot(matches(r'[0-9]')));
-      await tester.tap(find.byTooltip('Pause'));
+      await tester.tap(find.bySemanticsLabel('Pause'));
       await tester.pumpAndSettle();
       prompt('Nib gives heat to $material');
-      await tester.tap(find.byTooltip('Resume'));
+      await tester.tap(find.bySemanticsLabel('Resume'));
       await tester.pump();
       for (var i = 0; i < 40 && run.casts.isNotEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(run.reaction, isNotNull);
+
       for (var i = 0; i < 12; i++) {
         prompt('Nib gives heat to $material');
         expect(find.text(combined), findsOneWidget);
@@ -162,18 +154,15 @@ void main() {
       }
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
-      prompt(run.reaction!.title);
-      if (level == Level.kindling) {
-        expect(find.text('The timber caught fire'), findsOneWidget);
-      }
+      prompt((run.reaction ?? run.waiting).title);
       await tester.pumpAndSettle();
       expect(run.outcome, Outcome.escaped);
       expect(bubble, findsNothing);
       await tap(find.text('Retry'));
-      expect(bubble, findsOneWidget);
+      expect(bubble, findsNothing);
       expect(game(tester).marks.single, same(run.marks.single));
       expect(find.byType(CompletionMark), findsOneWidget);
-      await tester.tap(find.byTooltip('Release Nib'));
+      await tester.tap(find.bySemanticsLabel('Release Nib'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(find.text(level.title));
@@ -184,7 +173,7 @@ void main() {
       );
       await tap(find.text(level.title));
       expect(find.byType(CompletionMark), findsOneWidget);
-      expect(find.byTooltip('Resume'), findsOneWidget);
+      expect(find.bySemanticsLabel('Resume'), findsOneWidget);
     }, variant: TargetPlatformVariant.mobile());
   }
 
@@ -222,7 +211,7 @@ void main() {
       await tap(find.text(choice));
     }
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
     expect(find.text('Draw a vertical wave'), findsOneWidget);
@@ -238,7 +227,7 @@ void main() {
       await tap(find.text(choice));
     }
     expect(find.text('Nearby shares a pulse across matches.'), findsOneWidget);
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(find.text('Nib tries glyphs from left to right'), findsOneWidget);
   });
 
@@ -272,12 +261,12 @@ void main() {
       await tap(find.text(label));
     }
     expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(find.text('Move heat from Liquid to Hot'), findsOneWidget);
     await tap(find.bySemanticsLabel(RegExp('Edit glyph 2')));
     expect(find.text('Draw a vertical wave'), findsOneWidget);
-    await tap(find.byTooltip('Cancel changes'));
-    await tap(find.byTooltip('Release Nib'));
+    await tap(find.bySemanticsLabel('Cancel changes').last);
+    await tap(find.bySemanticsLabel('Release Nib'));
     expect(game(tester).step, 0);
     expect(find.text('Nib can’t get through.'), findsOneWidget);
     await tap(find.text('Edit glyph'));
@@ -286,7 +275,7 @@ void main() {
     for (final label in ['From Liquid', 'Hot', 'To Hot', 'Liquid']) {
       await tap(find.text(label));
     }
-    await tap(find.byTooltip('Confirm spell'));
+    await tap(find.bySemanticsLabel('Confirm spell'));
     expect(find.text('Move heat from Hot to Liquid'), findsOneWidget);
     expect(find.textContaining('Try '), findsNothing);
   }, variant: TargetPlatformVariant.mobile());
@@ -381,7 +370,7 @@ void main() {
     });
   }
 
-  test('Nearby explains a split, then the result of burning the gate', () {
+  test('Nearby explains a split without repeating material descriptions', () {
     final run = Attempt(Level.firstLight, [
       const Inscription.assembled((
         action: HeatAction.transfer,
@@ -399,7 +388,7 @@ void main() {
     while (run.outcome == null && run.step < 3000) {
       run.advance();
     }
-    expect(run.reaction?.title, contains('caught fire'));
+    expect(run.reaction, isNull);
   });
 
   for (final level in [Level.firstLight, Level.siphon]) {

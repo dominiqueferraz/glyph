@@ -2,11 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'cavern.dart';
-import 'glyph.dart' show ControlBand;
 import 'shaft.dart';
 import 'home_screen.dart';
 import 'hollow_cube.dart';
-import 'tutorial_bubble.dart';
 import 'typography.dart';
 import 'level_book.dart';
 import 'room.dart';
@@ -99,12 +97,6 @@ class GlyphApp extends StatelessWidget {
         brightness: Brightness.dark,
       ),
       scaffoldBackgroundColor: basalt,
-      tooltipTheme: TutorialBubble.tooltipTheme.copyWith(
-        // Tooltips live in the overlay, outside the room’s SafeArea.
-        margin: EdgeInsets.symmetric(
-          horizontal: ControlBand.sideInset(context) + 8,
-        ),
-      ),
       splashFactory: NoSplash.splashFactory,
     ),
     home: _Home(settings, hollowCube),
