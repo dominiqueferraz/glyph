@@ -270,22 +270,17 @@ class _Guide extends StatelessWidget {
           Property.wet,
           'The double loop selects wet cells, including damp solids.',
         ),
-        target(Property.hot, 'A triangle selects materials with stored heat.'),
-        note(
-          'Transfer draws heat from a liquid to warm another material. The source can freeze. Heated water boils away as steam.',
+        target(
+          Property.hot,
+          'A triangle selects material above zero thermal energy.',
         ),
+        note('When Transfer draws heat from water, the source can freeze.'),
         target(
           Property.wetFlammable,
           'Touch Wet to the peaks for Give or Take. This skips dry fuel. Keep the other signs separate.',
         ),
-        target(
-          Property.chargeable,
-          'Spark can Give 2 charge to an empty capacitor.',
-        ),
-        target(
-          Property.charged,
-          'Spark can Take 2 charge from a full capacitor.',
-        ),
+        target(Property.chargeable, 'An empty capacitor can receive charge.'),
+        target(Property.charged, 'A full capacitor can supply charge.'),
         target(
           Property.pressurized,
           'Take from a tank with air or a device holding a pulse. Use this as the source for Transfer.',
@@ -304,7 +299,7 @@ class _Guide extends StatelessWidget {
         entry(
           const Mark(Spell.nearby, layer: 2),
           'Nearby',
-          'Circle the signs to search Nib’s cell and its neighbours, including diagonals. Nearby shares heat across matches. Physical actions, charge and air use the nearest match.',
+          'Circle the signs to search Nib’s cell and its neighbours, including diagonals. Heat and cold split across matches. Physical actions, charge, air and magnetic pulses use the nearest match.',
         ),
         note(
           'Draw an arrow in one stroke. Return to the tip between wings. Give and Take aim at a neighbour. The arrow stays fixed when Nib turns.',
@@ -380,26 +375,29 @@ class _Guide extends StatelessWidget {
           'An open coil still attracts pulses. Routes of equal length are checked up, right, down, then left. A pulse keeps its original route.',
         ),
         note(
+          'A gold rim marks a conducting reef pad. Hold the pad to check its water and salt levels.',
+        ),
+        note(
           'Tap a reed before release to preview the gusts. Hold it to inspect the schedule. The shoe briefly loses contact as it moves.',
         ),
       ]),
       section('Lodestone', [
         note(
-          'Give powers a winding. Take recovers a pulse from a battery or winding. Transfer moves it along the arrow.',
+          'Give powers a winding. Take recovers a pulse from a bank or winding. Transfer moves it directly between devices.',
         ),
         note(
           'White arrows repel striped magnets. Twin arrows spread the field sideways through stone. A plus sign powers the copper ceiling, which attracts iron and Nib. Pick up water to lighten a magnet.',
         ),
         note(
-          'A magnet crossing a pickup slows and fires it once. Violet responds on the rise, blue on the fall. Matching arrows switch on. A violet battery stores a pulse for later.',
+          'A magnet crossing a pickup slows and fires it once. Violet responds on the rise, blue on the fall. Matching arrows switch on. A violet relay bank stores a pulse for later.',
         ),
       ]),
       section('Gale', [
         note(
-          'Give fills a tank. Take stores its air in Nib. Transfer follows the arrow from one tank to another without using Nib’s reserve. Nearby chooses the closest match.',
+          'Give sends air to a tank. Take draws air back into Nib. Transfer moves air directly between tanks.',
         ),
         note(
-          'A capped tank holds air. A full vent blows upward until empty. The first solid block catches the current. A dry seed rises. Stone stays down.',
+          'A capped tank holds air. A vent blows upward until empty. The first solid block catches the current. A dry seed rises. Stone stays down.',
         ),
         note(
           'Pick up water from a porous seed to lighten it. Wax sheds water. Carried water helps Nib descend against a jet.',
@@ -407,18 +405,16 @@ class _Guide extends StatelessWidget {
       ]),
       section('Physical actions', [
         note(
-          'Bind spends ${Binding.cost} unit of the current resource. It holds one cargo slot until the joint breaks. Aim at touching solids. A block takes priority over a wall. Heavier loads snap sooner. Separate the pieces before binding them again.',
-        ),
-        note(
           'Momentum is mass times velocity. An impulse moves Nib and the target in opposite directions. A lighter piece changes speed more. A fixed wall stays put and Nib takes the recoil.',
         ),
         for (final op in PhysicalAction.values.where((op) => op.beats == 0))
-          action(
-            op,
-            op == PhysicalAction.drop
-                ? 'Release cargo at Nib’s current velocity. Use this sign alone.'
-                : op.explanation,
-          ),
+          action(op, switch (op) {
+            PhysicalAction.bind =>
+              'Join touching solids for ${Binding.cost} reserve unit. The bond holds one cargo slot until it breaks. Blocks take priority over walls. Heavier loads snap sooner. Separate the pieces before binding them again.',
+            PhysicalAction.drop =>
+              'Release cargo at Nib’s current velocity. Use this sign alone.',
+            _ => op.explanation,
+          }),
         entry(
           const Mark(
             Spell.ahead,
@@ -439,15 +435,15 @@ class _Guide extends StatelessWidget {
           'Draw an open curve for Loose. Push and Pull move whole objects with their contents. Pick up collects pieces or liquid.',
         ),
         note(
-          'Wet describes the host. The liquid it holds is Loose. Pick up can draw water or brine while the host stays in place.',
+          'Pick up can draw water or brine from a wet object without moving it. After 10 seconds at rest on a floor, water resists glancing hits.',
         ),
         target(
           Property.looseOrHeavy,
-          'Push or Pull the first match, including walls. After 10s at rest on a floor, water resists glancing hits.',
+          'Combine the open curve and square to move the first match, including walls.',
         ),
         target(
           Property.heavy,
-          'Select heavy pieces and fixed walls. Bolts show attachments.',
+          'A square selects heavy pieces and fixed walls.',
         ),
         target(
           Property.looseWet,

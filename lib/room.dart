@@ -827,12 +827,17 @@ class _RoomState extends State<Room>
       NibForm.frost => 'Starting cold varies. Give to freeze. Take to thaw. Lingering in water can trap Nib in ice.',
       NibForm.lodestone => 'Give powers a winding. Take recovers a pulse. Transfer moves it directly between cells.',
       NibForm.gale =>
-        'Give fills a tank. Take draws air. A full vent blows upward.',
+        'Give supplies air. Take draws it back. Vents blow until empty.',
       NibForm.spark =>
         'Take stores 2 charge. Give spends 2 to refill a capacitor.',
     };
-    final detail =
-        '$resourceHelp Zero or over ${a.capacity} ends the run. Bind spends ${Binding.cost}.';
+    final detail = [
+      resourceHelp,
+      'The run ends at zero or above ${a.capacity}.',
+      if (a.level.hasPhysicalGlyphs &&
+          a.level.introducesAction(PhysicalAction.bind))
+        'Bind costs ${Binding.cost} ${a.form.resource.toLowerCase()}.',
+    ].join(' ');
     final color = a.reserve <= 1 || a.reserve > a.capacity
         ? Colors.redAccent
         : tint;
@@ -923,11 +928,15 @@ class _RoomState extends State<Room>
           );
     return meter(
       'Cargo',
-      a.bonds.isNotEmpty
-          ? 'Bind uses ${a.bonds.length} of 3 slots.'
-          : cargo == null
-          ? 'Nib is carrying nothing.'
-          : 'Mass ${cargo.mass.toStringAsFixed(2)} of 0.5. Volume ${cargo.volume.toStringAsFixed(2)} of 0.5.',
+      [
+        if (a.bonds.isNotEmpty)
+          'Bind uses ${a.bonds.length} of ${Binding.slots} slots.',
+        if (cargo != null)
+          'Mass ${cargo.mass.toStringAsFixed(2)} of ${a.cargoLimit.toStringAsFixed(2)}. '
+          'Volume ${cargo.volume.toStringAsFixed(2)} of ${a.volumeLimit.toStringAsFixed(2)}.'
+        else if (a.bonds.isEmpty)
+          'Nib is carrying nothing.',
+      ].join(' '),
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -950,7 +959,10 @@ class _RoomState extends State<Room>
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: const [amber, Colors.transparent],
-                    stops: List.filled(2, (fullness * 3 - i).clamp(0.0, 1.0)),
+                    stops: List.filled(
+                      2,
+                      (fullness * Binding.slots - i).clamp(0.0, 1.0),
+                    ),
                   ),
                   border: Border.all(color: silver, width: 1.5),
                 ),
@@ -1556,14 +1568,8 @@ class _RoomState extends State<Room>
             right: inset + ControlBand.speedInset(context, a.marks.length),
             child: Center(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  // Keep the prompt below the tutorial floor and low exits.
-                  maxHeight:
-                      a.level.guided ||
-                          (a.frost && a.level.outlets.any((p) => p.dy > 0))
-                      ? 60
-                      : 104,
-                ),
+                // Leave the bottom row visible above the glyph strip.
+                constraints: const BoxConstraints(maxHeight: 60),
                 child: lessonBubble(prompt),
               ),
             ),

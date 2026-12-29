@@ -1380,7 +1380,7 @@ extension PhysicalHint on PhysicalAction {
       'Join a solid to a touching block or wall. Heavier loads snap sooner. Costs ${Binding.cost} reserve unit and one slot.',
     PhysicalAction.push => 'Push a matching object away. Nib recoils.',
     PhysicalAction.pull =>
-      'Pull a loose object closer or brake against a wall.',
+      'Draw a loose object closer or pull Nib toward a wall.',
     PhysicalAction.pickUp =>
       'Scoop loose pieces or liquid. Weight and space limit what fits.',
     PhysicalAction.drop =>

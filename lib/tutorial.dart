@@ -61,7 +61,7 @@ extension Lesson on Level {
     ),
     Level.kickoff => (
       title: 'Double glyphs',
-      detail: 'The same glyph in two slots can fire twice in one beat.',
+      detail: 'Put the same glyph in two slots to cast it twice in one beat.',
     ),
     Level.undercroft => (
       title: 'Return paths',
@@ -69,7 +69,7 @@ extension Lesson on Level {
     ),
     Level.falseTwin => (
       title: 'Loose conductors',
-      detail: 'Pair the open curve with a bolt to match only loose conductors.',
+      detail: 'Join the open curve and the bolt to skip fixed metal and mica.',
     ),
     _ => null,
   };
@@ -77,15 +77,15 @@ extension Lesson on Level {
   Prompt? get materialLesson => switch (this) {
     Level.corkLift => (
       title: 'Push',
-      detail: 'Loose matches free pieces. Heavy includes walls. Combine them for either.',
+      detail: 'Loose selects free pieces. Heavy includes walls. Use both for either.',
     ),
     Level.drawbridge => (
       title: 'Pull',
-      detail: 'Pull a loose object closer or brake against a wall.',
+      detail: PhysicalAction.pull.explanation,
     ),
     Level.lastGrain => (
       title: 'Pick up',
-      detail: 'Loose also matches liquid, even inside a wet object. Cargo adds weight.',
+      detail: 'Scoop liquid even from a fixed object. Cargo adds weight.',
     ),
     Level.spillway => (
       title: 'Drop',
@@ -93,11 +93,11 @@ extension Lesson on Level {
     ),
     Level.throughStone => (
       title: 'Twin arrows',
-      detail: 'Give powers a winding. Twin arrows spread its field sideways through stone.',
+      detail: 'Give powers a wide winding. Its field spreads sideways through rock.',
     ),
     Level.twoTeeth => (
       title: 'Stored pulses',
-      detail: 'A battery or powered winding can supply a pulse.',
+      detail: 'Take draws a pulse from a bank or powered winding.',
     ),
     Level.redEnds => (
       title: 'Iron',
@@ -113,21 +113,21 @@ extension Lesson on Level {
     ),
     Level.softLanding => (
       title: 'Stored pulses',
-      detail: 'A pickup can store a pulse in a battery for later.',
+      detail: 'A pickup can charge a relay bank for later use.',
     ),
     Level.firstBreath => (
       title: 'Vents',
       detail:
-          'Give fills a Refillable vent. The jet lasts until the air runs out.',
+          'Give air to a Refillable vent to start a jet.',
     ),
     Level.airPocket => (
       title: 'Air tanks',
-      detail: 'Take draws air from a Pressurized tank. A capped tank holds its air.',
+      detail: 'Take draws air from a Pressurized tank. Capped tanks hold their air.',
     ),
     Level.crossDraft => (
       title: 'Transfer',
       detail:
-          'Air can move directly between aligned tanks, even through walls.',
+          'Aim from one tank to another, even through rock.',
     ),
     Level.wetHusk => (
       title: 'Rain',
@@ -166,7 +166,7 @@ extension Lesson on Level {
     ),
     Level.leak => (
       title: 'Wet + Flammable',
-      detail: 'Touch Wet to the peaks to match only wet fuel.',
+      detail: 'Touch the double loop to the peaks to select wet fuel.',
     ),
     Level.handoff => (
       title: 'Moving contacts',
@@ -199,7 +199,7 @@ extension Lesson on Level {
     ),
     Level.saltLace => (
       title: 'Brine',
-      detail: 'Salty water conducts. A dry gap breaks the circuit.',
+      detail: 'Gold rims mark pads with enough water and salt to conduct.',
     ),
     Level.seaFan => (
       title: 'Flooding float',
@@ -219,7 +219,7 @@ extension Lesson on Level {
     ),
     Level.whiteMortar => (
       title: 'Saturation',
-      detail: 'Saturated brine can dissolve more salt after fresh water dilutes it.',
+      detail: 'Dilute the brine with fresh water to dissolve more salt.',
     ),
     Level.buoyancy => (
       title: 'Sponge',
@@ -227,7 +227,7 @@ extension Lesson on Level {
     ),
     Level.crossCurrent => (
       title: 'Loose + Wet',
-      detail: 'Pair the open curve with Wet to match only loose wet pieces.',
+      detail: 'Pair the open curve with the double loop to skip dry pieces and walls.',
     ),
     Level.borrowedFire => (
       title: 'Frost',
@@ -382,6 +382,9 @@ extension DrawingLesson on InkLines {
   };
 }
 
+String _resource(NibForm form) =>
+    form == NibForm.lodestone ? 'a pulse' : form.resource.toLowerCase();
+
 extension GlyphLesson on Rule {
   Prompt meaning(NibForm form) {
     if (action case PhysicalAction op) {
@@ -413,13 +416,13 @@ extension GlyphLesson on Rule {
         form == NibForm.lodestone ? 'a winding' : 'a tank with space',
       Property.pressurized =>
         form == NibForm.lodestone
-            ? 'a powered winding or battery'
+            ? 'a powered winding or pulse bank'
             : 'a tank with air',
       Property.chargeable => 'an empty capacitor',
       Property.charged => 'a charged capacitor',
       _ => throw StateError('Invalid heat target'),
     };
-    final resource = form.resource.toLowerCase();
+    final resource = _resource(form);
     final title = switch (action) {
       PhysicalAction() => action.label,
       HeatAction.give => 'Nib gives $resource to $material',
@@ -492,15 +495,15 @@ extension RunLesson on Attempt {
     if (program.length > 1) {
       return (
         title: 'Nib tries glyphs from left to right',
-        detail: 'Nib checks each slot once per beat. Drag to reorder.',
+        detail: 'Drag a glyph to change the order.',
       );
     }
     final rule = program.single;
     return (
       title: rule.meaning(form).title,
       detail: level == Level.kindling
-          ? 'Hold an object to inspect it. Press play to escape in 30 seconds.'
-          : 'Press play. The glyph repeats while it can.',
+          ? 'Hold an object to inspect it. Tap the play button to start.'
+          : 'Release Nib. The glyph repeats while it can.',
     );
   }
 
@@ -513,8 +516,8 @@ extension RunLesson on Attempt {
     }
     if (program.length > 1) {
       return (
-        title: 'Nib keeps checking from left to right',
-        detail: 'If a glyph can’t act, Nib skips it for free.',
+        title: 'Glyphs run in order',
+        detail: 'Nib skips any glyph that can’t act.',
       );
     }
     final rule = program.firstOrNull;
@@ -569,7 +572,7 @@ extension RunLesson on Attempt {
     if (level == Level.thinGlass && panes.single.full) {
       return (
         title: 'The hot glass melts and falls',
-        detail: 'Hot glass and warm water can melt touching ice.',
+        detail: 'Nib can rise once the glass drains away.',
       );
     }
     if (level == Level.firstLight && fuel.any((b) => b.lit)) {
@@ -593,11 +596,16 @@ extension RunLesson on Attempt {
     if (casts.length > 2) {
       return (
         title: 'Glyphs act in order',
-        detail: 'Each glyph sees the changes made by earlier glyphs.',
+        detail: 'Each cast can change what the next glyph reaches.',
       );
     }
     if (casts.length == 2) {
-      return (title: _summary(casts.first), detail: _summary(casts.last));
+      final first = _summary(casts.first);
+      final last = _summary(casts.last);
+      return (
+        title: first,
+        detail: first == last ? 'Both glyphs fired on the same beat.' : last,
+      );
     }
     final cast = casts.single;
     final rule = cast.rule;
@@ -656,7 +664,7 @@ extension RunLesson on Attempt {
               cast.rule.target == Property.meltable
         ? 'ice'
         : material(first);
-    final resource = form.resource.toLowerCase();
+    final resource = _resource(form);
     return switch (cast.rule.action) {
       PhysicalAction() => cast.rule.action.label,
       HeatAction.give => 'Nib gives $resource to $target',

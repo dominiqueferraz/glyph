@@ -800,6 +800,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Heat reserve 64'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Give spends heat'), findsOneWidget);
+    expect(find.textContaining('Bind costs'), findsNothing);
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Close debug mode'));

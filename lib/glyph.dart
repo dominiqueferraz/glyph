@@ -1059,7 +1059,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
               HeatAction.take when widget.form.usesStores =>
                 'Draw air from a tank into Nib',
               HeatAction.transfer when widget.form.usesStores =>
-                'Move air between tanks along the arrow',
+                'Move air directly between tanks',
               HeatAction.give when widget.form == NibForm.spark =>
                 'Charge an empty capacitor',
               HeatAction.take when widget.form == NibForm.spark =>
@@ -1069,7 +1069,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
               HeatAction.give => 'Send heat from Nib to the target',
               HeatAction.take when widget.form == NibForm.frost =>
                 'Take cold to thaw ice or warm water',
-              HeatAction.take => 'Draw heat into Nib from an adjacent cell',
+              HeatAction.take => 'Draw heat from the target into Nib',
               HeatAction.transfer =>
                 'Move heat between cells, even through walls',
             },
@@ -1102,7 +1102,7 @@ class _EditorState extends State<Editor> with SingleTickerProviderStateMixin {
                     draft.action == HeatAction.give
                 ? 'Water cools before it freezes'
                 : property == Property.hot
-                ? 'Any material with stored heat'
+                ? 'Material above zero thermal energy'
                 : null,
             selected: selected == property,
             tap: () {

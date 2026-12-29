@@ -233,4 +233,4 @@ See the [Tide Caves playtest key](04h-tide-caves.md#playtest-key) after trying t
 - **91–95.** In The Long Burn, predict which fire costs less and which route opens sooner. Can you leave the charcoal intact in Hot Coals?
 - **96–98.** Try using the same water to wash a joint and pay for a fire.
 - **99.** Watch the sponge and the ice when the lower support dissolves. What changes when you take heat from below instead of above? Can you return to the upper joint from a different side?
-- **100.** Try leaving both fuels intact. Then compare giving heat to the resin with transferring some of it. Can you cross the charcoal gate and leave with a full load and no cold left?
+- **100.** Try leaving both fuels intact. Then compare giving heat to the resin with transferring some of it. Can you burn the charcoal and leave with a full load?

@@ -170,7 +170,7 @@ One path symbol per strip in [campaign order](../test/campaign_test.dart). Sampl
 | 97 Cinder Lake | ice, resin, water | give, take | – R | Keep the lower and right exits as independent goals. |
 | 98 Ember Stair | charcoal, granite, ice, dripstone, water | give, take, push, transfer | – – | Climb the upper stair on recoil or burn through the lower channel. |
 | 99 The Undertide | brine, ice, mortar, sponge, water | give, take, push, pull | – R C4 | Protect the third strip’s return through the washed joint and the shorter dive. |
-| 100 The Last Crossing | charcoal, dripstone, ice, iron, mortar, resin, sponge, water | give, take, transfer, pick up | R – R | Keep all three routes including full cargo with empty cold reserve. |
+| 100 The Last Crossing | charcoal, dripstone, ice, iron, mortar, resin, sponge, water | give, take, transfer, pick up | R – R | Keep all three routes including full cargo with burning charcoal. |
 
 ### The Copper Orchard
 

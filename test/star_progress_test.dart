@@ -144,16 +144,14 @@ void main() {
   });
 
   test('each star has a distinct tip available before play', () {
+    final seen = <String>{};
     for (final level in Level.values) {
       final goals = Attempt(level).starGoals(const StarRecord());
       expect(level.tips, hasLength(goals.length), reason: level.title);
-      expect(
-        level.tips.toSet(),
-        hasLength(level.starCount),
-        reason: level.title,
-      );
+      expect(level.tips, hasLength(level.starCount), reason: level.title);
       for (final tip in level.tips) {
-        expect(tip.trim(), isNotEmpty);
+        expect(seen.add(tip.trim()), isTrue, reason: '${level.title}: $tip');
+        expect(tip, matches(r'^[A-Z].*[.?]$'), reason: level.title);
         expect(
           tip,
           isNot(matches(r'[0-9¼½%↑↗→↘↓↙←↖]|\b(?:two|three|four|twice)\b')),

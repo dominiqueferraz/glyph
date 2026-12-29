@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'cavern.dart';
 import 'typography.dart';
@@ -14,6 +14,23 @@ class TutorialBubble extends StatelessWidget {
     this.direction = AxisDirection.down,
     this.endInset,
   });
+
+  static const _radius = Radius.circular(15);
+  static const _stroke = 1.8;
+  static const _padding = EdgeInsets.symmetric(horizontal: 13, vertical: 8);
+  static final _labelStyle = GameText.action.copyWith(color: paper);
+
+  // Long-press labels share the tutorial surface without a directional tail.
+  static final tooltipTheme = TooltipThemeData(
+    padding: _padding,
+    textStyle: _labelStyle,
+    textAlign: TextAlign.center,
+    decoration: BoxDecoration(
+      color: basalt,
+      borderRadius: const BorderRadius.all(_radius),
+      border: Border.all(color: amber, width: _stroke),
+    ),
+  );
 
   final String label;
   final String? detail;
@@ -35,10 +52,7 @@ class TutorialBubble extends StatelessWidget {
             child: CustomPaint(
               painter: _BubbleShape(direction, endInset),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 13,
-                  vertical: 8,
-                ),
+                padding: _padding,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -53,9 +67,9 @@ class TutorialBubble extends StatelessWidget {
                           Text(
                             label,
                             textAlign: TextAlign.center,
-                            style: GameText.action.copyWith(
-                              color: detail == null ? paper : amber,
-                            ),
+                            style: detail == null
+                                ? _labelStyle
+                                : GameText.action.copyWith(color: amber),
                           ),
                           if (detail != null)
                             Text(
@@ -86,7 +100,7 @@ class _BubbleShape extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final body = Path()
-      ..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(15)));
+      ..addRRect(RRect.fromRectAndRadius(rect, TutorialBubble._radius));
     final tip = switch (direction) {
       AxisDirection.left => rect.centerLeft,
       AxisDirection.right => rect.centerRight,
@@ -115,7 +129,7 @@ class _BubbleShape extends CustomPainter {
         ..color = amber
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = 1.8,
+        ..strokeWidth = TutorialBubble._stroke,
     );
   }
 

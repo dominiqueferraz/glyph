@@ -30,7 +30,7 @@ On the original Icefall board, `GLd AMu` repeatedly thaws drifting ice against a
 
 - Cut down through the left ice and leave both fuels intact.
 - Cross the upper channel, pass through the washed joint and transfer heat to the resin. Take cold from the resin to finish the job. With the same cargo, this route draws less heat from water than Take alone.
-- Aim Take down and left to light the central charcoal. Nib doubles back through the opening beside the iron footing. Mastery requires crossing that square and escaping with no cold left and half a measure of cargo. The left ice passage can empty the cold reserve and fill the cargo hold while missing the charcoal.
+- Aim Take down and left to light the central charcoal. Nib doubles back through the opening beside the iron footing. Fill the cargo hold before escaping. The left ice passage can fill the hold while missing the charcoal.
 
 ## Playtest key
 

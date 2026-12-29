@@ -14,6 +14,27 @@ import 'package:glyph/tutorial_bubble.dart';
 import 'widget_test.dart' show game, screen;
 
 void main() {
+  testWidgets('control labels use the tutorial bubble theme', (tester) async {
+    await tester.pumpWidget(const GlyphApp());
+    await tester.pumpAndSettle();
+    await tester.longPress(find.byTooltip('Settings'));
+    await tester.pump(const Duration(milliseconds: 250));
+    final label = find.text('Settings');
+    final theme = TutorialBubble.tooltipTheme;
+    expect(tester.widget<Text>(label).style, theme.textStyle);
+    expect(
+      find.ancestor(
+        of: label,
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.decoration == theme.decoration,
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle();
+  });
+
+
   for (final (level, target) in [
     (Level.kindling, Property.flammable),
     (Level.thinGlass, Property.meltable),
@@ -295,11 +316,11 @@ void main() {
     }
   });
 
-  test('a long sequence explains the effect of cast order', () {
+  Attempt repeatedCasts(int count) {
     final run = Attempt(
       Level.siphon,
       List.filled(
-        4,
+        count,
         const Inscription.assembled((
           action: HeatAction.give,
           source: null,
@@ -312,6 +333,17 @@ void main() {
       run.advance();
     }
     expect(run.casts.map((cast) => cast.rule), run.program);
+    return run;
+  }
+
+  test('identical casts share a caption', () {
+    final run = repeatedCasts(2);
+    expect(run.pulseLesson.title, 'Nib gives heat to nearby matches');
+    expect(run.pulseLesson.detail, 'Both glyphs fired on the same beat.');
+  });
+
+  test('a long sequence explains the effect of cast order', () {
+    final run = repeatedCasts(4);
     expect(run.pulseLesson.title, 'Glyphs act in order');
     expect(run.pulseLesson.detail, isNot(matches(r'[0-9]')));
   });
