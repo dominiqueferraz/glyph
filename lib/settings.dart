@@ -423,35 +423,43 @@ class _SettingsPageState extends State<SettingsPage> {
         color: const Color(0xffffe4b8),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: ButtonTheme(
-        alignedDropdown: true,
-        child: DropdownButton<FailureDelay>(
-          value: settings.failureDelay,
-          isExpanded: true,
-          underline: const SizedBox.shrink(),
-          dropdownColor: paper,
-          borderRadius: BorderRadius.circular(14),
-          style: GameText.label.copyWith(color: basalt),
-          icon: const Icon(Icons.expand_more_rounded, color: basalt),
-          selectedItemBuilder: (_) => [
-            for (final delay in FailureDelay.values) Text(delay.label),
-          ],
-          items: [
-            for (final delay in FailureDelay.values)
-              DropdownMenuItem(
-                value: delay,
-                child: Row(
-                  children: [
-                    Expanded(child: Text(delay.label)),
-                    if (settings.failureDelay == delay)
-                      const Icon(Icons.check_rounded, color: teal),
-                  ],
+      child: PopupMenuButton<FailureDelay>(
+        initialValue: settings.failureDelay,
+        color: paper,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        onSelected: (delay) => setState(() => settings.setFailureDelay(delay)),
+        itemBuilder: (_) => [
+          for (final delay in FailureDelay.values)
+            PopupMenuItem(
+              value: delay,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      delay.label,
+                      style: GameText.label.copyWith(color: basalt),
+                    ),
+                  ),
+                  if (settings.failureDelay == delay)
+                    const Icon(Icons.check_rounded, color: teal),
+                ],
+              ),
+            ),
+        ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  settings.failureDelay.label,
+                  style: GameText.label.copyWith(color: basalt),
                 ),
               ),
-          ],
-          onChanged: (delay) {
-            if (delay != null) setState(() => settings.setFailureDelay(delay));
-          },
+              const Icon(Icons.expand_more_rounded, color: basalt),
+            ],
+          ),
         ),
       ),
     ),

@@ -267,7 +267,7 @@ void main() {
     expect(find.text('Draw a vertical wave'), findsOneWidget);
     await tap(find.bySemanticsLabel('Cancel changes').last);
     await tap(find.bySemanticsLabel('Release Nib'));
-    expect(game(tester).step, 0);
+    expect(game(tester).step, greaterThan(0));
     expect(find.text('Nib can’t get through.'), findsOneWidget);
     await tap(find.text('Edit glyph'));
     expect(find.text('From Liquid'), findsOneWidget);

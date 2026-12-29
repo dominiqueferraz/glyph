@@ -113,7 +113,7 @@ void main() {
         expect(find.text('Check the drawing'), findsOneWidget);
         expect(find.textContaining('source on the left'), findsOneWidget);
         await tap(find.bySemanticsLabel('Release Nib'));
-        expect(game(tester).step, 0);
+        expect(game(tester).step, greaterThan(0));
         expect(find.text('Nib couldn’t read the drawing.'), findsOneWidget);
         await tap(find.text('Edit glyph'));
         expect(tester.widget<DrawingPad>(pad).lines, hasLength(3));

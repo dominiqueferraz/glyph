@@ -64,7 +64,7 @@ If a damaging contact happens at the crossing, resolve it before awarding the es
 
 ### What can go wrong
 
-**Show loops and failures** in Settings controls when a predicted failure interrupts play. Choose **Immediately**, **After 1s** (default) or **After 5s**. **Until Loop** shows three seconds of a loop and uses five seconds for other failures. A forecast can end playback before the last cast or contact. The board shows the moment playback stopped.
+**Show loops and failures** in Settings controls when a predicted failure interrupts play. Choose **Immediately**, **After 1s** (default) or **After 5s**. **Until Loop** shows three seconds of a loop and uses five seconds for other failures. Nib and the room keep moving during the delay, even if a barrier is already known to be impassable. A forecast can end playback before the last cast or contact. The board shows the moment playback stopped.
 
 | Situation | Player sees | Recovery |
 |---|---|---|

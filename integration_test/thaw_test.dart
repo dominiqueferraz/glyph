@@ -195,7 +195,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Path blocked'), findsOneWidget);
         expect(run.outcome, Outcome.stalled);
-        expect(run.step, 0);
+        expect(run.step, greaterThan(0));
       } else {
         var seenHotSlag = false, seenThaw = false, seenSteam = false;
         for (int i = 0; i < 370 && run.y > 2.5 && run.outcome == null; i++) {

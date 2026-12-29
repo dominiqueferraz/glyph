@@ -238,7 +238,7 @@ class _Guide extends StatelessWidget {
           'Leaving a climb pauses it. Tap Resume to continue before quitting the app.',
         ),
         note(
-          'After 10 seconds with less than 10% progress toward an exit, a stall can be shown early if the replay confirms Nib will miss the deadline. Choose when predicted failures appear in Settings. Until Loop shows 3s of repeated motion and waits 5s for other failures. Change a glyph to break a loop or open a blocked path.',
+          'After 10 seconds with less than 10% progress toward an exit, a stall can be shown early if the replay confirms Nib will miss the deadline. Choose when predicted failures appear in Settings. The world keeps moving during the delay. Until Loop shows 3s of repeated motion and waits 5s for other failures. Change a glyph to break a loop or open a blocked path.',
         ),
       ]),
       section('Glyphs', [

@@ -31,7 +31,7 @@ Builds 2–8 keep their original proposal numbers. Some ideas, including carryin
 
 **Playable now.** All four rooms use the same editor, heat budget rules and left-to-right pass. Kindling and Thin Glass teach three strokes on blank paper. First Light adds a source. The Siphon combines two glyphs. Drawing, assembly, recovery, debug stepping, the returning water, wet films and falling glass arrived in the first playable build. Later milestones below describe experiments with that foundation. Read them as proposals. Changes to the rules still need approval.
 
-1. Release Nib with no mark in First Light. Check that the game explains the blocked timber and offers an edit before Nib moves.
+1. Release Nib with no mark in First Light. Check that Nib moves during the selected delay, then the game explains the blocked timber and offers an edit. With **Immediately**, the same warning appears before Nib moves.
 2. Try the Kindling glyph with Ahead and Nearby. Check that Nib runs out of heat each time. Check that Transfer from Hot with Ahead misses both wells. Aim ↗ and follow one grain from the burning timber to its resting place. Change only the reach and check that Nearby draws from both wells in turn.
 3. In The Siphon, try ↘ and Nearby on Hot → Liquid with Ahead and Nearby on Give to Meltable. Check that reversing the payments stalls when the glass is out of range of every heat source. Record the waterline, actual donors, remaining reserves, panes left standing and heat at escape.
 4. Check the two input methods with the same intended rule. Retry it, change one part and reopen the other room. Confirm each room keeps its own attempt for the session.

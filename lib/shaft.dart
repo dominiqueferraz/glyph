@@ -1928,7 +1928,11 @@ class Attempt extends HeatEngine {
       _heldFailure = null;
       return;
     }
-    if (step == 0 && checkRelease()) return;
+    if (step == 0 && checkRelease()) {
+      if (!_deferStalls) return;
+      _heldFailure = outcome;
+      outcome = null;
+    }
     if (outcome != null) return;
     super.advance();
     if (seedBed case final bed?) {
@@ -1965,9 +1969,11 @@ class Attempt extends HeatEngine {
       _heldFailure = null;
       return;
     }
-    // A proven loop can keep moving while the player watches it repeat.
-    if (_deferLoops && outcome == Outcome.loop) {
-      _heldFailure = outcome;
+    // A locked route can still have motion, casts and heat exchanges.
+    // Physical failures such as freezing must still stop the simulation.
+    if ((_deferLoops && outcome == Outcome.loop) ||
+        (_deferStalls && _canPlayStall(outcome))) {
+      _heldFailure ??= outcome;
       outcome = null;
     }
   }
@@ -2062,6 +2068,14 @@ class Attempt extends HeatEngine {
   FailureForecast? _prediction;
   Outcome? _heldFailure;
   bool _deferLoops = false;
+  bool _deferStalls = false;
+
+  bool _canPlayStall(Outcome? result) =>
+      result == Outcome.stalled &&
+      stallReason != StallReason.frozen &&
+      stallReason != StallReason.timeLimit &&
+      !(circuit?.depleted ?? false);
+
   Duration _played = Duration.zero;
   Duration? _loopVisibleSince;
   static const loopPreview = Duration(seconds: 3);
@@ -2083,13 +2097,15 @@ class Attempt extends HeatEngine {
         advance();
         return;
       }
-      if (_heldFailure != Outcome.loop) return;
+      if (held != Outcome.loop && !_canPlayStall(held)) return;
     }
 
+    _deferStalls = waiting;
     _deferLoops = waiting || untilLoop;
     try {
       simulate();
     } finally {
+      _deferStalls = false;
       _deferLoops = false;
     }
     // A short worker budget can expire before the first sustained

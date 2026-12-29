@@ -571,6 +571,23 @@ void main() {
     },
   );
 
+  test('casts on a blocked route can still overload Nib', () async {
+    final run = Attempt(Level.siphon, marks('GFx AHx'));
+    expect((await run.forecast)?.outcome, Outcome.stalled);
+    const delay = Duration(seconds: 5);
+    for (var i = 0; i < 50; i++) {
+      run.playFrame(const Duration(milliseconds: 100), delay, () {
+        for (var j = 0; j < HeatEngine.hz ~/ 10 && run.outcome == null; j++) {
+          run.advance();
+        }
+      });
+    }
+    expect(run.taken, greaterThan(0));
+    expect(run.outcome, Outcome.extinguished);
+    expect(run.stallReason, StallReason.overload);
+    expect(run.stoppedAtForecast, isFalse);
+  });
+
   test('live depletion stops physics while the result waits', () {
     final a = Attempt(Level.firstLight, [give(Property.flammable)]);
     const delay = Duration(seconds: 5);

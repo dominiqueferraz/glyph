@@ -10,9 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('a donor behind its own barrier fails before the first step', (
-    tester,
-  ) async {
+  testWidgets('a locked route keeps moving during the delay', (tester) async {
     final run = Attempt(Level.siphon, const [
       Inscription.assembled((
         action: HeatAction.give,
@@ -35,13 +33,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('After 1s'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('After 5s'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(run.outcome, isNull);
+    final moving = run.step;
+    expect(moving, greaterThan(0));
     expect(find.text('Path blocked'), findsNothing);
+
     await tester.pumpAndSettle();
     expect(run.outcome, Outcome.stalled);
-    expect(run.step, 0);
+    expect(run.step, greaterThan(moving));
     expect(find.text('Nib can’t get through.'), findsOneWidget);
     if (const bool.fromEnvironment('GLYPH_CAPTURE')) {
       await tester.pump(const Duration(milliseconds: 200));
@@ -52,13 +61,13 @@ void main() {
   });
 
   testWidgets(
-    'A futile exchange reports a blocked path and preserves both glyphs',
+    'An unmatched Give reports a blocked path and preserves both glyphs',
     (tester) async {
       final run = Attempt(Level.siphon, const [
         Inscription.assembled((
           action: HeatAction.give,
           source: null,
-          target: Property.liquid,
+          target: Property.flammable,
           reach: Spell.nearby,
         )),
         Inscription.assembled((
@@ -105,6 +114,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(retry!.marks, run.marks);
       expect(retry!.step, 0);
+      // Repair opens the next blank slot. Reopen the original Give.
+      await tester.tap(find.bySemanticsLabel('Cancel changes').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(RegExp('Edit glyph 1')));
+      await tester.pumpAndSettle();
       final editor = find.byType(Editor);
       await tester.tap(
         find.descendant(of: editor, matching: find.text('Nearby')),

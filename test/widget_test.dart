@@ -2484,20 +2484,30 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Release Nib'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    final paused = game(tester).step;
+    expect(paused, greaterThan(0));
     await tester.tap(find.bySemanticsLabel('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('After 1s'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('After 5s').last);
+    for (final choice in FailureDelay.values) {
+      expect(find.text(choice.label).last.hitTestable(), findsOneWidget);
+    }
+    await tester.tap(find.text('Until Loop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.expand_more_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('After 5s'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     await tester.pump();
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
     await tester.pump(const Duration(milliseconds: 499));
+    expect(game(tester).step, paused + 4 * HeatEngine.hz + 59);
     expect(game(tester).outcome, isNull);
     await tester.pump(const Duration(milliseconds: 1));
     expect(game(tester).outcome, Outcome.stalled);
@@ -2538,7 +2548,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 2));
     expect(game(tester).outcome, isNull);
-    await tester.tap(find.bySemanticsLabel('Release Nib'));
+    await tester.tap(find.bySemanticsLabel('Resume'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 499));
     expect(game(tester).outcome, isNull);
@@ -2562,7 +2572,7 @@ void main() {
     );
     expect(find.text('Path blocked'), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
-    expect(game(tester).step, 0);
+    expect(game(tester).step, HeatEngine.hz - 1);
     expect(game(tester).outcome, Outcome.stalled);
     await tester.pumpAndSettle();
     expect(find.text('Path blocked'), findsOneWidget);

@@ -1273,7 +1273,7 @@ class _RoomState extends State<Room>
           ? a.level.mechanicLesson
           : null;
     }
-    if (a.step == 0 && (!playing || a.program.isEmpty)) return a.ready;
+    if (a.program.isEmpty || (a.step == 0 && !playing)) return a.ready;
     return playbackLesson.guidance(a);
   }
 
